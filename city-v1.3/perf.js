@@ -68,7 +68,7 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
     const k=A.uuid+'|'+use.uuid+'|'+m.castShadow+m.receiveShadow+'|'+m.renderOrder+'|'+m.frustumCulled+'|'+(vc?'vc'+(g.index?'i':'n')+(uv?'uv':''):sig(g));
     let b=buckets.get(k); if(!b) buckets.set(k,b={A,list:[]}); b.list.push([m,M,use,col,uv,rect]); };
   root.traverse(m=>{
-    if(!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh||m.children.length||attached.has(m)||!m.visible||m.userData.baked) return;
+    if(!m.isMesh||m.isSkinnedMesh||m.isInstancedMesh||m.children.length||attached.has(m)||!m.visible||m.userData.baked||m.userData.noBake) return;
     for(let p=m.parent;p&&p!==root;p=p.parent) if(!p.visible) return;
     let mt=m.material; if(!mt||Array.isArray(mt)||mt.alphaTest>0||mt.type==='ShaderMaterial') return;   /* 11-25 家長同意試試：半透明（玻璃、水面）不會動的也合併；會變透明度的已經在上面排除 */ mt=same(mt);
     const g=m.geometry; if(!g||!g.attributes.position||Object.keys(g.morphAttributes||{}).length) return;

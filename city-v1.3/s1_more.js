@@ -387,8 +387,16 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
   const W=2.6, D=1.05, cx=-.3, cz=-.7, fz=cz+D/2, h=1.1;
   rbox(W+.12,.1,D+.12,'#d9d2c4',cx,0,cz,.02); rbox(W,.04,D,'#f4f1ea',cx,.1,cz,.005);          // 地基、店內地板
   { const mw=texMat('cvrib',metalRibTex,W*2,1), ms=texMat('cvribs',metalRibTex,D*2,1); rbox(W,h,.1,mw,cx,.1,cz-D/2+.05,.02); for(const sx of [-1,1]) rbox(.1,h,D,ms,cx+sx*(W/2-.05),.1,cz,.02); }   // 後牆、兩邊牆：淺灰直條紋金屬外牆（11-19 15:05）
-  /* 家長 11-13 14:04：店裡的櫃子穿出後牆——改用深度 d 定大小，貼著後牆內側放 */
-  kit(MKT,cx-.75,cz-.24,{node:'Freezer_tall_grocery',d:.3,y0:.14}); kit(MKT,cx-.05,cz-.2,{node:'Grocery_Stagger',d:.4,y0:.14}); kit(MKT,cx+.75,cz-.25,{node:'SodaDispenser',d:.28,y0:.14});
+  // 市場包的貨架套用原模型變換，合併幾何時會跑位。沿後牆內側擺放。
+  for(const [node,x,z,depth] of [
+    ['Freezer_tall_grocery',-.75,-.24,.3],
+    ['Grocery_Stagger',-.05,-.2,.4],
+    ['SodaDispenser',.75,-.25,.28],
+  ]){
+    kit(MKT,cx+x,cz+z,{node,d:depth,y0:.14,
+      then:model=>model.traverse(mesh=>{ if(mesh.isMesh) mesh.userData.noBake=true; }),
+    });
+  }
   // 整面玻璃（細框）＋中間自動門
   rbox(W-.2,.82,.025,mat('#d6f0f2',{transparent:true,opacity:.3,roughness:.05}),cx,.14,fz-.02,.004);
   for(const x of [cx-1.05,cx-.55,cx+.55,cx+1.05]) rbox(.025,.82,.035,'#d5d8de',x,.14,fz-.01,.004);
