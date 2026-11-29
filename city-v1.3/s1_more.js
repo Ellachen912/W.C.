@@ -380,8 +380,37 @@ function drawJupLogo(g,cx,cy,r,text=true){ g.fillStyle='#7fcfb0'; g.beginPath();
   for(const [y,h,c] of [[-.48,.1,'#f2c38a'],[-.27,.14,'#e9a66a'],[0,.09,'#f2c38a'],[.19,.07,'#e9a66a']]){ g.fillStyle=c; g.fillRect(cx-r,cy-r*.16+y*r,2*r,h*r); }
   g.fillStyle='#d9603e'; g.beginPath(); g.ellipse(cx+r*.2,cy-r*.07,r*.13,r*.07,0,0,7); g.fill(); g.restore();
   if(text){ g.fillStyle='#ffffff'; g.textAlign='center'; g.textBaseline='middle'; g.font=`bold ${r*.28}px "Noto Sans CJK TC",sans-serif`; g.fillText('木星商店',cx,cy+r*.6); } }
+const MART_GREEN='#296c58', MART_MINT='#81bda4', MART_CREAM='#fff1d9', MART_CORAL='#e68c70';
+function martOrbit(g,x,y,r){
+  g.save();
+  g.translate(x,y);
+  g.rotate(-.35);
+  g.fillStyle=MART_CREAM;
+  g.beginPath(); g.arc(0,0,r*.73,0,Math.PI*2); g.fill();
+  g.strokeStyle=MART_CORAL; g.lineWidth=r*.20;
+  g.beginPath(); g.ellipse(0,0,r*1.08,r*.43,0,0,Math.PI*2); g.stroke();
+  g.fillStyle=MART_CREAM;
+  g.beginPath(); g.arc(r*1.13,-r*.52,r*.11,0,Math.PI*2); g.fill();
+  g.restore();
+}
+const martBand=rectTex(1024,128,(g,w,h)=>{
+  g.fillStyle=MART_GREEN; g.fillRect(0,0,w,h);
+  g.fillStyle=MART_CORAL; g.fillRect(0,h-12,w,12);
+  martOrbit(g,w*.19,h*.46,h*.42);
+  g.fillStyle=MART_CREAM;
+  g.textAlign='center'; g.textBaseline='middle'; g.font='bold 79px Arial,sans-serif';
+  g.fillText('JUPITER MART',w*.57,h*.48,w*.65);
+});
+const martPylon=rectTex(256,256,(g,w,h)=>{
+  g.fillStyle=MART_GREEN; g.fillRect(0,0,w,h);
+  g.fillStyle=MART_CORAL; g.fillRect(0,h-17,w,17);
+  martOrbit(g,w/2,h*.32,54);
+  g.fillStyle=MART_CREAM; g.textAlign='center'; g.textBaseline='middle';
+  g.font='bold 34px Arial,sans-serif'; g.fillText('JUPITER',w/2,h*.66);
+  g.font='bold 28px Arial,sans-serif'; g.fillText('MART',w/2,h*.81);
+});
 function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄荷綠色調、不用太多台灣特色——一層樓的現代店面
-  const MINT='#7fcfb0', MINT2='#5fb894', WALL='#efe3c8';
+  const MINT=MART_MINT, MINT2=MART_GREEN;
   halfPad(paveMat('cvpave',squareTiles('#e6e2da','#c9c3b8')));   // 門口灰白方磚（11-19 15:05）
   scaled(1.25,()=>{
   const W=2.6, D=1.05, cx=-.3, cz=-.7, fz=cz+D/2, h=1.1;
@@ -401,11 +430,17 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
   rbox(W-.2,.82,.025,mat('#d6f0f2',{transparent:true,opacity:.3,roughness:.05}),cx,.14,fz-.02,.004);
   for(const x of [cx-1.05,cx-.55,cx+.55,cx+1.05]) rbox(.025,.82,.035,'#d5d8de',x,.14,fz-.01,.004);
   for(const x of [cx-.25,cx+.25]) rbox(.03,.82,.04,MINT2,x,.14,fz,.004); rbox(.5,.03,.04,MINT2,cx,.95,fz,.004);
-  // 薄荷綠招牌帶：繞前面和兩側，正面白字「木星商店」
-  const band=rectTex(1024,128,(g,w,hh)=>{ g.fillStyle=MINT; g.fillRect(0,0,w,hh); g.fillStyle='#ffffff'; g.textAlign='center'; g.textBaseline='middle'; g.font=`bold ${hh*.6}px "Noto Sans CJK TC",sans-serif`; g.fillText('木星商店',w*.55,hh*.54); g.fillStyle='#fff8ea'; g.beginPath(); g.arc(w*.2,hh/2,hh*.46,0,7); g.fill(); drawJupLogo(g,w*.2,hh/2,hh*.42,false); });
-  texBox(W+.08,.3,.08,band,MINT,cx,h+.1,fz+.01); for(const sx of [-1,1]) rbox(.08,.3,D+.06,MINT,cx+sx*(W/2+.0),h-.05,cz,.01);
-  rbox(W+.12,.06,D+.12,'#f4f1ea',cx,h+.25,cz,.01);                                            // 白色屋簷線
-  rbox(1.2,.04,.45,'#f4f1ea',cx,.98,fz+.22,.01); rbox(1.22,.03,.47,MINT,cx,1.02,fz+.22,.005);   // 門口薄雨庇
+  // 深綠店招、薄荷綠雨棚與沿側牆延伸的珊瑚橘細線。
+  texBox(W+.08,.3,.08,martBand,MART_GREEN,cx,h+.1,fz+.01);
+  for(const sx of [-1,1]){
+    rbox(.08,.3,D+.06,MART_GREEN,cx+sx*(W/2),h-.05,cz,.01);
+    rbox(.084,.028,D+.06,MART_CORAL,cx+sx*(W/2),h-.05,cz,.004);
+  }
+  rbox(W+.12,.06,D+.12,MART_CREAM,cx,h+.25,cz,.01);
+  rbox(1.2,.04,.45,MART_CREAM,cx,.98,fz+.22,.01);
+  rbox(1.22,.03,.47,MINT,cx,1.02,fz+.22,.005);
+  rbox(1.22,.025,.018,MART_CORAL,cx,1.002,fz+.454,.004);
+  rbox(.52,.012,.16,MART_GREEN,cx,.105,fz+.10,.004);
   for(const dx of [-.6,.6]) kit(CITY,cx+dx,cz-.15,{node:'1286_Air_Conditioner005',w:.3,y0:h+.28});
   // 參考日本便利商店（家長 10:08 說參考 LAWSON；只學格局，不用它的商標和藍色）：門口不放桌椅；分類垃圾桶有標示；前面畫停車格；路邊一支立柱招牌；店裡亮燈
   rbox(W-.3,.03,D-.3,mat('#fffbe8',{emissive:0xfff2c0,emissiveIntensity:.8}),cx,1.06,cz,.005);   // 天花板燈（從玻璃看進去是亮的）
@@ -417,7 +452,7 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
   rbox(1.62,.092,.82,mat('#a9a8a4',{roughness:.95}),cx-.2,0,fz+.98,.01);   // 停車格那塊淺灰柏油
   for(let i=0;i<=3;i++) rbox(.03,.095,.6,'#ffffff',cx-.95+i*.5,0,fz+1.0,.004); for(let i=0;i<3;i++) rbox(.3,.1,.07,'#c9ced6',cx-.7+i*.5,0,fz+.78,.01);   // 停車格＋車擋
   { const px=-1.75, pz=.75; cyl(.05,.05,1.6,'#d5d8de',px,0,pz,10);                                 // 路邊立柱招牌
-    texBox(.62,.62,.1,rectTex(256,256,(g,w,hh)=>{ g.fillStyle='#fff8ea'; g.fillRect(0,0,w,hh); drawJupLogo(g,w/2,hh/2,w*.46); }),MINT2,px,1.6,pz); }
+    texBox(.62,.62,.1,martPylon,MART_GREEN,px,1.6,pz); }
   bikeDock(1.55,-.6,3);
   for(const [x,z,k,c] of [[-2.3,-1.0,.55],[2.3,-1.05,.55,'#6fc463'],[-1.9,.3,.42,'#6fc463']]) tree(x,z,k,c);
 }); }
