@@ -96,7 +96,7 @@ export const TYPES={
   dino:T('恐龍博物館','nature',{size:2,maxLv:1,req:[['art',1]],hallLv:4}), zoo:T('動物園','nature',{size:2,maxLv:1,req:[['ranch',2]]}),
   observatory:T('天文台','astro',{size:2,cost:C(5,3),req:[['library',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-28 08:16：市政廳 Lv4 才開放 */
   // 醫療與安全（家長 11-20 23:16：醫院改成市政廳 Lv3 就開放）
-  hospital:T('醫院','med',{cost:C(5,3),req:[['hall',3]],cap:'hall'}), firedept:T('消防總局','med',{req:[['water',1],['firestation',1]],soon:1,hallLv:4}), police:T('警察總部','med',{req:[['home',1],['policebox',1]],soon:1,hallLv:4}),   /* 家長 11-28 08:20：改名消防總局、警察總部，市政廳 Lv4 才開放 */
+  hospital:T('醫院','med',{cost:C(5,3),req:[['hall',3]],cap:'hall'}), firedept:T('消防總局','med',{req:[['water',1],['firestation',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}), police:T('警察總部','med',{req:[['home',1],['policebox',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}),   /* 家長 11-28 08:20：改名消防總局、警察總部，市政廳 Lv4 才開放 */
   // 其他區（半格）
   clinic:T('診所','other',{size:'half',maxLv:1,cost:[0,4],req:[['home',1]]}), conv:T('便利商店','other',{size:'half',maxLv:1,cost:[0,4],req:[['home',1]]}),
   park:T('社區公園','other',{maxLv:2,cost:C(4,2),req:{1:[['home',1]],2:[['home',2]]}})   /* 家長 11-13：公園改一整格（蓋在其他區會佔上下兩個半格） */,
