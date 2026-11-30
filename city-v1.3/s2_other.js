@@ -250,7 +250,7 @@ function hall(cx,cz,w,d,h,parent,{plaque=true,roofH=null,double=false}={}){ cons
   return g; }
 function temple(lv,legacyHalf=false){
   if(legacyHalf) halfPad(TP.pad);
-  else hexPad(TP.pad,.45,.09,0);
+  else hexPad(TP.pad,.47,.09,0);
   const outer=ROOT;
   const model=grp(0,0,0);
   const fit=legacyHalf?1:TEMPLE_FIT[lv];
