@@ -147,7 +147,7 @@ function fireHQ(){
   const pos=pad.geometry.attributes.position,uv=pad.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++) uv.setXY(i,pos.getX(i)*.87,pos.getZ(i)*.87);
   uv.needsUpdate=true;
-  for(const side of [-1,1]) for(const [x,z] of [[1.25,2.67],[1.71,2.67],[2.92,-.94]]) stoneBollard(side*x,z);
+  for(const side of [-1,1]) for(const [x,z] of [[.97,2.67],[1.71,2.67],[2.92,-.94]]) stoneBollard(side*x,z);
 
   garageWing(-1);
   garageWing(1);

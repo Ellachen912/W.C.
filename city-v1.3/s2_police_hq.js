@@ -98,7 +98,12 @@ function roofDetails(plan){
   const pos=roof.geometry.attributes.position, uv=roof.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++) uv.setXY(i,pos.getX(i)*.68,pos.getZ(i)*.68);
   uv.needsUpdate=true;
-  for(const side of [-1,1]) for(const [x,z] of [[1.16,2.85],[1.62,2.85],[2.46,1.79]]) stoneBollard(side*x,z);
+  // 正面與斜邊等距，中央留給行人。
+  const cornerX=1.82, frontZ=2.89, interval=.86;
+  for(const side of [-1,1]){
+    stoneBollard(side*(cornerX-interval),frontZ);
+    for(let i=0;i<3;i++) stoneBollard(side*(cornerX+i*interval/2),frontZ-i*interval*Math.sqrt(3)/2);
+  }
 
   for(const side of [-1,1]){
     const skylight=new THREE.Group();
