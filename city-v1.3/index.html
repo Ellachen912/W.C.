@@ -237,7 +237,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { BUILDINGS } from './buildings.js';
-import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName } from './data.js';
+import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=zoo1';
 import { rotors, POWER_LV } from './s1_power_all.js';
@@ -507,7 +507,7 @@ const tilePos=id=>{ const h=hexes.find(x=>x.id===id); return {x:h.x,z:h.z}; };
 function plotPos(pid,rec){   // 建築或空地的中心：半格上下切（A 上、B 下），上面那半轉 180 度讓門口對上面的路；整格建築蓋在半格上就放在整格中間；佔 2 格放在兩格中間
   const p=PLOTS[pid], c=tilePos(p.tile), ty=rec&&TYPES[rec.t];
   if(ty&&ty.size===2&&rec.occ&&rec.occ[0]){ const o=tilePos(rec.occ[0]); let dx=o.x-c.x, dz=o.z-c.z; if(dx<0){ dx=-dx; dz=-dz; } return {x:(c.x+o.x)/2,z:(c.z+o.z)/2,rot:Math.atan2(-dz,dx)}; }   /* 佔 2 格：群組轉到兩格排列的方向（建築的 x 沿著兩格，正門朝前） */
-  if(p.half&&!(ty&&ty.size==='full')&&!(rec&&rec.t==='temple'&&rec.lv>=2)) return {x:c.x,z:c.z+p.side*H*.24,rot:p.side<0?Math.PI:0};
+  if(p.half&&(ty?.size!=='full'||legacyTempleHalf(pid,rec))) return {x:c.x,z:c.z+p.side*H*.24,rot:p.side<0?Math.PI:0};
   return c;
 }
 function halfShape(side){ const k=Math.abs(side), sg=Math.sign(side), s=new THREE.Shape(), pts=[[-R*k,0],[-R/2*k,-sg*H/2*k],[R/2*k,-sg*H/2*k],[R*k,0]]; pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y)); s.closePath(); return s; }
@@ -527,7 +527,7 @@ const TOPH=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP
 /* 整格建築的六角底盤（家長 11-13 09:46）：市政廳草地、市長的家淺石板、學校米色、菜園牧場泥土色；四座基礎建設不鋪；一之一 7 棟自己畫 */
 const PAD={hall:'#a9d98a',mayor:'#e9e2d3',school:'#e6dccb',garden:'#b9946a',ranch:'#c9a77a'};
 /* 底盤很薄，舊建築原本貼地的東西（跑道、廣場）才不會被蓋住 */
-function drawType(t,lv){ if(t==='aquarium'){ drawAquarium(); return; } if(t==='dino'){ drawDinosaurMuseum(); return; } if(PAD[t]) L.hexPad(PAD[t],.42,.004,-.005); if(S1B[t]) S1B[t][lv-1][2](); else BUILDINGS[t].levels.find(x=>x.lv===lv).fn(); }
+function drawType(t,lv,legacyHalf=false){ if(t==='aquarium'){ drawAquarium(); return; } if(t==='dino'){ drawDinosaurMuseum(); return; } if(PAD[t]) L.hexPad(PAD[t],.42,.004,-.005); if(t==='temple') S1B[t][lv-1][2](legacyHalf); else if(S1B[t]) S1B[t][lv-1][2](); else BUILDINGS[t].levels.find(x=>x.lv===lv).fn(); }
 /* 測試模式：家長看每一棟逐級長大的樣子、試著蓋在別的格子，不動存檔 */
 const TM={on:false,b:{}};
 const curB=()=>TM.on?TM.b:S.b;
@@ -612,8 +612,8 @@ function renderCity(){
         g.userData.joinedCampus=true;
         campusBase(g,Math.hypot(first.x-second.x,first.z-second.z)/2);
       }
-      if(PLOTS[pid]&&PLOTS[pid].half&&HALF_FIT[rec.t]&&!(rec.t==='temple'&&rec.lv>=2)){   // 半格建築往前收，背面不要和另一半背靠背（家長 11-19 13:08）
-        const [a,k]=HALF_FIT[rec.t], inner=new THREE.Group(); inner.position.z=a; inner.scale.z=k; g.add(inner); g.userData.fit=[a,k];   /* 11-27 A-0：人物路線用畫圖座標，換算時要知道往前收了多少 */ L.setRoot(inner); drawType(rec.t,rec.lv);
+      if(PLOTS[pid]&&PLOTS[pid].half&&HALF_FIT[rec.t]&&(rec.t!=='temple'||legacyTempleHalf(pid,rec))){   // 半格建築往前收，背面不要和另一半背靠背（家長 11-19 13:08）
+        const [a,k]=HALF_FIT[rec.t], inner=new THREE.Group(); inner.position.z=a; inner.scale.z=k; g.add(inner); g.userData.fit=[a,k];   /* 11-27 A-0：人物路線用畫圖座標，換算時要知道往前收了多少 */ L.setRoot(inner); drawType(rec.t,rec.lv,legacyTempleHalf(pid,rec));
         for(const m of [...inner.children]) if(m.isMesh&&m.geometry&&m.geometry.type==='ExtrudeGeometry'){ inner.remove(m); g.add(m); }   // 底盤（半格石板）維持原大小、原位置
         L.setRoot(g); }
       else if(rec.t==='zoo'){
@@ -660,7 +660,7 @@ function renderCity(){
         });
       }
       else drawType(rec.t,rec.lv);
-      if(PLOTS[pid]&&PLOTS[pid].half&&!(TYPES[rec.t]&&TYPES[rec.t].size==='full')&&!(rec.t==='temple'&&rec.lv>=2)) backHedge();   // 半格背面和另一半之間：一排矮樹籬＋兩盆小盆栽（家長 11-19 15:05）
+      if(PLOTS[pid]&&PLOTS[pid].half&&(TYPES[rec.t]?.size!=='full'||legacyTempleHalf(pid,rec))) backHedge();   // 半格背面和另一半之間：一排矮樹籬＋兩盆小盆栽（家長 11-19 15:05）
       return g; },pos.x,pos.z);
     lotTags.push(addTag(esc(shownName(B,pid)),'Lv'+rec.lv,'',new THREE.Vector3(pos.x,TOPH(rec.t,rec.lv),pos.z),()=>tapBuilding(pid),pid));
   }

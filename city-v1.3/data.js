@@ -103,9 +103,9 @@ export const TYPES={
   /* 家長 11-20 23:16：消防站、派出所改成市政廳 Lv2 就開放；11-21 07:09：只能蓋在 HEX-042（上下哪一半自己選） */
   firestation:T('消防站','other',{size:'half',maxLv:1,cost:[0,4],req:[['hall',2]],only:'HEX-042'}),
   policebox:T('派出所','other',{size:'half',maxLv:1,cost:[0,4],req:[['hall',2]],only:'HEX-042'}),
-  temple:T('台灣傳統廟','other',{size:'half',maxLv:2,cost:C(4,2),req:[['home',1]],grow:1,stage:2}),
+  temple:T('台灣傳統廟','biz',{maxLv:2,cost:C(4,2),req:[['home',1]],grow:1,stage:2}),
   stationery:T('文具店','other',{size:'half',maxLv:1,cost:[0,4],req:[['school',1]],stage:2}),
-  bookstore:T('書店','other',{maxLv:1,cost:[0,5],req:[['library',1]]}),
+  bookstore:T('書店','biz',{maxLv:1,cost:[0,5],req:[['library',1]]}),
   // 交通（家長 11-19：碼頭只能蓋在 HEX-051；11-20 23:01：火車站只能蓋在 HEX-047）
   pier:T('碼頭','trans',{cost:C(5,3),req:{2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-051'}),
   train:T('火車站','trans',{cost:C(5,3),req:{1:[['pier',1]],2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-047'}),
@@ -142,6 +142,9 @@ export function reqText(st){
   return st.need>1?`要先把${nameOfT(st.t)}升到 Lv${st.need}`:`要先蓋好${nameOfT(st.t)}`; }
 export const unmet=(B,t,lv)=>reqList(t,lv).map(it=>reqState(B,it)).filter(s=>!s.ok);
 /* 廟：同一格另一半 */
+export const TEMPLE_OFFSET=-1.05;
+export const TEMPLE_FIT=[1,.94,.84];
+export const legacyTempleHalf=(pid,rec)=>PLOTS[pid]?.half&&rec?.t==='temple'&&rec.lv===1&&!rec.occ?.length;
 export const otherHalf=pid=>{ const p=PLOTS[pid]; return p&&p.half?p.tile+'-'+(p.side<0?'B':'A'):null; };
 /* 這塊地是不是某種建築的專用地、這種建築有沒有指定的格子 */
 function onlyWhy(t,p){ const ty=TYPES[t], ol=TILE_ONLY[p.tile];
@@ -205,7 +208,7 @@ function normalize(j){
       if(MOVED[pid]&&MOVED[pid][r.t]) pid=MOVED[pid][r.t];
       const rec={t:r.t,lv:int(r.lv,1,TYPES[r.t].maxLv)}; const nm=cleanName(r.name); if(nm) rec.name=nm;
       const p=PLOTS[pid];
-      if(!p||p.zone!==TYPES[r.t].zone||onlyWhy(r.t,p)){ homeless.push(rec); continue; }
+      if(!p||(p.zone!==TYPES[r.t].zone&&!(p.zone==='other'&&p.half&&r.t==='temple'))||onlyWhy(r.t,p)){ homeless.push(rec); continue; }
       if(Array.isArray(r.occ)) rec.occ=r.occ.filter(x=>PLOTS[x]||TILE[x]).slice(0,2);
       if(TYPES[r.t].size===2&&PAIR[p.tile]) rec.occ=[PAIR[p.tile]];
       out.b[pid]=rec; }

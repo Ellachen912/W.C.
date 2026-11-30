@@ -4,12 +4,13 @@
                            Lv2 長大佔一整格（三川門＋廣場＋大香爐＋兩層屋頂正殿＋兩側廂房、一串紅燈籠、大榕樹）
    文具店（半格、1 級、最多 1 間）：奶油黃透天厝、騎樓下彩色貨架、門口筆記本和蠟筆展示台、兩台扭蛋機、屋頂一支大鉛筆，招牌「木星文具店」
    座標同 s1_more.js 的半格：建地中心為原點、正門朝 +z（朝外面的路）；半格是梯形，後面（z≈-1.55）寬約 ±4，前面（z≈1.7）寬約 ±1.9。
-   廟 Lv2 佔整格：整格中心在半格中心往後 H*.24（OZ），用 grp(0,0,OZ) 包起來畫，可用範圍約半徑 3.3。 */
+   廟新建時兩級都佔整格；舊存檔的半格 Lv1 沿用原刻度。 */
 import * as THREE from 'three';
-import { ROOT, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, puff, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
+import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, puff, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
+import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js';
 
-const WHITE='#f6f3ec', OZ=-Math.sqrt(3)*4.2*.24;
+const WHITE='#f6f3ec';
 const em=(c,i=.6)=>mat(c,{emissive:new THREE.Color(c),emissiveIntensity:i});
 const glass=mat('#a8dcf0',{roughness:.15,metalness:.1,emissive:0x1d4a5c,emissiveIntensity:.15});
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
@@ -247,8 +248,25 @@ function hall(cx,cz,w,d,h,parent,{plaque=true,roofH=null,double=false}={}){ cons
   if(double){ const ry=.18+h+.24+(roofH||h*.55)*.62; rbox(w*.55,.32,d*.35,TP.red,0,ry-.1,.04,.02,g); plate(caiTex,w*.55,.08,0,ry+.06,.04+d*.175+.005,0,g); templeRoof(w*.78,d*.55,(roofH||h*.55)*.75,0,ry+.2,.04,g); }   // 重簷
   for(const s of [-1,1]) lantern(s*(w/2-.22),.18+h-.02,fz+.3,1,g);
   return g; }
-function temple(lv){
-  if(lv<2){ halfPad(TP.pad);
+function temple(lv,legacyHalf=false){
+  if(legacyHalf) halfPad(TP.pad);
+  else hexPad(TP.pad,.45,.09,0);
+  const outer=ROOT;
+  const model=grp(0,0,0);
+  const fit=legacyHalf?1:TEMPLE_FIT[lv];
+  model.scale.set(fit,1,fit);
+  if(!legacyHalf) outer.userData.fit=[0,fit,fit];
+  setRoot(model);
+  try { templeContents(lv,legacyHalf); }
+  finally { setRoot(outer); }
+}
+
+function templeContents(lv,legacyHalf){
+  if(lv<2){
+    if(!legacyHalf){
+      rbox(2.19,.026,2.10,'#e6dccb',0,.10,1.69,.02);
+      for(const x of [-1.80,1.80]) tree(x,1.88,.53,'#77ab6c');
+    }
     hall(0,-.55,2.0,1.4,1.0,null);
     censer(0,1.0,1); for(const s of [-1,1]) lion(s*1.5,1.15,0,.9);   /* 11-19 22:2x：石獅原本壓在龍柱上，往外往前移開 */
     for(const s of [-1,1]) cyl(.025,.025,1.5,'#7a5a3a',s*1.5,.1,.95,6); { const pts=[]; }   // 兩根竹竿掛燈籠串
@@ -256,8 +274,7 @@ function temple(lv){
     for(const [x,z,k,c] of [[-2.9,-1.15,.65],[2.9,-1.15,.6,'#4fa86a'],[-2.1,.6,.45,'#6fc463']]) tree(x,z,k,c);
     bush(1.9,.75,.5,'#ff8fa3'); return; }
   // Lv2：長大佔一整格（三川門＋廣場＋大香爐＋兩層屋頂正殿＋兩側廂房）
-  const G=grp(0,0,OZ); const prev=ROOT;
-  hexPad(TP.pad,.42,.09,0).position.z=OZ;
+  const G=grp(0,0,OZ);
   rbox(4.6,.03,2.6,'#e6dccb',0,.11,OZ+.3,.01);   /* 11-19 18:59：石板原本和地基同高會閃，抬高一點 */                                                // 廣場石板
   hall(0,-1.85,2.4,1.3,1.15,G,{double:true});                                                 // 正殿（兩層屋頂）
   for(const s of [-1,1]){ const w=hall(s*2.5,-.15,1.3,.9,.8,G,{plaque:false}); w.rotation.y=-s*Math.PI/2; }   // 兩側廂房（正面朝廣場）
@@ -316,5 +333,5 @@ function stationery(){
 }
 
 export const POLICE_LV=[['policebox','派出所 Lv1',policebox,'half']], POLICE_TOP=[0,2.97];
-export const TEMPLE_LV=[['temple','台灣傳統廟 Lv1',()=>temple(1),'half'],['temple2','台灣傳統廟 Lv2',()=>temple(2),'whole']], TEMPLE_TOP=[0,2.6,3.8];
+export const TEMPLE_LV=[['temple','台灣傳統廟 Lv1',legacyHalf=>temple(1,legacyHalf),'whole'],['temple2','台灣傳統廟 Lv2',()=>temple(2),'whole']], TEMPLE_TOP=[0,2.6,3.8];
 export const STATIONERY_LV=[['stationery','文具店 Lv1',stationery,'half']], STATIONERY_TOP=[0,3.6];

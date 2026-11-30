@@ -34,7 +34,7 @@ export function createVisits(o){
 
   /* ---------- 路線檔 → 世界座標 ---------- */
   const lvOf=(file,lv)=>{ let best=null; for(const k of Object.keys(file.lv).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=file.lv[k]; return best; };
-  const toW=(g,x,z)=>{ const f=g.userData.fit; return g.localToWorld(V(x,0,f?f[0]+f[1]*z:z)); };
+  const toW=(g,x,z)=>{ const f=g.userData.fit; return g.localToWorld(V(x*(f?.[2]??1),0,f?f[0]+f[1]*z:z)); };
   /* 從上一點高度＋0.3 往下量（最多量到 0.6 深）；沒碰到就是人行道高度 */
   function probe(g,p,prevY,climb=.3){ const top=prevY+climb; ray.set(V(p.x,top,p.z),DOWN); ray.far=top+.3;   /* climb：往上最多爬多高（坐的位置只量椅子下面的地板） */
     const h=ray.intersectObject(g,true).find(i=>i.object.isMesh&&visible(i.object)&&!i.object.userData.noRay);

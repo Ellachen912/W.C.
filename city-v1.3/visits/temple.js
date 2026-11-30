@@ -1,9 +1,8 @@
-/* s2_other.js draws Lv2 in its own group shifted by OZ. Lv1 is in
-   untransformed half-plot coordinates; the core applies HALF_FIT and rotation. */
+import { TEMPLE_OFFSET as OZ } from '../data.js';
+
 const adults=['奶奶','爺爺','菜籃'];
 const vip=['市長','Avery'];
 const noChildren=['小孩','小女孩'];
-const OZ=-Math.sqrt(3)*4.2*.24;
 
 function temple({at,door,gate,approach,court,censer,steps,lion}){
   const hall=[...gate,...approach,...steps].map(at);
