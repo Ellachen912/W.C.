@@ -141,6 +141,7 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 .lvc{font-size:18px;color:#2b86b8;margin-top:4px}
 .ba{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 8px}
 .ba figure{margin:0;flex:1;min-width:0}.ba img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#bfe6f6;display:block}
+.card-building-icon{width:110px;height:110px;object-fit:contain;display:block;margin:0 auto 6px}
 .ba figcaption{font-size:14px;color:var(--muted);margin-top:4px}.ba>span{font-size:26px;color:var(--accent)}
 .lvd{font-size:15px;line-height:1.45;margin:6px 4px 4px}
 .lvbox .go{font:inherit;font-size:20px;min-height:50px;width:100%;margin-top:8px;border:0;border-radius:18px;background:var(--accent);color:#fff;cursor:pointer}
@@ -691,18 +692,66 @@ function tapPlot(pid){ if(PLOTS[pid]&&PLOTS[pid].zone==='none'&&!TM.on){ setHi([
   setHi([pid]); flyTo(plotPos(pid)); if(TM.on) UI.testPlace(pid); else UI.openPlot(pid,pend); }
 
 /* ---------- 拍照（升級前後對照）、彈一下 ---------- */
-const cam2=new THREE.PerspectiveCamera(32,1,1,320);
-function snap(pos,k){   // 從固定角度拍一張這棟建築的小圖（不影響畫面，下一格就會畫回來）
-  const W=canvas.clientWidth,H=canvas.clientHeight; cam2.aspect=W/H; cam2.updateProjectionMatrix();
-  for(const id in lots) for(const d of lots[id].detail||[]) d[0].visible=true;   /* 拍照是從近的地方拍，小零件要畫出來（下一次檢查會再照距離收起來） */
-  cam2.position.set(pos.x+9*k,12*k+1,pos.z+17*k); cam2.lookAt(pos.x,1.2*k+.6,pos.z); renderer.render(scene,cam2);
-  const side=Math.min(W,H)*.9, px=renderer.getPixelRatio(), out=document.createElement('canvas'); out.width=out.height=260; const g=out.getContext('2d');
-  g.fillStyle='#bfe6f6'; g.fillRect(0,0,260,260); g.drawImage(canvas,(W-side)/2*px,(H-side)/2*px,side*px,side*px,0,0,260,260); return out.toDataURL('image/jpeg',.82);
+// 建築圖示只畫該地塊，不把周圍道路、鄰居或天空一起截入。
+const iconScene=new THREE.Scene();
+iconScene.add(new THREE.HemisphereLight(0xfff7ee,0xaca28d,2.0));
+const iconSun=new THREE.DirectionalLight(0xffeed4,2.4);
+iconSun.position.set(-4,8,5);
+iconScene.add(iconSun);
+const iconCamera=new THREE.OrthographicCamera();
+function lotIcon(pid,size=260){
+  const entry=lots[pid], lot=entry?.g;
+  if(!lot?.parent) return '';
+  const parent=lot.parent, position=lot.position.clone(), quaternion=lot.quaternion.clone();
+  const hidden=(entry.detail||[]).map(item=>item[0]).filter(mesh=>!mesh.visible);
+  hidden.forEach(mesh=>{ mesh.visible=true; });
+  try{
+    iconScene.add(lot);
+    lot.position.set(0,0,0); lot.quaternion.identity();
+    const bounds=new THREE.Box3().setFromObject(lot);
+    if(bounds.isEmpty()) return '';
+    const center=bounds.getCenter(new THREE.Vector3());
+    const span=Math.max(bounds.getSize(new THREE.Vector3()).length(),.5)*.52;
+    const dims=renderer.getDrawingBufferSize(new THREE.Vector2());
+    const aspect=dims.x/dims.y;
+    const x=span*Math.max(1,aspect), y=span*Math.max(1,1/aspect);
+    Object.assign(iconCamera,{left:-x,right:x,top:y,bottom:-y,near:.01,far:100});
+    iconCamera.position.copy(center).add(new THREE.Vector3(12,12,21));
+    iconCamera.lookAt(center); iconCamera.updateProjectionMatrix();
+    renderer.render(iconScene,iconCamera);
+    const out=document.createElement('canvas'); out.width=out.height=size;
+    const side=Math.min(dims.x,dims.y);
+    out.getContext('2d').drawImage(canvas,(dims.x-side)/2,(dims.y-side)/2,side,side,0,0,size,size);
+    return out.toDataURL('image/png');
+  } finally {
+    parent.add(lot);
+    lot.position.copy(position); lot.quaternion.copy(quaternion);
+    for(const o of hidden) o.visible=false;
+  }
+}
+async function readyLotIcon(pid){
+  const lot=lots[pid];
+  if(!lot) return '';
+  const deadline=performance.now()+2600;
+  while(lots[pid]===lot){
+    let loading=!!lot.wait, failed=false;
+    lot.g.traverse(o=>{
+      for(const key of ['aquarium','zoo','dinosaurPark']){
+        loading ||= o.userData[key]==='loading';
+        failed ||= o.userData[key]==='error';
+      }
+    });
+    if(failed) return '';
+    if(!loading) return lotIcon(pid);
+    if(performance.now()>=deadline) return '';
+    await new Promise(resolve=>setTimeout(resolve,60));
+  }
+  return '';
 }
 const bounces=[];
 function bounce(pid){ const g=groupOf[pid]; if(g&&!reduceMotion) bounces.push({g,t:0}); }
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-UI=initUI({L,camera,BUILDINGS,TOPH,renderCity,flyTo,snap,bounce,plotPos,setHi,curB,TM});
+UI=initUI({L,camera,BUILDINGS,renderCity,flyTo,lotIcon,readyLotIcon,bounce,plotPos,setHi,curB,TM});
 
 /* ---------- 測試模式（家長 19:48）：一進去 10 棟全部擺好、Lv1；點建築，名牌右邊出現 −／＋ 升降級；點空地可以試蓋別的 ---------- */
 const tmc=document.getElementById('tmc'); let tmSel=null;
@@ -875,7 +924,7 @@ renderer.setAnimationLoop(()=>{
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
 });
 window.__ready=true;
-window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
+window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
 </script>
 </body>
 </html>

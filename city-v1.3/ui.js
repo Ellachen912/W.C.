@@ -13,7 +13,7 @@ const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['
   ['文化',['art','music','aquarium','gym']],['自然科學',['dino','zoo','observatory']],['交通',['pier','train','airport']]];
 /* 家長 11-20 23:33～23:36：商業區不蓋百貨公司、觀光飯店；商店街改叫老街；書店搬到其他區；運動併進文化；「自然、科學與遊樂」改叫「自然科學」 */
 
-export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bounce, plotPos, setHi, curB, TM }){
+export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, readyLotIcon, bounce, plotPos, setHi, curB, TM }){
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,24 +91,23 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
       const a=-Math.PI/2+(i-2.5)*.5, d=50+Math.random()*30; e.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1.1)`,opacity:0}],{duration:800,easing:'ease-out'}).onfinish=()=>e.remove(); }
   }
   /* 蓋好／升級瞬間：全螢幕大字、前後對照、彩帶 */
-  function levelUp(pid,lv,before,after,done){
+  function levelUp(pid,lv,before,done){
     const r=S.b[pid], stage=r.t==='hall'?STAGES[lv]:'';
     chime(); setTimeout(()=>chime(),420); confetti(70);
     const o=document.createElement('div'); o.className='lvup';
-    o.innerHTML=`<div class="lvsc" style="width:min(380px,100%)"><div class="lvbox"><div class="lvt">${S.b[pid].name?esc(S.b[pid].name):zt(nameOfT(r.t))}${zt(lv>1?' 升到 Lv'+lv:' 蓋好了')}！</div>${stage?`<div class="lvc">${zt('城市變成「'+stage+'」')}</div>`:''}<div class="ba"><figure><img alt="" src="${before}"><figcaption>${zt(lv>1?'升級前':'空地')}</figcaption></figure><span aria-hidden="true">➜</span><figure><img alt="" src="${after}"><figcaption>Lv${lv}</figcaption></figure></div><div class="lvd">${ruby(textOf(r.t,'lv',lv))}</div><button class="go" type="button">${zt('太棒了')}</button></div></div>`;
+    o.innerHTML=`<div class="lvsc" style="width:min(380px,100%)"><div class="lvbox"><div class="lvt">${S.b[pid].name?esc(S.b[pid].name):zt(nameOfT(r.t))}${zt(lv>1?' 升到 Lv'+lv:' 蓋好了')}！</div>${stage?`<div class="lvc">${zt('城市變成「'+stage+'」')}</div>`:''}<div class="ba"><figure><img alt="" src="${before}"><figcaption>${zt(lv>1?'升級前':'空地')}</figcaption></figure><span aria-hidden="true">➜</span><figure><img data-after alt="" src="thumbs/${r.t}.png"><figcaption>Lv${lv}</figcaption></figure></div><div class="lvd">${ruby(textOf(r.t,'lv',lv))}</div><button class="go" type="button">${zt('太棒了')}</button></div></div>`;
     document.body.appendChild(o); fitBox(o.querySelector('.lvbox')); o.querySelector('button').onclick=()=>{ o.remove(); done(); };
+    readyLotIcon(pid).then(src=>{ if(src&&o.isConnected) o.querySelector('[data-after]').src=src; }).catch(()=>{});
   }
-  const kOf=(t,lv)=>Math.max(1,TOPH(t,lv)/3.2);
   /* 真的升級：扣木星、存檔、重畫城市、慶祝 */
   function doUp(pid,back){
     const r=S.b[pid], ty=TYPES[r.t], nl=r.lv+1, c=ty.cost[nl];
     if(whyNoUp(S.b,pid)||S.stars<c) return;
-    const pos=plotPos(pid,r), k=kOf(r.t,nl);
+    const pos=plotPos(pid,r);
     closeSheet(); flyTo(pos,r.t);
-    const before=snap(pos,k);
+    const before=lotIcon(pid)||`thumbs/${r.t}.png`;
     S.stars-=c; r.lv=nl; if(ty.grow&&nl===2){ const o=otherHalf(pid); if(o) r.occ=[o]; } save(); renderCity();   // 廟長大：佔滿整格
-    const after=snap(pos,k);
-    window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,nl,before,after,()=>{ bounce(pid); openCard(pid,back); });
+    window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,nl,before,()=>{ bounce(pid); openCard(pid,back); });
   }
   /* 真的蓋：在這塊地放一棟 Lv1 */
   function doBuild(pid,t,sure){
@@ -117,12 +116,11 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
       openSheet(`<h2>${zt('確定要蓋在這裡嗎？')}</h2><p>${zt('蓋在這裡，廟就不能升級了。')}</p><button class="go" id="sureY" type="button">${zt('確定要蓋')}</button><button class="go alt" id="sureN" type="button">${zt('不要，換一塊地')}</button>`);
       $('sureY').onclick=()=>doBuild(pid,t,true); $('sureN').onclick=()=>{ closeSheet(); setHi(eligible(t),true); pending=t; }; return; } }
     const rec={t,lv:1}; if(ok.occ.length) rec.occ=ok.occ;
-    const pos=plotPos(pid,rec), k=kOf(t,1);
+    const pos=plotPos(pid,rec);
     closeSheet(); setHi([]); pending=null; flyTo(pos,t);
-    const before=snap(pos,k);
+    const before='thumbs/empty-plot.svg';
     S.stars-=c; S.b[pid]=rec; save(); renderCity();
-    const after=snap(pos,k);
-    window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,1,before,after,()=>{ bounce(pid); openCard(pid); });
+    window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,1,before,()=>{ bounce(pid); openCard(pid); });
   }
   /* 建築卡片：介紹、這一級做什麼、小知識、升級按鈕；名字旁邊的小筆可以改名 */
   function openCard(pid,back){
@@ -132,7 +130,7 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
     openSheet(`<h2>${nameHtml(B,pid)}　Lv${lv} <button class="pen" id="pen" type="button" aria-label="改名字">✎</button></h2><div class="sub">${zt(r.t==='hall'?STAGES[lv]:'第 '+lv+' 級')}${r.name?'・本來叫'+esc(nameOfT(r.t)):''}</div><div class="lvs" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`
       
       +(lv>=max?`<button class="go" disabled type="button">${zt('已經升到最高級了')}</button>`:`<button class="go${why?' soft':''}" id="goBtn" type="button">${why?'':UPI}${zt('升到')} Lv${lv+1}　${J} ${next}</button><div class="why">${zt(why)}${why?'<br><small>'+zt('點按鈕看看要先做什麼')+'</small>':''}</div>`)   /* 家長 11-14：升級按鈕放在最上面，不用滑到最下面 */
-      +`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
+      +thumb(r.t,'card-building-icon')+`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
     if($('exploreBtn')) $('exploreBtn').onclick=()=>exploreView(r.t,()=>openCard(pid,back)); $('exploreLog').onclick=()=>exploreLog(()=>openCard(pid,back));
     const gb=$('goBtn'); if(gb) gb.onclick=()=>why?needView(r.t,lv+1,pid):doUp(pid,back);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
     $('pen').onclick=()=>renameView(pid,()=>openCard(pid,back));
