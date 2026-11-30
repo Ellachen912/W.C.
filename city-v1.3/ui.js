@@ -5,6 +5,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS } from './data.js';
 import { TEXT } from './texts.js';
 import { ZY } from './zy.js';
+import { kitReady } from './s1_kit.js';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home']],['基礎建設',['power','water','sewage','trash']],
@@ -100,7 +101,7 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
   }
   const kOf=(t,lv)=>Math.max(1,TOPH(t,lv)/3.2);
   /* 真的升級：扣木星、存檔、重畫城市、慶祝 */
-  function doUp(pid,back){
+  async function doUp(pid,back){
     const r=S.b[pid], ty=TYPES[r.t], nl=r.lv+1, c=ty.cost[nl];
     if(whyNoUp(S.b,pid)||S.stars<c) return;
     const pos=plotPos(pid,r), k=kOf(r.t,nl);
@@ -111,7 +112,7 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
     window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,nl,before,after,()=>{ bounce(pid); openCard(pid,back); });
   }
   /* 真的蓋：在這塊地放一棟 Lv1 */
-  function doBuild(pid,t,sure){
+  async function doBuild(pid,t,sure){
     const ty=TYPES[t], c=ty.cost[1], ok=canPlace(S.b,t,pid); if(ok.why) return; if(S.stars<c){ needView(t,1); return; }
     { const o=otherHalf(pid), r0=o&&S.b[o]; if(!sure&&r0&&TYPES[r0.t].grow&&r0.lv===1&&r0.lv<TYPES[r0.t].maxLv){   /* 家長 11-18：Lv1 廟旁邊的半格要蓋東西，先問一下 */
       openSheet(`<h2>${zt('確定要蓋在這裡嗎？')}</h2><p>${zt('蓋在這裡，廟就不能升級了。')}</p><button class="go" id="sureY" type="button">${zt('確定要蓋')}</button><button class="go alt" id="sureN" type="button">${zt('不要，換一塊地')}</button>`);
@@ -121,6 +122,7 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
     closeSheet(); setHi([]); pending=null; flyTo(pos,t);
     const before=snap(pos,k);
     S.stars-=c; S.b[pid]=rec; save(); renderCity();
+    await kitReady();  // 等建築 GLB 完成載入後再拍升級後小圖
     const after=snap(pos,k);
     window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,1,before,after,()=>{ bounce(pid); openCard(pid); });
   }
