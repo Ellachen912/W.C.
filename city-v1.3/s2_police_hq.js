@@ -1,7 +1,6 @@
 /* 警察總部：一格六角地。正門朝 +z，兩翼沿街角向後展開。 */
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, mat, hexPad, wallMat, roofUV, canvasTex, stoneTex, texMat, flag } from './lib.js';
-import { stoneBollard } from './street-bollard.js';
 import { cityTree } from './trees.js';
 
 const brick='#c49372', stone='#f0e1c9', plinth='#c9b79d', rose='#a8775c';
@@ -98,12 +97,6 @@ function roofDetails(plan){
   const pos=roof.geometry.attributes.position, uv=roof.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++) uv.setXY(i,pos.getX(i)*.68,pos.getZ(i)*.68);
   uv.needsUpdate=true;
-  // 正面與斜邊等距，中央留給行人。
-  const cornerX=1.84, frontZ=2.84, interval=1.06;
-  for(const side of [-1,1]){
-    stoneBollard(side*(cornerX-interval),frontZ);
-    for(let i=0;i<3;i++) stoneBollard(side*(cornerX+i*interval/2),frontZ-i*interval*Math.sqrt(3)/2);
-  }
 
   for(const side of [-1,1]){
     const skylight=new THREE.Group();

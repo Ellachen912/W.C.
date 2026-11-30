@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { ROOT, add, canvasTex, cyl, mat, rbox, stoneTex, texMat } from './lib.js';
 import { kit } from './s1_kit.js';
-import { stoneBollard } from './street-bollard.js';
 
 const radius=3.90;
 const front=radius*Math.sqrt(3)/2;
@@ -78,7 +77,6 @@ function bookstore(){
   surface([[-.64,1.38],[.64,1.38],[.73,front],[-.73,front]],.110,walk);
   for(const side of [-1,1]){
     surface([[2.04,-1.55],[2.71,-1.22],[3.18,-.4],[2.69,1.12],[2.16,1.38]].map(([x,z])=>[side*x,z]),.109,garden);
-    stoneBollard(side*.93,3.02);
   }
 
   rbox(.61,.055,.225,'#8d6150',-1.77,.315,2.45,.01);
