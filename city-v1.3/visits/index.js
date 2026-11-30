@@ -4,7 +4,7 @@
 export const LIST=['bakery',
   'conv','clinic','stationery','policebox','firestation','breakfast','boba','icecream','burger','japanese',   // B-1
   'hall','mayor','school','library','hospital','firedept','police',   // B-2
-  'art','bank','temple','market','nightmarket',   // B-3
+  'art','bank','bookstore','temple','market','nightmarket',   // B-3
   'park','home','pier','garden','orchard','tea','ranch',   // B-4
   'power','water','sewage','trash','train','gym','observatory',   // B-5
 ];

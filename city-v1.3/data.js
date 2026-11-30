@@ -105,7 +105,7 @@ export const TYPES={
   policebox:T('派出所','other',{size:'half',maxLv:1,cost:[0,4],req:[['hall',2]],only:'HEX-042'}),
   temple:T('台灣傳統廟','other',{size:'half',maxLv:2,cost:C(4,2),req:[['home',1]],grow:1,stage:2}),
   stationery:T('文具店','other',{size:'half',maxLv:1,cost:[0,4],req:[['school',1]],stage:2}),
-  bookstore:T('書店','other',{size:'half',maxLv:1,req:[['library',1]],soon:1}),
+  bookstore:T('書店','other',{maxLv:1,cost:[0,5],req:[['library',1]]}),
   // 交通（家長 11-19：碼頭只能蓋在 HEX-051；11-20 23:01：火車站只能蓋在 HEX-047）
   pier:T('碼頭','trans',{cost:C(5,3),req:{2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-051'}),
   train:T('火車站','trans',{cost:C(5,3),req:{1:[['pier',1]],2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-047'}),
