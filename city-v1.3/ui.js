@@ -108,6 +108,7 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
     closeSheet(); flyTo(pos,r.t);
     const before=snap(pos,k);
     S.stars-=c; r.lv=nl; if(ty.grow&&nl===2){ const o=otherHalf(pid); if(o) r.occ=[o]; } save(); renderCity();   // 廟長大：佔滿整格
+    await kitReady();  // 等建築模型載入完成，再拍升級後小圖
     const after=snap(pos,k);
     window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,nl,before,after,()=>{ bounce(pid); openCard(pid,back); });
   }
@@ -122,7 +123,7 @@ export function initUI({ L, camera, BUILDINGS, TOPH, renderCity, flyTo, snap, bo
     closeSheet(); setHi([]); pending=null; flyTo(pos,t);
     const before=snap(pos,k);
     S.stars-=c; S.b[pid]=rec; save(); renderCity();
-    await kitReady();  // 等建築 GLB 完成載入後再拍升級後小圖
+    await kitReady();  // 等建築模型載入完成，再拍建造後小圖
     const after=snap(pos,k);
     window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,1,before,after,()=>{ bounce(pid); openCard(pid); });
   }
