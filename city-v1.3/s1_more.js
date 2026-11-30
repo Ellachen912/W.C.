@@ -419,7 +419,6 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
   // 市場包的貨架套用原模型變換，合併幾何時會跑位。沿後牆內側擺放。
   for(const [node,x,z,depth] of [
     ['Freezer_tall_grocery',-.75,-.24,.3],
-    ['Grocery_Stagger',-.05,-.2,.4],
     ['SodaDispenser',.75,-.25,.28],
   ]){
     kit(MKT,cx+x,cz+z,{node,d:depth,y0:.14,
