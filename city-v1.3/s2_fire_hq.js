@@ -1,6 +1,7 @@
 /* 木星消防總局：整格六角地，雙翼車庫朝連接正門的兩段街面。 */
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, mat, hexPad, wallMat, stoneTex, texMat, canvasTex, tree, flag, tiledHip } from './lib.js';
+import { stoneBollard } from './street-bollard.js';
 import { kit } from './s1_kit.js';
 
 const brick='#ba7665', clay='#9c594f', cream='#f3e6d3', stone='#cbbb9f';
@@ -55,7 +56,7 @@ function garageWing(side){
   const masonry=wallMat(brick,w,1.08);
   // 真正挖空的車庫，從兩側街面均可看見車輛。
   rbox(w,.031,d,'#9d9291',0,0,0,.012,g);
-  rbox(w,1.10,.12,masonry,0,.03,-front+.06,.016,g);
+  rbox(w,1.10,.12,masonry,0,.03,-front+.06,.006,g);
   for(const x of [-1.025,1.025]){
     rbox(.27,1.1,d,masonry,x,.03,0,.023,g);
     rbox(.16,1.00,.13,stone,x*.90,.031,front+.018,.012,g);
@@ -146,6 +147,7 @@ function fireHQ(){
   const pos=pad.geometry.attributes.position,uv=pad.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++) uv.setXY(i,pos.getX(i)*.87,pos.getZ(i)*.87);
   uv.needsUpdate=true;
+  for(const side of [-1,1]) for(const [x,z] of [[1.25,2.67],[1.71,2.67],[2.92,-.94]]) stoneBollard(side*x,z);
 
   garageWing(-1);
   garageWing(1);
@@ -196,7 +198,7 @@ function fireHQ(){
 
   // 後方訓練塔：連續磚身、白色樓層線腳與低調的四角壓頂。
   const towerZ=-.90;
-  rbox(.92,3.40,.90,wallMat(clay,.92,3.4),0,.105,towerZ,.045);
+  rbox(.92,3.40,.90,wallMat(clay,.92,3.4),0,.105,towerZ,.007);
   for(const y of [1.01,1.92,2.78]){
     rbox(.98,.075,.96,cream,0,y,towerZ,.005);
     windowPanel(0,y+.17,towerZ+.46,.29,.39);

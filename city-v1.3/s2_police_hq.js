@@ -1,6 +1,7 @@
 /* 警察總部：一格六角地。正門朝 +z，兩翼沿街角向後展開。 */
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, mat, hexPad, wallMat, roofUV, canvasTex, stoneTex, texMat, flag } from './lib.js';
+import { stoneBollard } from './street-bollard.js';
 import { cityTree } from './trees.js';
 
 const brick='#c49372', stone='#f0e1c9', plinth='#c9b79d', rose='#a8775c';
@@ -97,6 +98,7 @@ function roofDetails(plan){
   const pos=roof.geometry.attributes.position, uv=roof.geometry.attributes.uv;
   for(let i=0;i<uv.count;i++) uv.setXY(i,pos.getX(i)*.68,pos.getZ(i)*.68);
   uv.needsUpdate=true;
+  for(const side of [-1,1]) for(const [x,z] of [[1.16,2.85],[1.62,2.85],[2.46,1.79]]) stoneBollard(side*x,z);
 
   for(const side of [-1,1]){
     const skylight=new THREE.Group();
