@@ -40,3 +40,9 @@
 - 膚色（家長 12:52、12:54）：people.js 膚色清單拿掉 #ffd9c0（太白），改成 #f2c4a2、#e8b48e（新）、#d9a27c；固定用 #ffd9c0 的阿姨、小孩、小女孩、奶奶改 #f2c4a2；vip_avery.js Avery 膚色 #ffdcc6 → #f2c4a2。
 - 測試：無頭瀏覽器（非實機）。遊戲載入無錯誤、運動中心 Lv1／Lv2、手機大小畫面點小人物對話框正常。
 - 11-27 15:30 海生館整合（家長在 Artifact 確認後上傳）：新增 aq_fix.js（stripAquariumGround 移除 City soil/sidewalk/sports zone、aquariumPad 石板地、aquariumLift 墊高、中文招牌、whaleSpout 鯨魚噴水：每 7 秒噴 1.8 秒、高約 0.3）；s2_aquarium.js 接上；models/aquarium-animated.glb 換成瘦身版（工具 aq_slim.py：拿掉地台與英文字、正面材質頂點沿法線外推 1.5mm 修 z-fighting、珊瑚減面、頂點色合併材質，約 34 個 draw call、3.65 萬三角形）。data.js：aquarium cost [0,7]、stage 2；reqList 支援 hallLv，海生館與運動中心 hallLv:4。
+
+## 2026-12-01（建造小圖、建造樹第四階段）
+- 用正式城市的 lotIcon（跟 11-30 同一套：只拍那一塊地、裁到內容、400×400 透明底）重拍所有建築，和 thumbs/ 比對。舊圖還沒換的：派出所、消防站（11-28 換新模型）、菜園（11-28 加木柵）、便利商店（11-29 木星超商招牌），四張已換。警察總部、消防總局、海生館、動物園、恐龍博物館、珍珠奶茶店、書店與現在的模型一致。
+- ui.js：小圖網址加 ?v=THUMB_V（1201），iPad 才會重新下載；index.html 引用 ui.js?v=lv4gate1。
+- ui.js 建造樹：hallLv:4（海生館、運動中心、恐龍博物館、天文台、消防總局、警察總部）分成第三組，放最右邊，前面隔「市政廳 Lv4 開放」（比照 Lv3）。原本恐龍博物館沒有 stage:2，被排在第一階段。
+- 測試：無頭瀏覽器 1180×820（非實機）。動物園仍只要牧場 Lv2，留在第一階段（data.js 沒有 hallLv）。
