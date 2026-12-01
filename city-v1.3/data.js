@@ -93,7 +93,7 @@ export const TYPES={
   music:T('音樂廳','culture',{req:[['art',1]],soon:1}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
   gym:T('運動中心','culture',{size:2,maxLv:2,cost:[0,5,4],req:[['school',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-27 12:17：改成 2 格（Lv1 運動公園：專業跳水游泳池＋網球場；Lv2 加木星棒球場） */
   /* 自然科學（家長 11-28 01:20：只放恐龍博物館、動物園，各佔 2 格；植物園、兒童遊戲公園拿掉。08:16：恐龍博物館要市政廳 Lv4） */
-  dino:T('恐龍博物館','nature',{size:2,maxLv:1,req:[['art',1]],hallLv:4}), zoo:T('動物園','nature',{size:2,maxLv:1,req:[['ranch',2]]}),
+  dino:T('恐龍博物館','nature',{size:2,maxLv:1,req:[['art',1]],hallLv:4}), zoo:T('動物園','nature',{size:2,maxLv:1,req:[['ranch',2]],hallLv:4})   /* 12-01 家長：動物園也要市政廳 Lv4 才開放 */,
   observatory:T('天文台','astro',{size:2,cost:C(5,3),req:[['library',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-28 08:16：市政廳 Lv4 才開放 */
   // 醫療與安全（家長 11-20 23:16：醫院改成市政廳 Lv3 就開放）
   hospital:T('醫院','med',{cost:C(5,3),req:[['hall',3]],cap:'hall'}), firedept:T('消防總局','med',{req:[['water',1],['firestation',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}), police:T('警察總部','med',{req:[['home',1],['policebox',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}),   /* 家長 11-28 08:20：改名消防總局、警察總部，市政廳 Lv4 才開放 */
