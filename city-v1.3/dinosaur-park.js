@@ -66,18 +66,6 @@ function terrain(lot,displayBase) {
     rock(lot,x,.16,z,.20,.14,.15,'#8eaf72');
     rock(lot,x+.12,.12,z-.05,.13,.085,.095,'#a5bf80');
   }
-  const fossil=group(lot,'Fossil dig table');
-  L.rbox(.70,.10,.59,'#b6815c',1.47,.065,-.43,.04,fossil);
-  L.rbox(.62,.037,.51,'#e5c78e',1.47,.161,-.43,.015,fossil);
-  branch(fossil,[1.28,.204,-.49],[1.63,.204,-.38],.026,'#fff0cb');
-  for(const [x,z] of [[1.28,-.49],[1.63,-.38]]){
-    for(const dz of [-.030,.030]) rock(fossil,x,.206,z+dz,.043,.028,.034,'#fff0cb');
-  }
-  for(const s of [-1,1]){
-    const z=1.92,x=s*.82;
-    L.rbox(.51,.048,.19,'#c98d55',x,.205,z,.019,lot);
-    for(const dx of [-.17,.17]) L.rbox(.048,.135,.15,'#727365',x+dx,.071,z,.016,lot);
-  }
   L.setRoot(previousRoot);
 }
 

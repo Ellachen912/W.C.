@@ -19,10 +19,10 @@ export const WORK={ 清潔隊員:['trash'], 警察:['policebox'], 消防員:['fi
   郵差:['hall'], 公車司機:['hall'], 建築工人:['power','water','sewage'], 農夫:['garden','orchard','tea'], 牧場主人:['ranch'], 船長:['pier'], 列車長:['train'],
   畫家:['art'], 太空人:['observatory'], '小黃帽＋書包':['school'], 老師:['school'] };
 export const FREE={ 清潔隊員:['park','nightmarket'], 警察:['bank','train','nightmarket'], 消防員:['water','conv'], 醫生:['breakfast','conv'], 護士:['breakfast','conv'],
-  廚師:['market'], 郵差:['home','bank','library'], 公車司機:['train'], 建築工人:['breakfast','conv'], 農夫:['market'], 牧場主人:['market'], 船長:['market'], 畫家:['park'],
-  '小黃帽＋書包':['stationery','library','icecream','park','observatory'], 老師:['library','art','observatory'], 菜籃:['market','bakery','conv','temple'],
-  背包:['library','bank','art','train','pier','observatory'], 遛狗:['park','market',...FOOD], 嬰兒車:['park','market',...FOOD] };
-const OLD=['temple','park','clinic','breakfast'], KID=['park','icecream','gym'], ADULT=['conv','market','bank','bakery','burger','japanese','park','hall','gym'];
+  廚師:['market'], 郵差:['home','bank','library'], 公車司機:['train'], 建築工人:['breakfast','conv'], 農夫:['market'], 牧場主人:['market'], 船長:['market','aquarium'], 畫家:['park'],
+  '小黃帽＋書包':['stationery','library','icecream','park','observatory','dino','zoo','aquarium'], 老師:['library','art','observatory','dino','zoo','aquarium'], 菜籃:['market','bakery','conv','temple'],
+  背包:['library','bank','art','train','pier','observatory','dino','zoo','aquarium'], 遛狗:['park','market','zoo',...FOOD], 嬰兒車:['park','market','zoo',...FOOD] };
+const OLD=['temple','park','clinic','breakfast','zoo'], KID=['park','icecream','gym','dino','zoo','aquarium'], ADULT=['conv','market','bank','bakery','burger','japanese','park','hall','gym','dino','zoo','aquarium'];
 const NIGHT_OK=['home','mayor','hospital','nightmarket'];
 
 export function createVisits(o){
@@ -162,7 +162,7 @@ export function createVisits(o){
       const sit=v.act==='sit', k=sit?(P.sitK!=null?P.sitK:(v.standing?0:1)):0;
       if(v.faceW) turnTo(o3,Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z),dt);
       const ground=v.pts[v.pts.length-1].y; if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=ground+(v.seatY-drop-ground)*k; }
-      const ex={act:v.act,sit:sit&&!v.standing}; if(v.act==='look'&&v.faceW) ex.look={x:v.faceW.x,z:v.faceW.z};
+      const ex={act:v.act,sit:sit&&!v.standing}; if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
       /* 同一桌兩個人：聊天 */
       const mate=sit&&v.st&&v.st.pair&&active().find(x=>x!==w&&x.vis.pid===v.pid&&x.vis.phase==='stay'&&x.vis.st&&x.vis.st.pair===v.st.pair);
       if(mate&&!v.standing){ const both=(k>=1||!sit)&&(!mate.vis.act||mate.vis.act!=='sit'||(mate.P.sitK!=null?mate.P.sitK:1)>=1);

@@ -665,6 +665,7 @@ function applyResidentMotion(d,dt,st,umbrella){
       const nod=cycle>2.15&&cycle<3.15;
       d.head.rotation.y+=k*(nod?0:.18*Math.sin(time*1.45));
       if(nod) d.head.rotation.x+=k*.29*Math.sin((cycle-2.15)*Math.PI*2)**2;
+      if(st.up) d.head.rotation.x-=k*st.up;   /* 12-02 抬頭看高處（恐龍） */
       break;
     }
     case 'chat':
