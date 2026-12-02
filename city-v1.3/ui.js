@@ -7,7 +7,7 @@ import { TEXT } from './texts.js';
 import { ZY } from './zy.js';
 
 /* 建造選單的分類（同一類可能在好幾區） */
-const THUMB_V='1204';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
+const THUMB_V='1205';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
   ['商業與生活',['market','street','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
