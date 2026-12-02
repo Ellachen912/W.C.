@@ -30,7 +30,10 @@ function chimney(x,z,h,lv){              // 白綠條紋煙囪：一級比一級
   for(let i=0;i<n;i++) cyl(.3-i*.008,.31-i*.008,h/n,i%2?P.main:WHITE,x,.2+i*h/n,z,22);
   const top=.2+h; cyl(.28-n*.008,.28-n*.008,.1,'#9aa3b2',x,top,z,22);
   if(lv>=3){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.3-n*.008,.035,8,32),led('#7dff8a',0x3cff5a))); r.rotation.x=Math.PI/2; r.position.set(x,top-.15,z); trashBlink.push(r); }
-  puff(x,top+.1,z,{color:lv>=2?'#ffffff':'#8f9096',op:lv>=2?.72:.85,r:.2,rise:1.3});   // 會動的煙：Lv1 灰、Lv2 起洗過變白
+  // 會動的煙：Lv1 灰、Lv2 起洗過變白。兩股錯開、一股大一股小，越往上越大越淡，往右飄一點，看起來像一團團蓬蓬的煙
+  const sc=lv>=2?'#ffffff':'#8f9096', so=lv>=2?.6:.7;
+  puff(x,top+.1,z,{color:sc,op:so,r:.36,rise:2.3,drift:1.0,n:9,speed:.17,sy:.88});
+  puff(x-.05,top+.05,z+.08,{color:lv>=2?'#e9eef0':'#a9aab0',op:so*.8,r:.24,rise:1.9,drift:.55,n:6,speed:.21,sy:.9});
 }
 function hall(cx,cz,W,D,H){               // 焚化爐廠房：白牆＋草綠圓弧屋頂，正面大卸料門
   rbox(W+.16,.16,D+.16,'#d9d2c4',cx,0,cz,.04); rbox(W,H,D,P.wall,cx,.16,cz,.04);
@@ -95,10 +98,22 @@ function recycleYard(cx,cz){              // Lv2 回收場（在廠房右邊）�
       else sphere(.05,['#ffffff','#9b6a3c','#5bb04f'][k%3],px,.13,pz,{roughness:.15}); } });
   // 後面的輸送帶（沿著後牆，比分格高一點），上面的東西會往右走
   const y=.62, x0=cx-W/2+.1, x1=cx+W/2-.1, bz=cz-D/2+.22;
-  rbox(x1-x0,.05,.24,'#4d4a63',(x0+x1)/2,y,bz,.02);
+  rbox(x1-x0,.05,.3,'#4d4a63',(x0+x1)/2,y,bz,.02);
+  for(const sz of [-.16,.16]) rbox(x1-x0,.09,.025,'#9aa3b2',(x0+x1)/2,y,bz+sz,.01);            // 兩邊護欄，東西才不會掉下來
   for(const x of [x0+.1,cx,x1-.1]) cyl(.02,.02,y,'#9aa3b2',x,0,bz,6);
-  [['#d9b77a','box'],['#8fd3f0','bottle'],['#c8ccd4','can'],['#ffffff','glass']].forEach(([c,k],i)=>{ const m=k==='box'?rbox(.12,.07,.1,c,0,0,0,.02):sphere(.05,c,0,0,0);
-    m.position.set(x0+.1+i*(x1-x0-.2)/4,y+.1,bz); drops.push({d:m,curve:new THREE.LineCurve3(new THREE.Vector3(x0+.1,y+.1,bz),new THREE.Vector3(x1-.1,y+.1,bz)),o:i/4}); });
+  for(const x of [x0,x1]) cyl(.07,.07,.3,'#6d6a7d',x,y-.01,bz,14).rotation.x=Math.PI/2;       // 兩頭的滾輪
+  const lane=new THREE.LineCurve3(new THREE.Vector3(x0+.05,y+.04,bz),new THREE.Vector3(x1-.05,y+.04,bz));
+  const N=12, clr=mat('#3c3a50');
+  for(let i=0;i<N;i++){ const c=rbox(.035,.012,.28,clr,0,0,0,.004); drops.push({d:c,curve:lane,o:i/N}); }   // 皮帶上的橫條，會跟著動，看起來才像履帶在轉
+  const kinds=[['#d9b77a','box'],['#8fd3f0','bottle'],['#c8ccd4','can'],['#9fd68f','glass'],['#e9dcc0','box'],['#8fd3f0','bottle'],['#e5484d','can'],['#ffffff','glass']];
+  const hi=y+.04, M=kinds.length;
+  kinds.forEach(([c,k],i)=>{ let m;
+    if(k==='box') m=rbox(.17,.1,.14,c,0,0,0,.02);
+    else if(k==='bottle'){ m=add(new THREE.Mesh(new THREE.CapsuleGeometry(.045,.13,4,10),mat(c,{transparent:true,opacity:.88}))); m.rotation.z=Math.PI/2; }
+    else if(k==='can'){ m=cyl(.05,.05,.11,c,0,0,0,14); m.rotation.z=Math.PI/2; }
+    else m=sphere(.065,c,0,0,0,{roughness:.15});
+    const cu=new THREE.LineCurve3(new THREE.Vector3(x0+.1,hi+.06,bz+((i%3)-1)*.04),new THREE.Vector3(x1-.1,hi+.06,bz+((i%3)-1)*.04));
+    drops.push({d:m,curve:cu,o:i/M}); });
   beam([cx-W/2-.35,.9,cz-.9],[x0,y+.05,bz],.06,'#9aa3b2',8);                   // 從廠房接過來的輸送帶
 }
 function canBricks(x,z){                   // 壓好的鋁罐磚
