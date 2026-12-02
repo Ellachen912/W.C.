@@ -74,7 +74,7 @@ async function show(value){
   model.traverse(o=>{if(o.isMesh&&o.visible) triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
   document.body.dataset.triangles=triangles;
   document.body.dataset.level=level;
-  document.querySelector('#caption').textContent=level===1?'中央走道兩側種萵苣和番茄，旁邊是加工小屋。':'兩層都用水耕架種菜，藍色管線把營養液送回水槽。';
+  document.querySelector('#caption').textContent=level===1?'中央走道兩側種萵苣和番茄，灑水器會定時啟動。':'兩層水耕架會輪流短暫噴水，兩台無人機各走不同航線。';
   for(const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed',String(+b.dataset.level===level));
   reset();
 }
