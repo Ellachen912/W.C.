@@ -848,10 +848,25 @@ function stopFollow(){ if(follow){ controls.enabled=follow.enabled; follow=null;
 function followTick(dt){
   if(!follow) return false;
   const o=follow.p.obj; if(!o.parent){ stopFollow(); return false; }
+  /* 家長 12-02：跟隨的人走進建築（開始淡掉、看不見）時，鏡頭停在門外等，不跟著鑽進建築裡（會變黑）；人走出來再繼續跟 */
+  let hidden=!o.visible||!!follow.p._fm; for(let q=o.parent;q&&!hidden;q=q.parent) if(!q.visible) hidden=true;
+  if(hidden) return true;
   o.getWorldPosition(followTarget); followTarget.y+=.62;
+  /* 家長 12-02：人走進建築的地（去店裡、上台階、坐椅子）時，鏡頭改站在「建築外面那一側」看著他，
+     不再站在他前面（他朝門走的時候，前面就是建築裡面，鏡頭會鑽進牆裡變黑）；也抬高一點看得到門口 */
+  const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), vg=vv&&groupOf[vv.pid];
+  if(vg&&(vv.phase!=='go'||vv.i>=vv.bi)){
+    vg.getWorldPosition(followWant); let ang=Math.atan2(followTarget.x-followWant.x,followTarget.z-followWant.z);
+    if(Math.hypot(followTarget.x-followWant.x,followTarget.z-followWant.z)<.4) ang=vg.rotation.y;   // 人在建築正中間時，看正門那一側
+    if(follow.vang==null) follow.vang=ang; follow.vang+=Math.atan2(Math.sin(ang-follow.vang),Math.cos(ang-follow.vang))*(1-Math.exp(-dt*2));
+    const el=Math.max(follow.elev,22*Math.PI/180), dir=follow.vang+follow.yaw, hz=follow.distance*Math.cos(el);
+    followOffset.set(Math.sin(dir)*hz,follow.distance*Math.sin(el),Math.cos(dir)*hz);
+  } else {
+  follow.vang=null;
   const el=follow.elev, az=FOLLOW_AZIMUTH+follow.yaw, horizontal=follow.distance*Math.cos(el);   /* yaw、elev：拖曳轉出來的角度 */
   followOffset.set(-horizontal*Math.sin(az),follow.distance*Math.sin(el),horizontal*Math.cos(az));
   followOffset.applyAxisAngle(THREE.Object3D.DEFAULT_UP,o.rotation.y);
+  }
   followWant.copy(followTarget).add(followOffset);
   const k=1-Math.exp(-dt*6);
   controls.target.lerp(followTarget,k); camera.position.lerp(followWant,k);
@@ -882,7 +897,7 @@ if(previewAquarium){
   controls.target.set(pos.x,2,pos.z); camera.position.set(pos.x+4,6.5,pos.z+10.8); controls.update();
 }
 renderCity();
-let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, get renderer(){ return renderer; }, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
+let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
