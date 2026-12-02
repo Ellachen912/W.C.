@@ -859,8 +859,8 @@ function followTick(dt){
     vg.getWorldPosition(followWant); let ang=Math.atan2(followTarget.x-followWant.x,followTarget.z-followWant.z);
     if(Math.hypot(followTarget.x-followWant.x,followTarget.z-followWant.z)<.4) ang=vg.rotation.y;   // 人在建築正中間時，看正門那一側
     if(follow.vang==null) follow.vang=ang; follow.vang+=Math.atan2(Math.sin(ang-follow.vang),Math.cos(ang-follow.vang))*(1-Math.exp(-dt*2));
-    const el=Math.max(follow.elev,22*Math.PI/180), dir=follow.vang+follow.yaw, hz=follow.distance*Math.cos(el);
-    followOffset.set(Math.sin(dir)*hz,follow.distance*Math.sin(el),Math.cos(dir)*hz);
+    const el=Math.max(follow.elev,42*Math.PI/180), dd=Math.max(follow.distance,5), dir=follow.vang+follow.yaw+.35, hz=dd*Math.cos(el);
+    followOffset.set(Math.sin(dir)*hz,dd*Math.sin(el),Math.cos(dir)*hz);
   } else {
   follow.vang=null;
   const el=follow.elev, az=FOLLOW_AZIMUTH+follow.yaw, horizontal=follow.distance*Math.cos(el);   /* yaw、elev：拖曳轉出來的角度 */
