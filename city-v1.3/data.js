@@ -90,7 +90,7 @@ export const TYPES={
   street:T('老街','biz',{req:[['home',1],['conv',1]],soon:1}),
   // 文化（家長 11-20 23:36：運動區併進文化區）
   art:T('美術館','culture',{maxLv:1,cost:[0,7],req:[['library',1]],stage:2}),
-  music:T('音樂廳','culture',{maxLv:1,req:[['art',1]]}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
+  music:T('音樂廳','culture',{maxLv:1,cost:[0,7],req:[['art',1]]}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
   gym:T('運動中心','culture',{size:2,maxLv:2,cost:[0,5,4],req:[['school',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-27 12:17：改成 2 格（Lv1 運動公園：專業跳水游泳池＋網球場；Lv2 加木星棒球場） */
   /* 自然科學（家長 11-28 01:20：只放恐龍博物館、動物園，各佔 2 格；植物園、兒童遊戲公園拿掉。08:16：恐龍博物館要市政廳 Lv4） */
   dino:T('恐龍博物館','nature',{size:2,maxLv:1,cost:[0,7],req:[['art',1]],hallLv:4}), zoo:T('動物園','nature',{size:2,maxLv:1,cost:[0,7],req:[['ranch',2]],hallLv:4})   /* 12-01 家長：動物園也要市政廳 Lv4 才開放 */,
