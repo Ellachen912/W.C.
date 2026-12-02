@@ -247,7 +247,7 @@ import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
 import { TRASH_LV, trashBlink } from './s1_trash.js';
 import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
-import { binLids } from './s1_trash.js';
+import { binLids, animBinLids } from './s1_trash.js';
 import { initLife } from './life.js?v=zoo1';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine1';
@@ -908,7 +908,7 @@ renderer.setAnimationLoop(()=>{
     for(const d of L.drops) d.d.position.copy(d.curve.getPoint((t*.7+d.o)%1));
     L.animPuffs(t);                                                                    // 煙一團一團往上飄
     for(const f of L.anims) if(seen(f)) f(t,dt);                                                   // 建築裡的小動畫（時鐘、鐘、波紋、蝴蝶、鞦韆…）
-    binLids.forEach((lid,i)=>{ const k=((t/1.8-i)%3+3)%3; lid.rotation.x=k<1?-1.15*Math.sin(Math.PI*k):0; });   // 回收桶輪流掀蓋
+    animBinLids(t);                                                                     // 回收桶輪流掀蓋
   } else L.animPuffs(0);
   for(let i=bounces.length-1;i>=0;i--){ const b=bounces[i]; b.t+=dt; const e=Math.sin(Math.PI*Math.min(1,b.t/.7))*Math.exp(-b.t*1.5); b.g.scale.set(1+.04*e,1+.14*e,1+.04*e); if(b.t>.8){ b.g.scale.set(1,1,1); bounces.splice(i,1); } }
   if(bakeQ.length) bakeSome(8);
@@ -921,7 +921,7 @@ renderer.setAnimationLoop(()=>{
   if(bounces.length) shadowDirty=true;
   if(shadowDirty){ renderer.shadowMap.needsUpdate=true; shadowDirty=false; }
   // Adjust framing independently of OrbitControls distance to avoid accumulating zoom.
-  const heliZoom=1/(1+.32*(reduce||follow?0:heliCamPull(groupOf[selPid])));
+  const heliZoom=1/(1+.45*(reduce||follow?0:heliCamPull(groupOf[selPid])));
   if(camera.zoom!==heliZoom){ camera.zoom=heliZoom; camera.updateProjectionMatrix(); }
   renderer.render(scene,camera);
   const W=innerWidth,H2=innerHeight;

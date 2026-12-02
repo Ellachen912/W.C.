@@ -20,7 +20,7 @@ button[aria-pressed="true"]{background:#245e60;color:#fff}button[hidden]{display
 <button data-shop="fire">消防總局</button><button data-shop="pier">碼頭</button><button data-shop="trash">垃圾處理中心</button>
 </header>
 <canvas aria-label="3D 建築預覽"></canvas>
-<footer><button id="play">起飛</button><button id="belt" hidden>看分類履帶</button><span id="status" role="status">載入模型中…</span></footer>
+<footer><button id="play">起飛</button><button id="belt" hidden>看分類履帶</button><button id="bins" hidden>看回收桶</button><span id="status" role="status">載入模型中…</span></footer>
 <script type="module">
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -29,9 +29,10 @@ import { kitReady } from '../city-v1.3/s1_kit.js';
 import { bakeLot } from '../city-v1.3/perf.js';
 import { FIRE_HQ_LV, heliTap, heliCamPull } from '../city-v1.3/s2_fire_hq.js';
 import { PIER_LV, pierTap } from '../city-v1.3/s2_pier.js';
-import { trash } from '../city-v1.3/s1_trash.js';
+import { trash, binLids, animBinLids } from '../city-v1.3/s1_trash.js';
 
 const canvas=document.querySelector('canvas');
+const bins=document.querySelector('#bins');
 const play=document.querySelector('#play'), belt=document.querySelector('#belt'), status=document.querySelector('#status');
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(35,1,.05,150);
 const renderer=new T.WebGLRenderer({canvas,antialias:true});
@@ -53,7 +54,8 @@ const clock=new T.Clock();
 function frame(){
   if(shop==='fire'){controls.target.set(.4,2.1,.4);camera.position.set(8,8,12);}
   if(shop==='pier'){controls.target.set(1,.15,3.25);camera.position.set(4.2,3.2,8.7);}
-  if(shop==='trash'&&close){controls.target.set(2,.65,.03);camera.position.set(2.75,1.35,3.1);}
+  if(shop==='trash'&&close==='belt'){controls.target.set(2,.52,.25);camera.position.set(3.05,3.15,4.3);}
+  if(shop==='trash'&&close==='bins'){controls.target.set(-1.98,.33,.7);camera.position.set(-3.8,1.8,3.8);}
   if(shop==='trash'&&!close){controls.target.set(0,2.5,0);camera.position.set(9,7,13);}
   if(camera.aspect<1) camera.position.sub(controls.target).multiplyScalar(close?1.65:1.4).add(controls.target);
   controls.update();
@@ -67,7 +69,7 @@ async function build(id){
   loading=true; shop=id; close=false;
   status.textContent='載入模型中…';
   if(lot) dispose(lot);
-  for(const list of [L.anims,L.puffs,L.drops,L.flags,L.animals,L.spinners]) list.length=0;
+  for(const list of [L.anims,L.puffs,L.drops,L.flags,L.animals,L.spinners,binLids]) list.length=0;
   lot=new T.Group();
   scene.add(lot);
   L.setRoot(lot);
@@ -77,13 +79,15 @@ async function build(id){
     if(id==='trash') trash(3);
   }finally{L.setRoot(null);}
   await kitReady();
-  bakeLot(lot,{anims:L.anims,known:[...L.puffs.map(p=>p.m),...L.drops.map(p=>p.d)]});
+  if(id==="trash") lot.traverse(o=>{if(o.userData.sortingRoof) o.userData.noBake=true;});
+  bakeLot(lot,{anims:L.anims,known:[...L.puffs.map(p=>p.m),...L.drops.map(p=>p.d),...binLids]});
   scene.background=new T.Color(id==='pier'?'#a4ccd7':'#d8e6ef');
   water.visible=id==='pier';
   play.hidden=id==='trash';
   play.textContent=id==='fire'?'起飛':'海獅跳水';
-  belt.hidden=id!=='trash';
+  belt.hidden=bins.hidden=id!=='trash';
   belt.textContent='看分類履帶';
+  bins.textContent='看回收桶';
   for(const b of document.querySelectorAll('[data-shop]')) b.setAttribute('aria-pressed',String(b.dataset.shop===id));
   frame();
   status.textContent=id==='trash'?'Lv2・煙囪和輸送帶持續運轉':'點建築或按按鈕播放';
@@ -96,7 +100,15 @@ function trigger(){
   if(shop==='pier') pierTap(lot);
 }
 play.onclick=trigger;
-belt.onclick=()=>{close=!close;belt.textContent=close?'看煙囪':'看分類履帶';frame();};
+function trashView(view){
+  close=close===view?false:view;
+  lot.traverse(o=>{if(o.userData.sortingRoof) o.visible=close!=='belt';});
+  belt.textContent=close==='belt'?'看煙囪':'看分類履帶';
+  bins.textContent=close==='bins'?'看煙囪':'看回收桶';
+  frame();
+}
+belt.onclick=()=>trashView('belt');
+bins.onclick=()=>trashView('bins');
 canvas.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY];});
 canvas.addEventListener('pointerup',e=>{
   if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<6) trigger();
@@ -115,8 +127,9 @@ renderer.setAnimationLoop(()=>{
     for(const f of L.anims) f(t,0);
     for(const d of L.drops) d.curve.getPoint((t*.7+d.o)%1,d.d.position);
     L.animPuffs(t);
+    animBinLids(t);
   }
-  const zoom=1/(1+.32*(shop==='fire'?heliCamPull(lot):0));
+  const zoom=1/(1+.45*(shop==='fire'?heliCamPull(lot):0));
   if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
   controls.update();
   renderer.render(scene,camera);

@@ -93,17 +93,19 @@ function garageWing(side){
 const rescueRed='#df6050', rescueWhite='#fff1d9', cockpit='#42657b';
 const hull=new THREE.SphereGeometry(1,14,9);
 const flights=new WeakMap();
+const TAKEOFF=1.5, ORBIT=7.2, LANDING=2;
+const LAND_AT=TAKEOFF+ORBIT, FLIGHT_END=LAND_AT+LANDING;
 const smooth=u=>{ u=THREE.MathUtils.clamp(u,0,1); return u*u*(3-2*u); };
 const flightTime=flight=>(performance.now()-flight.started)/1000;
 export function heliTap(lot){
   const flight=flights.get(lot);
-  if(flight&&flightTime(flight)>=9) flight.started=performance.now();
+  if(flight&&flightTime(flight)>=FLIGHT_END) flight.started=performance.now();
 }
 export function heliCamPull(lot){
   const flight=flights.get(lot);
   if(!flight) return 0;
   const t=flightTime(flight);
-  return smooth(t/1.5)*(1-smooth((t-7)/2));
+  return smooth(t/TAKEOFF)*(1-smooth((t-LAND_AT)/LANDING));
 }
 
 function rescueHelicopter(parent){
@@ -159,18 +161,18 @@ function rescueHelicopter(parent){
   craft.userData.moving=1;
   anims.push(()=>{
     const t=flightTime(flight);
-    if(t>=9){
+    if(t>=FLIGHT_END){
       craft.position.copy(home);
       craft.rotation.y=yaw;
       rotor.rotation.y=.24;
       cross.rotation.y=Math.PI/2+.24;
       return;
     }
-    const orbit=THREE.MathUtils.clamp((t-1.5)/5.5,0,1);
+    const orbit=THREE.MathUtils.clamp((t-TAKEOFF)/ORBIT,0,1);
     const angle=2*Math.PI*orbit;
-    const radius=1.7;
+    const radius=2.7;
     craft.position.set(home.x+radius*Math.sin(angle),
-      home.y+1.35*smooth(t/1.5)*(1-smooth((t-7)/2)),
+      home.y+1.35*smooth(t/TAKEOFF)*(1-smooth((t-LAND_AT)/LANDING)),
       home.z+radius*(1-Math.cos(angle)));
     craft.rotation.y=yaw-angle;
     rotor.rotation.y=.24+t*32;
