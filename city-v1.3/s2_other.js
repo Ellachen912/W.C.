@@ -5,6 +5,7 @@
    文具店（半格、1 級、最多 1 間）：奶油黃透天厝、騎樓下彩色貨架、門口筆記本和蠟筆展示台、兩台扭蛋機、屋頂一支大鉛筆，招牌「木星文具店」
    座標同 s1_more.js 的半格：建地中心為原點、正門朝 +z（朝外面的路）；半格是梯形，後面（z≈-1.55）寬約 ±4，前面（z≈1.7）寬約 ±1.9。
    廟新建時兩級都佔整格；舊存檔的半格 Lv1 沿用原刻度。 */
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, puff, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
@@ -319,7 +320,7 @@ function stationery(){
   gacha(cx+.65,fz-.2,ST.red); gacha(cx+1.05,fz-.2,ST.blue);
   // 騎樓上方招牌＋二樓
   const y2=Y+gf; rbox(W+.04,.08,D+.04,ST.wall2,cx,y2-.04,cz,.01);
-  rbox(W,ff,D,wallMat(ST.wall,W,ff),cx,y2+.04,cz,.03); plate(stSign,2.1,.34,cx,y2+.24,fz+.03);
+  rbox(W,ff,D,wallMat(ST.wall,W,ff),cx,y2+.04,cz,.03); shopSign('stationery',cx,y2+.18,fz+.03,1.45);   // 招牌（12-02 商標）
   for(const x of [cx-.75,cx+.05,cx+.85]) win(x,y2+.47,fz+.005,.42,.28,'#ffffff');
   // 二樓陽台小花盆、屋頂女兒牆＋大鉛筆
   const top=y2+.04+ff; rbox(W+.08,.06,D+.08,'#ffffff',cx,top,cz,.01);
