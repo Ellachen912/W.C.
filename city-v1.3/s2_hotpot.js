@@ -71,15 +71,23 @@ function potSteam(pot, surfaceY){
 }
 
 /* 屋頂大鴛鴦鍋：不鏽鋼鍋＋中間隔板、紅湯白湯、豆腐、玉米、香菇、丸子、青菜、蝦子，冒熱氣 */
-function bigPot(x,y,z){ const g=grp(x,y,z), R=.56, H=.42;
-  rbox(.8,.08,.8,CREAM,0,0,0,.02,g); cyl(.36,.42,.16,DARK,0,.08,0,20,g);             // 底座＋爐子
-  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; rbox(.05,.04,.12,GOLD,Math.cos(a)*.3,.24,Math.sin(a)*.3,.005,g).rotation.y=-a; }   // 爐架
-  cyl(R,R*.86,H,STEEL,0,.27,0,28,g);
-  const lip=add(new THREE.Mesh(new THREE.TorusGeometry(R,.035,8,32),STEEL2),g); lip.rotation.x=Math.PI/2; lip.position.y=.27+H;
-  for(const s of [-1,1]){ const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.09,.025,6,14,Math.PI),STEEL2),g); hd.position.set(s*(R+.02),.27+H*.72,0); hd.rotation.set(0,0,s*-Math.PI/2); }
-  const top=.27+H+.004;
-  for(const [s,c] of [[0,'#d9674f'],[Math.PI,'#f3e4c6']]){ const h=add(new THREE.Mesh(new THREE.CircleGeometry(R*.95,24,s,Math.PI),mat(c,{roughness:.35})),g); h.rotation.x=-Math.PI/2; h.position.y=top; }
-  rbox(R*1.9,.05,.025,STEEL2,0,top-.01,0,.004,g);                                     // 中間隔板
+/* 鴛鴦鍋貼圖：太極式 S 形隔線，紅湯在後（-z）、白湯在前，各有一個小圓「眼」 */
+const yinTex=L.canvasTex((c,S)=>{ const m=S/2, r=S*.485;
+  c.fillStyle='#f3e4c6'; c.beginPath(); c.arc(m,m,r,0,Math.PI*2); c.fill();
+  c.fillStyle='#d9674f'; c.beginPath(); c.arc(m,m,r,Math.PI,Math.PI*2); c.arc(m+r/2,m,r/2,0,Math.PI,false); c.arc(m-r/2,m,r/2,0,Math.PI,true); c.fill();   // 上半紅，右邊鼓進白湯、左邊讓出白湯的鼓
+  c.fillStyle='#f3e4c6'; c.beginPath(); c.arc(m+r/2,m+r*.25,r*.12,0,Math.PI*2); c.fill();
+  c.fillStyle='#d9674f'; c.beginPath(); c.arc(m-r/2,m-r*.25,r*.12,0,Math.PI*2); c.fill();
+  c.strokeStyle='#b9bec6'; c.lineWidth=S*.022; c.beginPath(); c.arc(m+r/2,m,r/2,0,Math.PI,false); c.moveTo(m,m); c.arc(m-r/2,m,r/2,0,Math.PI,true); c.stroke();
+},256);
+function bigPot(x,y,z){ const g=grp(x,y,z), R=.62, H=.2, by=.14;
+  cyl(.5,.54,.1,CREAM,0,0,0,28,g); cyl(.4,.44,.06,DARK,0,.1,0,28,g);                    // 圓底座＋爐
+  // 扁圓的大鴛鴦鍋：寬、矮、鍋壁往外鼓（旋轉成形）
+  const prof=[[0,0],[R*.62,0],[R*.86,.025],[R*.97,.075],[R*1.0,.14],[R*.99,H]].map(([r,h])=>new THREE.Vector2(r,h));
+  const body=add(new THREE.Mesh(new THREE.LatheGeometry(prof,40),new THREE.MeshStandardMaterial({color:'#c9ccd1',roughness:.35,metalness:.5,side:THREE.DoubleSide})),g); body.position.y=by;
+  const lip=add(new THREE.Mesh(new THREE.TorusGeometry(R*.995,.032,8,40),STEEL2),g); lip.rotation.x=Math.PI/2; lip.position.y=by+H;
+  for(const s of [-1,1]){ const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.075,.022,6,14,Math.PI),STEEL2),g); hd.position.set(s*(R+.03),by+H-.02,0); hd.rotation.set(0,0,s*-Math.PI/2); }   // 兩邊小耳把
+  const top=by+H-.03;
+  { const h=add(new THREE.Mesh(new THREE.CircleGeometry(R*.96,40),new THREE.MeshStandardMaterial({map:yinTex,roughness:.35,transparent:true})),g); h.rotation.x=-Math.PI/2; h.position.y=top; }
   // 紅湯那半邊（-z… 旋轉後是後面 +z？CircleGeometry 從 +x 開始逆時針，轉平後 0～π 在 -z），料放兩邊
   for(const [px,pz] of [[-.25,-.22],[.18,-.3]]) for(let k=0;k<3;k++) sphere(.022,'#e8a04a',px+(k-1)*.05,top+.01,pz+(k%2)*.04,{roughness:.5},g);   // 紅湯裡的辣油泡
   // 料
