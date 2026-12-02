@@ -7,6 +7,7 @@
    - 門前踏腳石、左邊一片竹林（花台＋矮竹籬）、松樹盆栽；（11-19 13:38 家長：白砂、石燈籠、竹筒流水拿掉）右邊日式販賣機；門邊一個草繩酒樽（自己畫）。
    尺寸照 11-19 的美食店規則：房子本體寬約 2.7、高約 2.3；半格建築背面收在 z≈-1.25，不跟另一半背靠背。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tiledHip, canvasTex, anims } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
@@ -83,6 +84,7 @@ function japanese(){ halfPad();
   rbox(W+.01,.32,D+.01,WOOD,cx,Y+.1,cz,.005); for(let i=0;i<Math.round(W/.09);i++) rbox(.012,.3,.012,WOODD,cx-W/2+.05+i*.09,Y+.11,fz+.006,.001);
   for(const x of [cx-W/2+.03,cx+W/2-.03,cx-.2,cx+.62]) rbox(.07,h1,.07,WOODD,x,Y+.1,fz+.01,.005);    // 柱子
   rbox(W+.04,.07,.07,WOODD,cx,Y+.1+h1-.07,fz+.01,.005);                                             // 樑
+  shopSign('japanese',cx+.2,Y+.1+h1+.28,fz+.05,1.3);   // 招牌（12-02 商標）
   // 一樓左：食物樣品玻璃櫥窗
   { const sx=cx-.85, sw=1.05, sh=.62, sy=Y+.38; const g=grp(sx,sy,fz+.02);
     rbox(sw+.08,.06,.26,WOODD,0,-.06,.1,.005,g); rbox(sw+.08,.06,.26,WOODD,0,sh,.1,.005,g); for(const s of [-1,1]) rbox(.05,sh+.06,.26,WOODD,s*(sw/2+.015),-.03,.1,.005,g);   /* 只有木框，裡面看得到 */ rbox(sw,sh,.02,mat('#fff3e0',{emissive:new THREE.Color('#ffdcaa'),emissiveIntensity:.6}),0,0,-.0,.003,g);

@@ -3,6 +3,7 @@
    造型：單層小店、平屋頂女兒牆；正面左邊木格大窗（裡面看得到兩桌小火鍋）、右邊栗紅雙開玻璃門；
          門窗上方一條斜斜的筒瓦小雨遮＋「火鍋」招牌；門口兩盞小燈籠、候位長椅、菜單立牌；側面一箱新鮮青菜（菜園送來的）。
    座標同冰淇淋店的半格：建地中心為原點、正門朝 +z。 */
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import * as L from './lib.js';
 const { add, rbox, cyl, sphere, mat, tree } = L;
@@ -161,7 +162,7 @@ function hotpot(){ halfPad();
   latticeWindow(cx-.55,Y+.42,fz+.01,1.3,.74);
   door(cx+.8,Y+.14,fz+.01);
   eave(W+.1,cx,Y+1.38,fz+.02);
-  L.textPlate('火鍋',.66,.24,RED,'#fff3dc',cx-.55,top+.05,fz+.06);
+  shopSign('hotpot',cx-.55,top+.05,fz+.06,1.0);   // 招牌（12-02 商標）
   for(const x of [cx+.36,cx+1.24]) lantern(x,Y+1.12,fz+.32);
   // 側面小窗
   for(const s of [-1,1]){ rbox(.03,.4,.46,RED,cx+s*(W/2+.005),Y+.6,cz-.05,.006); rbox(.02,.32,.38,mat('#fff0dc',{emissive:new THREE.Color('#ffd7a8'),emissiveIntensity:.25}),cx+s*(W/2+.012),Y+.64,cz-.05,.004); }

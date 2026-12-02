@@ -3,6 +3,7 @@
    造型：單層小店、平屋頂；正面左邊大展示櫥窗（三層架子擺滿不同口味的甜甜圈）、右邊巧克力棕木門（圓窗）；
          藍白條紋波浪遮雨棚、「甜甜圈」招牌、壁燈；門口甜甜圈造型小圓凳＋小桌、菜單立牌、盆栽。
    座標同冰淇淋店的半格：建地中心為原點、正門朝 +z。 */
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import * as L from './lib.js';
 const { add, rbox, cyl, sphere, mat, tree } = L;
@@ -105,7 +106,7 @@ function donut(){ seed=7; halfPad();
   const top=Y+.14+h; rbox(W+.16,.08,D+.16,TRIM,cx,top,cz,.01); rbox(W+.06,.22,D+.06,wallM(W,.3),cx,top+.08,cz,.01); rbox(W+.14,.06,D+.14,TRIM,cx,top+.3,cz,.01); rbox(W+.08,.025,.02,CHOC,cx,top+.16,fz+.04,.003);
   for(let i=0;i<12;i++) rbox(.06,.04,.04,TRIM,cx-W/2+.12+i*(W-.24)/11,top+.04,fz+.1,.004);
   bigDonut(cx+.55,top+.36,cz+.1);
-  L.textPlate('甜甜圈',.78,.22,CHOC,'#fff3e2',cx-.55,top+.08,fz+.06);
+  shopSign('donut',cx-.55,top+.08,fz+.06,1.05);   // 招牌（12-02 商標）
   showcase(cx-.45,Y+.42,fz+.01,1.35,.78);
   door(cx+.85,Y+.14,fz+.01);
   awning(W-.1,cx,Y+1.42,fz+.04,.58);
