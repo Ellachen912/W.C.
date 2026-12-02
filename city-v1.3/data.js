@@ -75,7 +75,7 @@ export const TYPES={
   garden:T('菜園','farm',{maxLv:2,cost:C(4,2),req:[['water',1]],s1:1}),
   ranch: T('牧場','farm',{maxLv:2,cost:C(4,2),req:[['water',1]],s1:1}),
   // 農業（第二階段）
-  orchard:T('果園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), tea:T('茶園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), agri:T('農產加工廠','farm',{maxLv:2,cost:[0,4,3],req:{1:[['garden',1],['ranch',1],['orchard',1],['tea',1]],2:[['some',['garden','ranch','orchard','tea'],2,2]]},stage:2,soon:1})   /* 12-02 家長：1 格、2 級；Lv1 就是智慧溫室（先蓋菜園、牧場、果園、茶園）；Lv2 要這四個有兩個到 Lv2。soon 等畫好再拿掉 */,
+  orchard:T('果園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), tea:T('茶園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), agri:T('農產加工廠','farm',{maxLv:2,cost:[0,4,3],req:{1:[['garden',1],['ranch',1],['orchard',1],['tea',1]],2:[['some',['garden','ranch','orchard','tea'],2,2]]},stage:2})   /* 12-02 家長：1 格、2 級；Lv1 就是智慧溫室（先蓋菜園、牧場、果園、茶園）；Lv2 要這四個有兩個到 Lv2。 */,
   // 美食區：全部只有一級、6 顆（家長 11-19 11:16）
   breakfast:T('早餐店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',1],['ranch',1]]}),
   bakery:T('麵包店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',2],['ranch',1]],stage:2}),
