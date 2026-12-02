@@ -2,6 +2,7 @@
    一級比一級明顯長高、長寬，只加東西、不換顏色。整格全部縮在六角格裡面（家長：醫院突出來）；半格是「上下切」的梯形：橫寬、前後淺，建築靠後、門口朝前面的路。
    座標：建地中心為原點，正門朝 +z。整格放大 1.3 倍（裡面約 ±2.3）；半格放大 1.25 倍，可用範圍約 x ±2.0（後面可到 ±3）、z -0.6～1.7。
    用到家長的模型：Fantasy Town（攤子、噴水池、樹籬、燈籠）、Commercial（遮陽棚、陽傘）、Furniture（桌椅、書櫃、書、盆栽）、市場包（蔬果箱、購物車、冷藏櫃、貨架）、Suburban（花台）。 */
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
@@ -297,6 +298,7 @@ function breakfast(lv){
   rbox(aw,.08,.05,BF.orange,cx,1.12,fz+.74,.01); for(const sx of [-1,1]) cyl(.025,.025,1.1,'#9aa0ab',cx+sx*(aw/2-.05),.08,fz+.7,6);
   griddle(cx+(lv>=2?.55:.2),fz+.25,.85);
   rbox(.08,.4,.08,'#d9c79a',cx+W/2-.35,top+.08,cz,.01); friedEgg(cx+W/2-.35,top+.68,cz+.05,.8,1.15);   // 屋頂大荷包蛋
+  shopSign('breakfast',cx-.15,top+.1,fz+.04,lv>=2?1.6:1.2);   // 招牌（12-02 商標）
   kit(CITY,cx-W/2+.4,cz-.1,{node:'1286_Air_Conditioner005',w:.3,y0:top+.08});
   // 座位、盆栽、機車
   const tables=lv>=2?[[-1.05,.95],[-.2,1.0],[1.2,.9]]:[[-.45,.95]];

@@ -7,6 +7,7 @@
    Lv1 小夜市：一條走道，左右 4 攤吃的＋後面射氣球攤；前面兩組桌椅；頭上燈泡串和紅燈籠。
    Lv2 大夜市：再加雞肉飯攤、九宮格、撈金魚池（小魚會游）、中間長桌擺滿小吃、更多燈籠。
    座標：格子中心為原點、正門朝 +z；平頂六角形，|x| ≤ 3.78 − |z|/√3。 */
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, hexPad, canvasTex, anims, tree } from './lib.js';
 import { kit } from './s1_kit.js';
@@ -108,6 +109,7 @@ function nightmarket(lv){ BULBS.length=0;
   }
   // 燈泡串、紅燈籠（入口兩排燈籠代替招牌）
   const P=[pole(-1.15,2.85),pole(1.15,2.85),pole(-1.15,-1.85),pole(1.15,-1.85)];
+  shopSign('nightmarket',0,1.6,2.9,1.4);   // 入口招牌（12-02 商標）：掛在入口兩根燈柱中間
   lights(P[0],P[2],.3,14,2); lights(P[1],P[3],.3,14,2);
   lights(P[0],P[1],.15,8,2); lights(P[2],P[3],.15,8,2);
   if(lv>=2){ lights(P[0],P[3],.35,16,3); lights(P[1],P[2],.35,16,3); const Q=[pole(-2.6,-.3,1.7),pole(2.6,-.3,1.7)]; lights(Q[0],P[0],.25,10,2); lights(Q[1],P[1],.25,10,2); lights(Q[0],P[2],.25,10,2); lights(Q[1],P[3],.25,10,2); }

@@ -1,3 +1,4 @@
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import * as L from './lib.js';
 
@@ -111,7 +112,7 @@ function bubbleTea(){
     cyl(.064,.060,.14,glass,x,.62,-.74,12);
     cyl(.069,.069,.022,cream,x,.76,-.74,12);
   }
-  L.textPlate('珍珠奶茶',1.56,.21,frame,'#fff4df',-.08,1.205,.319);
+  shopSign('boba',-.08,1.2,.32,1.2);   // 招牌（12-02 商標）
   for(let i=0;i<9;i++){
     const piece=rbox(.318,.045,.45,i%2===0?cream:'#c4b1d0',-1.27+i*.318,.986,.50,.009);
     piece.rotation.x=.09;

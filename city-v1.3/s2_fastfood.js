@@ -4,6 +4,7 @@
    加工（家長：增加細緻度、顏色不要刺眼）：貼圖降低彩度；兩棟中間加一段紅磚連接牆＋同一片遮雨棚（圓弧波浪邊）；
        整塊半格鋪紅磚地；門口兩組小圓桌＋陽傘、盆栽、菜單立牌、路燈、腳踏車架。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
+import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree } from './lib.js';
 import { kit } from './s1_kit.js';
@@ -52,6 +53,7 @@ function fastfood(){ halfPad();
   // 左：漢堡店、右：披薩店（模型朝 +z、縮小後並排）
   kit('models/sk/ff_pizza.glb',-1.68,-.8,{w:2.65,y0:.1,then:o=>soften(o)});   // 家長 12:16：披薩放左、漢堡放右
   kit('models/sk/ff_burger.glb',1.6,-.7,{w:2.45,y0:.1,then:o=>soften(o)});
+  shopSign('pizza',-1.68,1.2,.52,1.0); shopSign('burger',1.45,1.25,.5,1.0);   // 招牌（12-02 商標：披薩、漢堡各一塊）
   // 中間的紅磚連接牆、小門、遮雨棚拿掉（家長 12:28）
   // 門口：兩組陽傘桌、盆栽、立牌、路燈、腳踏車架
   cafeSet(-1.15,1.2,'#b5553e'); cafeSet(1.0,1.2,'#b5553e');   // 兩把陽傘同色、紅色（家長 12:16、12:28）   // 漢堡店模型左邊自帶戶外長椅區，陽傘桌放前面一點
