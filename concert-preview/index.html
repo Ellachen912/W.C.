@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winston City｜音樂廳</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+  <canvas aria-label="三維音樂廳，可拖曳旋轉及縮放"></canvas>
+  <header>
+    <div class="city">Winston City</div>
+    <h1>音樂廳</h1>
+    <div class="toolbar" aria-label="場景控制">
+      <button id="approach">走近音樂廳</button>
+      <button id="night" aria-pressed="false">夜景</button>
+      <button id="reset">回到全景</button>
+    </div>
+    <div class="toolbar views" aria-label="建築視角">
+      <button data-view="front">正面</button>
+      <button data-view="right">右側</button>
+      <button data-view="back">背面</button>
+      <button data-view="left">左側</button>
+      <button data-view="roof">屋頂</button>
+    </div>
+  </header>
+  <footer>
+    <div>
+      <p id="status" role="status">載入音樂廳中…</p>
+      <p class="credit"><a href="https://commons.wikimedia.org/wiki/File:Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga">錄音：John Harrison、Wichita State University Chamber Players，Robert Turizziani 指揮</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>（節錄、淡入淡出）</p>
+    </div>
+    <button id="audio" aria-pressed="false">開啟音效</button>
+  </footer>
+</main>
+<script type="module" src="./preview.js"></script>
+</body>
+</html>

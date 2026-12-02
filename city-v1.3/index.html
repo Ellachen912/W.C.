@@ -206,6 +206,10 @@ body:has(.tree) .pan{display:none}
 /* 發木星的密碼鍵盤（家長 11-20 12:43）：整個放得下，不用往下滑 */
 .sheet.pw{max-height:calc(100vh - 120px)}.sheet.tall{max-height:calc(100vh - 200px)}.sheet.pw h2{font-size:20px}.sheet.pw .sub{font-size:14px;margin:0 0 2px}
 .sheet.pw .pwd{margin:4px 0}.sheet.pw .pad{gap:6px;max-width:230px;margin:4px auto}.sheet.pw .pad button{min-height:40px;font-size:19px}
+#musicControls{position:fixed;z-index:5;right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);padding:6px 8px;gap:7px;display:flex;align-items:center;background:#fffaf2;border:1px solid #c9c6bf;border-radius:11px;color:#243746}
+#musicControls[hidden]{display:none}
+#musicControls button{font:inherit;border:1px solid #a0b3ad;border-radius:7px;background:#f6fbf8;color:inherit;min-height:38px;padding:3px 7px}
+#musicControls a{color:inherit;font-size:.78rem}
 </style>
 <script type="importmap">
 {"imports":{
@@ -215,6 +219,10 @@ body:has(.tree) .pan{display:none}
 </script>
 </head>
 <body>
+<div id="musicControls" hidden>
+  <button id="musicSound" type="button" aria-pressed="false">關閉音樂</button>
+  <a href="https://commons.wikimedia.org/wiki/File:Vivaldi_-_Four_Seasons_1_Spring_mvt_1_Allegro_-_John_Harrison_violin.oga" target="_blank" rel="noopener" aria-label="四季・春的錄音及授權">錄音來源</a>
+</div>
 <canvas id="c" aria-label="Winston City 城市地圖，可以用手指轉動和縮放"></canvas>
 <div id="tags"></div>
 <button class="pan" id="panL" type="button" aria-label="往左看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pan" id="panR" type="button" aria-label="往右看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="pan" id="panU" type="button" aria-label="往上看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button class="pan" id="panD" type="button" aria-label="往下看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
@@ -235,6 +243,7 @@ body:has(.tree) .pan{display:none}
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
+import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js';
@@ -524,8 +533,8 @@ function plotGlow(pid,mat){ const p=PLOTS[pid], c=tilePos(p.tile), g=new THREE.S
   const m=new THREE.Mesh(g,mat); m.position.set(c.x,.095,c.z+(p.half?p.side*.06:0)); m.renderOrder=2; return m; }
 
 /* ---------- 建築種類 → 怎麼畫、名牌多高 ---------- */
-const S1B={ agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
-const S1TOP={ agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
+const S1B={ music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
+const S1TOP={ music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
 const TOPS=[0,3.2,3.6,4.2,5.0,5.5], TOPM=[0,2.4,2.9,3.4,3.9,4.3];
 const TOPH=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP[t][lv]:t==='mayor'?TOPM[lv]:TOPS[lv]*(t==='school'?.85:1);
 /* 整格建築的六角底盤（家長 11-13 09:46）：市政廳草地、市長的家淺石板、學校米色、菜園牧場泥土色；四座基礎建設不鋪；一之一 7 棟自己畫 */
@@ -600,8 +609,22 @@ function campusBase(group,halfDistance){
   group.add(base);
 }
 
+let musicPid=null;
+const musicControls=document.getElementById('musicControls');
+const musicSound=document.getElementById('musicSound');
+musicSound.onclick=()=>{
+  const muted=toggleMusic();
+  musicSound.textContent=muted?'開啟音樂':'關閉音樂';
+  musicSound.setAttribute('aria-pressed',String(muted));
+};
+const tryUnlockMusic=()=>{ if(musicPid) unlockMusic(); };
+document.addEventListener('pointerup',tryUnlockMusic);
+document.addEventListener('keydown',tryUnlockMusic);
+document.addEventListener('visibilitychange',muteHiddenMusic);
 function renderCity(){
   const B=curB(); cityVer++;
+  musicPid=Object.keys(B).find(pid=>B[pid].t==='music')??null;
+  if(musicPid&&navigator.userActivation?.isActive) unlockMusic();
   for(const t of lotTags){ t.remove(); const i=tags.findIndex(x=>x.el===t); if(i>=0) tags.splice(i,1); } lotTags.length=0;
   /* 碼頭和火車站會互相影響（鐵路、平交道），其中一個變了兩個都重畫 */
   const tp=Object.keys(B).filter(p=>B[p].t==='train'||B[p].t==='pier').map(p=>p+B[p].t+B[p].lv).sort().join();
@@ -825,7 +848,7 @@ canvas.addEventListener('pointerup',e=>{
 let fly=null;
 function flyTo(pos,t){ stopFollow();
   const tg=pos?new THREE.Vector3(pos.x,t==='aquarium'?2.0:1.2,pos.z+(t==='school'?-.6:0)):HOME.target.clone();
-  const p=pos?tg.clone().add(t==='aquarium'?new THREE.Vector3(4,4.5,9.2):(t==='dino'||t==='zoo')?new THREE.Vector3(5.1,8.8,canvas.clientWidth<canvas.clientHeight?23:17):t==='school'?new THREE.Vector3(7,15,14):new THREE.Vector3(9,12,17)):HOME.pos.clone();
+  const p=pos?tg.clone().add(t==='music'?new THREE.Vector3(3.7,3.7,7.4):t==='aquarium'?new THREE.Vector3(4,4.5,9.2):(t==='dino'||t==='zoo')?new THREE.Vector3(5.1,8.8,canvas.clientWidth<canvas.clientHeight?23:17):t==='school'?new THREE.Vector3(7,15,14):new THREE.Vector3(9,12,17)):HOME.pos.clone();
   fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:tg,p1:p,k:0};
 }
 /* ---------- 點到人物：鏡頭拉近、跟著他走（家長 11-19 17:18）；點別的地方、按「看全城」或箭頭就停 ---------- */
@@ -897,6 +920,8 @@ renderer.setAnimationLoop(()=>{
   const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;
   followTick(dt);
   if(fly){ fly.k=Math.min(1,fly.k+dt*1.6); const e=1-Math.pow(1-fly.k,3); controls.target.lerpVectors(fly.t0,fly.t1,e); camera.position.lerpVectors(fly.p0,fly.p1,e); if(fly.k>=1) fly=null; } fitNear();
+  const musicNear=updateMusic(camera.position,groupOf[musicPid]);
+  if(musicControls.hidden===musicNear) musicControls.hidden=!musicNear;
   if(!reduce){
     /* 家長 11-25 17:14：海浪平常幾乎看不到（只有一開始看全城時看得到）→ 只有鏡頭拉遠看全城時才動，而且每 3 格才算 1 次 */
     if(camera.position.distanceTo(controls.target)>60&&(seaTick++%3)===0){ const p=seaGeo.attributes.position.array; for(let i=0;i<p.length;i+=3){ if(seaDeep[i/3]) continue; const x=seaBase[i], z=seaBase[i+2]; p[i+1]=Math.sin(x*.33+t*1.1)*.09+Math.cos(z*.41+t*.9)*.08+Math.sin((x+z)*.18+t*.6)*.05; } seaGeo.attributes.position.needsUpdate=true; }
