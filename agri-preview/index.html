@@ -17,10 +17,10 @@ button[aria-pressed=true]{background:#256957;color:white}
 </head>
 <body>
 <header><h1>農產加工廠</h1>
-<button data-level="1">一級・智慧溫室</button><button data-level="2">二級・垂直農場</button>
-<button id="hydro" hidden>近看水耕設備</button><button id="reset">重設視角</button></header>
+<button data-level="1">一級・智慧溫室</button><button data-level="2">二級・兩層水耕農場</button>
+<button data-floor="1" hidden>近看一樓水耕</button><button data-floor="2" hidden>近看二樓水耕</button><button id="reset">重設視角</button></header>
 <canvas aria-label="可拖曳旋轉的農產加工廠模型"></canvas>
-<footer><span id="caption"></span><small id="credit" style="margin-top:4px"><br>一級花房改作自 <a href="https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5">Max｜MiniCity Taiwan</a> 的《柳影玻璃花房》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small><small id="hydro-credit" hidden><br>水耕設備改作自 <a href="https://sketchfab.com/3d-models/nft-hydroponic-system-8a012a3bd71e424ca836193bf1f1116b">MetaDusk</a> 的《NFT Hydroponic System》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small></footer>
+<footer><span id="caption"></span><small id="credit" style="margin-top:4px"><br>一級花房改作自 <a href="https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5">Max｜MiniCity Taiwan</a> 的《柳影玻璃花房》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small></footer>
 <script type="module">
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -55,8 +55,7 @@ async function show(value){
   building=true;
   level=value;
   document.querySelector('#credit').hidden=level!==1;
-  document.querySelector('#hydro-credit').hidden=level!==2;
-  document.querySelector('#hydro').hidden=level!==2;
+  for(const b of document.querySelectorAll('[data-floor]')) b.hidden=level!==2;
   if(model){
     scene.remove(model);
     model.traverse(o=>o.geometry?.dispose());
@@ -75,15 +74,15 @@ async function show(value){
   model.traverse(o=>{if(o.isMesh&&o.visible) triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
   document.body.dataset.triangles=triangles;
   document.body.dataset.level=level;
-  document.querySelector('#caption').textContent=level===1?'稻穀變白米、小麥磨成麵粉、牛奶做成起司。':'看蔬菜、牛奶、水果和茶葉沿四條輸送帶送進加工屋。';
+  document.querySelector('#caption').textContent=level===1?'稻穀變白米、小麥磨成麵粉、牛奶做成起司。':'兩層都用水耕架種菜，藍色管線把營養液送回水槽。';
   for(const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed',String(+b.dataset.level===level));
   reset();
 }
 for(const b of document.querySelectorAll('[data-level]')) b.onclick=()=>show(+b.dataset.level);
 document.querySelector('#reset').onclick=reset;
-document.querySelector('#hydro').onclick=()=>{
-  controls.target.set(-.65,.62,.16);
-  camera.position.copy(controls.target).add(new T.Vector3(1.55,.92,3.85));
+for(const b of document.querySelectorAll('[data-floor]')) b.onclick=()=>{
+  controls.target.set(-.45,b.dataset.floor==='1'?.80:2.45,-.15);
+  camera.position.copy(controls.target).add(new T.Vector3(1.65,1.02,5.6).multiplyScalar(Math.max(1,.65/camera.aspect)));
   controls.update();
 };
 new ResizeObserver(()=>{
