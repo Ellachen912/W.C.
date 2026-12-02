@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winston City｜農產加工廠</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6efde;color:#234b42;font:16px system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+header,footer{position:fixed;left:0;right:0;padding:12px;background:#f5f8eeef}
+header{top:0}footer{bottom:0;text-align:center}
+h1{font-size:1.15rem;margin:0 0 8px}button{font:inherit;padding:8px;border:1px solid #78968b;border-radius:8px;background:white;color:inherit;margin-right:4px}
+button[aria-pressed=true]{background:#256957;color:white}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><h1>農產加工廠</h1>
+<button data-level="1">一級・智慧溫室</button><button data-level="2">二級・兩層水耕農場</button>
+<button data-floor="1" hidden>近看一樓水耕</button><button data-floor="2" hidden>近看二樓水耕</button><button id="reset">重設視角</button></header>
+<canvas aria-label="可拖曳旋轉的農產加工廠模型"></canvas>
+<footer><span id="caption"></span><small id="credit" style="margin-top:4px"><br>一級花房改作自 <a href="https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5">Max｜MiniCity Taiwan</a> 的《柳影玻璃花房》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small></footer>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { AGRI_LV } from '../city-v1.3/s2_agri.js';
+import { anims, drops, setRoot } from '../city-v1.3/lib.js';
+import { kitReady } from '../city-v1.3/s1_kit.js';
+import { bakeLot } from '../city-v1.3/perf.js';
+
+const canvas=document.querySelector('canvas');
+const renderer=new T.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const scene=new T.Scene();
+scene.background=new T.Color('#e6efde');
+const camera=new T.PerspectiveCamera(35,1,.1,90);
+const controls=new OrbitControls(camera,canvas);
+controls.minDistance=3;
+controls.maxDistance=24;
+scene.add(new T.HemisphereLight('#fff9e9','#b2c5ad',2.25));
+const sun=new T.DirectionalLight('#fff5df',2.5);
+sun.position.set(-4,8,5);
+scene.add(sun);
+const clock=new T.Clock();
+let model, level;
+function reset(){
+  controls.target.set(0,level===2?1.9:1,0);
+  camera.position.copy(controls.target).add(new T.Vector3(6.3,4.3,8.8).multiplyScalar(Math.max(1,1.05/camera.aspect)));
+  controls.update();
+}
+let building=false;
+async function show(value){
+  if(building) return;
+  building=true;
+  level=value;
+  document.querySelector('#credit').hidden=level!==1;
+  for(const b of document.querySelectorAll('[data-floor]')) b.hidden=level!==2;
+  if(model){
+    scene.remove(model);
+    model.traverse(o=>o.geometry?.dispose());
+  }
+  anims.length=0;
+  drops.length=0;
+  model=new T.Group();
+  scene.add(model);
+  setRoot(model);
+  try{AGRI_LV[level-1][2]();}finally{setRoot(null);}
+  try{
+    await kitReady();
+  }finally{building=false;}
+  bakeLot(model,{anims,known:drops.map(x=>x.d)});
+  let triangles=0;
+  model.traverse(o=>{if(o.isMesh&&o.visible) triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
+  document.body.dataset.triangles=triangles;
+  document.body.dataset.level=level;
+  document.querySelector('#caption').textContent=level===1?'中央走道兩側種萵苣和番茄，灑水器會定時啟動。':'兩層水耕架會輪流短暫噴水，兩台無人機各走不同航線。';
+  for(const b of document.querySelectorAll('[data-level]')) b.setAttribute('aria-pressed',String(+b.dataset.level===level));
+  reset();
+}
+for(const b of document.querySelectorAll('[data-level]')) b.onclick=()=>show(+b.dataset.level);
+document.querySelector('#reset').onclick=reset;
+for(const b of document.querySelectorAll('[data-floor]')) b.onclick=()=>{
+  controls.target.set(-.45,b.dataset.floor==='1'?.80:2.45,-.15);
+  camera.position.copy(controls.target).add(new T.Vector3(1.65,1.02,5.6).multiplyScalar(Math.max(1,.65/camera.aspect)));
+  controls.update();
+};
+new ResizeObserver(()=>{
+  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  camera.aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);
+  camera.updateProjectionMatrix();
+  reset();
+}).observe(canvas);
+show(location.search.includes('lv=2')?2:1);
+renderer.setAnimationLoop(()=>{
+  const dt=clock.getDelta(), t=clock.elapsedTime;
+  for(const f of anims) f(t,dt);
+  for(const d of drops) d.curve.getPoint((t*.7+d.o)%1,d.d.position);
+  renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>

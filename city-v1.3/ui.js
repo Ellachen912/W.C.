@@ -7,7 +7,7 @@ import { TEXT } from './texts.js';
 import { ZY } from './zy.js';
 
 /* 建造選單的分類（同一類可能在好幾區） */
-const THUMB_V='1211';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
+const THUMB_V='1212';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
   ['商業與生活',['market','street','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
@@ -211,7 +211,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     o.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{ const t=b.dataset.tt; o.querySelectorAll('.need').forEach(e=>e.classList.remove('need'));
       if(b.classList.contains('done')){ shut(); goNeed(t); return; }
       if(b.classList.contains('can')){ shut(); pickPlot(t); return; }
-      for(const st of unmet(S.b,t,1)) for(const r of st.kind==='one'?[st.t]:st.kind==='any'?st.ts:FOOD_SHOPS){ const e=o.querySelector(`[data-tt="${r}"]`); if(e) e.classList.add('need'); }
+      for(const st of unmet(S.b,t,1)) for(const r of st.kind==='one'?[st.t]:(st.kind==='any'||st.kind==='some')?st.ts:FOOD_SHOPS){ const e=o.querySelector(`[data-tt="${r}"]`); if(e) e.classList.add('need'); }
       needView(t,1); }); }
   function menuItems(i){
     const [n,items]=MENU[i];
@@ -233,13 +233,15 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     if(el.length===1){ flyTo(plotPos(el[0])); openPlot(el[0],t); } else { flyTo(null); toast('點一塊發亮的土地，'+TYPES[t].name+'就蓋在那裡'); } }
   /* ---- 條件還沒做到的提醒（家長 11-18 14:08、11-19 15:10）：要先完成什麼、現在幾級、「帶我去」；木星不夠也寫還差幾顆。文字全部有注音，iPad 上放大 ---- */
   function thumb(t,cls='th'){ return `<img class="${cls}" src="thumbs/${t}.png?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.${cls==='ndbig'?'display=\'none\'':'visibility=\'hidden\''}">`; }
-  const reqTextUI=st=>st.kind==='any'?'要先蓋好'+st.ts.map(nameOfT).join('或'):st.kind==='food'?'要先蓋好 '+st.need+' 家美食店':st.need>1?'要先把'+nameOfT(st.t)+'升到 Lv'+st.need:'要先蓋好'+nameOfT(st.t);
+  const reqTextUI=st=>st.kind==='some'?'要有 '+st.need+' 個升到 Lv'+st.lv+'：'+st.ts.map(nameOfT).join('、'):st.kind==='any'?'要先蓋好'+st.ts.map(nameOfT).join('或'):st.kind==='food'?'要先蓋好 '+st.need+' 家美食店':st.need>1?'要先把'+nameOfT(st.t)+'升到 Lv'+st.need:'要先蓋好'+nameOfT(st.t);
   function needView(t,lv,pid){
     const ty=TYPES[t], cost=ty.cost[lv]||0, sts=reqList(t,lv).map(it=>reqState(S.b,it)), rows=[];
     const status=(ok,txt)=>`<small class="${ok?'ok':'no'}">${ok?'✓ ':''}${zt(txt)}</small>`;
     const go=(k,v)=>`<button class="ndgo" type="button" data-${k}="${v}">GO</button>`;
     for(const st of sts){
       if(st.kind==='one'){ const nm=nameOfT(st.t); rows.push(`<div class="nd${st.ok?' ok':''}">${thumb(st.t,'ndth')}<b><span class="nw">${ruby(nm)}</span><br>${st.ok?status(1,'完成了'):st.have?status(0,'現在 Lv'+st.have+'，要 Lv'+st.need):status(0,st.need>1?'還沒蓋，要蓋好再升到 Lv'+st.need:'還沒蓋')}</b>${st.ok?'':go('go',st.t)}</div>`); }
+      else if(st.kind==='some'){ rows.push(`<div class="ndor">${zt(st.ts.map(nameOfT).join('、')+'，有 '+st.need+' 個升到 Lv'+st.lv+' 就可以')}</div>`);
+        for(const x of st.ts){ const h=bestLv(S.b,x), ok=h>=st.lv; rows.push(`<div class="nd${ok?' ok':''}">${thumb(x,'ndth')}<b>${ruby(nameOfT(x))}<br>${ok?status(1,'完成了'):h?status(0,'現在 Lv'+h+'，要 Lv'+st.lv):status(0,'還沒蓋')}</b>${ok||st.ok?'':go('go',x)}</div>`); } }
       else if(st.kind==='any'){ rows.push(`<div class="ndor">${zt(st.ts.map(nameOfT).join('或')+'，蓋好一個就可以')}</div>`);
         for(const x of st.ts){ const h=bestLv(S.b,x); rows.push(`<div class="nd${h?' ok':''}">${thumb(x,'ndth')}<b>${ruby(nameOfT(x))}<br>${h?status(1,'完成了'):status(0,'還沒蓋')}</b>${h||st.ok?'':go('go',x)}</div>`); } }
       else rows.push(`<div class="nd${st.ok?' ok':''}">${thumb('breakfast','ndth')}<b>${ruby('美食店')}<br>${st.ok?status(1,'完成了'):status(0,'已經有 '+st.have+' 家，還要 '+(st.need-st.have)+' 家')}</b>${st.ok?'':go('food',1)}</div>`);
