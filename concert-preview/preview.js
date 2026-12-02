@@ -29,12 +29,17 @@ ground.position.y=-.06;
 scene.add(ground);
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const center=new T.Vector3(0,1.35,0);
-let foyer, zoom, ready=false, close=false, approachRequested=false, isNight=false;
-function view(near,immediate=false){
+const center=new T.Vector3(0,1.42,0);
+const angles={
+  front:[.15,1.9,13.7],right:[13.6,2.0,1.2],
+  back:[.85,2.0,-13.8],left:[-13.6,2.1,-1.15],roof:[1.3,15,3.2],
+};
+const foyer=[];
+let zoom, ready=false, close=false, approachRequested=false, isNight=false;
+function view(near,immediate=false,angle){
   const mobile=camera.aspect<.75;
   const target=near?new T.Vector3(-.5,1.56,.42):center.clone();
-  const offset=near?new T.Vector3(2.8,2.55,6.35):new T.Vector3(6.4,4.65,10.85);
+  const offset=near?new T.Vector3(2.8,2.55,6.35):new T.Vector3(...(angles[angle]??[6.4,4.65,10.85]));
   if(mobile&&!near) offset.multiplyScalar(Math.min(1.38,.65/camera.aspect));
   const end=target.clone().add(offset);
   if(immediate||reduced.matches){
@@ -56,14 +61,15 @@ $('#night').onclick=event=>{
   isNight=!isNight;event.currentTarget.setAttribute('aria-pressed',String(isNight));
   event.currentTarget.textContent=isNight?'日景':'夜景';
   scene.background.copy(isNight?night:day);
-  if(foyer){
-    foyer.emissive.set(isNight?'#ed9a52':'#366166');
-    foyer.emissiveIntensity=isNight?.50:.07;
+  for(const windowMaterial of foyer){
+    windowMaterial.emissive.set(isNight?'#e6b084':'#48656e');
+    windowMaterial.emissiveIntensity=isNight?.43:.06;
   }
   sky.intensity=isNight?.68:2.05;sun.intensity=isNight?.7:2.7;
   ground.material.color.set(isNight?'#304152':'#bed0c8');
 };
 $('#reset').onclick=()=>view(false);
+for(const button of document.querySelectorAll('[data-view]')) button.onclick=()=>view(false,false,button.dataset.view);
 
 function texture(draw){
   const drawing=document.createElement('canvas');drawing.width=drawing.height=256;
@@ -76,7 +82,7 @@ const sign=texture(ctx=>{
   ctx.fillText('音樂廳',128,128);
 });
 const emblem=new T.Mesh(new T.PlaneGeometry(1.15,.64),new T.MeshBasicMaterial({map:sign,transparent:true}));
-emblem.position.set(.66,3.225,1.405);
+emblem.position.set(-.49,.624,1.382);
 scene.add(emblem);
 const notes=Array.from({length:5},(_,i)=>{
   const map=texture(ctx=>{
@@ -119,7 +125,7 @@ const loader=new GLTFLoader();
 try{
   const {scene:hall}=await loader.loadAsync('./concert-hall.glb');
   hall.traverse(object=>{
-    if(object.isMesh&&object.material.name==='青藍玻璃') foyer=object.material;
+    if(object.isMesh&&/^(青藍玻璃|青灰玻璃)/.test(object.material.name)) foyer.push(object.material);
   });
   scene.add(hall);ready=true;document.body.dataset.ready='true';
   view(approachRequested,true);

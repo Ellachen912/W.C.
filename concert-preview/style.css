@@ -17,3 +17,6 @@ p{margin:0}
 .credit{margin-top:4px;font-size:.72rem;line-height:1.45}
 a{color:#315e62}
 @media(max-width:550px){header{right:14px}footer{align-items:flex-start;padding:10px 12px}.credit{max-width:26em}}
+
+.views{margin-top:7px}
+.views button{min-height:34px;padding:4px 9px;font-size:.88rem}
