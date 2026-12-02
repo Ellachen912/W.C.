@@ -162,9 +162,45 @@ function seaLion(x,y,z,ry,parent,ph=Math.random()*6){ const g=grp(x,y,z,ry,paren
   sphere(.012,'#2b2840',.1,.18,.045,{},hg); sphere(.012,'#2b2840',.1,.18,-.045,{},hg); sphere(.012,'#2b2840',.17,.15,0,{},hg);
   anims.push(t=>{ const k=Math.sin(t*.9+ph); hg.rotation.z=k>.3?(k-.3)*.9:0; hg.rotation.y=Math.sin(t*.5+ph)*.3; const f=Math.sin(t*1.7+ph*1.3); tl.rotation.z=f>.2?Math.sin(t*9)*.35*(f-.2):0; });   // 偶爾拍拍尾巴
   return g; }
-function sealRaft(x,z,w,d,n){ const g=grp(x,WY,z); rbox(w,.08,d,'#b9875a',0,0,0,.02,g); for(let i=0;i<Math.round(w/.16);i++) rbox(.012,.085,d+.01,WOODD,-w/2+.08+i*.16,0,0,.003,g);
+const swims=new WeakMap();
+export function pierTap(lot){
+  const swim=swims.get(lot);
+  if(swim&&performance.now()-swim.started>=4700) swim.started=performance.now();
+}
+function animateSwim(lion,edge){
+  const home=lion.position.clone(), yaw=lion.rotation.y;
+  const swim={started:-Infinity};
+  swims.set(ROOT,swim);
+  lion.userData.moving=1;
+  const waterZ=edge+.42, waterY=-.14, radius=.36;
+  anims.push(t=>{
+    const elapsed=(performance.now()-swim.started)/1000;
+    if(elapsed>=4.7){
+      lion.position.copy(home);
+      lion.rotation.set(0,yaw,0);
+      return;
+    }
+    if(elapsed>=.85&&elapsed<3.75){
+      const angle=(elapsed-.85)/2.9*Math.PI*2;
+      lion.position.set(home.x+radius*Math.sin(angle),
+        waterY+.025*Math.sin(t*12),waterZ+radius*(1-Math.cos(angle)));
+      lion.rotation.set(.12*Math.sin(t*10),-angle,.08*Math.sin(t*12));
+      return;
+    }
+    const returning=elapsed>=3.75;
+    const u=returning?(elapsed-3.75)/.95:elapsed/.85;
+    const outward=returning?1-u:u;
+    lion.position.set(home.x,THREE.MathUtils.lerp(home.y,waterY,outward)+
+      .49*Math.sin(Math.PI*u),THREE.MathUtils.lerp(home.z,waterZ,outward));
+    const facing=returning?Math.PI/2:-Math.PI/2;
+    const turn=Math.sin(Math.PI*u);
+    lion.rotation.set(0,THREE.MathUtils.lerp(returning?0:yaw,returning?yaw:0,u)
+      +turn*facing,.25*Math.sin(2*Math.PI*u));
+  });
+}
+function sealRaft(x,z,w,d,n,interactive=false){ const g=grp(x,WY,z); rbox(w,.08,d,'#b9875a',0,0,0,.02,g); for(let i=0;i<Math.round(w/.16);i++) rbox(.012,.085,d+.01,WOODD,-w/2+.08+i*.16,0,0,.003,g);
   for(const s of [-1,1]) rbox(w+.04,.06,.08,'#e8e4dc',0,-.03,s*(d/2-.02),.02,g);
-  const P=[[-.18,.24,.15],[.2,-.24,Math.PI+.2],[.22,.26,-.3],[-.24,-.22,Math.PI-.25]]; for(let i=0;i<n;i++){ const [px,pz,r]=P[i]; seaLion(px*w,.08,pz*d,r,g); }   // 分兩排躺，不要擠在一起
+  const P=[[-.18,.24,.15],[.2,-.24,Math.PI+.2],[.22,.26,-.3],[-.24,-.22,Math.PI-.25]]; for(let i=0;i<n;i++){ const [px,pz,r]=P[i]; const lion=seaLion(px*w,.08,pz*d,r,g); if(interactive&&i===0) animateSwim(lion,d/2); }   // 分兩排躺，不要擠在一起
   bob(g,.012,1.0); return g; }
 /* 海鷗：白身、灰翅膀、黃嘴；停著的、在天上繞圈的 */
 function gull(x,y,z,ry=0,parent){ const g=grp(x,y,z,ry,parent); const b=sphere(.045,'#ffffff',0,.05,0,{},g); b.scale.set(1.6,.9,.9);
@@ -191,7 +227,7 @@ function pier(lv){
   flyingGulls(.3,1.4,1.4,lv>=2?3.2:2.4,lv>=2?3:2);
   // 海獅浮台（家長 11-18：像舊金山碼頭；木板要多，可以延伸到格子外一點）→ 港池往前開一個口，外面多一片水
   /* 浮台伸出格子外：外面本來就是海，不用再補水 */
-  sealRaft(1.1,3.25,1.7,.95,2);
+  sealRaft(1.1,3.25,1.7,.95,2,true);
   if(lv>=2) sealRaft(-3.05,3.15,1.55,.9,2);   /* 家長 11-20 07:55：碼頭範圍變大了，Lv2 起再加一塊浮板、兩隻海獅 */
   // 消波塊（家長 11-19 00:05）：Sketchfab「Breakwater (Taiwan Taichung dumplings)」CC-BY-4.0，作者 outcast945，一組三顆，泡在港池邊
   const tp=(x,z,r)=>kit('models/sk/tetrapod.glb',x,z,{h:.42,rot:r,y0:WY-.05,then:o=>o.traverse(m=>{ if(m.isMesh){ m.material=new THREE.MeshStandardMaterial({color:'#cfcac0',roughness:.95,flatShading:true}); } })});   // 水泥灰（原本太暗）

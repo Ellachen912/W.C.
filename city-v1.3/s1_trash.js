@@ -5,7 +5,7 @@
    → Lv2 洗煙塔（煙變白）、廠房右邊的分格回收場（紙、瓶、罐、玻璃，後面輸送帶的東西會動）、鋁罐磚、廚餘堆肥
    → Lv3 煙囪全場最高＋綠燈圈、發電機房綠屋頂、多種樹、底渣做的消波塊。（家長 12:52 版：不要再生工坊、教育館、游泳池；回收場不要放門口） */
 import * as THREE from 'three';
-import { ROOT, add, rbox, cyl, sphere, mat, glassMat, tree, bush, shade, drops, grassTex, puff } from './lib.js';
+import { ROOT, add, rbox, cyl, sphere, mat, glassMat, tree, bush, shade, drops, anims, grassTex, puff } from './lib.js';
 import { TRASH, block, win, door, beam, smoke, solar } from './stage1.js';
 import { kit, IND } from './s1_kit.js';
 const WHITE='#fbfaf6', P=TRASH, DARK='#3b3550';
@@ -30,7 +30,7 @@ function chimney(x,z,h,lv){              // 白綠條紋煙囪：一級比一級
   for(let i=0;i<n;i++) cyl(.3-i*.008,.31-i*.008,h/n,i%2?P.main:WHITE,x,.2+i*h/n,z,22);
   const top=.2+h; cyl(.28-n*.008,.28-n*.008,.1,'#9aa3b2',x,top,z,22);
   if(lv>=3){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.3-n*.008,.035,8,32),led('#7dff8a',0x3cff5a))); r.rotation.x=Math.PI/2; r.position.set(x,top-.15,z); trashBlink.push(r); }
-  puff(x,top+.1,z,{color:lv>=2?'#ffffff':'#8f9096',op:lv>=2?.72:.85,r:.2,rise:1.3});   // 會動的煙：Lv1 灰、Lv2 起洗過變白
+  puff(x,top+.1,z,{color:lv>=2?'#ffffff':'#8f9096',op:lv>=2?.85:.92,r:.29,rise:1.75,drift:.54,n:5,speed:.27,sy:1.15});   // 會動的煙：Lv1 灰、Lv2 起洗過變白
 }
 function hall(cx,cz,W,D,H){               // 焚化爐廠房：白牆＋草綠圓弧屋頂，正面大卸料門
   rbox(W+.16,.16,D+.16,'#d9d2c4',cx,0,cz,.04); rbox(W,H,D,P.wall,cx,.16,cz,.04);
@@ -97,8 +97,39 @@ function recycleYard(cx,cz){              // Lv2 回收場（在廠房右邊）�
   const y=.62, x0=cx-W/2+.1, x1=cx+W/2-.1, bz=cz-D/2+.22;
   rbox(x1-x0,.05,.24,'#4d4a63',(x0+x1)/2,y,bz,.02);
   for(const x of [x0+.1,cx,x1-.1]) cyl(.02,.02,y,'#9aa3b2',x,0,bz,6);
-  [['#d9b77a','box'],['#8fd3f0','bottle'],['#c8ccd4','can'],['#ffffff','glass']].forEach(([c,k],i)=>{ const m=k==='box'?rbox(.12,.07,.1,c,0,0,0,.02):sphere(.05,c,0,0,0);
-    m.position.set(x0+.1+i*(x1-x0-.2)/4,y+.1,bz); drops.push({d:m,curve:new THREE.LineCurve3(new THREE.Vector3(x0+.1,y+.1,bz),new THREE.Vector3(x1-.1,y+.1,bz)),o:i/4}); });
+  // 履帶的橫紋與回收物同步往右移動，回程藏在輸送帶底座內。
+  const begin=x0+.1, end=x1-.1, span=end-begin;
+  const slats=add(new THREE.InstancedMesh(
+    new THREE.BoxGeometry(.026,.014,.20),mat('#77758a'),16));
+  slats.userData.moving=1;
+  slats.castShadow=false;
+  const matrix=new THREE.Matrix4();
+  const moveBelt=t=>{
+    for(let i=0;i<slats.count;i++){
+      const x=begin+span*((t*.7+i/slats.count)%1);
+      slats.setMatrixAt(i,matrix.makeTranslation(x,y+.057,bz));
+    }
+    slats.instanceMatrix.needsUpdate=true;
+  };
+  slats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  moveBelt(0);
+  slats.computeBoundingSphere();
+  slats.boundingSphere.radius+=.15;
+  anims.push(moveBelt);
+
+  const paper=rbox(.12,.06,.10,'#d9b77a',0,0,0,.012);
+  const plastic=cyl(.028,.035,.10,'#8fd3f0',0,0,0,10);
+  plastic.rotation.z=Math.PI/2;
+  const can=cyl(.039,.039,.072,'#c8ccd4',0,0,0,10);
+  can.rotation.x=Math.PI/2;
+  const glass=cyl(.025,.038,.10,'#73be94',0,0,0,10);
+  glass.rotation.z=-Math.PI/2;
+  [paper,plastic,can,glass].forEach((d,i)=>{
+    const height=y+.092, phase=i/4;
+    d.position.set(begin+span*phase,height,bz);
+    const curve=new THREE.LineCurve3(new THREE.Vector3(begin,height,bz),new THREE.Vector3(end,height,bz));
+    drops.push({d,curve,o:phase});
+  });
   beam([cx-W/2-.35,.9,cz-.9],[x0,y+.05,bz],.06,'#9aa3b2',8);                   // 從廠房接過來的輸送帶
 }
 function canBricks(x,z){                   // 壓好的鋁罐磚

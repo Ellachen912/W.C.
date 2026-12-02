@@ -1,6 +1,6 @@
 /* 木星消防總局：整格六角地，雙翼車庫朝連接正門的兩段街面。 */
 import * as THREE from 'three';
-import { ROOT, add, rbox, cyl, mat, hexPad, wallMat, stoneTex, texMat, canvasTex, tree, flag, tiledHip } from './lib.js';
+import { ROOT, anims, add, rbox, cyl, mat, hexPad, wallMat, stoneTex, texMat, canvasTex, tree, flag, tiledHip } from './lib.js';
 import { kit } from './s1_kit.js';
 
 const brick='#ba7665', clay='#9c594f', cream='#f3e6d3', stone='#cbbb9f';
@@ -92,6 +92,20 @@ function garageWing(side){
 
 const rescueRed='#df6050', rescueWhite='#fff1d9', cockpit='#42657b';
 const hull=new THREE.SphereGeometry(1,14,9);
+const flights=new WeakMap();
+const smooth=u=>{ u=THREE.MathUtils.clamp(u,0,1); return u*u*(3-2*u); };
+const flightTime=flight=>(performance.now()-flight.started)/1000;
+export function heliTap(lot){
+  const flight=flights.get(lot);
+  if(flight&&flightTime(flight)>=9) flight.started=performance.now();
+}
+export function heliCamPull(lot){
+  const flight=flights.get(lot);
+  if(!flight) return 0;
+  const t=flightTime(flight);
+  return smooth(t/1.5)*(1-smooth((t-7)/2));
+}
+
 function rescueHelicopter(parent){
   // 停機坪和停妥的救援直升機，沿右翼屋面配置。
   const y=3.25;
@@ -139,6 +153,29 @@ function rescueHelicopter(parent){
   rotor.rotation.y=.24;
   const cross=rbox(.86,.017,.042,slate,0,.435,0,.004,craft);
   cross.rotation.y=Math.PI/2+.24;
+  const home=craft.position.clone(), yaw=craft.rotation.y;
+  const flight={started:-Infinity};
+  flights.set(ROOT,flight);
+  craft.userData.moving=1;
+  anims.push(()=>{
+    const t=flightTime(flight);
+    if(t>=9){
+      craft.position.copy(home);
+      craft.rotation.y=yaw;
+      rotor.rotation.y=.24;
+      cross.rotation.y=Math.PI/2+.24;
+      return;
+    }
+    const orbit=THREE.MathUtils.clamp((t-1.5)/5.5,0,1);
+    const angle=2*Math.PI*orbit;
+    const radius=1.7;
+    craft.position.set(home.x+radius*Math.sin(angle),
+      home.y+1.35*smooth(t/1.5)*(1-smooth((t-7)/2)),
+      home.z+radius*(1-Math.cos(angle)));
+    craft.rotation.y=yaw-angle;
+    rotor.rotation.y=.24+t*32;
+    cross.rotation.y=rotor.rotation.y+Math.PI/2;
+  });
 }
 
 function fireHQ(){
