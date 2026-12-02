@@ -75,7 +75,7 @@ export function portico(w,zWall,n,colH,{depth=.6,gold=false}={}){
   rbox(w+.2,.08,depth+.25,'#f2ede2',0,.08,zWall+(depth+.25)/2,.02);
   rbox(w+.1,.06,depth+.15,'#f7f3ea',0,.16,zWall+(depth+.15)/2,.02);
   const zc=zWall+depth-.12;
-  for(let i=0;i<n;i++) ionicCol(-w/2+.12+i*(w-.24)/(n-1),.22,zc,colH,.085);   // 羅馬柱（家長 11-18 23:38：市政廳柱子要像銀行）
+  for(let i=0;i<n;i++){ if(n%2===1&&i===(n-1)/2) continue; ionicCol(-w/2+.12+i*(w-.24)/(n-1),.22,zc,colH,.085); }   // 羅馬柱（家長 11-18 23:38：市政廳柱子要像銀行）
   const ey=.22+colH;
   rbox(w+.06,.16,depth+.06,STONE_TRIM,0,ey,zWall+depth/2,.03);
   let py=ey+.16;
