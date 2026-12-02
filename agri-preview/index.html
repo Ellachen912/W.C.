@@ -18,9 +18,9 @@ button[aria-pressed=true]{background:#256957;color:white}
 <body>
 <header><h1>農產加工廠</h1>
 <button data-level="1">一級・智慧溫室</button><button data-level="2">二級・垂直農場</button>
-<button id="reset">重設視角</button></header>
+<button id="hydro" hidden>近看水耕設備</button><button id="reset">重設視角</button></header>
 <canvas aria-label="可拖曳旋轉的農產加工廠模型"></canvas>
-<footer><span id="caption"></span><small id="credit" style="margin-top:4px"><br>一級花房改作自 <a href="https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5">Max｜MiniCity Taiwan</a> 的《柳影玻璃花房》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small></footer>
+<footer><span id="caption"></span><small id="credit" style="margin-top:4px"><br>一級花房改作自 <a href="https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5">Max｜MiniCity Taiwan</a> 的《柳影玻璃花房》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small><small id="hydro-credit" hidden><br>水耕設備改作自 <a href="https://sketchfab.com/3d-models/nft-hydroponic-system-8a012a3bd71e424ca836193bf1f1116b">MetaDusk</a> 的《NFT Hydroponic System》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small></footer>
 <script type="module">
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -55,6 +55,8 @@ async function show(value){
   building=true;
   level=value;
   document.querySelector('#credit').hidden=level!==1;
+  document.querySelector('#hydro-credit').hidden=level!==2;
+  document.querySelector('#hydro').hidden=level!==2;
   if(model){
     scene.remove(model);
     model.traverse(o=>o.geometry?.dispose());
@@ -79,6 +81,11 @@ async function show(value){
 }
 for(const b of document.querySelectorAll('[data-level]')) b.onclick=()=>show(+b.dataset.level);
 document.querySelector('#reset').onclick=reset;
+document.querySelector('#hydro').onclick=()=>{
+  controls.target.set(-.65,.62,.16);
+  camera.position.copy(controls.target).add(new T.Vector3(1.55,.92,3.85));
+  controls.update();
+};
 new ResizeObserver(()=>{
   renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
   camera.aspect=canvas.clientWidth/Math.max(canvas.clientHeight,1);
