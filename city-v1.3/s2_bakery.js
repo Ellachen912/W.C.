@@ -110,7 +110,7 @@ function lv1(){ halfPad(); const Y=.1, W=2.5, D=1.35, h=1.5, cx=-.25, cz=-.85, f
   awning(W-.1,cx,Y+1.2,fz+.03);
   shopSign('bakery',cx-.05,Y+1.3,fz+.05,1.2);   // 招牌（12-02 商標）
   const ry=Y+.12+h, RW=W+.3, RD=D+.35, RH=.75; roof(cx,cz,ry,RW,RD,RH);
-  bigLoaf(cx-.05,ry+RH-.02,cz+.25,.9);                                         // 屋頂上的大麵包
+  bigCroissant(cx-.05,ry+RH-.02,cz+.2,1.05);                                  // 屋頂上的大可頌（12-02 家長：不要圓麵包，要牛角可頌）
   rbox(.24,.75,.24,'#a5523a',cx+.8,ry+.1,cz-.3,.01); rbox(.3,.06,.3,'#7a3a28',cx+.8,ry+.85,cz-.3,.01);
   bistro(cx+.2,fz+.95); board(cx-1.0,fz+.55,.25);
   pot(cx-1.35,fz+.35,Y); pot(cx+1.45,fz+.35,Y); lamp(cx-W/2-.1,Y,fz);
@@ -132,7 +132,7 @@ function lv2(){ halfPad(); const Y=.1, D=1.5, cz=-.9, fz=cz+D/2;
     items.forEach((n,i)=>food((n),gx-.55+i*.22,fz+.085,{h:.1,y0:Y+.27,rot:i}));
     items.slice().reverse().forEach((n,i)=>food((n),gx-.5+i*.2,fz+.065,{h:.08,y0:Y+.55,rot:i+1}));
     for(const i of [-1,1]){ const f=rbox(.06,.34,.06,TEAL,gx+i*(gw/2+.1),Y+.2,fz+.04,.01); } }
-  shopSign('bakery',c1,Y+1.3,fz+.05,1.2);   // 招牌（12-02 商標）
+  shopSign('bakery2',c1,Y+1.22,fz+.05,1.25);   // 招牌（12-02 商標）
   awning(W1-.05,c1,Y+1.18,fz+.03); awning(W2-.05,c2,Y+1.0,fz+.03,.5);
   const ry1=Y+.12+h1, ry2=Y+.12+h2;
   roof(c1,cz,ry1,W1+.3,D+.35,.75); roof(c2,cz-.04,ry2,W2+.3,D+.15,.62,{window:false});   /* 家長 11-26：右邊屋頂原本和左邊屋頂前後面只差 2 毫米（還會閃）→ 右邊屋頂深度縮短、整個往後退，兩片不再貼在一起 */
