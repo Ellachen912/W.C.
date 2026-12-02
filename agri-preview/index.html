@@ -26,6 +26,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AGRI_LV } from '../city-v1.3/s2_agri.js';
 import { anims, drops, setRoot } from '../city-v1.3/lib.js';
+import { kitReady } from '../city-v1.3/s1_kit.js';
 import { bakeLot } from '../city-v1.3/perf.js';
 
 const canvas=document.querySelector('canvas');
@@ -48,7 +49,10 @@ function reset(){
   camera.position.copy(controls.target).add(new T.Vector3(6.3,4.3,8.8).multiplyScalar(Math.max(1,1.05/camera.aspect)));
   controls.update();
 }
-function show(value){
+let building=false;
+async function show(value){
+  if(building) return;
+  building=true;
   level=value;
   if(model){
     scene.remove(model);
@@ -60,6 +64,9 @@ function show(value){
   scene.add(model);
   setRoot(model);
   try{AGRI_LV[level-1][2]();}finally{setRoot(null);}
+  try{
+    await kitReady();
+  }finally{building=false;}
   bakeLot(model,{anims,known:drops.map(x=>x.d)});
   let triangles=0;
   model.traverse(o=>{if(o.isMesh&&o.visible) triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});
