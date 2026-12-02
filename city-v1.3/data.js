@@ -57,7 +57,7 @@ export function neighbors(tid){ const t=TILE[tid], odd=t.c%2===0, /* 0 起算的
    家長 11-20 23:33：除了住宅，每一種建築都只能蓋一間（max 預設 1）。 */
 const T=(name,zone,o={})=>({name,zone,size:'full',max:1,maxLv:3,cost:[0,0,0,0,0,0],req:[],...o});
 /* 11-19 15:19 家長：照《建築總表》改成「每一級各自的條件」；第二階段已經畫好的都開放（要市政廳 Lv3）。
-   req 可以是陣列（只有 Lv1 的條件）或 {1:[...],2:[...]}（每一級各自的條件）；一個條件可以是 ['種類',等級]、['any',['pier','train']]（其中一個）、['food',2]（任意 2 家美食店）。
+   req 可以是陣列（只有 Lv1 的條件）或 {1:[...],2:[...]}（每一級各自的條件）；一個條件可以是 ['種類',等級]、['any',['pier','train']]（其中一個）、['food',2]（任意 2 家美食店）、['some',['garden','ranch','orchard','tea'],2,2]（這幾種裡任意 2 個都到 Lv2）。
    stage:2＝第二階段，要市政廳 Lv3 才能蓋；grow＝廟：Lv2 要同一格另一半空著，升級後佔滿整格 */
 const U3=n=>[0,...Array(n).fill(0)].map((_,i)=>i===0?0:3);   // 升級一律 3 顆
 const C=(lv1,maxLv)=>{ const c=U3(maxLv); c[1]=lv1; return c; };
@@ -75,7 +75,7 @@ export const TYPES={
   garden:T('菜園','farm',{maxLv:2,cost:C(4,2),req:[['water',1]],s1:1}),
   ranch: T('牧場','farm',{maxLv:2,cost:C(4,2),req:[['water',1]],s1:1}),
   // 農業（第二階段）
-  orchard:T('果園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), tea:T('茶園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), agri:T('農產加工廠','farm',{req:[['garden',2],['ranch',2]],soon:1}),
+  orchard:T('果園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), tea:T('茶園','farm',{maxLv:2,cost:C(4,2),req:[['garden',1]],stage:2}), agri:T('農產加工廠','farm',{maxLv:2,cost:[0,4,3],req:{1:[['garden',1],['ranch',1],['orchard',1],['tea',1]],2:[['some',['garden','ranch','orchard','tea'],2,2]]},stage:2,soon:1})   /* 12-02 家長：1 格、2 級；Lv1 就是智慧溫室（先蓋菜園、牧場、果園、茶園）；Lv2 要這四個有兩個到 Lv2。soon 等畫好再拿掉 */,
   // 美食區：全部只有一級、6 顆（家長 11-19 11:16）
   breakfast:T('早餐店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',1],['ranch',1]]}),
   bakery:T('麵包店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',2],['ranch',1]],stage:2}),
@@ -134,10 +134,12 @@ export function reqList(t,lv){ const ty=TYPES[t], r=ty.req, out=[];
 /* 一個條件的狀態：ok 有沒有做到、have 現在幾級（或幾家）、need 要幾級（或幾家） */
 export function reqState(B,it){
   if(it[0]==='any') return {kind:'any',ts:it[1],ok:it[1].some(x=>bestLv(B,x)>=1)};
+  if(it[0]==='some'){ const have=it[1].filter(x=>bestLv(B,x)>=it[3]).length; return {kind:'some',ts:it[1],need:it[2],lv:it[3],have,ok:have>=it[2]}; }
   if(it[0]==='food'){ const have=FOOD_SHOPS.filter(x=>instances(B,x).length).length; return {kind:'food',need:it[1],have,ok:have>=it[1]}; }
   const have=bestLv(B,it[0]); return {kind:'one',t:it[0],need:it[1],have,ok:have>=it[1]}; }
 export function reqText(st){
   if(st.kind==='any') return '要先蓋好'+st.ts.map(nameOfT).join('或');
+  if(st.kind==='some') return '要有 '+st.need+' 個升到 Lv'+st.lv+'：'+st.ts.map(nameOfT).join('、');
   if(st.kind==='food') return '要先蓋好 '+st.need+' 家美食店';
   return st.need>1?`要先把${nameOfT(st.t)}升到 Lv${st.need}`:`要先蓋好${nameOfT(st.t)}`; }
 export const unmet=(B,t,lv)=>reqList(t,lv).map(it=>reqState(B,it)).filter(s=>!s.ok);
