@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火鍋店・甜甜圈店</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#ece7e3;color:#4a3f45;font:15px system-ui,sans-serif}canvas{width:100%;height:100dvh;display:block;touch-action:none}
+header,nav{position:fixed;background:#fffaf2;border:1px solid #e5d9dd;border-radius:16px;padding:10px 14px}header{top:12px;left:12px}h1{font-size:20px;margin:0 0 4px}p{margin:0;font-size:13px}
+nav{bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:95vw}button{color:inherit;min-height:40px;padding:0 10px;border:1px solid #d8cad9;border-radius:8px;background:#fffaf2}button.on{background:#f3dccf}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<canvas aria-label="半格美食店模型"></canvas>
+<header><h1 id="t">火鍋店</h1><p id="d"></p></header>
+<nav><button data-shop="hotpot">火鍋店</button><button data-shop="donut">甜甜圈店</button><span style="width:8px"></span><button data-view="front">正面</button><button data-view="angle">斜上方</button><button data-view="close">近看</button><button data-view="rear">後面</button></nav>
+<script type="module" src="./preview.js"></script></html>

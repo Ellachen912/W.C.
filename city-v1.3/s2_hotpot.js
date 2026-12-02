@@ -1,0 +1,136 @@
+/* Winston City 第三階段：火鍋店（美食區，半格，一級；12-02 家長：咖啡廳改成火鍋店）
+   主題色：暖白灰泥牆＋栗紅木格窗門＋金色點綴；招牌特徵是屋頂上的大鴛鴦鍋（一半紅湯、一半白湯，會冒熱氣）。
+   造型：單層小店、平屋頂女兒牆；正面左邊木格大窗（裡面看得到兩桌小火鍋）、右邊栗紅雙開玻璃門；
+         門窗上方一條斜斜的筒瓦小雨遮＋「火鍋」招牌；門口兩盞小燈籠、候位長椅、菜單立牌；側面一箱新鮮青菜（菜園送來的）。
+   座標同冰淇淋店的半格：建地中心為原點、正門朝 +z。 */
+import * as THREE from 'three';
+import * as L from './lib.js';
+const { add, rbox, cyl, sphere, mat, tree } = L;
+
+const WALL='#f4ece0', BASE='#d9cbb8', RED='#a0463c', RED2='#7e3530', GOLD='#d9b064', CREAM='#fbf5ea', DARK='#3c3434';
+const STEEL=mat('#c9ccd1',{metalness:.45,roughness:.35}), STEEL2=mat('#a9adb4',{metalness:.45,roughness:.4});
+function grp(x,y,z,ry=0){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; L.ROOT.add(g); return g; }
+
+/* 暖白灰泥牆：淡淡斑駁 */
+const wallTex=L.canvasTex((g,S)=>{ g.fillStyle=WALL; g.fillRect(0,0,S,S); let r=11; const R=()=>((r=r*16807%2147483647)/2147483647);
+  for(let i=0;i<160;i++){ g.fillStyle=R()<.5?`rgba(160,120,90,${R()*.06})`:`rgba(255,255,250,${R()*.14})`; g.beginPath(); g.ellipse(R()*S,R()*S,6+R()*28,4+R()*14,R()*3,0,7); g.fill(); }
+  for(let i=0;i<600;i++){ g.fillStyle=`rgba(130,100,80,${R()*.09})`; g.fillRect(R()*S,R()*S,2,2); } });
+const wallM=(w,h)=>L.texMat('hotpotWall',wallTex,Math.max(1,w/1.2),Math.max(1,h/1.2));
+/* 地面：米色石板＋淡紅小點 */
+const paveTex=L.canvasTex((g,S)=>{ g.fillStyle='#c8bdae'; g.fillRect(0,0,S,S); const C=['#ebe3d6','#e2d9ca','#efe8dc','#ddd3c4'];
+  for(let j=0;j<4;j++) for(let i=0;i<4;i++){ g.fillStyle=C[(i*3+j)%4]; g.fillRect(i*64+1.5,j*64+1.5,61,61); }
+  g.fillStyle='rgba(160,70,60,.22)'; for(let j=0;j<4;j++) for(let i=0;i<4;i++) if((i+j)%2===0){ g.beginPath(); g.arc(i*64+32,j*64+32,6,0,7); g.fill(); } });
+function halfPad(inset=.18,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s=new THREE.Shape(); const hw=z=>R-(z-oz)/(Hh/2)*(R/2);
+  const z0=oz+inset, z1=oz+Hh/2-inset; [[-(hw(z0)-inset),z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-(hw(z1)-inset),z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
+  const geo=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); geo.rotateX(-Math.PI/2);
+  const p=geo.attributes.position, uv=geo.attributes.uv; for(let i=0;i<p.count;i++) uv.setXY(i,p.getX(i)*.33,p.getZ(i)*.33);
+  const m=add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:paveTex,roughness:.85}))); m.receiveShadow=true; return m; }
+
+/* 小火鍋（桌上用）：鍋＋紅白湯＋一點料 */
+function miniPot(x,y,z,r,parent){ cyl(r*.8,r*.7,r*.25,DARK,x,y,z,12,parent); cyl(r,r*.9,r*.55,STEEL,x,y+r*.25,z,16,parent);
+  const top=y+r*.8+.004; for(const [s,c] of [[0,'#d9674f'],[Math.PI,'#f3e4c6']]){ const h=add(new THREE.Mesh(new THREE.CircleGeometry(r*.9,12,s,Math.PI),mat(c,{roughness:.4})),parent); h.rotation.x=-Math.PI/2; h.position.set(x,top,z); } }
+
+/* 屋頂大鴛鴦鍋：不鏽鋼鍋＋中間隔板、紅湯白湯、豆腐、玉米、香菇、丸子、青菜、蝦子，冒熱氣 */
+function bigPot(x,y,z){ const g=grp(x,y,z), R=.56, H=.42;
+  rbox(.8,.08,.8,CREAM,0,0,0,.02,g); cyl(.36,.42,.16,DARK,0,.08,0,20,g);             // 底座＋爐子
+  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; rbox(.05,.04,.12,GOLD,Math.cos(a)*.3,.24,Math.sin(a)*.3,.005,g).rotation.y=-a; }   // 爐架
+  cyl(R,R*.86,H,STEEL,0,.27,0,28,g);
+  const lip=add(new THREE.Mesh(new THREE.TorusGeometry(R,.035,8,32),STEEL2),g); lip.rotation.x=Math.PI/2; lip.position.y=.27+H;
+  for(const s of [-1,1]){ const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.09,.025,6,14,Math.PI),STEEL2),g); hd.position.set(s*(R+.02),.27+H*.72,0); hd.rotation.set(0,0,s*-Math.PI/2); }
+  const top=.27+H+.004;
+  for(const [s,c] of [[0,'#d9674f'],[Math.PI,'#f3e4c6']]){ const h=add(new THREE.Mesh(new THREE.CircleGeometry(R*.95,24,s,Math.PI),mat(c,{roughness:.35})),g); h.rotation.x=-Math.PI/2; h.position.y=top; }
+  rbox(R*1.9,.05,.025,STEEL2,0,top-.01,0,.004,g);                                     // 中間隔板
+  // 紅湯那半邊（-z… 旋轉後是後面 +z？CircleGeometry 從 +x 開始逆時針，轉平後 0～π 在 -z），料放兩邊
+  for(const [px,pz] of [[-.25,-.22],[.18,-.3]]) for(let k=0;k<3;k++) sphere(.022,'#e8a04a',px+(k-1)*.05,top+.01,pz+(k%2)*.04,{roughness:.5},g);   // 紅湯裡的辣油泡
+  // 料
+  rbox(.12,.07,.12,'#fbf6e6',-.3,top-.02,.22,.015,g).rotation.y=.4;                       // 豆腐
+  rbox(.11,.07,.11,'#fbf6e6',-.12,top-.02,.34,.015,g).rotation.y=-.3;
+  { const c=cyl(.07,.07,.07,'#f2cf55',.2,top-.03,.24,12,g); c.rotation.x=.25; }          // 玉米
+  for(const [px,pz] of [[.36,.08],[.05,.42]]){ sphere(.065,'#e9ddc8',px,top+.01,pz,{},g); }   // 魚丸
+  { const m=sphere(.08,'#8a5a3c',-.05,top+.01,-.18,{},g); m.scale.y=.45; cyl(.025,.03,.05,'#efe2c8',-.05,top-.03,-.18,8,g); }   // 香菇
+  { const m=sphere(.08,'#8a5a3c',.34,top+.01,-.12,{},g); m.scale.y=.45; }
+  for(const [px,pz,ry] of [[-.36,-.06,.5],[.0,-.42,-.3]]){ const v=sphere(.1,mat('#77b85c',{flatShading:true}),px,top+.01,pz,{},g); v.scale.set(1.3,.3,.7); v.rotation.y=ry; }   // 青菜
+  { const s=add(new THREE.Mesh(new THREE.TorusGeometry(.07,.028,6,12,Math.PI*1.4),mat('#f28a5b',{roughness:.5})),g); s.rotation.x=-Math.PI/2; s.position.set(-.36,top+.02,.02); }   // 蝦子（紅湯旁邊）
+  // 一雙筷子靠在鍋邊
+  for(const dx of [0,.04]){ const c=cyl(.012,.012,.62,'#c99a5a',R*.55+dx,top+.03,.32,6,g); c.rotation.set(0,0,-1.1); }
+  // 熱氣（遊戲會讓它們一團一團往上飄）
+  L.puff(x-.2,y+top+.05,z-.1,{r:.13,rise:.85,drift:.12,n:3,speed:.28,op:.6});
+  L.puff(x+.18,y+top+.05,z+.12,{r:.12,rise:.8,drift:-.1,n:3,speed:.24,op:.55});
+  return g; }
+
+/* 木格大窗：栗紅框＋格子＋暖光＋看得到裡面兩桌小火鍋 */
+function latticeWindow(x,y,z,w,h){ const g=grp(x,y,z), D=.3;   // 往外凸出的窗：後面暖光牆、中間兩桌小火鍋、前面玻璃和木格
+  const warm=mat('#fff0dc',{emissive:new THREE.Color('#ffd7a8'),emissiveIntensity:.35});
+  rbox(w,h,.02,warm,0,0,.01,.004,g);
+  for(const s of [-1,1]) rbox(.02,h,D,warm,s*(w/2-.01),0,D/2,.003,g);
+  rbox(w,.03,D,mat('#b98a62'),0,0,D/2,.003,g);                                         // 木地板
+  for(const tx of [-w/4,w/4]){ cyl(.03,.04,.2,DARK,tx,.02,.15,8,g); cyl(.16,.16,.025,'#c48a5a',tx,.22,.15,16,g); miniPot(tx,.245,.15,.1,g);
+    for(const s of [-1,1]) cyl(.05,.05,.1,'#c75b4c',tx+s*.2,.02,.12,10,g); }              // 紅色小圓凳
+  rbox(w+.12,.07,D+.02,RED,0,h,D/2-.01,.01,g); rbox(w+.12,.07,D+.06,RED,0,-.06,D/2,.01,g);   // 上下框
+  for(const s of [-1,1]) rbox(.07,h+.07,.08,RED,s*(w/2+.025),-.03,D,.008,g);
+  // 上面一排木格、下面透明
+  for(let i=1;i<6;i++) rbox(.018,h*.24,.02,RED2,-w/2+i*w/6,h*.76,D+.01,.002,g);
+  rbox(w,.022,.022,RED2,0,h*.75,D+.01,.002,g); rbox(.022,h*.75,.022,RED2,0,0,D+.01,.002,g);
+  rbox(w,h,.01,new THREE.MeshStandardMaterial({color:'#e3f1f4',transparent:true,opacity:.16,roughness:.05,depthWrite:false}),0,0,D,.002,g);
+  rbox(w,.1,.13,RED2,0,-.16,D+.08,.01,g); for(let i=0;i<6;i++) sphere(.05,mat(i%2?'#6fa55e':'#82b56c',{flatShading:true}),-w/2+.13+i*(w-.26)/5,-.04,D+.08,{},g); }
+
+/* 雙開玻璃門 */
+function door(x,y,z){ const g=grp(x,y,z);
+  rbox(.66,.94,.06,RED,0,0,0,.01,g);
+  for(const s of [-1,1]){ rbox(.27,.84,.03,mat('#fff3e2',{emissive:new THREE.Color('#ffdcb0'),emissiveIntensity:.3}),s*.15,.04,.03,.004,g); rbox(.02,.3,.03,GOLD,s*.03,.34,.06,.003,g); }
+  rbox(.03,.86,.05,RED2,0,.03,.04,.004,g);
+  rbox(.72,.04,.18,'#cfc3b2',0,-.02,.09,.004,g);                                       // 門口台階
+  // 門上「營業中」小木牌
+  rbox(.22,.07,.015,CREAM,0,.7,.06,.003,g); }
+
+/* 小燈籠（低彩度紅，金色上下蓋） */
+function lantern(x,y,z){ cyl(.004,.004,.12,DARK,x,y,z,4); const l=sphere(.085,mat('#c75b4c',{emissive:new THREE.Color('#ff9c6a'),emissiveIntensity:.25,roughness:.6}),x,y-.06,z); l.scale.y=1.25;
+  cyl(.045,.045,.03,GOLD,x,y-.0,z,10); cyl(.045,.045,.03,GOLD,x,y-.17,z,10); cyl(.006,.006,.08,'#e3c070',x,y-.25,z,4); }
+
+/* 斜的筒瓦小雨遮 */
+function eave(w,x,y,z,depth=.42){ const g=grp(x,y,z);
+  const r=rbox(w,.06,depth,L.tileMat('#9a4a40'),0,-.03,depth/2-.02,.01,g); r.rotation.x=.38; r.position.y=-.06;
+  rbox(w+.04,.05,.06,RED2,0,-.22,depth-.06,.008,g);
+  for(const s of [-1,1]){ const b=rbox(.04,.04,depth,RED2,s*(w/2-.08),-.2,depth/2-.05,.004,g); b.rotation.x=-.5; } }
+
+/* 候位長椅＋號碼牌 */
+function waitBench(x,z,ry){ const g=grp(x,.09,z,ry);
+  rbox(.7,.05,.2,'#c48a5a',0,.2,0,.015,g); rbox(.7,.18,.04,'#c48a5a',0,.27,-.09,.015,g);
+  for(const s of [-1,1]) rbox(.05,.2,.18,RED2,s*.29,0,0,.01,g); }
+/* 菜單立牌 */
+function aBoard(x,z,ry){ const g=grp(x,.09,z,ry), tex=L.canvasTex((c,S)=>{ c.fillStyle='#2f3530'; c.fillRect(0,0,S,S); c.fillStyle='#f6e7c8'; c.font='bold 46px sans-serif'; c.textAlign='center';
+    c.fillText('今日湯頭',S/2,62); c.font='bold 38px sans-serif'; c.fillStyle='#f0a58a'; c.fillText('紅湯麻辣',S/2,130); c.fillStyle='#f6e7c8'; c.fillText('昆布白湯',S/2,185); c.fillText('番茄鍋',S/2,238); },256);
+  for(const s of [1,-1]){ const p=new THREE.Group(); p.position.y=.52; p.rotation.x=-s*.18; g.add(p);
+    rbox(.36,.5,.02,RED,0,-.5,s*.02,.004,p);
+    const b=new THREE.Mesh(new THREE.PlaneGeometry(.3,.42),new THREE.MeshStandardMaterial({map:tex,roughness:.9})); b.position.set(0,-.25,s*.033); if(s<0) b.rotation.y=Math.PI; p.add(b); } }
+/* 一箱青菜：木箱＋高麗菜、玉米、蘿蔔 */
+function vegCrate(x,z,ry){ const g=grp(x,.09,z,ry);
+  rbox(.42,.2,.28,'#c49a68',0,0,0,.01,g); for(const y of [.06,.14]) rbox(.43,.02,.29,'#a67c4e',0,y,0,.003,g);
+  for(const [px,pz] of [[-.11,-.04],[.08,.06]]){ const c=sphere(.09,mat('#a6cf7c',{flatShading:true}),px,.24,pz,{},g); c.scale.y=.85; }
+  for(const pz of [-.06,.02]){ const c=cyl(.03,.03,.2,'#f2cf55',.12,.22,pz,8,g); c.rotation.z=Math.PI/2.2; }
+  sphere(.05,'#f4efe4',-.02,.25,.1,{},g); }
+function pot(x,z,s=1){ cyl(.13*s,.1*s,.22*s,'#c98a6a',x,.09,z,12); sphere(.17*s,mat('#6fa55e',{flatShading:true}),x,.09+.33*s,z); }
+
+function hotpot(){ halfPad();
+  const Y=.1, W=2.8, D=1.4, h=1.42, cx=0, cz=-.85, fz=cz+D/2;
+  rbox(W+.12,.14,D+.1,BASE,cx,Y,cz,.02);                                               // 牆腳
+  rbox(W,h,D,wallM(W,h),cx,Y+.14,cz,.02);
+  for(const x of [cx-W/2+.04,cx+W/2-.04]) rbox(.1,h,.1,RED,x,Y+.14,fz+.01,.01);            // 栗紅轉角柱
+  // 平屋頂：女兒牆＋金色細線＋大鴛鴦鍋
+  const top=Y+.14+h; rbox(W+.16,.07,D+.16,RED,cx,top,cz,.01); rbox(W+.06,.22,D+.06,wallM(W,.3),cx,top+.07,cz,.01);
+  rbox(W+.14,.05,D+.14,CREAM,cx,top+.29,cz,.01); rbox(W+.08,.02,.02,GOLD,cx,top+.14,fz+.04,.003);
+  bigPot(cx+.55,top+.34,cz+.02);
+  // 正面
+  latticeWindow(cx-.55,Y+.42,fz+.01,1.3,.74);
+  door(cx+.8,Y+.14,fz+.01);
+  eave(W+.1,cx,Y+1.38,fz+.02);
+  L.textPlate('火鍋',.66,.24,RED,'#fff3dc',cx-.55,top+.05,fz+.06);
+  for(const x of [cx+.36,cx+1.24]) lantern(x,Y+1.12,fz+.32);
+  // 側面小窗
+  for(const s of [-1,1]){ rbox(.03,.4,.46,RED,cx+s*(W/2+.005),Y+.6,cz-.05,.006); rbox(.02,.32,.38,mat('#fff0dc',{emissive:new THREE.Color('#ffd7a8'),emissiveIntensity:.25}),cx+s*(W/2+.012),Y+.64,cz-.05,.004); }
+  // 門口
+  waitBench(-1.05,.55,0); aBoard(1.85,.55,-.35); vegCrate(-2.05,-.05,.3);
+  pot(-1.75,.35,.9); pot(1.7,-.05,.9);
+  for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
+}
+export const HOTPOT_LV=[['hotpot','火鍋店',hotpot,'half']], HOTPOT_TOP=[0,3.3];
