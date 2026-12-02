@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winston City｜建築特效測試</title>
+<base href="../city-v1.3/">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#d8e6ef;color:#18313e}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header,footer{position:fixed;z-index:1;left:0;right:0;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#eff7f5ef}
+footer{bottom:0;justify-content:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}header{top:0;justify-content:center}
+button{font:inherit;border:1px solid #9ab7b2;border-radius:8px;background:#fff;padding:8px 12px;color:inherit;min-height:42px}
+button[aria-pressed="true"]{background:#245e60;color:#fff}button[hidden]{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header aria-label="選擇建築">
+<button data-shop="fire">消防總局</button><button data-shop="pier">碼頭</button><button data-shop="trash">垃圾處理中心</button>
+</header>
+<canvas aria-label="3D 建築預覽"></canvas>
+<footer><button id="play">起飛</button><button id="belt" hidden>看分類履帶</button><button id="bins" hidden>看回收桶</button><span id="status" role="status">載入模型中…</span></footer>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as L from '../city-v1.3/lib.js';
+import { kitReady } from '../city-v1.3/s1_kit.js';
+import { bakeLot } from '../city-v1.3/perf.js';
+import { FIRE_HQ_LV, heliTap, heliCamPull } from '../city-v1.3/s2_fire_hq.js';
+import { PIER_LV, pierTap } from '../city-v1.3/s2_pier.js';
+import { trash, binLids, animBinLids } from '../city-v1.3/s1_trash.js';
+
+const canvas=document.querySelector('canvas');
+const bins=document.querySelector('#bins');
+const play=document.querySelector('#play'), belt=document.querySelector('#belt'), status=document.querySelector('#status');
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(35,1,.05,150);
+const renderer=new T.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;
+controls.minDistance=.6;
+scene.add(new T.HemisphereLight('#fffaf0','#9b9b9b',2));
+const light=new T.DirectionalLight('#fff5e3',2.4);
+light.position.set(-4,8,5);
+scene.add(light);
+const water=new T.Mesh(new T.PlaneGeometry(160,160),new T.MeshStandardMaterial({color:'#79bed0',transparent:true,opacity:.7,depthWrite:false}));
+water.rotation.x=-Math.PI/2;
+water.position.y=-.34;
+scene.add(water);
+let lot, shop, loading=false, close=false, press;
+const clock=new T.Clock();
+
+function frame(){
+  if(shop==='fire'){controls.target.set(.4,2.1,.4);camera.position.set(8,8,12);}
+  if(shop==='pier'){controls.target.set(1,.15,3.25);camera.position.set(4.2,3.2,8.7);}
+  if(shop==='trash'&&close==='belt'){controls.target.set(2,.52,.25);camera.position.set(3.05,3.15,4.3);}
+  if(shop==='trash'&&close==='bins'){controls.target.set(-1.98,.33,.7);camera.position.set(-3.8,1.8,3.8);}
+  if(shop==='trash'&&!close){controls.target.set(0,2.5,0);camera.position.set(9,7,13);}
+  if(camera.aspect<1) camera.position.sub(controls.target).multiplyScalar(close?1.65:1.4).add(controls.target);
+  controls.update();
+}
+const dispose=group=>{
+  group.traverse(o=>{o.geometry?.dispose();});
+  scene.remove(group);
+};
+async function build(id){
+  if(loading) return;
+  loading=true; shop=id; close=false;
+  status.textContent='載入模型中…';
+  if(lot) dispose(lot);
+  for(const list of [L.anims,L.puffs,L.drops,L.flags,L.animals,L.spinners,binLids]) list.length=0;
+  lot=new T.Group();
+  scene.add(lot);
+  L.setRoot(lot);
+  try{
+    if(id==='fire') FIRE_HQ_LV[0][2]();
+    if(id==='pier') PIER_LV[0][2]();
+    if(id==='trash') trash(3);
+  }finally{L.setRoot(null);}
+  await kitReady();
+  if(id==="trash") lot.traverse(o=>{if(o.userData.sortingRoof) o.userData.noBake=true;});
+  bakeLot(lot,{anims:L.anims,known:[...L.puffs.map(p=>p.m),...L.drops.map(p=>p.d),...binLids]});
+  scene.background=new T.Color(id==='pier'?'#a4ccd7':'#d8e6ef');
+  water.visible=id==='pier';
+  play.hidden=id==='trash';
+  play.textContent=id==='fire'?'起飛':'海獅跳水';
+  belt.hidden=bins.hidden=id!=='trash';
+  belt.textContent='看分類履帶';
+  bins.textContent='看回收桶';
+  for(const b of document.querySelectorAll('[data-shop]')) b.setAttribute('aria-pressed',String(b.dataset.shop===id));
+  frame();
+  status.textContent=id==='trash'?'Lv2・煙囪和輸送帶持續運轉':'點建築或按按鈕播放';
+  loading=false;
+  document.body.dataset.shop=id;
+}
+function trigger(){
+  if(loading) return;
+  if(shop==='fire') heliTap(lot);
+  if(shop==='pier') pierTap(lot);
+}
+play.onclick=trigger;
+function trashView(view){
+  close=close===view?false:view;
+  lot.traverse(o=>{if(o.userData.sortingRoof) o.visible=close!=='belt';});
+  belt.textContent=close==='belt'?'看煙囪':'看分類履帶';
+  bins.textContent=close==='bins'?'看煙囪':'看回收桶';
+  frame();
+}
+belt.onclick=()=>trashView('belt');
+bins.onclick=()=>trashView('bins');
+canvas.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY];});
+canvas.addEventListener('pointerup',e=>{
+  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<6) trigger();
+  press=null;
+});
+for(const b of document.querySelectorAll('[data-shop]')) b.onclick=()=>build(b.dataset.shop);
+new ResizeObserver(()=>{
+  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+  camera.aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  camera.updateProjectionMatrix();
+  if(shop) frame();
+}).observe(canvas);
+renderer.setAnimationLoop(()=>{
+  const t=clock.getElapsedTime();
+  if(!loading){
+    for(const f of L.anims) f(t,0);
+    for(const d of L.drops) d.curve.getPoint((t*.7+d.o)%1,d.d.position);
+    L.animPuffs(t);
+    animBinLids(t);
+  }
+  const zoom=1/(1+.45*(shop==='fire'?heliCamPull(lot):0));
+  if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
+  controls.update();
+  renderer.render(scene,camera);
+});
+build('fire').catch(e=>{status.textContent='模型載入失敗';console.error(e);});
+</script>
+</body>
+</html>
