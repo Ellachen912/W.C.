@@ -20,7 +20,7 @@ button[aria-pressed=true]{background:#256957;color:white}
 <button data-level="1">一級・智慧溫室</button><button data-level="2">二級・垂直農場</button>
 <button id="reset">重設視角</button></header>
 <canvas aria-label="可拖曳旋轉的農產加工廠模型"></canvas>
-<footer id="caption"></footer>
+<footer><span id="caption"></span><small id="credit" style="margin-top:4px"><br>一級花房改作自 <a href="https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5">Max｜MiniCity Taiwan</a> 的《柳影玻璃花房》，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</small></footer>
 <script type="module">
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -54,6 +54,7 @@ async function show(value){
   if(building) return;
   building=true;
   level=value;
+  document.querySelector('#credit').hidden=level!==1;
   if(model){
     scene.remove(model);
     model.traverse(o=>o.geometry?.dispose());

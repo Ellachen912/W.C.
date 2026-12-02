@@ -1,0 +1,12 @@
+Model Information:
+* title:	柳影玻璃花房 | V2 Building
+* source:	https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5
+* author:	Max | MiniCity Taiwan (https://sketchfab.com/Max.0821)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "柳影玻璃花房 | V2 Building" (https://sketchfab.com/3d-models/v2-building-d4068029225a468e951f5aa160f6b8e5) by Max | MiniCity Taiwan (https://sketchfab.com/Max.0821) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Winston City 改作：調整尺寸和位置、縮減三角面、合併材質同類物件，並加入植物燈與原創加工小屋。
