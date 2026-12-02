@@ -30,6 +30,45 @@ function halfPad(inset=.18,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s
 function miniPot(x,y,z,r,parent){ cyl(r*.8,r*.7,r*.25,DARK,x,y,z,12,parent); cyl(r,r*.9,r*.55,STEEL,x,y+r*.25,z,16,parent);
   const top=y+r*.8+.004; for(const [s,c] of [[0,'#d9674f'],[Math.PI,'#f3e4c6']]){ const h=add(new THREE.Mesh(new THREE.CircleGeometry(r*.9,12,s,Math.PI),mat(c,{roughness:.4})),parent); h.rotation.x=-Math.PI/2; h.position.set(x,top,z); } }
 
+/* 每團熱氣只用一張面向鏡頭的貼圖，紅白湯共用。 */
+const steamTex=L.canvasTex((ctx,size)=>{
+  for(const [x,y,r,alpha] of [[.47,.54,.38,.9],[.34,.49,.23,.38],[.64,.42,.24,.45],[.52,.29,.20,.33]]){
+    const gradient=ctx.createRadialGradient(x*size,y*size,0,x*size,y*size,r*size);
+    gradient.addColorStop(0,`rgba(255,255,255,${alpha})`);
+    gradient.addColorStop(.48,`rgba(255,255,255,${alpha*.55})`);
+    gradient.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,size,size);
+  }
+},64);
+
+function potSteam(pot, surfaceY){
+  const steam=new THREE.Group();
+  steam.name='屋頂火鍋熱氣';
+  steam.userData.moving=1;
+  pot.add(steam);
+  const sources=[[-.20,-.17],[.18,.17]];
+  const wisps=sources.flatMap(([x,z],side)=>Array.from({length:4},(_,i)=>{
+    const material=new THREE.SpriteMaterial({map:steamTex,color:'#ffffff',opacity:0,depthWrite:false,toneMapped:false});
+    material.userData.keep=true; // 每團透明度各自變化。
+    const sprite=new THREE.Sprite(material);
+    sprite.raycast=()=>{};   // 遊戲量地板（visit.js）的射線沒有設鏡頭，碰到 Sprite 會出錯；熱氣本來就不用被點到
+    sprite.userData.noRay=1;
+    steam.add(sprite);
+    return {sprite,x,z,side,phase:i/4+side*.11,roll:(i-1.5)*.27};
+  }));
+  L.anims.push(t=>{
+    for(const {sprite,x,z,side,phase,roll} of wisps){
+      const a=(t/(side===0?3.4:3.8)+phase)%1;
+      const width=.18+.46*a;
+      sprite.position.set(x+.12*a*Math.sin(a*5+phase*5)+.13*a*a,surfaceY+.045+.83*a,z+.12*a*a);
+      sprite.scale.set(width,width*1.2,1);
+      sprite.material.rotation=roll+.65*a;
+      sprite.material.opacity=Math.min(1,a/.12)*(1-a)**1.12;
+    }
+  });
+}
+
 /* 屋頂大鴛鴦鍋：不鏽鋼鍋＋中間隔板、紅湯白湯、豆腐、玉米、香菇、丸子、青菜、蝦子，冒熱氣 */
 function bigPot(x,y,z){ const g=grp(x,y,z), R=.56, H=.42;
   rbox(.8,.08,.8,CREAM,0,0,0,.02,g); cyl(.36,.42,.16,DARK,0,.08,0,20,g);             // 底座＋爐子
@@ -53,9 +92,7 @@ function bigPot(x,y,z){ const g=grp(x,y,z), R=.56, H=.42;
   { const s=add(new THREE.Mesh(new THREE.TorusGeometry(.07,.028,6,12,Math.PI*1.4),mat('#f28a5b',{roughness:.5})),g); s.rotation.x=-Math.PI/2; s.position.set(-.36,top+.02,.02); }   // 蝦子（紅湯旁邊）
   // 一雙筷子靠在鍋邊
   for(const dx of [0,.04]){ const c=cyl(.012,.012,.62,'#c99a5a',R*.55+dx,top+.03,.32,6,g); c.rotation.set(0,0,-1.1); }
-  // 熱氣（遊戲會讓它們一團一團往上飄）
-  L.puff(x-.2,y+top+.05,z-.1,{r:.13,rise:.85,drift:.12,n:3,speed:.28,op:.6});
-  L.puff(x+.18,y+top+.05,z+.12,{r:.12,rise:.8,drift:-.1,n:3,speed:.24,op:.55});
+  potSteam(g,top);
   return g; }
 
 /* 木格大窗：栗紅框＋格子＋暖光＋看得到裡面兩桌小火鍋 */

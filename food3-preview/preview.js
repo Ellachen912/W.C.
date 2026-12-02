@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { HOTPOT_LV } from '../city-v1.3/s2_hotpot.js';
-import { DONUT_LV } from '../city-v1.3/s2_donut.js';
+import { HOTPOT_LV } from '../city-v1.3/s2_hotpot.js?v=steam';
+import { DONUT_LV } from '../city-v1.3/s2_donut.js?v=spin';
 import * as L from '../city-v1.3/lib.js';
 import { backHedge } from '../city-v1.3/half-lot-hedge.js';
 import { bakeLot } from '../city-v1.3/perf.js';
@@ -10,10 +10,11 @@ const canvas=document.querySelector('canvas'), scene=new THREE.Scene(); scene.ba
 scene.add(new THREE.HemisphereLight('#fffcf6','#c7b8ad',2.1));
 const key=new THREE.DirectionalLight('#fff2db',2.2); key.position.set(-4,7,5); key.castShadow=true; Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5}); key.shadow.mapSize.set(1024,1024); key.shadow.normalBias=.02; scene.add(key);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping;
-let root=null;
+let root=null, time=0;
 function build(id){ if(root) scene.remove(root); L.puffs.length=0; L.anims.length=0; root=new THREE.Group(); scene.add(root); L.setRoot(root);
   try{ SHOPS[id][0][0][2](); backHedge(); }finally{ L.setRoot(null); }
   const r=bakeLot(root,{anims:L.anims,known:L.puffs.map(p=>p.m)}); let tri=0; root.traverse(n=>{ if(n.isMesh) tri+=(n.geometry.index?.count??n.geometry.attributes.position.count)/3; });
+  L.animPuffs(time); for(const f of L.anims) f(time,0);
   document.getElementById('t').textContent=SHOPS[id][1]; document.getElementById('d').textContent=SHOPS[id][2];
   document.body.dataset.triangles=String(Math.round(tri)); document.body.dataset.shop=id;
   const box=new THREE.Box3().setFromObject(root); document.body.dataset.box=JSON.stringify([box.min.toArray().map(v=>+v.toFixed(2)),box.max.toArray().map(v=>+v.toFixed(2))]);
@@ -28,5 +29,18 @@ for(const b of document.querySelectorAll('[data-view]')) b.onclick=()=>show(b.da
 for(const b of document.querySelectorAll('[data-shop]')) b.onclick=()=>build(b.dataset.shop);
 window.__show=show; window.__build=build;
 build(new URLSearchParams(location.search).get('shop')||'hotpot'); show('angle'); resize();
-const clock=new THREE.Clock(); renderer.setAnimationLoop(()=>{ const t=clock.getElapsedTime(); L.animPuffs(t); for(const f of L.anims) f(t,0); renderer.render(scene,camera); });
+const motion=document.getElementById('motion'), clock=new THREE.Clock();
+let paused=false;
+motion.onclick=()=>{
+  paused=!paused;
+  motion.setAttribute('aria-pressed',String(paused));
+  motion.textContent=paused?'播放動畫':'暫停動畫';
+};
+renderer.setAnimationLoop(()=>{
+  const dt=clock.getDelta();
+  if(!paused) time+=dt;
+  L.animPuffs(time);
+  for(const f of L.anims) f(time,0);
+  renderer.render(scene,camera);
+});
 document.body.dataset.ready='true';

@@ -33,10 +33,10 @@ function miniDonut(x,y,z,r,glaze,parent,sprinkles=true){
   const gl=add(new THREE.Mesh(new THREE.TorusGeometry(r,r*.5,4,12),mat(glaze,{roughness:.45})),parent); gl.rotation.x=Math.PI/2; gl.position.set(x,y+r*.14,z); gl.scale.set(1,1,.55);
   return d; }
 
-/* 屋頂上立起來的大甜甜圈：麵團＋前面一層草莓糖霜（波浪邊）＋糖粒；慢慢左右轉 */
+/* 屋頂上立起來的大甜甜圈：麵團＋前面一層草莓糖霜（波浪邊）＋糖粒；每 8 秒繞直立軸轉一圈 */
 function bigDonut(x,y,z){ const g=grp(x,y,z);
   rbox(.5,.07,.3,TRIM,0,0,0,.015,g); for(const s of [-1,1]) rbox(.05,.34,.05,CHOC,s*.16,.06,0,.006,g);   // 底座＋兩支腳
-  const spin=new THREE.Group(); spin.position.y=.82; g.add(spin);
+  const spin=new THREE.Group(); spin.name='屋頂旋轉甜甜圈'; spin.position.y=.82; g.add(spin);
   const R=.42, T=.2;
   const dough=add(new THREE.Mesh(new THREE.TorusGeometry(R,T,12,28),mat(DOUGH,{roughness:.7})),spin);
   for(const s of [1,-1]){   // 前後兩面都有糖霜
@@ -47,7 +47,7 @@ function bigDonut(x,y,z){ const g=grp(x,y,z);
       sp.position.set(Math.cos(a)*rr,Math.sin(a)*rr,s*(T*.85)); sp.rotation.z=rnd()*3; }
   }
   spin.userData.moving=1;
-  L.anims.push(t=>{ spin.rotation.y=Math.sin(t*.6)*.45; });
+  L.anims.push(t=>{ spin.rotation.y=(t%8)*Math.PI/4; });
   return g; }
 
 /* 展示櫥窗：巧克力框＋三層架子擺滿甜甜圈 */
