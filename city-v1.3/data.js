@@ -186,6 +186,69 @@ export function whyNoUp(B,pid){
   return '';
 }
 
+/* ---------- 搬家／互換（家長 12-03）：免費，等級、名字都不變 ----------
+   規則：只在同一區；空地→直接搬；同一區的其他建築→互換位置。
+   大小：半格↔半格（只換這兩個半格）；整格↔半格＝整格的過去、那一格上的半格店（一家或兩家）過來（整塊格子對調，A 還是 A、B 還是 B）；整格↔整格；兩格↔兩格。
+   市政廳、市長的家、有專用格的（發電廠…碼頭、消防站、派出所）不能搬。 */
+const sizeOf=t=>TYPES[t].size;
+const zoneOfPid=pid=>PLOTS[pid]?.zone;
+export function movable(B,pid){ const r=B[pid]; if(!r) return false; const ty=TYPES[r.t]; if(!ty||ty.fixed||ty.previewOnly) return false;
+  if(ty.only) return false; if(Object.values(TILE_ONLY).some(l=>l.includes(r.t))) return false; return true; }
+const retile=(pid,from,to)=>pid.replace(from,to);
+/* 這一塊格子上有哪些建築（回傳它們的記錄地 pid）；佔 2 格的建築算在兩格上 */
+function tileContents(B,tile){ const occ=occupied(B), out=new Set();
+  for(const pid of TILE[tile].plots){ if(occ[pid]) out.add(occ[pid]); }
+  for(const pid in B) for(const x of B[pid].occ||[]) if(x===tile) out.add(pid);
+  return [...out]; }
+/* 搬到空地：回傳 [{pid:要點的地, occ:[...]}] */
+export function emptyTargets(B,pid){
+  const r=B[pid], t=r.t, B2={...B}; delete B2[pid];
+  const own=new Set([pid,...(r.occ||[])].map(x=>PLOTS[x]?.tile||x)), out=[], seenTile=new Set();
+  const full=sizeOf(t)!=='half';
+  for(const cand in PLOTS){ if(cand===pid) continue;
+    if(full&&own.has(PLOTS[cand].tile)) continue;                 // 整格／兩格：自己現在這一格不算
+    if(full&&seenTile.has(PLOTS[cand].tile)) continue;
+    const P=PLOTS[cand]; if(P.zone!==TYPES[t].zone||onlyWhy(t,P)) continue;      // 搬家不管前置條件、上限（已經蓋好了），只看分區和有沒有空位
+    if(sizeOf(t)==='half'&&!P.half) continue;
+    const ok=canPlace(B2,t,cand,true); if(ok.why) continue;
+    if((ok.occ||[]).some(x=>(PLOTS[x]||TILE[x]||{}).zone!==TYPES[t].zone)) continue;
+    out.push({pid:cand,occ:ok.occ||[]}); if(full){ seenTile.add(PLOTS[cand].tile); for(const x of ok.occ||[]) seenTile.add(PLOTS[x]?.tile||x); } }
+  return out; }
+/* 互換：回傳 null（不行）或 {with:對方記錄地, from:[我這邊的建築 pid], to:[對方那邊的建築 pid], next:新的 B} */
+export function swapPlan(B,a,b){
+  if(a===b||!B[a]||!B[b]||!movable(B,a)||!movable(B,b)) return null;
+  const ra=B[a], rb=B[b], sa=sizeOf(ra.t), sb=sizeOf(rb.t);
+  if(zoneOfPid(a)!==zoneOfPid(b)) return null;
+  const N={}; for(const k in B) N[k]=B[k];
+  const put=(pid,rec,newPid,newOcc)=>{ const n={...rec}; if(newOcc&&newOcc.length) n.occ=newOcc; else delete n.occ; N[newPid]=n; };
+  const okAt=(t,pid)=>!onlyWhy(t,PLOTS[pid]||{tile:pid});
+  if(sa===2||sb===2){
+    if(!(sa===2&&sb===2)) return null;
+    delete N[a]; delete N[b];
+    put(a,ra,b,rb.occ); put(b,rb,a,ra.occ);
+    return {with:b,from:[a],to:[b],next:N};
+  }
+  if(sa==='half'&&sb==='half'){
+    delete N[a]; delete N[b]; if(!okAt(ra.t,b)||!okAt(rb.t,a)) return null;
+    put(a,ra,b,null); put(b,rb,a,null);
+    return {with:b,from:[a],to:[b],next:N};
+  }
+  const ta=PLOTS[a].tile, tb=PLOTS[b].tile; if(ta===tb) return null;
+  const ca=tileContents(B,ta), cb=tileContents(B,tb);
+  for(const c of [...ca,...cb]){ if(!movable(B,c)||sizeOf(B[c].t)===2) return null; }
+  for(const c of ca) delete N[c]; for(const c of cb) delete N[c];
+  for(const c of ca){ const np=retile(c,ta,tb); if(!okAt(B[c].t,np)) return null; put(c,B[c],np,(B[c].occ||[]).map(x=>retile(x,ta,tb))); }
+  for(const c of cb){ const np=retile(c,tb,ta); if(!okAt(B[c].t,np)) return null; put(c,B[c],np,(B[c].occ||[]).map(x=>retile(x,tb,ta))); }
+  return {with:b,from:ca,to:cb,next:N};
+}
+/* 這棟建築可以跟誰互換：回傳 {對方記錄地: plan}（半格店對換整格時，那一格上的每一家都算） */
+export function swapTargets(B,a){
+  const out={}; if(!movable(B,a)) return out;
+  for(const b in B){ const plan=swapPlan(B,a,b); if(!plan) continue;
+    out[b]=plan; for(const c of plan.to) if(!out[c]) out[c]=plan; }
+  return out; }
+export function applyBoard(next){ for(const k of Object.keys(S.b)) delete S.b[k]; Object.assign(S.b,next); save(); }
+
 /* ---------- 存檔（版本 3：S.b 記每塊地的建築；版本 2 只記 lv，讀進來時自動搬到新地圖） ---------- */
 const KEY='winston-city-v2';
 const fresh=()=>({ver:3,explore:{},stars:0,slog:[],pass:'1234',city:'Winston City',zy:true,b:{'HEX-026':{t:'hall',lv:1},'HEX-027':{t:'mayor',lv:1}}});

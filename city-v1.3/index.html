@@ -142,6 +142,7 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 .ba{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 8px}
 .ba figure{margin:0;flex:1;min-width:0}.ba img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#bfe6f6;display:block}
 .card-building-icon{width:110px;height:110px;object-fit:contain;display:block;margin:0 auto 6px}
+.mvrow{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px}.mvside{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;min-width:84px;max-width:150px}.mvth{width:72px;height:72px;object-fit:contain}.mvarrow{font-size:30px;color:#7b7391;font-weight:700}.mvq{text-align:center;font-size:1.05em;margin:6px 0 10px}
 .ba figcaption{font-size:14px;color:var(--muted);margin-top:4px}.ba>span{font-size:26px;color:var(--accent)}
 .lvd{font-size:15px;line-height:1.45;margin:6px 4px 4px}
 .lvbox .go{font:inherit;font-size:20px;min-height:50px;width:100%;margin-top:8px;border:0;border-radius:18px;background:var(--accent);color:#fff;cursor:pointer}
@@ -251,7 +252,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js';
 import { BUILDINGS } from './buildings.js';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=mall1';
+import { initUI } from './ui.js?v=move1';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
@@ -710,13 +711,13 @@ function setHi(pids,dim){ hiPids=pids||[]; hiDim=!!dim; for(const m of hiMeshes)
   if(dim&&hiPids.length){ const occ=occupied(curB()), on=new Set(hiPids), gs=[];
     for(const pid in PLOTS){ if(on.has(pid)||occ[pid]) continue; const m=plotGlow(pid,dimMat); m.updateMatrix(); const g=m.geometry.clone().applyMatrix4(m.matrix); m.geometry.dispose(); gs.push(g); }
     if(gs.length){ const m=new THREE.Mesh(mergeGeometries(gs,false),dimMat); m.renderOrder=2; scene.add(m); hiMeshes.push(m); gs.forEach(g=>g.dispose()); } } }
-function tapBuilding(pid){ selPid=pid; setHi([]); const B=curB(); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
+function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
   if(!reduce){
     if(B[pid].t==='firedept') heliTap(groupOf[pid]);
     if(B[pid].t==='pier') pierTap(groupOf[pid]);
   }
   if(LIFE) LIFE.react(B[pid].t,groupOf[pid]); flyTo(plotPos(pid,B[pid]),B[pid].t); if(TM.on) tmPick(pid); else UI.openCard(pid); }
-function tapPlot(pid){ if(PLOTS[pid]&&PLOTS[pid].zone==='none'&&!TM.on){ setHi([]); UI.toast&&UI.toast('這塊地還沒決定要蓋什麼喔'); return; }   /* 待定的地（家長 11-20 23:37） */
+function tapPlot(pid){ if(UI.moveTapPlot&&UI.moveTapPlot(pid)) return; if(PLOTS[pid]&&PLOTS[pid].zone==='none'&&!TM.on){ setHi([]); UI.toast&&UI.toast('這塊地還沒決定要蓋什麼喔'); return; }   /* 待定的地（家長 11-20 23:37） */
   selPid=null; const pend=hiPids.includes(pid)?UI.pendingType():null;
   /* 家長 11-27 20:31：點土地不再直接跳出可以蓋什麼；要先按「建造」選建築，再點發亮的土地（測試模式照舊） */
   if(!TM.on&&!pend) return;
@@ -921,7 +922,7 @@ if(previewAquarium){
   controls.target.set(pos.x,2,pos.z); camera.position.set(pos.x+4,6.5,pos.z+10.8); controls.update();
 }
 renderCity();
-let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
+let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
