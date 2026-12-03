@@ -49,7 +49,18 @@ function buildWalks(hexes,RR,riverX){
     for(const id of h.walk){ if(nodes[id].dead) continue; const d=Math.hypot(nodes[id].x-o.x,nodes[id].z-o.z); if(d<da){ da=d; a=id; } }
     for(const id of o.walk){ const d=Math.hypot(nodes[id].x-h.x,nodes[id].z-h.z); if(d<db){ db=d; b=id; } }
     if(a>=0&&b>=0) link(a,b,{a,b,zebra:false,rail:true}); }
-  return {nodes};
+  /* 12-03 機場：機場把 049 南邊、西邊的人行道拿掉後，碼頭的橋就斷了。
+     這裡先把「繞過機場」的備用走道算好（點都在機場外面 1 格寬的草地上）：城市（048 東南角）→ 機場西南角外 → 機場南邊外 → 橋 → 碼頭。
+     這些點平常沒有連線（nb 空的）；蓋了機場才由 syncAirportStreets 接起來，拆掉機場就拆掉。 */
+  let bypass=null; const pier=hexes.find(h=>h.bridgeTo), up=pier&&hexes.find(x=>x.id===pier.bridgeTo);
+  if(pier&&up&&up.walk&&up.id==='HEX-049'){
+    const mk=(x,z)=>{ nodes.push({x,z,nb:[],hex:pier,i:-1,j:null,dead:false,bp:true}); return nodes.length-1; };
+    let city=-1, cd=1e9; const tx=up.x-5.66, tz=up.z-.93;
+    nodes.forEach((n,i)=>{ if(n.bp||up.walk.includes(i)||n.dead) return; const d=Math.hypot(n.x-tx,n.z-tz); if(d<cd){ cd=d; city=i; } });
+    const W1=mk(up.x-5.85,up.z+2.48), P34=mk(up.x-3.63,up.z+6.3), N0=mk(up.x,up.z+6.3), N1=mk(up.x,pier.z-4.1);
+    if(city>=0&&cd<1) bypass={ draw:[[city,W1,P34,N0]], links:[
+      [city,W1,{a:city,b:W1,zebra:false}], [W1,P34,null], [P34,N0,null], [N0,N1,{a:N0,b:N1,zebra:false,rail:true}], [N1,pier.walk[1],null], [N1,pier.walk[2],null] ] }; }
+  return {nodes,bypass};
 }
 function zebraMesh(W,hexIds){ const N=W.nodes, gs=[], bar=new THREE.BoxGeometry(.1,.006,.34);
   for(const n of N) for(const e of n.nb) if(e.cross) e.cross.zebra=false;
@@ -163,6 +174,13 @@ export function initLife(ctx){
   const nodes=buildRoads(hexes,R,riverX), root=new THREE.Group(); scene.add(root);
   const movers=[], people=[]; let mayor=null, avery=null, ready=false;
   const WALK=buildWalks(hexes,R,riverX), walkers=[];
+  WALK.orig=WALK.nodes.map(n=>n.nb.slice());   // 12-03：機場取消馬路時要能還原
+  /* 12-03 繞過機場的人行道（碼頭 ↔ 城市）：跟橋一樣的淺色窄路；蓋了機場才顯示（syncAirportStreets 控制） */
+  let bypassG=null;
+  if(WALK.bypass){ bypassG=new THREE.Group(); bypassG.visible=false; root.add(bypassG); const mat=L.mat('#efe9de',{roughness:.95}), N=WALK.nodes;
+    for(const ch of WALK.bypass.draw){ for(let k=0;k<ch.length;k++){ const A=N[ch[k]];
+        const d=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.05,14),mat); d.position.set(A.x,.015,A.z); d.receiveShadow=true; bypassG.add(d);
+        if(k){ const B=N[ch[k-1]], len=Math.hypot(A.x-B.x,A.z-B.z), m=new THREE.Mesh(new THREE.BoxGeometry(len,.05,.72),mat); m.position.set((A.x+B.x)/2,.015,(A.z+B.z)/2); m.rotation.y=Math.atan2(-(A.z-B.z),A.x-B.x); m.receiveShadow=true; bypassG.add(m); } } } }
   const hexOf=pid=>hexes.find(h=>h.id===String(pid).slice(0,7));
   /* 11-25 速度：城市沒變的時候，不用每一格都重新整理「蓋了哪些建築」 */
   const ver=ctx.ver||(()=>NaN); let builtVer=-1, builtSet=new Set();
@@ -176,7 +194,7 @@ export function initLife(ctx){
     const version=ver();
     if(streetVer===version) return;
     streetVer=version;
-    const centers=[];
+    const centers=campusC=[];
     for(const [pid,rec] of Object.entries(curB())){
       if((rec.t!=='dino'&&rec.t!=='gym'&&rec.t!=='zoo')||!rec.occ?.[0]) continue;
       const a=hexOf(pid), b=hexOf(rec.occ[0]);
@@ -199,6 +217,31 @@ export function initLife(ctx){
       mover.pick();
     }
   }
+  /* 12-03 家長：蓋了機場，機場兩格（HEX-049＋050）西、西南、南、東南、東邊和兩格中間的馬路、人行道取消，那塊地劃給機場。
+     北邊兩條路（連到城市）留著。邊的編號：六角形第 i 條邊（頂點 i→i+1）；049、050 各取消 0、3、4、5。 */
+  const AIR_HEX=['HEX-049','HEX-050'], AIR_CLOSED=[0,3,4,5];
+  const airEdges=[];
+  for(const id of AIR_HEX){ const h=hexes.find(x=>x.id===id); if(!h) continue;
+    for(const i of AIR_CLOSED){ const a0=i*Math.PI/3, a1=(i+1)*Math.PI/3; airEdges.push({x:h.x+R*(Math.cos(a0)+Math.cos(a1))/2,z:h.z-R*(Math.sin(a0)+Math.sin(a1))/2}); } }
+  let airVer;
+  function syncAirportStreets(){
+    const version=ver(); if(airVer===version) return; airVer=version;
+    const has=Object.values(curB()).some(r=>r.t==='airport');
+    for(const {a,b,x,z} of streetEdges){
+      const shut=has&&airEdges.some(e=>Math.hypot(e.x-x,e.z-z)<.08);
+      if(shut&&(nodes[a].nb.has(b)||nodes[b].nb.has(a))){ nodes[a].nb.delete(b); nodes[b].nb.delete(a); }
+      else if(!shut&&!campusShut(x,z)){ nodes[a].nb.add(b); nodes[b].nb.add(a); } }
+    WALK.nodes.forEach((n,i)=>{ n.nb=WALK.orig[i].slice(); });
+    if(has){ for(const id of AIR_HEX){ const h=hexes.find(x=>x.id===id); if(!h||!h.walk) continue;
+        for(const i of AIR_CLOSED){ const a=h.walk[i], b=h.walk[(i+1)%6]; WALK.nodes[a].nb=WALK.nodes[a].nb.filter(e=>!(e.to===b&&!e.cross)); WALK.nodes[b].nb=WALK.nodes[b].nb.filter(e=>!(e.to===a&&!e.cross)); }
+        for(const a of h.walk){ const n=WALK.nodes[a]; if(n.nb.some(e=>!e.cross&&WALK.nodes[e.to].hex===h)) continue;      // 這個點在機場裡面、已經沒有走道連出去了 → 連過馬路的路也拿掉
+          for(const e of n.nb) WALK.nodes[e.to].nb=WALK.nodes[e.to].nb.filter(f=>f.to!==a); n.nb=[]; } } }
+    if(has&&WALK.bypass) for(const [a,b,cr] of WALK.bypass.links){ WALK.nodes[a].nb.push({to:b,cross:cr}); WALK.nodes[b].nb.push({to:a,cross:cr}); }   // 繞過機場的人行道（碼頭 ↔ 城市）
+    if(bypassG) bypassG.visible=has;
+    for(const w of walkers){ if(w.vis||w.a==null) continue; const A=WALK.nodes[w.a]; if(!A.nb.length||(w.a!==w.b&&!A.nb.some(e=>e.to===w.b))) w.place(); }   // 蓋機場時剛好走在被拿掉的人行道上的人：挪到別的地方，不要穿過機場
+    for(const mover of movers){ if(nodes[mover.a].nb.has(mover.b)) continue; if(mover.t>.5) mover.a=mover.b; mover.prev=-1; mover.t=0; mover.pick();
+      if(!nodes[mover.a].nb.size){ const ok=nodes.map((n,i)=>i).filter(i=>nodes[i].nb.size&&mover.okNode(i)); if(ok.length){ mover.a=ok[Math.floor(Math.random()*ok.length)]; mover.t=0; mover.pick(); } } } }   // 路被拿掉時車子正好在那個路口：挪到別的路口（不然會停在機場跑道上不動）
+  let campusC=[]; const campusShut=(x,z)=>campusC.some(([cx,cz])=>Math.hypot(cx-x,cz-z)<.08);
   const nearType=t=>n=>[...n.hex].some(k=>k===t);
   /* 載入 */
   (async()=>{
@@ -507,7 +550,7 @@ export function initLife(ctx){
     { const tg=ctx.target&&ctx.target(), far=!!tg&&camera.position.distanceTo(tg)>60;   // 看全城時居民影子先不畫
       if(far!==farView){ farView=far; } }
     // 車和人：工作車沒有對應建築時不出現
-    syncLive(); syncCampusStreets(); syncZebra(); syncPeople(dt); const raining=W.kind==='rain';
+    syncLive(); syncCampusStreets(); syncAirportStreets(); syncZebra(); syncPeople(dt); const raining=W.kind==='rain';
     VIS.update(dt); VIS.social(dt,raining,farView); VIS.faceTick(dt); VIS.refresh(ver());
     for(const w of walkers){ if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; w.update(dt,raining); }
     if(mayor&&avery){ visitTick(dt); if(!paused){ tripTick(dt); soloTick(dt); duoTick(dt,raining); } }
@@ -564,5 +607,5 @@ export function initLife(ctx){
       if(bubble.sx==null){ bubble.sx=tx; bubble.sy=ty; } else { const k=Math.min(1,dt*6); bubble.sx+=(tx-bubble.sx)*k; bubble.sy+=(ty-bubble.sy)*k; }
       el.style.left=Math.round(bubble.sx)+'px'; el.style.top=Math.round(bubble.sy)+'px'; } }
   }
-  return { visits:VIS, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:pid=>startTrip(pid), solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
+  return { WALK, walkers, visits:VIS, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:pid=>startTrip(pid), solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }
