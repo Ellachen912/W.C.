@@ -67,3 +67,5 @@
 - ui.js：卡片「搬家」按鈕（沒地方搬時灰掉並說原因）、搬家模式（空地和可換的建築亮起、可換的建築每 1.6 秒彈一下、下面「不搬了」）、互換確認視窗（把 ○○ 和 ×× 對調位置？，有注音）。index.html：tapBuilding／tapPlot 先問 UI.moveTap／moveTapPlot；加 .mvrow 等樣式；dev 掛鉤多給 UI、tapBuilding、tapPlot、flyTo。zy.js 新增 11 筆（舊的沒變）。
 - 測試（無頭瀏覽器 1180×820，非實機）：夜市↔麵包店＋漢堡（整格換兩個半格）、半格店搬到空半格、恐龍博物館↔動物園、不要／取消不改存檔、市政廳沒有按鈕。
 - 還沒做：實機（iPad）觸控；搬家時居民的路線有沒有立刻更新沒細看；測試模式（TM）不能搬家。
+
+- 12-03 百貨飯店路線 visits/mall.js（5 組：shoppers/uniforms/guests/mayorShop/windowLook）；百貨門 x≈-.75、飯店門 x≈1.75，路線繞過花圃與短柱；audit 無撞牆；visit.js 的 FREE/ADULT/KID/NIGHT_OK 加 mall；import 加 ?v=mall1。
