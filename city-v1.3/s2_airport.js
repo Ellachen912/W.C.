@@ -67,7 +67,6 @@ const FG=.075;   // 地勤車的縮小倍率（家長 12-03 的城市小車約 0
 function terminal(){ K('term1',-4.44,-1.8,.036,Math.PI/2); }   // 只留一棟，橫著放；北邊（路那一側）是旅客入口，南邊玻璃面朝停機坪、接空橋   // 只留一棟，橫著放（長邊沿著停機坪），玻璃面朝前（停機坪）   // 玻璃大門朝前（停機坪）；後面（朝北）那一頭是旅客入口
 function tower(){ K('tower',.9,-.8,.04); }
 function hangar(){ const h1=K('hangar',5.2,-1.2,.05,-Math.PI/2); if(h1) h1.scale.x=.72; const h2=K('hangar',2.5,-.885,.05,-Math.PI/2); if(h2) h2.scale.x=.55; }   // 第二座機庫：靠北邊會突出六角形，所以縮短
-function jetBridge(){ K('bridge',-3.9,-.345,.046,Math.PI/2); }   // 一頭接航站樓前面，一頭靠在飛機機頭左側的艙門
 
 /* ---------- 飛機和地勤車（零件包） ---------- */
 function flyer(name,f,z,off,C=46,H=3,Rt=9){   // 一架飛機一直繞：停一下 → 加速起飛 → 往右繞大半圈城市上空（約半個城市大）→ 從左邊降落 → 滑行 → 停一下；機頭朝 +x
@@ -108,17 +107,10 @@ function windsock(x,z){
   const g=grp(x,.09,z); cyl(.025,.03,.9,GREY,0,0,0,8,g); sphere(.04,mat('#f2c14e',{metalness:.5,roughness:.3}),0,.92,0,{},g);
   const sk=grp(0,.82,0,0,g); const segs=[]; for(let i=0;i<4;i++){ const m=add(new THREE.Mesh(new THREE.CylinderGeometry(.11-i*.015,.13-i*.015,.17,10,1,true),new THREE.MeshStandardMaterial({color:i%2?'#ffffff':ORG,roughness:.8,side:THREE.DoubleSide}))); m.rotation.z=Math.PI/2; m.position.x=.1+i*.17; sk.add(m); segs.push(m); }
   anims.push(t=>{ sk.rotation.y=Math.sin(t*.45)*.5; segs.forEach((m,i)=>{ m.position.y=-Math.sin(t*2.2+i*.7)*.012*i-i*.015; }); }); return g; }
-function parkedCar(x,z,color,ry=0){ const g=grp(x,.13,z,ry); rbox(.34,.09,.17,color,0,0,0,.03,g); rbox(.19,.08,.15,color,-.01,.085,0,.03,g); rbox(.15,.05,.16,'#cfe6f2',-.01,.1,0,.02,g); return g; }
 function landside(){
   // 前庭：航廈北邊（入口）是一塊鋪面廣場，人從北邊的路走進來；旁邊有公車站牌和花壇
   rbox(1.5,.03,.7,'#f6eedd',-4.44,.1,-2.95,.01); for(const sx of [-1,1]) rbox(.7,.03,.6,'#ebdfca',-4.44+sx*1.25,.1,-2.6,.01);
   busStop(-3.0,-3.05); busStop(-5.9,-2.85);
-  // 停車場：航廈西邊（旅客進來的這一側），畫格線、停幾台車、一條走道接到航廈
-  rbox(2.5,.03,2.5,'#6d717d',-7.7,.1,.5,.02); for(let i=0;i<=4;i++) rbox(.025,.012,.7,WHITE,-8.7+i*.5,.13,-.4,.002);
-  for(let i=0;i<=4;i++) rbox(.025,.012,.7,WHITE,-8.7+i*.5,.13,1.4,.002); rbox(2.2,.012,.03,YEL,-7.7,.13,.5,.002);
-  const cc=['#d9372b','#2f8fcf','#f2c14e','#ffffff','#5aa957','#8d6ad6'];
-  [[-8.45,-.4],[-7.45,-.4],[-6.95,-.4],[-8.45,1.4],[-7.95,1.4],[-6.95,1.4]].forEach(([x,z],i)=>parkedCar(x,z,cc[i],Math.PI/2));
-  rbox(.5,.03,2.4,'#f6eedd',-6.0,.1,-.9,.01);                                  // 停車場到航廈的人行走道
 }
 
 /* ---------- 組合 ---------- */
@@ -129,7 +121,6 @@ function airport(){
   for(const x of [-5.6,-1.0,5.8]) link(x,3.8,4.6);
   rbox(15.0,.012,.04,YEL,0,.113,2.45,.002);                                      // 停機坪邊緣的黃線
   terminal(); landside(); tower(); hangar();
-  jetBridge();
   placeFleet();
   windsock(8.6,1.5); windsock(-9.1,2.1);
   tree(-9.0,-.9,.7,'#5aa957'); tree(-1.2,-1.1,.75,'#62b955'); bush(-5.6,-2.65,.7,'#ffd166'); bush(-3.3,-2.65,.7,'#ff8fa3'); tree(7.4,-1.4,.8,'#5aa957'); tree(1.9,-.2,.7,'#62b955');
