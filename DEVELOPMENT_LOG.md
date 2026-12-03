@@ -72,3 +72,5 @@
 
 - 12-03 12:37 機場改版（分支 `airport`）：`s2_airport.js` 重寫成雙跑道＋入口朝後面；`life.js` 加 `syncAirportStreets`（蓋了機場就取消 049、050 的 0、3、4、5 邊的車道和人行道，含中間那條；測試：30 秒內沒有人走進機場）；飛機、車輛拿掉，交接清單在 `AIRPORT_SLOTS`。副作用：碼頭（051）的人行道原本接到 049 的南邊，現在 049 南邊沒有人行道了，碼頭那一圈的居民走不到城市。
 - 12-03 百貨飯店路線 visits/mall.js（5 組：shoppers/uniforms/guests/mayorShop/windowLook）；百貨門 x≈-.75、飯店門 x≈1.75，路線繞過花圃與短柱；audit 無撞牆；visit.js 的 FREE/ADULT/KID/NIGHT_OK 加 mall；import 加 ?v=mall1。
+
+- 12-03 碼頭人行道繞過機場：life.js buildWalks 多算 4 個備用點（city→W1→P34→N0→N1→碼頭），蓋機場時由 syncAirportStreets 接上並顯示淺色窄路；車子卡在被拿掉的路口時挪走。BFS 確認碼頭走得到城市。
