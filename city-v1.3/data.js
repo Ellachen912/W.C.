@@ -23,7 +23,7 @@ export const ZONES={
 export const GRID=[ // 北（後山）→南（前海），10 欄；單數欄（第 1、3、5、7、9 欄）往南錯開半格
   ['water','farm','farm','farm','farm','farm','none','none','astro','astro'],
   ['nature','nature','nature','nature','nature','other','edu','edu','culture','culture'],
-  ['info','none','biz','res','res','civic','mayor','med','culture','culture'],
+  ['info','biz','biz','res','res','civic','mayor','med','culture','culture'],   // 12-03 家長：022 由待定改成商業
   ['info','biz','biz','biz','food','food','other','med','med','culture'],
   ['power','other','none','food','food','food','trans','other','trans','trans'],   // 12-03 家長：048 由交通改成其他區（交通剩 047 火車站、049＋050 機場、051 碼頭）
 ];
