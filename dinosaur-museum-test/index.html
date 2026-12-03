@@ -34,6 +34,12 @@ footer{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background
 <button class="controls" id="reset">重設視角</button>
 <section class="browser-panel" id="browser-panel" hidden aria-label="用其他瀏覽器開啟"><h2>用其他瀏覽器開啟</h2><p>可以先複製此頁網址，再貼到 Safari、Chrome 或其他瀏覽器。若目前在 ChatGPT 預覽中，也可使用畫面右上角「⋯」選擇在瀏覽器中開啟。</p><div class="browser-actions"><a id="new-tab-link" target="_blank" rel="noopener">另開新分頁</a><button id="copy-url" type="button">複製網址</button></div></section>
 <footer>拖曳旋轉・滾輪縮放・此頁獨立運作，不載入 City 遊戲</footer>
+<script>
+const browserButton=document.getElementById('open-browser'), browserPanel=document.getElementById('browser-panel');
+browserButton.addEventListener('click',()=>{const show=browserPanel.hidden;browserPanel.hidden=!show;browserButton.setAttribute('aria-expanded',String(show));});
+document.getElementById('new-tab-link').href=location.href;
+document.getElementById('copy-url').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);document.getElementById('copy-url').textContent='已複製網址';}catch{document.getElementById('copy-url').textContent='請長按網址列複製';}});
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -167,10 +173,6 @@ function drawDinosaurMuseum(){
 const exhibit=drawDinosaurMuseum();
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
-const browserButton=document.getElementById('open-browser'), browserPanel=document.getElementById('browser-panel');
-browserButton.addEventListener('click',()=>{const show=browserPanel.hidden;browserPanel.hidden=!show;browserButton.setAttribute('aria-expanded',String(show));});
-document.getElementById('new-tab-link').href=location.href;
-document.getElementById('copy-url').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);document.getElementById('copy-url').textContent='已複製網址';}catch{document.getElementById('copy-url').textContent='請長按網址列複製';}});
 document.getElementById('reset').addEventListener('click',()=>{camera.position.set(10,9,12);controls.target.set(0,1,0);controls.update();});
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
 </script></body></html>
