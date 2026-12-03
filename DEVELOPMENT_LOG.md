@@ -74,3 +74,5 @@
 - 12-03 百貨飯店路線 visits/mall.js（5 組：shoppers/uniforms/guests/mayorShop/windowLook）；百貨門 x≈-.75、飯店門 x≈1.75，路線繞過花圃與短柱；audit 無撞牆；visit.js 的 FREE/ADULT/KID/NIGHT_OK 加 mall；import 加 ?v=mall1。
 
 - 12-03 碼頭人行道繞過機場：life.js buildWalks 多算 4 個備用點（city→W1→P34→N0→N1→碼頭），蓋機場時由 syncAirportStreets 接上並顯示淺色窄路；車子卡在被拿掉的路口時挪走。BFS 確認碼頭走得到城市。
+
+- 12-03 機場用零件包重做：18 件從 13.6MB 瘦成 models/airport/airport-kit.glb（2.3MB；z 軸朝上→y 軸朝上、底中心歸零、減面、材質不透明、座標量化）；s2_airport.js 的 K(name,x,z,f,rot) 取零件；飛機/地勤車座標寫在 placeFleet；flyer() 做降落→起飛循環。蓋機場時走在被拿掉人行道上的人會被挪走。授權：models/airport/授權.txt。

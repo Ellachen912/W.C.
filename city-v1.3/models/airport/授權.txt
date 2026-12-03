@@ -1,0 +1,2 @@
+airport-kit.glb 來自 Sketchfab「Airport Pack Total」（作者 assetfactory，https://sketchfab.com/assetfactory ；原頁 https://sketchfab.com/3d-models/airport-pack-total-ad40f27ecd5e492c8149cde6a5dd56d1 ；授權：Sketchfab Standard）。
+家長 2026-12-03 提供原檔 airport_pack_total.glb；這個檔是從裡面挑出 18 件、減面、轉成 y 軸朝上、每件底部中心對齊原點、材質改不透明、壓縮座標後的版本（13.6MB → 2.3MB）。
