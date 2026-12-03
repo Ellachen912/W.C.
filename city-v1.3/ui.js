@@ -8,7 +8,7 @@ import { TEXT } from './texts.js';
 import { ZY } from './zy.js';
 
 /* 建造選單的分類（同一類可能在好幾區） */
-const THUMB_V='1216';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
+const THUMB_V='1217';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
   ['商業與生活',['market','mall','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
@@ -188,11 +188,11 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
      蓋好的→打開那一棟；可以蓋的→關掉、能蓋的空地亮起來（跟原本一樣）；還不能蓋的→把要先完成的卡片框起來，並跳出提醒 ---- */
   const wideUI=()=>innerWidth>=700&&innerHeight>=600;
   /* 12-01 家長：要市政廳 Lv4 才開放的（hallLv:4）另外放在最右邊，前面隔一個「市政廳 Lv4 開放」，跟 Lv3 的做法一樣 */
-  const grpOf=t=>TYPES[t].hallLv>=4?3:TYPES[t].stage===2?2:1;
+  const grpOf=t=>TYPES[t].hallLv>=5?4:TYPES[t].hallLv>=4?3:TYPES[t].stage===2?2:1;   /* 12-03：機場要市政廳 Lv5，放在最右邊再隔一個「市政廳 Lv5 開放」 */
   function treeCols(){ const T=Object.keys(TYPES).filter(t=>!TYPES[t].soon&&!TYPES[t].previewOnly), memo={};
     const reqTs=t=>reqList(t,1).flatMap(it=>it[0]==='any'?[it[1].reduce((a,b)=>dep(a)<=dep(b)?a:b)]:it[0]==='food'?['breakfast']:[it[0]]).filter(r=>r!==t&&TYPES[r]&&grpOf(r)===grpOf(t));
     function dep(t){ if(t in memo) return memo[t]; memo[t]=0; const rs=reqTs(t); return memo[t]=rs.length?1+Math.max(...rs.map(dep)):0; }
-    const groups=[1,2,3].map(sg=>{ const ts=T.filter(t=>grpOf(t)===sg), cols=[]; for(const t of ts){ const d=dep(t); (cols[d]=cols[d]||[]).push(t); } return cols.filter(Boolean); });
+    const groups=[1,2,3,4].map(sg=>{ const ts=T.filter(t=>grpOf(t)===sg), cols=[]; for(const t of ts){ const d=dep(t); (cols[d]=cols[d]||[]).push(t); } return cols.filter(Boolean); });
     return groups; }
   function treeCard(t){ const ty=TYPES[t], ins=instances(S.b,t), lv=bestLv(S.b,t), el=eligible(t), up=ins.some(canUp), c=ty.cost[1];
     const st=lv?'done':el.length&&rich(t,1)?'can':'lock';
@@ -204,7 +204,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     const col=(ts,k)=>{ const ch=[]; for(let i=0;i<ts.length;i+=cap) ch.push(ts.slice(i,i+cap));
       return `<div class="tstep"><div class="tst">${zt('第 '+k+' 步')}</div><div class="tcols">${ch.map(c=>`<div class="tcol">${c.map(treeCard).join('')}</div>`).join('')}</div></div>`; };
     const gate=lv=>`<div class="tgate"><span>${zt('市政廳 Lv'+lv+' 開放')}</span></div>`;
-    let k=0; const html=g[0].map(ts=>col(ts,++k)).join('')+gate(3)+g[1].map(ts=>col(ts,++k)).join('')+(g[2].length?gate(4)+g[2].map(ts=>col(ts,++k)).join(''):'');
+    let k=0; const html=g[0].map(ts=>col(ts,++k)).join('')+gate(3)+g[1].map(ts=>col(ts,++k)).join('')+(g[2].length?gate(4)+g[2].map(ts=>col(ts,++k)).join(''):'')+(g[3].length?gate(5)+g[3].map(ts=>col(ts,++k)).join(''):'');
     const o=document.createElement('div'); o.className='tree'; o.setAttribute('role','dialog');
     o.innerHTML=`<div class="thd"><h2>${zt('建造')}</h2><span class="sub">${zt('從左邊往右，一步一步蓋')}</span><button class="tz" type="button">${zt('用分區看')}</button><button class="x" aria-label="關閉" type="button">✕</button></div><div class="tsc">${html}</div>`;
     document.body.appendChild(o);

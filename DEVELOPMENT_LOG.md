@@ -67,3 +67,5 @@
 - ui.js：卡片「搬家」按鈕（沒地方搬時灰掉並說原因）、搬家模式（空地和可換的建築亮起、可換的建築每 1.6 秒彈一下、下面「不搬了」）、互換確認視窗（把 ○○ 和 ×× 對調位置？，有注音）。index.html：tapBuilding／tapPlot 先問 UI.moveTap／moveTapPlot；加 .mvrow 等樣式；dev 掛鉤多給 UI、tapBuilding、tapPlot、flyTo。zy.js 新增 11 筆（舊的沒變）。
 - 測試（無頭瀏覽器 1180×820，非實機）：夜市↔麵包店＋漢堡（整格換兩個半格）、半格店搬到空半格、恐龍博物館↔動物園、不要／取消不改存檔、市政廳沒有按鈕。
 - 還沒做：實機（iPad）觸控；搬家時居民的路線有沒有立刻更新沒細看；測試模式（TM）不能搬家。
+
+- 12-03 機場（分支 `airport`，尚未上傳）：`data.js` airport 改 `maxLv:1,cost:[0,7],hallLv:5`、拿掉 `soon`；`PAIR` 加 049↔050、`TILE_ONLY` 加 049、050 只能蓋機場（所以搬家不能搬）；`s2_airport.js` 新增（座標同天文台：兩格中間為原點，後面是航站樓、塔台、機庫，前面是跑道）；`index.html` 接 `AIRPORT_LV/TOP`、flyTo 鏡頭；`ui.js` 建造樹加第 4 組（`hallLv>=5`）、`THUMB_V` 1217；`texts.js`、`zy.js`（3 句＋「市政廳 Lv5 開放」）。限制：兩格中間的馬路穿過跑道，居民和車子會從跑道上走過去（同天文台中間的路）。

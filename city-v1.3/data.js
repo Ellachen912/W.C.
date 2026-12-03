@@ -43,9 +43,9 @@ EXTRA_TILES.forEach(e=>{ const t={id:e.id,r:e.r,c:e.c,zone:e.zone,plots:[e.id],o
   PLOTS[e.id]={id:e.id,tile:e.id,r:e.r,c:e.c,zone:e.zone,half:false,side:0,only:e.only,extra:!e.south}; });
 export const TILE=Object.fromEntries(TILES.map(t=>[t.id,t]));
 /* 專用的格子（家長 11-20 23:01、11-21 07:09）：這一格只能蓋這幾種；這幾種也只能蓋在這一格 */
-export const TILE_ONLY={'HEX-051':['pier'],'HEX-047':['train'],'HEX-042':['firestation','policebox']};
+export const TILE_ONLY={'HEX-049':['airport'],'HEX-050':['airport'],'HEX-051':['pier'],'HEX-047':['train'],'HEX-042':['firestation','policebox']};
 /* 佔 2 格的建築固定配對（家長 11-20 23:02：天文台就是 009＋010，升級時第二格不會亂跑） */
-export const PAIR={'HEX-009':'HEX-010','HEX-010':'HEX-009','HEX-011':'HEX-012','HEX-012':'HEX-011','HEX-013':'HEX-014','HEX-014':'HEX-013'};   /* 11-28：自然科學區固定 011＋012、013＋014 兩對（恐龍博物館、動物園各用一對），015 多出來 */
+export const PAIR={'HEX-009':'HEX-010','HEX-010':'HEX-009','HEX-011':'HEX-012','HEX-012':'HEX-011','HEX-013':'HEX-014','HEX-014':'HEX-013','HEX-049':'HEX-050','HEX-050':'HEX-049'};   /* 11-28：自然科學區固定 011＋012、013＋014 兩對（恐龍博物館、動物園各用一對），015 多出來 */
 /* 相鄰的六角格（給佔 2 格的大建築用）：單數欄往南錯開半格 */
 export function neighbors(tid){ const t=TILE[tid], odd=t.c%2===0, /* 0 起算的雙數欄（第 1、3、5… 欄）往南錯開 */ d=[[-1,0],[1,0],[odd?0:-1,-1],[odd?1:0,-1],[odd?0:-1,1],[odd?1:0,1]];
   return d.map(([dr,dc])=>TILES.find(x=>x.r===t.r+dr&&x.c===t.c+dc)).filter(Boolean).map(x=>x.id); }
@@ -109,7 +109,7 @@ export const TYPES={
   // 交通（家長 11-19：碼頭只能蓋在 HEX-051；11-20 23:01：火車站只能蓋在 HEX-047）
   pier:T('碼頭','trans',{cost:C(5,3),req:{2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-051'}),
   train:T('火車站','trans',{cost:C(5,3),req:{1:[['pier',1]],2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-047'}),
-  airport:T('機場','trans',{size:2,req:[['train',2],['pier',2]],soon:1}),
+  airport:T('機場','trans',{size:2,maxLv:1,cost:[0,7],req:[['train',2],['pier',2]],hallLv:5}),   /* 12-03：機場 2 格（049＋050）、1 級、7 顆（價格先照其他大建築，之後再排）；火車站 Lv2、碼頭 Lv2、市政廳 Lv5 */
 };
 export const MAXLV=Object.fromEntries(Object.entries(TYPES).map(([k,v])=>[k,v.maxLv]));
 /* 一開始的位置：市政廳、市長的家；測試模式另外把 7 棟第一階段擺在預設位置（11-25：發電、污水、垃圾搬到新格子） */
