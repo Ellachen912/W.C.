@@ -7,7 +7,7 @@
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
-import { LIST } from './visits/index.js';
+import { LIST } from './visits/index.js?v=mall1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -18,12 +18,12 @@ const FOOD=['breakfast','bakery','icecream','burger','japanese'];
 export const WORK={ 清潔隊員:['trash'], 警察:['policebox'], 消防員:['firestation'], 醫生:['hospital','clinic'], 護士:['hospital','clinic'], 廚師:FOOD,
   郵差:['hall'], 公車司機:['hall'], 建築工人:['power','water','sewage'], 農夫:['garden','orchard','tea'], 牧場主人:['ranch'], 船長:['pier'], 列車長:['train'],
   畫家:['art'], 太空人:['observatory'], '小黃帽＋書包':['school'], 老師:['school'] };
-export const FREE={ 清潔隊員:['park','nightmarket'], 警察:['bank','train','nightmarket'], 消防員:['water','conv'], 醫生:['breakfast','conv'], 護士:['breakfast','conv'],
-  廚師:['market'], 郵差:['home','bank','library'], 公車司機:['train'], 建築工人:['breakfast','conv'], 農夫:['market'], 牧場主人:['market'], 船長:['market','aquarium'], 畫家:['park','music'],
-  '小黃帽＋書包':['stationery','library','icecream','park','observatory','dino','zoo','aquarium','music'], 老師:['library','art','observatory','dino','zoo','aquarium','music'], 菜籃:['market','bakery','conv','temple'],
-  背包:['library','bank','art','train','pier','observatory','dino','zoo','aquarium','music'], 遛狗:['park','market','zoo',...FOOD], 嬰兒車:['park','market','zoo',...FOOD] };
-const OLD=['temple','park','clinic','breakfast','zoo'], KID=['park','icecream','gym','dino','zoo','aquarium','music'], ADULT=['conv','market','bank','bakery','burger','japanese','park','hall','gym','dino','zoo','aquarium','music'];
-const NIGHT_OK=['home','mayor','hospital','nightmarket'];
+export const FREE={ 清潔隊員:['park','nightmarket'], 警察:['bank','train','nightmarket','mall'], 消防員:['water','conv'], 醫生:['breakfast','conv'], 護士:['breakfast','conv'],
+  廚師:['market'], 郵差:['home','bank','library','mall'], 公車司機:['train'], 建築工人:['breakfast','conv'], 農夫:['market'], 牧場主人:['market'], 船長:['market','aquarium'], 畫家:['park','music'],
+  '小黃帽＋書包':['mall','stationery','library','icecream','park','observatory','dino','zoo','aquarium','music'], 老師:['mall','library','art','observatory','dino','zoo','aquarium','music'], 菜籃:['mall','market','bakery','conv','temple'],
+  背包:['mall','library','bank','art','train','pier','observatory','dino','zoo','aquarium','music'], 遛狗:['mall','park','market','zoo',...FOOD], 嬰兒車:['mall','park','market','zoo',...FOOD] };
+const OLD=['temple','park','clinic','breakfast','zoo'], KID=['mall','park','icecream','gym','dino','zoo','aquarium','music'], ADULT=['mall','conv','market','bank','bakery','burger','japanese','park','hall','gym','dino','zoo','aquarium','music'];
+const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;

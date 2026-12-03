@@ -71,3 +71,4 @@
 - 12-03 機場（分支 `airport`，尚未上傳）：`data.js` airport 改 `maxLv:1,cost:[0,7],hallLv:5`、拿掉 `soon`；`PAIR` 加 049↔050、`TILE_ONLY` 加 049、050 只能蓋機場（所以搬家不能搬）；`s2_airport.js` 新增（座標同天文台：兩格中間為原點，後面是航站樓、塔台、機庫，前面是跑道）；`index.html` 接 `AIRPORT_LV/TOP`、flyTo 鏡頭；`ui.js` 建造樹加第 4 組（`hallLv>=5`）、`THUMB_V` 1217；`texts.js`、`zy.js`（3 句＋「市政廳 Lv5 開放」）。限制：兩格中間的馬路穿過跑道，居民和車子會從跑道上走過去（同天文台中間的路）。
 
 - 12-03 12:37 機場改版（分支 `airport`）：`s2_airport.js` 重寫成雙跑道＋入口朝後面；`life.js` 加 `syncAirportStreets`（蓋了機場就取消 049、050 的 0、3、4、5 邊的車道和人行道，含中間那條；測試：30 秒內沒有人走進機場）；飛機、車輛拿掉，交接清單在 `AIRPORT_SLOTS`。副作用：碼頭（051）的人行道原本接到 049 的南邊，現在 049 南邊沒有人行道了，碼頭那一圈的居民走不到城市。
+- 12-03 百貨飯店路線 visits/mall.js（5 組：shoppers/uniforms/guests/mayorShop/windowLook）；百貨門 x≈-.75、飯店門 x≈1.75，路線繞過花圃與短柱；audit 無撞牆；visit.js 的 FREE/ADULT/KID/NIGHT_OK 加 mall；import 加 ?v=mall1。
