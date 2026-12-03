@@ -64,31 +64,41 @@ function busStop(x,z){ const g=grp(x,.09,z); cyl(.02,.02,.5,GREY,0,0,0,8,g); rbo
 
 /* ---------- 航站樓、塔台、機庫、空橋（零件包） ---------- */
 const FG=.075;   // 地勤車的縮小倍率（家長 12-03 的城市小車約 0.55 長，消防車差不多大）
-function terminal(){ K('term1',-6.3,-2.2,.042); K('term2',-4.7,-2.2,.042); K('term2',-3.2,-2.2,.042); }   // 玻璃大門朝前（停機坪）；後面（朝北）那一頭是旅客入口
+function terminal(){ K('term1',-3.5,-1.62,.042,Math.PI/2); }   // 只留一棟，橫著放（長邊沿著停機坪），玻璃面朝前（停機坪）   // 玻璃大門朝前（停機坪）；後面（朝北）那一頭是旅客入口
 function tower(){ K('tower',.4,-1.9,.04); }
-function hangar(){ K('hangar',5.2,-1.65,.05,-Math.PI/2); }
+function hangar(){ K('hangar',5.2,-1.65,.05,-Math.PI/2); const h2=K('hangar',2.5,-1.65,.05,-Math.PI/2); if(h2) h2.scale.x=.72; }   // 第二座機庫：靠北邊會突出六角形，所以縮短
 function jetBridge(){ K('bridge',-3.3,0,.05,Math.PI/2); }
 
 /* ---------- 飛機和地勤車（零件包） ---------- */
-function flyer(name,f,z,off,C=30){   // 一架飛機一直繞：降落（從左邊進來）→ 滑行 → 停一下 → 加速起飛 → 飛走；機頭朝 +x
-  const g=K(name,-30,z,f,0,null,.14); const ease=k=>1-(1-k)*(1-k);
-  anims.push(t=>{ const u=(t+off)%C; let x=-30,y=.14,pit=0,vis=true;
-    if(u<6){ const k=u/6; x=-17+11*k; y=.14+(1-k)*(1-k)*2.2; pit=-.16*(1-k); }
-    else if(u<11){ x=-6+9*ease((u-6)/5); }
-    else if(u<14){ x=3; }
-    else if(u<20){ const k=(u-14)/6; x=3+5*k*k; }
-    else if(u<25){ const k=(u-20)/5; x=8+10*k; y=.14+3.2*k*k; pit=.22*Math.min(1,k*3); }
-    else vis=false;
-    g.visible=vis; g.position.x=x; g.position.y=y; g.rotation.z=pit; });
+function flyer(name,f,z,off,C=46,H=3,Rt=9){   // 一架飛機一直繞：停一下 → 加速起飛 → 往右繞大半圈城市上空（約半個城市大）→ 從左邊降落 → 滑行 → 停一下；機頭朝 +x
+  const g=K(name,-30,z,f,0,null,.14); g.rotation.order='YZX'; const ease=k=>1-(1-k)*(1-k);
+  const XR=14, XL=-22, LEN=Math.PI*Rt*2+(XR-XL), T0=10, T1=32;   // 繞圈時間 10~32 秒
+  if(!window.__AIR) window.__AIR={fly:0,n:0,pos:new THREE.Vector3()};
+  const V=new THREE.Vector3(); let lastT=-1;
+  function loopAt(k){ // k 0..1：沿著「右半圓 → 往回直飛 → 左半圓」走；回傳 x,z,航向
+    const d=k*LEN, arc=Math.PI*Rt, str=XR-XL;
+    if(d<arc){ const a=d/Rt; return [XR+Math.sin(a)*Rt, z-Rt+Math.cos(a)*Rt, -a]; }   // 右轉：往北(-z)繞回來
+    if(d<arc+str){ return [XR-(d-arc), z-2*Rt, -Math.PI]; }
+    const a=(d-arc-str)/Rt; return [XL-Math.sin(a)*Rt, z-Rt-Math.cos(a)*Rt, -Math.PI-a]; }
+  anims.push(t=>{ const u=(t+off)%C; let x=-30,y=.14,pz=z,hd=0,pit=0,roll=0,vis=true,air=false;
+    if(u<6){ const k=u/6; x=3+5*k*k; }                                         // 起飛滑行
+    else if(u<10){ const k=(u-6)/4; x=8+6*k; y=.14+(H-.14)*k*k; pit=.2*Math.min(1,k*3); }   // 爬升
+    else if(u<T1){ const k=(u-T0)/(T1-T0), [lx,lz,h]=loopAt(k); x=lx; pz=lz; hd=h; y=H; air=true;
+      roll=(k*LEN<Math.PI*Rt||k*LEN>LEN-Math.PI*Rt)?.28:0; }                      // 轉彎時微微傾斜
+    else if(u<39){ const k=(u-T1)/7; x=XL+(-6-XL)*k; y=.14+(H-.14)*(1-k)*(1-k); pit=-.16*(1-k); air=k<.6; }   // 降落
+    else if(u<43){ x=-6+9*ease((u-39)/4); }                                    // 滑行
+    else x=3;                                                                  // 停一下
+    g.visible=vis; g.position.set(x,y,pz); g.rotation.y=hd; g.rotation.z=pit; g.rotation.x=roll;
+    if(air){ g.getWorldPosition(V); window.__AIR.pos.copy(V); } if(t!==lastT){ lastT=t; } window.__AIR['f_'+name]=air?1:0; window.__AIR.fly=(window.__AIR.f_plane2||0)|(window.__AIR.f_plane4||0); });
   return g; }
 function placeFleet(){
   K('plane1',-3.2,1.5,.036,Math.PI/2);                      // 登機門的客機：機頭朝航站樓（-z），空橋接機頭左側
   K('plane3',5.2,-1.9,.032,-Math.PI/2);                     // 機庫裡的客機：機頭朝前面（+z）
-  flyer('plane2',.026,3.2,0); flyer('plane4',.03,4.85,15);
-  K('stairs',-2.0,1.3,.04,Math.PI);
+  flyer('plane2',.026,3.2,0,46,3,9); flyer('plane4',.03,4.85,23,46,3.8,8);
+  K('stairs',-2.0,1.3,.04,0);
   K('tug',-1.2,.75,FG,Math.PI/2); K('cart1',-1.2,1.35,FG,Math.PI/2); K('cart2',-1.2,1.95,FG,Math.PI/2);
   K('box1',-.55,1.0,FG,.3); K('box3',-.5,1.65,FG,-.2);
-  K('fire',2.2,1.5,FG,Math.PI); K('bus',3.7,.95,FG,0);
+  K('bus',3.7,.95,FG,0);
   K('box4',-6.4,.5,FG,.2); K('box1',-6.1,1.3,FG,-.3);
   K('tug',4.6,.35,FG,-Math.PI/2);
 }

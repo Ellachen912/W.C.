@@ -923,6 +923,7 @@ if(previewAquarium){
   controls.target.set(pos.x,2,pos.z); camera.position.set(pos.x+4,6.5,pos.z+10.8); controls.update();
 }
 renderCity();
+let airZ=0, airF=1;
 let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -961,6 +962,10 @@ renderer.setAnimationLoop(()=>{
   /* 家長 11-28 加速：每 6 格檢查一次，鏡頭很遠時小到只剩兩三個點的小零件先不畫（拉近就出現） */
   if((detailTick++%6)===0){ const cp=camera.position; for(const id in lots){ const o=lots[id]; if(!o.detail||lotSeen[id]===false) continue;
     for(const d of o.detail){ const m=d[0]; m.getWorldPosition(dv); const show=d[1]>cp.distanceTo(dv)*DETAIL_K; if(m.visible!==show) m.visible=show; } } }
+  /* 家長 12-03：飛機飛出去繞城市的時候，鏡頭自己稍微拉遠一點，讓小朋友看得到它起飛、降落、繞圈（只在鏡頭離機場不遠、人沒有在跟著小人時才拉） */
+  { const A=window.__AIR; const want=(A&&A.fly&&!follow&&!fly&&camera.position.distanceTo(A.pos)<70&&camera.position.distanceTo(controls.target)<42)?1:0;
+    airZ+=(want-airZ)*Math.min(1,dt*.7); const f=1+.55*airZ, r=f/airF;
+    if(Math.abs(r-1)>.0005){ const off=camera.position.clone().sub(controls.target); const L=off.length(); if(r<1||L*r<95){ off.multiplyScalar(r); camera.position.copy(controls.target).add(off); airF=f; } } }
   controls.update();
   /* 家長 11-28 加速：會動的東西（居民、車子、動物、建築裡會動的零件）本來就不投影子，影子只有建築和地形 →
      影子貼圖只在城市改變（蓋好、升級、拆掉、合併完、蓋好時彈一下）時重算，平常不用每 2 格重畫一次整座城 */
