@@ -1,7 +1,16 @@
 import * as THREE from 'three';
+import {buildOstrichNeckPose,ostrichPoseSamples} from './ostrich-neck.js';
+import {buildBrowsingNeckPose} from './browsing-neck.js';
 
 const TAU=Math.PI*2;
 const smooth=t=>{ t=THREE.MathUtils.clamp(t,0,1); return t*t*(3-2*t); };
+const neckAnimals=new Set(['ostrich','doe','stag','giraffe']);
+const walkSpeeds={elephant:.32,giraffe:.38,doe:.27,stag:.27,ostrich:.74};
+
+export function animalWalkSpeed(id) {
+  return walkSpeeds[id]??.30;
+}
+
 const profiles={
   pig:{forward:[0,-1],legTop:.36,stride:.51,lift:.071,head:.68},
   cow:{forward:[0,1],legTop:.48,stride:.49,lift:.072,head:.68},
@@ -21,6 +30,7 @@ export function prepareZooAnimal(model,id){
   const bounds=new THREE.Box3().setFromObject(model,true);
   const size=bounds.getSize(new THREE.Vector3());
   const height=size.y, extent=Math.max(size.x,size.z);
+  let mouth;
   const meshes=[];
   model.traverse(mesh=>{if(mesh.isMesh) meshes.push(mesh);});
   for(const mesh of meshes){
@@ -30,7 +40,11 @@ export function prepareZooAnimal(model,id){
     const legCount=p.legTop?(id==='ostrich'?2:4):0;
     const channels=p.legTop&&id!=='ostrich'?3:2;
     const idle=legCount*channels;
-    const values=Array.from({length:idle+1},()=>new Float32Array(position.count*3));
+    const neckPoses=neckAnimals.has(id)?Array.from({length:ostrichPoseSamples},(_,i)=>{
+      const amount=(i+1)/ostrichPoseSamples;
+      return id==='ostrich'?buildOstrichNeckPose(amount):buildBrowsingNeckPose(id,amount);
+    }):[];
+    const values=Array.from({length:idle+5+neckPoses.length},()=>new Float32Array(position.count*3));
     const v=new THREE.Vector3();
     const rows=Array.from({length:position.count},(_,i)=>{
       v.fromBufferAttribute(position,i).applyMatrix4(matrix);
@@ -40,6 +54,21 @@ export function prepareZooAnimal(model,id){
     const footCenter=(Math.min(...feet.map(q=>q.long))+Math.max(...feet.map(q=>q.long)))/2;
     const sideCenter=(Math.min(...feet.map(q=>q.side))+Math.max(...feet.map(q=>q.side)))/2;
     const foremost=Math.max(...rows.map(q=>q.long));
+    const headRows=rows.filter(q=>id==='elephant'?q.h<.40&&q.long>foremost-extent*.22:
+      id==='stag'?q.h>.51&&q.h<.84:id==='doe'?q.h>.68&&q.h<.86:q.h>.63);
+    const lip=headRows.reduce((best,q)=>!best||q.long-(id==='elephant'?q.h*height*.55:0)>
+      best.long-(id==='elephant'?best.h*height*.55:0)?q:best,null);
+    const mouthGuide=lip??rows.reduce((best,q)=>q.long>best.long?q:best,rows[0]);
+    const drop=id==='giraffe'?.89:id==='ostrich'?.70:id==='elephant'?.24:.66;
+    const reach=id==='giraffe'?.27:id==='ostrich'?.14:id==='elephant'?.13:.12;
+    if(!mouth){
+      const poses=neckPoses.map(shape=>{
+        const p=shape(mouthGuide.long/height,mouthGuide.h);
+        return {y:mouthGuide.v.y+(p.y-mouthGuide.h)*height,forward:p.x*height};
+      });
+      mouth={forward:mouthGuide.long,y:mouthGuide.v.y,poses,
+        drop:drop*height,reach:reach*height};
+    }
     function put(target,i,x,y,z){
       v.set(x,y,z).applyMatrix3(inv);
       values[target].set(v.toArray(),i*3);
@@ -59,17 +88,35 @@ export function prepareZooAnimal(model,id){
         : smooth((q.h-p.head)/(1-p.head))*smooth((q.long-foremost+extent*.63)/(extent*.4));
       const sway=height*w*(id==='elephant'?.095:.055);
       put(idle,i,fz*sway,id==='ostrich'?-w*height*.042:0,-fx*sway);
+      const lower=id==='elephant'?.18:id==='giraffe'?.045:id==='ostrich'?.19:.23;
+      const reach=id==='giraffe'?.17:id==='elephant'?.095:.09;
+      put(idle+1,i,fx*w*height*reach,-height*w*lower,fz*w*height*reach);
+      const turn=w*height*(id==='elephant'?.20:.12);
+      put(idle+2,i,fz*turn,w*height*.045,-fx*turn);
+      const headBlend=id==='elephant'?smooth((q.long-foremost+extent*.28)/(extent*.18))*
+        (1-smooth((q.h-.27)/.29)):smooth((q.h-p.head+.07)/Math.max(.10,mouthGuide.h-p.head+.07))*
+        smooth((q.long-mouthGuide.long+extent*.59)/(extent*.40));
+      put(idle+3,i,fx*height*reach*headBlend,-height*drop*headBlend,fz*height*reach*headBlend);
+      for(const [sample,shape] of neckPoses.entries()){
+        const p=shape(q.long/height,q.h);
+        const forward=p.x*height-q.long;
+        put(idle+5+sample,i,fx*forward,(p.y-q.h)*height,fz*forward);
+      }
+      if(id==='elephant'){
+        const tip=headBlend*(1-smooth((q.h-.23)/.27));
+        put(idle+4,i,-fx*height*.25*tip,height*.37*tip,-fz*height*.25*tip);
+      }
     }
     geometry.morphAttributes.position=values.map(a=>new THREE.BufferAttribute(a,3));
     geometry.morphTargetsRelative=true;
     // Targets for the feet use model-space lengths applied as weights.
     // The rest bounds already frame the animal; the model stays on screen.
-    geometry.boundingBox=bounds.clone().applyMatrix4(matrix.clone().invert()).expandByScalar(height*.16);
+    geometry.boundingBox=bounds.clone().applyMatrix4(matrix.clone().invert()).expandByScalar(height*.30);
     geometry.boundingSphere=geometry.boundingBox.getBoundingSphere(new THREE.Sphere());
     mesh.geometry=geometry;
     mesh.updateMorphTargets();
   }
-  return {height,profile:p};
+  return {height,profile:p,mouth};
 }
 
 // A closed route with parallel return lanes and tangent semicircles at both ends.
@@ -104,7 +151,7 @@ export function wideWalk(points,radius,side){
   });
 }
 
-export function zooMotion(animal,model,id,anatomy,scale,points,index,ground,loop,turnSlot){
+export function zooMotion(animal,model,id,anatomy,scale,points,index,ground,loop,turnSlot,care){
   const {profile:p,height}=anatomy;
   const morphs=[];
   model.traverse(mesh=>{if(mesh.morphTargetInfluences) morphs.push(mesh.morphTargetInfluences);});
@@ -117,15 +164,17 @@ export function zooMotion(animal,model,id,anatomy,scale,points,index,ground,loop
   const offsets=id==='ostrich'?[0,.5]:[0,.50,.72,.22];
   const heavy=id==='elephant'||id==='giraffe';
   const channels=id==='ostrich'?2:3;
-  const gaitShift=heavy||ground?3.7:0;
+  const neckSamples=neckAnimals.has(id)?ostrichPoseSamples:0;
+
   const stride=p.stride*scale*height;
   const cycles=Math.max(1,Math.round(routeLength/Math.max(.07,stride)));
   const ease=t=>t<.16?t*t/.32:t>.84?1-(1-t)*(1-t)/.32:t-.08;
   const unitEase=t=>t<.16?ease(t)/.84:t>.84?1-(1-t)*(1-t)/(.32*.84):ease(t)/.84;
   const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
-  function setGait(phase,envelope,stepLength,idle,turning=0,liftScale=1){
+  function setGait(phase,envelope,stepLength,idle,turning=0,liftScale=1,activity=0,look=0,bite=0,curl=0,browse=true){
     for(const weights of morphs){
-      const legs=(weights.length-1)/channels;
+      const base=weights.length-5-neckSamples;
+      const legs=base/channels;
       for(let i=0;i<legs;i++){
         const u=(phase+offsets[i])%1;
         const swing=u>=.58;
@@ -137,7 +186,18 @@ export function zooMotion(animal,model,id,anatomy,scale,points,index,ground,loop
         weights[k+1]=lift*p.lift*height*envelope*liftScale;
         if(channels===3) weights[k+2]=travel*turning*height*(i<2?1:-1)*envelope;
       }
-      weights[weights.length-1]=idle;
+      weights[base]=idle;
+      weights[base+1]=neckSamples&&id!=='ostrich'?0:activity;
+      weights[base+2]=look;
+      weights[base+3]=neckSamples&&browse?0:bite;
+      weights[base+4]=curl;
+      if(neckSamples){
+        const amount=browse?THREE.MathUtils.clamp(bite+(id==='ostrich'?0:activity*.22),0,1):0;
+        const progress=amount*neckSamples;
+        for(let i=0;i<neckSamples;i++){
+          weights[base+5+i]=Math.max(0,1-Math.abs(progress-i-1));
+        }
+      }
     }
   }
   function followSlope(){
@@ -150,14 +210,29 @@ export function zooMotion(animal,model,id,anatomy,scale,points,index,ground,loop
     const pitch=-Math.atan(grade*look)*.65;
     model.quaternion.setFromAxisAngle(pitchAxis,pitch);
   }
+  function behavior(time,waiting,offset){
+    const phase=(time*.68+index*1.87+offset)%4.6;
+    const bow=smooth(phase/.66)*smooth((2.55-phase)/.68);
+    const turn=smooth((phase-2.55)/.41)*smooth((4.42-phase)/.57);
+    return [waiting*bow*(.90+Math.sin(time*3.2)*.10),waiting*turn*Math.sin(time*1.3)];
+  }
+  care.pose = ({time,distance=0,walking=0,bite=0,pitch=0,curl=0,browse=true})=>{
+    const length=Math.max(.24,stride*.77);
+    model.quaternion.setFromAxisAngle(pitchAxis,pitch);
+    setGait((distance/length+100)%1,walking,length,Math.sin(time*1.42+index)*.3,0,1,0,0,bite,curl,browse);
+  };
+  care.forward=forward;
+  const {forward:lip,y,drop,reach,poses}=anatomy.mouth;
+  care.mouth={forward:lip*scale,y:y*scale,drop:drop*scale,reach:reach*scale,
+    poses:poses.map(p=>({forward:p.forward*scale,y:p.y*scale}))};
   if(loop){
-    const speed=ground?.34:(id==='elephant'?.32:.38)*(index%2?.81:1);
+    const speed=animalWalkSpeed(id)*.78*(index%2?.90:1);
     const segments=loop.map(segment=>({...segment,duration:segment.length/speed*(segment.turn?1.33:1)}));
     const movingTime=segments.reduce((total,segment)=>total+segment.duration,0);
     const distance=segments.reduce((total,segment)=>total+segment.length,0);
     const stepCount=Math.max(4,Math.round(distance/Math.max(.20,stride*.77)));
     const stepLength=distance/stepCount;
-    const period=turnSlot===undefined?movingTime+2.35:44;
+    const period=turnSlot===undefined?movingTime+6.4:Math.max(52,movingTime*2+3);
     return time=>{
       const phaseTime=(time+(turnSlot===undefined?index*1.4:turnSlot*period/2))%period;
       let local=phaseTime, travelled=0, segment=segments[0];
@@ -178,24 +253,28 @@ export function zooMotion(animal,model,id,anatomy,scale,points,index,ground,loop
       const idle=Math.sin(time*1.25+index*1.8);
       const envelope=stopped?0:smooth(phaseTime/.30)*smooth((movingTime-phaseTime)/.30);
       const lateral=segment.turn?.050*Math.sin(Math.PI*u):0;
-      const lift=segment.turn?1+.95*Math.sin(Math.PI*u):1;
-      setGait((travelled+u*segment.length)/stepLength,envelope,stepLength,idle*(stopped?1:.38),lateral,lift);
+      const lift=segment.turn?1+.30*Math.sin(Math.PI*u):1;
+      const [activity,look]=behavior(time,stopped?smooth((phaseTime-movingTime)/.36)*smooth((period-phaseTime)/.36):0,1.3);
+      setGait((travelled+u*segment.length)/stepLength,envelope,stepLength,idle*(stopped?1:.38),lateral,lift,activity,look);
     };
   }
+  const pace=id==='ostrich'?.96:.68;
+  const walkDuration=Math.max((p.walk??1)/pace,routeLength/(animalWalkSpeed(id)*.78));
+  const turn=(heavy?1.75:ground?1.38:.95)/pace;
+  const turnBack=(heavy?(id==='elephant'?3.6:3.15):ground?2.38:.95)/pace;
+  const outbound=turn+walkDuration, restEnd=outbound+2;
+  const returning=restEnd+turnBack, stop=returning+walkDuration;
+  const period=Math.max(p.period??0,stop+turn+1.8);
   return time=>{
     const idle=Math.sin(time*(id==='ostrich'?2.4:1.25)+index*1.8);
     if(!curve){
       setGait(0,0,0,idle);
       return;
     }
-    const t=(time+index*.94)%(p.period+gaitShift);
-    const turn=heavy?1.75:ground?1.38:.95;
-    const turnBack=heavy?(id==='elephant'?3.6:3.15):ground?2.38:turn;
-    const outbound=turn+p.walk, restEnd=outbound+1.25;
-    const returning=restEnd+turnBack, stop=returning+p.walk;
+    const t=(time+index*.94)%period;
     const back=t>=returning&&t<stop;
     const walking=(t>=turn&&t<outbound)||back;
-    const raw=walking?(t-(back?returning:turn))/p.walk:0;
+    const raw=walking?(t-(back?returning:turn))/walkDuration:0;
     const progress=walking?unitEase(raw):(t>=outbound&&t<returning?1:0);
     const u=back?1-progress:progress;
     const point=curve.getPointAt(u);
@@ -233,6 +312,8 @@ export function zooMotion(animal,model,id,anatomy,scale,points,index,ground,loop
     }
     followSlope();
     const amplitude=walking?smooth(raw/.14)*smooth((1-raw)/.14):0;
-    setGait(progress*cycles,amplitude,routeLength/cycles,idle*(walking?.35:1));
+    const rest=t>=outbound&&t<restEnd;
+    const [activity,look]=behavior(time,rest?Math.sin(Math.PI*(t-outbound)/(restEnd-outbound)):0,0);
+    setGait(progress*cycles,amplitude,routeLength/cycles,idle*(walking?.35:1),0,1,activity,look);
   };
 }

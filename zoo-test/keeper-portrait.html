@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飼育員｜Winston City</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,sans-serif;color:#273f37;background:#edf3e8}
+main{max-width:1000px;margin:auto;padding:clamp(16px,4vw,44px);display:grid;gap:12px}
+h1{font-size:clamp(26px,6vw,41px);margin:0;line-height:1.25}p{margin:6px 0;color:#506758}
+figure{background:#edf3e8;border:1px solid #cbd7c8;border-radius:18px;overflow:hidden;margin:0}
+canvas{width:100%;height:clamp(320px,62vh,600px);display:block;touch-action:none}
+nav{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;padding:8px 0}
+button{font:inherit;padding:8px 13px;border:1px solid #b6c6b6;background:#fbfdf6;color:inherit;border-radius:9px;min-height:42px}
+button[aria-pressed=true]{background:#315b4b;color:white;border-color:#315b4b}
+footer{color:#506758;font-size:14px}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<main>
+<header><h1>飼育員</h1><p>咖啡色漁夫帽 · <span id="state" aria-live="polite">站立</span></p></header>
+<figure><canvas aria-label="可旋轉的飼育員角色模型"></canvas></figure>
+<nav aria-label="角色動作">
+<button data-pose="stand" aria-pressed="true">站立</button><button data-pose="walk" aria-pressed="false">散步</button><button data-pose="sit" aria-pressed="false">坐著休息</button>
+<button data-angle="front">斜前方</button><button data-angle="side">側面</button><button data-angle="back">背面</button><button data-angle="hat">近看帽子</button>
+</nav>
+<footer>拖曳旋轉，雙指或滾輪縮放。</footer>
+</main>
+<script type="module" src="./keeper-portrait.js"></script>
+</body>
+</html>

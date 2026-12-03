@@ -1,5 +1,6 @@
 /* Winston City 居民：木頭小人偶（家長 2026-11-18 定案）。從樣張 person_sample5_peg.html 搬過來。
    規則見專案《Winston City 人物樣張》：不混搭、小孩只能小黃帽＋書包、男生不綁馬尾丸子、平頭只有男生、制服一律穿褲子、醫生護士男女都可以。 */
+import {keeperHat} from "./keeper-hat.js";
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -120,7 +121,7 @@ function makeDoll(kind){
 
 
 /* ---------- 配件：每個都是另外一塊，套在小人偶身上 ---------- */
-const UNI={'老師':{top:'#a7c9df',bot:'#454952'},'牧場主人':{top:'#a85b45',bot:'#405778'},'農夫':{top:'#78934d',bot:'#79563b'},'太空人':{top:'#f5f5ef',bot:'#e8e9e7'},'船長':{top:'#fffdf4',bot:'#20334d'},'列車長':{top:'#344a70',bot:'#24334d'},'畫家':{top:'#d9b98a',bot:'#354b69'},'郵差':{top:'#3e8f4e',bot:'#1f1f24'},'公車司機':{top:'#a9cdea',bot:'#26304f'},'建築工人':{top:'#4a5d7e',bot:'#3f4f6b'},'清潔隊員':{top:'#c6e03a',bot:'#2c3a5c'},'警察':{top:'#2c4a86',bot:'#1f2c4f'},'消防員':{top:'#363b48',bot:'#363b48'},
+const UNI={'飼育員':{top:'#527951',bot:'#b29668'},'老師':{top:'#a7c9df',bot:'#454952'},'牧場主人':{top:'#a85b45',bot:'#405778'},'農夫':{top:'#78934d',bot:'#79563b'},'太空人':{top:'#f5f5ef',bot:'#e8e9e7'},'船長':{top:'#fffdf4',bot:'#20334d'},'列車長':{top:'#344a70',bot:'#24334d'},'畫家':{top:'#d9b98a',bot:'#354b69'},'郵差':{top:'#3e8f4e',bot:'#1f1f24'},'公車司機':{top:'#a9cdea',bot:'#26304f'},'建築工人':{top:'#4a5d7e',bot:'#3f4f6b'},'清潔隊員':{top:'#c6e03a',bot:'#2c3a5c'},'警察':{top:'#2c4a86',bot:'#1f2c4f'},'消防員':{top:'#363b48',bot:'#363b48'},
   '醫生':{top:'#bfe0f2',bot:'#3b4a66'},'護士':{top:'#8fc9e8',bot:'#8fc9e8'},'廚師':{top:'#f7f7f4',bot:'#1f1f24'}};
 const mHard=M('#f5c234',{roughness:.35}), mVest=M('#f27a24',{roughness:.6,side:THREE.DoubleSide}), mRefl=M('#eef3f6',{roughness:.25,metalness:.3}),
   mStraw=M('#e2c98c',{roughness:.9,flatShading:true}), mStrawD=M('#b99a5a',{roughness:.9}), mChef=M('#fbfbf8',{roughness:.7}), mCoat=M('#ffffff',{roughness:.55,side:THREE.DoubleSide,emissive:'#6a6e72'}), mCoatL=M('#d9dde2',{roughness:.6}), mBtn=M('#9aa3ad',{roughness:.4});
@@ -409,6 +410,29 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
   add(bucket,new THREE.CircleGeometry(.052,20),M('#fff8e8'),[0,-.052,.025],[-Math.PI/2,0,0]);
   add(bucket,new THREE.TorusGeometry(.058,.004,8,20,Math.PI),metal,[0,-.043,.025]);
   A['牧場主人']=[hat,scarf,bucket];}
+  {const shirt=new THREE.Group();body.add(shirt);
+    const fabric=M('#678a60'), trim=M('#3e6144'), buttons=M('#d3c095');
+    for(const side of [-1,1]){
+      const collar=new THREE.BufferGeometry();
+      collar.setAttribute('position',new THREE.Float32BufferAttribute([
+        side*.024*B,.354*H,.052*B, side*.078*B,.339*H,.068*B,
+        side*.046*B,.299*H,.112*B, side*.011*B,.329*H,.091*B,
+      ],3));
+      collar.setIndex(side===1?[0,2,1,0,3,2]:[0,1,2,0,2,3]);
+      collar.computeVertexNormals();
+      add(shirt,collar,trim);
+      const pocket=add(shirt,new RoundedBoxGeometry(.056*B,.043*H,.012,1,.003),fabric,
+        [side*.064*B,.240*H,.118*B]);
+      pocket.rotation.y=side*.39;
+      const flap=add(shirt,new RoundedBoxGeometry(.058*B,.014*H,.012,1,.003),trim,
+        [side*.064*B,.261*H,.118*B]);
+      flap.rotation.y=side*.39;
+    }
+    add(shirt,new THREE.CapsuleGeometry(.004,.102*H,3,8),trim,[0,.233*H,.134*B],[.15,0,0]);
+    for(let i=0;i<3;i++) add(shirt,new THREE.SphereGeometry(.0045,7,5),buttons,[0,(.197+i*.035)*H,.141*B]);
+    add(shirt,new RoundedBoxGeometry(.048*B,.016*H,.009,1,.003),buttons,
+      [-.060*B,.283*H,.113*B],[0,-.32,0]);
+    A['飼育員']=[keeperHat(head,HR,M),shirt];}
   A['農夫']=[...A['斗笠'],...A['菜籃']];
   {const book=new THREE.Group();hold.add(book);
     add(book,new RoundedBoxGeometry(.105,.145,.025,2,.004),M('#f6edda'),[0,-.035,.038]);
@@ -423,9 +447,9 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
     A['老師']=[book,shirt];}
   d.acc=A; }
 /* 家長 11-27：斗笠不再當一般居民的配件（農夫的工作服才戴）；職業服裝取自 GitHub residents-professions-v9（b55cd163）：太空人、船長、列車長、畫家、農夫、牧場主人、老師 */
-function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗','氣球']:['無','菜籃','拐杖','背包','遛狗','嬰兒車','領巾','清潔隊員','警察','醫生','護士','消防員','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師']; if(!ok.includes(k)) k='無';   // 小孩只能小黃帽＋書包，大人不行
+function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗','氣球']:['無','菜籃','拐杖','背包','遛狗','嬰兒車','領巾','清潔隊員','警察','醫生','護士','消防員','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師','飼育員']; if(!ok.includes(k)) k='無';   // 小孩只能小黃帽＋書包，大人不行
   const vis=new Set(d.acc[k]||[]); for(const arr of Object.values(d.acc)) for(const o of arr) o.visible=vis.has(o);
-  d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人'].includes(k); d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
+  d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','飼育員'].includes(k); d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
   for(const m of d.sleeves) m.material=k==='醫生'?mCoat:d.mats.mTop;
   // 制服一律穿褲子（男女都一樣）
   const uni=!!UNI[k], P=uni||!d.pantsTop?d.legsP:d.legsN;
@@ -460,8 +484,8 @@ export function bake(root){ const objs=[]; root.traverse(o=>objs.push(o));
 export const KINDS=['阿姨','叔叔','小孩','小女孩','奶奶','爺爺'];
 export const HAIRS=['短髮','長髮','鮑伯頭','側分','捲髮','丸子頭','馬尾','三顆丸子','平頭'];
 export const PSCALE=.62;   // 小人偶在城市裡的大小
-export function spawnDoll({kind,acc='無',hair='原本',glasses=null}){ const d=makeDoll(kind); addAcc(d);
-  d.mats.mSkin.color.set(pick(PAL.skin)); if(!d.old) d.mats.mHair.color.set(pick(PAL.hair)); d.mats.mTop.color.set(pick(PAL.top)); d.mats.mBot.color.set(pick(PAL.bottom));
+export function spawnDoll({kind,acc='無',hair='原本',glasses=null,skinColor=null,hairColor=null}){ const d=makeDoll(kind); addAcc(d);
+  d.mats.mSkin.color.set(skinColor??pick(PAL.skin)); if(!d.old) d.mats.mHair.color.set(hairColor??pick(PAL.hair)); d.mats.mTop.color.set(pick(PAL.top)); d.mats.mBot.color.set(pick(PAL.bottom));
   wear(d,acc); setHair(d,hair); d.glasses.visible=acc==='老師'||(glasses==null?d.old:glasses); glassCol(d); d.umb.userData.keep=1;
   for(const e of d.eyes) e.userData.noMerge=1;
   prepareResidentJoints(d);
@@ -482,8 +506,8 @@ function animDoll(d,dt,st={}){ d.T+=dt; const T=d.T, walk=st.walk, sw=walk?Math.
   d.hips.position.y=d.HB+(walk?Math.abs(Math.cos(st.ph))*.015:0);
   d.body.rotation.z=walk?Math.sin(st.ph)*.045:Math.sin(T*1.6+d.ph)*.015;
   d.legL.rotation.x=sw*.6; d.legR.rotation.x=-sw*.6;
-  const umbOn=st.rain&&!d.push; d.umb.visible=umbOn;
-  if(d.push){ d.armL.rotation.x=d.armR.rotation.x=-1.1+sw*.03; }
+  const umbOn=Boolean(st.rain&&!d.push); d.umb.visible=umbOn;
+  if(d.push||st.pushCart){ d.armL.rotation.x=d.armR.rotation.x=-1.1+sw*.03; }
   else { d.armL.rotation.x=umbOn?-.55+sw*.05:-sw*.7; d.armR.rotation.x=d.holding?sw*.15:sw*.7; d.armR.rotation.z=-.18; }
   if(st.wave&&!d.push){ d.armR.rotation.x=-.4; d.armR.rotation.z=-2.3+Math.sin(T*9)*.3; }
   for(const rig of d.armRigs) rig.arm.position.copy(rig.shoulder);
