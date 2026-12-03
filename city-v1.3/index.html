@@ -243,6 +243,7 @@ body:has(.tree) .pan{display:none}
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
+import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
@@ -250,7 +251,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js';
 import { BUILDINGS } from './buildings.js';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=food3a';
+import { initUI } from './ui.js?v=mall1';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
@@ -533,8 +534,8 @@ function plotGlow(pid,mat){ const p=PLOTS[pid], c=tilePos(p.tile), g=new THREE.S
   const m=new THREE.Mesh(g,mat); m.position.set(c.x,.095,c.z+(p.half?p.side*.06:0)); m.renderOrder=2; return m; }
 
 /* ---------- 建築種類 → 怎麼畫、名牌多高 ---------- */
-const S1B={ music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
-const S1TOP={ music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
+const S1B={ mall:MALL_LV, music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
+const S1TOP={ mall:MALL_TOP, music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
 const TOPS=[0,3.2,3.6,4.2,5.0,5.5], TOPM=[0,2.4,2.9,3.4,3.9,4.3];
 const TOPH=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP[t][lv]:t==='mayor'?TOPM[lv]:TOPS[lv]*(t==='school'?.85:1);
 /* 整格建築的六角底盤（家長 11-13 09:46）：市政廳草地、市長的家淺石板、學校米色、菜園牧場泥土色；四座基礎建設不鋪；一之一 7 棟自己畫 */
@@ -847,7 +848,7 @@ canvas.addEventListener('pointerup',e=>{
 /* 點名牌：鏡頭飛過去；「看全城」飛回來 */
 let fly=null;
 function flyTo(pos,t){ stopFollow();
-  const tg=pos?new THREE.Vector3(pos.x,t==='aquarium'?2.0:1.2,pos.z+(t==='school'?-.6:0)):HOME.target.clone();
+  const tg=pos?new THREE.Vector3(pos.x,t==='aquarium'?2.0:t==='mall'?2.4:1.2,pos.z+(t==='school'?-.6:0)):HOME.target.clone();
   const p=pos?tg.clone().add(t==='music'?new THREE.Vector3(3.7,3.7,7.4):t==='aquarium'?new THREE.Vector3(4,4.5,9.2):(t==='dino'||t==='zoo')?new THREE.Vector3(5.1,8.8,canvas.clientWidth<canvas.clientHeight?23:17):t==='school'?new THREE.Vector3(7,15,14):new THREE.Vector3(9,12,17)):HOME.pos.clone();
   fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:tg,p1:p,k:0};
 }
@@ -920,7 +921,7 @@ if(previewAquarium){
   controls.target.set(pos.x,2,pos.z); camera.position.set(pos.x+4,6.5,pos.z+10.8); controls.update();
 }
 renderCity();
-let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
+let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();

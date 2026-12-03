@@ -23,9 +23,9 @@ export const ZONES={
 export const GRID=[ // 北（後山）→南（前海），10 欄；單數欄（第 1、3、5、7、9 欄）往南錯開半格
   ['water','farm','farm','farm','farm','farm','none','none','astro','astro'],
   ['nature','nature','nature','nature','nature','other','edu','edu','culture','culture'],
-  ['info','none','biz','res','res','civic','mayor','med','culture','culture'],
+  ['info','biz','biz','res','res','civic','mayor','med','culture','culture'],   // 12-03 家長：022 由待定改成商業
   ['info','biz','biz','biz','food','food','other','med','med','culture'],
-  ['power','other','none','food','food','food','trans','trans','trans','trans'],
+  ['power','other','none','food','food','food','trans','other','trans','trans'],   // 12-03 家長：048 由交通改成其他區（交通剩 047 火車站、049＋050 機場、051 碼頭）
 ];
 export const SPLIT=new Set(['other','food']);          // 這兩區每格切成上下兩個半格（A 上、B 下，固定不變）
 const p3=n=>String(n).padStart(3,'0');
@@ -84,10 +84,10 @@ export const TYPES={
   japanese:T('日式料理店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',2],['pier',1]],stage:2}),
   nightmarket:T('夜市','food',{maxLv:1,cost:[0,6],req:[['food',2]],stage:2}),   /* 家長 11-20 08:44 先不開放；11-28 01:15 家長：夜市可以開放了 */
   donut:T('甜甜圈店','food',{size:'half',maxLv:1,cost:[0,6],req:[['orchard',1],['bakery',1]],stage:2}), boba:T('珍珠奶茶店','food',{size:'half',maxLv:1,cost:[0,6],req:[['tea',1]],stage:2}), hotpot:T('火鍋店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',1],['ranch',1]],stage:2}),
-  // 商業與生活（家長 11-20 23:33、11-25 16:36：百貨公司、觀光飯店直接移除；商店街改叫老街；書店搬到其他區、改半格）
+  // 商業與生活（家長 11-20 23:33、11-25 16:36：百貨公司、觀光飯店直接移除；12-03 家長改變主意：老街換成百貨公司＋飯店（一棟，id mall）；書店搬到其他區、改半格）
   market:T('市場','biz',{cost:C(5,3),req:{1:[['garden',1]],2:[['garden',1],['orchard',1]]}}),
   bank:T('銀行','biz',{maxLv:2,cost:C(5,2),req:{1:[['market',1]],2:[['any',['pier','train']]]},stage:2}),
-  street:T('老街','biz',{req:[['home',1],['conv',1]],soon:1}),
+  mall:T('百貨飯店','biz',{maxLv:1,cost:[0,7],req:[['home',1],['conv',1]]}),
   // 文化（家長 11-20 23:36：運動區併進文化區）
   art:T('美術館','culture',{maxLv:1,cost:[0,7],req:[['library',1]],stage:2}),
   music:T('音樂廳','culture',{maxLv:1,cost:[0,7],req:[['art',1]]}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
