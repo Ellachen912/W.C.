@@ -504,7 +504,7 @@ const coast=new THREE.Group(); scene.add(coast);
 for(const [pad,y,m] of [[3.2,-.46,shM],[1.4,-.42,f2M],[.55,-.38,fM]]) { for(const [cx,cz,rx,rz,cap] of LANDS) coast.add(slab(holed(ell(cx,cz,cap?Math.min(rx+pad,cap):rx+pad,rz+pad)),.02,y-.012,m)); coast.add(slab(holed(sup(BL.cx,BL.cz,BL.rx+pad,BL.rz+pad,BL.n)),.02,y,m)); }   // 引道的洞也要挖穿岸邊的淺水圈
 /* 碼頭那一格前面：港灣的水（家長 11-20 07:40 港池打開）。蓋過岸邊的白浪圈，船才不會被白浪擋住；
    後半被碼頭的水泥塊蓋住，所以只會看到碼頭前面那一片 */
-for(const h of hexes) if(h.extra) coast.add(slab(ell(h.x,h.z+1.1,7.6,6.8),.02,-.36,L.mat('#6fd0ee',{roughness:.3,transparent:true,opacity:.9})));
+for(const h of hexes) if(h.extra) coast.add(slab(ell(h.x,h.z+2.4,7.6,8.2),.02,-.36,L.mat('#6fd0ee',{roughness:.3,transparent:true,opacity:.9})));
 const foam=fM, foam2=f2M;
 
 /* ---------- 被切成兩半的格子（其他區、美食區）：中間畫一條淡淡的分隔線 ---------- */
