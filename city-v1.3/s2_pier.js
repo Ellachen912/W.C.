@@ -176,12 +176,12 @@ export function pierTap(lot){
   if(sail&&!sail.active){ sail.active=true; sail.started=performance.now(); sailSound(SAIL_T); }
 }
 /* 家長 12-04：點碼頭，渡輪（Lv1 是小漁船）開出港、繞一圈再回來；繞的時候鏡頭拉遠，有汽笛、引擎聲、白浪和煙。參考消防總局直升機（s2_fire_hq.js）的點擊／拉遠做法 */
-const sails=new WeakMap(), SAIL_T=26;
+const sails=new WeakMap(), SAIL_T=34;
 const sm01=u=>{ u=THREE.MathUtils.clamp(u,0,1); return u*u*(3-2*u); };
 export function pierCamPull(lot){
   const s=sails.get(lot); if(!s||!s.active) return 0;
   const t=(performance.now()-s.started)/1000;
-  return sm01(t/3)*(1-sm01((t-(SAIL_T-4))/4));
+  return sm01(t/3.5)*(1-sm01((t-(SAIL_T-5))/5));
 }
 let actx;
 function sailSound(T){ try{
@@ -203,9 +203,20 @@ function sailSound(T){ try{
   o.connect(lp); lp.connect(g); g.connect(out); env(g,.12); o.start(t0); lfo.start(t0); o.stop(t0+T); lfo.stop(t0+T);
 }catch(e){} }
 const lerpAng=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
-function setupSail(boat,L,dx,dz,ry0,funnel){
-  const P=[[dx,dz],[.7,1.7],[.9,2.7],[1.15,3.8],[1.55,4.9],[.7,6.4],[-.9,6.9],[-2.2,6.0],[-1.9,4.7],[-.6,4.1],[.6,3.7],[.9,2.7],[.7,1.7],[dx,dz]];   // 出港走中間水道（x≈.9），繞到外海一圈再回來；海獅浮板在水道兩側
-  const curve=new THREE.CatmullRomCurve3(P.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal');
+/* 家長 12-04 17:37：渡輪改成船頭朝岸「直著」停（不橫停，省空間）；繞圈範圍加大；兩塊海獅浮板都放東邊（燈塔那一側），把西邊和南邊的海整片讓出來。
+   渡輪：停靠時船頭朝北（朝石岸）、倒車退出來，轉彎往西繞大圈，回來時從南邊直直開進去。Lv1 小漁船：船尾靠棧橋，往南開出去，倒車退回來。 */
+export const SAIL_PATHS={
+  ferry:{out:'back',inn:'fwd',pts:(x,z)=>[[x,z],[x,z+1.4],[.9,3.6],[-.3,4.5],[-1.9,5.5],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.4,6.2],[x,4.6],[x,3.4],[x,z+1.1],[x,z]]},
+  boat:{out:'fwd',inn:'back',pts:(x,z)=>[[x,z],[x,2.3],[-1.3,3.8],[-2.0,5.4],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.0,6.2],[.2,4.4],[-.7,3.3],[x,2.3],[x,z]]} };
+export function sailCurve(mode,dx,dz){ const c=new THREE.CatmullRomCurve3(SAIL_PATHS[mode].pts(dx,dz).map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'); c.arcLengthDivisions=400; return c; }
+export function sailPose(curve,mode,s,ry0){
+  const total=curve.getLength(), c=SAIL_PATHS[mode], p=curve.getPointAt(s/total), tn=curve.getTangentAt(s/total), r=total-s;
+  let h=Math.atan2(-tn.z,tn.x);
+  h=c.out==='back'?lerpAng(ry0,h,sm01((s-2)/2.8)):lerpAng(ry0,h,sm01(s/1.2));      // 倒車退出：船頭先固定不動
+  h=c.inn==='back'?lerpAng(ry0,h,sm01((r-2)/3.5)):lerpAng(ry0,h,sm01(r/1.2));      // 倒車進港：最後一段船頭固定
+  return {x:p.x,z:p.z,h}; }
+function setupSail(boat,L,dx,dz,ry0,funnel,mode){
+  const curve=sailCurve(mode,dx,dz), total=curve.getLength();
   const sail={active:false,started:0}; sails.set(ROOT,sail);
   boat.userData.moving=1;   // 告訴 perf.js 這艘船會動，不要把船身零件烤進靜態合併網格（不然船開走了零件還留在原地；Lv1 小漁船原本就因此只剩藍色船殼）
   const wake=new THREE.Group(); boat.add(wake); const fm=[];   // 白浪：船尾拖一串慢慢散開的泡沫
@@ -216,9 +227,8 @@ function setupSail(boat,L,dx,dz,ry0,funnel){
     if(!sail.active){ for(const m of fm) m.material.opacity=0; for(const m of pm) m.material.opacity=0; return; }
     const e=(performance.now()-sail.started)/1000;
     if(e>=SAIL_T){ sail.active=false; boat.position.x=dx; boat.position.z=dz; boat.rotation.y=ry0; return; }
-    const u0=e/SAIL_T, u=sm01(u0), p=curve.getPointAt(u), tn=curve.getTangentAt(u);
-    boat.position.x=p.x; boat.position.z=p.z;
-    boat.rotation.y=lerpAng(ry0,Math.atan2(-tn.z,tn.x),Math.min(sm01(u/.1),sm01((1-u)/.1)));
+    const u0=e/SAIL_T, u=sm01(u0), q=sailPose(curve,mode,u*total,ry0);
+    boat.position.x=q.x; boat.position.z=q.z; boat.rotation.y=q.h;
     const w=Math.sqrt(Math.sin(Math.PI*u0));
     fm.forEach((m,i)=>{ const ph=(t*.9+i/8)%1, side=i%2?1:-1; m.position.set(-L/2-ph*L*.9,.06,side*(.05+ph*.28)); m.scale.setScalar(1+ph*2.4); m.material.opacity=(1-ph)*.6*w; });
     pm.forEach((m,i)=>{ const ph=(t*.7+i/5)%1; m.position.set(funnel[0]-ph*.5,funnel[1]+ph*.6,funnel[2]); m.scale.setScalar(.7+ph*1.8); m.material.opacity=(1-ph)*.45*w; });
@@ -272,7 +282,7 @@ function pier(lv){
   const zE=-.15;                                // 石岸前緣（後半是石岸，前半是港池）
   ground(zE);
   // ── Lv1 小漁港 ──
-  jetty(-1.6,zE,1.4,.5); const jb=fishingBoat(-1.05,.62,-Math.PI/2+.05); if(lv===1) setupSail(jb,1.3,-1.05,.62,-Math.PI/2+.05,[-.2,.6,0]);   /* Lv1：棧橋邊那艘小漁船開出去繞一圈（Lv2 起換成渡輪） */
+  jetty(-1.6,zE,1.4,.5); const jb=fishingBoat(-1.05,.62,-Math.PI/2+.05); if(lv===1) setupSail(jb,1.3,-1.05,.62,-Math.PI/2+.05,[-.2,.6,0],'boat');   /* Lv1：棧橋邊那艘小漁船開出去繞一圈（Lv2 起換成渡輪） */
   for(const x of [-2.4,-.5,.6,1.9]) bollard(x,zE-.25);
   gearShed(-.3,-2.2,0);
   fishCrate(-.95,-.7,0,2); fishCrate(-.55,-.75,.3,1); fishCrate(-.8,-1.15,-.2,1);
@@ -285,14 +295,14 @@ function pier(lv){
   // 海獅浮台（家長 11-18：像舊金山碼頭；木板要多，可以延伸到格子外一點）→ 港池往前開一個口，外面多一片水
   /* 浮台伸出格子外：外面本來就是海，不用再補水 */
   sealRaft(2.95,3.25,1.7,.95,2,true);   /* 家長 12-04：船要從中間出港繞一圈 → 浮板往東挪，讓出 x≈-2.2~2.1 的水道 */
-  if(lv>=2) sealRaft(-3.05,3.15,1.55,.9,2);   /* 家長 11-20 07:55：碼頭範圍變大了，Lv2 起再加一塊浮板、兩隻海獅 */
+  if(lv>=2) sealRaft(3.0,5.45,1.55,.9,2);   /* 家長 11-20 07:55：Lv2 起再加一塊浮板、兩隻海獅；12-04 17:37：兩塊都放東邊（原本左右各一塊），西邊和南邊整片海讓給船繞圈 */
   // 消波塊（家長 11-19 00:05）：Sketchfab「Breakwater (Taiwan Taichung dumplings)」CC-BY-4.0，作者 outcast945，一組三顆，泡在港池邊
   const tp=(x,z,r)=>kit('models/sk/tetrapod.glb',x,z,{h:.42,rot:r,y0:WY-.05,then:o=>o.traverse(m=>{ if(m.isMesh){ m.material=new THREE.MeshStandardMaterial({color:'#cfcac0',roughness:.95,flatShading:true}); } })});   // 水泥灰（原本太暗）
   /* 家長 11-25 23:03：消波塊不要散在水中間，要沿著岸邊排成一排：貼著石岸前緣，從木棧橋左邊一路排到石岸左邊角落 */
   for(const [x,r] of [[-4.15,.1],[-3.35,-.08],[-2.55,.06]]) tp(x,zE+.8,r);   // 家長 11-18 12:15：只要一個浮台、各級都兩隻海獅，浮台大一點、伸出格子外一點
   if(lv===1){ const sm=fishingBoat(2.2,.95,Math.PI/2+.2); sm.scale.setScalar(.85); fishCrate(1.3,-1.1,0,1); tree(2.15,-1.5,.95,'#62b955'); bush(2.3,-.75,.8,'#ffffff'); }
   // ── Lv2 客運碼頭 ──
-  if(lv>=2){ terminal(1.55,-1.35); const fb=ferry(.5,.8,0); setupSail(fb,2.4,.5,.8,0,[-.55,1.35,0]);   /* 家長 12-04：渡輪往西挪 .35，轉彎時船頭才不會擦到燈塔平台 */
+  if(lv>=2){ terminal(1.55,-1.35); const fb=ferry(1.3,1.3,Math.PI/2); setupSail(fb,2.4,1.3,1.3,Math.PI/2,[-.55,1.35,0],'ferry');   /* 12-04 17:37：渡輪船頭朝石岸直著停（登船橋接在船頭），不再橫停 */
     /* 家長 11-25 23:02：燈塔原本放在防波堤尾端外面，底座比堤寬，看起來浮在水上 → 防波堤再往外伸，尾端做一個圓形平台，燈塔放在平台中間，底座比平台小 */
     rbox(.6,QH,1.95,QUAY,2.6,0,zE+.95,.03); rbox(.62,.025,1.95,'#f2c230',2.6,QH,zE+.95,.005).material=mat(QUAYE);   // 石頭防波堤
     cyl(.62,.66,QH+.36,QUAY,2.6,-.36,1.85,28); cyl(.64,.64,.025,QUAYE,2.6,QH,1.85,28);   // 尾端圓形平台（泡進水裡）
