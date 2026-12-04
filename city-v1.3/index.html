@@ -251,7 +251,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js';
 import { BUILDINGS } from './buildings.js';
-import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf } from './data.js';
+import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=air1';
 import { rotors, POWER_LV } from './s1_power_all.js';
@@ -539,11 +539,12 @@ function plotGlow(pid,mat){ const p=PLOTS[pid], c=tilePos(p.tile), g=new THREE.S
 const S1B={ airport:AIRPORT_LV, mall:MALL_LV, music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
 const S1TOP={ airport:AIRPORT_TOP, mall:MALL_TOP, music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
 const TOPS=[0,3.2,3.6,4.2,5.0,5.5], TOPM=[0,2.4,2.9,3.4,3.9,4.3];
-const TOPH=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP[t][lv]:t==='mayor'?TOPM[lv]:TOPS[lv]*(t==='school'?.85:1);
+const TOPH=(t,lv0)=>{ const lv=artLv(t,lv0); return TOPH0(t,lv); };
+const TOPH0=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP[t][lv]:t==='mayor'?TOPM[lv]:TOPS[lv]*(t==='school'?.85:1);
 /* 整格建築的六角底盤（家長 11-13 09:46）：市政廳草地、市長的家淺石板、學校米色、菜園牧場泥土色；四座基礎建設不鋪；一之一 7 棟自己畫 */
 const PAD={hall:'#a9d98a',mayor:'#e9e2d3',school:'#e6dccb',garden:'#b9946a',ranch:'#c9a77a'};
 /* 底盤很薄，舊建築原本貼地的東西（跑道、廣場）才不會被蓋住 */
-function drawType(t,lv,legacyHalf=false){ if(t==='aquarium'){ drawAquarium(); return; } if(t==='dino'){ drawDinosaurMuseum(); return; } if(PAD[t]) L.hexPad(PAD[t],.42,.004,-.005); if(t==='temple') S1B[t][lv-1][2](legacyHalf); else if(S1B[t]) S1B[t][lv-1][2](); else BUILDINGS[t].levels.find(x=>x.lv===lv).fn(); }
+function drawType(t,lv,legacyHalf=false){ lv=artLv(t,lv); if(t==='aquarium'){ drawAquarium(); return; } if(t==='dino'){ drawDinosaurMuseum(); return; } if(PAD[t]) L.hexPad(PAD[t],.42,.004,-.005); if(t==='temple') S1B[t][lv-1][2](legacyHalf); else if(S1B[t]) S1B[t][lv-1][2](); else BUILDINGS[t].levels.find(x=>x.lv===lv).fn(); }
 /* 測試模式：家長看每一棟逐級長大的樣子、試著蓋在別的格子，不動存檔 */
 const TM={on:false,b:{}};
 const curB=()=>TM.on?TM.b:S.b;
@@ -703,7 +704,7 @@ function renderCity(){
     trenchG.visible=!!st; lidG.visible=!st;
     const pp=st&&Object.keys(B).find(p=>B[p].t==='pier'), rs=st?st+B[st].lv+'|'+(pp||''):'';
     if(lots.__rail&&lots.__rail.sig!==rs) dropLot('__rail');
-    if(st&&!lots.__rail) buildLot('__rail',rs,()=>{ const g=buildRail({lv:B[st].lv,stationX:plotPos(st,B[st]).x,pier:pp?plotPos(pp,B[pp]):null}); scene.add(g); lotGroups.push(g); return g; },0,0); }
+    if(st&&!lots.__rail) buildLot('__rail',rs,()=>{ const g=buildRail({lv:artLv('train',B[st].lv),stationX:plotPos(st,B[st]).x,pier:pp?plotPos(pp,B[pp]):null}); scene.add(g); lotGroups.push(g); return g; },0,0); }
   /* 家長 11-20 12:43：空地不再畫木牌「空地」和綠十字（原本每次重畫城市，像按建造、蓋好、升級後，又會冒出來） */
   if(bakeQ.length<=3) bakeSome(1e9);
   setHi(hiPids,hiDim);
