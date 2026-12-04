@@ -2,16 +2,17 @@
    只有 1 級：木星機場。
    12:26 家長指示：機場周圍（西邊、南邊、東邊、兩格中間）的馬路取消，那塊地劃給機場用 → 地面往外擴，跑道改兩條；
    航站樓入口轉向北邊有路的那一側（後面）；停機坪前面改放地勤車輛，只停 1～2 架飛機；機庫改成又高又大、門打開、飛機停在裡面。
-   12-03 18:36 起：航站樓、塔台、機庫、空橋、飛機、地勤車全改用家長給的零件包（models/airport/airport-kit.glb，見下面 K()）；跑道、滑行道、地面、風向袋還是自己畫。
+   12-03 18:36 起：塔台、機庫、飛機、地勤車沿用家長給的零件包（models/airport/airport-kit.glb，見下面 K()）；跑道、滑行道、地面、風向袋還是自己畫。
    上網查過的真實機場長相：跑道兩端有白色斑馬線（跑道頭）和號碼、中間白色虛線、兩側白色邊線、瞄準點兩條粗線；
-   旁邊有平行的滑行道（黃色中線）、用 90 度接到跑道；航站樓靠停機坪那一側接空橋；
+   旁邊有平行的滑行道（黃色中線）、用 90 度接到跑道；停機坪的客機使用登機階梯；
    地勤車：空橋、移動空梯、行李輸送帶車、行李拖車、配餐車、油罐車、電源車、推機拖車、接駁巴士、消防車、引導車、污水車、除冰車。
    座標：兩格中間為原點，x 沿著兩格排列的方向（index.html 的 plotPos 會把群組轉過去），z 負＝後面（有路、入口）、z 正＝前面（停機坪、跑道）。
    左格中心 (-4.44,0)、右格中心 (4.44,0)；兩格都是「尖頂朝前後」的六角形。
    life.js 的 syncAirportStreets：蓋了機場就把這兩格西、南、東邊和中間的馬路、人行道從路網拿掉。 */
 import * as THREE from 'three';
-import { ROOT, add, rbox, cyl, sphere, mat, tree, bush, anims, glassMat } from './lib.js';
+import { ROOT, add, rbox, cyl, sphere, mat, tree, anims } from './lib.js';
 import { kit } from './s1_kit.js';
+import { sampleFlight, START_X } from './airport-flight.js';
 
 /* 12-03 18:36 家長給的零件包（Sketchfab Airport Pack Total，挑 18 件瘦身成 models/airport/airport-kit.glb）。
    每件的底部中心在原點、y 朝上；下面 HT 是原始高度（公尺），遊戲裡用 f 倍縮小。 */
@@ -20,13 +21,27 @@ const HT={tower:100.6,stairs:8.0,hangar:24.7,bridge:10.7,term1:32.4,term2:33.1,p
 function K(name,x,z,f,rot=0,parent=null,y=.09){ return kit(KIT,x,z,{node:name,h:HT[name]*f,rot,y0:y,parent}); }
 
 const CA=-4.44, CB=4.44;
-const APRON='#dfe1e8', LOT='#9aa1ae', RUN='#4a4e59', TAXI='#6d727e', WHITE='#f6f7fa', ORG='#f08a24', SKY='#5bb8ec', SKYD='#2f8fcf', GREY='#8d93a0', YEL='#f2c14e', DARK='#2b2f3a', RED='#d9372b';
+const APRON='#dfe1e8', LOT='#8b96a2', RUN='#4a4e59', TAXI='#6d727e', WHITE='#f6f7fa', ORG='#f08a24', SKY='#5bb8ec', SKYD='#2f8fcf', GREY='#8d93a0', YEL='#f2c14e', DARK='#2b2f3a', RED='#d9372b';
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
-function signTex(txt,bg,fg){ const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d'); g.fillStyle=bg; g.fillRect(0,0,512,128);
-  g.fillStyle=fg; const fs=Math.min(78,Math.floor(470/txt.length)); g.font=`bold ${fs}px "PingFang TC","Noto Sans CJK TC","Noto Sans TC",sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,256,68);
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }
-function wallSign(txt,w,x,y,z,ry=0,bg=SKYD,fg='#ffffff',parent){ const g=grp(x,y,z,ry,parent); rbox(w+.08,w/4+.08,.05,'#e9ebf2',0,-w/8-.04,-.03,.02,g);
-  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshStandardMaterial({map:signTex(txt,bg,fg),roughness:.8})); g.add(p); return g; }
+function signTex(txt,bg,fg,aspect){
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(128*aspect);
+  canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=fg;
+  ctx.font='bold 68px Arial, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(txt,canvas.width/2,66,canvas.width*.9);
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.anisotropy=4;
+  return texture;
+}
+function wallSign(txt,w,x,y,z,ry=0,bg=SKYD,fg='#ffffff',parent,h=w/4){ const g=grp(x,y,z,ry,parent); rbox(w+.06,h+.05,.035,'#e9ebf2',0,-h/2-.025,-.024,.014,g);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:signTex(txt,bg,fg,w/h),roughness:.8})); g.add(p); return g; }
 
 /* ---------- 地面：兩格（含取消掉的馬路）合成一整塊機場 ---------- */
 const NRM=Array.from({length:6},(_,i)=>[Math.cos(i*Math.PI/3),-Math.sin(i*Math.PI/3)]);   // 六邊形各邊往外的方向（本地座標：x 沿兩格、z 往前）
@@ -41,8 +56,8 @@ function slabOf(poly,color,h,y,bevel=.02){ const s=new THREE.Shape(poly.map(([x,
 function ground(){
   /* 左格（049）：東邊是兩格中間，西、西南、南邊取消馬路；右格（050）：西邊是兩格中間，東、南、東南邊取消馬路；北邊兩條路留著 */
   slabOf(hexPiece(CA,[SHARE,KEEP,KEEP,OUT,OUT,OUT]),APRON,.09,0);
-  slabOf(hexPiece(CB,[OUT,KEEP,KEEP,SHARE,OUT,OUT]),APRON,.09,0);
-  slabOf([[-4.6,1.5],[4.6,1.5],[4.6,ZMAX],[-4.6,ZMAX]],APRON,.09,0);   // 前面兩格中間的缺口補起來
+  slabOf(hexPiece(CB,[OUT,KEEP,KEEP,SHARE,OUT,OUT]),APRON,.089,0);
+  slabOf([[-4.6,1.5],[4.6,1.5],[4.6,ZMAX],[-4.6,ZMAX]],APRON,.088,0);   // 前面兩格中間的缺口補起來
 }
 
 /* ---------- 跑道、滑行道 ---------- */
@@ -60,46 +75,192 @@ function runway(z,L,w,nA,nB){   // 中心 z、半長 L、寬 w；nA 寫在左端
 function taxiway(z,L,w){ rbox(2*L,.02,w,TAXI,0,.1,z,.01); rbox(2*L-.3,.012,.035,YEL,0,.122,z,.002); }
 function link(x,z0,z1){ const w=.5; rbox(w,.02,Math.abs(z1-z0),TAXI,x,.1,(z0+z1)/2,.01); rbox(.035,.012,Math.abs(z1-z0),YEL,x,.122,(z0+z1)/2,.002); }   // 用 90 度接到跑道的滑行道
 
-function busStop(x,z){ const g=grp(x,.09,z); cyl(.02,.02,.5,GREY,0,0,0,8,g); rbox(.3,.16,.03,SKYD,0,.4,0,.01,g); rbox(.2,.1,.02,'#ffffff',0,.43,.02,.005,g); return g; }
+/* ---------- 航廈、塔台、機庫 ---------- */
+const facilities=new WeakMap();
+export const airportFacilities=lot=>facilities.get(lot);
 
-/* ---------- 航站樓、塔台、機庫、空橋（零件包） ---------- */
+export const SMALL_AIRCRAFT_APRON={x:-2.62,z:1.42,yaw:Math.PI/2};
 const FG=.075;   // 地勤車的縮小倍率（家長 12-03 的城市小車約 0.55 長，消防車差不多大）
-function terminal(){ K('term1',-4.44,-1.8,.036,Math.PI/2); }   // 只留一棟，橫著放；北邊（路那一側）是旅客入口，南邊玻璃面朝停機坪、接空橋   // 只留一棟，橫著放（長邊沿著停機坪），玻璃面朝前（停機坪）   // 玻璃大門朝前（停機坪）；後面（朝北）那一頭是旅客入口
-function tower(){ K('tower',.9,-.8,.04); }
-function hangar(){ const h1=K('hangar',5.2,-1.2,.05,-Math.PI/2); if(h1) h1.scale.x=.72; const h2=K('hangar',2.5,-.885,.05,-Math.PI/2); if(h2) h2.scale.x=.55; }   // 第二座機庫：靠北邊會突出六角形，所以縮短
+// The long glass hall faces the north road. Its shallow roof is arched across the hall.
+const HALL_X=-4.92, HALL_Z=-.37, HALL_W=5.65;
+const metal='#e8edf1', trim='#364c64', bronze='#cba468', stone='#e4dfd3';
+function roofShell(hall){
+  const vertices=[], triangles=[];
+  const sections=16;
+  const roofHeight=(x,u)=>1.51+.29*Math.sin(Math.PI*u)+.10*(1-u)+.13*(Math.abs(x)/3.03)**4;
+  for(const x of [-3.03,-2.86,-1.6,0,1.6,2.86,3.03]){
+    for(let i=0;i<=sections;i++){
+      const u=i/sections, z=-1.06+1.98*u;
+      const y=roofHeight(x,u);
+      vertices.push(x,y,z);
+    }
+  }
+  for(let row=0;row<6;row++) for(let i=0;i<sections;i++){
+    const j=row*(sections+1)+i, k=j+sections+1;
+    triangles.push(j,j+1,k,j+1,k+1,k);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geo.setIndex(triangles); geo.computeVertexNormals();
+  add(new THREE.Mesh(geo,mat(metal,{side:THREE.DoubleSide,roughness:.52})),hall);
+  for(const x of [-2.60,-1.87,-1.12,-.37,.37,1.12,1.87,2.60]){
+    const points=Array.from({length:sections+1},(_,i)=>{
+      const u=i/sections;
+      return new THREE.Vector3(x,roofHeight(x,u)+.008,-1.06+1.98*u);
+    });
+    const rib=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),sections,.010,3);
+    add(new THREE.Mesh(rib,mat('#cbd5dd')),hall);
+  }
+  for(const z of [-1.06,.92]){
+    rbox(5.84,.038,.065,trim,0,z<0?1.61:1.51,z,.015,hall);
+    rbox(5.45,.016,.038,mat('#fff2cc',{emissive:0xffc57a,emissiveIntensity:.42}),0,z<0?1.596:1.497,z,.007,hall);
+  }
+}
+function beamBetween(start,end,radius,color,parent){
+  const a=new THREE.Vector3(...start), b=new THREE.Vector3(...end);
+  const direction=b.clone().sub(a);
+  const mesh=add(new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,direction.length(),8),mat(color)),parent);
+  mesh.position.copy(a).lerp(b,.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+}
+function entryCanopy(hall){
+  // A thin folded canopy projects over the pedestrian forecourt up to the curb.
+  const rear=[[-2.32,1.36,-.67],[-1.02,1.45,-.70],[.82,1.44,-.70],[2.44,1.36,-.67]];
+  const nose=[[-2.62,1.39,-1.13],[-1.51,1.62,-1.51],[.96,1.56,-1.47],[2.68,1.38,-1.11]];
+  const createPanel=(offset,color)=>{
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute([...rear,...nose].flatMap(([x,y,z])=>[x,y+offset,z]),3));
+    geo.setIndex([0,4,1,1,4,5,1,5,2,2,5,6,2,6,3,3,6,7]);
+    geo.computeVertexNormals();
+    add(new THREE.Mesh(geo,mat(color,{side:THREE.DoubleSide})),hall);
+  };
+  createPanel(0,'#e9eff5');
+  createPanel(-.045,'#b89b79');
+  for(let i=1;i<nose.length;i++) beamBetween(nose[i-1],nose[i],.028,'#263b50',hall);
+  for(const i of [0,3]) beamBetween(rear[i],nose[i],.027,'#263b50',hall);
+  for(const x of [-1.57,1.57]){
+    const foot=[x,.045,-1.02];
+    beamBetween(foot,[x-.27,1.46,-1.30],.027,'#506777',hall);
+    beamBetween(foot,[x+.23,1.47,-.76],.023,'#506777',hall);
+  }
+  const light=mat('#fff2d3',{emissive:0xffc88c,emissiveIntensity:.65});
+  for(const x of [-1.05,0,1.05]) rbox(.78,.015,.034,light,x,1.468,-1.30,.003,hall);
+}
+function terminal(){
+  const hall=grp(HALL_X,.092,HALL_Z);
+  const glass=mat('#75a7b5',{transparent:true,opacity:.63,roughness:.31,metalness:.12});
+  rbox(HALL_W,.065,1.41,stone,0,0,0,.033,hall);
+  rbox(HALL_W,.105,1.35,trim,0,1.39,0,.025,hall);
+  for(const x of [-2.82,2.82]){
+    rbox(.059,1.32,1.30,glass,x,.077,0,.015,hall);
+    for(const z of [-.66,0,.66]) rbox(.055,1.39,.043,trim,x,.066,z,.012,hall);
+  }
+  for(const facing of [-1,1]){
+    const z=facing*.667;
+    for(let i=0;i<14;i++){
+      const x=-2.62+i*.402;
+      const central=i===6||i===7;
+      rbox(.382,central?.91:1.21,.025,glass,x,.091,z,.006,hall);
+      rbox(.041,1.32,.040,trim,x-.201,.073,z,.009,hall);
+      if(central) rbox(.018,.16,.025,bronze,x+(i===6?.117:-.117),.39,z+facing*.025,.006,hall);
+    }
+    rbox(HALL_W,.043,.04,trim,0,.99,z,.006,hall);
+    rbox(HALL_W,.025,.04,bronze,0,1.36,z,.006,hall);
+  }
+  for(const x of [-2.46,-1.58,1.58,2.46]){
+    rbox(.58,.065,.20,'#817d76',x*.81,.09,.34,.020,hall);
+    rbox(.58,.052,.045,'#b58656',x*.81,.162,.42,.012,hall);
+  }
+  for(const x of [-1.78,1.78]){
+    rbox(1.07,.026,.025,mat('#fff5d6',{emissive:0xffd29a,emissiveIntensity:.5}),x,1.29,-.27,.007,hall);
+  }
+  wallSign('JUPITER INTERNATIONAL AIRPORT',2.38,0,1.195,-.714,Math.PI,trim,'#fff5e2',hall,.27);
+  wallSign('DEPARTURES',.87,0,.943,-.715,Math.PI,trim,'#ffffff',hall,.15);
+  entryCanopy(hall);
+  roofShell(hall);
+}
+function tower(){
+  const windows=[];
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,256,256);
+  ctx.fillStyle='#fff';
+  ctx.fillRect(212,180,9,9);
+  const mask=new THREE.CanvasTexture(canvas);
+  mask.flipY=false;
+  kit(KIT,.87,-.68,{node:'tower',h:HT.tower*.04,y0:.09,then:model=>{
+    model.traverse(mesh=>{
+      if(!mesh.isMesh) return;
+      mesh.material=mesh.material.clone();
+      mesh.material.emissive.set('#ffd58d');
+      mesh.material.emissiveMap=mask;
+      mesh.material.emissiveIntensity=windows.night?1.5:0;
+      windows.push(mesh.material);
+    });
+  }});
+  return night=>{
+    windows.night=night;
+    for(const material of windows) material.emissiveIntensity=night?1.5:0;
+  };
+}
+function hangar(){
+  const main=K('hangar',5.45,-.31,.05,-Math.PI/2);
+  main.scale.x=.72;
+  const annex=K('hangar',2.81,-.22,.043,-Math.PI/2);
+  annex.scale.x=.58;
+}
 
 /* ---------- 飛機和地勤車（零件包） ---------- */
-function flyer(name,f,z,off,C=46,H=3,Rt=9){   // 一架飛機一直繞：停一下 → 加速起飛 → 往右繞大半圈城市上空（約半個城市大）→ 從左邊降落 → 滑行 → 停一下；機頭朝 +x
-  const g=K(name,-30,z,f,0,null,.14); g.rotation.order='YZX'; const ease=k=>1-(1-k)*(1-k);
-  const XR=14, XL=-22, LEN=Math.PI*Rt*2+(XR-XL), T0=10, T1=32;   // 繞圈時間 10~32 秒
-  if(!window.__AIR) window.__AIR={fly:0,n:0,pos:new THREE.Vector3()};
-  const V=new THREE.Vector3(); let lastT=-1;
-  function loopAt(k){ // k 0..1：沿著「右半圓 → 往回直飛 → 左半圓」走；回傳 x,z,航向
-    const d=k*LEN, arc=Math.PI*Rt, str=XR-XL;
-    if(d<arc){ const a=d/Rt; return [XR+Math.sin(a)*Rt, z-Rt+Math.cos(a)*Rt, -a]; }   // 右轉：往北(-z)繞回來
-    if(d<arc+str){ return [XR-(d-arc), z-2*Rt, -Math.PI]; }
-    const a=(d-arc-str)/Rt; return [XL-Math.sin(a)*Rt, z-Rt-Math.cos(a)*Rt, -Math.PI-a]; }
-  anims.push(t=>{ const u=(t+off)%C; let x=-30,y=.14,pz=z,hd=0,pit=0,roll=0,vis=true,air=false;
-    if(u<6){ const k=u/6; x=3+5*k*k; }                                         // 起飛滑行
-    else if(u<10){ const k=(u-6)/4; x=8+6*k; y=.14+(H-.14)*k*k; pit=.2*Math.min(1,k*3); }   // 爬升
-    else if(u<T1){ const k=(u-T0)/(T1-T0), [lx,lz,h]=loopAt(k); x=lx; pz=lz; hd=h; y=H; air=true;
-      roll=(k*LEN<Math.PI*Rt||k*LEN>LEN-Math.PI*Rt)?.28:0; }                      // 轉彎時微微傾斜
-    else if(u<39){ const k=(u-T1)/7; x=XL+(-6-XL)*k; y=.14+(H-.14)*(1-k)*(1-k); pit=-.16*(1-k); air=k<.6; }   // 降落
-    else if(u<43){ x=-6+9*ease((u-39)/4); }                                    // 滑行
-    else x=3;                                                                  // 停一下
-    g.visible=vis; g.position.set(x,y,pz); g.rotation.y=hd; g.rotation.z=pit; g.rotation.x=roll;
-    if(air){ g.getWorldPosition(V); window.__AIR.pos.copy(V); } if(t!==lastT){ lastT=t; } window.__AIR['f_'+name]=air?1:0; window.__AIR.fly=(window.__AIR.f_plane2||0)|(window.__AIR.f_plane4||0); });
-  return g; }
+function paintGreenJet(jet){
+  const canvas=document.createElement('canvas');
+  canvas.width=96;
+  canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  for(const [i,color] of ['#1b2226','#f4f8f6','#00734f'].entries()){
+    ctx.fillStyle=color;
+    ctx.fillRect(i*32,0,32,256);
+  }
+  ctx.fillStyle='#ee8b36';
+  ctx.fillRect(64,121,32,14);
+  const map=new THREE.CanvasTexture(canvas);
+  map.colorSpace=THREE.SRGBColorSpace;
+  jet.traverse(mesh=>{
+    if(!mesh.isMesh) return;
+    const geometry=mesh.geometry.clone();
+    const source=geometry.getAttribute('uv');
+    const pos=geometry.getAttribute('position');
+    const uv=new Float32Array(source.count*2);
+    for(let i=0;i<source.count;i++){
+      // The kit uses atlas swatches for windows/landing gear, white panels and purple paint.
+      const dark=source.getX(i)<.56;
+      const tail=pos.getX(i)<-.62&&pos.getY(i)>.035&&Math.abs(pos.getZ(i))<.12;
+      const column=dark?0:!tail&&source.getY(i)>.8?1:2;
+      uv[2*i]=(column+.5)/3;
+      uv[2*i+1]=THREE.MathUtils.clamp(.5+(pos.getY(i)+.081)*2.5,.04,.96);
+    }
+    geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    mesh.geometry=geometry;
+    mesh.material=new THREE.MeshStandardMaterial({map,roughness:.66,metalness:.04});
+  });
+}
 function placeFleet(){
-  K('plane1',-3.8,1.095,.036,Math.PI/2);                      // 登機門的客機：機頭朝航站樓（-z），空橋接機頭左側
-  K('plane3',5.2,-1.1,.032,-Math.PI/2);                     // 機庫裡的客機：機頭朝前面（+z）
-  flyer('plane2',.026,3.2,0,46,3,9); flyer('plane4',.03,4.85,23,46,3.8,8);
-  K('stairs',-3.47,1.55,.04,0);   // 後門的客梯：高的那頭貼著機身艙門
-  K('tug',-2.0,.55,FG,Math.PI/2); K('cart1',-2.0,1.15,FG,Math.PI/2); K('cart2',-2.0,1.75,FG,Math.PI/2);
-  K('box1',-1.35,.8,FG,.3); K('box3',-1.3,1.45,FG,-.2);
-  K('bus',3.7,.95,FG,0);
+  K('plane1',-4.5,1.44,.028,Math.PI/2);                      // 近端停機坪與登機階梯
+  K('plane3',5.45,-.12,.030,-Math.PI/2);                     // 機庫裡的客機：機頭朝前面（+z）
+  const plane=kit(KIT,START_X,RUNWAYS[0].z,{node:'plane2',h:HT.plane2*.026,y0:.14,then:paintGreenJet});
+  plane.userData.moving=1;
+  plane.rotation.order='YZX';
+  const {x,z,yaw}=SMALL_AIRCRAFT_APRON;
+  K('plane4',x,z,.03,yaw,null,.105);
+  K('stairs',-4.21,1.02,.038,Math.PI/2);   // 客梯由停機坪側靠向艙門
+  K('tug',.10,1.40,FG,Math.PI); K('cart2',-.40,1.40,FG*.77,Math.PI); K('cart2',-.88,1.40,FG*.77,Math.PI);
+  K('box1',-.83,.85,FG,.3); K('box3',-.37,.85,FG,-.2);
+  K('bus',.92,1.93,FG,0);
+  K('fire',6.82,1.55,FG,0);
   K('box4',-5.7,1.1,FG,.2); K('box1',-5.5,1.8,FG,-.3);
-  K('tug',4.6,.35,FG,-Math.PI/2);
+  K('tug',3.59,1.71,FG,0);
+  return plane;
 }
 
 /* ---------- 風向袋、停車場 ---------- */
@@ -108,22 +269,56 @@ function windsock(x,z){
   const sk=grp(0,.82,0,0,g); const segs=[]; for(let i=0;i<4;i++){ const m=add(new THREE.Mesh(new THREE.CylinderGeometry(.11-i*.015,.13-i*.015,.17,10,1,true),new THREE.MeshStandardMaterial({color:i%2?'#ffffff':ORG,roughness:.8,side:THREE.DoubleSide}))); m.rotation.z=Math.PI/2; m.position.x=.1+i*.17; sk.add(m); segs.push(m); }
   anims.push(t=>{ sk.rotation.y=Math.sin(t*.45)*.5; segs.forEach((m,i)=>{ m.position.y=-Math.sin(t*2.2+i*.7)*.012*i-i*.015; }); }); return g; }
 function landside(){
-  // 前庭：航廈北邊（入口）是一塊鋪面廣場，人從北邊的路走進來；旁邊有公車站牌和花壇
-  rbox(1.5,.03,.7,'#f6eedd',-4.44,.1,-2.95,.01); for(const sx of [-1,1]) rbox(.7,.03,.6,'#ebdfca',-4.44+sx*1.25,.1,-2.6,.01);
-  busStop(-3.0,-3.05); busStop(-5.9,-2.85);
+  // North curb loop: two road connections, a median, and a marked crossing to the doors.
+  const outer=[[-6.95,-2.05],[-6.59,-2.37],[-2.78,-2.37],[-2.40,-2.05],[-2.40,-1.60],[-2.75,-1.34],[-6.60,-1.34],[-6.95,-1.60]];
+  slabOf(outer,LOT,.016,.109,0);
+  const median=[[-6.52,-1.91],[-6.29,-2.05],[-3.07,-2.05],[-2.83,-1.91],[-3.05,-1.69],[-6.30,-1.69]];
+  slabOf(median,'#d4cab6',.021,.126,.005);
+  rbox(.92,.03,.78,stone,HALL_X,.104,-1.15,.016);
+  for(const [x,end] of [[-5.42,-4.84],[-3.39,-4.10]]){
+    const edgeZ=at=>-(KEEP-Math.abs(at-CA)*.5)/Math.sqrt(.75)+.012;
+    slabOf([[x-.27,-2.24],[x+.27,-2.24],[end+.25,edgeZ(end+.25)],[end-.25,edgeZ(end-.25)]],LOT,.016,.109,0);
+    for(let i=0;i<5;i++) rbox(.07,.007,.32,WHITE,x-.2+i*.1,.127,-2.49,.002);
+  }
+  for(let i=0;i<7;i++) rbox(.061,.008,.31,WHITE,HALL_X-.27+i*.09,.127,-1.51,.002);
+  for(const x of [-6.03,-3.45]) rbox(.58,.008,.024,WHITE,x,.127,-1.37,.002);
+  for(const [x,label] of [[-5.79,'DROP-OFF'],[-3.87,'EXIT']]){
+    cyl(.021,.028,.47,'#526575',x,.15,-1.88,8);
+    wallSign(label,.53,x,.64,-1.91,Math.PI,'#263b50','#ffffff');
+  }
+  for(const x of [-5.65,-5.42,-4.36,-4.12]){
+    cyl(.025,.032,.16,'#73889a',x,.143,-1.30,8);
+  }
+  for(const x of [-5.79,-3.87]){
+    rbox(.56,.075,.26,stone,x,.142,-1.88,.022);
+    for(const [dx,h,c] of [[-.16,.076,'#57886b'],[0,.113,'#74a884'],[.15,.084,'#669a72']]){
+      const plant=sphere(h,c,x+dx,.23,-1.88);
+      plant.scale.set(1.13,.69,.83);
+    }
+  }
 }
+
+const RUNWAYS=[{z:2.94,halfLength:8.4},{z:4.59,halfLength:5.6}];
+const RUNWAY_WIDTH=1.3;
 
 /* ---------- 組合 ---------- */
 function airport(){
   ground();
-  // 跑道：靠停機坪的一條長（z=2.85）、前面一條短（z=4.45）；中間一條平行滑行道（黃線），用 90 度接到兩條跑道
-  runway(3.2,8.9,1.3,'09','27'); taxiway(4.2,8.2,.3); runway(4.85,6.4,.85,'09','27');
-  for(const x of [-5.6,-1.0,5.8]) link(x,3.8,4.6);
-  rbox(15.0,.012,.04,YEL,0,.113,2.45,.002);                                      // 停機坪邊緣的黃線
-  terminal(); landside(); tower(); hangar();
-  placeFleet();
+  for(const {z,halfLength} of RUNWAYS) runway(z,halfLength,RUNWAY_WIDTH,'09','27');
+  taxiway(3.77,6.55,.26);
+  for(const x of [-5,-1,5]) link(x,3.57,3.96);
+  rbox(15.0,.012,.04,YEL,0,.113,2.23,.002);
+  terminal(); landside(); hangar();
+  const night=tower(), plane=placeFleet();
+  facilities.set(ROOT,{plane,night,place(t){
+    const {x,y,z,yaw,pitch,bank}=sampleFlight(t);
+    plane.position.set(x,y,z);
+    plane.rotation.set(bank,yaw,pitch);
+  }});
+  /* 遊戲裡：每 60 秒起飛一次（34 秒飛一圈再降落停回原位）；預覽頁自己用 facilities.place 控制 */
+  if(!window.__AIR_PREVIEW){ const F=facilities.get(ROOT); anims.push(t=>{ const c=(t+20)%60; F.place(c<34?c:0); }); }
   windsock(8.6,1.5); windsock(-9.1,2.1);
-  tree(-9.0,-.9,.7,'#5aa957'); tree(-1.2,-1.1,.75,'#62b955'); bush(-5.6,-2.65,.7,'#ffd166'); bush(-3.3,-2.65,.7,'#ff8fa3'); tree(7.4,-1.4,.8,'#5aa957'); tree(1.9,-.2,.7,'#62b955');
+  tree(-9.0,-.9,.7,'#5aa957'); tree(-1.2,-1.1,.75,'#62b955');  tree(7.4,-1.4,.8,'#5aa957'); tree(1.9,-.2,.7,'#62b955');
 }
 
 const LV=(id,name,fn)=>[[id,name,()=>fn(),'double']];
