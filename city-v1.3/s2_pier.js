@@ -203,7 +203,7 @@ function sailSound(T){ try{
   o.connect(lp); lp.connect(g); g.connect(out); env(g,.12); o.start(t0); lfo.start(t0); o.stop(t0+T); lfo.stop(t0+T);
 }catch(e){} }
 const lerpAng=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
-/* 家長 12-04 17:37：渡輪改成船頭朝岸「直著」停（不橫停，省空間）；繞圈範圍加大；兩塊海獅浮板都放東邊（燈塔那一側），把西邊和南邊的海整片讓出來。
+/* 家長 12-04 17:37：渡輪改成船頭朝岸「直著」停（不橫停，省空間）；繞圈範圍加大；兩塊海獅浮板都放西邊（原消波塊位置，消波塊已拿掉），把東邊和南邊的海整片讓出來。
    渡輪：停靠時船頭朝北（朝石岸）、倒車退出來，轉彎往西繞大圈，回來時從南邊直直開進去。Lv1 小漁船：船尾靠棧橋，往南開出去，倒車退回來。 */
 export const SAIL_PATHS={
   ferry:{out:'back',inn:'fwd',pts:(x,z)=>[[x,z],[x,z+1.4],[.9,3.6],[-.3,4.5],[-1.9,5.5],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.4,6.2],[x,4.6],[x,3.4],[x,z+1.1],[x,z]]},
@@ -294,12 +294,13 @@ function pier(lv){
   flyingGulls(.3,1.4,1.4,lv>=2?3.2:2.4,lv>=2?3:2);
   // 海獅浮台（家長 11-18：像舊金山碼頭；木板要多，可以延伸到格子外一點）→ 港池往前開一個口，外面多一片水
   /* 浮台伸出格子外：外面本來就是海，不用再補水 */
-  sealRaft(2.95,3.25,1.7,.95,2,true);   /* 家長 12-04：船要從中間出港繞一圈 → 浮板往東挪，讓出 x≈-2.2~2.1 的水道 */
-  if(lv>=2) sealRaft(3.0,5.45,1.55,.9,2);   /* 家長 11-20 07:55：Lv2 起再加一塊浮板、兩隻海獅；12-04 17:37：兩塊都放東邊（原本左右各一塊），西邊和南邊整片海讓給船繞圈 */
+  sealRaft(-3.4,.95,1.7,.95,2,true);   /* 家長 12-04：船要從中間出港繞一圈 → 浮板往東挪，讓出 x≈-2.2~2.1 的水道 */
+  if(lv>=2) sealRaft(-3.4,3.5,1.55,.9,2);   /* 家長 11-20 07:55：Lv2 起再加一塊浮板、兩隻海獅；12-04 17:45：兩塊都放西邊、原本消波塊的位置（消波塊拿掉），東邊和南邊整片海讓給船 */
   // 消波塊（家長 11-19 00:05）：Sketchfab「Breakwater (Taiwan Taichung dumplings)」CC-BY-4.0，作者 outcast945，一組三顆，泡在港池邊
   const tp=(x,z,r)=>kit('models/sk/tetrapod.glb',x,z,{h:.42,rot:r,y0:WY-.05,then:o=>o.traverse(m=>{ if(m.isMesh){ m.material=new THREE.MeshStandardMaterial({color:'#cfcac0',roughness:.95,flatShading:true}); } })});   // 水泥灰（原本太暗）
   /* 家長 11-25 23:03：消波塊不要散在水中間，要沿著岸邊排成一排：貼著石岸前緣，從木棧橋左邊一路排到石岸左邊角落 */
-  for(const [x,r] of [[-4.15,.1],[-3.35,-.08],[-2.55,.06]]) tp(x,zE+.8,r);   // 家長 11-18 12:15：只要一個浮台、各級都兩隻海獅，浮台大一點、伸出格子外一點
+  /* 家長 12-04 17:45：消波塊整排拿掉（畫叉），原位置改放海獅浮板 */
+  // for(const [x,r] of [[-4.15,.1],[-3.35,-.08],[-2.55,.06]]) tp(x,zE+.8,r);   // 家長 11-18 12:15：只要一個浮台、各級都兩隻海獅，浮台大一點、伸出格子外一點
   if(lv===1){ const sm=fishingBoat(2.2,.95,Math.PI/2+.2); sm.scale.setScalar(.85); fishCrate(1.3,-1.1,0,1); tree(2.15,-1.5,.95,'#62b955'); bush(2.3,-.75,.8,'#ffffff'); }
   // ── Lv2 客運碼頭 ──
   if(lv>=2){ terminal(1.55,-1.35); const fb=ferry(1.3,1.3,Math.PI/2); setupSail(fb,2.4,1.3,1.3,Math.PI/2,[-.55,1.35,0],'ferry');   /* 12-04 17:37：渡輪船頭朝石岸直著停（登船橋接在船頭），不再橫停 */
@@ -310,7 +311,7 @@ function pier(lv){
     for(let i=0;i<5;i++) rbox(.34,.04,.14,'#d5d8de',1.3,QH-.02,zE+.05+i*.1,.01);   // 登船橋
     rbox(.03,.24,.55,'#9d98ad',1.12,QH,zE+.25,.01); rbox(.03,.24,.55,'#9d98ad',1.48,QH,zE+.25,.01); }
   // ── Lv3 貨運港 ──
-  if(lv>=3){ gantry(-2.25,-.95).scale.setScalar(.72); const cs=cargoShip(-2.0,2.1,0); cs.scale.setScalar(.8);
+  if(lv>=3){ gantry(-2.25,-.95).scale.setScalar(.72); const cs=cargoShip(-.9,2.1,0); cs.scale.setScalar(.8);
     [[-2.15,-2.1],[-1.3,-2.6]].forEach(([x,z],i)=>{ for(let a=0;a<2;a++) for(let k=0;k<2-(a&i);k++) container(x,QH+k*.31,z+a*.34,CC[(i*4+a*2+k)%6]); }); }
 }
 
