@@ -1,7 +1,7 @@
 /* Winston City 第二階段：碼頭（1 格，南邊海邊的交通區；家長 2026-11-18 10:40 同意規劃）
    Lv1 小漁港：木頭棧橋、小漁船、魚箱和漁網、繫船柱、漁具小倉庫
    Lv2 客運碼頭：加紅白燈塔、候船室（招牌「木星碼頭」）、白色渡輪靠岸
-   Lv3 貨運港：加貨櫃起重機（吊車會慢慢來回）、一排彩色貨櫃、大貨輪；燈塔的燈會轉
+   Lv3 貨運港：加貨櫃起重機（吊車會慢慢來回）、一排彩色貨櫃、大貨輪；燈塔的燈會轉（12-04 起 Lv2 也轉）
    主題色：海軍藍＋白，加一點紅（燈塔、救生圈）。
    格子裡：後半是比地面高的碼頭石岸，前半挖成港池（海水），船停在港池裡。座標：格子中心為原點，正門朝 +z（前面）。
    六角格是平頂（左右尖），可用範圍約 ±3.4。 */
@@ -91,8 +91,14 @@ function lighthouse(x,z,lv){ const g=grp(x,QH,z);
   cyl(.3,.3,.06,NAVYD,0,.18+H,0,24,g); for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; cyl(.012,.012,.16,'#ffffff',Math.cos(a)*.27,.24+H,Math.sin(a)*.27,4,g); } cyl(.28,.28,.02,'#ffffff',0,.4+H,0,24,g);
   const lamp=cyl(.15,.15,.3,'#fff3c4',0,.24+H,0,16,g); lamp.material=mat('#fff3c4',{emissive:0xffd060,emissiveIntensity:lv>=3?.9:.5,transparent:true,opacity:.9});
   const cap=add(new THREE.Mesh(new THREE.ConeGeometry(.24,.26,20),mat(RED)),g); cap.position.y=.54+H+.13; sphere(.04,GOLD,0,.54+H+.3,0,{metalness:.5},g);
-  if(lv>=3){ const beam=new THREE.Mesh(new THREE.ConeGeometry(.16,1.6,16,1,true),new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));   // 會轉的光束
-    const bg=new THREE.Group(); bg.position.y=.39+H; g.add(bg); beam.rotation.z=Math.PI/2; beam.position.x=.85; bg.add(beam); anims.push(t=>{ bg.rotation.y=t*1.2; }); }
+  /* 家長 12-04：要像真正的燈塔，光會旋轉。兩道方向相反的細長光束（越遠越淡）繞著燈室掃過；燈本身也跟著閃亮。Lv2 慢、Lv3 快 */
+  const bg=new THREE.Group(); bg.position.y=.24+H+.06; g.add(bg);
+  const BL=2.6, cv=document.createElement('canvas'); cv.width=4; cv.height=64; { const c=cv.getContext('2d'), gr=c.createLinearGradient(0,0,0,64); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,'#000000'); c.fillStyle=gr; c.fillRect(0,0,4,64); }
+  const aT=new THREE.CanvasTexture(cv), bMat=new THREE.MeshBasicMaterial({color:0xfff0a0,alphaMap:aT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});   // 越遠越淡（alphaMap 沿錐長漸層）
+  for(let k=0;k<2;k++){ const geo=new THREE.ConeGeometry(.26,BL,20,1,true); geo.translate(0,-BL/2,0); geo.rotateZ(Math.PI/2);   // 尖端在燈、往 +x 張開
+    const beam=new THREE.Mesh(geo,bMat); beam.rotation.y=k*Math.PI; bg.add(beam); }
+  const sp=lv>=3?1.3:.9;
+  anims.push(t=>{ bg.rotation.y=-t*sp; lamp.material.emissiveIntensity=(lv>=3?.9:.6)+.35*Math.abs(Math.sin(t*sp)); });
   return g; }
 /* 候船室（Lv2 起）：白牆、藍色屋頂、大玻璃、時鐘、招牌嵌在牆上；旁邊一道登船橋 */
 function terminal(x,z){ const g=grp(x,QH,z);
@@ -166,7 +172,68 @@ const swims=new WeakMap();
 export function pierTap(lot){
   const swim=swims.get(lot);
   if(swim&&performance.now()-swim.started>=4700) swim.started=performance.now();
+  const sail=sails.get(lot);
+  if(sail&&!sail.active){ sail.active=true; sail.started=performance.now(); sailSound(SAIL_T); }
 }
+/* 家長 12-04：點碼頭，渡輪（Lv1 是小漁船）開出港、繞一圈再回來；繞的時候鏡頭拉遠，有汽笛、引擎聲、白浪和煙。參考消防總局直升機（s2_fire_hq.js）的點擊／拉遠做法 */
+const sails=new WeakMap(), SAIL_T=34;
+const sm01=u=>{ u=THREE.MathUtils.clamp(u,0,1); return u*u*(3-2*u); };
+export function pierCamPull(lot){
+  const s=sails.get(lot); if(!s||!s.active) return 0;
+  const t=(performance.now()-s.started)/1000;
+  return sm01(t/3.5)*(1-sm01((t-(SAIL_T-5))/5));
+}
+let actx;
+function sailSound(T){ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+  const t0=actx.currentTime+.03, out=actx.createGain(); out.gain.value=.8; out.connect(actx.destination);
+  const horn=(at,len)=>{ for(const [f,g] of [[147,.15],[110,.13],[220,.04]]){   // 汽笛：低低的「嗚——」
+    const o=actx.createOscillator(), lp=actx.createBiquadFilter(), v=actx.createGain(); o.type='sawtooth'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.value=650;
+    v.gain.setValueAtTime(0,t0+at); v.gain.linearRampToValueAtTime(g,t0+at+.12); v.gain.setValueAtTime(g,t0+at+len); v.gain.exponentialRampToValueAtTime(.001,t0+at+len+.5);
+    o.connect(lp); lp.connect(v); v.connect(out); o.start(t0+at); o.stop(t0+at+len+.6); } };
+  horn(0,1.0); horn(T-5.2,1.0);
+  const len=actx.sampleRate*2, buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0); let last=0;
+  for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
+  const env=(g,peak)=>{ g.gain.setValueAtTime(0,t0+.6); g.gain.linearRampToValueAtTime(peak,t0+2.2); g.gain.setValueAtTime(peak,t0+T-5); g.gain.linearRampToValueAtTime(0,t0+T-.8); };
+  const noise=(type,freq,q,peak)=>{ const n=actx.createBufferSource(); n.buffer=buf; n.loop=true; const f=actx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q; const g=actx.createGain(); n.connect(f); f.connect(g); g.connect(out); env(g,peak); n.start(t0); n.stop(t0+T); };
+  noise('lowpass',190,.7,.55);                // 引擎低低的隆隆聲
+  noise('bandpass',1300,.5,.05);              // 水花聲
+  const o=actx.createOscillator(), lp=actx.createBiquadFilter(), g=actx.createGain(), lfo=actx.createOscillator(), lg=actx.createGain();   // 引擎「突突突」
+  o.type='sawtooth'; o.frequency.value=46; lp.type='lowpass'; lp.frequency.value=150; lfo.frequency.value=7; lg.gain.value=9; lfo.connect(lg); lg.connect(o.frequency);
+  o.connect(lp); lp.connect(g); g.connect(out); env(g,.12); o.start(t0); lfo.start(t0); o.stop(t0+T); lfo.stop(t0+T);
+}catch(e){} }
+const lerpAng=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
+/* 家長 12-04 17:37：渡輪改成船頭朝岸「直著」停（不橫停，省空間）；繞圈範圍加大；兩塊海獅浮板都放西邊（原消波塊位置，消波塊已拿掉），把東邊和南邊的海整片讓出來。
+   渡輪：停靠時船頭朝北（朝石岸）、倒車退出來，轉彎往西繞大圈，回來時從南邊直直開進去。Lv1 小漁船：船尾靠棧橋，往南開出去，倒車退回來。 */
+export const SAIL_PATHS={
+  ferry:{out:'back',inn:'fwd',pts:(x,z)=>[[x,z],[x,z+1.4],[.9,3.6],[-.3,4.5],[-1.9,5.5],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.4,6.2],[x,4.6],[x,3.4],[x,z+1.1],[x,z]]},
+  boat:{out:'fwd',inn:'back',pts:(x,z)=>[[x,z],[x,2.3],[-1.3,3.8],[-2.0,5.4],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.0,6.2],[.2,4.4],[-.7,3.3],[x,2.3],[x,z]]} };
+export function sailCurve(mode,dx,dz){ const c=new THREE.CatmullRomCurve3(SAIL_PATHS[mode].pts(dx,dz).map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'); c.arcLengthDivisions=400; return c; }
+export function sailPose(curve,mode,s,ry0){
+  const total=curve.getLength(), c=SAIL_PATHS[mode], p=curve.getPointAt(s/total), tn=curve.getTangentAt(s/total), r=total-s;
+  let h=Math.atan2(-tn.z,tn.x);
+  h=c.out==='back'?lerpAng(ry0,h,sm01((s-2)/2.8)):lerpAng(ry0,h,sm01(s/1.2));      // 倒車退出：船頭先固定不動
+  h=c.inn==='back'?lerpAng(ry0,h,sm01((r-2)/3.5)):lerpAng(ry0,h,sm01(r/1.2));      // 倒車進港：最後一段船頭固定
+  return {x:p.x,z:p.z,h}; }
+function setupSail(boat,L,dx,dz,ry0,funnel,mode){
+  const curve=sailCurve(mode,dx,dz), total=curve.getLength();
+  const sail={active:false,started:0}; sails.set(ROOT,sail);
+  boat.userData.moving=1;   // 告訴 perf.js 這艘船會動，不要把船身零件烤進靜態合併網格（不然船開走了零件還留在原地；Lv1 小漁船原本就因此只剩藍色船殼）
+  const wake=new THREE.Group(); boat.add(wake); const fm=[];   // 白浪：船尾拖一串慢慢散開的泡沫
+  for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.CircleGeometry(.09,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); m.rotation.x=-Math.PI/2; wake.add(m); fm.push(m); }
+  const pm=[], puffs=new THREE.Group(); boat.add(puffs);
+  for(let i=0;i<5;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xe6e6ee,transparent:true,opacity:0,depthWrite:false})); puffs.add(m); pm.push(m); }
+  anims.push(t=>{
+    if(!sail.active){ for(const m of fm) m.material.opacity=0; for(const m of pm) m.material.opacity=0; return; }
+    const e=(performance.now()-sail.started)/1000;
+    if(e>=SAIL_T){ sail.active=false; boat.position.x=dx; boat.position.z=dz; boat.rotation.y=ry0; return; }
+    const u0=e/SAIL_T, u=sm01(u0), q=sailPose(curve,mode,u*total,ry0);
+    boat.position.x=q.x; boat.position.z=q.z; boat.rotation.y=q.h;
+    const w=Math.sqrt(Math.sin(Math.PI*u0));
+    fm.forEach((m,i)=>{ const ph=(t*.9+i/8)%1, side=i%2?1:-1; m.position.set(-L/2-ph*L*.9,.06,side*(.05+ph*.28)); m.scale.setScalar(1+ph*2.4); m.material.opacity=(1-ph)*.6*w; });
+    pm.forEach((m,i)=>{ const ph=(t*.7+i/5)%1; m.position.set(funnel[0]-ph*.5,funnel[1]+ph*.6,funnel[2]); m.scale.setScalar(.7+ph*1.8); m.material.opacity=(1-ph)*.45*w; });
+  });
+  return sail; }
 function animateSwim(lion,edge){
   const home=lion.position.clone(), yaw=lion.rotation.y;
   const swim={started:-Infinity};
@@ -215,7 +282,7 @@ function pier(lv){
   const zE=-.15;                                // 石岸前緣（後半是石岸，前半是港池）
   ground(zE);
   // ── Lv1 小漁港 ──
-  jetty(-1.6,zE,1.4,.5); fishingBoat(-1.05,.62,-Math.PI/2+.05);
+  jetty(-1.6,zE,1.4,.5); const jb=fishingBoat(-1.05,.62,-Math.PI/2+.05); if(lv===1) setupSail(jb,1.3,-1.05,.62,-Math.PI/2+.05,[-.2,.6,0],'boat');   /* Lv1：棧橋邊那艘小漁船開出去繞一圈（Lv2 起換成渡輪） */
   for(const x of [-2.4,-.5,.6,1.9]) bollard(x,zE-.25);
   gearShed(-.3,-2.2,0);
   fishCrate(-.95,-.7,0,2); fishCrate(-.55,-.75,.3,1); fishCrate(-.8,-1.15,-.2,1);
@@ -227,15 +294,16 @@ function pier(lv){
   flyingGulls(.3,1.4,1.4,lv>=2?3.2:2.4,lv>=2?3:2);
   // 海獅浮台（家長 11-18：像舊金山碼頭；木板要多，可以延伸到格子外一點）→ 港池往前開一個口，外面多一片水
   /* 浮台伸出格子外：外面本來就是海，不用再補水 */
-  sealRaft(1.1,3.25,1.7,.95,2,true);
-  if(lv>=2) sealRaft(-3.05,3.15,1.55,.9,2);   /* 家長 11-20 07:55：碼頭範圍變大了，Lv2 起再加一塊浮板、兩隻海獅 */
+  sealRaft(-3.4,.95,1.7,.95,2,lv<2);   /* 家長 12-04：船要從中間出港繞一圈 → 浮板往東挪，讓出 x≈-2.2~2.1 的水道 */
+  if(lv>=2) sealRaft(-3.4,1.97,1.7,.95,2,true);   /* 12-04 17:48：兩塊浮板靠在一起（中間只留一條縫），會游泳的是靠外面（南邊）那塊 */   /* 家長 11-20 07:55：Lv2 起再加一塊浮板、兩隻海獅；12-04 17:45：兩塊都放西邊、原本消波塊的位置（消波塊拿掉），東邊和南邊整片海讓給船 */
   // 消波塊（家長 11-19 00:05）：Sketchfab「Breakwater (Taiwan Taichung dumplings)」CC-BY-4.0，作者 outcast945，一組三顆，泡在港池邊
   const tp=(x,z,r)=>kit('models/sk/tetrapod.glb',x,z,{h:.42,rot:r,y0:WY-.05,then:o=>o.traverse(m=>{ if(m.isMesh){ m.material=new THREE.MeshStandardMaterial({color:'#cfcac0',roughness:.95,flatShading:true}); } })});   // 水泥灰（原本太暗）
   /* 家長 11-25 23:03：消波塊不要散在水中間，要沿著岸邊排成一排：貼著石岸前緣，從木棧橋左邊一路排到石岸左邊角落 */
-  for(const [x,r] of [[-4.15,.1],[-3.35,-.08],[-2.55,.06]]) tp(x,zE+.8,r);   // 家長 11-18 12:15：只要一個浮台、各級都兩隻海獅，浮台大一點、伸出格子外一點
+  /* 家長 12-04 17:45：消波塊整排拿掉（畫叉），原位置改放海獅浮板 */
+  // for(const [x,r] of [[-4.15,.1],[-3.35,-.08],[-2.55,.06]]) tp(x,zE+.8,r);   // 家長 11-18 12:15：只要一個浮台、各級都兩隻海獅，浮台大一點、伸出格子外一點
   if(lv===1){ const sm=fishingBoat(2.2,.95,Math.PI/2+.2); sm.scale.setScalar(.85); fishCrate(1.3,-1.1,0,1); tree(2.15,-1.5,.95,'#62b955'); bush(2.3,-.75,.8,'#ffffff'); }
   // ── Lv2 客運碼頭 ──
-  if(lv>=2){ terminal(1.55,-1.35); ferry(.85,.8,0);
+  if(lv>=2){ terminal(1.55,-1.35); const fb=ferry(1.3,1.3,Math.PI/2); setupSail(fb,2.4,1.3,1.3,Math.PI/2,[-.55,1.35,0],'ferry');   /* 12-04 17:37：渡輪船頭朝石岸直著停（登船橋接在船頭），不再橫停 */
     /* 家長 11-25 23:02：燈塔原本放在防波堤尾端外面，底座比堤寬，看起來浮在水上 → 防波堤再往外伸，尾端做一個圓形平台，燈塔放在平台中間，底座比平台小 */
     rbox(.6,QH,1.95,QUAY,2.6,0,zE+.95,.03); rbox(.62,.025,1.95,'#f2c230',2.6,QH,zE+.95,.005).material=mat(QUAYE);   // 石頭防波堤
     cyl(.62,.66,QH+.36,QUAY,2.6,-.36,1.85,28); cyl(.64,.64,.025,QUAYE,2.6,QH,1.85,28);   // 尾端圓形平台（泡進水裡）
@@ -243,7 +311,7 @@ function pier(lv){
     for(let i=0;i<5;i++) rbox(.34,.04,.14,'#d5d8de',1.3,QH-.02,zE+.05+i*.1,.01);   // 登船橋
     rbox(.03,.24,.55,'#9d98ad',1.12,QH,zE+.25,.01); rbox(.03,.24,.55,'#9d98ad',1.48,QH,zE+.25,.01); }
   // ── Lv3 貨運港 ──
-  if(lv>=3){ gantry(-2.25,-.95).scale.setScalar(.72); const cs=cargoShip(-.95,2.1,0); cs.scale.setScalar(.8);
+  if(lv>=3){ gantry(-2.25,-.95).scale.setScalar(.72); const cs=cargoShip(-.9,2.1,0); cs.scale.setScalar(.8);
     [[-2.15,-2.1],[-1.3,-2.6]].forEach(([x,z],i)=>{ for(let a=0;a<2;a++) for(let k=0;k<2-(a&i);k++) container(x,QH+k*.31,z+a*.34,CC[(i*4+a*2+k)%6]); }); }
 }
 
