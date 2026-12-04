@@ -251,5 +251,5 @@ const shades=new THREE.Group(); face.add(shades);
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid} of eyeVariants){ eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
-    avery:false,expressions,face,radius:HR});
+    avery:false,expressions,face,headwear:cap,radius:HR});
   return OUT; }

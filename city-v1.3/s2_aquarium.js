@@ -1,3 +1,4 @@
+import { addVisitBalloonStand } from './visit-balloon.js';
 import { prepareMarineLife } from './aq_marine.js?v=1';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -31,6 +32,7 @@ export function drawAquarium() {
   exhibit.userData.moving = true;
   aquariumPad();   // 我們自己的六角石板地（畫在 ROOT＝這塊地上，會被合併；海生館模型本身另外放、不合併）
   lot.add(exhibit);
+  addVisitBalloonStand(lot,'aquarium');
   let mixer, duration = 0, spout = null, marine;
   let cancelled = false;
   mixers.set(exhibit, () => {

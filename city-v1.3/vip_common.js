@@ -2,6 +2,7 @@
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
@@ -40,7 +41,7 @@ export function preserveVipJoints(arms,legs,dress){
   if(dress) preserve(dress);
 }
 
-export function installVipActions(out, {body,head,arms,legs,skin,avery,expressions,face,radius,dress}) {
+export function installVipActions(out, {body,head,arms,legs,skin,avery,expressions,face,radius,dress,headwear}) {
   const base = out.anim;
   const down = new THREE.Vector3(0,-1,0);
   const point = (x,y,z) => new THREE.Vector3(x,y,z);
@@ -81,6 +82,36 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   add(cone,new THREE.SphereGeometry(.043,16,12),M('#ebafbc'),[0,.071,.038]);
   cone.scale.setScalar(avery?.83:1);
   cone.visible=false;
+  const handAnchor=new THREE.Group();
+  rigs[1].palm.add(handAnchor);
+  const balloons=new Map();
+  let antlers, souvenir, souvenirLeft=0, originalHeadwear=false;
+  function hideSouvenir(){
+    if(!souvenir)return;
+    souvenir.visible=false;
+    if(souvenir===antlers&&headwear)headwear.visible=originalHeadwear;
+  }
+  out.receiveVisitSouvenir=kind=>{
+    hideSouvenir();
+    if(kind==='antlers'){
+      if(!antlers){
+        antlers=makeDeerHeadband(radius*(avery?1.24:1.16));
+        head.add(antlers);
+      }
+      originalHeadwear=headwear?.visible??false;
+      if(headwear) headwear.visible=false;
+      souvenir=antlers;
+    }else{
+      if(!balloons.has(kind)){
+        const balloon=makeHeldVisitBalloon(kind,avery?1.03:1.13);
+        handAnchor.add(balloon);
+        balloons.set(kind,balloon);
+      }
+      souvenir=balloons.get(kind);
+    }
+    souvenir.visible=true;souvenirLeft=36;
+    return true;
+  };
   let sit=0, action, elapsed=0, amount=0, consumed, cover=0, talking=0;
   let aim=0;
 
@@ -265,8 +296,19 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       right=body.worldToLocal(cheek);
       handWeight=nearFace;
     }
+    if(souvenirLeft>0){
+      souvenirLeft-=dt;
+      if(souvenirLeft<=0)hideSouvenir();
+    }
+    if((souvenirLeft>0&&souvenir!==antlers)||st.balloonReach>0){
+      const reach=st.balloonReach||0;
+      right=point(avery?-.147:-.157,.24+.045*reach,.105+.085*reach);
+      handWeight=1;
+    }
     poseHand(rigs[0],left,k);
     poseHand(rigs[1],right,handWeight,nearFace>0);
+    handAnchor.quaternion.copy(rigs[1].arm.quaternion).multiply(rigs[1].palm.quaternion).invert();
+    if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
 }

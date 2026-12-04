@@ -261,13 +261,14 @@ import { TRASH_LV, trashBlink } from './s1_trash.js';
 import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
 import { binLids, animBinLids } from './s1_trash.js';
-import { initLife } from './life.js?v=air2';
+import { addVisitBalloonStand } from './visit-balloon.js';
+import { initLife } from './life.js?v=visit-balloon1';
 import { bakeLot, countMeshes } from './perf.js';
-import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine1';
+import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
 import { buildZoo } from '../zoo-test/site.js?v=3';
-import { buildDinosaurPair } from './dinosaur-park.js?v=2';
+import { buildDinosaurPair } from './dinosaur-park.js?v=3';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
 import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js';
@@ -652,6 +653,7 @@ function renderCity(){
           const a=tilePos(PLOTS[pid].tile), b=tilePos(rec.occ[0]);
           const abort=new AbortController();
           const zoo=buildZoo(g,Math.hypot(a.x-b.x,a.z-b.z)/2,{signal:abort.signal});
+          addVisitBalloonStand(g,'zoo');
           const motion=matchMedia('(prefers-reduced-motion: reduce)');
           g.userData.zoo='loading';
           g.userData.disposeZoo=()=>abort.abort();
