@@ -250,7 +250,7 @@ function placeFleet(){
   K('plane1',-4.5,1.44,.028,Math.PI/2);                      // 近端停機坪與登機階梯
   K('plane3',5.45,-.12,.030,-Math.PI/2);                     // 機庫裡的客機：機頭朝前面（+z）
   const plane=kit(KIT,START_X,RUNWAYS[0].z,{node:'plane2',h:HT.plane2*.026,y0:.14,then:paintGreenJet});
-  plane.userData.moving=1;
+  plane.userData.moving=1; plane.userData.tapPlane=true;
   plane.rotation.order='YZX';
   const {x,z,yaw}=SMALL_AIRCRAFT_APRON;
   K('plane4',x,z,.03,yaw,null,.105);
