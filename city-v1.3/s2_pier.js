@@ -1,7 +1,7 @@
 /* Winston City 第二階段：碼頭（1 格，南邊海邊的交通區；家長 2026-11-18 10:40 同意規劃）
    Lv1 小漁港：木頭棧橋、小漁船、魚箱和漁網、繫船柱、漁具小倉庫
    Lv2 客運碼頭：加紅白燈塔、候船室（招牌「木星碼頭」）、白色渡輪靠岸
-   Lv3 貨運港：加貨櫃起重機（吊車會慢慢來回）、一排彩色貨櫃、大貨輪；燈塔的燈會轉（12-04 起 Lv2 也轉）
+   Lv3 貨運港：加貨櫃起重機（吊車會慢慢來回）、一排彩色貨櫃、外海繞圈的鐵達尼號（12-04 取代大貨輪）；燈塔的燈會轉（12-04 起 Lv2 也轉）
    主題色：海軍藍＋白，加一點紅（燈塔、救生圈）。
    格子裡：後半是比地面高的碼頭石岸，前半挖成港池（海水），船停在港池裡。座標：格子中心為原點，正門朝 +z（前面）。
    六角格是平頂（左右尖），可用範圍約 ±3.4。 */
@@ -120,11 +120,33 @@ function ferry(x,z,ry=0){ const g=grp(x,WY,z,ry); hull(2.4,.8,.42,NAVY,WHITE,'#e
 /* 貨櫃：一個長方塊加上直條紋 */
 const CC=['#d9483b','#30598c','#f2c230','#4f9d6a','#3fb0a3','#e88a3a'];
 function container(x,y,z,c,ry=0,parent){ const g=grp(x,y,z,ry,parent); rbox(.8,.3,.32,c,0,0,0,.015,g); for(let k=-4;k<=4;k++) rbox(.012,.28,.33,new THREE.Color(c).offsetHSL(0,0,-.08).getStyle(),k*.085,.01,0,.002,g); rbox(.02,.26,.3,'#ffffff',.405,.02,0,.004,g).material=mat(new THREE.Color(c).offsetHSL(0,0,.08).getStyle()); return g; }
-/* 大貨輪（Lv3）：長船身、船尾白色駕駛樓、甲板上堆貨櫃 */
-function cargoShip(x,z,ry=0){ const g=grp(x,WY,z,ry); hull(3.1,.82,.48,RED,NAVY,'#c9c3b8',g);
-  rbox(.5,.62,.68,WHITE,-1.15,.36,0,.04,g); rbox(.52,.1,.7,'#a8dcf0',-1.15,.86,0,.02,g).material=glassMat; rbox(.6,.05,.78,NAVY,-1.15,.98,0,.01,g); cyl(.07,.08,.35,NAVY,-1.25,1.0,0,12,g);
-  for(let i=0;i<3;i++) for(let k=0;k<(i===1?2:1);k++) for(const s of [-1,1]) container(-.5+i*.82,.36+k*.3,s*.17,CC[(i*3+k*2+(s>0?1:0))%6],0,g);
-  bob(g,.008,.9); return g; }
+/* 鐵達尼號（原 Lv3，新制最高級；家長 12-04 23:20：貨輪拿掉，改一艘鐵達尼號在外海繞圈，有時出現、有時消失）。
+   上網查的樣子：黑色船殼、水線下紅色、白色上層建築、四根「白星黃」煙囪（黑頂、往後傾）、兩根桅杆、船頭抬高、救生艇一排排掛在船邊、船殼上一圈金色細線。 */
+const TITANIC_PATH={cx:0,cz:14,rx:12,rz:5}, TITANIC_V=.85, TITANIC_CYCLE=170, TITANIC_SHOW=100;
+function titanic(){ const root=grp(0,WY,0), g=new THREE.Group(); root.add(g); const L=4.2, W=.6, H=.42;
+  hull(L,W,H,'#9e3a2f','#15171c','#b99a6a',g);
+  rbox(L*.96,.018,W*.92,'#d4a84b',-L*.01,H*.45,0,.004,g).scale.set(1,1,1.0);               // 金色細線
+  rbox(.6,.1,W*.8,'#15171c',L*.5-.55,H*.75,0,.03,g);                                          // 船頭甲板抬高
+  rbox(2.7,.18,.5,'#f4f1ea',-.35,H*.75,0,.04,g); rbox(2.1,.16,.44,'#f4f1ea',-.2,H*.75+.18,0,.04,g);   // 兩層白色上層建築
+  rbox(.34,.14,.4,'#f4f1ea',1.16,H*.75+.18,0,.03,g); rbox(.1,.04,.5,'#3a4a5a',1.34,H*.75+.3,0,.01,g);   // 前面的駕駛台和兩邊的翼
+  for(const sd of [-1,1]){ rbox(2.5,.03,.01,'#3a4a5a',-.35,H*.75+.1,sd*.255,.004,g); rbox(1.9,.03,.01,'#3a4a5a',-.2,H*.75+.27,sd*.225,.004,g);   // 一排舷窗
+    for(let i=0;i<9;i++) rbox(.12,.035,.025,'#e8eef2',-1.5+i*.31,H*.75+.2+.1,sd*.225,.008,g).material=mat('#d97a2b'); }               // 救生艇
+  [-.85,-.3,.25,.8].forEach((x,i)=>{ const f=new THREE.Group(); f.position.set(x,H*.75+.34,0); f.rotation.z=.09; g.add(f);
+    const c1=cyl(.1,.105,.3,'#e0b569',0,0,0,18,f); c1.scale.set(1.35,1,1); const c2=cyl(.108,.1,.13,'#15171c',0,.3,0,18,f); c2.scale.set(1.35,1,1);
+    cyl(.01,.01,.07,'#c9c3b8',.07,.1,0,6,f); });
+  for(const [x,h] of [[1.45,.85],[-1.75,.7]]){ cyl(.012,.018,h,'#d9d2c3',x,H*.75,0,6,g); rbox(.25,.012,.012,'#d9d2c3',x,H*.75+h*.7,0,.003,g); }   // 桅杆
+  root.scale.setScalar(.85);
+  const wk=[]; for(let i=0;i<6;i++){ const m=new THREE.Mesh(new THREE.CircleGeometry(.1,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.06; g.add(m); wk.push(m); }   // 船尾白浪
+  const mats=[]; root.traverse(o=>{ if(o.isMesh&&o.material&&!wk.includes(o)){ o.material=o.material.clone(); mats.push(o.material); } });
+  root.userData.moving=1; g.userData.moving=1; const P=TITANIC_PATH;
+  anims.push(t=>{ const c=(t+25)%TITANIC_CYCLE, show=c<TITANIC_SHOW;
+    root.visible=show; if(!show) return;
+    const fade=Math.min(1,c/4,(TITANIC_SHOW-c)/4), a=c*TITANIC_V/Math.sqrt((P.rx*P.rx+P.rz*P.rz)/2)*.5;   // 一圈約 (TITANIC_SHOW 秒)
+    const ang=-Math.PI*.75+c/TITANIC_SHOW*Math.PI*2, ex=P.cx+P.rx*Math.cos(ang), ez=P.cz+P.rz*Math.sin(ang), tx=-P.rx*Math.sin(ang), tz=P.rz*Math.cos(ang);
+    root.position.set(ex,WY+Math.sin(t*.9)*.01,ez); g.rotation.y=Math.atan2(-tz,tx); g.rotation.z=Math.sin(t*.7)*.015;
+    for(const m of mats){ m.transparent=fade<1; m.opacity=fade; }
+    wk.forEach((m,i)=>{ const ph=(t*.5+i/6)%1; m.position.set(-L/2-ph*1.4,.06,(i%2?1:-1)*(.05+ph*.35)); m.scale.setScalar(1+ph*2.6); m.material.opacity=(1-ph)*.55*fade; }); });
+  return root; }
 /* 貨櫃起重機（Lv3）：藍色門形支架、長吊臂伸到港池上方，吊車小車來回移動 */
 function gantry(x,z){ const g=grp(x,QH,z); const H=3.4, C=NAVY;
   for(const sx of [-.55,.55]) for(const sz of [-.75,.45]){ rbox(.12,H,.12,C,sx,0,sz,.02,g); rbox(.24,.1,.24,'#3b3550',sx,0,sz,.02,g); }
@@ -311,7 +333,7 @@ function pier(lv){
     for(let i=0;i<5;i++) rbox(.34,.04,.14,'#d5d8de',1.3,QH-.02,zE+.05+i*.1,.01);   // 登船橋
     rbox(.03,.24,.55,'#9d98ad',1.12,QH,zE+.25,.01); rbox(.03,.24,.55,'#9d98ad',1.48,QH,zE+.25,.01); }
   // ── Lv3 貨運港 ──
-  if(lv>=3){ gantry(-2.25,-.95).scale.setScalar(.72); const cs=cargoShip(-.9,2.1,0); cs.scale.setScalar(.8);
+  if(lv>=3){ gantry(-2.25,-.95).scale.setScalar(.72); titanic();
     [[-2.15,-2.1],[-1.3,-2.6]].forEach(([x,z],i)=>{ for(let a=0;a<2;a++) for(let k=0;k<2-(a&i);k++) container(x,QH+k*.31,z+a*.34,CC[(i*4+a*2+k)%6]); }); }
 }
 
