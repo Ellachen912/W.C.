@@ -7,7 +7,7 @@ const frame='#367d6b', trim='#235c56', ivory='#f8efdb';
 const box=(w,h,d,c,x,y,z,p)=>rbox(w,h,d,c,x,y,z,.025,p);
 
 function blenderModel(level){
-  const url=new URL(`./models/agri/agri-lv${level}.glb`,import.meta.url);
+  const url=new URL(`./models/agri/agri-lv${level}.glb?v=patrol1`,import.meta.url);
   kit(url.href,0,0,{then:model=>{
     // Blender 的座標已對齊底座，保留匯出的原點。
     model.parent.position.set(0,0,0);
@@ -44,7 +44,7 @@ const signFace=canvasTex((ctx,size)=>{
 const signMaterial=new THREE.MeshBasicMaterial({map:signFace});
 
 function woodenSign(level){
-  const x=-1.49, z=level===1?2.19:1.55;
+  const x=-1.49, z=level===1?2.19:1.78;
   box(.11,.63,.11,'#805436',x,.07,z);
   box(.94,.29,.065,'#9e6a39',x,.53,z);
   const face=add(new THREE.Mesh(new THREE.PlaneGeometry(.88,.23),signMaterial));
@@ -64,7 +64,7 @@ function sprinklers(level, floor, sprays){
       for(const z of [-.25,.38,1.01]) sites.push([x,z]);
     }
   }else{
-    for(const z of [-1.25,-.05]){
+    for(const z of [-1.25,.46]){
       box(2.19,.031,.033,'#7f9ea3',-.65,y,z);
       for(const x of [-1.43,-.65,.13]) sites.push([x,z]);
     }
@@ -144,11 +144,66 @@ function drone(patrol=false){
   });
 }
 
+function roverPatrol(floor){
+  const url=new URL('./models/agri/agri-rover.glb',import.meta.url);
+  const wheels=[];
+  let turret, shoulder, elbow;
+  const rover=kit(url.href,-1.66,-.42,{y0:.2175+(floor-1)*1.65,then:model=>{
+    model.parent.position.set(0,0,0);
+    turret=model.getObjectByName('ScanTurret');
+    shoulder=model.getObjectByName('ScanShoulder');
+    elbow=model.getObjectByName('ScanElbow');
+    model.traverse(node=>{
+      if(node.name.startsWith('Wheel')) wheels.push(node);
+    });
+  }});
+  rover.name=floor===1?'一樓巡檢機器人':'二樓巡檢機器人';
+  rover.userData.moving=1;
+  const ease=THREE.MathUtils.smoothstep;
+  const lerp=THREE.MathUtils.lerp;
+  const legTime=16, facingRows=Math.PI/2;
+  // 到走道中央，先朝番茄，再朝另一側的萵苣，兩邊各停一下。
+  const delay=floor===1?11:0;
+  anims.push(time=>{
+    const t=time+delay;
+    const phase=THREE.MathUtils.euclideanModulo(t,2*legTime);
+    const outbound=phase<legTime;
+    const lap=phase%legTime;
+    const direction=outbound?1:-1;
+    const start=outbound?-1.66:.45, middle=-.605, end=outbound?.45:-1.66;
+    let turn=0, scan=0;
+    if(lap<4){
+      rover.position.x=lerp(start,middle,ease(lap,0,4));
+    }else if(lap<10){
+      rover.position.x=middle;
+      const left=ease(lap,4,5), across=ease(lap,6.2,7.8), straight=ease(lap,9,10);
+      turn=direction*facingRows*(-left+2*across-straight);
+      const scanLeft=ease(lap,5,5.35)*(1-ease(lap,5.9,6.2));
+      const scanRight=ease(lap,7.8,8.15)*(1-ease(lap,8.7,9));
+      scan=scanLeft+scanRight;
+    }else if(lap<14){
+      rover.position.x=lerp(middle,end,ease(lap,10,14));
+    }else{
+      rover.position.x=end;
+      turn=ease(lap,14,16)*Math.PI;
+    }
+    rover.rotation.set(0,direction*Math.PI/2+turn,0);
+    const completed=Math.floor(t/legTime);
+    const distance=completed*(.45+1.66)+(rover.position.x-start)*direction;
+    for(const wheel of wheels){
+      wheel.rotation.x=(distance-(completed*Math.PI+turn)*wheel.position.x)/.078;
+    }
+    if(turret) turret.rotation.y=.22*Math.sin(t*3)*scan;
+    if(shoulder) shoulder.rotation.x=.34*scan;
+    if(elbow) elbow.rotation.x=.17*scan;
+  });
+}
+
 function build(level){
   const advanced=level===2;
   hexPad('#c6d29a');
   blenderModel(level);
-  box(1.10,.045,1.28,'#e4dcc2',-.62,.06,1.52);
+  box(1.10,.045,advanced?.86:1.28,'#e4dcc2',-.62,.06,advanced?1.85:1.52);
   woodenSign(level);
   const sprays=[];
   sprinklers(level,0,sprays);
@@ -156,6 +211,8 @@ function build(level){
     sprinklers(level,1,sprays);
     drone();
     drone(true);
+    roverPatrol(1);
+    roverPatrol(2);
   }
   animateSprinklers(sprays);
 }
