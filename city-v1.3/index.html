@@ -266,7 +266,7 @@ import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine1';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
-import { buildZoo } from '../zoo-test/site.js?v=2';
+import { buildZoo } from '../zoo-test/site.js?v=3';
 import { buildDinosaurPair } from './dinosaur-park.js?v=2';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
@@ -654,11 +654,16 @@ function renderCity(){
           const motion=matchMedia('(prefers-reduced-motion: reduce)');
           g.userData.zoo='loading';
           g.userData.disposeZoo=()=>abort.abort();
-          let time=0;
+          let time=0; const duty={on:true,t:0};
           L.anims.push((_,dt)=>{
             if(g.userData.zoo!=='ready'||motion.matches) return;
             time+=dt;
-            zoo.update(time);
+            /* 家長 12-04：飼育員是居民。他走進大門上班時，園區裡的飼育員才出現工作；下班出去逛，園區裡就沒有人。城市裡還沒有這位居民（人數不夠）就一直在園區。 */
+            { const ws=LIFE?LIFE.walkers.filter(w=>w.key&&w.key.startsWith(pid+':')&&w.key.includes(':飼育員:')):[];
+              const on=ws.length===0||ws.some(w=>w.vis&&w.vis.pid===pid&&w.vis.phase==='inside');
+              if(on&&!duty.on) duty.t=0; duty.on=on; if(on) duty.t+=dt;       // 飼育員剛上班，園區裡的飼育員從頭開始一輪工作
+              zoo.keeper.setDuty(on); }
+            zoo.update(time,duty.t);
           });
           zoo.ready.then(()=>{
             if(!abort.signal.aborted) g.userData.zoo='ready';
