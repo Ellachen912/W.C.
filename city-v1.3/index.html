@@ -244,7 +244,7 @@ body:has(.tree) .pan{display:none}
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
-import { AIRPORT_LV, AIRPORT_TOP } from './s2_airport.js?v=4';
+import { AIRPORT_LV, AIRPORT_TOP, airportTap } from './s2_airport.js?v=7';
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -848,7 +848,8 @@ canvas.addEventListener('pointerup',e=>{
   stopFollow();
   const hit=ray.intersectObjects(lotGroups,true)[0];
   if(hit){ let o=hit.object; while(o&&!lotGroups.includes(o)) o=o.parent; const pid=o&&o.userData.pid;
-    if(pid){ bounce(pid); if(!TM.on) UI.tapFx(curB()[pid].t,e.clientX,e.clientY); tapBuilding(pid); return; } }
+    if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; if(q) airportTap(); }   /* 12-04 家長：點到那台飛機才起飛 */
+      bounce(pid); if(!TM.on) UI.tapFx(curB()[pid].t,e.clientX,e.clientY); tapBuilding(pid); return; } }
   const ph=ray.intersectObjects(pickG.children,false)[0];
     if(!ph){ selPid=null; return; }   /* 11-26：改成拖曳移動，點草地、海不再移動鏡頭 */
   const pid=ph.object.userData.pid, own=occupied(curB())[pid];

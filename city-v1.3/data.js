@@ -90,10 +90,10 @@ export const TYPES={
   // 商業與生活（家長 11-20 23:33、11-25 16:36：百貨公司、觀光飯店直接移除；12-03 家長改變主意：老街換成百貨公司＋飯店（一棟，id mall）；書店搬到其他區、改半格）
   market:T('市場','biz',{cost:C(5,3),req:{1:[['garden',1]],2:[['garden',1],['orchard',1]]}}),
   bank:T('銀行','biz',{maxLv:2,cost:C(5,2),req:{1:[['market',1]],2:[['any',['pier','train']]]},stage:2}),
-  mall:T('百貨飯店','biz',{maxLv:1,cost:[0,7],req:[['home',1],['conv',1]]}),
+  mall:T('百貨飯店','biz',{maxLv:1,cost:[0,7],req:[['home',1],['conv',1]],hallLv:5}),
   // 文化（家長 11-20 23:36：運動區併進文化區）
   art:T('美術館','culture',{maxLv:1,cost:[0,7],req:[['library',1]],stage:2}),
-  music:T('音樂廳','culture',{maxLv:1,cost:[0,7],req:[['art',1]]}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
+  music:T('音樂廳','culture',{maxLv:1,cost:[0,7],req:[['art',1]],hallLv:5}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
   gym:T('運動中心','culture',{size:2,maxLv:2,cost:[0,5,4],req:[['school',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-27 12:17：改成 2 格（Lv1 運動公園：專業跳水游泳池＋網球場；Lv2 加木星棒球場） */
   /* 自然科學（家長 11-28 01:20：只放恐龍博物館、動物園，各佔 2 格；植物園、兒童遊戲公園拿掉。08:16：恐龍博物館要市政廳 Lv4） */
   dino:T('恐龍博物館','nature',{size:2,maxLv:1,cost:[0,7],req:[['art',1]],hallLv:4}), zoo:T('動物園','nature',{size:2,maxLv:1,cost:[0,7],req:[['ranch',2]],hallLv:4})   /* 12-01 家長：動物園也要市政廳 Lv4 才開放 */,
