@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, anims } from './lib.js';
 import { kit } from './s1_kit.js';
-import { sampleFlight, START_X } from './airport-flight.js';
+import { sampleFlight, START_X, FLIGHT_END } from './airport-flight.js';
+import { createAirportSound } from './airport-sound.js';
 
 /* 12-03 18:36 家長給的零件包（Sketchfab Airport Pack Total，挑 18 件瘦身成 models/airport/airport-kit.glb）。
    每件的底部中心在原點、y 朝上；下面 HT 是原始高度（公尺），遊戲裡用 f 倍縮小。 */
@@ -315,12 +316,15 @@ function airport(){
     plane.position.set(x,y,z);
     plane.rotation.set(bank,yaw,pitch);
   }});
-  /* 遊戲裡：每 60 秒起飛一次（34 秒飛一圈再降落停回原位）；預覽頁自己用 facilities.place 控制 */
-  if(!window.__AIR_PREVIEW){ const F=facilities.get(ROOT); anims.push(t=>{ const c=(t+20)%60; F.place(c<34?c:0); }); }
+  /* 遊戲裡：點機場，飛機才起飛（34 秒飛一圈再降落，停回原位）；預覽頁自己用 facilities.place 控制 */
+  if(!window.__AIR_PREVIEW){ const F=facilities.get(ROOT); FL.F=F; FL.on=false; anims.push(t=>{ FL.t=t; if(!FL.on) return; const e=t-FL.t0; if(e>=FLIGHT_END){ FL.on=false; F.place(0); } else F.place(e); }); }
   windsock(8.6,1.5); windsock(-9.1,2.1);
   tree(-9.0,-.9,.7,'#5aa957'); tree(-1.2,-1.1,.75,'#62b955');  tree(7.4,-1.4,.8,'#5aa957'); tree(1.9,-.2,.7,'#62b955');
 }
 
+/* 家長 12-04：點機場，飛機才會動（起飛、繞城市一圈、降落）。index.html 的 tapBuilding 呼叫 airportTap()。 */
+const FL={F:null,on:false,t:0,t0:0}; let snd=null;
+export function airportTap(){ if(!FL.F||FL.on) return false; FL.on=true; FL.t0=FL.t; try{ (snd??=createAirportSound()).start(); }catch(e){} return true; }
 const LV=(id,name,fn)=>[[id,name,()=>fn(),'double']];
 export const AIRPORT_LV=LV('airport','機場',airport);
 export const AIRPORT_TOP=[0,4.0];
