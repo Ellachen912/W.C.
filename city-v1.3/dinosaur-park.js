@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as L from './lib.js';
-import {addDinoTrain,addBalloonArea} from './dino-attractions.js?v=cityReview1';
+import {addDinoTrain,addBalloonArea} from './dino-attractions.js?v=cityReview2';
 
 const loader=new GLTFLoader();
 
@@ -46,7 +46,7 @@ function parkBoundary(lot) {
   for(let i=0;i<6;i++){
     const [ax,az]=corners[i], [bx,bz]=corners[(i+1)%6];
     // Openings at the public entrance and the signed east-side crossing.
-    const spans=i===1?[[0,.31],[.69,1]]:i===5?[[0,.42],[.67,1]]:[[0,1]];
+    const spans=i===1?[[0,.19],[.81,1]]:i===5?[[0,.42],[.67,1]]:[[0,1]];
     for(const [from,to] of spans){
       const length=Math.hypot(bx-ax,bz-az)*(to-from);
       const n=Math.ceil(length/.49);

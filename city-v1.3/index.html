@@ -262,17 +262,17 @@ import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
 import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=cityReview1';
+import { initLife } from './life.js?v=cityReview2';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
 import { buildZoo } from '../zoo-test/site.js?v=3';
-import { buildDinosaurPair } from './dinosaur-park.js?v=cityReview1';
+import { buildDinosaurPair } from './dinosaur-park.js?v=cityReview2';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
 import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=cityReview1';
-import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=titanic1';
+import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=pierReview3';
 import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=cityReview1';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
 import { BOOKSTORE_LV, BOOKSTORE_TOP } from './s2_bookstore.js';
@@ -287,8 +287,8 @@ import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js';
 import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=cityReview1';
 import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=cityReview1';
 import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=cityReview1';
-import { TEA_LV, TEA_TOP } from './s2_farm2.js';
-import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js';
+import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=fieldDetails1';
+import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js';
 import { ART_LV, ART_TOP } from './s2_art.js?v=cityReview1';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
@@ -503,9 +503,6 @@ for(const [a,b] of STN.tunnels||[]) for(let i=0;i<seaDeep.length;i++){ const x=s
 const shM=new THREE.MeshStandardMaterial({color:0x7fdbee,roughness:.3}), f2M=new THREE.MeshStandardMaterial({color:0xbdeff6,roughness:.5}), fM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6});
 const coast=new THREE.Group(); scene.add(coast);
 for(const [pad,y,m] of [[3.2,-.46,shM],[1.4,-.42,f2M],[.55,-.38,fM]]) { for(const [cx,cz,rx,rz,cap] of LANDS) coast.add(slab(holed(ell(cx,cz,cap?Math.min(rx+pad,cap):rx+pad,rz+pad)),.02,y-.012,m)); coast.add(slab(holed(sup(BL.cx,BL.cz,BL.rx+pad,BL.rz+pad,BL.n)),.02,y,m)); }   // 引道的洞也要挖穿岸邊的淺水圈
-/* 碼頭那一格前面：港灣的水（家長 11-20 07:40 港池打開）。蓋過岸邊的白浪圈，船才不會被白浪擋住；
-   後半被碼頭的水泥塊蓋住，所以只會看到碼頭前面那一片 */
-for(const h of hexes) if(h.extra) coast.add(slab(ell(h.x,h.z+2.4,7.6,8.2),.02,-.36,L.mat('#6fd0ee',{roughness:.3,transparent:true,opacity:.9})));
 const foam=fM, foam2=f2M;
 
 /* ---------- 被切成兩半的格子（其他區、美食區）：中間畫一條淡淡的分隔線 ---------- */

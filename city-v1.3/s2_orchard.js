@@ -45,7 +45,7 @@ function flushFruit(){
   FR.orange=[]; FR.guava=[]; FR.apple=[]; }
 
 /* ---------- 香蕉樹（Lv2）：假莖＋七片長葉子往外垂＋一串綠黃香蕉＋紫色花苞 ---------- */
-function banana(x,z,s=1){ const g=grp(x,.09,z,rnd()*6);
+function banana(x,z,s=1){ const g=grp(x,.09,z,1.25);
   cyl(.07*s,.1*s,1.0*s,'#7d9a4a',0,0,0,8,g); for(let i=0;i<3;i++) cyl(.075*s-.005*i,.075*s,.02,'#5f7a36',0,.25*s+i*.25*s,0,8,g);
   const lm=mat('#4fae4a',{side:THREE.DoubleSide,flatShading:true,roughness:.8}), lm2=mat('#3d9440',{side:THREE.DoubleSide,flatShading:true,roughness:.8});
   for(let i=0;i<7;i++){ const a=i/7*Math.PI*2, L=.75*s, sh=new THREE.Shape(); sh.moveTo(0,0); sh.quadraticCurveTo(.13*s,L*.5,0,L); sh.quadraticCurveTo(-.13*s,L*.5,0,0);
@@ -97,10 +97,15 @@ function cart(x,z,ry){ const g=grp(x,.09,z,ry); const tr=rbox(.42,.14,.3,'#4a7ab
   for(const s of [-1,1]){ const hd=rbox(.42,.025,.025,WOODD,-.32,.2,s*.11,.004,g); hd.rotation.z=-.25; rbox(.025,.14,.025,'#555',-.12,.02,s*.11,.003,g); }
   for(let i=0;i<5;i++) FR.orange.push([x+Math.cos(ry)*(-.08+i*.04),.39,z+(i%2?-.05:.05)]); }
 function fenceSeg(x0,z0,x1,z1){ const L=Math.hypot(x1-x0,z1-z0), a=Math.atan2(z1-z0,x1-x0), n=Math.max(1,Math.round(L/.32));
-  for(let i=0;i<=n;i++){ const t=i/n; cyl(.025,.028,.36,i%2?BAMBOO:BAMBOO2,x0+(x1-x0)*t,.09,z0+(z1-z0)*t,6); sphere(.026,BAMBOO2,x0+(x1-x0)*t,.45,z0+(z1-z0)*t); }
+  for(let i=0;i<n;i++){ const t=i/n; cyl(.025,.028,.36,i%2?BAMBOO:BAMBOO2,x0+(x1-x0)*t,.09,z0+(z1-z0)*t,6); sphere(.026,BAMBOO2,x0+(x1-x0)*t,.45,z0+(z1-z0)*t); }
   for(const y of [.2,.36]){ const r=add(new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,L,6),mat(BAMBOO))); r.position.set((x0+x1)/2,y,(z0+z1)/2); r.rotation.order='YXZ'; r.rotation.y=-a; r.rotation.z=Math.PI/2; } }
 function fence(){ const R=3.5, c=R/2, zz=R*Math.sqrt(3)/2;
-  fenceSeg(-R,0,-c,zz); fenceSeg(-c,zz,-.45,zz); fenceSeg(.55,zz,c,zz); fenceSeg(c,zz,R,0); }
+  fenceSeg(-.45,zz,-c,zz); fenceSeg(-c,zz,-R,0);
+  fenceSeg(-R,0,-c,-zz); fenceSeg(-c,-zz,c,-zz); fenceSeg(c,-zz,R,0);
+  fenceSeg(R,0,c,zz); fenceSeg(c,zz,.55,zz);
+  cyl(.025,.028,.36,BAMBOO2,.55,.09,zz,6);
+  sphere(.026,BAMBOO2,.55,.45,zz);
+}
 function bigOrange(x,z){ crate(x,.09,z,.2); crate(x+.05,.27,z-.02,-.15); const o=sphere(.26,mat(ORANGE,{roughness:.45}),x+.03,.72,z-.01); o.scale.set(1,.93,1);
   for(let i=0;i<40;i++){ const th=rnd()*6.28, ph=rnd()*3.1; sphere(.012,'#e8861a',x+.03+Math.cos(th)*Math.sin(ph)*.255,.72+Math.cos(ph)*.24,z-.01+Math.sin(th)*Math.sin(ph)*.255); }
   cyl(.015,.02,.06,'#6b4a2e',x+.03,.95,z-.01,6); const lf=sphere(.07,LEAF2,x+.1,.98,z-.01,{flatShading:true}); lf.scale.set(1.3,.35,.7); }
@@ -127,7 +132,7 @@ function orchard(lv){ seed=11;
   cart(1.75,.75,-.6);
   fence(); bigOrange(-.68,2.82);
   if(lv>=2){
-    for(const [x,z,r] of [[2.65,.3,.4],[2.9,-.35,2.2],[2.15,.9,4.1]]) kit('models/sk/banana.glb',x,z,{h:1.45,rot:r,y0:.09});   // 香蕉樹（Sketchfab「Banana Tree」，CC-BY-4.0，作者 Duznot；拿掉花盆、貼圖縮成 512）
+    banana(2.75,.58,.70); // 一棵較小的香蕉樹，放在東側空地。
     kit('models/sk/fruitstand.glb',1.25,1.75,{h:1.3,rot:-Math.PI/2,y0:.09,then:o=>o.traverse(m=>{ if(!m.isMesh) return; if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); m.material=new THREE.MeshStandardMaterial({map:m.material.map,side:THREE.DoubleSide,roughness:.85}); })});   // 家長 00:00：原本太亮——模型是「不受光」材質，換成會吃燈光、有陰影的材質      // 水果攤（Sketchfab，CC-BY-4.0）
     kit('models/car3/tractor.glb',-1.95,2.0,{w:.75,rot:Math.PI/2,y0:.09});        // 小拖拉機
     { const g=grp(-1.3,.09,2.0,0); rbox(.55,.06,.42,WOODD,0,.12,0,.01,g); for(const s of [-1,1]){ const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.05,14),mat('#2b2b2b')),g); w.rotation.x=Math.PI/2; w.position.set(0,.09,s*.23); }

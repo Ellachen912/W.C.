@@ -37,7 +37,7 @@ function triceratops(g,c){
 }
 export function addDinoTrain(park){
   const railway=group('Dinosaur train loop',park);
-  for(const [offset,width,height,color] of [[0,.37,.082,'#b9a181'],[-.106,.025,.105,'#5d6966'],[.106,.025,.105,'#5d6966']]){
+  for(const [offset,width,height,color] of [[0,.37,.100,'#b9a181'],[-.106,.025,.123,'#5d6966'],[.106,.025,.123,'#5d6966']]){
     const vertices=[],indices=[];
     const slices=128;
     for(let i=0;i<=slices;i++){
@@ -51,11 +51,11 @@ export function addDinoTrain(park){
   }
   for(let i=0;i<84;i++){
     const t=i/84,p=rail.getPointAt(t),d=rail.getTangentAt(t);
-    L.rbox(.29,.014,.041,'#887051',p.x,.087,p.z,.002,railway).rotation.y=Math.atan2(d.x,d.z);
+    L.rbox(.29,.014,.041,'#887051',p.x,.105,p.z,.002,railway).rotation.y=Math.atan2(d.x,d.z);
   }
-  for(let i=0;i<6;i++)L.rbox(.10,.016,.44,i%2?'#f4e2ad':'#f9ecc8',-.25+i*.10,.107,3.13,.003,railway);
+  for(let i=0;i<6;i++)L.rbox(.10,.016,.44,i%2?'#f4e2ad':'#f9ecc8',-.25+i*.10,.125,3.13,.003,railway);
   for(let i=0;i<5;i++){
-    const crossing=L.rbox(.075,.015,.39,i%2?'#f4e2ad':'#f9ecc8',2.87,.107,-1.28,.003,railway);
+    const crossing=L.rbox(.075,.015,.39,i%2?'#f4e2ad':'#f9ecc8',2.87,.125,-1.28,.003,railway);
     crossing.rotation.y=Math.PI/2;
     crossing.position.z+=(i-2)*.084;
   }
@@ -87,7 +87,7 @@ export function addDinoTrain(park){
     cars.forEach((car,i)=>{
       const t=T.MathUtils.euclideanModulo(.29+elapsed/26-i*.66/trackLength,1);
       const p=rail.getPointAt(t),d=rail.getTangentAt(t);
-      car.position.set(p.x,.104,p.z);car.rotation.y=Math.atan2(d.x,d.z);
+      car.position.set(p.x,.122,p.z);car.rotation.y=Math.atan2(d.x,d.z);
     });
   };
 }

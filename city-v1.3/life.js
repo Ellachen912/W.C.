@@ -23,7 +23,9 @@ async function glb(path){ const M=await pack(); if(!M[path]) return loader.loadA
 function buildRoads(hexes,R,riverX){
   const nodes=[], key=(x,z)=>Math.round(x*10)+','+Math.round(z*10), idx={};
   const node=(x,z)=>{ const k=key(x,z); if(idx[k]==null){ idx[k]=nodes.length; nodes.push({x,z,nb:new Set(),hex:new Set()}); } return idx[k]; };
-  for(const h of hexes){ const ids=[]; for(let i=0;i<6;i++){ const a=i*Math.PI/3; ids.push(node(h.x+R*Math.cos(a),h.z-R*Math.sin(a))); }
+  for(const h of hexes){
+    if(h.extra) continue; // 碼頭只有人行橋，港池不接汽車路網。
+    const ids=[]; for(let i=0;i<6;i++){ const a=i*Math.PI/3; ids.push(node(h.x+R*Math.cos(a),h.z-R*Math.sin(a))); }
     for(let i=0;i<6;i++){ const a=ids[i], b=ids[(i+1)%6]; nodes[a].hex.add(h.key); nodes[b].hex.add(h.key);
       if(nodes[a].x<riverX+1.2&&nodes[b].x<riverX+1.2) continue;    // 河邊那幾段不走
       nodes[a].nb.add(b); nodes[b].nb.add(a); } }
