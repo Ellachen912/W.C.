@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>溪谷動物園 · Winston City</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#e1ede5;color:#25463c;font:15px system-ui,sans-serif}canvas{display:block;width:100%;height:100dvh;touch-action:none}header,nav{position:fixed;background:#fff9ed;border:1px solid #e2d9bf;border-radius:15px;padding:12px 15px;box-shadow:0 4px 24px #2345371c}header{top:14px;left:14px;pointer-events:none}nav{bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;width:max-content;max-width:95vw}h1{margin:0;font-size:22px}p{margin:4px 0 0;font-size:13px}button{min-height:42px;border:1px solid #c5d4c7;border-radius:9px;background:#fffdf4;color:inherit;font:inherit;padding:0 9px}a{color:inherit;font-size:12px}button[aria-pressed=true]{background:#dcebdd}#route-note{flex-basis:100%;font-size:13px}#route-note ul{margin:4px 0 0;padding-inline-start:18px}
+*{box-sizing:border-box}body{margin:0;background:#e1ede5;color:#25463c;font:15px system-ui,sans-serif}canvas{display:block;width:100%;height:100dvh;touch-action:none}header,nav{position:fixed;background:#fff9ed;border:1px solid #e2d9bf;border-radius:15px;padding:12px 15px;box-shadow:0 4px 24px #2345371c}header{top:14px;left:14px;pointer-events:none}nav{bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;width:max-content;max-width:95vw}h1{margin:0;font-size:22px}p{margin:4px 0 0;font-size:13px}button,select{min-height:42px;border:1px solid #c5d4c7;border-radius:9px;background:#fffdf4;color:inherit;font:inherit;padding:0 9px}a{color:inherit;font-size:12px}button[aria-pressed=true]{background:#dcebdd}#route-note{flex-basis:100%;font-size:13px}#route-note ul{margin:4px 0 0;padding-inline-start:18px}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -12,13 +12,26 @@
 <canvas aria-label="雙六角動物園"></canvas>
 <header><h1>溪谷動物園</h1><p id="status">載入園區中…</p></header>
 <nav aria-label="觀景切換">
-<button data-view="all">全園</button><button data-view="creek">象群近觀</button><button data-view="forest">草地近觀</button>
+<button data-view="all">全園</button><button data-view="creek">象群近觀</button><button data-view="giraffe">長頸鹿近觀</button><button data-view="forest">草地近觀</button>
+<button data-view="deer">鹿群近觀</button><button id="care-start" type="button">看飼育員</button>
+<select id="meal-choice" aria-label="選擇吃喝動作" disabled>
+<option value="">隨機輪播</option>
+<option value="3:food">長頸鹿吃飼料</option>
+<option value="6:food">母鹿吃飼料</option>
+<option value="7:food">公鹿吃飼料</option>
+<option value="0:food">成年大象吃飼料</option>
+<option value="0:water">成年大象喝水</option>
+<option value="8:food">鴕鳥吃飼料</option>
+<option value="8:water">鴕鳥喝水</option>
+</select>
+<button id="meal" type="button" disabled>看動物吃喝</button>
+<button id="weather" type="button" aria-pressed="false" disabled>模擬下雨</button>
 <button id="motion" type="button" disabled>暫停動作</button><button id="routes" type="button" aria-pressed="false">走路規劃</button>
 <a href="https://sketchfab.com/3d-models/low-poly-animals-4e5d0b71c2de49189dfa81476f4ae203">EdwinRC 動物素材</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
 <div id="route-note" hidden>
 <strong>短程往返，分批出發</strong>
-<ul><li>大小象沿不同路線走，踩著弧線掉頭。</li><li>長頸鹿在傘冠樹前沿 U 形路線折返。</li><li>三隻鴕鳥在前草地各走一段，停下張望。</li><li>兩隻鹿輪流沿草坡上下走，沿弧線折返。</li></ul>
+<ul><li>大小象沿不同路線走，踩著弧線掉頭。</li><li>長頸鹿沿 U 形路線折返，小長頸鹿會沿著高草架和飼料槽後方的小路走，再到草地上折返。</li><li>三隻鴕鳥在前草地各走一段，停下張望。</li><li>兩隻鹿輪流走到草坡腳再轉彎，各有一條回程路線。</li></ul>
 </div>
 </nav>
-<script type="module" src="./zoo.js?v=13"></script>
+<script type="module" src="./zoo.js?v=16"></script>
 </html>

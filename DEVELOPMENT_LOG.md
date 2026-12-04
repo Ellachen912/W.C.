@@ -76,3 +76,5 @@
 - 12-03 碼頭人行道繞過機場：life.js buildWalks 多算 4 個備用點（city→W1→P34→N0→N1→碼頭），蓋機場時由 syncAirportStreets 接上並顯示淺色窄路；車子卡在被拿掉的路口時挪走。BFS 確認碼頭走得到城市。
 
 - 12-03 機場用零件包重做：18 件從 13.6MB 瘦成 models/airport/airport-kit.glb（2.3MB；z 軸朝上→y 軸朝上、底中心歸零、減面、材質不透明、座標量化）；s2_airport.js 的 K(name,x,z,f,rot) 取零件；飛機/地勤車座標寫在 placeFleet；flyer() 做降落→起飛循環。蓋機場時走在被拿掉人行道上的人會被挪走。授權：models/airport/授權.txt。
+
+- 12-04 動物園定稿接進遊戲（分支 `zoo-final`）：家長給 `Winston-City-Zoo-Final.zip`（另一個 AI 做的）。`zoo-test/` 整包換成 zip 的 `source/zoo-test/`（site／motion／zoo 更新，新增 animal-care、animal-color、browsing-neck、giraffe-coat、habitat-layout、keeper*、ostrich-neck；動物 glb 和以前完全一樣，授權 `models/LICENSE.txt` 沒動）。`city-v1.3/people.js` 不能整個換（zip 是舊版，會弄丟 12-02 的 `st.up` 抬頭看恐龍）→ 只套用飼育員的差異（UNI、wear、衣服襯衫、`spawnDoll` 多 `skinColor/hairColor`、`pushCart`），並新增 `keeper-hat.js`。lib.js、perf.js 和 zip 一樣沒動。`index.html` 的 buildZoo 快取版本 `?v=2`。`texts.js` zoo 介紹＋城市小知識＋飼育員一句話，`zy.js` 3 筆注音，`thumbs/zoo.png` 重拍。飼育員是園區裡的固定角色（不是會跑出去的居民）。
