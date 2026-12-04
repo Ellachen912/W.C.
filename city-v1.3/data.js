@@ -61,15 +61,18 @@ const T=(name,zone,o={})=>({name,zone,size:'full',max:1,maxLv:3,cost:[0,0,0,0,0,
    stage:2＝第二階段，要市政廳 Lv3 才能蓋；grow＝廟：Lv2 要同一格另一半空著，升級後佔滿整格 */
 const U3=n=>[0,...Array(n).fill(0)].map((_,i)=>i===0?0:3);   // 升級一律 3 顆
 const C=(lv1,maxLv)=>{ const c=U3(maxLv); c[1]=lv1; return c; };
+/* 12-04 家長：幾棟建築改成兩級，沿用原本其中兩級的外觀：新等級 → 原本畫的等級 */
+export const ART_LV={school:[1,3],library:[1,3],observatory:[1,3],pier:[2,3],train:[2,3],home:[2,3]};
+export const artLv=(t,lv)=>ART_LV[t]?ART_LV[t][Math.min(lv,2)-1]:lv;
 export const TYPES={
   hall:  T('市政廳','civic',{maxLv:5,cost:[0,0,5,5,5,5],fixed:1}),
   mayor: T('市長的家','mayor',{maxLv:5,cost:[0,0,3,3,3,3],cap:'hall',fixed:1}),
-  school:T('學校','edu',{cost:C(5,3),req:[['hall',2]],cap:'hall'}),
-  library:T('圖書館','edu',{cost:C(5,3),req:[['school',1]],cap:'hall'}),
+  school:T('學校','edu',{maxLv:2,cost:[0,5,4],req:{1:[['hall',2]],2:[['hall',3]]}}),   /* 12-04 家長：改兩級，用原 Lv1、Lv3 外觀 */
+  library:T('圖書館','edu',{maxLv:2,cost:[0,5,4],req:{1:[['school',1]],2:[['hall',3]]}}),   /* 12-04：兩級（原 Lv1、Lv3 外觀） */
   // 第一階段
   power: T('發電廠','power',{cost:C(5,3),s1:1}),
   water: T('自來水廠','water',{cost:C(5,3),s1:1}),
-  home:  T('住宅區','res',{max:99,cost:C(5,3),req:{1:[['power',1],['water',1]],2:[['power',2],['water',2]],3:[['sewage',1],['hall',3]]},s1:1}),   // 住宅不限間數（家長 11-20 23:33）
+  home:  T('住宅區','res',{max:99,maxLv:2,cost:[0,5,4],req:{1:[['power',1],['water',1]],2:[['power',2],['water',2],['sewage',1],['hall',3]]},s1:1}),   /* 12-04：兩級（原 Lv2、Lv3 外觀） */   // 住宅不限間數（家長 11-20 23:33）
   sewage:T('污水處理廠','sewage',{cost:C(5,3),req:[['home',1]],s1:1}),
   trash: T('垃圾處理中心','trash',{maxLv:2,cost:C(5,2),req:{2:[['home',2]]},s1:1}),
   garden:T('菜園','farm',{maxLv:2,cost:C(4,2),req:[['water',1]],s1:1}),
@@ -94,7 +97,7 @@ export const TYPES={
   gym:T('運動中心','culture',{size:2,maxLv:2,cost:[0,5,4],req:[['school',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-27 12:17：改成 2 格（Lv1 運動公園：專業跳水游泳池＋網球場；Lv2 加木星棒球場） */
   /* 自然科學（家長 11-28 01:20：只放恐龍博物館、動物園，各佔 2 格；植物園、兒童遊戲公園拿掉。08:16：恐龍博物館要市政廳 Lv4） */
   dino:T('恐龍博物館','nature',{size:2,maxLv:1,cost:[0,7],req:[['art',1]],hallLv:4}), zoo:T('動物園','nature',{size:2,maxLv:1,cost:[0,7],req:[['ranch',2]],hallLv:4})   /* 12-01 家長：動物園也要市政廳 Lv4 才開放 */,
-  observatory:T('天文台','astro',{size:2,cost:C(5,3),req:[['library',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-28 08:16：市政廳 Lv4 才開放 */
+  observatory:T('天文台','astro',{size:2,maxLv:2,cost:[0,5,4],req:{1:[['library',1]],2:[['hall',4]]},stage:2,hallLv:4}),   /* 家長 11-28 08:16：市政廳 Lv4 才開放 */
   // 醫療與安全（家長 11-20 23:16：醫院改成市政廳 Lv3 就開放）
   hospital:T('醫院','med',{cost:C(5,3),req:[['hall',3]],cap:'hall'}), firedept:T('消防總局','med',{req:[['water',1],['firestation',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}), police:T('警察總部','med',{req:[['home',1],['policebox',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}),   /* 家長 11-28 08:20：改名消防總局、警察總部，市政廳 Lv4 才開放 */
   // 其他區（半格）
@@ -107,8 +110,8 @@ export const TYPES={
   stationery:T('文具店','other',{size:'half',maxLv:1,cost:[0,4],req:[['school',1]],stage:2}),
   bookstore:T('書店','biz',{maxLv:1,cost:[0,5],req:[['library',1]]}),
   // 交通（家長 11-19：碼頭只能蓋在 HEX-051；11-20 23:01：火車站只能蓋在 HEX-047）
-  pier:T('碼頭','trans',{cost:C(5,3),req:{2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-051'}),
-  train:T('火車站','trans',{cost:C(5,3),req:{1:[['pier',1]],2:[['market',2]],3:[['hall',3]]},stage:2,only:'HEX-047'}),
+  pier:T('碼頭','trans',{maxLv:2,cost:[0,5,4],req:{1:[['market',2]],2:[['hall',3]]},stage:2,only:'HEX-051'}),   /* 12-04：兩級（原 Lv2、Lv3 外觀） */
+  train:T('火車站','trans',{maxLv:2,cost:[0,5,4],req:{1:[['pier',1],['market',2]],2:[['hall',3]]},stage:2,only:'HEX-047'}),   /* 12-04：兩級（原 Lv2、Lv3 外觀） */
   airport:T('機場','trans',{size:2,maxLv:1,cost:[0,7],req:[['train',2],['pier',2]],hallLv:5}),   /* 12-03：機場 2 格（049＋050）、1 級、7 顆（價格先照其他大建築，之後再排）；火車站 Lv2、碼頭 Lv2、市政廳 Lv5 */
 };
 export const MAXLV=Object.fromEntries(Object.entries(TYPES).map(([k,v])=>[k,v.maxLv]));
@@ -251,7 +254,7 @@ export function applyBoard(next){ for(const k of Object.keys(S.b)) delete S.b[k]
 
 /* ---------- 存檔（版本 3：S.b 記每塊地的建築；版本 2 只記 lv，讀進來時自動搬到新地圖） ---------- */
 const KEY='winston-city-v2';
-const fresh=()=>({ver:3,explore:{},stars:0,slog:[],pass:'1234',city:'Winston City',zy:true,b:{'HEX-026':{t:'hall',lv:1},'HEX-027':{t:'mayor',lv:1}}});
+const fresh=()=>({ver:4,explore:{},stars:0,slog:[],pass:'1234',city:'Winston City',zy:true,b:{'HEX-026':{t:'hall',lv:1},'HEX-027':{t:'mayor',lv:1}}});
 export const S=fresh();
 const int=(v,a,b)=>{ v=Math.floor(+v); return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a; };
 const cleanName=v=>{ v=String(v||'').trim().slice(0,8); return v||undefined; };
@@ -264,14 +267,15 @@ function findHome(b,t){ const ty=TYPES[t];
 /* 舊存檔的污水、垃圾：從 042、043 搬到南邊的新格子；11-25 16:46 那一版蓋在 052／053／054 的也搬到現在的位置（照建築種類找） */
 const MOVED={'HEX-042':{sewage:'HEX-052'},'HEX-043':{trash:'HEX-053'},'HEX-052':{power:'HEX-041',sewage:'HEX-052'},'HEX-053':{sewage:'HEX-052',trash:'HEX-053'},'HEX-054':{trash:'HEX-053'}};
 /* 把任何版本的存檔整理成合法的版本 3（舊存檔：市政廳、市長的家、學校搬到新地圖的位置） */
+const OLD3=Object.fromEntries(Object.keys(ART_LV).map(t=>[t,[1,1,2]]));
 function normalize(j){
-  const out={ver:3,explore:cleanExplore(j.explore),stars:int(j.stars,0,99999),pass:/^\d{4}$/.test(j.pass)?j.pass:'1234',city:String(j.city||'Winston City').trim().slice(0,16)||'Winston City',zy:j.zy!==false,
+  const out={ver:4,explore:cleanExplore(j.explore),stars:int(j.stars,0,99999),pass:/^\d{4}$/.test(j.pass)?j.pass:'1234',city:String(j.city||'Winston City').trim().slice(0,16)||'Winston City',zy:j.zy!==false,
     slog:(Array.isArray(j.slog)?j.slog:[]).slice(-500).map(e=>({d:String(e.d||'').slice(0,10),t:e.t?String(e.t).slice(0,10):undefined,why:String(e.why||'').slice(0,40),n:int(e.n,-99,99)})),b:{}};
   const homeless=[];
   if(j.b&&typeof j.b==='object'){
     for(let pid in j.b){ const r=j.b[pid]; if(!r||!TYPES[r.t]||TYPES[r.t].soon) continue;
       if(MOVED[pid]&&MOVED[pid][r.t]) pid=MOVED[pid][r.t];
-      const rec={t:r.t,lv:int(r.lv,1,TYPES[r.t].maxLv)}; const nm=cleanName(r.name); if(nm) rec.name=nm;
+      const rec={t:r.t,lv:int(Array.isArray(OLD3[r.t])&&(+j.ver||3)<4?OLD3[r.t][Math.min(3,Math.max(1,int(r.lv,1,3)))-1]:r.lv,1,TYPES[r.t].maxLv)};   /* 12-04：存檔版本 3→4，三級建築改兩級：原 Lv1、2→1，原 Lv3→2 */ const nm=cleanName(r.name); if(nm) rec.name=nm;
       const p=PLOTS[pid];
       if(!p||(p.zone!==TYPES[r.t].zone&&!(p.zone==='other'&&p.half&&r.t==='temple'))||onlyWhy(r.t,p)){ homeless.push(rec); continue; }
       if(Array.isArray(r.occ)) rec.occ=r.occ.filter(x=>PLOTS[x]||TILE[x]).slice(0,2);
@@ -298,7 +302,7 @@ const pad=n=>String(n).padStart(2,'0');
 export const todayKey=()=>{ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
 export function givenToday(){ const t=todayKey(), md=t.slice(5).replace('-','/'); return S.slog.filter(e=>e.t?e.t===t:e.d===md).reduce((a,e)=>a+e.n,0); }
 /* 匯出／匯入存檔：一串文字，貼到 LINE Keep 記事本就能搬到另一台（舊的 WC1 文字也讀得懂） */
-export function exportSave(){ return 'WC1:'+btoa(unescape(encodeURIComponent(JSON.stringify({ver:3,explore:S.explore,stars:S.stars,pass:S.pass,city:S.city,zy:S.zy,b:S.b,slog:S.slog})))); }
+export function exportSave(){ return 'WC1:'+btoa(unescape(encodeURIComponent(JSON.stringify({ver:4,explore:S.explore,stars:S.stars,pass:S.pass,city:S.city,zy:S.zy,b:S.b,slog:S.slog})))); }
 export function parseSave(text){
   try{
     text=String(text||'').trim();

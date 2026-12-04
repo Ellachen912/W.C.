@@ -7,6 +7,7 @@
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
+import { artLv } from './data.js';
 import { LIST } from './visits/index.js?v=mall1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -89,7 +90,7 @@ export function createVisits(o){
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
-    const L=lvOf(file,r.lv); if(!L) return false; const rain=o.rain();
+    const L=lvOf(file,artLv(r.t,r.lv)); if(!L) return false; const rain=o.rain();
     if(!force){ if(active().length>=6||countB(pid)>=capB(pid)) return false; if(night()>.5&&!NIGHT_OK.includes(r.t)) return false; }
     const gs=Object.entries(L.groups).filter(([gn,G])=>fits(G,w,rain)&&countG(pid,gn)<(G.max||2));
     /* 上班的人走「上班」那一組；其他人不走上班那一組 */
@@ -130,7 +131,7 @@ export function createVisits(o){
   function abort(w){ const v=w.vis; if(!v) return; setFade(w.P,1); w.P.obj.position.copy(v.nodeP); w.vis=null; w.place(v.nodeP.x,v.nodeP.z); w.vT=rnd(10,20); if(isVip(w)&&o.vipDone) o.vipDone(w); }
 
   /* ---------- 市長和 Avery 一起去（路線檔裡 who 同時有市長和 Avery、可以 2 人的組） ---------- */
-  const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,B[pid].lv); if(!L) return [];
+  const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   function startPair(m,a,pid){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
     if(active().length>4) return false;
@@ -235,7 +236,7 @@ export function createVisits(o){
   const COL=['#e5484d','#3f86d6','#2fb37a','#f2a33a','#9a6fd1','#e06aa8','#1fb3c4','#7a7a7a'];
   function drawRoutes(on){ if(dbg){ root.remove(dbg); dbg.traverse(m=>{ if(m.geometry) m.geometry.dispose(); }); dbg=null; } if(!on) return;
     dbg=new THREE.Group(); const B=curB(); let ci=0; const ball=new THREE.SphereGeometry(.035,8,6), big=new THREE.SphereGeometry(.07,10,8);
-    for(const pid in B){ const file=FILES[B[pid].t], g=lotGroup(pid); if(!file||!g) continue; g.updateMatrixWorld(true); const L=lvOf(file,B[pid].lv); if(!L) continue;
+    for(const pid in B){ const file=FILES[B[pid].t], g=lotGroup(pid); if(!file||!g) continue; g.updateMatrixWorld(true); const L=lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) continue;
       for(const [gn,G] of Object.entries(L.groups)){ const c=new THREE.Color(COL[ci++%COL.length]), m=new THREE.MeshBasicMaterial({color:c,depthTest:false}), lm=new THREE.LineBasicMaterial({color:c,depthTest:false});
         const lines=[]; const inL=[G.door,...(G.in||[])], inW=chain(g,inL,SW_Y); lines.push(inW);
         for(const s of G.stay||[]){ const a=chain(g,[...(s.go||[]),s.at],inW[inW.length-1].y,s.act==='sit'); lines.push([inW[inW.length-1],...a]); if(s.stand){ const b=chain(g,[s.stand],inW[inW.length-1].y); lines.push([inW[inW.length-1],...b]); } }
@@ -262,7 +263,7 @@ export function createVisits(o){
       a.face=b.P.obj.position; b.face=a.P.obj.position; startChat(a,b,a.P.kid&&b.P.kid?'whisper':'chat'); n++; } return n; }
   /* 覆核用：每棟每組的路線點（世界座標＋量到的高度），以及離格子中心的距離 */
   function audit(){ const B=curB(), out=[];
-    for(const pid in B){ const file=FILES[B[pid].t], g=lotGroup(pid); if(!file||!g) continue; g.updateMatrixWorld(true); const L=lvOf(file,B[pid].lv); if(!L) continue; const h=hexOf(pid);
+    for(const pid in B){ const file=FILES[B[pid].t], g=lotGroup(pid); if(!file||!g) continue; g.updateMatrixWorld(true); const L=lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) continue; const h=hexOf(pid);
       for(const [gn,G] of Object.entries(L.groups)){ const lines=[]; const inW=chain(g,[G.door,...(G.in||[])],SW_Y); lines.push(['in',inW]);
         for(const [i,st] of (G.stay||[]).entries()){ lines.push(['stay'+i,chain(g,[...(st.go||[]),st.at],inW[inW.length-1].y,st.act==='sit')]); if(st.stand) lines.push(['stand'+i,chain(g,[st.stand],inW[inW.length-1].y)]); }
         lines.push(['out',chain(g,[...(G.out||[]),G.door],inW[inW.length-1].y,false,knownOf([G.door,...(G.in||[])],inW))]);
