@@ -9,6 +9,12 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{background:linear-gradient(#c8d9de,#e8e4d8)}
+#fallback{display:none;position:fixed;inset:0;z-index:0;place-items:center;background:linear-gradient(#c8d9de 0%,#e9e1d1 68%,#b7d390 68%)}
+#fallback svg{width:100%;height:100%;max-height:100vh}
+body.no-webgl #fallback{display:grid}
+body.no-webgl canvas{display:none}
+body.no-webgl footer{display:none}
+#fallback-note{position:fixed;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:12px;background:#fffdf0eF;color:#355f62;font-size:13px;text-align:center;box-shadow:0 3px 14px #40565b20}
 canvas{display:block;width:100%;height:100%}
 header{position:fixed;top:16px;left:18px;padding:12px 16px;border-radius:16px;background:#ffffffd9;box-shadow:0 3px 16px #40565b26;backdrop-filter:blur(8px)}
 h1{font-size:20px;margin:0 0 4px}p{font-size:13px;margin:0;color:#66727a}
@@ -29,12 +35,24 @@ footer{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background
 </head>
 <body>
 <canvas id="view"></canvas>
+<section id="fallback" aria-label="恐龍館園區示意圖">
+<svg viewBox="0 0 1000 650" role="img" aria-label="恐龍館、三角龍與暴龍園區示意圖" preserveAspectRatio="xMidYMid meet">
+<ellipse cx="500" cy="570" rx="460" ry="115" fill="#8cbd6c"/><ellipse cx="500" cy="588" rx="360" ry="72" fill="#b6cf86"/>
+<path d="M85 520 Q250 440 395 530 L395 574 Q230 510 85 570Z" fill="#ded3bc"/><path d="M605 530 Q770 440 915 520 L915 570 Q770 510 605 574Z" fill="#ded3bc"/>
+<g transform="translate(390 250)"><rect x="0" y="80" width="220" height="145" rx="12" fill="#f1e2c4" stroke="#fff4df" stroke-width="12"/><path d="M-18 88 L110 0 L238 88Z" fill="#579e9b"/><rect x="86" y="145" width="48" height="80" rx="7" fill="#705a48"/><text x="110" y="125" text-anchor="middle" font-size="27" font-weight="700" fill="#355f62">恐龍館</text></g>
+<g transform="translate(155 330)" stroke="#587d48" stroke-width="8" stroke-linejoin="round"><ellipse cx="125" cy="115" rx="92" ry="62" fill="#80b85b"/><circle cx="222" cy="95" r="57" fill="#80b85b"/><path d="M179 67 Q215 8 270 45 L284 85Z" fill="#619a50"/><path d="M218 53 L222 8 L235 52 M187 79 L154 54 L198 91 M257 78 L288 55 L270 98" fill="#fff0cc"/><circle cx="238" cy="89" r="7" fill="#24372d" stroke="none"/><path d="M80 158L78 210M150 158L152 210M47 116L4 105" fill="none" stroke="#6f9e50" stroke-width="24"/></g>
+<g transform="translate(620 300)" stroke="#9f5945" stroke-width="8" stroke-linejoin="round"><ellipse cx="150" cy="150" rx="82" ry="110" fill="#cf7654"/><ellipse cx="150" cy="78" rx="66" ry="55" fill="#d47b5b"/><path d="M100 80 Q150 33 200 80 L194 119 Q150 145 106 119Z" fill="#f2d6a8"/><circle cx="126" cy="72" r="7" fill="#392e2d" stroke="none"/><path d="M102 238L92 300M196 238L208 300M83 138L48 170M215 138L246 165M150 206L240 240" fill="none" stroke="#b96349" stroke-width="23"/><path d="M240 240L286 275L238 268Z" fill="#b96349"/></g>
+<g fill="#fff1ce"><circle cx="80" cy="514" r="9"/><circle cx="110" cy="497" r="8"/><circle cx="920" cy="508" r="9"/><circle cx="890" cy="488" r="8"/></g>
+</svg>
+</section>
+<div id="fallback-note" role="status">3D 預覽目前無法載入，先顯示恐龍館示意圖。請點右上角「用其他瀏覽器開啟」再試一次。</div>
 <header><h1>恐龍館｜獨立測試</h1><p>一格六角地・三角龍與暴龍戶外園區</p></header>
 <button class="open-browser" id="open-browser" type="button" aria-expanded="false">用其他瀏覽器開啟</button>
 <button class="controls" id="reset">重設視角</button>
 <section class="browser-panel" id="browser-panel" hidden aria-label="用其他瀏覽器開啟"><h2>用其他瀏覽器開啟</h2><p>可以先複製此頁網址，再貼到 Safari、Chrome 或其他瀏覽器。若目前在 ChatGPT 預覽中，也可使用畫面右上角「⋯」選擇在瀏覽器中開啟。</p><div class="browser-actions"><a id="new-tab-link" target="_blank" rel="noopener">另開新分頁</a><button id="copy-url" type="button">複製網址</button></div></section>
 <footer>拖曳旋轉・滾輪縮放・此頁獨立運作，不載入 City 遊戲</footer>
 <script>
+window.dinoFallbackTimer=setTimeout(()=>{if(!window.dinoPageReady)document.body.classList.add("no-webgl");},3500);
 const browserButton=document.getElementById('open-browser'), browserPanel=document.getElementById('browser-panel');
 browserButton.addEventListener('click',()=>{const show=browserPanel.hidden;browserPanel.hidden=!show;browserButton.setAttribute('aria-expanded',String(show));});
 document.getElementById('new-tab-link').href=location.href;
@@ -175,4 +193,5 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 addEventListener('resize',resize);resize();
 document.getElementById('reset').addEventListener('click',()=>{camera.position.set(10,9,12);controls.target.set(0,1,0);controls.update();});
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
+window.dinoPageReady=true;document.body.classList.remove('no-webgl');clearTimeout(window.dinoFallbackTimer);
 </script></body></html>
