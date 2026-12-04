@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as L from './lib.js';
+import {addDinoTrain,addBalloonArea} from './dino-attractions.js';
 
 const loader=new GLTFLoader();
 
@@ -31,21 +32,21 @@ function trail(lot,points,y=.063) {
   slab(lot,result,.014,y,'#ecd8aa');
 }
 const exhibits=[
-  {name:'trex',title:'暴龍',x:-1.98,z:.48,yaw:.76,length:3.12},
-  {name:'triceratops',title:'三角龍',x:1.99,z:.79,yaw:-.78,length:2.92},
-  {name:'brachiosaurus',title:'腕龍',x:.12,z:-2.04,yaw:1.43,length:3.05},
+  {name:'trex',title:'暴龍',x:-1.62,z:.43,yaw:.76,length:3.12},
+  {name:'triceratops',title:'三角龍',x:1.62,z:.59,yaw:-.78,length:2.92},
+  {name:'brachiosaurus',title:'腕龍',x:.12,z:-1.72,yaw:1.43,length:3.05},
 ];
 function ground(lot) {
-  slab(lot,hex(4.2),.25,-.255,'#aa805e');
-  slab(lot,hex(4.2),.055,-.005,'#e4cea4');
-  slab(lot,hex(3.9),.025,.041,'#a9ca82');
+  slab(lot,hex(4.2),.25,-.255,'#ae8764');
+  slab(lot,hex(4.2),.055,-.005,'#e6cfab');
+  slab(lot,hex(3.9),.025,.041,'#81b76e');
 }
 function terrain(lot,displayBase) {
   if(displayBase) ground(lot);
   trail(lot,[[0,3.61,.36],[-.05,2.94,.36],[-.13,2.43,.48],[-.03,1.94,.48],[.18,1.39,.40],[.09,.86,.39],[.03,.32,.37],[.08,-.23,.38],[.09,-.78,.45],[.17,-1.20,.43]]);
   const previousRoot=L.ROOT;
   L.setRoot(lot);
-  const sign='#ad7952';
+  const sign='#b87b50';
   for(const x of [-.68,.68]) L.cyl(.068,.093,.92,sign,x,.067,2.74,8,lot);
   L.rbox(1.64,.16,.23,sign,0,.89,2.74,.033,lot);
   L.textPlate('恐龍公園',1.29,.242,'#ffedbf','#3e574e',0,.948,2.865);
@@ -59,12 +60,15 @@ function terrain(lot,displayBase) {
     L.cyl(.027,.039,.27,sign,x,.065,z+.93,8,lot);
     L.textPlate(title,.52,.18,'#fff1c9','#4b5545',x,.324,z+.956);
   }
-  for(const [x,z,scale] of [[-2.64,-.99,.90],[-3.31,-.20,.57],[2.75,-.80,.71],[-1.62,-2.68,.54],[1.49,-2.46,.65]]){
-    L.tree(x,z,scale,'#78a870');
+  for(const [x,z,scale] of [[-1.84,-1.05,.68],[-2.89,-.18,.49],[1.88,-1.09,.57],[-1.70,-2.19,.45],[1.31,-2.21,.49]]){
+    L.tree(x,z,scale,x<0?'#60a777':'#79ab58');
   }
-  for(const [x,z] of [[-3.43,.34],[-1.55,2.24],[1.57,2.27],[3.30,.06],[-.90,-3.09],[.66,-3.02],[-1.24,-.61]]){
+  for(const [x,z] of [[-2.88,.36],[-1.55,1.98],[1.57,1.98],[2.81,.06],[-.90,-2.65],[.66,-2.62],[-1.24,-.61]]){
     rock(lot,x,.16,z,.20,.14,.15,'#8eaf72');
     rock(lot,x+.12,.12,z-.05,.13,.085,.095,'#a5bf80');
+    if(z>0)for(const [j,c] of ['#f4c35d','#ea835f','#f8d787'].entries()){
+      L.sphere(.049,c,x-.10+j*.085,.211,z+.09,{},lot);
+    }
   }
   L.setRoot(previousRoot);
 }
@@ -158,30 +162,30 @@ function pterosaur(lot) {
 
 function museum(lot,displayBase) {
   if(displayBase) ground(lot);
-  const plaster='#dcb783', trim='#8c6752', glass='#557b73';
+  const plaster='#e7ae74', trim='#815747', glass='#3f8c82';
   trail(lot,[[0,3.61,.47],[0,2.95,.56],[0,1.50,.83]]);
   const previousRoot=L.ROOT;
   L.setRoot(lot);
-  L.rbox(4.20,.19,3.20,'#b99470',0,.062,-.21,.09,lot);
+  L.rbox(4.20,.19,3.20,'#ab7958',0,.062,-.21,.09,lot);
   L.rbox(4.04,2.07,3.02,L.wallMat(plaster,4.04,2.07),0,.23,-.22,.12,lot);
-  L.rbox(4.14,.20,3.13,L.wallMat('#b59578',4.14,.55),0,.23,-.22,.055,lot);
-  L.rbox(4.17,.075,3.14,'#ebcca2',0,.43,-.22,.022,lot);
-  L.rbox(4.11,.085,3.10,'#efd1a8',0,1.92,-.22,.025,lot);
-  L.rbox(4.41,.22,3.27,'#5a7163',0,2.22,-.25,.08,lot);
-  L.tiledHip(4.38,3.24,.79,'#678575',0,2.42,-.25,lot);
-  L.rbox(1.22,.095,.125,'#536e61',0,3.16,-.25,.038,lot);
-  L.rbox(1.87,.12,.64,'#ddbf98',0,.25,1.48,.042,lot);
-  L.rbox(1.96,.075,.78,'#edcfaa',0,.15,1.58,.031,lot);
-  L.rbox(1.95,.14,.32,'#b79069',0,1.89,1.43,.035,lot);
-  L.tiledHip(2.06,.55,.26,'#678575',0,2.02,1.49,lot);
-  L.rbox(1.73,1.91,.17,'#4b5f57',0,.265,1.29,.066,lot);
+  L.rbox(4.14,.20,3.13,L.wallMat('#bd865f',4.14,.55),0,.23,-.22,.055,lot);
+  L.rbox(4.17,.075,3.14,'#f0c590',0,.43,-.22,.022,lot);
+  L.rbox(4.11,.085,3.10,'#efc791',0,1.92,-.22,.025,lot);
+  L.rbox(4.41,.22,3.27,'#36766b',0,2.22,-.25,.08,lot);
+  L.tiledHip(4.38,3.24,.79,'#378b76',0,2.42,-.25,lot);
+  L.rbox(1.22,.095,.125,'#2d6b5f',0,3.16,-.25,.038,lot);
+  L.rbox(1.87,.12,.64,'#edbb83',0,.25,1.48,.042,lot);
+  L.rbox(1.96,.075,.78,'#f3d29e',0,.15,1.58,.031,lot);
+  L.rbox(1.95,.14,.32,'#c58558',0,1.89,1.43,.035,lot);
+  L.tiledHip(2.06,.55,.26,'#378b76',0,2.02,1.49,lot);
+  L.rbox(1.73,1.91,.17,'#32665d',0,.265,1.29,.066,lot);
   for(const x of [-.36,.36]){
-    L.rbox(.64,1.49,.09,'#66897e',x,.30,1.40,.043,lot);
+    L.rbox(.64,1.49,.09,'#4b9783',x,.30,1.40,.043,lot);
     L.rbox(.035,.22,.05,'#edcc8c',x*.42,.95,1.462,.014,lot);
   }
   for(const side of [-1,1]){
     const x=side*1.47;
-    L.rbox(.13,1.51,.16,'#ebcca2',side*.94,.36,1.33,.035,lot);
+    L.rbox(.13,1.51,.16,'#f0c590',side*.94,.36,1.33,.035,lot);
     L.rbox(.12,1.48,.12,'#eac99f',side*1.87,.50,1.30,.026,lot);
     L.rbox(.69,1.12,.09,trim,x,.63,1.306,.044,lot);
     L.rbox(.58,.99,.085,glass,x,.699,1.36,.04,lot);
@@ -192,7 +196,7 @@ function museum(lot,displayBase) {
       L.rbox(.09,1.13,.68,trim,side*2.02,.65,z,.044,lot);
       L.rbox(.085,1.00,.56,glass,side*2.06,.72,z,.04,lot);
     }
-    L.tree(side*2.46,-.48,.65,'#78a870');
+    L.tree(side*2.46,-.48,.65,'#68ad70');
 
   }
   fossilSign(lot);
@@ -237,6 +241,10 @@ export function buildDinosaurPair(root,dx,dz,{displayBase=false,signal}={}){
   hall.position.set(dx,0,dz);
   terrain(park,displayBase);
   const flap=museum(hall,displayBase);
+  const train=addDinoTrain(park), balloons=addBalloonArea(park,hall,{demo:displayBase});
+  let time=0;
+  train(time);
+  balloons.update(0);
 
   if(displayBase){
     trail(root,[[dx,dz+2.98,.47],[5.53,-.78,.45],[4.44,-1.36,.43],
@@ -250,7 +258,11 @@ export function buildDinosaurPair(root,dx,dz,{displayBase=false,signal}={}){
   }));
   return {
     ready,
-    update(delta){
+    visit:balloons.start,
+    update(delta,trainRunning=true){
+      if(trainRunning)time+=delta;
+      train(time);
+      balloons.update(delta);
       mixers.forEach(mixer=>mixer.update(delta));
       flap(delta);
     },

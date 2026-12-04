@@ -23,7 +23,7 @@ export const FREE={ 清潔隊員:['park','nightmarket'], 警察:['bank','train',
   廚師:['market'], 郵差:['home','bank','library','mall'], 公車司機:['train'], 建築工人:['breakfast','conv'], 農夫:['market'], 牧場主人:['market'], 飼育員:['market','park','icecream','aquarium','dino','mall'], 船長:['market','aquarium'], 畫家:['park','music'],
   '小黃帽＋書包':['mall','stationery','library','icecream','park','observatory','dino','zoo','aquarium','music'], 老師:['mall','library','art','observatory','dino','zoo','aquarium','music'], 菜籃:['mall','market','bakery','conv','temple'],
   背包:['mall','library','bank','art','train','pier','observatory','dino','zoo','aquarium','music'], 遛狗:['mall','park','market','zoo',...FOOD], 嬰兒車:['mall','park','market','zoo',...FOOD] };
-const OLD=['temple','park','clinic','breakfast','zoo'], KID=['mall','park','icecream','gym','dino','zoo','aquarium','music'], ADULT=['mall','conv','market','bank','bakery','burger','japanese','park','hall','gym','dino','zoo','aquarium','music'];
+const OLD=['temple','park','clinic','breakfast','zoo','dino','aquarium'], KID=['mall','park','icecream','gym','dino','zoo','aquarium','music'], ADULT=['mall','conv','market','bank','bakery','burger','japanese','park','hall','gym','dino','zoo','aquarium','music'];
 const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 
 export function createVisits(o){
@@ -81,11 +81,15 @@ export function createVisits(o){
     if(st&&!can(w,act)){ if(act==='sit'&&st.stand){ act='stand'; at=st.stand; } else if(act==='look'||act==='stand'){ act=can(w,'look')?act:'stand'; } else return null; }
     const loc=[G.door,...(G.in||[]),...(st?(act==='sit'||at===st.at?(st.go||[]):[]):[]),...(at?[at]:[])];
     const inW=chain(g,loc,SW_Y,act==='sit'), last=inW[inW.length-1];
-    const outW=chain(g,[...(G.out||[]),G.door],last.y,false,knownOf(loc,inW));
+    const pickup=w.P.receiveVisitSouvenir&&(isVip(w)||w.P.kid&&!w.P.old)?G.childPickup:null;
+    const out=[...(G.out||[])];
+    if(pickup) out.splice(pickup.after,0,...pickup.via,...pickup.leave);
+    const outW=chain(g,[...out,G.door],last.y,false,knownOf(loc,inW));
     const node=nodeNear(inW[0],pid); if(node<0) return null; const N=WALK.nodes[node], nodeP=V(N.x,SW_Y,N.z), curb=curbPoint(node,inW[0]);
     const path=walkPath(w.P.obj.position,node); if(!path){ w._why='nopath'; return null; }
     const pos=w.P.obj.position.clone();
     return { pid, g, gname, G, st, si, act, lv:curB()[pid].lv,
+      pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
       faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatY:st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
@@ -118,8 +122,8 @@ export function createVisits(o){
     for(const [m] of P._fm) for(const x of [].concat(m.material)) x.opacity=a*x.userData.op0; }
 
   /* ---------- 走一串點（高度跟著點慢慢變） ---------- */
-  function moveOn(o3,r,step){ const p=o3.position; let left=step, moved=0;
-    while(left>1e-6&&r.i<r.pts.length){ const q=r.pts[r.i], dx=q.x-p.x, dz=q.z-p.z, d=Math.hypot(dx,dz);
+  function moveOn(o3,r,step,end=r.pts.length){ const p=o3.position; let left=step, moved=0;
+    while(left>1e-6&&r.i<end){ const q=r.pts[r.i], dx=q.x-p.x, dz=q.z-p.z, d=Math.hypot(dx,dz);
       if(d<=left){ p.set(q.x,q.y,q.z); left-=d; moved+=d; r.i++; }
       else { const f=left/d; p.x+=dx*f; p.z+=dz*f; p.y+=(q.y-p.y)*f; moved+=left; left=0; } }
     return moved; }
@@ -186,7 +190,20 @@ export function createVisits(o){
       return; }
     if(v.phase==='out'){
       if(v.delay>0){ v.delay-=dt; anim(false); return; }   /* Avery 晚一點跟著出來，不要跟市長疊在一起 */
-      const x0=o3.position.x, z0=o3.position.z, moved=moveOn(o3,v,sp*dt);
+      const pickup=v.pickup;
+      if(pickup&&!pickup.done&&v.i===pickup.stop){
+        pickup.time=(pickup.time||0)+dt;
+        turnTo(o3,Math.atan2(pickup.face.x-o3.position.x,pickup.face.z-o3.position.z),dt);
+        const reach=Math.max(0,Math.min(pickup.time/.35,(.85-pickup.time)/.3,1));
+        if(pickup.time>=.47&&!pickup.given){
+          P.receiveVisitSouvenir(pickup.kind);
+          pickup.given=true;
+        }
+        anim(false,{balloonReach:reach,face:'smile'});
+        if(pickup.time>=.85)pickup.done=true;
+        return;
+      }
+      const x0=o3.position.x, z0=o3.position.z, moved=moveOn(o3,v,sp*dt,pickup&&!pickup.done?pickup.stop:v.pts.length);
       if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
       if(v.G.inside){ v.walked=(v.walked||0)+moved; setFade(P,Math.min(1,v.walked/FADE)); }
       anim(moved>dt*.02);
@@ -196,7 +213,7 @@ export function createVisits(o){
     if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=1.4;
     const back=v.G.inside?[]:(v.st&&v.st.go?[...v.st.go].reverse():[]);
     const backW=back.length?chain(v.g,back,o3.position.y):[];
-    if(v.G.inside){ /* 從門裡（最後一點）淡入走出來 */ }
+    if(v.pickup)v.pickup.stop=backW.length+v.pickup.index;
     v.pts=[o3.position.clone(),...backW,...v.outW]; v.i=1; }
 
   /* ---------- 每一格：誰要出門去哪裡 ---------- */

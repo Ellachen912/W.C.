@@ -8,9 +8,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
 import { TALK, PEOPLE_TALK } from './texts.js';
-import { spawnDoll, HAIRS } from './people.js';
+import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js';
-import { createVisits } from './visit.js?v=two1';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=visit-balloon1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js';
 
 const loader=new GLTFLoader();

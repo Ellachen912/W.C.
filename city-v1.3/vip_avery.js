@@ -110,5 +110,5 @@ for(let i=0;i<2;i++)add(body,new THREE.SphereGeometry(.009,12,8),mWhite,[0,.447-
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     for(const e of eyes) e.scale.y=closed?.004:.034; };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
-    avery:true,expressions,face,radius:HR,dress});
+    avery:true,expressions,face,headwear:band,radius:HR,dress});
   return OUT; }

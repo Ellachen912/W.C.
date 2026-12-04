@@ -1,5 +1,6 @@
 /* Winston City 居民：木頭小人偶（家長 2026-11-18 定案）。從樣張 person_sample5_peg.html 搬過來。
    規則見專案《Winston City 人物樣張》：不混搭、小孩只能小黃帽＋書包、男生不綁馬尾丸子、平頭只有男生、制服一律穿褲子、醫生護士男女都可以。 */
+import { makeHeldVisitBalloon } from './visit-balloon.js';
 import {keeperHat} from "./keeper-hat.js";
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -499,6 +500,19 @@ export function spawnDoll({kind,acc='無',hair='原本',glasses=null,skinColor=n
   const sitDrop=(seatHip+(d.skirt?.visible?0:d.legL.position.y-.032*d.W))*PSCALE*d.root.scale.y;
   return {obj,hit,h,d,kind,role:d.cur,kid:d.kid,old:d.old,man:d.man,sitDrop,
     get sitK(){ return smoothResident(d.motion.sit); },
+    receiveVisitSouvenir(kind){
+      if(!d.kid||d.old||kind==='antlers')return false;
+      d.visitBalloons??=new Map();
+      let balloon=d.visitBalloons.get(kind);
+      if(!balloon){
+        balloon=makeHeldVisitBalloon(kind,.76);
+        d.hold.add(balloon);d.visitBalloons.set(kind,balloon);
+      }
+      if(d.visitBalloon)d.visitBalloon.visible=false;
+      d.visitBalloon=balloon;balloon.visible=true;d.visitSouvenirLeft=36;
+      if(d.acc['氣球']?.[0]) d.acc['氣球'][0].visible=false;
+      return true;
+    },
     canDo:act=>residentCanDo(d,act,d.umb.visible),
     anim:(dt,st)=>animDoll(d,dt,st)}; }
 
@@ -518,6 +532,18 @@ function animDoll(d,dt,st={}){ d.T+=dt; const T=d.T, walk=st.walk, sw=walk?Math.
   d.head.rotation.x=d.head.rotation.z=0;
   d.head.rotation.y=walk||st.wave?0:Math.sin(T*.7+d.ph)*.25;
   const pose=applyResidentMotion(d,dt,st,umbOn);
+  if(d.visitSouvenirLeft>0){
+    d.visitSouvenirLeft-=dt;
+    d.visitBalloon.rotation.z=.10+Math.sin(T*2)*.08;
+    if(d.visitSouvenirLeft<=0){
+      d.visitBalloon.visible=false;
+      if(d.cur==='氣球'&&d.acc['氣球']?.[0])d.acc['氣球'][0].visible=true;
+    }
+  }
+  if(d.visitSouvenirLeft>0||st.balloonReach>0){
+    d.armR.rotation.x=-.53-.45*(st.balloonReach||0)+sw*.07;
+    d.armR.rotation.z=-.26;
+  }
   residentFace(d,dt,st.face,pose);
   d.holdL.quaternion.copy(d.armL.quaternion).invert();
   d.hold.quaternion.copy(d.armR.quaternion).invert();
