@@ -90,7 +90,7 @@ export const TYPES={
   // 商業與生活（家長 11-20 23:33、11-25 16:36：百貨公司、觀光飯店直接移除；12-03 家長改變主意：老街換成百貨公司＋飯店（一棟，id mall）；書店搬到其他區、改半格）
   market:T('市場','biz',{cost:C(5,3),req:{1:[['garden',1]],2:[['garden',1],['orchard',1]]}}),
   bank:T('銀行','biz',{maxLv:2,cost:C(5,2),req:{1:[['market',1]],2:[['any',['pier','train']]]},stage:2}),
-  mall:T('百貨飯店','biz',{maxLv:1,cost:[0,7],req:[['home',1],['conv',1]]}),
+  mall:T('百貨飯店','biz',{maxLv:1,cost:[0,7],req:[['home',1],['conv',1]],hallLv:5}),
   // 文化（家長 11-20 23:36：運動區併進文化區）
   art:T('美術館','culture',{maxLv:1,cost:[0,7],req:[['library',1]],stage:2}),
   music:T('音樂廳','culture',{maxLv:1,cost:[0,7],req:[['art',1]],hallLv:5}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
