@@ -417,7 +417,7 @@ export function initLife(ctx){
   /* 居民：人數跟著城市長大（2＋所有建築等級加起來，最少 3、最多 24；11-25 速度優化從 30 降到 24）；有工作的人待在自己的建築附近 */
   /* 家長 11-27：斗笠不再當一般居民配件；菜園、果園、茶園改成農夫，牧場改成牧場主人，學校 Lv2 多一位老師（GitHub 職業 v7） */
   const ROLES={trash:['清潔隊員'],policebox:['警察'],police:['警察'],firestation:['消防員'],firedept:['消防員'],clinic:['醫生','護士'],hospital:['醫生','護士'],
-    breakfast:['廚師'],bakery:['廚師'],icecream:['廚師'],burger:['廚師'],japanese:['廚師'],orchard:['農夫'],tea:['農夫'],train:['列車長'],pier:['船長'],art:['畫家'],observatory:['太空人'],bank:['背包'],conv:['無'],stationery:['無'],market:['菜籃','廚師'],garden:['農夫'],ranch:['牧場主人'],school:['小黃帽＋書包','老師','小黃帽＋書包'],home:['郵差','嬰兒車'],power:['建築工人'],water:['建築工人'],sewage:['建築工人'],library:['背包']};
+    breakfast:['廚師'],bakery:['廚師'],icecream:['廚師'],burger:['廚師'],japanese:['廚師'],orchard:['農夫'],tea:['農夫'],train:['列車長'],pier:['船長'],art:['畫家'],observatory:['太空人'],bank:['背包'],conv:['無'],stationery:['無'],market:['菜籃','廚師'],garden:['農夫'],ranch:['牧場主人'],zoo:['飼育員'],school:['小黃帽＋書包','老師','小黃帽＋書包'],home:['郵差','嬰兒車'],power:['建築工人'],water:['建築工人'],sewage:['建築工人'],library:['背包']};
   const KIDS=['小孩','小女孩'], ADULTS=['阿姨','叔叔','阿姨','叔叔','奶奶','爺爺'];
   function roster(){ const B=curB(), out=[]; let sum=0;
     for(const [pid,r] of Object.entries(B)){ sum+=r.lv; const h=hexOf(pid); if(!h) continue; const roles=r.t==='hall'?(r.lv>=3?['公車司機']:[]):(ROLES[r.t]||[]);
@@ -428,7 +428,7 @@ export function initLife(ctx){
   const setShadow=(P,on)=>P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=on; });
   function makeResident(role,an){ let kind, acc=role||'無';
     if(role==='小黃帽＋書包') kind=pickA(KIDS);
-    else if(['清潔隊員','警察','消防員','醫生','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師'].includes(role)) kind=pickA(['阿姨','叔叔']);
+    else if(['清潔隊員','警察','消防員','醫生','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師','飼育員'].includes(role)) kind=pickA(['阿姨','叔叔']);
     else if(role) kind=pickA(role==='嬰兒車'?['阿姨','叔叔']:ADULTS);
     else { kind=Math.random()<.3?pickA(KIDS):pickA(ADULTS); const B=curB(), hasSchool=Object.values(B).some(r=>r.t==='school');
       const k=Math.random(); acc=KIDS.includes(kind)?(hasSchool&&k<.35?'小黃帽＋書包':k<.5?'氣球':k<.62?'遛狗':k<.72?'領巾':'無'):(k<.12?'遛狗':k<.22?'領巾':k<.3?'背包':(kind==='奶奶'||kind==='爺爺')&&k<.45?'拐杖':'無'); }

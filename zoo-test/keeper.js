@@ -174,6 +174,7 @@ export function buildKeeper(site){
   const toolStart=new THREE.Vector3(), toolEnd=new THREE.Vector3();
   const yawFor=v=>Math.atan2(v.x,v.z);
   const turnAngle=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;
+  let onDuty=true;
   function update(time, drinking){
     const day=((time%cycle)+cycle)%cycle;
     const t=day-workWindow;
@@ -283,8 +284,10 @@ export function buildKeeper(site){
     else if(service) activity=t>backAt?'推車回小棚':'推車補給';
     else if(outing) activity=looking?'停下看看動物':'園區散步';
     else activity=headingHome?'走回小屋':headingOut?'從小屋出來':'在小屋休息';
+    if(!onDuty){ actor.visible=false; carried.visible=false; raisedCan.visible=false; stream.visible=false; cart.visible=false; }   // 12-04 飼育員下班：人不在園區
   }
 
   update(0);
-  return {update,actor,get activity(){return activity;},get cartVisible(){return cart.visible;} };
+  function setDuty(on){ on=!!on; actor.userData.duty=on; if(on===onDuty) return; onDuty=on; if(!on){ actor.visible=false; carried.visible=false; raisedCan.visible=false; stream.visible=false; cart.visible=false; } }
+  return {update,setDuty,actor,get activity(){return activity;},get cartVisible(){return cart.visible;} };
 }

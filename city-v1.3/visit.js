@@ -16,10 +16,10 @@ const pickA=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- 人物表（《分工與覆核》第 3 節） ---------- */
 const FOOD=['breakfast','bakery','icecream','burger','japanese'];
 export const WORK={ 清潔隊員:['trash'], 警察:['policebox'], 消防員:['firestation'], 醫生:['hospital','clinic'], 護士:['hospital','clinic'], 廚師:FOOD,
-  郵差:['hall'], 公車司機:['hall'], 建築工人:['power','water','sewage'], 農夫:['garden','orchard','tea'], 牧場主人:['ranch'], 船長:['pier'], 列車長:['train'],
+  郵差:['hall'], 公車司機:['hall'], 建築工人:['power','water','sewage'], 農夫:['garden','orchard','tea'], 牧場主人:['ranch'], 飼育員:['zoo'], 船長:['pier'], 列車長:['train'],
   畫家:['art'], 太空人:['observatory'], '小黃帽＋書包':['school'], 老師:['school'] };
 export const FREE={ 清潔隊員:['park','nightmarket'], 警察:['bank','train','nightmarket','mall'], 消防員:['water','conv'], 醫生:['breakfast','conv'], 護士:['breakfast','conv'],
-  廚師:['market'], 郵差:['home','bank','library','mall'], 公車司機:['train'], 建築工人:['breakfast','conv'], 農夫:['market'], 牧場主人:['market'], 船長:['market','aquarium'], 畫家:['park','music'],
+  廚師:['market'], 郵差:['home','bank','library','mall'], 公車司機:['train'], 建築工人:['breakfast','conv'], 農夫:['market'], 牧場主人:['market'], 飼育員:['market','park','icecream','aquarium','dino','mall'], 船長:['market','aquarium'], 畫家:['park','music'],
   '小黃帽＋書包':['mall','stationery','library','icecream','park','observatory','dino','zoo','aquarium','music'], 老師:['mall','library','art','observatory','dino','zoo','aquarium','music'], 菜籃:['mall','market','bakery','conv','temple'],
   背包:['mall','library','bank','art','train','pier','observatory','dino','zoo','aquarium','music'], 遛狗:['mall','park','market','zoo',...FOOD], 嬰兒車:['mall','park','market','zoo',...FOOD] };
 const OLD=['temple','park','clinic','breakfast','zoo'], KID=['mall','park','icecream','gym','dino','zoo','aquarium','music'], ADULT=['mall','conv','market','bank','bakery','burger','japanese','park','hall','gym','dino','zoo','aquarium','music'];
