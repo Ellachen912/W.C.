@@ -1,3 +1,4 @@
+import { halfPad } from './s2_fastfood.js?v=cityReview1';
 /* Winston City 第二階段：日式料理店（美食區，半格，一級，6 顆；家長 11-19 11:26～13:00）
    日式老街的木造兩層町家：
    - 深褐木頭＋白灰泥牆、一樓木格子窗、二樓木格子窗＋小欄杆；深灰日式瓦屋頂（一樓上方一圈小屋簷＋頂上四坡屋頂），屋脊兩端魚形瓦飾。
@@ -18,9 +19,6 @@ function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z
 function rectTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
 const unmetal=o=>o.traverse(m=>{ if(!m.isMesh) return; if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); const f=mm=>{ if(mm.isMeshBasicMaterial) return new THREE.MeshStandardMaterial({map:mm.map,color:mm.color,roughness:.6}); const c=mm.clone(); c.metalness=0; if('transmission' in c){ c.transmission=0; } if(c.transparent&&c.opacity<.3){ c.opacity=.85; } c.roughness=Math.max(.5,c.roughness||0); return c; }; m.material=Array.isArray(m.material)?m.material.map(f):f(m.material); });
 
-/* 地面：深灰石板（大塊、深淺不同） */
-const floorTex=rectTex(256,256,(g,W,H)=>{ g.fillStyle='#7f7c76'; g.fillRect(0,0,W,H); const C=['#a7a39b','#9d998f','#b2aea6','#959187'];
-  for(let j=0;j<4;j++) for(let i=0;i<3;i++){ g.fillStyle=C[(i+j*2)%4]; const x=i*86+(j%2?43:0), y=j*64; g.fillRect(x+2,y+2,82,60); g.fillRect(x+2-258,y+2,82,60); } });
 /* 白砂：一條條耙出來的波紋 */
 const sandTex=rectTex(256,256,(g,W,H)=>{ g.fillStyle=SAND; g.fillRect(0,0,W,H); g.strokeStyle='rgba(150,140,120,.35)'; g.lineWidth=2;
   for(let y=6;y<H;y+=12){ g.beginPath(); g.moveTo(0,y); for(let x=0;x<=W;x+=8) g.lineTo(x,y+Math.sin(x/40)*2); g.stroke(); } });
@@ -32,12 +30,6 @@ const plasterMat=(w,h)=>{ const t=plasterTex.clone(); t.needsUpdate=true; t.repe
 const norenTex=rectTex(128,256,(g,W,H)=>{ g.fillStyle=INDIGO; g.fillRect(0,0,W,H); g.fillStyle='rgba(255,255,255,.9)';
   g.beginPath(); g.ellipse(W/2,H*.42,W*.26,H*.08,0,0,7); g.fill(); g.beginPath(); g.moveTo(W*.78,H*.42); g.lineTo(W*.95,H*.34); g.lineTo(W*.95,H*.5); g.closePath(); g.fill();
   g.fillStyle=INDIGO; g.beginPath(); g.arc(W*.36,H*.41,4,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(0,H-10,W,4); });
-
-function halfPad(inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s=new THREE.Shape(); const hw=z=>R-(z-oz)/(Hh/2)*(R/2);
-  const z0=oz+inset, z1=oz+Hh/2-inset; [[-(hw(z0)-inset),z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-(hw(z1)-inset),z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
-  const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); g.rotateX(-Math.PI/2);
-  const t=floorTex.clone(); t.needsUpdate=true; t.repeat.set(1.2,1.2);
-  const m=add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.9}))); m.position.y=y; m.receiveShadow=true; return m; }
 
 /* 木格子（縱向細木條） */
 function koshi(w,h,x,y,z,n=null,parent){ const g=grp(x,y,z,0,parent); rbox(w,h,.02,mat('#ffe7c2',{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:.25}),0,0,-.02,.002,g);

@@ -31,9 +31,34 @@ function curtain(w,h,x,y,z,ry=0){ const g=grp(x,y,z,ry); rbox(w,h,.02,glassLit,0
   for(const yy of [0,h*.42,h-.025]) rbox(w,.025,.035,STEEL,0,yy,.02,.003,g); return g; }
 /* 木格柵：一排直立木條 */
 function louvers(w,h,x,y,z){ const n=Math.round(w/.07); for(let i=0;i<n;i++) rbox(.03,h,.05,WOOD,x-w/2+.035+i*w/n,y,z,.004); }
-function cypress(x,z,k=1){ cyl(.03*k,.04*k,.25*k,'#6b4a2e',x,.1,z,6); const f=sphere(.22*k,mat('#3f7f4a',{flatShading:true}),x,.1+.75*k,z); f.scale.set(.75,2.2,.75); }
-function hedge(w,d,x,z){ rbox(w,.26,d,mat(HEDGE,{roughness:.95}),x,.1,z,.06); }
-function bollard(x,z){ rbox(.07,.32,.07,STEEL,x,.1,z,.01); rbox(.075,.06,.075,mat('#fff3d0',{emissive:new THREE.Color('#ffd98a'),emissiveIntensity:.8}),x,.36,z,.01); }
+function cypress(x,z,k=1){
+  cyl(.032*k,.048*k,.34*k,'#6b4a2e',x,.1,z,7);
+  const shades=['#426f46','#527c4c','#608951','#3c693f'];
+  for(const [i,[dx,y,dz,r,h]] of [[0,.67,0,.155,.48],[-.058,.57,.039,.105,.33],[.071,.68,-.027,.103,.34],[.026,.9,.021,.11,.34],[-.032,.96,-.029,.088,.29]].entries()){
+    const leaf=add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(shades[i%4],{flatShading:true,roughness:.94})));
+    leaf.position.set(x+dx*k,.1+y*k,z+dz*k);
+    leaf.scale.set(r*k,h*k,r*k);
+    leaf.rotation.y=i*1.91;
+  }
+}
+function hedge(w,d,x,z){
+  const alongZ=d>w;
+  const length=Math.max(w,d), width=Math.min(w,d);
+  const count=Math.ceil(length/.145);
+  for(let i=0;i<count;i++){
+    const u=-length/2+(i+.5)*length/count, wave=Math.sin(i*2.4);
+    const leaf=add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(i%2?'#61875a':HEDGE,{flatShading:true,roughness:.95})));
+    leaf.position.set(x+(alongZ?wave*.028:u),.215+wave*.020,z+(alongZ?u:wave*.028));
+    leaf.scale.set(width*.60,.12+(i%3)*.017,width*.57);
+    leaf.rotation.y=i*2.4;
+  }
+}
+function bollard(x,z){
+  cyl(.038,.052,.033,STEEL,x,.085,z,8);
+  cyl(.033,.034,.19,STEEL,x,.118,z,8);
+  cyl(.027,.028,.043,mat('#fff1d0',{emissive:0xffd69c,emissiveIntensity:.22}),x,.308,z,8);
+  cyl(.040,.033,.019,STEEL,x,.351,z,8);
+}
 function bench(x,z,ry=0){ const g=grp(x,.1,z,ry); rbox(.9,.18,.3,STONE2,0,0,0,.02,g); rbox(.86,.04,.26,WOOD,0,.18,0,.01,g); }
 /* 8 字形雕像：拋光不鏽鋼（亮銀色、很光滑）放在石台上 */
 function fig8(x,z){ const g=grp(x,.1,z,0); rbox(.7,.12,.7,STONE2,0,0,0,.02,g); rbox(.56,.38,.56,'#e7e4dd',0,.12,0,.02,g); rbox(.6,.04,.6,GOLD,0,.5,0,.01,g);

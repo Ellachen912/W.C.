@@ -4,7 +4,6 @@
    加工（家長：增加細緻度、顏色不要刺眼）：貼圖降低彩度；兩棟中間加一段紅磚連接牆＋同一片遮雨棚（圓弧波浪邊）；
        整塊半格鋪紅磚地；門口兩組小圓桌＋陽傘、盆栽、菜單立牌、路燈、腳踏車架。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
-import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree } from './lib.js';
 import { kit } from './s1_kit.js';
@@ -17,7 +16,7 @@ const floorTex=rectTex(256,256,(g,W,H)=>{ g.fillStyle='#b3a58c'; g.fillRect(0,0,
   for(let j=0;j<8;j++) for(let i=0;i<4;i++){ g.fillStyle=C[(i*3+j*5)%4]; const x=i*64+(j%2?32:0), y=j*32; g.fillRect(x+1.5,y+1.5,61,29); g.fillRect(x+1.5-256,y+1.5,61,29); } });
 const brickTex=rectTex(256,256,(g,W,H)=>{ g.fillStyle='#d9c7b0'; g.fillRect(0,0,W,H); const C=['#a9543c','#9c4b35','#b45e45','#93452f'];
   for(let j=0;j<16;j++) for(let i=-1;i<9;i++){ g.fillStyle=C[(i*7+j*3+40)%4]; g.fillRect(i*32+(j%2?16:0)+1.5,j*16+1.5,29,13); } });
-function halfPad(inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s=new THREE.Shape(); const hw=z=>R-(z-oz)/(Hh/2)*(R/2);
+export function halfPad(inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s=new THREE.Shape(); const hw=z=>R-(z-oz)/(Hh/2)*(R/2);
   const z0=oz+inset, z1=oz+Hh/2-inset; [[-(hw(z0)-inset),z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-(hw(z1)-inset),z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
   const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); g.rotateX(-Math.PI/2);
   const t=floorTex.clone(); t.needsUpdate=true; t.repeat.set(1.4,1.4);
@@ -44,16 +43,32 @@ function cafeSet(x,z,c='#b5553e'){ cyl(.16,.16,.02,'#f2efe8',x,.48,z,16); cyl(.0
   cyl(.06,.045,.06,'#f2efe8',x+.06,.5,z+.02,10); cyl(.03,.026,.1,'#c9563f',x-.06,.5,z-.02,8); }
 function planter(x,z){ rbox(.34,.26,.2,'#7a4a32',x,.09,z,.02); for(let i=0;i<3;i++) sphere(.09,mat(i%2?'#4f8f4a':'#5f9e55',{flatShading:true}),x-.1+i*.1,.42,z); }
 function lampPost(x,z){ cyl(.025,.035,1.3,DARK,x,.09,z,8); rbox(.12,.16,.12,mat('#fff1c8',{emissive:new THREE.Color('#ffd98a'),emissiveIntensity:.6}),x,1.4,z,.02); rbox(.16,.03,.16,DARK,x,1.56,z,.01); }
-function menuBoard(x,z,ry=0){ const g=grp(x,.09,z,ry); for(const s of [1,-1]){ const p=new THREE.Group(); p.position.y=.5; p.rotation.x=-s*.18; g.add(p);
-  rbox(.32,.46,.02,'#7a4a32',0,-.46,s*.02,.004,p); rbox(.27,.38,.01,'#2f3a33',0,-.42,s*.032,.002,p);
-  for(let i=0;i<4;i++) rbox(.18-i*.02,.012,.003,'#f2efe8',0,-.18-i*.07,s*.04,.001,p); } }
+const iceCreamMenu=new THREE.MeshBasicMaterial({map:rectTex(384,512,(ctx,w,h)=>{
+  ctx.fillStyle='#263e37'; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#c8a579'; ctx.lineWidth=5; ctx.strokeRect(14,14,w-28,h-28);
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff0cf';
+  ctx.font='bold 53px sans-serif'; ctx.fillText('ICE CREAM',w/2,105);
+  ctx.font='bold 29px sans-serif'; ctx.fillText('MENU',w/2,190);
+  ctx.font='40px sans-serif';
+  ['Vanilla','Chocolate','Strawberry'].forEach((flavor,i)=>ctx.fillText(flavor,w/2,269+i*66));
+})});
+function menuBoard(x,z,ry=0){ const g=grp(x,.09,z,ry);
+  for(const side of [1,-1]){
+    const panel=grp(0,.5,0,0,g);
+    panel.rotation.x=-side*.18;
+    rbox(.39,.46,.024,'#7a4a32',0,-.46,side*.02,.007,panel);
+    const label=add(new THREE.Mesh(new THREE.PlaneGeometry(.34,.40),iceCreamMenu),panel);
+    label.position.set(0,-.232,side*.042);
+    label.rotation.y=side<0?Math.PI:0;
+    label.castShadow=false;
+  }
+}
 function bikeRack(x,z){ for(let i=0;i<3;i++){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.12,.012,6,12,Math.PI),mat(DARK))); r.position.set(x+i*.18,.1,z); } }
 
 function fastfood(){ halfPad();
   // 左：漢堡店、右：披薩店（模型朝 +z、縮小後並排）
   kit('models/sk/ff_pizza.glb',-1.68,-.8,{w:2.65,y0:.1,then:o=>soften(o)});   // 家長 12:16：披薩放左、漢堡放右
   kit('models/sk/ff_burger.glb',1.6,-.7,{w:2.45,y0:.1,then:o=>soften(o)});
-  shopSign('pizza',-1.68,1.2,.52,1.0); shopSign('burger',1.45,1.25,.5,1.0);   // 招牌（12-02 商標：披薩、漢堡各一塊）
   // 中間的紅磚連接牆、小門、遮雨棚拿掉（家長 12:28）
   // 門口：兩組陽傘桌、盆栽、立牌、路燈、腳踏車架
   cafeSet(-1.15,1.2,'#b5553e'); cafeSet(1.0,1.2,'#b5553e');   // 兩把陽傘同色、紅色（家長 12:16、12:28）   // 漢堡店模型左邊自帶戶外長椅區，陽傘桌放前面一點

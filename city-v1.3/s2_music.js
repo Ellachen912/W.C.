@@ -1,16 +1,23 @@
 import * as THREE from 'three';
-import { ROOT, add, anims, canvasTex } from './lib.js';
+import { ROOT, add, anims, canvasTex, hexPad } from './lib.js';
 import { kit } from './s1_kit.js';
 import { createCherryPetals } from './concert-effects.js';
 
 const modelUrl=new URL('../concert-preview/concert-hall.glb',import.meta.url);
 const trackUrl=new URL('../concert-preview/spring.mp3',import.meta.url);
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const sign=canvasTex((ctx,size)=>{
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f3d594';
-  ctx.font='bold 54px "PingFang TC","Microsoft JhengHei",sans-serif';
-  ctx.fillText('音樂廳',size/2,size/2);
-});
+const LOT_SCALE=.77, AUDIO_RANGE=7, AUDIO_PEAK=.18;
+const signCanvas=document.createElement('canvas');
+signCanvas.width=384;
+signCanvas.height=192;
+const signText=signCanvas.getContext('2d');
+signText.textAlign='center';
+signText.textBaseline='middle';
+signText.fillStyle='#f4d58d';
+signText.font='bold 104px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+signText.fillText('音樂廳',192,100);
+const sign=new THREE.CanvasTexture(signCanvas);
+sign.colorSpace=THREE.SRGBColorSpace;
 const noteMaps=['♪','♫'].map((glyph,index)=>canvasTex((ctx,size)=>{
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 174px serif';
   ctx.strokeStyle='#fff4d6';ctx.lineWidth=10;ctx.strokeText(glyph,size/2,size/2);
@@ -18,14 +25,17 @@ const noteMaps=['♪','♫'].map((glyph,index)=>canvasTex((ctx,size)=>{
 }));
 
 function music(){
-  const root=ROOT;
-  const lot=kit(modelUrl.href,0,0,{then:model=>{
+  hexPad('#ddd8cb',.42,.073);
+  const root=new THREE.Group();
+  root.scale.set(LOT_SCALE,1,LOT_SCALE);
+  ROOT.add(root);
+  const lot=kit(modelUrl.href,0,0,{parent:root,then:model=>{
     // Keep the exported origin so the façades, trees and effects share coordinates.
     model.parent.position.set(0,0,0);
   }});
-  const emblem=add(new THREE.Mesh(new THREE.PlaneGeometry(1.15,.64),
+  const emblem=add(new THREE.Mesh(new THREE.PlaneGeometry(1.10,.55),
     new THREE.MeshBasicMaterial({map:sign,transparent:true,depthWrite:false})),root);
-  emblem.position.set(-.49,.624,1.382);
+  emblem.position.set(-.49,.642,1.401);
   emblem.castShadow=false;
   const petals=createCherryPetals(root);
   const notes=Array.from({length:4},(_,i)=>{
@@ -79,9 +89,10 @@ export function muteHiddenMusic(){
   level=0;
   stopMusic();
 }
-export function updateMusic(camera,root){
-  const distance=root?root.localToWorld(entrance.set(-.49,.8,1.45)).distanceTo(camera):Infinity;
-  const near=distance<10.7;
+export function updateMusic(camera,root,focus){
+  const distance=root?root.localToWorld(entrance.set(-.49*LOT_SCALE,.8,1.45*LOT_SCALE)).distanceTo(camera):Infinity;
+  const lookAtHall=root&&(!focus||Math.hypot(root.position.x-focus.x,root.position.z-focus.z)<3.05);
+  const near=lookAtHall&&distance<AUDIO_RANGE;
   if(!ctx||ctx.state!=='running') return near;
   const active=near&&!muted&&!document.hidden;
   if(active&&!recording&&!loading){
@@ -94,7 +105,7 @@ export function updateMusic(camera,root){
     source=ctx.createBufferSource();source.buffer=recording;source.loop=true;
     source.connect(gain);source.start();quietSince=0;
   }
-  const target=active&&source?THREE.MathUtils.clamp((10.7-distance)*.14,0,.48):0;
+  const target=active&&source?THREE.MathUtils.clamp((AUDIO_RANGE-distance)*.085,0,AUDIO_PEAK):0;
   if(Math.abs(level-target)>.004||(target===0&&level!==0)){
     level=target;
     gain.gain.setTargetAtTime(target,ctx.currentTime,.15);

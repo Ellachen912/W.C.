@@ -1,6 +1,6 @@
 import * as T from 'three';
 import * as L from './lib.js';
-import {BALLOON_STANDS, addVisitBalloonStand, makeHeldVisitBalloon} from './visit-balloon.js';
+import {BALLOON_STANDS, addVisitBalloonStand, makeHeldVisitBalloon} from './visit-balloon.js?v=cityReview1';
 
 export const museumX=6.3, museumZ=-4.2*Math.sqrt(3)/2;
 export const balloonPoint=BALLOON_STANDS.dino;

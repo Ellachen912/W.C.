@@ -3,7 +3,7 @@
        兒童戲水池（會噴水）、兩台小推車（熱狗堡、紀念品）、步道、長椅、路燈、樹。右格先是草地和小樹。
    Lv2 木星棒球場（右格）：半開放圓頂球場：奶油色外牆＋拱窗、藍綠色環形屋頂（中間開口看得到球場）、
        藍色四層看台、內野紅土、外野條紋草皮、白線和壘包、休息區、背後的計分板、四座照明燈塔、
-       正門（羅馬柱＋雨棚＋招牌＋屋頂上的大棒球放在短柱上）、門前球迷廣場（海報、市旗）。兩格共用石磚地基。
+       正門（羅馬柱＋雨棚＋招牌＋屋頂上的大棒球放在短柱上）、門前球迷廣場（海報、市旗）。兩格共用單色地基。
    顏色沿用 Blender 檔：藍綠屋頂、奶油外牆、深藍、萬壽菊金邊、藍色座椅、紅土、綠草（只是調柔和一點）。
    英文字全部換成中文（家長：不要真實品牌）；大東西都放在六角格裡面。
    座標：兩格中間為原點，x 沿兩格排列方向，正門朝 +z；左格中心 (-4.44,0)、右格 (4.44,0)；尖頂朝前後（頂點 z=±4.2）。 */
@@ -25,13 +25,10 @@ function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z
 const rnd=(s=7)=>()=>((s=s*16807%2147483647)/2147483647);
 
 /* ---------- 地面 ---------- */
-const paveTex=canvasTex((g,s)=>{ g.fillStyle='#d8cfbf'; g.fillRect(0,0,s,s); const R=rnd(11);   // 暖灰色方磚（人字交錯）
-  for(let j=0;j<8;j++) for(let i=-1;i<5;i++){ const x=i*s/4+(j%2?s/8:0), y=j*s/8; g.fillStyle=['#e6dece','#ddd4c3','#e9e2d3','#d9cfbd'][(i*3+j*5+20)%4]; g.beginPath(); g.roundRect(x+2,y+2,s/4-4,s/8-4,3); g.fill(); }
-  for(let i=0;i<500;i++){ g.fillStyle=`rgba(120,105,85,${R()*.1})`; g.fillRect(R()*s,R()*s,2,2); } },256);
 const grassTex=canvasTex((g,s)=>{ g.fillStyle='#8fcf72'; g.fillRect(0,0,s,s); const R=rnd(5);
   for(let i=0;i<900;i++){ g.fillStyle=R()<.5?'rgba(60,130,50,.16)':'rgba(255,255,255,.12)'; g.fillRect(R()*s,R()*s,2,4); } },256);
 function texM(tex,rx,ry,o={}){ const t=tex.clone(); t.needsUpdate=true; t.repeat.set(rx,ry); return new THREE.MeshStandardMaterial({map:t,roughness:.9,...o}); }
-function pad(cx){ if(ROOT.userData.joinedCampus) return; const g=grp(cx,0,0,Math.PI/6); g.add(hexPad(texM(paveTex,3,3),.42,.09)); }
+function pad(cx){ if(ROOT.userData.joinedCampus) return; const g=grp(cx,0,0,Math.PI/6); g.add(hexPad('#ded6c6',.42,.09)); }
 /* 圓角草地（貼地、不會閃）：在 y 高度鋪一片 */
 function lawn(x,z,w,d,r=.4,y=.125){ const s=new THREE.Shape(), hw=w/2, hd=d/2; s.moveTo(-hw+r,-hd); s.lineTo(hw-r,-hd); s.quadraticCurveTo(hw,-hd,hw,-hd+r); s.lineTo(hw,hd-r); s.quadraticCurveTo(hw,hd,hw-r,hd); s.lineTo(-hw+r,hd); s.quadraticCurveTo(-hw,hd,-hw,hd-r); s.lineTo(-hw,-hd+r); s.quadraticCurveTo(-hw,-hd,-hw+r,-hd);
   const geo=new THREE.ShapeGeometry(s); geo.rotateX(-Math.PI/2); const uv=geo.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/1.5,uv.getY(i)/1.5);
@@ -147,8 +144,8 @@ function park(lv){ const x=CA;
   pad(x);
   proPool(x-.1,-1.75);
   tennis(x-.15,1.5);
-  stripPath(x-1.9,lv>=2?.95:x+3.25,.05,.5);                                       // 一條直步道；Lv2 穿過中間的路，接到棒球場正門（家長 11-27 12:29）
-  rbox(.4,.03,.5,'#f1eee8',x-.15,.11,.45,.01).castShadow=false;                    // 往網球場入口
+  if(lv===1) stripPath(x-1.9,x+3.25,.05,.5);                                       // 一條直步道；Lv2 穿過中間的路，接到棒球場正門（家長 11-27 12:29）
+  rbox(.52,.03,lv===1?.48:.38,'#f1eee8',x-.15,.11,lv===1?.54:.589,.01).castShadow=false;                    // 往網球場入口
   lawn(x-2.45,.95,.8,1.5,.25); lawn(x+2.3,1.15,.85,1.3,.25); lawn(x,3.05,.9,.7,.25);
   for(const [dx,dz,k,kind,tint] of [[-2.45,.7,1,'p12'],[2.3,.95,1,'city','pink'],[-2.35,-1.15,.85,'p04'],[2.4,-1.2,.85,'p06'],[0,3.15,.8,'p13','pink']]) cityTree(x+dx,dz,{k,kind,tint});
   for(const [dx,dz] of [[-2.55,1.5],[-2.2,1.6],[2.1,1.65],[2.6,1.45],[-.35,3.05],[.35,3.1]]) cuteBush(x+dx,dz,.75,.115);
@@ -161,7 +158,6 @@ function park(lv){ const x=CA;
    模型上原本的英文字（WINSTON CITY、PLAY BALL…）匯出時拿掉，改用下面的中文字貼回原本的位置。 */
 const BP_CY=4.305, BP_Z0=.02;   // Blender 檔裡模型範圍的中心（y）和最低點（z）：用來把 Blender 座標換成這裡的座標
 const BP_TXT=[   // [中文, Blender x, y, z（字的位置）, 字高, 寬, 顏色, 底色]
-  ['木星棒球場',0,7.03,.47,.075,.62,'#fff8ea'],
   ['木星棒球場',0,.9,.34,.075,.62,'#fff8ea'],
   ['開幕夜',-1.29,6.55,.36,.06,.5,'#fbf6ec'], ['木星城',1.29,6.55,.36,.06,.5,'#fbf6ec'],
   ['比賽開始',-.77,1.03,.39,.06,.34,'#fbf6ec'], ['夜間比賽',.77,1.03,.39,.06,.34,'#fbf6ec'], ['全壘打',-1.36,1.59,.39,.06,.34,'#fbf6ec'], ['木星加油',1.36,1.59,.39,.06,.34,'#fbf6ec'],
@@ -172,30 +168,60 @@ function txtPlane(t,h,w,c){ const cv=document.createElement('canvas'); cv.width=
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4; const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false})); m.userData.noCheck=1; return m; }
 /* 計分板的比分（一樣照 Blender 檔：客隊 0 0 1 0 0 0、主隊 0 1 0 2 0 0） */
 function scoreRows(){ const cv=document.createElement('canvas'); cv.width=1024; cv.height=300; const g=cv.getContext('2d'); g.textAlign='center'; g.textBaseline='middle';
-  g.font='bold 60px "PingFang TC","Noto Sans CJK TC",sans-serif'; const X=i=>250+i*66+(i>8?36:0);
-  g.fillStyle='#bfe3ef'; ['1','2','3','4','5','6','7','8','9','分','安','失'].forEach((h,i)=>g.fillText(h,X(i),52));
-  [['客隊',[0,0,1,0,0,0,'•','•','•',1,4,0]],['主隊',[0,1,0,2,0,0,'•','•','•',3,6,0]]].forEach(([n,v],j)=>{ const yy=150+j*100; g.fillStyle='#fff8ea'; g.fillText(n,110,yy); v.forEach((t,i)=>{ g.fillStyle=i>8?MARI:'#bfe3ef'; g.fillText(String(t),X(i),yy); }); });
+  g.font='bold 40px "PingFang TC","Noto Sans CJK TC",sans-serif'; const X=i=>238+i*63+(i>8?12:0);
+  g.fillStyle='#243342'; g.fillRect(0,0,1024,300);
+  g.fillStyle='#fff8ea'; g.font='bold 53px \"PingFang TC\",sans-serif'; g.fillText('木星棒球場',512,39);
+  g.font='bold 40px \"PingFang TC\",sans-serif';
+  g.fillStyle='#bfe3ef'; ['1','2','3','4','5','6','7','8','9','分','安','失'].forEach((h,i)=>g.fillText(h,X(i),105));
+  [['客隊',[0,0,1,0,0,0,'•','•','•',1,4,0]],['主隊',[0,1,0,2,0,0,'•','•','•',3,6,0]]].forEach(([n,v],j)=>{ const yy=170+j*65; g.fillStyle='#fff8ea'; g.fillText(n,110,yy); v.forEach((t,i)=>{ g.fillStyle=i>8?MARI:'#bfe3ef'; g.fillText(String(t),X(i),yy); }); });
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4; const m=new THREE.Mesh(new THREE.PlaneGeometry(.98,.29),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false})); m.userData.noCheck=1; return m; }
 export const BP={face:'side'};   // 'side'：跟家長的檔一樣正門朝園內廣場；'front'：正門朝前（縮小成 0.9 倍才塞得進尖頂）
 function ballpark(){ const x=CB, Y=.1, front=BP.face==='front', S=front?.9:1, R=front?0:-Math.PI/2, OFF=.135*S;   // OFF：模型範圍中心和球場圓心差 0.135
   pad(x);
-  if(!ROOT.userData.joinedCampus) rbox(1.6,.09,3.9,texM(paveTex,1,3),0,0,0,.03);                         // 兩格共用石磚地基
+  if(!ROOT.userData.joinedCampus) rbox(1.6,.09,3.9,'#ded6c6',0,0,0,.03);                         // 兩格共用單色地基
   const stadium=grp(0,Y,0);
   stadium.name='Raised stadium enclosure';
   stadium.scale.y=1.536;
-  kit('models/ballpark.glb',front?x:x-OFF,0,{parent:stadium,rot:R,w:front?6.58*S:null,then:o=>o.traverse(m=>{ if(m.isMesh&&/seams|transom|stitch|Chalk|Scoreboard|padding/.test(m.material.name)){ m.material.polygonOffset=true; m.material.polygonOffsetFactor=-2; m.material.polygonOffsetUnits=-4; m.material.userData.keep=true; } })});   // 貼在別的面上的細條（屋頂接縫、白線…）往前推一點，手機上不閃
+  kit('models/ballpark.glb',front?x:x-OFF,0,{parent:stadium,rot:R,w:front?6.58*S:null,then:model=>{
+    model.traverse(mesh=>{
+      if(!mesh.isMesh) return;
+      const name=mesh.material.name;
+      if(name==='Infield clay') mesh.position.y+=.014;
+      if(name==='Scoreboard lettering') mesh.visible=false;
+      if(/seams|transom|stitch|Chalk|padding/.test(name)){
+        mesh.material.polygonOffset=true;
+        mesh.material.polygonOffsetFactor=-2;
+        mesh.material.polygonOffsetUnits=-4;
+        mesh.material.userData.keep=true;
+      }
+    });
+  }});
   // Blender 座標 → 這裡：先換成模型自己的座標（lx, lz），縮放、轉向，再移到格子上
   const P=(bx,by,bz)=>{ const lx=bx*S, lz=-(by-BP_CY)*S, y=(bz-BP_Z0)*S; return front?[x+lx,y,lz]:[x-OFF-lz,y,lx]; };
   const put=(m,px,py,pz)=>{ if(front) m.position.set(px,py,pz+.012); else { m.position.set(px-.012,py,pz); m.rotation.y=-Math.PI/2; } m.scale.setScalar(S); stadium.add(m); };
   for(const [t,bx,by,bz,h,w,c] of BP_TXT){ const [px,py,pz]=P(bx,by,bz); put(txtPlane(t,h*1.5,w,c),px,py+h*.35*S,pz); }
-  { const [px,py,pz]=P(.05,7.03,.35); put(scoreRows(),px,py,pz); }
+  { const [px,py,pz]=P(0,7.03,.427); put(scoreRows(),px,py,pz); }
 }
 /* Lv1 時右格：草地、小樹、長椅（之後長成棒球場） */
 function rightLawn(){ const x=CB; pad(x); lawn(x,-.2,4.2,4.0,.8);
   for(const [dx,dz,k,kind,tint] of [[-1.3,-1.6,1.0,'p12'],[1.0,-2.3,.9,'city','pink'],[2.1,-.3,.95,'p13'],[-.3,1.4,.85,'p04'],[-2.2,.4,.8,'city'],[1.4,1.8,.75,'p06','lime']]) cityTree(x+dx,dz,{k,kind,tint});
   cuteBush(x+.6,.4,.85,.115); cuteBush(x-1.0,-.2,.8,.115); benchP(x-1.0,1.9,.3); benchP(x+.4,-.6,-.6); lampP(x-.2,2.6); }
 
-function gym(lv){ park(lv); if(lv>=2) ballpark(); else rightLawn(); }
+function campusWalk(){
+  stripPath(CA-1.9,1.42,.05,.70);
+  for(const x of [CA+.98,-1.78,-.82,.14]){
+    for(const z of [-.68,.74]){
+      rbox(.68,.10,.29,'#c4bba5',x,.10,z,.12);
+      cuteBush(x-.17,z,.47,.18);
+      cuteBush(x+.15,z,.54,.18);
+    }
+  }
+  for(const x of [-2.8,-.38,.86]){
+    rbox(.045,.012,.061,TEALD,x,.146,.064,.002);
+    rbox(.045,.012,.061,MARI,x+.09,.146,.064,.002);
+  }
+}
+function gym(lv){ park(lv); if(lv>=2){ ballpark(); campusWalk(); } else rightLawn(); }
 const LV=(id,name,fn,n)=>Array.from({length:n},(_,i)=>[id+(i?i+1:''),name+' Lv'+(i+1),()=>fn(i+1),'double']);
 export const GYM_LV=LV('gym','運動中心',gym,2);
 export const GYM_TOP=[0,1.6,5.02];

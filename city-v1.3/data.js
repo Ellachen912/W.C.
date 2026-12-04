@@ -147,7 +147,7 @@ export function reqText(st){
   return st.need>1?`要先把${nameOfT(st.t)}升到 Lv${st.need}`:`要先蓋好${nameOfT(st.t)}`; }
 export const unmet=(B,t,lv)=>reqList(t,lv).map(it=>reqState(B,it)).filter(s=>!s.ok);
 /* 廟：同一格另一半 */
-export const TEMPLE_OFFSET=-1.05;
+export const TEMPLE_OFFSET=-.66;
 export const TEMPLE_FIT=[1,.94,.84];
 export const legacyTempleHalf=(pid,rec)=>PLOTS[pid]?.half&&rec?.t==='temple'&&rec.lv===1&&!rec.occ?.length;
 export const otherHalf=pid=>{ const p=PLOTS[pid]; return p&&p.half?p.tile+'-'+(p.side<0?'B':'A'):null; };

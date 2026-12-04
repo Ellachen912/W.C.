@@ -10,7 +10,7 @@ import * as L from './lib.js';
 import { TALK, PEOPLE_TALK } from './texts.js';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js';
-import { createVisits } from './visit.js?v=visit-airport1';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=visit-cityReview1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js';
 
 const loader=new GLTFLoader();
@@ -178,9 +178,39 @@ export function initLife(ctx){
   /* 12-03 繞過機場的人行道（碼頭 ↔ 城市）：跟橋一樣的淺色窄路；蓋了機場才顯示（syncAirportStreets 控制） */
   let bypassG=null;
   if(WALK.bypass){ bypassG=new THREE.Group(); bypassG.visible=false; root.add(bypassG); const mat=L.mat('#efe9de',{roughness:.95}), N=WALK.nodes;
-    for(const ch of WALK.bypass.draw){ for(let k=0;k<ch.length;k++){ const A=N[ch[k]];
-        const d=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.05,14),mat); d.position.set(A.x,.015,A.z); d.receiveShadow=true; bypassG.add(d);
-        if(k){ const B=N[ch[k-1]], len=Math.hypot(A.x-B.x,A.z-B.z), m=new THREE.Mesh(new THREE.BoxGeometry(len,.05,.72),mat); m.position.set((A.x+B.x)/2,.015,(A.z+B.z)/2); m.rotation.y=Math.atan2(-(A.z-B.z),A.x-B.x); m.receiveShadow=true; bypassG.add(m); } } } }
+    for(const ch of WALK.bypass.draw){
+      const [,corner,south,bridge]=ch.map(i=>N[i]);
+      const plaza=new THREE.Shape();
+      [[corner.x,corner.z],[south.x,south.z],[bridge.x,bridge.z],
+        [bridge.x,bridge.z-1.19],[south.x+.22,south.z-1.19],[corner.x+.65,corner.z+.20]]
+        .forEach(([x,z],i)=>i?plaza.lineTo(x,-z):plaza.moveTo(x,-z));
+      plaza.closePath();
+      const paving=new THREE.Mesh(new THREE.ShapeGeometry(plaza),mat);
+      paving.rotation.x=-Math.PI/2;
+      paving.position.y=.047;
+      paving.receiveShadow=true;
+      bypassG.add(paving);
+      for(let k=0;k<ch.length;k++){
+        const A=N[ch[k]];
+        const cap=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.05,14),mat);
+        cap.position.set(A.x,.015,A.z); cap.receiveShadow=true; bypassG.add(cap);
+        if(k){
+          const B=N[ch[k-1]], len=Math.hypot(A.x-B.x,A.z-B.z);
+          const segment=new THREE.Mesh(new THREE.BoxGeometry(len,.05,.72),mat);
+          segment.position.set((A.x+B.x)/2,.016,(A.z+B.z)/2);
+          segment.rotation.y=Math.atan2(-(A.z-B.z),A.x-B.x);
+          segment.receiveShadow=true; bypassG.add(segment);
+        }
+      }
+      const oldRoot=L.ROOT;
+      L.setRoot(bypassG);
+      try{
+        for(const [x,z,size] of [[corner.x-.58,corner.z+.2,.62],[south.x-.50,south.z+.49,.68],[south.x+1.34,south.z+.54,.57]]){
+          L.tree(x,z,size,'#6b9b66');
+        }
+      }finally{L.setRoot(oldRoot);}
+    }
+  }
   const hexOf=pid=>hexes.find(h=>h.id===String(pid).slice(0,7));
   /* 11-25 速度：城市沒變的時候，不用每一格都重新整理「蓋了哪些建築」 */
   const ver=ctx.ver||(()=>NaN); let builtVer=-1, builtSet=new Set();

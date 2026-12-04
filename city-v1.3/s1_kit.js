@@ -24,8 +24,14 @@ async function loadObj(p){
     m.material=Array.isArray(m.material)?m.material.map(conv):conv(m.material); });
   return {scene:o};
 }
-async function loadGlb(p){ const M=await pack(p); if(!M[p]) return loader.loadAsync(p);
-  const bin=Uint8Array.from(atob(M[p].slice(1)),c=>c.charCodeAt(0)).buffer; return loader.parseAsync(bin,p.slice(0,p.lastIndexOf('/')+1)); }
+async function loadGlb(p){
+  const M=await pack(p);
+  const vehicle=p.startsWith('models/car3/')?(await import('./life_data.js')).M[p]:null;
+  const encoded=vehicle??M[p]?.slice(1);
+  if(!encoded) return loader.loadAsync(p);
+  const bin=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer;
+  return loader.parseAsync(bin,p.slice(0,p.lastIndexOf('/')+1));
+}
 function load(p){ if(!cache[p]) cache[p]=p.endsWith('.obj')?loadObj(p):loadGlb(p); return cache[p]; }
 export const FARMB=n=>`models/farm/${n}.obj`, FOOD=n=>`models/food/${n}.obj`, ANIMAL=n=>`models/animals/${n}.obj`;
 export const FT=n=>`models/ft/${n}.glb`, FUR=n=>`models/fur/${n}.glb`, MKT='models/mkt/market.glb';

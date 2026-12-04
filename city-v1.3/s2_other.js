@@ -7,7 +7,7 @@
    廟新建時兩級都佔整格；舊存檔的半格 Lv1 沿用原刻度。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
-import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, puff, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
+import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
 import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js';
 
@@ -185,7 +185,7 @@ function lantern(x,y,z,s=1,parent){ cyl(.012,.012,.12*s,'#3b3550',x,y,z,4,parent
 function lion(x,z,ry,s=1,parent){ const g=grp(x,.09,z,ry,parent); kit('models/sk/lion2.glb',0,0,{h:.66*s,rot:(x<0?.25:-.25),parent:g,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh) m.material=new THREE.MeshStandardMaterial({color:'#cfc8bb',roughness:.85,normalMap:null}); }); }}); }   /* 家長 10:51：太深 → 淺灰石色（拿掉深綠貼圖，改成淺灰石材） */   // 11-19 換成 Stone lion（CC-BY-NC，表面比較平滑）
 /* 香爐（家長下載的 Bronze Dragon Incense Urn，CC-BY-4.0；21 萬面減到 1 萬）＋三炷香冒煙 */
 function censer(x,z,s=1,parent){ const g=grp(x,.09,z,0,parent); kit('models/sk/tp_urn.glb',0,0,{h:.42*s,parent:g,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh){ m.material.color.setRGB(.62,.5,.36); m.material.roughness=.7; } }); }});   // 家長 10:51：太亮 → 調成暗銅色
-  puff(x,.62*s,z,{r:.06*s,rise:.9*s,drift:.06,n:4,op:.45,speed:.25},parent); }
+}
 
 /* ===== 水泥質感＋龍柱（家長 11-19 19:05：「這個龍柱感覺龍盤旋在上面沒有在下面」「廟的柱子希望有水泥的感覺」）
    原本下載的 Dragon Pillar 模型，龍只盤在柱子上半段，下半段是空的；改成自己畫：
@@ -288,9 +288,27 @@ function templeContents(lv,legacyHalf){
   for(const s of [-1,1]){ for(let i=0;i<4;i++) lantern(s*1.25,1.35-(i%2)*.08,OZ+1.9-i*.7,.85); }
   for(const s of [-1,1]) for(const zz of [OZ+1.9,OZ-.2]) cyl(.025,.025,1.45,'#7a5a3a',s*1.25,.09,zz,6);
   for(const s of [-1,1]) rbox(.012,.012,2.1,'#3b3550',s*1.25,1.5,OZ+.85,.002);
-  // 大榕樹＋小樹
-  { const bx=-2.6, bz=OZ+1.75; cyl(.16,.24,.9,'#8a6a4a',bx,.09,bz,10); for(const [dx,dy,dz,r] of [[0,1.25,0,.7],[.45,1.1,.25,.5],[-.4,1.15,-.2,.55],[.1,1.55,-.1,.5]]){ const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat('#3f9a54',{flatShading:true}))); f.position.set(bx+dx,dy,bz+dz); }
-    for(let i=0;i<4;i++) cyl(.015,.015,.6,'#8a6a4a',bx-.4+i*.25,.5,bz+.3,4); }
+  // 榕樹主幹、斜枝、氣根及高低不一的樹冠。
+  const bx=-2.64,bz=OZ+1.70,bark='#78553c';
+  cyl(.14,.30,1.35,bark,bx,.09,bz,10);
+  for(const [dx,dz,height,radius] of [[-.60,-.19,1.49,.086],[.48,-.25,1.59,.076],[-.28,.46,1.52,.067],[.43,.35,1.42,.064]]){
+    const branch=new THREE.Vector3(dx,height-.65,dz);
+    const limb=add(new THREE.Mesh(new THREE.CylinderGeometry(radius*.54,radius,branch.length(),7),mat(bark)));
+    limb.position.set(bx+dx/2,(height+.65)/2,bz+dz/2);
+    limb.quaternion.setFromUnitVectors(THREE.Object3D.DEFAULT_UP,branch.normalize());
+    cyl(.015,.026,height-.15,bark,bx+dx,.09,bz+dz,6);
+  }
+  const crown=[[-.51,1.72,-.18,.54],[.44,1.78,-.20,.62],[-.32,1.79,.38,.53],[.40,1.69,.42,.50],[0,1.98,.02,.68],[-.58,1.91,.21,.42],[.30,2.02,.03,.50]];
+  for(const [i,[x,y,z,r]] of crown.entries()){
+    const leaves=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat(['#4e8050','#568e53','#416f46'][i%3],{flatShading:true})));
+    leaves.position.set(bx+x,y,bz+z);
+    leaves.scale.set(1,.72,.94);
+    leaves.rotation.y=.61*i;
+  }
+  tree(2.55,OZ-1.15,.57,'#659859');
+  tree(-2.12,OZ-2.28,.55,'#729a57');
+  rbox(1.1,.032,3.60-(OZ+2.28),'#ded2b8',0,.096,(3.60+OZ+2.28)/2,.012);
+  for(const side of [-1,1]) rbox(1.32,.026,.63,'#ddcdb3',side*1.75,.094,OZ+2.65,.012);
   kit('models/sk/tp_bixi.glb',2.55,OZ+1.55,{h:.85,rot:-.6,y0:.09,then:unmetal}); bush(2.2,OZ+2.25,.45,'#ff8fa3');   // 贔屭碑（家長下載的 BiXi，CC-BY-4.0）
 }
 

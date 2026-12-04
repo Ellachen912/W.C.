@@ -3,9 +3,9 @@
    攤子用家長 11-18 傳的 Sketchfab「MiniCity Taiwan」夜市攤（CC-BY-4.0，作者 Max｜MiniCity Taiwan），
    減面＋貼圖縮 512，放在 models/sk/nm_*.glb：
      nm_crepe 捲樂思可麗餅、nm_sausage 老六大腸包小腸、nm_squid 魷魚王、nm_rice 方家雞肉飯、nm_ball 地瓜球、
-     nm_balloon 射氣球攤、nm_nine 九宮格、nm_food 一桌台灣小吃（Taiwanese Food 01）
+     nm_balloon 射氣球攤、nm_nine 九宮格
    Lv1 小夜市：一條走道，左右 4 攤吃的＋後面射氣球攤；前面兩組桌椅；頭上燈泡串和紅燈籠。
-   Lv2 大夜市：再加雞肉飯攤、九宮格、撈金魚池（小魚會游）、中間長桌擺滿小吃、更多燈籠。
+   Lv2 大夜市：再加雞肉飯攤、九宮格、撈金魚池（小魚會游）、中間長桌只留兩份餐點、更多燈籠。
    座標：格子中心為原點、正門朝 +z；平頂六角形，|x| ≤ 3.78 − |z|/√3。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
@@ -66,12 +66,17 @@ const STOOLC={pink:'#c7798c', blue:'#6b87a6'};   // 家長 11-19 10:56：原本�
 function stool(x,z,c='pink',ry=0){ kit('models/sk/nm_stool.glb',x,z,{h:.22,y0:.1,rot:ry,then:o=>o.traverse(m=>{ if(!m.isMesh) return; m.material=m.material.clone(); m.material.metalness=0; if(STOOLC[c]) m.material.color.set(STOOLC[c]); })}); }
 /* 塑膠椅：自己畫的（stool.js，家長 11-19 11:06 同意，不用網路上 ND 授權的模型） */
 function pchair(x,z,ry=0){ const st=plasticStool('#2f9a4a'); st.position.set(x,.1,z); st.rotation.y=ry; st.scale.setScalar(.8); ROOT.add(st); }
+function tableFood(parent,y,spacing){
+  cyl(.07,.045,.045,'#f5efe2',-spacing,y,0,12,parent);
+  cyl(.063,.063,.009,'#d99a4a',-spacing,y+.041,0,12,parent);
+  cyl(.032,.026,.078,'#eeb157',spacing,y,.023,10,parent);
+}
 function table(x,z,w=.7,d=.45,ry=0,n=4,chairs=false){ const g=grp(x,.1,z,ry); rbox(w,.03,d,'#eef0f2',0,.32,0,.006,g); rbox(w+.02,.025,d+.02,'#c9ced6',0,.3,0,.004,g);
   for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(.012,.012,.3,'#9aa0aa',sx*(w/2-.05),0,sz*(d/2-.05),6,g);
   const spots=n>=6?[[-w/3,-1],[0,-1],[w/3,-1],[-w/3,1],[0,1],[w/3,1]]:[[-w/4,-1],[w/4,-1],[-w/4,1],[w/4,1]];
   spots.forEach(([sx,s],i)=>{ const p=new THREE.Vector3(sx,0,s*(d/2+.16)).applyAxisAngle(new THREE.Vector3(0,1,0),ry); pchair(x+p.x,z+p.z,ry+(s>0?Math.PI:0)); /* 用餐區全部用綠色塑膠椅（家長 10:56） */ });
-  // 桌上：一碗麵、一杯飲料
-  cyl(.06,.04,.05,'#f5efe2',x,.42,z,12); cyl(.055,.055,.005,'#d99a4a',x,.465,z,12); cyl(.025,.022,.09,'#f2b24a',x+.15,.42,z+.06,8); }
+  tableFood(g,.35,.095);
+}
 /* 紅燈籠：發光的紅球＋金色上下蓋＋流蘇 */
 const lanternM=mat(RED,{emissive:new THREE.Color('#ff3a1a'),emissiveIntensity:.55,roughness:.6}), capM=mat(GOLD,{roughness:.4});
 function lantern(x,y,z,s=1){ const l=add(new THREE.Mesh(new THREE.SphereGeometry(.1*s,12,10),lanternM)); l.position.set(x,y,z); l.scale.set(1,.85,1);
@@ -102,10 +107,10 @@ function nightmarket(lv){ BULBS.length=0;
     stall('rice',-1.95,1.95,Math.PI/2);                                       // 雞肉飯攤（自己帶兩張紅板凳）
     goldfish(0,-1.2);                                                         // 撈魚攤放在走道中間
     stall('chicken',1.95,1.95,-Math.PI/2);                                   // 鹽水雞攤（家長下載）
-    // 中間長桌擺滿小吃
+    // 中間長桌只留兩份餐點
     { const g=grp(0,.1,.55,0); rbox(1.5,.035,.5,'#eef0f2',0,.34,0,.006,g); for(const sx of [-.68,.68]) for(const sz of [-.2,.2]) cyl(.014,.014,.33,'#9aa0aa',sx,0,sz,6,g);
       for(let i=0;i<4;i++) for(const s of [-1,1]) pchair(-.55+i*.37,.55+s*.42,s>0?Math.PI:0);
-      kit('models/sk/nm_food.glb',0,0,{w:1.35,y0:.375,parent:g,then:unmetal}); }
+      tableFood(g,.375,.20); }
   }
   // 燈泡串、紅燈籠（入口兩排燈籠代替招牌）
   const P=[pole(-1.15,2.85),pole(1.15,2.85),pole(-1.15,-1.85),pole(1.15,-1.85)];

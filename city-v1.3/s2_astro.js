@@ -9,9 +9,9 @@
    左格中心 (-4.44,0)、右格中心 (4.44,0)，中間隔一條路；兩格都是「尖頂朝前後」的六角形（頂點在 z=±4.2，左右平邊在中心 ±3.64）。 */
 import * as THREE from 'three';
 import { kit, IND } from './s1_kit.js';
-import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, lamp, bench, hexPad, anims, GOLD, glassMat, jupiterTex, tiledGable, ionicCol } from './lib.js';
+import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, lamp, bench, hexPad, anims, GOLD, glassMat, jupiterTex, tiledGable, ionicCol, texMat, brickTex, stoneTex } from './lib.js';
 
-const WALL='#ece8f3', DOME='#efedf6', LAV='#8c7fd1', LAVD='#6f63b5', SLIT='#3b3550', STONE='#ddd7e4', CAB='#efe3cf';
+const WALL='#ece8f3', DOME='#efedf6', LAV='#667f79', LAVD='#47615e', SLIT='#3b3550', STONE='#d9d5c8', CAB='#efe3cf';
 const CA=-4.44, CB=4.44;   // 左、右兩格的中心 x（兩格中間隔一條 1.6 寬的路，x=-0.8～0.8）
 const em=(c,i=.6)=>mat(c,{emissive:new THREE.Color(c),emissiveIntensity:i});
 
@@ -52,14 +52,16 @@ function obsDome(x,y,z,r,h,ry=0,door=true,parent){ const g=grp(x,y,z,ry,parent);
   return {g,dg,tg};
 }
 /* 小屋：Lv1 精緻小木屋（瓦片屋頂、圓窗、小門廊、百葉窗、轉角石、門燈）→ Lv2 高科技研究小屋（二樓玻璃帶、金屬板、屋頂小圓頂、碟形天線、太陽能板、紫色燈條）→ Lv3 研究塔（再加一層、大一點的圓頂、更高的天線） */
-const METAL='#d6d2e2', TRIM='#f7f2e8', glow=()=>mat('#b9adff',{emissive:0x8c7fd1,emissiveIntensity:.9});
+const METAL='#80918c', TRIM='#e5d7ba';
+const redBrick=texMat('astroBrick',brickTex,2,2);
+const limestone=texMat('astroStone',stoneTex('#d6c8ac','rgba(109,94,73,.28)'),2,2);
 function shutters(g,x,y,z,w,h){ win(g,x,y,z,w,h); for(const s of [-1,1]){ const sh=rbox(w*.48,h,.03,LAVD,x+s*(w*.74),y,z+.01,.01,g); for(let k=1;k<4;k++) rbox(w*.4,.012,.035,LAV,x+s*(w*.74),y+k*h/4,z+.012,.003,g); } }
-function win(g,x,y,z,w,h){ rbox(w+.06,h+.06,.03,TRIM,x,y-.03,z-.005,.01,g); rbox(w,h,.03,'#a8dcf0',x,y,z+.005,.01,g).material=glassMat; rbox(.018,h,.035,TRIM,x,y,z+.01,.003,g); rbox(w+.12,.04,.08,TRIM,x,y-.06,z+.03,.01,g); }
+function win(g,x,y,z,w,h){ rbox(w+.06,h+.06,.045,limestone,x,y-.03,z,.01,g); rbox(w,h,.019,'#627e85',x,y,z+.035,.005,g); rbox(.018,h,.018,TRIM,x,y,z+.052,.003,g); rbox(w+.12,.04,.08,TRIM,x,y-.06,z+.03,.01,g); }
 function solar(g,x,y,z,w,d,tilt=.25){ const p=new THREE.Group(); p.position.set(x,y,z); p.rotation.x=-tilt; g.add(p); rbox(w+.04,.03,d+.04,'#c8c4d4',0,0,0,.01,p); rbox(w,.02,d,'#2f4a8a',0,.03,0,.005,p).material=mat('#2f4a8a',{roughness:.3,metalness:.3});
   for(let i=1;i<4;i++) rbox(.008,.025,d,'#9fb6e8',-w/2+i*w/4,.035,0,.002,p); for(let k=1;k<3;k++) rbox(w,.025,.008,'#9fb6e8',0,.035,-d/2+k*d/3,.002,p); }
 function hut(x,z,ry,lv){ const g=grp(x,0,z,ry);
   if(lv===1){
-    rbox(1.3,.14,1.08,'#cfc8d8',0,.09,0,.03,g); rbox(1.14,.7,.92,CAB,0,.23,0,.04,g);                                          // 石頭台基、奶油色牆
+    rbox(1.3,.14,1.08,'#cfc8d8',0,.09,0,.03,g); rbox(1.14,.7,.92,redBrick,0,.23,0,.04,g);                                          // 石頭台基、奶油色牆
     for(const sx of [-1,1]) for(const sz of [-1,1]) for(let k=0;k<4;k++) rbox(k%2?.1:.14,.13,k%2?.14:.1,TRIM,sx*.56,.27+k*.16,sz*.45,.01,g);   // 轉角石
     rbox(1.2,.05,.98,TRIM,0,.92,0,.01,g);                                                                                 // 屋簷下飾條
     tiledGable(1.4,1.18,.6,LAVD,0,.97,0,g);                                                                                // 有瓦片質地的屋頂（家長 11-18 23:28）
@@ -75,16 +77,31 @@ function hut(x,z,ry,lv){ const g=grp(x,0,z,ry);
     return g; }
   // Lv2、Lv3：高科技研究小屋／研究塔
   const W=1.5, D=1.15, F=lv>=3?3:2;
-  rbox(W+.16,.14,D+.16,'#cfc8d8',0,.09,0,.03,g); rbox(W,.72,D,CAB,0,.23,0,.04,g);                                           // 一樓延續奶油色牆
+  rbox(W+.16,.14,D+.16,'#cfc8d8',0,.09,0,.03,g); rbox(W,.72,D,redBrick,0,.23,0,.04,g);                                           // 一樓延續奶油色牆
   for(const sx of [-1,1]) for(const sz of [-1,1]) for(let k=0;k<4;k++) rbox(k%2?.1:.14,.13,k%2?.14:.1,TRIM,sx*W/2,.27+k*.16,sz*D/2,.01,g);
   rbox(.62,.56,.04,'#a8dcf0',-.3,.23,D/2+.01,.02,g).material=glassMat; rbox(.02,.56,.05,LAVD,-.3,.23,D/2+.02,.005,g); rbox(.7,.05,.06,LAVD,-.3,.79,D/2+.02,.01,g);   // 玻璃自動門
   rbox(.26,.18,.03,'#2b2840',.3,.5,D/2+.02,.01,g).material=mat('#5fe0ff',{emissive:0x3fb8e0,emissiveIntensity:.5}); rbox(.3,.22,.02,LAVD,.3,.48,D/2+.005,.01,g);   // 門邊小螢幕
   rbox(.26,.24,.03,'#a8dcf0',.32,.52,-D/2-.01,.01,g).material=glassMat;
-  let y=.95; rbox(W+.06,.06,D+.06,LAV,0,y,0,.02,g); rbox(W+.08,.025,D+.08,'#b9adff',0,y+.06,0,.01,g).material=glow();          // 一樓頂：紫色帶＋發光燈條
-  for(let f=2;f<=F;f++){ const w=f===3?W-.3:W, d=f===3?D-.2:D;
-    rbox(w,.66,d,METAL,0,y+.09,0,.04,g); for(let k=1;k<5;k++) rbox(.015,.66,d+.01,'#c3bed2',-w/2+k*w/5,y+.09,0,.003,g);   // 金屬板接縫
-    rbox(w+.01,.28,d+.01,'#a8dcf0',0,y+.28,0,.02,g).material=glassMat;                                                      // 一整圈玻璃帶窗
-    y+=.75; rbox(w+.06,.06,d+.06,LAV,0,y,0,.02,g); rbox(w+.08,.025,d+.08,'#b9adff',0,y+.06,0,.01,g).material=glow(); }
+  let y=.95;
+  rbox(W+.08,.085,D+.08,limestone,0,y,0,.012,g);
+  for(let f=2;f<=F;f++){
+    const w=f===3?W-.3:W, d=f===3?D-.2:D;
+    rbox(w,.66,d,redBrick,0,y+.09,0,.024,g);
+    for(const z of [-1,1]) for(const xx of [-w*.29,0,w*.29]){
+      const face=grp(xx,0,z*d/2,z<0?Math.PI:0,g);
+      win(face,0,y+.27,.024,.19,.29);
+    }
+    for(const x of [-1,1]){
+      const face=grp(x*w/2,0,0,x*Math.PI/2,g);
+      win(face,-.19,y+.27,.024,.17,.29);
+      win(face,.19,y+.27,.024,.17,.29);
+    }
+    for(const xx of [-w/2,w/2]) for(const zz of [-d/2,d/2]){
+      rbox(.13,.65,.13,limestone,xx,y+.09,zz,.01,g);
+    }
+    y+=.75;
+    rbox(w+.10,.083,d+.10,limestone,0,y,0,.014,g);
+  }
   const top=y+.09, w=F===3?W-.3:W, d=F===3?D-.2:D;
   for(const s of [-1,1]){ rbox(w,.1,.05,METAL,0,top,s*(d/2-.02),.01,g); rbox(.05,.1,d,METAL,s*(w/2-.02),top,0,.01,g); }       // 女兒牆
   const dr=F===3?.42:.32; obsDome(-w/2+dr+.08,top-.12,-d/2+dr+.06,dr,.16,.3,false,g);                                          // 屋頂小觀測圓頂（Lv3 大一點）
@@ -92,7 +109,7 @@ function hut(x,z,ry,lv){ const g=grp(x,0,z,ry);
   const dg=new THREE.Group(); dg.position.set(w/2-.25,top,-d/2+.25); g.add(dg); cyl(.03,.04,.25,'#9d98ad',0,0,0,8,dg);
   const bw=add(new THREE.Mesh(new THREE.SphereGeometry(.2,20,8,0,Math.PI*2,Math.PI-.7,.7),mat('#f6f5fa',{side:THREE.DoubleSide})),dg); bw.position.y=.45; bw.rotation.x=.5; sphere(.025,LAV,0,.42,.08,{},dg);   // 小碟形天線
   const mh=F===3?1.5:1.0; cyl(.018,.03,mh,'#9d98ad',.0,top,-d/2+.15,8,g); for(let k=1;k<4;k++) cyl(.06-.012*k,.06-.012*k,.02,'#9d98ad',0,top+mh*k/4,-d/2+.15,8,g);
-  const bl=sphere(.05,'#ff6b6b',0,top+mh+.04,-d/2+.15,{emissive:0xff3a3a,emissiveIntensity:1},g); anims.push(t=>{ bl.material.emissiveIntensity=(t*1.1%1)<.5?1.5:.1; });   // 天線頂燈會閃
+  sphere(.033,'#a56747',0,top+mh+.025,-d/2+.15,{roughness:.48,metalness:.3},g);
   return g; }
 /* 院子裡的小望遠鏡（三腳架） */
 function tripodScope(x,z,ry=0){ const g=grp(x,.09,z,ry);

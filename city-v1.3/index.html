@@ -246,54 +246,54 @@ body:has(.tree) .pan{display:none}
 import * as THREE from 'three';
 import { AIRPORT_LV, AIRPORT_TOP, airportTap } from './s2_airport.js?v=7';
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
-import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js';
+import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=cityReview1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
-import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=patrol3';
-import { BUILDINGS } from './buildings.js';
+import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
+import { BUILDINGS } from './buildings.js?v=cityReview1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=air1';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
-import { TRASH_LV, trashBlink } from './s1_trash.js';
+import { TRASH_LV, trashBlink } from './s1_trash.js?v=cityReview1';
 import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
-import { binLids, animBinLids } from './s1_trash.js';
-import { addVisitBalloonStand } from './visit-balloon.js';
-import { initLife } from './life.js?v=visit-balloon1';
+import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
+import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
+import { initLife } from './life.js?v=cityReview1';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
 import { buildZoo } from '../zoo-test/site.js?v=3';
-import { buildDinosaurPair } from './dinosaur-park.js?v=3';
+import { buildDinosaurPair } from './dinosaur-park.js?v=cityReview1';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
-import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js';
+import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=cityReview1';
 import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=titanic1';
-import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js';
+import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=cityReview1';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
 import { BOOKSTORE_LV, BOOKSTORE_TOP } from './s2_bookstore.js';
 import { FIRE_HQ_LV, FIRE_HQ_TOP, heliTap, heliCamPull } from './s2_fire_hq.js';
 import { POLICE_HQ_LV, POLICE_HQ_TOP } from './s2_police_hq.js';
 import { ICE_LV, BURGER_LV, JP_LV, FOOD2_TOP } from './s2_food.js';
-import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js';
+import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=cityReview1';
 import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js';
 import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js';
 import { DONUT_LV, DONUT_TOP } from './s2_donut.js';
 import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js';
-import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js';
-import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js';
-import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js';
+import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=cityReview1';
+import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=cityReview1';
+import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=cityReview1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js';
 import { BANK_LV, BANK_TOP } from './s2_civic.js';
-import { ART_LV, ART_TOP } from './s2_art.js';   // 11-19 美術館改成現代風格
-import { GYM_LV, GYM_TOP } from './s3_gym.js?v=joined2';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js';
-import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js';
+import { ART_LV, ART_TOP } from './s2_art.js?v=cityReview1';   // 11-19 美術館改成現代風格
+import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=cityReview1';
+import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=cityReview1';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
 THREE.DefaultLoadingManager.setURLModifier(u=>u.replace('/Textures/','/textures/'));
@@ -592,25 +592,14 @@ function addTag(label,sub,cls,p,onclick,pid){ const b=document.createElement('bu
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 半格建築：z' = a + k·z，把建物背面收到 z≈-1.25（原本貼到 -1.4～-1.84，跟另一半背靠背）；前面最多到 1.6。數字由各建築量出來的前後範圍算的 */
 const HALF_FIT={ breakfast:[.064,.853], clinic:[.30,1], conv:[.27,.944], firestation:[.095,.934], policebox:[.19,1], temple:[.29,1], stationery:[.15,1], bakery:[.59,1], fastfood:[.19,.87], burger:[.19,.87], icecream:[.30,.953], boba:[.04,.95], hotpot:[.30,.953], donut:[.30,.953] };
-const campusTiles=L.canvasTex((ctx,size)=>{
-  ctx.fillStyle='#bdb5a1';ctx.fillRect(0,0,size,size);
-  const colors=['#dfd7c7','#e3dbca','#d9d0be','#e8e0cc'];
-  const w=size/4,h=size/8;
-  for(let j=0;j<8;j++) for(let i=-1;i<=4;i++){
-    ctx.fillStyle=colors[(i+j*3+4)%4];
-    ctx.fillRect(i*w+(j%2)*w/2+2,j*h+2,w-4,h-4);
-  }
-});
-const campusPaving=new THREE.MeshStandardMaterial({map:campusTiles,roughness:.92});
+const campusPaving=L.mat('#ded6c6',{roughness:.92});
 function campusBase(group,halfDistance){
   const edge=H/2,a=halfDistance,r=R;
   const corners=[[-a+edge,r/2],[-a,r],[-a-edge,r/2],[-a-edge,-r/2],[-a,-r],
     [-a+edge,-r/2],[a-edge,-r/2],[a,-r],[a+edge,-r/2],[a+edge,r/2],[a,r],[a-edge,r/2]];
   const shape=new THREE.Shape(corners.map(([x,z])=>new THREE.Vector2(x,-z)));
   const base=slab(shape,.111,-.015,campusPaving);
-  base.name='Connected two-hex tile foundation';
-  const pos=base.geometry.attributes.position,uv=base.geometry.attributes.uv;
-  for(let i=0;i<pos.count;i++) uv.setXY(i,pos.getX(i)*1.15,pos.getZ(i)*1.15);
+  base.name='Connected two-hex foundation';
   group.add(base);
 }
 
@@ -860,7 +849,7 @@ canvas.addEventListener('pointerup',e=>{
 let fly=null;
 function flyTo(pos,t){ stopFollow();
   const tg=pos?new THREE.Vector3(pos.x,t==='aquarium'?2.0:t==='mall'?2.4:1.2,pos.z+(t==='school'?-.6:0)):HOME.target.clone();
-  const p=pos?tg.clone().add(t==='music'?new THREE.Vector3(3.7,3.7,7.4):t==='aquarium'?new THREE.Vector3(4,4.5,9.2):(t==='dino'||t==='zoo')?new THREE.Vector3(5.1,8.8,canvas.clientWidth<canvas.clientHeight?23:17):t==='school'?new THREE.Vector3(7,15,14):t==='airport'?new THREE.Vector3(3,10,20):new THREE.Vector3(9,12,17)):HOME.pos.clone();
+  const p=pos?tg.clone().add(t==='music'?new THREE.Vector3(2.7,3.2,5.25):t==='aquarium'?new THREE.Vector3(4,4.5,9.2):(t==='dino'||t==='zoo')?new THREE.Vector3(5.1,8.8,canvas.clientWidth<canvas.clientHeight?23:17):t==='school'?new THREE.Vector3(7,15,14):t==='airport'?new THREE.Vector3(3,10,20):new THREE.Vector3(9,12,17)):HOME.pos.clone();
   fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:tg,p1:p,k:0};
 }
 /* ---------- 點到人物：鏡頭拉近、跟著他走（家長 11-19 17:18）；點別的地方、按「看全城」或箭頭就停 ---------- */
@@ -948,7 +937,7 @@ renderer.setAnimationLoop(()=>{
   const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;
   followTick(dt);
   if(fly){ fly.k=Math.min(1,fly.k+dt*1.6); const e=1-Math.pow(1-fly.k,3); controls.target.lerpVectors(fly.t0,fly.t1,e); camera.position.lerpVectors(fly.p0,fly.p1,e); if(fly.k>=1) fly=null; } fitNear();
-  const musicNear=updateMusic(camera.position,groupOf[musicPid]);
+  const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
   if(musicControls.hidden===musicNear) musicControls.hidden=!musicNear;
   if(!reduce){
     /* 家長 11-25 17:14：海浪平常幾乎看不到（只有一開始看全城時看得到）→ 只有鏡頭拉遠看全城時才動，而且每 3 格才算 1 次 */

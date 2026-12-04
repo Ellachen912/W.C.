@@ -89,13 +89,13 @@ function roof(cx,cz,ry,RW,RD,RH,{window=true}={}){ const hw=RW/2; prism(RW,RD,RH
   /* 家長 11-26 還是會閃：屋頂本身已經有瓦片貼圖，上面再貼一條條很細的瓦片線，遠看會一直閃 → 細線拿掉，只留瓦片貼圖 */
   rbox(.1,.07,RD+.04,TERRA2,cx,ry+RH-.04,cz,.02);
   const fw=RW-.3, fh=RH*fw/RW, sh=new THREE.Shape(); sh.moveTo(-fw/2,0); sh.lineTo(fw/2,0); sh.lineTo(0,fh); sh.closePath();
-  const gm=add(new THREE.Mesh(new THREE.ShapeGeometry(sh),mat(PLASTER))); gm.position.set(cx,ry+.005,cz+RD/2+.015);
-  if(window){ const rw=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,24),mat(WOOD)); rw.position.set(cx,ry+.27,cz+RD/2+.02); add(rw);
-    const gl=new THREE.Mesh(new THREE.CircleGeometry(.12,24),mat('#ffd59a',{emissive:new THREE.Color('#ffb85a'),emissiveIntensity:.25})); gl.position.set(cx,ry+.27,cz+RD/2+.012); add(gl);
-    for(const a of [0,Math.PI/2]){ const b=rbox(.24,.02,.01,WOOD,cx,ry+.26,cz+RD/2+.022,.003); b.rotation.z=a; } }
-  else { for(let i=-1;i<=1;i++) rbox(.03,.14,.01,WOOD,cx+i*.09,ry+.14,cz+RD/2+.015,.003); } }
+  const gm=add(new THREE.Mesh(new THREE.ShapeGeometry(sh),mat(PLASTER))); gm.position.set(cx,ry+.005,cz+RD/2+.040);
+  if(window){ const rw=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,24),mat(WOOD)); rw.position.set(cx,ry+.27,cz+RD/2+.062); add(rw);
+    const gl=new THREE.Mesh(new THREE.CircleGeometry(.12,24),mat('#ffd59a',{emissive:new THREE.Color('#ffb85a'),emissiveIntensity:.25})); gl.position.set(cx,ry+.27,cz+RD/2+.053); add(gl);
+    for(const a of [0,Math.PI/2]){ const b=rbox(.24,.02,.01,WOOD,cx,ry+.26,cz+RD/2+.073,.003); b.rotation.z=a; } }
+  else { for(let i=-1;i<=1;i++) rbox(.03,.14,.01,WOOD,cx+i*.09,ry+.14,cz+RD/2+.060,.003); } }
 function door(dx,fz,Y){ rbox(.42,.78,.05,TEAL,dx,Y+.14,fz+.01,.01); rbox(.3,.36,.02,mat('#ffd59a',{emissive:new THREE.Color('#ffb85a'),emissiveIntensity:.25}),dx,Y+.5,fz+.04,.004); sphere(.025,'#c9a35a',dx+.13,Y+.46,fz+.05);
-  rbox(.5,.06,.12,WOOD,dx,Y+.92,fz+.04,.01); }
+  rbox(.5,.06,.12,WOOD,dx,Y+.93,fz+.056,.01); }
 function pot(x,z,Y){ cyl(.13,.1,.22,'#b4472a',x,Y,z,12); sphere(.15,'#58b06a',x,Y+.32,z,{flatShading:true}); for(const [a,b] of [[.07,.05],[-.06,.08],[.02,-.08]]) sphere(.035,'#ff8fa3',x+a,Y+.42,z+b); }
 function lamp(lx,Y,fz){ rbox(.03,.25,.03,'#2b2b2b',lx,Y+.85,fz+.12,.004); sphere(.06,mat('#fff3c4',{emissive:new THREE.Color('#ffe08a'),emissiveIntensity:.5}),lx,Y+.82,fz+.18); }
 
@@ -120,7 +120,7 @@ function lv2(){ halfPad(); const Y=.1, D=1.5, cz=-.9, fz=cz+D/2;
   // 左：主屋（二樓高度、山牆＋圓窗）；右：側翼（矮一點、大展示櫥窗）
   const W1=2.1, c1=-.8, h1=1.5, W2=1.75, c2=1.1, h2=1.2;
   rbox(W1+W2+.12,.12,D+.1,'#b9a98a',(c1+c2)/2,Y,cz,.02);
-  rbox(W1,h1,D,wallMat(W1,h1),c1,Y+.12,cz,.02); rbox(W2,h2,D,wallMat(W2,h2),c2,Y+.12,cz+.02,.02);
+  rbox(W1,h1,D,wallMat(W1,h1),c1,Y+.12,cz,.02); rbox(W2,h2,D,wallMat(W2,h2),c2,Y+.12,cz-.035,.02);
   for(const x of [c1-W1/2+.04,c1+W1/2-.02,c2+W2/2-.04]) rbox(.08,x===c2+W2/2-.04?h2:h1,.08,WOOD,x,Y+.12,fz+.01,.01);
   rbox(W1+.04,.08,.08,WOOD,c1,Y+.12+h1-.08,fz+.01,.01); rbox(W2+.04,.08,.08,WOOD,c2,Y+.12+h2-.08,fz+.01,.01); rbox(W1+W2,.06,.06,WOOD,(c1+c2)/2,Y+.14,fz+.01,.01);
   archWin(c1-.55,Y+.32,fz+.01,.5,.75); door(c1+.5,fz,Y);                                           // 左：拱形窗＋藍綠門

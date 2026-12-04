@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as L from './lib.js';
-import {addDinoTrain,addBalloonArea} from './dino-attractions.js';
+import {addDinoTrain,addBalloonArea} from './dino-attractions.js?v=cityReview1';
 
 const loader=new GLTFLoader();
 
@@ -38,12 +38,39 @@ const exhibits=[
 ];
 function ground(lot) {
   slab(lot,hex(4.2),.25,-.255,'#ae8764');
-  slab(lot,hex(4.2),.055,-.005,'#e6cfab');
-  slab(lot,hex(3.9),.025,.041,'#81b76e');
+  slab(lot,hex(4.2),.101,-.005,'#ded6c6');
+}
+function parkBoundary(lot) {
+  const edge=group(lot,'Timber safety fence and hedges');
+  const corners=hex(4.01);
+  for(let i=0;i<6;i++){
+    const [ax,az]=corners[i], [bx,bz]=corners[(i+1)%6];
+    // Openings at the public entrance and the signed east-side crossing.
+    const spans=i===1?[[0,.31],[.69,1]]:i===5?[[0,.42],[.67,1]]:[[0,1]];
+    for(const [from,to] of spans){
+      const length=Math.hypot(bx-ax,bz-az)*(to-from);
+      const n=Math.ceil(length/.49);
+      const point=t=>[ax+(bx-ax)*t,az+(bz-az)*t];
+      for(const y of [.23,.39]){
+        const [x0,z0]=point(from), [x1,z1]=point(to);
+        branch(edge,[x0,y,z0],[x1,y,z1],.023,'#886247');
+      }
+      for(let j=0;j<=n;j++){
+        if(j===n&&to===1) continue;
+        const [x,z]=point(from+(to-from)*j/n);
+        L.cyl(.038,.054,.41,'#956749',x,.084,z,6,edge);
+        if(j%2===1&&j<n){
+          const scale=j%3===1?1:.72;
+          rock(edge,x*1.012,.20,z*1.012,.16*scale,.14*scale,.135*scale,'#6f985c');
+          rock(edge,x*1.016+.071,.16,z*1.016,.12,.085,.10,'#91ac6e');
+        }
+      }
+    }
+  }
 }
 function terrain(lot,displayBase) {
   if(displayBase) ground(lot);
-  trail(lot,[[0,3.61,.36],[-.05,2.94,.36],[-.13,2.43,.48],[-.03,1.94,.48],[.18,1.39,.40],[.09,.86,.39],[.03,.32,.37],[.08,-.23,.38],[.09,-.78,.45],[.17,-1.20,.43]]);
+  parkBoundary(lot);
   const previousRoot=L.ROOT;
   L.setRoot(lot);
   const sign='#b87b50';
@@ -163,7 +190,10 @@ function pterosaur(lot) {
 function museum(lot,displayBase) {
   if(displayBase) ground(lot);
   const plaster='#e7ae74', trim='#815747', glass='#3f8c82';
-  trail(lot,[[0,3.61,.47],[0,2.95,.56],[0,1.50,.83]]);
+  for(const side of [-1,1]) for(let i=0;i<6;i++){
+    const x=side*(.83+i*.205), z=3.27-Math.max(0,Math.abs(x)-1.6)*.55;
+    rock(lot,x,.19+(i%2)*.024,z,.16,.124,.15,i%2?'#72955e':'#8eac72');
+  }
   const previousRoot=L.ROOT;
   L.setRoot(lot);
   L.rbox(4.20,.19,3.20,'#ab7958',0,.062,-.21,.09,lot);

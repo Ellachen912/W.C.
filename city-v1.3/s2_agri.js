@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { add, anims, canvasTex, cyl, hexPad, rbox } from './lib.js';
+import { add, anims, cyl, hexPad, rbox } from './lib.js';
 
 import { kit } from './s1_kit.js';
 
@@ -7,7 +7,7 @@ const frame='#367d6b', trim='#235c56', ivory='#f8efdb';
 const box=(w,h,d,c,x,y,z,p)=>rbox(w,h,d,c,x,y,z,.025,p);
 
 function blenderModel(level){
-  const url=new URL(`./models/agri/agri-lv${level}.glb?v=patrol1`,import.meta.url);
+  const url=new URL(`./models/agri/agri-lv${level}.glb?v=crops2`,import.meta.url);
   kit(url.href,0,0,{then:model=>{
     // Blender 的座標已對齊底座，保留匯出的原點。
     model.parent.position.set(0,0,0);
@@ -24,32 +24,39 @@ function blenderModel(level){
   }});
 }
 
-const signFace=canvasTex((ctx,size)=>{
-  ctx.fillStyle='#ad7946';
-  ctx.fillRect(0,0,size,size);
-  ctx.strokeStyle='#875c39';
-  ctx.lineWidth=4;
-  for(const y of [.18,.49,.83]){
-    ctx.beginPath();
-    ctx.moveTo(0,size*y);
-    ctx.bezierCurveTo(size*.3,size*(y-.09),size*.7,size*(y+.07),size,size*(y-.04));
-    ctx.stroke();
-  }
-  ctx.fillStyle='#fff2cf';
-  ctx.font='bold 35px "PingFang TC", "Microsoft JhengHei", sans-serif';
-  ctx.textAlign='center';
-  ctx.textBaseline='middle';
-  ctx.fillText('木星智慧溫室',size/2,size/2);
-});
-const signMaterial=new THREE.MeshBasicMaterial({map:signFace});
+const signCanvas=document.createElement('canvas');
+signCanvas.width=512;
+signCanvas.height=160;
+const signContext=signCanvas.getContext('2d');
+signContext.fillStyle='#885a36';
+signContext.fillRect(0,0,512,160);
+signContext.strokeStyle='#bc8958';
+signContext.lineWidth=6;
+signContext.strokeRect(12,12,488,136);
+signContext.fillStyle='#fff2cf';
+signContext.font='bold 69px "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+signContext.textAlign='center';
+signContext.textBaseline='middle';
+signContext.fillText('木星智慧溫室',256,82);
+const signFace=new THREE.CanvasTexture(signCanvas);
+signFace.colorSpace=THREE.SRGBColorSpace;
+signFace.anisotropy=4;
+signFace.userData.keep=true;
+const signMaterial=new THREE.MeshBasicMaterial({map:signFace,toneMapped:false});
 
 function woodenSign(level){
-  const x=-1.49, z=level===1?2.19:1.78;
-  box(.11,.63,.11,'#805436',x,.07,z);
-  box(.94,.29,.065,'#9e6a39',x,.53,z);
-  const face=add(new THREE.Mesh(new THREE.PlaneGeometry(.88,.23),signMaterial));
-  face.position.set(x,.675,z+.034);
-  face.castShadow=false;
+  const x=-1.64, z=level===1?2.36:2.25;
+  box(.11,.68,.11,'#805436',x,.07,z);
+  box(1.17,.37,.08,'#805436',x,.53,z);
+  for(const side of [-1,1]){
+    const face=add(new THREE.Mesh(new THREE.PlaneGeometry(1.10,.33),signMaterial));
+    face.name='木星智慧溫室招牌';
+    face.position.set(x,.715,z+side*.054);
+    face.rotation.y=side===1?0:Math.PI;
+    face.castShadow=false;
+    face.receiveShadow=false;
+    face.userData.noBake=true;
+  }
 }
 
 const dropShape=new THREE.OctahedronGeometry(1);

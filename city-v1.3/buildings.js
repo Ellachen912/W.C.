@@ -1,7 +1,7 @@
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
 import { tiledHip, tiledGable, ionicCol } from './lib.js';
-import { CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, spinners, texMat, textPlate, tree } from './lib.js';
+import { CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
 
 /* ---------- 學校共用零件：紅磚牆＋米白飾帶＋藍色四坡屋頂（學校主題色），每一級都看得出是同一棟長大 ---------- */
 export function brickHall(cx,cz,w,d,h,{floors=1,roofH=.7,over=.3,skip=0,sideWins=true}={}){
@@ -103,7 +103,9 @@ export function civicDome(x,z,y,r,{drumH=.4,ribs=0,colRing=false,top='flag',gold
   if(top==='flag'){ flag(x,z,.7,'city',t-.02); return t+.7; }
   cyl(.05,.09,.36,GOLDM(),x,t-.04,z,16);
   const jy=t+.32+.36;
-  const J=add(new THREE.Mesh(new THREE.SphereGeometry(.36,48,32),new THREE.MeshStandardMaterial({map:jupiterTex,roughness:.7}))); J.position.set(x,jy,z); spinners.push(J);
+  const J=add(new THREE.Mesh(new THREE.SphereGeometry(.36,48,32),new THREE.MeshStandardMaterial({map:jupiterTex,roughness:.7}))); J.position.set(x,jy,z);
+  J.userData.moving=1;
+  anims.push(t=>{ J.rotation.y=t*.44; });
   const orbit=add(new THREE.Mesh(new THREE.TorusGeometry(.54,.018,8,64),GOLDM())); orbit.position.set(x,jy,z); orbit.rotation.x=Math.PI/2-.35;
   for(const a of [0,2.1,4.2]) sphere(.04,'#fff3c4',x+Math.cos(a)*.54,jy+Math.sin(a)*.54*Math.sin(.35),z+Math.sin(a)*.54*Math.cos(.35),{emissive:0xffe08a,emissiveIntensity:.4});
   return jy+.4;
@@ -150,18 +152,25 @@ export function H3(){
 }
 /* 草叢圍牆（市政廳 Lv4 起）：圓角綠色樹籬＋一顆顆葉團＋小花；只做橫向或縱向的直線 */
 export function hedge(x1,z1,x2,z2,{h=.34,t=.28,flower='#ffd166'}={}){
-  const cx=(x1+x2)/2, cz=(z1+z2)/2, w=Math.abs(x2-x1)+t, d=Math.abs(z2-z1)+t;
-  rbox(w,h,d,'#4f9f55',cx,0,cz,.1);
-  const alongX=Math.abs(x2-x1)>=Math.abs(z2-z1), len=alongX?w:d, n=Math.max(2,Math.round(len/.2));
-  for(let i=0;i<n;i++){ const u=-len/2+(i+.5)*len/n, px=alongX?cx+u:cx, pz=alongX?cz:cz+u;
-    const b=add(new THREE.Mesh(new THREE.IcosahedronGeometry(t*.62,1),mat(i%2?'#5fb35a':'#6cc064',{flatShading:true,roughness:.9}))); b.position.set(px,h-.02,pz); b.scale.set(1,.7,1);
-    if(flower&&i%3===1) sphere(.032,flower,px+(alongX?0:t*.5),h+.06,pz+(alongX?t*.5:0)); }
+  const length=Math.hypot(x2-x1,z2-z1), n=Math.max(2,Math.ceil(length/(t*.67)));
+  const colors=['#618e52','#557d47','#639754','#739e5f'];
+  for(let i=0;i<=n;i++){
+    const u=i/n, px=x1+(x2-x1)*u, pz=z1+(z2-z1)*u;
+    const phase=i*2.39996+x1;
+    const b=add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(colors[i%4],{flatShading:true,roughness:.94})));
+    b.position.set(px+Math.sin(phase)*t*.14,h*.48+Math.cos(phase)*h*.10,pz+Math.sin(phase*.83)*t*.14);
+    b.scale.set(t*(.55+(i%3)*.07),h*(.46+(i%4)*.04),t*(.56+(i%2)*.1));
+    b.rotation.y=phase;
+    if(flower&&i%4===1) sphere(.025,flower,px+.045,h*.85,pz+.055);
+  }
 }
 /* 六角形樹籬：沿著六角格內縮的邊排，前面（+z）中間留大門（家長 11-13：底盤要貼合六角格） */
 function hexHedge(Rh,gate,o={}){ const h=o.h||.34, t=o.t||.28;
   for(let i=0;i<6;i++){ const a1=i*Math.PI/3, a2=(i+1)*Math.PI/3, p1=[Rh*Math.cos(a1),Rh*Math.sin(a1)], p2=[Rh*Math.cos(a2),Rh*Math.sin(a2)];
     const segs=(i===1)?[[p1,[gate,p1[1]]],[[-gate,p1[1]],p2]]:[[p1,p2]];                // i=1 是前面那條邊（60°～120°）
-    for(const [A,B] of segs){ const cx=(A[0]+B[0])/2, cz=(A[1]+B[1])/2, len=Math.hypot(B[0]-A[0],B[1]-A[1])+t*.6; const m=rbox(len,h,t,'#4f9f55',cx,0,cz,.1); m.rotation.y=-Math.atan2(B[1]-A[1],B[0]-A[0]); } } }
+    for(const [A,B] of segs) hedge(A[0],A[1],B[0],B[1],{h,t,flower:o.flower||null});
+  }
+}
 function gatePost(x,z,tall=.55,gold=false){ rbox(.22,tall,.22,STONE_TRIM,x,0,z,.04); rbox(.28,.06,.28,'#ebe5d8',x,tall,z,.02); sphere(.07,gold?GOLDM():'#fff3c4',x,tall+.12,z,gold?{}:{emissive:0xffe08a,emissiveIntensity:.35}); }
 export function H4(){
   plaza('#f5f0e6','#e9e1d2',12,3,-2.04,1.15);
@@ -271,15 +280,17 @@ export function court(cx,cz,L=2.4,W=1.2){
 }
 // 跑道：紅色三條跑道、白色分道線、中間綠草地（外圈是半圓頭的長圓形）
 export function track(cx,cz,L=1.1,R1=.85,R2=1.1){      // 地面板的頂面約在 y=.06，所以跑道要疊得比它高
-  ringFlat(L,0,R1,'#7cc35e',cx,cz,0,.08);
-  ringFlat(L,R1,R2,'#d9785e',cx,cz,0,.09);
+  const top=.106;
+  ringFlat(L,0,R1,'#7cc35e',cx,cz,.090,top-.09);
+  ringFlat(L,R1,R2,'#d9785e',cx,cz,.090,top-.09);
   const w=(R2-R1)/3;
-  ringFlat(L,R1+w-.008,R1+w+.008,'#ffffff',cx,cz,0,.096);
-  ringFlat(L,R1+2*w-.008,R1+2*w+.008,'#ffffff',cx,cz,0,.096);
-  ringFlat(L,R2-.012,R2,'#ffffff',cx,cz,0,.096);
-  rbox(.04,.008,R2-R1,'#ffffff',cx+L*.6,.092,cz+(R1+R2)/2,.003);       // 起跑線
+  const line=(inner,outer)=>ringFlat(L,inner,outer,'#ffffff',cx,cz,top-.001,.006);
+  line(R1+w-.008,R1+w+.008);
+  line(R1+2*w-.008,R1+2*w+.008);
+  line(R2-.023,R2-.009);
+  rbox(.034,.006,R2-R1-.019,'#ffffff',cx+L*.6,top+.010,cz+(R1+R2)/2-.005,.002);
 }
-function courtOnGrass(cx,cz){ const prev=ROOT, g=new THREE.Group(); g.position.y=.08; prev.add(g); setRoot(g); court(cx,cz); setRoot(prev); }
+function courtOnGrass(cx,cz){ const prev=ROOT, g=new THREE.Group(); g.position.y=.106; prev.add(g); setRoot(g); court(cx,cz); setRoot(prev); }
 const SZ=-1.95;     // 操場（球場／跑道）中心：永遠在校舍後面
 export function S1(){
   const prev=ROOT, g=new THREE.Group(); g.position.z=1.25; prev.add(g); setRoot(g);   // 校舍整體往前移，留出後面的操場空地

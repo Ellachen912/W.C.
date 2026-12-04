@@ -1,7 +1,7 @@
 /* Winston City 第二階段：火車站（1 格，南邊交通區）＋繞地圖外圍一圈的鐵路（家長 2026-11-18 12:40 同意）
    Lv1 小車站：木造小站（深咖啡木頭＋米白窗框＋灰黑屋頂）、一個月台、兩節橘色電車繞城一圈（家長 11-18 12:57 車廂改橘色）
    Lv2 大車站：深咖啡木牆＋灰黑屋頂的兩層樓（和小車站同色調）＋中間鐘塔「木星車站」、兩個月台＋第二條軌道、天橋；站前廣場停公車；三節電車，第二條軌道停一列等待的電車
-   Lv3 高鐵站：玻璃大廳＋白色拱形玻璃頂罩住月台，「木星高鐵站」；白底橘條子彈列車（車站有橘色點綴）和電車兩班交替進站
+   Lv3 高鐵站：玻璃大廳＋白色拱形玻璃頂罩住月台，「木星高鐵站」；白底橘條子彈列車（車站有橘色點綴）
    鐵路：蓋了火車站才出現。外圍一圈圓角長方形，全部在 50 格外面；跨過河兩次（西北、西南各一座紅色鐵橋），
          碼頭前用低矮木橋跨過碼頭水道（有碼頭才有水道）。火車每次經過車站都會停一下再開走。
    座標：車站群組以格子中心為原點、正門朝 +z（朝鐵路）。鐵路群組用世界座標。
@@ -147,13 +147,13 @@ export function buildRail({lv,stationX,pier}){ initPath(); const G=new THREE.Gro
   }
   /* 家長 11-19 23:50：第二條軌道拿掉。Lv2 只留一個月台，天橋也拿掉，升級的是站房本身 */
   const sx=stationX, uS=uSouth(sx);
-  // 火車：Lv1 兩節電車；Lv2 三節電車＋第二條軌道停一列；Lv3 子彈列車＋電車兩班交替
-  const RUN=42, DWELL=5, TC=RUN+DWELL, sets=[];
-  const mk=list=>{ list.forEach(c=>G.add(c)); list.links=list.slice(1).map(()=>{ const k=link(); G.add(k); return k; }); return list; };
-  if(lv===1) sets.push({cars:mk([tramCar(),tramCar()]),ph:0});
-  if(lv===2) sets.push({cars:mk([tramCar(),tramCar(),tramCar()]),ph:0});
-  if(lv>=3){ sets.push({cars:mk([bulletCar(1),bulletCar(0),bulletCar(-1)]),ph:0}); sets.push({cars:mk([tramCar(),tramCar()]),ph:TC/2}); }
-  for(const s of sets){ s.len=s.cars.reduce((a,c)=>a+c.userData.len+.12,0)-.12; s.stop=uS+s.len/2; }   // 車頭停在車站中間往前半列車長
+  // 依站型選一列車：兩節電車、三節電車，或高鐵。
+  const RUN=42, DWELL=5;
+  const cars=lv>=3?[bulletCar(1),bulletCar(0),bulletCar(-1)]:Array.from({length:lv===1?2:3},tramCar);
+  const links=cars.slice(1).map(()=>link());
+  G.add(...cars,...links);
+  const trainLength=cars.reduce((length,car)=>length+car.userData.len+.12,0)-.12;
+  const stop=uS+trainLength/2;
   /* 家長 11-26 14:24：鐵路西邊（河邊）、北邊（山腳）、東邊（海邊）各加一個簡單的小站，火車每站停一下。
      小站蓋在鐵軌靠城市那一側的草地上（西邊那站如果靠河就改到另一側），不碰到六角格 */
   const a=R.x1-R.x0-2*R.r, b=R.z1-R.z0-2*R.r, q=Math.PI*R.r/2, zm=(R.z0+R.z1)/2;
@@ -177,8 +177,8 @@ export function buildRail({lv,stationX,pier}){ initPath(); const G=new THREE.Gro
     for(const k of [...ks,LEN]){ const len=k-prev, dur=Math.max(4,RUN*len/LEN); legs.push({f0:prev,len,dur,dwell:k===LEN?DWELL:HALT}); prev=k; } }
   const TC2=legs.reduce((s2,l)=>s2+l.dur+l.dwell,0);
   const fAt=tau=>{ for(const l of legs){ if(tau<l.dur) return l.f0+l.len*ease(tau/l.dur); tau-=l.dur; if(tau<l.dwell) return l.f0+l.len; tau-=l.dwell; } return LEN; };
-  for(const s2 of sets) s2.ph=s2.ph?TC2/2:0;
-  const step=t=>{ for(const s of sets){ const tau=((t+s.ph)%TC2+TC2)%TC2; placeTrain(s.cars,s.stop+fAt(tau),.12,s.cars.links); } };
+  const trainU=t=>stop+fAt(((t%TC2)+TC2)%TC2);
+  const step=t=>placeTrain(cars,trainU(t),.12,links);
   step(0); anims.push((t)=>step(STN.fixT!=null?STN.fixT:t));
   /* 平交道（家長 11-19 23:44）：碼頭的人行道穿過鐵軌的地方；火車靠近就放下柵欄、紅燈交替閃 */
   if(pier){ const cx=pier.x, uC=uSouth(cx), cz=R.z1, cross=[];
@@ -216,9 +216,9 @@ export function buildRail({lv,stationX,pier}){ initPath(); const G=new THREE.Gro
       rbox(2.4,.09,.09,'#f4f1ea',-1.2,-.045,0,.02,piv);
       for(let i=0;i<4;i++) rbox(.3,.1,.1,'#c8382e',-.4-i*.6,-.05,0,.02,piv);
       cross.push({piv,m1:LM1,m2:LM2,bm:BM}); }
-    anims.push((t,dt)=>{ const tt=STN.fixT!=null?STN.fixT:t; let near=false;
-      for(const st of sets){ const tau=((tt+st.ph)%TC2+TC2)%TC2, f=fAt(tau);
-        let d=Math.abs((((st.stop+f)-uC)%LEN+LEN)%LEN); d=Math.min(d,LEN-d); if(d<11) near=true; }
+    anims.push((t,dt)=>{ const tt=STN.fixT!=null?STN.fixT:t;
+      let d=Math.abs((((trainU(tt)-uC)%LEN)+LEN)%LEN);
+      const near=Math.min(d,LEN-d)<11;
       const want=near?0:1.42, k=Math.min(1,(dt||.016)*2.4), fl=near?(Math.sin(tt*7)>0?1:0):0;
       for(const c of cross){ c.piv.rotation.z+=(want-c.piv.rotation.z)*k;
         c.m1.emissiveIntensity=.12+fl*1.6; c.m2.emissiveIntensity=.12+(1-fl)*(near?1.6:0);

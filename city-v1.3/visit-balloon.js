@@ -4,7 +4,7 @@ import {add, mat, rbox} from './lib.js';
 export const BALLOON_STANDS={
   dino:[-1.34,2.13],
   aquarium:[-1.38,2.72],
-  zoo:[-.86,3.34],
+  zoo:[-.97,1.49],
 };
 const colors={dino:'#e98561',aquarium:'#509fb4',zoo:'#e7ad58'};
 const knots={dino:[.051,-.118],aquarium:[-.029,-.119],zoo:[.038,-.121]};
