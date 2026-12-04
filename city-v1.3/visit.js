@@ -8,7 +8,7 @@
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
 import { artLv } from './data.js';
-import { LIST } from './visits/index.js?v=mall1';
+import { LIST } from './visits/index.js?v=airport1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
