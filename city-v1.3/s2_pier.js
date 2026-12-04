@@ -1,7 +1,7 @@
 /* Winston City 第二階段：碼頭（1 格，南邊海邊的交通區；家長 2026-11-18 10:40 同意規劃）
    Lv1 小漁港：木頭棧橋、小漁船、魚箱和漁網、繫船柱、漁具小倉庫
    Lv2 客運碼頭：加紅白燈塔、候船室（招牌「木星碼頭」）、白色渡輪靠岸
-   Lv3 貨運港：加貨櫃起重機（吊車會慢慢來回）、一排彩色貨櫃、大貨輪；燈塔的燈會轉
+   Lv3 貨運港：加貨櫃起重機（吊車會慢慢來回）、一排彩色貨櫃、大貨輪；燈塔的燈會轉（12-04 起 Lv2 也轉）
    主題色：海軍藍＋白，加一點紅（燈塔、救生圈）。
    格子裡：後半是比地面高的碼頭石岸，前半挖成港池（海水），船停在港池裡。座標：格子中心為原點，正門朝 +z（前面）。
    六角格是平頂（左右尖），可用範圍約 ±3.4。 */
@@ -91,8 +91,14 @@ function lighthouse(x,z,lv){ const g=grp(x,QH,z);
   cyl(.3,.3,.06,NAVYD,0,.18+H,0,24,g); for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; cyl(.012,.012,.16,'#ffffff',Math.cos(a)*.27,.24+H,Math.sin(a)*.27,4,g); } cyl(.28,.28,.02,'#ffffff',0,.4+H,0,24,g);
   const lamp=cyl(.15,.15,.3,'#fff3c4',0,.24+H,0,16,g); lamp.material=mat('#fff3c4',{emissive:0xffd060,emissiveIntensity:lv>=3?.9:.5,transparent:true,opacity:.9});
   const cap=add(new THREE.Mesh(new THREE.ConeGeometry(.24,.26,20),mat(RED)),g); cap.position.y=.54+H+.13; sphere(.04,GOLD,0,.54+H+.3,0,{metalness:.5},g);
-  if(lv>=3){ const beam=new THREE.Mesh(new THREE.ConeGeometry(.16,1.6,16,1,true),new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));   // 會轉的光束
-    const bg=new THREE.Group(); bg.position.y=.39+H; g.add(bg); beam.rotation.z=Math.PI/2; beam.position.x=.85; bg.add(beam); anims.push(t=>{ bg.rotation.y=t*1.2; }); }
+  /* 家長 12-04：要像真正的燈塔，光會旋轉。兩道方向相反的細長光束（越遠越淡）繞著燈室掃過；燈本身也跟著閃亮。Lv2 慢、Lv3 快 */
+  const bg=new THREE.Group(); bg.position.y=.24+H+.06; g.add(bg);
+  const BL=2.6, cv=document.createElement('canvas'); cv.width=4; cv.height=64; { const c=cv.getContext('2d'), gr=c.createLinearGradient(0,0,0,64); gr.addColorStop(0,'#ffffff'); gr.addColorStop(1,'#000000'); c.fillStyle=gr; c.fillRect(0,0,4,64); }
+  const aT=new THREE.CanvasTexture(cv), bMat=new THREE.MeshBasicMaterial({color:0xfff0a0,alphaMap:aT,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide});   // 越遠越淡（alphaMap 沿錐長漸層）
+  for(let k=0;k<2;k++){ const geo=new THREE.ConeGeometry(.26,BL,20,1,true); geo.translate(0,-BL/2,0); geo.rotateZ(Math.PI/2);   // 尖端在燈、往 +x 張開
+    const beam=new THREE.Mesh(geo,bMat); beam.rotation.y=k*Math.PI; bg.add(beam); }
+  const sp=lv>=3?1.3:.9;
+  anims.push(t=>{ bg.rotation.y=-t*sp; lamp.material.emissiveIntensity=(lv>=3?.9:.6)+.35*Math.abs(Math.sin(t*sp)); });
   return g; }
 /* 候船室（Lv2 起）：白牆、藍色屋頂、大玻璃、時鐘、招牌嵌在牆上；旁邊一道登船橋 */
 function terminal(x,z){ const g=grp(x,QH,z);
