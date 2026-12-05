@@ -235,7 +235,7 @@ body:has(.tree) .pan{display:none}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <button id="tmB" type="button" hidden style="display:none">測試模式</button><!-- 家長 11-13 13:37：正式版，測試模式按鈕藏起來（程式保留） -->
-<div id="tmW"><button data-n="0" type="button">白天</button><button data-n=".5" type="button">傍晚</button><button data-n="1" type="button">晚上</button><button data-w="sun" type="button">晴</button><button data-w="rainbow" type="button">彩虹</button><button data-w="rain" type="button">雨</button><button id="tmRt" type="button">顯示路線</button><button id="tmGoB" type="button">叫人去這棟</button><button id="tmFace" type="button">表情</button><button id="tmChat" type="button">聊天</button></div>
+<div id="tmW"><button data-n="0" type="button">白天</button><button data-n=".5" type="button">傍晚</button><button data-n="1" type="button">晚上</button><button data-w="sun" type="button">晴</button><button data-w="rainbow" type="button">彩虹</button><button data-w="rain" type="button">雨</button><button id="tmRt" type="button">顯示路線</button><button id="tmGoB" type="button">叫人去這棟</button><button id="tmFace" type="button">表情</button><button id="tmChat" type="button">聊天</button><button id="tmAll" type="button">全部蓋好</button></div>
 <div id="tmc" aria-label="這棟升降級"><button id="tmD" type="button" aria-label="降一級">−</button><b id="tmL"></b><button id="tmU" type="button" aria-label="升一級">＋</button><button id="tmX" type="button" aria-label="拆掉" class="x2">拆</button></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"></div>
 <nav class="dock" aria-label="主要功能">
@@ -799,6 +799,13 @@ function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].o
   /* 11-27 A-0：人物進建築的測試按鈕（顯示路線、叫人去這棟（先點一棟建築）、表情、聊天） */
   { const V=()=>LIFE&&LIFE.visits, flash=(b,t)=>{ const o=b.dataset.t||(b.dataset.t=b.textContent); b.textContent=t; setTimeout(()=>b.textContent=o,2200); };
     document.getElementById('tmRt').onclick=e=>{ const on=V()&&V().showRoutes(); e.target.classList.toggle('on',!!on); };
+    /* 12-05 家長：測試模式一鍵把每一種建築都蓋上去（找第一塊能蓋的地；最高級；放不下的會列出來） */
+    document.getElementById('tmAll').onclick=e=>{ if(!SB.on) return flash(e.target,'先進測試模式');
+      const B=S.b, have=new Set(Object.values(B).map(r=>r.t)), miss=[];
+      const order=Object.keys(TYPES).filter(t=>!TYPES[t].previewOnly&&!have.has(t)).sort((a,b)=>{ const w=t=>TYPES[t].size===2?0:TYPES[t].size==='half'?2:1; return w(a)-w(b); });
+      for(const t of order){ const pid=Object.keys(PLOTS).find(pid=>!canPlace(B,t,pid).why); if(!pid){ miss.push(TYPES[t].name); continue; }
+        const r=canPlace(B,t,pid); B[pid]={t,lv:TYPES[t].maxLv||1}; if(r.occ&&r.occ.length) B[pid].occ=r.occ; }
+      setHi([]); renderCity(); flash(e.target,miss.length?'有 '+miss.length+' 種放不下':'全部蓋好了'); if(miss.length&&UI.toast) UI.toast('放不下：'+miss.join('、')); };
     document.getElementById('tmGoB').onclick=e=>{ const pid=tmSel||selPid; flash(e.target,pid&&V()?V().sendTo(pid):'先點一棟建築'); };
     document.getElementById('tmFace').onclick=()=>V()&&V().faceTest();
     document.getElementById('tmChat').onclick=e=>{ const n=V()?V().chatTest():0; flash(e.target,n?n+' 組聊天':'附近沒有人'); }; }
