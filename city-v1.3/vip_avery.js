@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { M, add } from './people.js';
-import { VSCALE, wrapUp, pickCap, SHIRT, pickA, preserveVipJoints, installVipActions } from './vip_common.js';
+import { VSCALE, wrapUp, pickCap, SHIRT, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
 import { buildExpressions, expressionController } from './vip_expressions.js';
 export function makeAvery(){
 const mSkin=M('#f2c4a2',{roughness:.6})   /* 家長 11-27 12:54：原本 #ffdcc6 太白，改成居民清單的膚色 */, mHair=M('#503b32',{roughness:.78,side:THREE.DoubleSide}), mDress=M('#cbbdf5',{roughness:.65,side:THREE.DoubleSide})   /* 家長 11-26 19:15：裙子固定粉紫色（樣張原本的顏色），不隨機 */,
@@ -50,8 +50,12 @@ const armL=arm(.118), armR=arm(-.118);
 const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
 const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
 const HR=.23;
-add(face,new THREE.SphereGeometry(HR,28,20),mSkin);
-const P=(yaw,pitch,rad=HR)=>new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad);
+const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
+const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
+const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
+for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
+hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
+const P=(yaw,pitch,rad=HR)=>shapeHeadPoint(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad));
 function onHead(obj,yaw,pitch,rad=HR){ const p=P(yaw,pitch,rad); obj.position.copy(p); obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.clone().normalize()); face.add(obj); return obj; }
 const wrap=(m,rz=0)=>{ const g=new THREE.Group(); g.add(m); g.rotation.z=rz; return g; };
 const eyes=[],normalLashes=[];
@@ -76,7 +80,7 @@ function sweptLock(y0,p0,y1,p1,w){const pos=[],idx=[],N=40,K=20;for(let i=0;i<=N
 // Hair flow integrated into continuous shell to eliminate overlapping seams.
 // 兔耳髮箍
 const band=new THREE.Group(); band.rotation.x=.1; face.add(band);
-const BR=HR*1.22; add(band,new THREE.TorusGeometry(BR,.034,10,40,Math.PI*.92),mFur,[0,0,0],[0,0,Math.PI*.04]);
+const BR=HR*1.22; add(band,new THREE.TorusGeometry(BR,.018,10,40,Math.PI*.92),mFur,[0,0,0],[0,0,Math.PI*.04]);
 const ears=[]; for(const s of [-1,1]){ const g=new THREE.Group(); g.position.set(s*.1,Math.sqrt(BR*BR-.01)-.01,0); g.rotation.z=-s*.2; band.add(g); ears.push(g);
   add(g,new THREE.SphereGeometry(1,20,16),mFur,[0,.13,0],[0,0,0],[.06,.145,.034]);
   add(g,new THREE.SphereGeometry(1,20,16),mPink,[0,.125,.024],[0,0,0],[.034,.105,.014]); }

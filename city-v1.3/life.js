@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
 import { TALK, PEOPLE_TALK } from './texts.js';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
-import { makeMayor, makeAvery } from './people_vip.js';
+import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
 import { createVisits } from './visit.js?v=visit-cityReview1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js';
 
@@ -102,20 +102,21 @@ class Walker{
     const an=this.anc(); if(an&&Math.hypot(N[this.a].x-an.x,N[this.a].z-an.z)>this.rad&&Math.random()<.85){ let m=null,md=1e9; for(const e of c){ const d=Math.hypot(N[e.to].x-an.x,N[e.to].z-an.z); if(d<md){ md=d; m=e; } } c=[m]; }
     const w=c.map(e=>!e.cross?1:e.cross.zebra?1.3:.4); let r=Math.random()*w.reduce((a,b)=>a+b,0), k=0; while(k<c.length-1&&(r-=w[k])>0) k++;
     this.edge=c[k]; this.b=c[k].to; }
-  update(dt,rain){ const N=this.W.nodes, A=N[this.a], B=N[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1, o=this.P.obj;
+  update(dt,rain,pace=this.speed,paired=false){ const N=this.W.nodes, A=N[this.a], B=N[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1, o=this.P.obj;
     if(this.wave>0) this.wave-=dt; else if(this.wait>0) this.wait-=dt; this.waveCD-=dt; if(this.hold>0) this.hold-=dt; if(this.faceT>0) this.faceT-=dt;
     const moving=this.wait<=0&&this.wave<=0&&!(this.hold>0)&&this.a!==this.b;   /* hold：停下來打招呼、聊天（11-27 A-0） */
-    if(moving) this.t+=dt*this.speed/len;
+    if(moving) this.t+=dt*pace/len;
     if(this.t>=1){ this.t=0; this.prev=this.a; this.a=this.b;
-      if(liveDist(N[this.a])>LIVE_R*2){ this.place(); return this.update(0,rain); }          // 離城市太遠（離開畫面外）就直接挪回有建築的那一區
-      this.pick(); if(!this.edge||!this.edge.cross) if(Math.random()<.18) this.wait=1+Math.random()*2.5; return this.update(0,rain); }
+      if(liveDist(N[this.a])>LIVE_R*2){ this.place(); return this.update(0,rain,pace,paired); }          // 離城市太遠（離開畫面外）就直接挪回有建築的那一區
+      this.pick(); if(!this.edge||!this.edge.cross) if(Math.random()<.18) this.wait=1+Math.random()*2.5; return this.update(0,rain,pace,paired); }
     const ux=dx/len, uz=dz/len, cross=this.edge&&this.edge.cross, side=cross?0:.05;
     let px=A.x+dx*this.t-uz*side, pz=A.z+dz*this.t+ux*side;
     if(this.out&&!cross&&A.hex){ const ox=px-A.hex.x, oz=pz-A.hex.z, l=Math.hypot(ox,oz)||1; px+=ox/l*this.out; pz+=oz/l*this.out; }   // 往馬路那一側偏，離建築遠一點
-    o.position.set(px,cross?ROAD_Y:SW_Y,pz);
+    if(paired){const d=Math.hypot(px-o.position.x,pz-o.position.z),f=d?Math.min(1,dt*pace/d):0;o.position.x+=(px-o.position.x)*f;o.position.z+=(pz-o.position.z)*f;o.position.y=cross?ROAD_Y:SW_Y;}else o.position.set(px,cross?ROAD_Y:SW_Y,pz);
     let yaw=Math.atan2(ux,uz); if((this.wave>0||this.hold>0)&&this.face) yaw=Math.atan2(this.face.x-o.position.x,this.face.z-o.position.z);
-    let d=yaw-o.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); o.rotation.y+=d*Math.min(1,dt*8);
-    if(moving) this.ph+=dt*this.speed*25/this.scale;
+    let d=yaw-o.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); o.rotation.y+=paired?THREE.MathUtils.clamp(d,-dt*.5,dt*.5):d*Math.min(1,dt*8);
+    if(paired)return;
+    if(moving) this.ph+=dt*pace*25/this.scale;
     if(this.cheer>0) this.cheer-=dt;
     const st=this.st?{...this.st}:{}; if(!st.face&&this.faceT>0) st.face=this.faceV; if(this.faceForce) st.face=this.faceForce;   /* 11-27 A-0：送動作、表情給 A-1／A-2 */
     this.P.anim(dt,{walk:moving,ph:this.ph,wave:this.wave>0&&!(this.cheer>0),rain,cheer:this.cheer>0,...st}); }
@@ -575,7 +576,30 @@ export function initLife(ctx){
   let clock=0;
   let paused=false;
   function lineup(x,z){ paused=true; people.forEach((p,i)=>{ p.obj.position.set(x+(i-(people.length-1)/2)*.42,SW_Y,z); p.obj.rotation.y=0; p.anim(0,{walk:false,ph:0,wave:false,rain:false}); }); }
-  function update(dt,t,v3,W2,H2){
+  const HAND_GAP=.31; let handWalk=null; const handTarget=new THREE.Vector3();
+  function prepareHandWalk(){
+    const ok=avery&&mayor&&avery.mode==='follow'&&!VISIT&&!duo&&!mayor.vis&&!avery.vis&&mayor.wave<=0&&!mayor.soc&&!avery.soc&&!(mayor.cheer>0)&&!(avery.cheer>0)&&W.kind!=='rain';
+    if(!ok){handWalk=null;return;} if(handWalk)return;
+    const m=mayor.P.obj,a=avery.P.obj; if(m.position.distanceTo(a.position)>1.25||mayor.edge?.cross)return;
+    const y=m.rotation.y; let side=Math.sign((a.position.x-m.position.x)*Math.cos(y)-(a.position.z-m.position.z)*Math.sin(y))||1;
+    if(!mayor.P.canHoldHand(side)||!avery.P.canHoldHand(-side))side=-side;
+    if(!mayor.P.canHoldHand(side)||!avery.P.canHoldHand(-side))return;
+    handWalk={side,joined:false,weight:0,lastM:null};
+  }
+  function handWalkPace(){if(!handWalk?.joined)return 0;const a=WALK.nodes[mayor.a],b=WALK.nodes[mayor.b],q=Math.atan2(b.x-a.x,b.z-a.z)-mayor.P.obj.rotation.y;return Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.06?0:avery.speed;}
+  function stepHandWalk(dt,raining){
+    const h=handWalk,m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y,tx=m.position.x+Math.cos(y)*h.side*HAND_GAP,tz=m.position.z-Math.sin(y)*h.side*HAND_GAP;
+    const dx=tx-a.position.x,dz=tz-a.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*avery.speed);
+    if(h.joined&&d>.08){h.joined=false;h.weight=0;} if(d>.006){a.position.x+=dx/d*step;a.position.z+=dz/d*step;a.position.y=m.position.y;}
+    if(d<=Math.max(.012,step+.003)){a.position.set(tx,m.position.y,tz);h.joined=true;}
+    const turn=Math.atan2(Math.sin(y-a.rotation.y),Math.cos(y-a.rotation.y));a.rotation.y+=turn*Math.min(1,dt*8);
+    const moved=h.lastM?Math.hypot(m.position.x-h.lastM.x,m.position.z-h.lastM.z):0;h.lastM={x:m.position.x,z:m.position.z};const walking=moved>dt*.025;if(walking)mayor.ph+=moved*25/avery.scale;
+    if(h.joined){const ph=mayor.ph||0;mayor.P.anim(dt,{walk:walking,ph,rain:raining,stride:.8});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});handTarget.set((m.position.x+a.position.x)/2,m.position.y+.201,(m.position.z+a.position.z)/2);mayor.P.holdHand(h.side,handTarget,h.weight);avery.P.holdHand(-h.side,handTarget,h.weight);h.weight=Math.min(1,h.weight+dt*4);}
+    else{mayor.P.anim(dt,{walk:false,ph:mayor.ph,rain:raining});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});}
+  }
+  function finishFollow(at){handWalk=null;avery.mode='home';avery.anchor=hexAnchor('mayor');avery.rad=5;avery.modeT=25+Math.random()*20;avery.place(at.x,at.z);}
+  function previewHandWalk(){if(!mayor||!avery||mayor.vis||avery.vis)return null;avery.mode='follow';avery.modeT=9999;handWalk={side:1,joined:true,weight:1,lastM:null};const m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y;a.position.set(m.position.x+Math.cos(y)*HAND_GAP,m.position.y,m.position.z-Math.sin(y)*HAND_GAP);a.rotation.y=y;return mayor.P;}
+  function update(dt,t,v3,W2,H2){  function update(dt,t,v3,W2,H2){
     clock=t;
     for(const p of people) if(p.tag){ v3.setFromMatrixPosition(p.obj.matrixWorld); v3.y+=p.h*1.25; v3.project(camera); p.tag.style.display=v3.z<1?'block':'none'; p.tag.style.left=((v3.x+1)/2*W2)+'px'; p.tag.style.top=((1-v3.y)/2*H2)+'px'; }
     if(paused) return;
@@ -584,14 +608,16 @@ export function initLife(ctx){
     // 車和人：工作車沒有對應建築時不出現
     syncLive(); syncCampusStreets(); syncAirportStreets(); syncZebra(); syncPeople(dt); const raining=W.kind==='rain';
     VIS.update(dt); VIS.social(dt,raining,farView); VIS.faceTick(dt); VIS.refresh(ver());
-    for(const w of walkers){ if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; w.update(dt,raining); }
-    if(mayor&&avery){ visitTick(dt); if(!paused){ tripTick(dt); soloTick(dt); duoTick(dt,raining); } }
+    prepareHandWalk();
+    for(const w of walkers){ if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else w.update(dt,raining); }
+    if(mayor&&avery){ visitTick(dt); if(!paused){ tripTick(dt); soloTick(dt); if(!handWalk||handWalk.joined) duoTick(dt,raining); } }
     if(mayor){ const mp=mayor.P.obj.position, tr=mayor.trail, last=tr[tr.length-1]; if(!mayor.vis&&(!last||Math.hypot(mp.x-last.x,mp.z-last.z)>.02)){ tr.push({x:mp.x,y:mp.y,z:mp.z,r:mayor.P.obj.rotation.y}); if(tr.length>160) tr.shift(); }
-      for(const w of walkers){ if(w===mayor||w===avery||w.waveCD>0||w.wave>0||w.vis||w.soc) continue; const p=w.P.obj.position; if(!VISIT&&!mayor.vis&&Math.hypot(p.x-mp.x,p.z-mp.z)<.9){ w.wave=1.6; w.waveCD=25+Math.random()*20; w.face=mp.clone(); w.faceV='laugh'; w.faceT=1.6; if(mayor.wave<=0){ mayor.wave=1.2; mayor.face=p.clone(); } } } }   // 市長經過，居民揮手、市長也揮手
+      for(const w of walkers){ if(w===mayor||w===avery||w.waveCD>0||w.wave>0||w.vis||w.soc) continue; const p=w.P.obj.position; if(!handWalk&&!VISIT&&!mayor.vis&&Math.hypot(p.x-mp.x,p.z-mp.z)<.9{ w.wave=1.6; w.waveCD=25+Math.random()*20; w.face=mp.clone(); w.faceV='laugh'; w.faceT=1.6; if(mayor.wave<=0){ mayor.wave=1.2; mayor.face=p.clone(); } } } }   // 市長經過，居民揮手、市長也揮手
     if(avery&&mayor){ avery.modeT-=dt; const ap=avery.P.obj.position, mp=mayor.P.obj.position;                         // Avery：平常在市長的家附近；有時候走去找市長，跟在旁邊一起走
       if(avery.mode==='home'&&avery.modeT<0){ avery.mode='seek'; avery.anchor=()=>mayor.P.obj.position; avery.rad=.3; avery.modeT=40; }
       else if(avery.mode==='seek'&&!mayor.vis&&(Math.hypot(ap.x-mp.x,ap.z-mp.z)<1.0||avery.modeT<0)){ avery.mode='follow'; avery.modeT=25+Math.random()*20; }
-      else if(avery.mode==='follow'&&duo) averyDuo(dt,raining);
+      else if(avery.mode==='follow'&&duo){ if(handWalk) handWalk=null; averyDuo(dt,raining); }
+      else if(avery.mode==='follow'&&handWalk){ stepHandWalk(dt,raining); if(avery.modeT<0) finishFollow(ap); }
       else if(avery.mode==='follow'){ /* 家長 11-20 23:12：跟市長散步時距離再拉開（.42→.8），而且走在馬路那一側，不貼著建築 */
         // Interpolate the trail by distance, then approach it continuously.
         const tr=mayor.trail; let remaining=.8, k=tr.length-1, q=tr[k];
@@ -600,7 +626,7 @@ export function initLife(ctx){
         if(q){const dx=q.x-ap.x,dz=q.z-ap.z,dist=Math.hypot(dx,dz); const step=Math.min(dist,dt*Math.min(.65,mayor.speed+dist*2));
           if(dist>.008){ap.x+=dx/dist*step;ap.z+=dz/dist*step;moved=step;const o=avery.P.obj,yaw=Math.atan2(dx,dz),delta=yaw-o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*9));} ap.y+=(q.y-ap.y)*(1-Math.exp(-dt*10));}
         const moving=moved>dt*.025; if(moving) avery.ph+=moved*25/avery.scale; if(avery.cheer>0) avery.cheer-=dt; avery.P.anim(dt,{walk:moving,ph:avery.ph,wave:!moving&&mayor.wave>0&&!(avery.cheer>0),rain:raining,cheer:!moving&&avery.cheer>0});
-        if(avery.modeT<0){ avery.mode='home'; avery.anchor=hexAnchor('mayor'); avery.rad=5; avery.modeT=25+Math.random()*20; avery.place(ap.x,ap.z); } } }
+        if(avery.modeT<0) finishFollow(ap); } }
     if(ready) for(const m of movers){ if(m.need){ const on=built(m.need); /* 測試模式也一樣：要有那棟建築才出現 */ m.obj.visible=on; if(!on) continue; } m.update(dt); }
     // 動物
     const nt=night()>.5; for(const a of L.animals) a.night=nt;
@@ -639,5 +665,5 @@ export function initLife(ctx){
       if(bubble.sx==null){ bubble.sx=tx; bubble.sy=ty; } else { const k=Math.min(1,dt*6); bubble.sx+=(tx-bubble.sx)*k; bubble.sy+=(ty-bubble.sy)*k; }
       el.style.left=Math.round(bubble.sx)+'px'; el.style.top=Math.round(bubble.sy)+'px'; } }
   }
-  return { WALK, walkers, visits:VIS, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:pid=>startTrip(pid), solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
+  return { WALK, walkers, visits:VIS, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:pid=>startTrip(pid), solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }

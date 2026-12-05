@@ -80,3 +80,8 @@
 - 12-04 動物園定稿接進遊戲（分支 `zoo-final`）：家長給 `Winston-City-Zoo-Final.zip`（另一個 AI 做的）。`zoo-test/` 整包換成 zip 的 `source/zoo-test/`（site／motion／zoo 更新，新增 animal-care、animal-color、browsing-neck、giraffe-coat、habitat-layout、keeper*、ostrich-neck；動物 glb 和以前完全一樣，授權 `models/LICENSE.txt` 沒動）。`city-v1.3/people.js` 不能整個換（zip 是舊版，會弄丟 12-02 的 `st.up` 抬頭看恐龍）→ 只套用飼育員的差異（UNI、wear、衣服襯衫、`spawnDoll` 多 `skinColor/hairColor`、`pushCart`），並新增 `keeper-hat.js`。lib.js、perf.js 和 zip 一樣沒動。`index.html` 的 buildZoo 快取版本 `?v=2`。`texts.js` zoo 介紹＋城市小知識＋飼育員一句話，`zy.js` 3 筆注音，`thumbs/zoo.png` 重拍。飼育員是園區裡的固定角色（不是會跑出去的居民）。
 
 - 12-04 飼育員當居民（分支 `keeper-resident`，從 main ff59c23 開）：`life.js` ROLES 加 `zoo:['飼育員']`、kind 清單加飼育員；`visit.js` WORK 飼育員→zoo、FREE 飼育員→market／park／icecream／aquarium／dino／mall；`visits/zoo.js` 新增 `work` 群組（inside:true，從大門 [0,3.4] 走進 [0,1.95] 淡出，50~90 秒）；`zoo-test/keeper.js` 加 `setDuty(on)`（下班時隱藏園區裡的飼育員、推車、水壺、水珠）；`index.html` 動物園動畫：城市裡有這位居民時，他在門內（phase 'inside'）才算上班，上班那一刻園區裡的飼育員從頭開始一輪（`update(time,duty.t)`）；城市裡沒有這位居民（人數上限 24 不夠）就一直在園區。audit 檢查大門路線沒穿牆。限制：模擬很慢的環境只驗到「走到門→inside→園區飼育員 duty=true、出來→duty=false」，沒看到園區內完整工作一輪。
+
+## 2026-12-05 正式版移植：主角外觀與牽手同行
+- 正式版 `main` 的市長與 Avery 頭部加入共用圓方下臉輪廓；市長棒球帽固定卡其色並調整帽簷角度；Avery 兔耳髮箍環帶調細。
+- `life.js`、`vip_common.js`：加入 Avery 配合步速與市長牽手同行、轉彎重新靠攏及牽手姿勢控制；網址 `?handwalk=1` 可預覽。
+- 保留 main 原有居民、造訪與雙人活動程式。尚未完成 iPhone／iPad 實機驗收。
