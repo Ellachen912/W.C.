@@ -65,10 +65,28 @@ const armL=arm(.138), armR=arm(-.138);
 
 // 頭
 const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
-const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
+const face=new THREE.Group(); head.add(face); face.scale.set(1.03,.98,1);
 const HR=.23;
-add(face,new THREE.SphereGeometry(HR,28,20),mSkin);
-const P=(yaw,pitch,rad=HR)=>new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad);
+const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
+const shapeHeadPoint=v=>{
+ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1);
+ const lower=smoothHead((-ny-.02)/.52);
+ const chin=smoothHead((-ny-.60)/.30);
+ const cheek=lower*(1-chin);
+ v.x*=1+.10*cheek+.12*chin;
+ v.z*=1+.04*cheek+.05*chin;
+ return v;
+};
+const headGeo=new THREE.SphereGeometry(HR,48,32);
+const hp=headGeo.attributes.position;
+for(let i=0;i<hp.count;i++){
+ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i)));
+ hp.setXYZ(i,v.x,v.y,v.z);
+}
+hp.needsUpdate=true;
+headGeo.computeVertexNormals();
+add(face,headGeo,mSkin);
+const P=(yaw,pitch,rad=HR)=>shapeHeadPoint(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad));
 function onHead(obj,yaw,pitch,rad=HR){ const p=P(yaw,pitch,rad); obj.position.copy(p); obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.clone().normalize()); face.add(obj); return obj; }
 const wrap=(m,rz=0)=>{ const g=new THREE.Group(), i=new THREE.Group(); i.add(m); i.rotation.z=rz; g.add(i); return g; };
 const eyes=[], eyeVariants=[];
@@ -179,10 +197,8 @@ function glowTick(t){
 const CAPFRINGE=[]; // Continuous hair shell already supplies the fringe under the cap.
 
 /* ---------- 棒球帽：貼著頭的六片帽身、往前伸又微微彎的帽簷、頭頂扣子、透氣孔、後面的調整帶、正面小木星 ---------- */
-const CAPC={'藍':['#2b3a68','#212d54','#182140'],'橘':['#f58a2e','#d9661c','#a84c14']};
-const CAPM={c:new THREE.MeshStandardMaterial({roughness:.85,side:THREE.DoubleSide}),d:M('#000',{roughness:.8}),u:M('#000',{roughness:.9})};
-function capColor(k){ const [c,d,u]=CAPC[k]; CAPM.c.color.set(c); CAPM.d.color.set(d); CAPM.u.color.set(u); }
-const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.rotation.x=-.11;
+const CAPM={c:new THREE.MeshStandardMaterial({color:'#B7A273',roughness:.82,side:THREE.DoubleSide}),d:M('#927A50',{roughness:.8}),u:M('#D6C294',{roughness:.82})};
+const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.rotation.x=-.17;
 { const mC=CAPM.c, mD=CAPM.d, mU=CAPM.u;
   const CR=HR*1.1, TH=1.27, ey=CR*Math.cos(TH), er=CR*Math.sin(TH);
   const crown=new THREE.SphereGeometry(CR,64,24,0,Math.PI*2,0,TH);
@@ -232,8 +248,8 @@ const shades=new THREE.Group(); face.add(shades);
   add(shades,new THREE.TubeGeometry(bridge,12,.0075,8,false),mF); }
 
   /* 家長 11-26：上衣、帽子（可能不戴）、表情都隨機；表情過一陣子會換 */
-  const capc=pickCap(), sh=SHIRT[Math.random()<.5?'橘':'白']; mShirt.color.set(sh[0]); mTrim.color.set(sh[1]);
-  const hat=capc!=='不戴'; if(hat) capColor(capc); cap.visible=hat; for(const m of FRINGE) m.visible=!hat; shades.visible=false;
+  const sh=SHIRT[Math.random()<.5?'橘':'白']; mShirt.color.set(sh[0]); mTrim.color.set(sh[1]);
+  const hat=true; cap.visible=true; for(const m of FRINGE) m.visible=false; shades.visible=false;
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
