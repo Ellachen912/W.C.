@@ -67,15 +67,15 @@ const armL=arm(.138), armR=arm(-.138);
 const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
 const face=new THREE.Group(); head.add(face); face.scale.set(1.03,.98,1);
 const HR=.23;
-// Gentle ACNH-inspired contour: full cheeks, a lightly tapered jaw, and a rounded chin.
+// Rounded-square baby-bun contour: broad lower cheeks and a soft, full chin.
 const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
 const shapeHeadPoint=v=>{
  const ny=THREE.MathUtils.clamp(v.y/HR,-1,1);
  const lower=smoothHead((-ny-.02)/.52);
  const chin=smoothHead((-ny-.60)/.30);
  const cheek=lower*(1-chin);
- v.x*=1+.075*cheek-.03*chin;
- v.z*=1+.025*cheek+.015*chin;
+ v.x*=1+.10*cheek+.12*chin;
+ v.z*=1+.04*cheek+.05*chin;
  return v;
 };
 const headGeo=new THREE.SphereGeometry(HR,48,32);const hp=headGeo.attributes.position;for(let i=0;i<hp.count;i++){const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i)));hp.setXYZ(i,v.x,v.y,v.z);}hp.needsUpdate=true;headGeo.computeVertexNormals();add(face,headGeo,mSkin);
