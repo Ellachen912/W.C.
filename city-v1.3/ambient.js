@@ -73,8 +73,7 @@ const SFX={
   firestation:[['消防車',smp('fire-siren',.45)]],
   policebox:[['警車',smp('police-siren',.45)]],
   hospital:[['救護車',smp('hospital-ambulance',.45)]],
-  school:[['鐘聲',(o,t)=>{ [659,523,587,392].forEach((f,i)=>{ osc(o,'sine',f,t+i*.55,.005,.05,.05,1.1); osc(o,'sine',f*2,t+i*.55,.005,.012,.05,.6); }); }],
-          ['粉筆',(o,t)=>{ for(let i=0;i<5;i++) noise(o,t+i*.16+Math.random()*.05,.003,.04,.02,.03,'bandpass',2600,4); }]],
+  school:[['鐘聲',(o,t)=>{ [659,523,587,392].forEach((f,i)=>{ osc(o,'sine',f,t+i*.55,.005,.05,.05,1.1); osc(o,'sine',f*2,t+i*.55,.005,.012,.05,.6); }); }]],   // 12-05 家長：學校只要鐘聲
   library:[['翻書',smp('page-turn',1)],['翻兩頁',smp('page-turn',1,.55)]],
   bookstore:[['翻書',smp('page-turn',1)],['翻兩頁',smp('page-turn',1,.55)]],
   breakfast:[['煎台',(o,t)=>{ noise(o,t,.15,.035,1.6,.5,'highpass',3500,.7); for(let i=0;i<14;i++) noise(o,t+Math.random()*2,.001,.014,.004,.02,'highpass',5000,1); }]],
