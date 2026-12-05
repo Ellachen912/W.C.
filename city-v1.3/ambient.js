@@ -65,7 +65,7 @@ const birds=(o,t)=>{ for(let i=0;i<3+Math.random()*3|0;i++){ const s=t+i*.16+Mat
 const SHOPBELL=[['門鈴',smp('shop-doorbell-a',.8)],['門鈴二',smp('shop-doorbell-b',.8)]];
 const SFX={
   /* 12-05 13:02 家長：只有早餐店、學校的合成聲音合格，其他換成真的錄音。海生館沒有錄音檔，先不放 */
-  zoo:[['小鹿',smp('zoo-deer',.9)],['鳥叫',smp('bird-cardinal',.7)]],
+  zoo:[['小鹿',smp('zoo-deer',.9)]],   // 12-05 家長：動物園只要小鹿叫聲
   aquarium:[['水聲',smp('aquarium-underwater',.7)]],
   dino:[['恐龍吼',smp('dino-growl',.8)]],
   ranch:[['牛',smp('ranch-cow',.9)],['雞',smp('ranch-chicken',.7)]],
