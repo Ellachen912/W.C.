@@ -160,6 +160,7 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 #tmW{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);display:none;flex-wrap:wrap;gap:4px;width:150px;justify-content:flex-end;z-index:6}
 #tmW.on{display:flex}#tmW button{font:inherit;font-size:13px;min-height:32px;min-width:44px;border:0;border-radius:10px;background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 2px 6px rgba(59,53,80,.18)}
 .mtag{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.93);color:#3b3550;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;box-shadow:0 2px 7px rgba(59,53,80,.2);pointer-events:none;white-space:nowrap}   /* 家長 11-20 00:05：市長標示不要紅底 */
+.mtag.tapme{pointer-events:auto;cursor:pointer;padding:5px 13px;font-size:13px}   /* 12-05 家長：市長名牌可以點 */
 .talk{position:absolute;transform:translate(-50%,-100%);width:max-content;background:#fff;border-radius:18px;padding:12px 18px;font-size:21px;color:var(--ink);box-shadow:0 6px 16px rgba(59,53,80,.28);max-width:min(78vw,380px);white-space:normal;pointer-events:none;line-height:2.05}   /* 家長 11-20 23:12：點小人說話的窗口放大（字 15→21） */
 .talk b{display:block;font-size:15px;color:#7a6fa8;line-height:1.4;margin-bottom:2px}
 .talk::after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:#fff}
@@ -245,7 +246,7 @@ body:has(.tree) .pan{display:none}
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
-import { AIRPORT_LV, AIRPORT_TOP, airportTap } from './s2_airport.js?v=snd2';
+import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airport.js?v=campull1';
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=musicSign3';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -264,7 +265,7 @@ import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
 import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=sb17';
+import { initLife } from './life.js?v=mayortap1';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -870,6 +871,7 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])canvas.addEventList
 // Character faces local +Z; its anatomical right is local -X.
 const FOLLOW_AZIMUTH=Math.PI/4, FOLLOW_ELEVATION=8*Math.PI/180, FOLLOW_DISTANCE=3.6;   /* 家長 11-27 12:23：跟著小人物的鏡頭低一點、接近平視（原本 25 度） */
 const followTarget=new THREE.Vector3(), followOffset=new THREE.Vector3(), followWant=new THREE.Vector3();
+window.__wcTapPerson=p=>{ if(p){ lastTap=null; followPerson(p); } };
 function followPerson(p){ fly=null; selPid=null; setHi([]);
   if(!follow) follow={p,enabled:controls.enabled,distance:FOLLOW_DISTANCE,yaw:0,elev:FOLLOW_ELEVATION}; else follow.p=p;
   controls.enabled=false; controls.minDistance=.3; controls.maxPolarAngle=1.46;
@@ -894,7 +896,7 @@ function followTick(dt){
     followOffset.set(Math.sin(dir)*hz,dd*Math.sin(el),Math.cos(dir)*hz);
   } else {
   follow.vang=null;
-  const el=follow.elev, az=FOLLOW_AZIMUTH+follow.yaw, horizontal=follow.distance*Math.cos(el);   /* yaw、elev：拖曳轉出來的角度 */
+  const el=follow.elev, az=FOLLOW_AZIMUTH-follow.yaw,   /* 12-05 家長：左右拖曳的方向要跟大畫面一樣（原本相反） */ horizontal=follow.distance*Math.cos(el);   /* yaw、elev：拖曳轉出來的角度 */
   followOffset.set(-horizontal*Math.sin(az),follow.distance*Math.sin(el),horizontal*Math.cos(az));
   followOffset.applyAxisAngle(THREE.Object3D.DEFAULT_UP,o.rotation.y);
   }
@@ -934,7 +936,7 @@ let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).g
 
 if(new URLSearchParams(location.search).get('handwalk')==='1'){
  const leader=LIFE?.previewHandWalk();
- if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.51; follow.yaw=-FOLLOW_AZIMUTH; follow.focusHeight=.32; followTick(1); controls.update(); }
+ if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.51; follow.yaw=FOLLOW_AZIMUTH; follow.focusHeight=.32; followTick(1); controls.update(); }
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
@@ -986,7 +988,7 @@ renderer.setAnimationLoop(()=>{
   if(bounces.length) shadowDirty=true;
   if(shadowDirty){ renderer.shadowMap.needsUpdate=true; shadowDirty=false; }
   // Adjust framing independently of OrbitControls distance to avoid accumulating zoom.
-  const heliZoom=1/(1+(reduce||follow?0:Math.max(.45*heliCamPull(groupOf[selPid]),1.0*pierCamPull(groupOf[selPid]))));   /* 12-04：船出港繞圈時鏡頭拉遠（碼頭拉得比直升機多，因為船會開到外海） */
+  const heliZoom=1/(1+(reduce||follow?0:Math.max(.45*heliCamPull(groupOf[selPid]),1.0*pierCamPull(groupOf[selPid]),1.1*(curB()[selPid]&&curB()[selPid].t==='airport'?airportCamPull():0))));   /* 12-04：船出港繞圈時鏡頭拉遠（碼頭拉得比直升機多，因為船會開到外海） */
   if(camera.zoom!==heliZoom){ camera.zoom=heliZoom; camera.updateProjectionMatrix(); }
   renderer.render(scene,camera);
   const W=innerWidth,H2=innerHeight;

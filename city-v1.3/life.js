@@ -302,6 +302,9 @@ export function initLife(ctx){
   function addPerson(P,opt){ root.add(P.obj); P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=false; });   /* 家長 11-25 23:10：會動的東西影子會閃 → 小人、車子都不投影子 */ const w=new Walker(P,WALK,opt); P.w=w; people.push(P); walkers.push(w); return w; }
   try{ const M=makeMayor(); M.tag=tagOf('市長'); mayor=addPerson(M,{speed:.2,anchor:hexAnchor('hall'),rad:6,scale:.56}); mayor.trail=[]; }catch(e){ console.warn('mayor',e); }
   try{ const A=makeAvery(); avery=addPerson(A,{speed:.18,anchor:hexAnchor('mayor'),rad:5,scale:.45,out:.12,avoid:marketHex}); avery.mode='home'; avery.modeT=20+Math.random()*15; }catch(e){ console.warn('avery',e); }
+  /* 12-05 家長：市長常常點不到 → ①點人的隱形方塊放大（市長、Avery）②頭上的「市長」名牌也可以點 */
+  for(const w of [mayor,avery]) if(w&&w.P.hit) w.P.hit.scale.set(2.4,1.5,2.4);
+  if(mayor&&mayor.P.tag){ const t=mayor.P.tag; t.classList.add('tapme'); t.addEventListener('pointerdown',e=>e.stopPropagation()); t.addEventListener('pointerup',e=>{ e.stopPropagation(); if(mayor.P.obj.visible&&window.__wcTapPerson) window.__wcTapPerson(talk(mayor.P)); }); }
   /* ---------- 移交 11-26：市長和 Avery 一起到戶外休息（取自 courtyard-preview-v2，接上真的城市道路） ----------
      市長的家 Lv5：沿人行道走到門口 → 走進左邊涼亭 → 一起坐白色雙人石椅 → 兩人坐定後 10 秒 → 平滑起身 → 繞噴水池一圈 → 回門口人行道，接回原本的路。
      市政廳 Lv2、3、5：坐廣場長椅 10 秒 → 在廣場走一走（Lv5 繞噴水池）→ 回人行道。不進室內。
@@ -562,7 +565,8 @@ export function initLife(ctx){
 
   /* ---------- 點路上的人：說一句話 ---------- */
   const ray=new THREE.Raycaster(); let bubble=null;
-  function pick(r){ const hits=r.intersectObjects(people.filter(p=>p.obj.visible).map(p=>p.hit),false);   /* 11-27：走進建築（淡掉）的人點不到 */ if(!hits.length) return false; const p=people.find(x=>x.hit===hits[0].object);
+  function pick(r){ const hits=r.intersectObjects(people.filter(p=>p.obj.visible).map(p=>p.hit),false);   /* 11-27：走進建築（淡掉）的人點不到 */ if(!hits.length) return false; return talk(people.find(x=>x.hit===hits[0].object)); }
+  function talk(p){ if(!p) return false;
     /* 家長 11-20 23:12：市長的話只有市長會說（原本「市長的家」蓋好後，TALK.mayor 會混進一般居民的話裡） */
     const B=curB(), types=[...new Set(Object.values(B).map(x=>x.t))].filter(t=>TALK[t]&&t!=='mayor'); const role=p.d&&p.d.cur, rain=W.kind==='rain';
     let pool, who='';
@@ -666,5 +670,5 @@ export function initLife(ctx){
       if(bubble.sx==null){ bubble.sx=tx; bubble.sy=ty; } else { const k=Math.min(1,dt*6); bubble.sx+=(tx-bubble.sx)*k; bubble.sy+=(ty-bubble.sy)*k; }
       el.style.left=Math.round(bubble.sx)+'px'; el.style.top=Math.round(bubble.sy)+'px'; } }
   }
-  return { WALK, walkers, visits:VIS, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:pid=>startTrip(pid), solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
+  return { talk, WALK, walkers, visits:VIS, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:pid=>startTrip(pid), solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }

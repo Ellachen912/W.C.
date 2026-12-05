@@ -324,6 +324,9 @@ function airport(){
 
 /* 家長 12-04：點機場，飛機才會動（起飛、繞城市一圈、降落）。index.html 的 tapBuilding 呼叫 airportTap()。 */
 const FL={F:null,on:false,t:0,t0:0}; let snd=null;
+/* 12-05 家長：點飛機起飛時鏡頭自己拉遠（跟碼頭開船一樣），降落前慢慢拉回來 */
+const sm01=x=>{ x=Math.min(1,Math.max(0,x)); return x*x*(3-2*x); };
+export function airportCamPull(){ if(!FL.on) return 0; const e=FL.t-FL.t0; return sm01(e/4)*(1-sm01((e-(FLIGHT_END-6))/5)); }
 export function airportTap(){ if(!FL.F||FL.on) return false; FL.on=true; FL.t0=FL.t; if(window.__wcSfx){ window.__wcSfx('airplane-takeoff',.8,0); window.__wcSfx('airplane-landing',.7,FLIGHT_END-8); }   /* 12-05：起飛、降落改用真的錄音 */
   else if(!window.__wcMuted) try{ (snd??=createAirportSound()).start(); }catch(e){} return true; }
 const LV=(id,name,fn)=>[[id,name,()=>fn(),'double']];
