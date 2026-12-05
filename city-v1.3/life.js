@@ -121,6 +121,19 @@ class Walker{
     this.P.anim(dt,{walk:moving,ph:this.ph,wave:this.wave>0&&!(this.cheer>0),rain,cheer:this.cheer>0,...st}); }
 }
 
+// Limit the approach by the distance to the target and the space around Winston.
+function averyApproach(from,winston,target,dt,pace){
+  const dx=target.x-from.x, dz=target.z-from.z, distance=Math.hypot(dx,dz);
+  if(distance<.008) return 0;
+  const ux=dx/distance, uz=dz/distance;
+  const sx=from.x-winston.x, sz=from.z-winston.z, gap=Math.hypot(sx,sz);
+  const toward=sx*ux+sz*uz<0;
+  const room=toward?Math.max(0,gap-.63):Infinity;
+  const step=Math.min(distance,room,dt*Math.min(pace,distance*1.65));
+  if(step>0){ from.x+=ux*step; from.z+=uz*step; }
+  return step;
+}
+
 /* ---------- 走路／開車的東西 ---------- */
 class Mover{
   constructor(obj,nodes,{speed=.5,side=.32,allow=null,kind='walk',p=null}={}){ Object.assign(this,{obj,nodes,speed,side,allow,kind,p});
@@ -350,7 +363,7 @@ export function initLife(ctx){
     if(!duo){ if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow'||rain||mayor.wave>0||(mayor.edge&&mayor.edge.cross)) return; duoT-=dt; if(duoT>0) return; duoT=40+Math.random()*20;
       if(avery.P.obj.position.distanceTo(mayor.P.obj.position)>1.3) return;
       const mp=mayor.P.obj.position, h=WALK.nodes[mayor.a]&&WALK.nodes[mayor.a].hex; let dx=0, dz=1; if(h){ dx=mp.x-h.x; dz=mp.z-h.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l; }
-      duo={kind:duoForce||(Math.random()<.5?'chat':'dance'), t:0, dur:6+Math.random()*4, spot:new THREE.Vector3(mp.x+dx*.45,mp.y,mp.z+dz*.45), laugh:Math.random()<.5?mayor:avery}; mayor.hold=duo.dur+.3; return; }
+      duo={kind:duoForce||(Math.random()<.5?'chat':'dance'), t:0, dur:6+Math.random()*4, spot:new THREE.Vector3(mp.x+dx*.72,mp.y,mp.z+dz*.72), laugh:Math.random()<.5?mayor:avery}; mayor.hold=duo.dur+.3; return; }
     duo.t+=dt; const end=duo.t>=duo.dur||rain||VISIT||mayor.vis;
     if(end){ duo=null; mayor.hold=0; mayor.st=null; mayor.face=null; avery.st=null; return; }
     const mp=mayor.P.obj.position, ap=avery.P.obj.position; mayor.hold=Math.max(mayor.hold,.2); mayor.face=ap.clone();
@@ -358,9 +371,10 @@ export function initLife(ctx){
       if(duo.kind==='dance') me.st={act:'dance',look,face:'laugh'};
       else { const spk=Math.floor(duo.t/3.5)%2===0?mayor:avery; me.st={act:'chat',talk:spk===me,look,face:'smile'}; if(duo.t>duo.dur-1.5&&duo.laugh===me){ me.st.face='laugh'; me.st.cover=true; } } } }
   /* Avery 在聊天、跳舞時：走到市長靠馬路那一側，面向市長 */
-  function averyDuo(dt,raining){ const ap=avery.P.obj.position, q=duo.spot, dx=q.x-ap.x, dz=q.z-ap.z, d=Math.hypot(dx,dz), o=avery.P.obj; let moved=0;
-    if(d>.01){ const st=Math.min(d,dt*.35); ap.x+=dx/d*st; ap.z+=dz/d*st; moved=st; }
-    const mp=mayor.P.obj.position, yaw=moved>dt*.02?Math.atan2(dx,dz):Math.atan2(mp.x-ap.x,mp.z-ap.z), dl=yaw-o.rotation.y; o.rotation.y+=Math.atan2(Math.sin(dl),Math.cos(dl))*(1-Math.exp(-dt*8));
+  function averyDuo(dt,raining){ const ap=avery.P.obj.position, mp=mayor.P.obj.position, q=duo.spot;
+    const dx=q.x-ap.x, dz=q.z-ap.z, o=avery.P.obj;
+    const moved=averyApproach(ap,mp,q,dt,avery.speed);
+    const yaw=moved>dt*.02?Math.atan2(dx,dz):Math.atan2(mp.x-ap.x,mp.z-ap.z), dl=yaw-o.rotation.y; o.rotation.y+=Math.atan2(Math.sin(dl),Math.cos(dl))*(1-Math.exp(-dt*8));
     if(moved>dt*.02){ avery.ph+=moved*25/avery.scale; avery.P.anim(dt,{walk:true,ph:avery.ph,wave:false,rain:raining}); }
     else avery.P.anim(dt,{walk:false,ph:avery.ph,wave:false,rain:raining,...(avery.st||{})}); }
   function startVisit(kind){ if(VISIT||!mayor||!avery||mayor.vis||avery.vis||duo) return false; const B=curB(), list=kind?[kind]:Object.keys(COURT);
@@ -594,11 +608,15 @@ export function initLife(ctx){
       else if(avery.mode==='follow'&&duo) averyDuo(dt,raining);
       else if(avery.mode==='follow'){ /* 家長 11-20 23:12：跟市長散步時距離再拉開（.42→.8），而且走在馬路那一側，不貼著建築 */
         // Interpolate the trail by distance, then approach it continuously.
-        const tr=mayor.trail; let remaining=.8, k=tr.length-1, q=tr[k];
+        const tr=mayor.trail; let remaining=.94, k=tr.length-1, q=tr[k];
         while(k>0){const u=tr[k],v=tr[k-1],len=Math.hypot(u.x-v.x,u.z-v.z); if(len>=remaining&&len>0){const f=remaining/len;q={x:u.x+(v.x-u.x)*f,y:u.y+(v.y-u.y)*f,z:u.z+(v.z-u.z)*f};break;} remaining-=len;q=v;k--;}
         let moved=0;
-        if(q){const dx=q.x-ap.x,dz=q.z-ap.z,dist=Math.hypot(dx,dz); const step=Math.min(dist,dt*Math.min(.65,mayor.speed+dist*2));
-          if(dist>.008){ap.x+=dx/dist*step;ap.z+=dz/dist*step;moved=step;const o=avery.P.obj,yaw=Math.atan2(dx,dz),delta=yaw-o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*9));} ap.y+=(q.y-ap.y)*(1-Math.exp(-dt*10));}
+        if(q){
+          const dx=q.x-ap.x,dz=q.z-ap.z;
+          moved=averyApproach(ap,mp,q,dt,mayor.speed*1.2);
+          if(moved>dt*.025) turnTo(avery.P.obj,Math.atan2(dx,dz),dt);
+          ap.y+=(q.y-ap.y)*(1-Math.exp(-dt*10));
+        }
         const moving=moved>dt*.025; if(moving) avery.ph+=moved*25/avery.scale; if(avery.cheer>0) avery.cheer-=dt; avery.P.anim(dt,{walk:moving,ph:avery.ph,wave:!moving&&mayor.wave>0&&!(avery.cheer>0),rain:raining,cheer:!moving&&avery.cheer>0});
         if(avery.modeT<0){ avery.mode='home'; avery.anchor=hexAnchor('mayor'); avery.rad=5; avery.modeT=25+Math.random()*20; avery.place(ap.x,ap.z); } } }
     if(ready) for(const m of movers){ if(m.need){ const on=built(m.need); /* 測試模式也一樣：要有那棟建築才出現 */ m.obj.visible=on; if(!on) continue; } m.update(dt); }
