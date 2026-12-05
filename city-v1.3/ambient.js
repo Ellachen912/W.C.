@@ -49,13 +49,11 @@ function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGa
 const birds=(o,t)=>{ for(let i=0;i<3+Math.random()*3|0;i++){ const s=t+i*.16+Math.random()*.06, f=2400+Math.random()*1400; osc(o,'sine',f,s,.01,.05,.03,.08,f*1.35); } };
 const SFX={
   zoo:[['鳥叫',birds],
-       ['大象',(o,t)=>{ const x=osc(o,'sawtooth',420,t,.12,.07,.5,.4,620,1300); vib(x,t,6,18,1.1); }],
-       ['獅子',(o,t)=>{ osc(o,'sawtooth',95,t,.25,.09,.5,.6,70,420); noise(o,t,.25,.05,.5,.6,'lowpass',380); }],
-       ['猴子',(o,t)=>{ for(let i=0;i<4;i++) osc(o,'triangle',700+i*60,t+i*.13,.01,.06,.04,.07,1100+i*60); }]],
+       ['大象',(o,t)=>{ const x=osc(o,'sawtooth',420,t,.12,.07,.5,.4,620,1300); vib(x,t,6,18,1.1); }]],   /* 12-05：園裡只有大象、長頸鹿、鴕鳥、鹿，獅子、猴子拿掉 */
   dino:[['恐龍吼',(o,t)=>{ const x=osc(o,'sawtooth',110,t,.3,.1,.6,.9,55,520); vib(x,t,9,6,1.8); noise(o,t,.3,.06,.6,.9,'bandpass',300,1.2,160); }],
         ['腳步',(o,t)=>{ for(let i=0;i<2;i++){ osc(o,'sine',62,t+i*.7,.005,.16,.05,.4,40); noise(o,t+i*.7,.005,.04,.02,.2,'lowpass',200); } }]],
   ranch:[['牛',(o,t)=>{ const x=osc(o,'sawtooth',135,t,.15,.08,.55,.35,105,700); vib(x,t,4,3,1); }],
-         ['羊',(o,t)=>{ const x=osc(o,'sawtooth',330,t,.05,.06,.45,.2,300,1400); vib(x,t,7.5,25,.8); }],
+         ['豬',(o,t)=>{ for(let i=0;i<2;i++){ const x=osc(o,'sawtooth',190,t+i*.32,.02,.07,.12,.08,150,900); noise(o,t+i*.32,.02,.025,.12,.08,'bandpass',500,2); } }],   /* 12-05：牧場沒有羊，換成豬 */
          ['雞',(o,t)=>{ for(let i=0;i<4;i++) osc(o,'square',650+Math.random()*250,t+i*.11,.005,.025,.03,.05,900,1800); }]],
   train:[['汽笛',(o,t)=>{ osc(o,'sine',370,t,.08,.07,.7,.4); osc(o,'sine',466,t,.08,.06,.7,.4); osc(o,'triangle',740,t,.08,.015,.7,.4); }],
          ['喀噠',(o,t)=>{ for(let i=0;i<4;i++) for(const d of [0,.12]) noise(o,t+i*.42+d,.003,.08,.01,.06,'bandpass',1800,2); }]],
