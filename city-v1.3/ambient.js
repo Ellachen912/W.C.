@@ -46,7 +46,7 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
 /* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
-const SFX_V='3', bufs=new Map(), loading=new Map();
+const SFX_V='4', bufs=new Map(), loading=new Map();
 function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
   fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
 function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
