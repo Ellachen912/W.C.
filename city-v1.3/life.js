@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
-import { HAS } from './ambient.js?v=12';
+import { HAS } from './ambient.js?v=13';
 import { TALK, PEOPLE_TALK } from './texts.js';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';

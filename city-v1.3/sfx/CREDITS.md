@@ -16,7 +16,7 @@
 | zoo-deer.mp3 | 動物園 | l3hrja，deer-baby-calling-for-mama-233035 |
 | ranch-chicken.mp3 | 牧場 | wings_of_freedom，chicken-sound-402826 |
 | page-turn.mp3 | 圖書館、書店 | xpmonster，turning-page-in-a-book-419580 |
-| temple-bell.mp3 | 廟 | mandakimdk，big-bellburmese-367944 |
+| temple-bell.mp3 | 廟 | kalsstockmedia，church-temple-bell-gong-dong-sound-effect-3-241681（12-05 換新） |
 | hotpot-boil.mp3 | 火鍋店 | freesound_community，boiling-water-sound-62556 |
 | fire-siren.mp3 | 消防站、消防總局 | freesound_community，fire-truck-siren-29900 |
 | bird-cardinal.mp3 | 動物園、公園 | freesound_community，cardinal-37075 |

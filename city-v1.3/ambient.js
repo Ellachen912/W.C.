@@ -46,7 +46,7 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
 /* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
-const SFX_V='1', bufs=new Map(), loading=new Map();
+const SFX_V='2', bufs=new Map(), loading=new Map();
 function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
   fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
 function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
@@ -79,7 +79,7 @@ const SFX={
   bookstore:[['翻書',smp('page-turn',1)],['翻兩頁',smp('page-turn',1,.55)]],
   breakfast:[['煎台',(o,t)=>{ noise(o,t,.15,.035,1.6,.5,'highpass',3500,.7); for(let i=0;i<14;i++) noise(o,t+Math.random()*2,.001,.014,.004,.02,'highpass',5000,1); }]],
   hotpot:[['滾湯',smp('hotpot-boil',.9)]],
-  temple:[['廟鐘',smp('temple-bell',.7)]],
+  temple:[['廟鐘',smp('temple-bell',.75)]],
   nightmarket:[['熱鬧',smp('nightmarket',.8)]],
   agri:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.7)],['田野鳥叫',smp('bird-field',.7)]],   // 12-05 家長：農業用小鳥、蟋蟀這種野外聲音
   orchard:[['鳥叫',smp('bird-cardinal',.7)]], tea:[['鳥叫',smp('bird-cardinal',.7)]], garden:[['鳥叫',smp('bird-cardinal',.7)]],   // 12-05 家長：果園、茶園、菜園放單純鳥叫
