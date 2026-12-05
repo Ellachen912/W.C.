@@ -38,5 +38,5 @@
 | bird-field.mp3 | 農產加工廠 | loswin23，bird-499442 |
 | pier-seagull.mp3 | 碼頭（點建築） | dragon-studio，seagull-calls-339723 |
 | art-footsteps.mp3 | 美術館 | freeeverythingxx，wallking-in-heels-on-concrete-268481 |
-| mayor-dog-a.mp3、mayor-dog-b.mp3 | 市長的家 | freesound_community，a-bird-singing-and-a-dog-barking-25240 |
+| mayor-dog-a.mp3 | 市長的家 | freesound_community，a-bird-singing-and-a-dog-barking-25240 |
 | airport-announce.mp3 | 機場（點建築） | freesound_community，call-from-japan-airlines-in-lax-airport-29290 |

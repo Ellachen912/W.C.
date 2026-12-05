@@ -46,7 +46,7 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
 /* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
-const SFX_V='2', bufs=new Map(), loading=new Map();
+const SFX_V='3', bufs=new Map(), loading=new Map();
 function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
   fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
 function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
@@ -92,7 +92,7 @@ const SFX={
   bank:[['硬幣',smp('coin-drop',.9)]],
   home:SHOPBELL, bakery:SHOPBELL, conv:SHOPBELL, stationery:SHOPBELL, clinic:SHOPBELL, burger:SHOPBELL, japanese:SHOPBELL, donut:SHOPBELL,
   art:[['腳步聲',smp('art-footsteps',1)]],
-  mayor:[['鳥叫和狗叫',smp('mayor-dog-a',.8)],['鳥叫和狗叫二',smp('mayor-dog-b',.8)]],
+  mayor:[['鳥叫和狗叫',smp('mayor-dog-a',.8)]],   // 12-05 家長：只用 22～26.5 秒那一段
   pier:[['海鷗',smp('pier-seagull',.8)]],
   airport:[['機場廣播',smp('airport-announce',.8)]],   // 12-05 家長：點碼頭、機場建築本身也要有聲音（點船、點飛機原本的聲音不變）
   mall:[['人聲鼎沸',smp('nightmarket',.7)]],   // 12-05 家長：百貨公司也用人聲，跟夜市、市場一樣
