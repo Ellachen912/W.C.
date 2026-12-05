@@ -325,7 +325,7 @@ export function pierCamPull(lot){
   return sm01(t/3.5)*(1-sm01((t-(SAIL_T-5))/5));
 }
 let actx;
-function sailSound(T){ try{
+function sailSound(T){ if(window.__wcMuted) return; try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
   const t0=actx.currentTime+.03, out=actx.createGain(); out.gain.value=.8; out.connect(actx.destination);
   const horn=(at,len)=>{ for(const [f,g] of [[147,.15],[110,.13],[220,.04]]){   // 汽笛：低低的「嗚——」

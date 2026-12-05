@@ -5,6 +5,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
   movable, emptyTargets, swapTargets, applyBoard } from './data.js';
 import { TEXT } from './texts.js';
+import { duck, tapOk } from './ambient.js?v=1';
 import { ZY } from './zy.js';
 
 /* 建造選單的分類（同一類可能在好幾區） */
@@ -74,7 +75,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
 
   /* ---- 聲音和慶祝（尊重「減少動態」設定） ---- */
   let actx;
-  function tone(f,at,dur,type='triangle',gain=.18){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+at; o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.05); }catch(e){} }
+  function tone(f,at,dur,type='triangle',gain=.18){ if(window.__wcMuted) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+at; o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.05); }catch(e){} }
   const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.45));
   function confetti(n=48){
     if(reduceM) return;
@@ -85,6 +86,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   }
   /* 點建築：小聲音＋冒出幾顆小木星 */
   function tapFx(t,x,y){
+    if(!tapOk('tap:'+t)) t='';   /* 12-05：同一棟 30 秒內只響一次 */
     if(t==='mayor'){ tone(330,0,.5,'sine',.22); tone(392,.14,.5,'sine',.2); tone(494,.28,.5,'sine',.2); tone(659,.42,.8,'sine',.18); }
     else if(t==='school'){ tone(880,0,1.1,'sine',.22); tone(880,.34,1.1,'sine',.18); tone(1320,0,.5,'sine',.06); }
     // 其他建築的聲音在 life.js（每種建築不一樣）
@@ -95,7 +97,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   /* 蓋好／升級瞬間：全螢幕大字、前後對照、彩帶 */
   function levelUp(pid,lv,before,done){
     const r=S.b[pid], stage=r.t==='hall'?STAGES[lv]:'';
-    chime(); setTimeout(()=>chime(),420); confetti(70);
+    duck(5); chime(); setTimeout(()=>chime(),420); confetti(70);
     const o=document.createElement('div'); o.className='lvup';
     o.innerHTML=`<div class="lvsc" style="width:min(380px,100%)"><div class="lvbox"><div class="lvt">${S.b[pid].name?esc(S.b[pid].name):zt(nameOfT(r.t))}${zt(lv>1?' 升到 Lv'+lv:' 蓋好了')}！</div>${stage?`<div class="lvc">${zt('城市變成「'+stage+'」')}</div>`:''}<div class="ba"><figure><img alt="" src="${before}"><figcaption>${zt(lv>1?'升級前':'空地')}</figcaption></figure><span aria-hidden="true">➜</span><figure><img data-after alt="" src="thumbs/${r.t}.png?v=${THUMB_V}"><figcaption>Lv${lv}</figcaption></figure></div><div class="lvd">${ruby(textOf(r.t,'lv',lv))}</div><button class="go" type="button">${zt('太棒了')}</button></div></div>`;
     document.body.appendChild(o); fitBox(o.querySelector('.lvbox')); o.querySelector('button').onclick=()=>{ o.remove(); done(); };

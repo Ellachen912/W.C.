@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
+import { tapOk } from './ambient.js?v=1';
 import { TALK, PEOPLE_TALK } from './texts.js';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js';
@@ -541,16 +542,16 @@ export function initLife(ctx){
   let lastSky='';
 
   /* ---------- 點建築的小反應 ---------- */
-  let actx; function tone(f,at,dur,type='triangle',gain=.15){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+at; o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.05); }catch(e){} }
+  let actx; function tone(f,at,dur,type='triangle',gain=.15){ if(window.__wcMuted) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+at; o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.05); }catch(e){} }
   const SOUND={ hall:()=>[0,.5].forEach(a=>tone(523,a,1.2,'sine',.2)), power:()=>{ tone(220,0,.5,'sawtooth',.06); tone(440,.1,.6,'triangle',.12); }, water:()=>[880,990,1170].forEach((f,i)=>tone(f,i*.08,.25,'sine',.12)),
     sewage:()=>[300,360,420].forEach((f,i)=>tone(f,i*.12,.3,'sine',.1)), trash:()=>{ tone(180,0,.15,'square',.06); tone(160,.2,.15,'square',.06); }, home:()=>[659,784,988].forEach((f,i)=>tone(f,i*.1,.4)),
     garden:()=>[523,587,659,784].forEach((f,i)=>tone(f,i*.09,.3)), ranch:()=>{ tone(150,0,.9,'sawtooth',.07); tone(140,.05,.9,'triangle',.1); },
     library:()=>[392,494,587].forEach((f,i)=>tone(f,i*.15,.6,'sine',.12)), clinic:()=>{ tone(784,0,.5,'sine',.15); tone(659,.25,.6,'sine',.15); },
-    hospital:()=>[0,.45,.9].forEach(a=>{ tone(960,a,.22,'square',.05); tone(770,a+.22,.22,'square',.05); }), breakfast:()=>{ for(let i=0;i<6;i++) tone(2000+Math.random()*1500,i*.05,.05,'square',.02); tone(523,.3,.4); },
+    hospital:()=>[0,.45,.9].forEach(a=>{ tone(880,a,.22,'sine',.09); tone(700,a+.22,.22,'sine',.09); }), breakfast:()=>{ for(let i=0;i<6;i++) tone(2000+Math.random()*1500,i*.05,.05,'square',.02); tone(523,.3,.4); },
     market:()=>[523,659,784,659,880].forEach((f,i)=>tone(f,i*.1,.25)), conv:()=>{ tone(880,0,.5,'sine',.16); tone(698,.3,.7,'sine',.16); }, park:()=>[2200,2600,2400,2900].forEach((f,i)=>tone(f,i*.12,.08,'sine',.07)) };
   const boosts=[]; const pops=[]; let glowUntil=0;
   function react(t,group){
-    if(SOUND[t]) SOUND[t]();
+    if(SOUND[t]&&tapOk('tap:'+t)) SOUND[t]();   /* 12-05：同一棟 30 秒內只響一次 */
     if(group) boosts.push({g:group,until:clock+3});
     if(t==='ranch'&&group){ const e=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),L.mat('#fff6e2')); e.scale.y=1.3; const p=group.position; e.position.set(p.x+1,1.2,p.z-.2); scene.add(e); pops.push({o:e,t:0}); }
     if(t==='school') walkers.filter(w=>w.P.kid).forEach(w=>{ const s0=w.speed; w.speed=s0*2.2; setTimeout(()=>w.speed=s0,5000); });   // 上課鐘響，小朋友跑起來

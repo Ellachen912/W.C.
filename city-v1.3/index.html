@@ -209,6 +209,7 @@ body:has(.tree) .pan{display:none}
 .sheet.pw .pwd{margin:4px 0}.sheet.pw .pad{gap:6px;max-width:230px;margin:4px auto}.sheet.pw .pad button{min-height:40px;font-size:19px}
 #musicControls{position:fixed;z-index:5;right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);padding:6px 8px;gap:7px;display:flex;align-items:center;background:#fffaf2;border:1px solid #c9c6bf;border-radius:11px;color:#243746}
 #musicControls[hidden]{display:none}
+#sndBtn{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 64px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;padding:0}
 #musicControls button{font:inherit;border:1px solid #a0b3ad;border-radius:7px;background:#f6fbf8;color:inherit;min-height:38px;padding:3px 7px}
 #musicControls a{color:inherit;font-size:.78rem}
 </style>
@@ -244,7 +245,7 @@ body:has(.tree) .pan{display:none}
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
-import { AIRPORT_LV, AIRPORT_TOP, airportTap } from './s2_airport.js?v=7';
+import { AIRPORT_LV, AIRPORT_TOP, airportTap } from './s2_airport.js?v=snd1';
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=cityReview1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -253,7 +254,8 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=cityReview1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=air1';
+import { initUI } from './ui.js?v=snd1';
+import * as AMB from './ambient.js?v=1';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
@@ -262,7 +264,7 @@ import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
 import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=cityReview2';
+import { initLife } from './life.js?v=snd1';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -272,7 +274,7 @@ import { buildDinosaurPair } from './dinosaur-park.js?v=cityReview2';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
 import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=cityReview1';
-import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=pierReview3';
+import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=snd1';
 import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=cityReview1';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
 import { BOOKSTORE_LV, BOOKSTORE_TOP } from './s2_bookstore.js';
@@ -608,6 +610,11 @@ musicSound.onclick=()=>{
   musicSound.textContent=muted?'開啟音樂':'關閉音樂';
   musicSound.setAttribute('aria-pressed',String(muted));
 };
+let musicMuted=false; { const mo=musicSound.onclick; musicSound.onclick=()=>{ mo(); musicMuted=!musicMuted; }; }
+/* 12-05 家長：右上角喇叭關掉時，音樂廳也一起安靜 */
+AMB.mountButton(document.body);
+const syncMusicMute=m=>{ if(m!==musicMuted){ musicMuted=toggleMusic(); musicSound.textContent=musicMuted?'開啟音樂':'關閉音樂'; musicSound.setAttribute('aria-pressed',String(musicMuted)); } };
+AMB.onMute(syncMusicMute); if(AMB.isMuted()) syncMusicMute(true);
 const tryUnlockMusic=()=>{ if(musicPid) unlockMusic(); };
 document.addEventListener('pointerup',tryUnlockMusic);
 document.addEventListener('keydown',tryUnlockMusic);
@@ -706,10 +713,10 @@ function setHi(pids,dim){ hiPids=pids||[]; hiDim=!!dim; for(const m of hiMeshes)
   if(dim&&hiPids.length){ const occ=occupied(curB()), on=new Set(hiPids), gs=[];
     for(const pid in PLOTS){ if(on.has(pid)||occ[pid]) continue; const m=plotGlow(pid,dimMat); m.updateMatrix(); const g=m.geometry.clone().applyMatrix4(m.matrix); m.geometry.dispose(); gs.push(g); }
     if(gs.length){ const m=new THREE.Mesh(mergeGeometries(gs,false),dimMat); m.renderOrder=2; scene.add(m); hiMeshes.push(m); gs.forEach(g=>g.dispose()); } } }
-function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
+function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); AMB.duck(2.5); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
   if(!reduce){
-    if(B[pid].t==='firedept') heliTap(groupOf[pid]);
-    if(B[pid].t==='pier') pierTap(groupOf[pid]);
+    if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); }
+    if(B[pid].t==='pier'){ pierTap(groupOf[pid]); AMB.duck(36); }
   }
   if(LIFE) LIFE.react(B[pid].t,groupOf[pid]); flyTo(plotPos(pid,B[pid]),B[pid].t); if(TM.on) tmPick(pid); else UI.openCard(pid); }
 function tapPlot(pid){ if(UI.moveTapPlot&&UI.moveTapPlot(pid)) return; if(PLOTS[pid]&&PLOTS[pid].zone==='none'&&!TM.on){ setHi([]); UI.toast&&UI.toast('這塊地還沒決定要蓋什麼喔'); return; }   /* 待定的地（家長 11-20 23:37） */
@@ -834,7 +841,7 @@ canvas.addEventListener('pointerup',e=>{
   stopFollow();
   const hit=ray.intersectObjects(lotGroups,true)[0];
   if(hit){ let o=hit.object; while(o&&!lotGroups.includes(o)) o=o.parent; const pid=o&&o.userData.pid;
-    if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; if(q) airportTap(); }   /* 12-04 家長：點到那台飛機才起飛 */
+    if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; if(q&&airportTap()) AMB.duck(36); }   /* 12-04 家長：點到那台飛機才起飛 */
       bounce(pid); if(!TM.on) UI.tapFx(curB()[pid].t,e.clientX,e.clientY); tapBuilding(pid); return; } }
   const ph=ray.intersectObjects(pickG.children,false)[0];
     if(!ph){ selPid=null; return; }   /* 11-26：改成拖曳移動，點草地、海不再移動鏡頭 */
@@ -928,6 +935,7 @@ const frus=new THREE.Frustum(), pv=new THREE.Matrix4(), lotSeen={}; let shadowTi
 function updateSeen(){ pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); frus.setFromProjectionMatrix(pv); for(const id in lots) lotSeen[id]=frus.intersectsSphere(lots[id].c); }
 const seen=o=>!o.__lot||lotSeen[o.__lot]!==false;
 let seaTick=0, lvFrame=0, detailTick=0; const dv=new THREE.Vector3(), DETAIL_K=.0022;
+let ambTick=0; const ambList=[];
 renderer.setAnimationLoop(()=>{
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
@@ -935,6 +943,9 @@ renderer.setAnimationLoop(()=>{
   followTick(dt);
   if(fly){ fly.k=Math.min(1,fly.k+dt*1.6); const e=1-Math.pow(1-fly.k,3); controls.target.lerpVectors(fly.t0,fly.t1,e); camera.position.lerpVectors(fly.p0,fly.p1,e); if(fly.k>=1) fly=null; } fitNear();
   const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
+  /* 12-05 家長：建築環境音（ambient.js）。音樂廳在響時環境音讓位 */
+  if((ambTick++%30)===0){ const B=curB(); ambList.length=0; for(const pid in B){ if(!groupOf[pid]||!AMB.HAS(B[pid].t)) continue; const p=plotPos(pid,B[pid]); const two=TYPES[B[pid].t]&&TYPES[B[pid].t].size===2; ambList.push({key:pid,t:B[pid].t,x:p.x,z:p.z,r:two?8.5:4.4,thr:two?36:32}); } }
+  AMB.tick(camera.position,controls.target,ambList,musicNear&&!musicMuted);
   if(musicControls.hidden===musicNear) musicControls.hidden=!musicNear;
   if(!reduce){
     /* 家長 11-25 17:14：海浪平常幾乎看不到（只有一開始看全城時看得到）→ 只有鏡頭拉遠看全城時才動，而且每 3 格才算 1 次 */
