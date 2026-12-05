@@ -193,7 +193,7 @@ function glowTick(t){
 const CAPFRINGE=[]; // Continuous hair shell already supplies the fringe under the cap.
 
 /* ---------- 棒球帽：貼著頭的六片帽身、往前伸又微微彎的帽簷、頭頂扣子、透氣孔、後面的調整帶、正面小木星 ---------- */
-const CAPM={c:new THREE.MeshStandardMaterial({color:'#8B3FEA',roughness:.82,side:THREE.DoubleSide}),d:M('#6B2CC0',{roughness:.8}),u:M('#B88AF5',{roughness:.82})};
+const CAPM={c:new THREE.MeshStandardMaterial({color:'#B7A273',roughness:.82,side:THREE.DoubleSide}),d:M('#927A50',{roughness:.8}),u:M('#D6C294',{roughness:.82})};
 const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.rotation.x=-.17;
 { const mC=CAPM.c, mD=CAPM.d, mU=CAPM.u;
   const CR=HR*1.1, TH=1.27, ey=CR*Math.cos(TH), er=CR*Math.sin(TH);
