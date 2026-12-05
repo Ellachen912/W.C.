@@ -55,6 +55,7 @@ function parkBoundary(lot) {
     // Openings at the public entrance and the signed east-side crossing.
     const spans=i===1?[[0,.19],[.81,1]]:i===5?[[0,.42],[.67,1]]:[[0,1]];
     const rear=i>=3&&i<=5;   // 後面三邊改小樹叢
+    if(i===5) continue;   // 12-05 家長：右上角（東北邊）樹叢會擋路，整段拿掉
     if(rear){ for(const [from,to] of spans){ const P=t=>[ax+(bx-ax)*t,az+(bz-az)*t]; hedgeRun(edge,P(from),P(to)); } continue; }
     for(const [from,to] of spans){
       const length=Math.hypot(bx-ax,bz-az)*(to-from);
