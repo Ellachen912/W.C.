@@ -255,7 +255,7 @@ import { BUILDINGS } from './buildings.js?v=cityReview1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=snd1';
-import * as AMB from './ambient.js?v=5';
+import * as AMB from './ambient.js?v=6';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
@@ -713,7 +713,7 @@ function setHi(pids,dim){ hiPids=pids||[]; hiDim=!!dim; for(const m of hiMeshes)
   if(dim&&hiPids.length){ const occ=occupied(curB()), on=new Set(hiPids), gs=[];
     for(const pid in PLOTS){ if(on.has(pid)||occ[pid]) continue; const m=plotGlow(pid,dimMat); m.updateMatrix(); const g=m.geometry.clone().applyMatrix4(m.matrix); m.geometry.dispose(); gs.push(g); }
     if(gs.length){ const m=new THREE.Mesh(mergeGeometries(gs,false),dimMat); m.renderOrder=2; scene.add(m); hiMeshes.push(m); gs.forEach(g=>g.dispose()); } } }
-function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); AMB.duck(2.5); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
+function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(!['firedept','pier','airport'].includes(B[pid].t)) AMB.tap(B[pid].t); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
   if(!reduce){
     if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); AMB.playOnce('heli',.6); }
     if(B[pid].t==='pier'){ pierTap(groupOf[pid]); AMB.duck(36); }

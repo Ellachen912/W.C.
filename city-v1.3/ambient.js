@@ -96,6 +96,7 @@ function pickVariant(t){ const list=SFX[t], now=performance.now()/1000, ok=list.
   if(!ok.length) return null; const v=ok[Math.random()*ok.length|0]; lastPlay.set(t+':'+v[0],now); played.push(t+':'+v[0]+'@'+now.toFixed(0)); return v; }
 /* cam、focus：鏡頭位置和看著的點；list：[{t,x,z,r,thr}]（r：建築半徑，thr：鏡頭距離門檻）；quiet：音樂廳在響、或別的事情要環境音先停 */
 export function tick(cam,focus,list,quiet){
+  return null;   /* 12-05 家長：靠近就響太吵，改成只有點擊建築才響（見 tap） */
   if(!ctx||ctx.state!=='running') return null;
   const now=ctx.currentTime, camD=cam.distanceTo(focus);
   let best=null, bd=1e9;
@@ -111,6 +112,12 @@ export function tick(cam,focus,list,quiet){
   bgG.gain.setTargetAtTime(far?.5:0,now,.4);
   if(far&&now>=bgNext){ const i=(lastBg+1)%BG.length; lastBg=i; if(BG[i][1](bgG,now+.02)===false){ bgNext=now+1; return cur?cur.t:null; } played.push('bg:'+BG[i][0]); bgNext=now+14+Math.random()*10; }
   return cur?cur.t:null; }
+
+/* ---- 點建築：播一次（同時只一個、同一個聲音 30 秒內不重複） ---- */
+export function tap(t){ if(!ctx||muted||!SFX[t]) return false; unlock();
+  const v=pickVariant(t); if(!v) return false; const now=ctx.currentTime;
+  ambG.gain.cancelScheduledValues(now); ambG.gain.setTargetAtTime(.9,now,.05);
+  if(v[1](ambG,now+.02)===false){ lastPlay.delete(t+':'+v[0]); setTimeout(()=>tap(t),1000); return false; } return true; }
 
 /* ---- 6. 喇叭按鈕 ---- */
 export function mountButton(parent){
