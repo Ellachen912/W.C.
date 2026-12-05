@@ -149,7 +149,7 @@ function container(x,y,z,c,ry=0,parent){
   rbox(.016,.267,.008,shadow.getHex(),.405,.014,0,.002,g);
   return g;
 }
-function cargoShip(x,z){
+function cargoShip(x,z,crane=false){
   const g=grp(x,WY,z); g.name='Container freighter';
   hull(2.75,.81,.54,'#aa493e','#203c53','#778480',g);
   rbox(.50,.22,.45,'#c9d0c9',-.94,.415,0,.023,g);
@@ -166,6 +166,7 @@ function cargoShip(x,z){
   cyl(.015,.021,.28,'#dce0db',-.80,1.086,0,6,g);
   stick([-.8,1.28,-.12],[-.8,1.28,.12],.009,'#dce0db',g);
   for(let a=0;a<2;a++) for(let b=0;b<2;b++){
+    if(crane&&a===1) continue;   // 12-05 家長：有吊車時，右邊這一疊讓吊車真的吊上來放
     const cell=container(-.29+a*.67,.418,(b-.5)*.285,CC[a*2+b],0,g);
     cell.scale.set(.80,.68,.83);
     if(a===0||b===0){
@@ -175,6 +176,9 @@ function cargoShip(x,z){
   }
   cyl(.055,.055,.048,'#867a5f',.91,.416,0,10,g);
   bob(g,.009,1.0);
+  if(crane){   // 吊車要堆上來的兩個貨櫃（下層、上層），平常隱藏，吊車放下去才出現
+    g.userData.deck=[0,1].map(k=>{ const c=container(.45,.418+k*.208,0,CC[k?3:2],0,g); c.scale.set(.80,.68,.83); c.visible=false; return c; });
+  }
   return g;
 }
 /* 鐵達尼號（原 Lv3，新制最高級；家長 12-04 23:20：貨輪拿掉，改一艘鐵達尼號在外海繞圈，有時出現、有時消失）。
@@ -247,16 +251,40 @@ function titanic(){ const root=grp(-15,OPEN_WATER,12), g=new THREE.Group(); root
   });
   return root; }
 /* 貨櫃起重機（Lv3）：藍色門形支架、長吊臂伸到港池上方，吊車小車來回移動 */
-function gantry(x,z){ const g=grp(x,QH,z); const H=3.4, C=NAVY;
+const ZA=-.45, ZB=.1, zP0=-.15;
+function gantry(x,z,ship){ const g=grp(x,QH,z); const H=3.4, C=NAVY;
   for(const sx of [-.55,.55]) for(const sz of [-.75,.45]){ rbox(.12,H,.12,C,sx,0,sz,.02,g); rbox(.24,.1,.24,'#3b3550',sx,0,sz,.02,g); }
   for(const sz of [-.75,.45]) rbox(1.22,.12,.12,C,0,H*.45,sz,.02,g);
   for(const sx of [-.55,.55]){ rbox(.12,.12,1.32,C,sx,H*.45,-.15,.02,g); stick([sx,.2,-.75],[sx,H*.45,.45],.03,C,g); }
-  rbox(1.3,.18,3.6,C,0,H,.5,.03,g); rbox(.6,.12,.6,'#f2c230',0,H+.18,-.95,.02,g);                    // 吊臂：往前伸到港池上方
-  stick([0,H+.18,-.9],[0,H+.9,-.6],.03,C,g); stick([0,H+.9,-.6],[0,H+.12,2.2],.015,'#9d98ad',g); stick([0,H+.9,-.6],[0,H+.12,.3],.015,'#9d98ad',g);
+  rbox(1.3,.18,5.6,C,0,H,1.5,.03,g); rbox(.6,.12,.6,'#f2c230',0,H+.18,-.95,.02,g);                    // 吊臂：加長，一路伸到貨輪上方（家長 12-05）
+  stick([0,H+.18,-.9],[0,H+.9,-.6],.03,C,g); stick([0,H+.9,-.6],[0,H+.12,4.1],.015,'#9d98ad',g); stick([0,H+.9,-.6],[0,H+.12,1.6],.015,'#9d98ad',g);
   rbox(.42,.38,.4,WHITE,.45,H-.38,-.6,.03,g); rbox(.42,.12,.02,'#a8dcf0',.45,H-.22,-.39,.01,g).material=glassMat;
-  const tr=grp(0,H-.12,1.0,0,g); tr.userData.moving=1; rbox(.5,.14,.4,'#f2c230',0,0,0,.02,tr); const cab=[]; for(const s of [-.12,.12]) cab.push(stick([s,0,0],[s,-1.2,0],.01,'#3b3550',tr));
-  const spr=rbox(.7,.06,.3,'#f2c230',0,-1.28,0,.01,tr); const box=container(0,-1.6,0,CC[2],Math.PI/2,tr); box.scale.setScalar(.85);
-  anims.push(t=>{ const k=(Math.sin(t*.35)+1)/2; tr.position.z=-.2+k*2.0; });
+  const TY=H-.12, tr=grp(0,TY,zP0,0,g); tr.userData.moving=1; rbox(.5,.14,.4,'#f2c230',0,0,0,.02,tr);
+  const cab=[-.12,.12].map(sx=>{ const m=add(new THREE.Mesh(new THREE.BoxGeometry(.02,1,.02),mat('#3b3550')),tr); m.position.x=sx; return m; });
+  const hang=new THREE.Group(); tr.add(hang); rbox(.7,.06,.3,'#f2c230',0,0,0,.01,hang);
+  const SC=[.80/.72,.68/.72,.83/.72], BH=.3*SC[1];   // 貨櫃縮放成跟船上的一樣大（吊車整體縮了 .72）
+  const mk=(c,parent,x,z)=>{ const b=container(x,0,z,c,0,parent); b.scale.set(...SC); b.visible=false; return b; };
+  const carry=[mk(CC[2],hang,0,0),mk(CC[3],hang,0,0)]; carry.forEach(b=>b.position.y=-BH);
+  const qA=mk(CC[2],g,0,ZA), qB=mk(CC[3],g,0,ZB); qA.visible=qB.visible=true;
+  const deck=ship&&ship.userData.deck;
+  // 動作表：[秒數, 吊車前後位置 z, 貨櫃底部高度 b, 動作]；b 是貨櫃底部離碼頭地面的高度（吊車座標），HC＝搬運時的安全高度
+  const HC=1.9, BL=(WY-QH+.418)/.72, BU=(WY-QH+.626)/.72, ZS=3.39;
+  const steps=[[1.2,ZA,0],[0,ZA,0,'g1'],[1.2,ZA,HC],[3,ZS,HC],[1.3,ZS,BL],[0,ZS,BL,'p1'],[1,ZS,HC],
+    [3,ZB,HC],[1.2,ZB,0],[0,ZB,0,'g2'],[1.2,ZB,HC],[3,ZS,HC],[1.3,ZS,BU],[0,ZS,BU,'p2'],[1,ZS,HC],[2.5,ZS,HC],
+    [1.3,ZS,BU],[0,ZS,BU,'g2s'],[1.2,ZS,HC],[3,ZB,HC],[1.2,ZB,0],[0,ZB,0,'p2q'],[1,ZB,HC],
+    [3,ZS,HC],[1.3,ZS,BL],[0,ZS,BL,'g1s'],[1.2,ZS,HC],[3,ZA,HC],[1.2,ZA,0],[0,ZA,0,'p1q'],[1,ZA,HC],[2.5,ZA,HC]];
+  let CYC=0; for(const st of steps) CYC+=st[0];
+  const ease=u=>u*u*(3-2*u);
+  anims.push(t=>{
+    let tau=((t%CYC)+CYC)%CYC, z=ZA, b=HC, acc=0; let pz=ZA, pb=HC;
+    const f={qA:1,qB:1,dL:0,dU:0,c1:0,c2:0};
+    for(const [d,tz,tb,ev] of steps){
+      if(d===0){ if(acc<=tau){ if(ev==='g1'){f.qA=0;f.c1=1;} else if(ev==='p1'){f.c1=0;f.dL=1;} else if(ev==='g2'){f.qB=0;f.c2=1;} else if(ev==='p2'){f.c2=0;f.dU=1;}
+          else if(ev==='g2s'){f.dU=0;f.c2=1;} else if(ev==='p2q'){f.c2=0;f.qB=1;} else if(ev==='g1s'){f.dL=0;f.c1=1;} else if(ev==='p1q'){f.c1=0;f.qA=1;} } continue; }
+      if(tau<acc+d){ const u=ease((tau-acc)/d); z=pz+(tz-pz)*u; b=pb+(tb-pb)*u; acc=-1; break; }
+      acc+=d; pz=tz; pb=tb; z=tz; b=tb; }
+    tr.position.z=z; const hy=b+BH-TY; hang.position.y=hy; for(const m of cab){ const L=-(hy+.06); m.scale.y=L; m.position.y=-L/2; }
+    qA.visible=!!f.qA; qB.visible=!!f.qB; carry[0].visible=!!f.c1; carry[1].visible=!!f.c2; if(deck){ deck[0].visible=!!f.dL; deck[1].visible=!!f.dU; } });
   return g; }
 
 /* 螃蟹圓招牌（家長 11-18：像舊金山漁人碼頭那樣，但圖案自己畫）：藍框白底紅螃蟹，下面一條招牌字 */
@@ -332,7 +360,7 @@ function sailSound(T){ if(window.__wcMuted) return; try{
     const o=actx.createOscillator(), lp=actx.createBiquadFilter(), v=actx.createGain(); o.type='sawtooth'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.value=650;
     v.gain.setValueAtTime(0,t0+at); v.gain.linearRampToValueAtTime(g,t0+at+.12); v.gain.setValueAtTime(g,t0+at+len); v.gain.exponentialRampToValueAtTime(.001,t0+at+len+.5);
     o.connect(lp); lp.connect(v); v.connect(out); o.start(t0+at); o.stop(t0+at+len+.6); } };
-  if(window.__wcSfx){ window.__wcSfx('boat-horn',.75,0); window.__wcSfx('boat-horn',.6,T-5.2); } else { horn(0,1.0); horn(T-5.2,1.0); }   /* 12-05：汽笛改用真的錄音 */
+  if(window.__wcSfx){ window.__wcSfx('boat-horn',.75,0); window.__wcSfx('boat-horn',.6,T-5.2); return; } else { horn(0,1.0); horn(T-5.2,1.0); }   /* 12-05 家長：舊的合成聲音（引擎、水花）拿掉，只留真的汽笛錄音 */   /* 12-05：汽笛改用真的錄音 */
   const len=actx.sampleRate*2, buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0); let last=0;
   for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
   const env=(g,peak)=>{ g.gain.setValueAtTime(0,t0+.6); g.gain.linearRampToValueAtTime(peak,t0+2.2); g.gain.setValueAtTime(peak,t0+T-5); g.gain.linearRampToValueAtTime(0,t0+T-.8); };
@@ -347,14 +375,14 @@ const lerpAng=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.P
 // 船先從橫向泊位退出，再在港口南側迴轉。
 export const SAIL_PATHS={
   ferry:{out:'fwd',inn:'fwd',pts:(x,z)=>[[x,z],[x-.04,z+.85],[.17,3.26],[-1.37,4.70],[-2.53,6.49],[-1.85,8.18],[.31,8.65],[1.88,7.22],[1.81,5.25],[1.11,3.61],[x+.08,z+1.03],[x,z]]},
-  boat:{out:'fwd',inn:'back',pts:(x,z)=>[[x,z],[x,2.3],[-1.3,3.8],[-2.0,5.4],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.0,6.2],[.2,4.4],[-.7,3.3],[x,2.3],[x,z]]}
+  boat:{out:'fwd',inn:'fwd',pts:(x,z)=>[[x,z],[x,2.3],[-1.3,3.8],[-2.0,5.4],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.0,6.2],[.2,4.4],[-.7,3.3],[x,2.3],[x,z]]}
 };
 export function sailCurve(mode,dx,dz){ const c=new THREE.CatmullRomCurve3(SAIL_PATHS[mode].pts(dx,dz).map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'); c.arcLengthDivisions=400; return c; }
 export function sailPose(curve,mode,s,ry0){
   const total=curve.getLength(), c=SAIL_PATHS[mode], p=curve.getPointAt(s/total), tn=curve.getTangentAt(s/total), r=total-s;
   let h=Math.atan2(-tn.z,tn.x);
-  h=c.out==='back'?lerpAng(ry0,h,sm01((s-2)/2.8)):lerpAng(ry0,h,sm01(s/1.2));      // 倒車退出：船頭先固定不動
-  h=c.inn==='back'?lerpAng(ry0,h,sm01((r-2)/3.5)):lerpAng(ry0,h,sm01(r/1.2));      // 倒車進港：最後一段船頭固定
+  h=c.out==='back'?lerpAng(ry0,h,sm01((s-2)/2.8)):lerpAng(ry0,h,sm01(s/3.2));      // 倒車退出：船頭先固定不動
+  h=c.inn==='back'?lerpAng(ry0,h,sm01((r-2)/3.5)):lerpAng(ry0,h,sm01(r/3.2));      // 12-05 家長：船一律船頭朝前走，起步和靠岸的轉向拉長成一個彎，不要原地轉；倒車進港：最後一段船頭固定
   return {x:p.x,z:p.z,h}; }
 function setupSail(boat,L,dx,dz,ry0,funnel,mode){
   const curve=sailCurve(mode,dx,dz), total=curve.getLength();
@@ -437,7 +465,7 @@ function pier(lv){
   const left=-5.45;
   sealRaft(left,1.18,1.7,.95,2,lv<2);
   if(lv>=2) sealRaft(left,2.20,1.7,.95,2,true);
-  cargoShip(-2.79,1.49);
+  const freighter=cargoShip(-2.79,1.49,lv>=3);
   if(lv>=2){
     terminal(1.55,-1.35);
     const fx=.42, fz=1.40, heading=Math.PI;
@@ -455,7 +483,7 @@ function pier(lv){
     }
   }
   // ── Lv3 貨運港 ──
-  if(lv>=3){ gantry(-2.25,-.95).scale.setScalar(.72); titanic();
+  if(lv>=3){ gantry(-2.34,-.95,freighter).scale.setScalar(.72); titanic();
     [[-2.15,-2.1],[-1.3,-2.6]].forEach(([x,z],i)=>{ for(let a=0;a<2;a++) for(let k=0;k<2-(a&i);k++) container(x,QH+k*.31,z+a*.34,CC[(i*4+a*2+k)%6]); }); }
 }
 

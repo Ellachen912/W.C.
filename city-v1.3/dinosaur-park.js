@@ -40,6 +40,13 @@ function ground(lot) {
   slab(lot,hex(4.2),.25,-.255,'#ae8764');
   slab(lot,hex(4.2),.101,-.005,'#ded6c6');
 }
+/* 12-05 家長：恐龍館後面不要柵欄，改成小樹叢籬笆稍微隔一下（像半格店後面那種） */
+function hedgeRun(g,[x0,z0],[x1,z1]){
+  const len=Math.hypot(x1-x0,z1-z0), n=Math.max(2,Math.ceil(len/.30)), ang=Math.atan2(z1-z0,x1-x0);
+  const base=L.rbox(len,.10,.15,'#8a6a48',(x0+x1)/2,.07,(z0+z1)/2,.02,g); base.rotation.y=-ang;
+  for(let j=0;j<=n;j++){ const t=j/n, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t;
+    const leaf=L.sphere(.15+(j%3)*.02,L.mat(j%2?'#679f55':'#5a9149',{flatShading:true}),x,.27+(j%2)*.03,z,{},g); leaf.scale.set(1.15,.8,1.0); }
+}
 function parkBoundary(lot) {
   const edge=group(lot,'Timber safety fence and hedges');
   const corners=hex(4.01);
@@ -47,6 +54,8 @@ function parkBoundary(lot) {
     const [ax,az]=corners[i], [bx,bz]=corners[(i+1)%6];
     // Openings at the public entrance and the signed east-side crossing.
     const spans=i===1?[[0,.19],[.81,1]]:i===5?[[0,.42],[.67,1]]:[[0,1]];
+    const rear=i>=3&&i<=5;   // 後面三邊改小樹叢
+    if(rear){ for(const [from,to] of spans){ const P=t=>[ax+(bx-ax)*t,az+(bz-az)*t]; hedgeRun(edge,P(from),P(to)); } continue; }
     for(const [from,to] of spans){
       const length=Math.hypot(bx-ax,bz-az)*(to-from);
       const n=Math.ceil(length/.49);
