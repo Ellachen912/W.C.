@@ -40,3 +40,11 @@
 - 膚色（家長 12:52、12:54）：people.js 膚色清單拿掉 #ffd9c0（太白），改成 #f2c4a2、#e8b48e（新）、#d9a27c；固定用 #ffd9c0 的阿姨、小孩、小女孩、奶奶改 #f2c4a2；vip_avery.js Avery 膚色 #ffdcc6 → #f2c4a2。
 - 測試：無頭瀏覽器（非實機）。遊戲載入無錯誤、運動中心 Lv1／Lv2、手機大小畫面點小人物對話框正常。
 - 11-27 15:30 海生館整合（家長在 Artifact 確認後上傳）：新增 aq_fix.js（stripAquariumGround 移除 City soil/sidewalk/sports zone、aquariumPad 石板地、aquariumLift 墊高、中文招牌、whaleSpout 鯨魚噴水：每 7 秒噴 1.8 秒、高約 0.3）；s2_aquarium.js 接上；models/aquarium-animated.glb 換成瘦身版（工具 aq_slim.py：拿掉地台與英文字、正面材質頂點沿法線外推 1.5mm 修 z-fighting、珊瑚減面、頂點色合併材質，約 34 個 draw call、3.65 萬三角形）。data.js：aquarium cost [0,7]、stage 2；reqList 支援 hallLv，海生館與運動中心 hallLv:4。
+
+
+## 2026-12-05 角色臉型與髮飾整理（家長確認上傳）
+- `city-v1.3/vip_mayor.js`、`vip_avery.js`：套用加強前的柔和圓方下臉輪廓，兩位主角共用同一輪廓公式，保留原本五官與髮型。
+- 市長棒球帽固定為卡其色（帽身 `#B7A273`），帽沿角度微調；取消帽子顏色及是否戴帽的隨機切換。
+- Avery 兔耳髮箍環帶由 `0.034` 縮至 `0.018`，兔耳造型不變。
+- 僅更新 `a2-vip`；未修改 `main`，未切換或部署正式入口。
+- 尚未進行瀏覽器／手機實機驗收；待家長檢視外觀。
