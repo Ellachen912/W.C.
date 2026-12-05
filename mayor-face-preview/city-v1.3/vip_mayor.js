@@ -74,8 +74,8 @@ const shapeHeadPoint=v=>{
  const lower=smoothHead((-ny-.02)/.52);
  const chin=smoothHead((-ny-.60)/.30);
  const cheek=lower*(1-chin);
- v.x*=1+.075*cheek-.10*chin;
- v.z*=1+.025*cheek-.025*chin;
+ v.x*=1+.075*cheek-.03*chin;
+ v.z*=1+.025*cheek+.015*chin;
  return v;
 };
 const headGeo=new THREE.SphereGeometry(HR,48,32);const hp=headGeo.attributes.position;for(let i=0;i<hp.count;i++){const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i)));hp.setXYZ(i,v.x,v.y,v.z);}hp.needsUpdate=true;headGeo.computeVertexNormals();add(face,headGeo,mSkin);
