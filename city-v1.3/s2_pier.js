@@ -332,7 +332,7 @@ function sailSound(T){ if(window.__wcMuted) return; try{
     const o=actx.createOscillator(), lp=actx.createBiquadFilter(), v=actx.createGain(); o.type='sawtooth'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.value=650;
     v.gain.setValueAtTime(0,t0+at); v.gain.linearRampToValueAtTime(g,t0+at+.12); v.gain.setValueAtTime(g,t0+at+len); v.gain.exponentialRampToValueAtTime(.001,t0+at+len+.5);
     o.connect(lp); lp.connect(v); v.connect(out); o.start(t0+at); o.stop(t0+at+len+.6); } };
-  horn(0,1.0); horn(T-5.2,1.0);
+  if(window.__wcSfx){ window.__wcSfx('boat-horn',.75,0); window.__wcSfx('boat-horn',.6,T-5.2); } else { horn(0,1.0); horn(T-5.2,1.0); }   /* 12-05：汽笛改用真的錄音 */
   const len=actx.sampleRate*2, buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0); let last=0;
   for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3.5; }
   const env=(g,peak)=>{ g.gain.setValueAtTime(0,t0+.6); g.gain.linearRampToValueAtTime(peak,t0+2.2); g.gain.setValueAtTime(peak,t0+T-5); g.gain.linearRampToValueAtTime(0,t0+T-.8); };

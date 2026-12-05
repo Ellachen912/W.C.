@@ -245,7 +245,7 @@ body:has(.tree) .pan{display:none}
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
-import { AIRPORT_LV, AIRPORT_TOP, airportTap } from './s2_airport.js?v=snd1';
+import { AIRPORT_LV, AIRPORT_TOP, airportTap } from './s2_airport.js?v=snd2';
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=snd1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -255,7 +255,7 @@ import { BUILDINGS } from './buildings.js?v=cityReview1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=snd1';
-import * as AMB from './ambient.js?v=4';
+import * as AMB from './ambient.js?v=5';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
@@ -274,7 +274,7 @@ import { buildDinosaurPair } from './dinosaur-park.js?v=cityReview2';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
 import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=cityReview1';
-import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=snd1';
+import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=snd2';
 import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=cityReview1';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
 import { BOOKSTORE_LV, BOOKSTORE_TOP } from './s2_bookstore.js';
@@ -715,7 +715,7 @@ function setHi(pids,dim){ hiPids=pids||[]; hiDim=!!dim; for(const m of hiMeshes)
     if(gs.length){ const m=new THREE.Mesh(mergeGeometries(gs,false),dimMat); m.renderOrder=2; scene.add(m); hiMeshes.push(m); gs.forEach(g=>g.dispose()); } } }
 function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); AMB.duck(2.5); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
   if(!reduce){
-    if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); }
+    if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); AMB.playOnce('heli',.6); }
     if(B[pid].t==='pier'){ pierTap(groupOf[pid]); AMB.duck(36); }
   }
   if(LIFE) LIFE.react(B[pid].t,groupOf[pid]); flyTo(plotPos(pid,B[pid]),B[pid].t); if(TM.on) tmPick(pid); else UI.openCard(pid); }

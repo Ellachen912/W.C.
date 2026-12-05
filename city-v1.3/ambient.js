@@ -45,42 +45,44 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
   fl.type=type; fl.frequency.setValueAtTime(f,t); if(f2) fl.frequency.exponentialRampToValueAtTime(f2,t+a+hold+rel); fl.Q.value=q; s.connect(fl); fl.connect(g); g.connect(out); const end=env(g,t,a,peak,hold,rel); s.start(t,Math.random()); s.stop(end+.05); }
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
+/* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
+const SFX_V='1', bufs=new Map(), loading=new Map();
+function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
+  fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
+function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
+  const s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=gain; s.connect(g); g.connect(out); s.start(t); return true; }
+/* smp('檔名',音量)：變成一個「聲音」；names 給預先載入用 */
+const smp=(name,gain=1,again)=>{ const f=(o,t)=>{ const ok=playBuf(o,name,t,gain); if(ok&&again) playBuf(o,name,t+again,gain*.8); return ok; }; f.names=[name]; return f; };
+/* 點建築的招牌聲（船、直升機、飛機）：不經過環境音的讓位，但靜音鍵一樣有效 */
+export function playOnce(name,gain=.8,delay=0,tries=0){ if(!ctx||muted) return; const b=bufs.get(name); if(!b){ load(name); if(tries<8) setTimeout(()=>playOnce(name,gain,0,tries+1),Math.max(400,delay*1000)); return; }
+  if(delay>=1){ setTimeout(()=>playOnce(name,gain,0,tries),delay*1000); return; }
+  playBuf(master,name,ctx.currentTime+delay,gain); }
+window.__wcSfx=playOnce;
+export function preload(names){ if(ctx) names.forEach(load); }
+
 /* ---- 每種建築的聲音（每個 [名字, 函式]；函式拿到 out 和開始時間 t） ---- */
 const birds=(o,t)=>{ for(let i=0;i<3+Math.random()*3|0;i++){ const s=t+i*.16+Math.random()*.06, f=2400+Math.random()*1400; osc(o,'sine',f,s,.01,.05,.03,.08,f*1.35); } };
 const SFX={
-  zoo:[['鳥叫',birds],
-       ['大象',(o,t)=>{ const x=osc(o,'sawtooth',420,t,.12,.07,.5,.4,620,1300); vib(x,t,6,18,1.1); }]],   /* 12-05：園裡只有大象、長頸鹿、鴕鳥、鹿，獅子、猴子拿掉 */
-  dino:[['恐龍吼',(o,t)=>{ const x=osc(o,'sawtooth',110,t,.3,.1,.6,.9,55,520); vib(x,t,9,6,1.8); noise(o,t,.3,.06,.6,.9,'bandpass',300,1.2,160); }],
-        ['腳步',(o,t)=>{ for(let i=0;i<2;i++){ osc(o,'sine',62,t+i*.7,.005,.16,.05,.4,40); noise(o,t+i*.7,.005,.04,.02,.2,'lowpass',200); } }]],
-  ranch:[['牛',(o,t)=>{ const x=osc(o,'sawtooth',135,t,.15,.08,.55,.35,105,700); vib(x,t,4,3,1); }],
-         ['豬',(o,t)=>{ for(let i=0;i<2;i++){ const x=osc(o,'sawtooth',190,t+i*.32,.02,.07,.12,.08,150,900); noise(o,t+i*.32,.02,.025,.12,.08,'bandpass',500,2); } }],   /* 12-05：牧場沒有羊，換成豬 */
-         ['雞',(o,t)=>{ for(let i=0;i<4;i++) osc(o,'square',650+Math.random()*250,t+i*.11,.005,.025,.03,.05,900,1800); }]],
-  train:[['汽笛',(o,t)=>{ osc(o,'sine',370,t,.08,.07,.7,.4); osc(o,'sine',466,t,.08,.06,.7,.4); osc(o,'triangle',740,t,.08,.015,.7,.4); }],
-         ['喀噠',(o,t)=>{ for(let i=0;i<4;i++) for(const d of [0,.12]) noise(o,t+i*.42+d,.003,.08,.01,.06,'bandpass',1800,2); }]],
-  /* 12-05 09:35 家長：消防、派出所、醫院還是要有（聲音用軟的 sine、音量小） */
-  firestation:[['消防車',(o,t)=>{ for(let i=0;i<3;i++){ osc(o,'sine',660,t+i*.8,.04,.05,.3,.06); osc(o,'sine',550,t+i*.8+.4,.04,.05,.3,.06); } }],
-               ['鈴',(o,t)=>{ for(let i=0;i<5;i++){ osc(o,'sine',1568,t+i*.09,.002,.05,.01,.25); osc(o,'sine',2350,t+i*.09,.002,.02,.01,.15); } }]],
-  policebox:[['警笛',(o,t)=>{ const x=osc(o,'sine',520,t,.15,.05,1.3,.3); x.frequency.setValueAtTime(520,t); x.frequency.linearRampToValueAtTime(720,t+.6); x.frequency.linearRampToValueAtTime(520,t+1.2); }],
-             ['哨子',(o,t)=>{ for(const [d,l] of [[0,.12],[.22,.3]]){ const x=osc(o,'sine',2100,t+d,.01,.04,l,.05); vib(x,t+d,28,60,l+.1); } }]],
-  hospital:[['救護車',(o,t)=>{ for(let i=0;i<2;i++){ osc(o,'sine',880,t+i*1.0,.04,.045,.42,.05); osc(o,'sine',700,t+i*1.0+.5,.04,.045,.42,.05); } }],
-            ['心跳機',(o,t)=>{ for(let i=0;i<3;i++) osc(o,'sine',1000,t+i*.8,.005,.035,.08,.05); }]],
+  /* 12-05 13:02 家長：只有早餐店、學校的合成聲音合格，其他換成真的錄音。海生館沒有錄音檔，先不放 */
+  zoo:[['小鹿',smp('zoo-deer',.9)],['鳥叫',smp('bird-cardinal',.7)]],
+  dino:[['恐龍吼',smp('dino-growl',.8)]],
+  ranch:[['牛',smp('ranch-cow',.9)],['雞',smp('ranch-chicken',.7)]],
+  train:[['火車',smp('train',.8)]],
+  firestation:[['消防車',smp('fire-siren',.45)]],
+  policebox:[['警車',smp('police-siren',.45)]],
+  hospital:[['救護車',smp('hospital-ambulance',.45)]],
   school:[['鐘聲',(o,t)=>{ [659,523,587,392].forEach((f,i)=>{ osc(o,'sine',f,t+i*.55,.005,.05,.05,1.1); osc(o,'sine',f*2,t+i*.55,.005,.012,.05,.6); }); }],
           ['粉筆',(o,t)=>{ for(let i=0;i<5;i++) noise(o,t+i*.16+Math.random()*.05,.003,.04,.02,.03,'bandpass',2600,4); }]],
-  library:[['翻書',(o,t)=>{ noise(o,t,.02,.05,.06,.12,'highpass',1800,.7,5000); noise(o,t+.05,.01,.02,.03,.08,'bandpass',3500,1); }],['翻兩頁',(o,t)=>{ const f=(o,t)=>{ noise(o,t,.02,.05,.06,.12,'highpass',1800,.7,5000); noise(o,t+.05,.01,.02,.03,.08,'bandpass',3500,1); }; f(o,t); f(o,t+.5); }]],
-  bookstore:[['翻書',(o,t)=>{ noise(o,t,.02,.05,.06,.12,'highpass',1800,.7,5000); noise(o,t+.05,.01,.02,.03,.08,'bandpass',3500,1); }],['翻兩頁',(o,t)=>{ const f=(o,t)=>{ noise(o,t,.02,.05,.06,.12,'highpass',1800,.7,5000); noise(o,t+.05,.01,.02,.03,.08,'bandpass',3500,1); }; f(o,t); f(o,t+.5); }]],
+  library:[['翻書',smp('page-turn',1)],['翻兩頁',smp('page-turn',1,.55)]],
+  bookstore:[['翻書',smp('page-turn',1)],['翻兩頁',smp('page-turn',1,.55)]],
   breakfast:[['煎台',(o,t)=>{ noise(o,t,.15,.035,1.6,.5,'highpass',3500,.7); for(let i=0;i<14;i++) noise(o,t+Math.random()*2,.001,.014,.004,.02,'highpass',5000,1); }]],
-  hotpot:[['滾湯',(o,t)=>{ noise(o,t,.3,.02,1.5,.5,'lowpass',260); for(let i=0;i<12;i++){ const s=t+i*.17+Math.random()*.08, f=160+Math.random()*180; osc(o,'sine',f,s,.004,.07,.01,.06,f*2.2); } }]],
-  temple:[['木魚',(o,t)=>{ for(let i=0;i<4;i++){ osc(o,'sine',720,t+i*.42,.002,.1,.01,.12,600); noise(o,t+i*.42,.002,.03,.005,.05,'bandpass',900,3); } }],
-          ['鐘',(o,t)=>{ for(const [f,g] of [[196,.08],[392,.03],[523,.02],[784,.012]]) osc(o,'sine',f,t,.005,g,.05,3.2); }]],
-  nightmarket:[['熱鬧',(o,t)=>{ for(let i=0;i<3;i++){ const s=t+i*.55; noise(o,s,.15,.05,.25,.3,'bandpass',700+Math.random()*500,1.5); } }],
-               ['遊戲攤',(o,t)=>{ for(let i=0;i<3;i++) osc(o,'triangle',1320+i*220,t+i*.12,.005,.05,.04,.2); }]],
-  aquarium:[['泡泡',(o,t)=>{ for(let i=0;i<5;i++){ const f=280+Math.random()*200; osc(o,'sine',f,t+i*.18+Math.random()*.08,.005,.06,.02,.08,f*2.6); } }],
-            ['海豚',(o,t)=>{ const x=osc(o,'sine',3200,t,.03,.035,.35,.15,5200); vib(x,t,9,250,.6); }]],
-  park:[['鳥叫',birds],
-        ['蟲鳴',(o,t)=>{ for(let k=0;k<2;k++) for(let i=0;i<7;i++) osc(o,'sine',4300,t+k*.7+i*.045,.005,.02,.015,.02); }]],
+  hotpot:[['滾湯',smp('hotpot-boil',.9)]],
+  temple:[['廟鐘',smp('temple-bell',.7)]],
+  nightmarket:[['熱鬧',smp('nightmarket',.8)]],
+  park:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.6)]],
 };
 /* 看全城：很小聲的海浪、偶爾鳥叫 */
-const BG=[['海浪',(o,t)=>noise(o,t,1.4,.05,.4,1.8,'lowpass',380,.7,900)],['遠處鳥叫',birds]];
+const BG=[['海浪',smp('sea-waves',.8)],['遠處鳥叫',smp('bird-cardinal',.35)]];
 /* 消防總局、警察總部用消防站、派出所的聲音 */
 const ALIAS={firedept:'firestation',police:'policebox'};
 for(const k in ALIAS) SFX[k]=SFX[ALIAS[k]];
@@ -100,14 +102,14 @@ export function tick(cam,focus,list,quiet){
   if(ambOn&&!quiet) for(const b of list){ if(!SFX[b.t]||camD>b.thr) continue; const d=Math.hypot(b.x-focus.x,b.z-focus.z); if(d<b.r&&d<bd){ bd=d; best=b; } }
   const key=best?best.key:null;
   if(key!==(cur&&cur.key)){ ambG.gain.cancelScheduledValues(now); ambG.gain.setTargetAtTime(0,now,.15);   // 舊的 0.5 秒淡出
-    cur=best; nextAt=now+.8; }                                                                              // 新的 0.8 秒後才響第一下
+    cur=best; nextAt=now+.8; if(cur) SFX[cur.t].forEach(v=>v[1].names&&preload(v[1].names)); }                                                                              // 新的 0.8 秒後才響第一下
   if(cur){ const vol=Math.max(0,Math.min(1,(cur.thr-camD)/(cur.thr*(1-NEAR_FULL))));
     if(now>nextAt-.6) ambG.gain.setTargetAtTime(vol*.9,now,.25);
-    if(now>=nextAt){ const v=pickVariant(cur.t); if(v) v[1](ambG,now+.02); nextAt=now+6+Math.random()*6; } }
+    if(now>=nextAt){ const v=pickVariant(cur.t); if(v&&v[1](ambG,now+.02)===false){ lastPlay.delete(cur.t+':'+v[0]); nextAt=now+1; } else nextAt=now+6+Math.random()*6; } }
   /* 看全城（鏡頭很遠）：小聲的海浪、鳥叫，14～24 秒一下 */
   const far=ambOn&&!quiet&&!cur&&camD>55;
   bgG.gain.setTargetAtTime(far?.5:0,now,.4);
-  if(far&&now>=bgNext){ const i=(lastBg+1)%BG.length; lastBg=i; BG[i][1](bgG,now+.02); played.push('bg:'+BG[i][0]); bgNext=now+14+Math.random()*10; }
+  if(far&&now>=bgNext){ const i=(lastBg+1)%BG.length; lastBg=i; if(BG[i][1](bgG,now+.02)===false){ bgNext=now+1; return cur?cur.t:null; } played.push('bg:'+BG[i][0]); bgNext=now+14+Math.random()*10; }
   return cur?cur.t:null; }
 
 /* ---- 6. 喇叭按鈕 ---- */
