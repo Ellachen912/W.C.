@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
-import { tapOk } from './ambient.js?v=8';
+import { HAS } from './ambient.js?v=9';
 import { TALK, PEOPLE_TALK } from './texts.js';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
@@ -552,7 +552,7 @@ export function initLife(ctx){
     market:()=>[523,659,784,659,880].forEach((f,i)=>tone(f,i*.1,.25)), conv:()=>{ tone(880,0,.5,'sine',.16); tone(698,.3,.7,'sine',.16); }, park:()=>[2200,2600,2400,2900].forEach((f,i)=>tone(f,i*.12,.08,'sine',.07)) };
   const boosts=[]; const pops=[]; let glowUntil=0;
   function react(t,group){
-    if(SOUND[t]&&tapOk('tap:'+t)) SOUND[t]();   /* 12-05：同一棟 30 秒內只響一次 */
+    if(SOUND[t]&&!HAS(t)) SOUND[t]();   /* 12-05 家長：有真錄音的建築不放原本的小音效；每點都響 */
     if(group) boosts.push({g:group,until:clock+3});
     if(t==='ranch'&&group){ const e=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),L.mat('#fff6e2')); e.scale.y=1.3; const p=group.position; e.position.set(p.x+1,1.2,p.z-.2); scene.add(e); pops.push({o:e,t:0}); }
     if(t==='school') walkers.filter(w=>w.P.kid).forEach(w=>{ const s0=w.speed; w.speed=s0*2.2; setTimeout(()=>w.speed=s0,5000); });   // 上課鐘響，小朋友跑起來

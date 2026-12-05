@@ -75,7 +75,7 @@ export function portico(w,zWall,n,colH,{depth=.6,gold=false}={}){
   rbox(w+.2,.08,depth+.25,'#f2ede2',0,.08,zWall+(depth+.25)/2,.02);
   rbox(w+.1,.06,depth+.15,'#f7f3ea',0,.16,zWall+(depth+.15)/2,.02);
   const zc=zWall+depth-.12;
-  for(let i=0;i<n;i++){ if(n%2===1&&i===(n-1)/2) continue; ionicCol(-w/2+.12+i*(w-.24)/(n-1),.22,zc,colH,.085); }   // 羅馬柱（家長 11-18 23:38：市政廳柱子要像銀行）
+  for(let i=0;i<n;i++){ if(n%2===1&&i===(n-1)/2) continue; if(n%2===0&&(i===n/2-1||i===n/2)) continue; ionicCol(-w/2+.12+i*(w-.24)/(n-1),.22,zc,colH,.085); }   // 羅馬柱（家長 11-18 23:38：市政廳柱子要像銀行；12-05：偶數根時正中間兩根擋門，也拿掉）
   const ey=.22+colH;
   rbox(w+.06,.16,depth+.06,STONE_TRIM,0,ey,zWall+depth/2,.03);
   let py=ey+.16;
@@ -105,7 +105,7 @@ export function civicDome(x,z,y,r,{drumH=.4,ribs=0,colRing=false,top='flag',gold
   const jy=t+.32+.36;
   const J=add(new THREE.Mesh(new THREE.SphereGeometry(.36,48,32),new THREE.MeshStandardMaterial({map:jupiterTex,roughness:.7}))); J.position.set(x,jy,z);
   J.userData.moving=1;
-  anims.push(t=>{ J.rotation.y=t*.44; });
+  anims.push(t=>{ J.rotation.y=t*1.2; });   // 12-05 家長：木星要轉得看得出來（原本 .44 太慢）
   const orbit=add(new THREE.Mesh(new THREE.TorusGeometry(.54,.018,8,64),GOLDM())); orbit.position.set(x,jy,z); orbit.rotation.x=Math.PI/2-.35;
   for(const a of [0,2.1,4.2]) sphere(.04,'#fff3c4',x+Math.cos(a)*.54,jy+Math.sin(a)*.54*Math.sin(.35),z+Math.sin(a)*.54*Math.cos(.35),{emissive:0xffe08a,emissiveIntensity:.4});
   return jy+.4;

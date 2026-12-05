@@ -5,7 +5,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb1';
 import { TEXT } from './texts.js';
-import { duck, tapOk } from './ambient.js?v=8';
+import { duck, HAS } from './ambient.js?v=9';
 import { ZY } from './zy.js';
 
 /* 建造選單的分類（同一類可能在好幾區） */
@@ -86,7 +86,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   }
   /* 點建築：小聲音＋冒出幾顆小木星 */
   function tapFx(t,x,y){
-    if(!tapOk('tap:'+t)) t='';   /* 12-05：同一棟 30 秒內只響一次 */
+    if(HAS(t)) t='';   /* 12-05 家長：有給真錄音的建築，不再放原本的小音效；每點一次都會響（拿掉 30 秒限制） */
     if(t==='mayor'){ tone(330,0,.5,'sine',.22); tone(392,.14,.5,'sine',.2); tone(494,.28,.5,'sine',.2); tone(659,.42,.8,'sine',.18); }
     else if(t==='school'){ tone(880,0,1.1,'sine',.22); tone(880,.34,1.1,'sine',.18); tone(1320,0,.5,'sine',.06); }
     // 其他建築的聲音在 life.js（每種建築不一樣）

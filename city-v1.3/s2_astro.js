@@ -194,8 +194,8 @@ function orrery(x,z){ const g=grp(x,0,z);
     const pm=c?mat(c,{roughness:.6}):new THREE.MeshStandardMaterial({map:jupiterTex,roughness:.7}); const pl=add(new THREE.Mesh(new THREE.SphereGeometry(r,20,14),pm),a); pl.position.set(R,0,0);
     if(n==='土星'){ const rg=add(new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*2.0,32),mat('#d9c08a',{side:THREE.DoubleSide})),a); rg.position.set(R,0,0); rg.rotation.x=-Math.PI/2+.4; }
     arms.push([a,1/Math.pow(R,1.5)]); });
-  let ang=0; anims.push((t,dt)=>{ const now=performance.now()/1000, k=now-kickAt, sp=k<0?0:k<6?1:k<9?1-(k-6)/3:0;   // 轉 6 秒，再 3 秒慢慢停
-    if(sp<=0) return; const d=(dt||.016)*sp*.9; for(const [a,w] of arms) a.rotation.y+=d*w; sun.rotation.y+=d; });
+  let ang=0; anims.push((t,dt)=>{   // 12-05 家長：八大行星一直轉，不用點（astroTap 留著但沒用了）
+    const d=(dt||.016)*.9; for(const [a,w] of arms) a.rotation.y+=d*w; sun.rotation.y+=d; });
   return g; }
 
 function astro(lv){

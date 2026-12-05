@@ -80,6 +80,7 @@ const SFX={
   hotpot:[['滾湯',smp('hotpot-boil',.9)]],
   temple:[['廟鐘',smp('temple-bell',.7)]],
   nightmarket:[['熱鬧',smp('nightmarket',.8)]],
+  market:[['人聲鼎沸',smp('nightmarket',.8)]],   // 12-05 家長：市場也要人聲鼎沸（用亞洲市場那段錄音）
   park:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.6)]],
 };
 /* 看全城：很小聲的海浪、偶爾鳥叫 */
@@ -93,8 +94,8 @@ export const HAS=t=>!!SFX[t];
 const played=[];
 let cur=null, nextAt=0, bgNext=0, lastBg=-1;
 const NEAR_FULL=.6;   // 鏡頭距離 < 門檻×0.6 就是全音量
-function pickVariant(t){ const list=SFX[t], now=performance.now()/1000, ok=list.filter(v=>{ const l=lastPlay.get(t+':'+v[0]); return l==null||now-l>=30; });
-  if(!ok.length) return null; const v=ok[Math.random()*ok.length|0]; lastPlay.set(t+':'+v[0],now); played.push(t+':'+v[0]+'@'+now.toFixed(0)); return v; }
+let lastV=new Map();
+function pickVariant(t){ const list=SFX[t]; if(!list.length) return null; let ok=list.length>1?list.filter(v=>v[0]!==lastV.get(t)):list; const v=ok[Math.random()*ok.length|0]; lastV.set(t,v[0]); played.push(t+':'+v[0]+'@'+(performance.now()/1000).toFixed(0)); return v; }   // 12-05 家長：每點一次都響，不再有 30 秒限制（只避免連續兩次同一個）
 /* cam、focus：鏡頭位置和看著的點；list：[{t,x,z,r,thr}]（r：建築半徑，thr：鏡頭距離門檻）；quiet：音樂廳在響、或別的事情要環境音先停 */
 export function tick(cam,focus,list,quiet){
   return null;   /* 12-05 家長：靠近就響太吵，改成只有點擊建築才響（見 tap） */
@@ -118,7 +119,7 @@ export function tick(cam,focus,list,quiet){
 export function tap(t){ if(!ctx||muted||!SFX[t]) return false; unlock();
   const v=pickVariant(t); if(!v) return false; const now=ctx.currentTime;
   ambG.gain.cancelScheduledValues(now); ambG.gain.setTargetAtTime(.9,now,.05);
-  if(v[1](ambG,now+.02)===false){ lastPlay.delete(t+':'+v[0]); setTimeout(()=>tap(t),1000); return false; } return true; }
+  if(v[1](ambG,now+.02)===false){ setTimeout(()=>tap(t),1000); return false; } return true; }
 
 /* ---- 6. 喇叭按鈕 ---- */
 export function mountButton(parent){
