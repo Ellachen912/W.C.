@@ -254,8 +254,8 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=visualFix3';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb2';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=sb7';
-import * as AMB from './ambient.js?v=14';
+import { initUI } from './ui.js?v=sb8';
+import * as AMB from './ambient.js?v=15';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
@@ -264,7 +264,7 @@ import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
 import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=sb7';
+import { initLife } from './life.js?v=sb8';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -713,7 +713,7 @@ function setHi(pids,dim){ hiPids=pids||[]; hiDim=!!dim; for(const m of hiMeshes)
   if(dim&&hiPids.length){ const occ=occupied(curB()), on=new Set(hiPids), gs=[];
     for(const pid in PLOTS){ if(on.has(pid)||occ[pid]) continue; const m=plotGlow(pid,dimMat); m.updateMatrix(); const g=m.geometry.clone().applyMatrix4(m.matrix); m.geometry.dispose(); gs.push(g); }
     if(gs.length){ const m=new THREE.Mesh(mergeGeometries(gs,false),dimMat); m.renderOrder=2; scene.add(m); hiMeshes.push(m); gs.forEach(g=>g.dispose()); } } }
-function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(!['firedept','pier','airport'].includes(B[pid].t)) AMB.tap(B[pid].t); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
+function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(B[pid].t==='airport'){ if(!window.__planeFlew) AMB.tap('airport'); window.__planeFlew=false; } else if(B[pid].t!=='firedept') AMB.tap(B[pid].t); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
   if(!reduce){
     if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); AMB.playOnce('heli',.6); }
     if(B[pid].t==='pier'){ pierTap(groupOf[pid]); AMB.duck(36); }
@@ -844,7 +844,7 @@ canvas.addEventListener('pointerup',e=>{
   stopFollow();
   const hit=ray.intersectObjects(lotGroups,true)[0];
   if(hit){ let o=hit.object; while(o&&!lotGroups.includes(o)) o=o.parent; const pid=o&&o.userData.pid;
-    if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; if(q&&airportTap()) AMB.duck(36); }   /* 12-04 家長：點到那台飛機才起飛 */
+    if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; window.__planeFlew=false; if(q&&airportTap()){ window.__planeFlew=true; AMB.duck(36); } }   /* 12-04 家長：點到那台飛機才起飛 */
       bounce(pid); if(!TM.on) UI.tapFx(curB()[pid].t,e.clientX,e.clientY); tapBuilding(pid); return; } }
   const ph=ray.intersectObjects(pickG.children,false)[0];
     if(!ph){ selPid=null; return; }   /* 11-26：改成拖曳移動，點草地、海不再移動鏡頭 */

@@ -91,6 +91,10 @@ const SFX={
   icecream:[['搖冰塊',smp('ice-shake',.8)]], boba:[['搖冰塊',smp('ice-shake',.8)]],
   bank:[['硬幣',smp('coin-drop',.9)]],
   home:SHOPBELL, bakery:SHOPBELL, conv:SHOPBELL, stationery:SHOPBELL, clinic:SHOPBELL, burger:SHOPBELL, japanese:SHOPBELL, donut:SHOPBELL,
+  art:[['腳步聲',smp('art-footsteps',1)]],
+  mayor:[['鳥叫和狗叫',smp('mayor-dog-a',.8)],['鳥叫和狗叫二',smp('mayor-dog-b',.8)]],
+  pier:[['海鷗',smp('pier-seagull',.8)]],
+  airport:[['機場廣播',smp('airport-announce',.8)]],   // 12-05 家長：點碼頭、機場建築本身也要有聲音（點船、點飛機原本的聲音不變）
   mall:[['人聲鼎沸',smp('nightmarket',.7)]],   // 12-05 家長：百貨公司也用人聲，跟夜市、市場一樣
   market:[['人聲鼎沸',smp('nightmarket',.8)]],   // 12-05 家長：市場也要人聲鼎沸（用亞洲市場那段錄音）
   park:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.6)]],
