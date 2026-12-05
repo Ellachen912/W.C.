@@ -86,7 +86,7 @@ const SFX={
   /* 12-05 家長給的新音效：店面都用進門鈴聲，有特別聲音的例外 */
   hall:[['號角',smp('hall-fanfare',.8)]],
   gym:[['歡呼',smp('gym-cheer',.8)]],
-  power:[['電流',smp('power-hum',.8)]], water:[['汙水',smp('sewer-water',.8)]], sewage:[['抽水',smp('water-pump',.8)]],   // 12-05 家長：污水廠和自來水廠的聲音互換 trash:[['垃圾車',smp('trash-truck',.8)]],
+  power:[['電流',smp('power-hum',.8)]], water:[['汙水',smp('sewer-water',.8)]], sewage:[['抽水',smp('water-pump',.8)]], trash:[['垃圾車',smp('trash-truck',.8)]],   // 12-05 家長：污水廠和自來水廠的聲音互換
   observatory:[['星星',smp('space-sparkle',.7)]],
   icecream:[['搖冰塊',smp('ice-shake',.8)]], boba:[['搖冰塊',smp('ice-shake',.8)]],
   bank:[['硬幣',smp('coin-drop',.9)]],
