@@ -82,6 +82,7 @@ const SFX={
   nightmarket:[['熱鬧',smp('nightmarket',.8)]],
   agri:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.7)]],   // 12-05 家長：農業用小鳥、蟋蟀這種野外聲音
   orchard:[['鳥叫',smp('bird-cardinal',.7)]], tea:[['鳥叫',smp('bird-cardinal',.7)]], garden:[['鳥叫',smp('bird-cardinal',.7)]],   // 12-05 家長：果園、茶園、菜園放單純鳥叫
+  mall:[['人聲鼎沸',smp('nightmarket',.7)]],   // 12-05 家長：百貨公司也用人聲，跟夜市、市場一樣
   market:[['人聲鼎沸',smp('nightmarket',.8)]],   // 12-05 家長：市場也要人聲鼎沸（用亞洲市場那段錄音）
   park:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.6)]],
 };
