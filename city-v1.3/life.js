@@ -595,7 +595,7 @@ export function initLife(ctx){
     if(d<=Math.max(.012,step+.003)){a.position.set(tx,m.position.y,tz);h.joined=true;}
     const turn=Math.atan2(Math.sin(y-a.rotation.y),Math.cos(y-a.rotation.y));a.rotation.y+=turn*Math.min(1,dt*8);
     const moved=h.lastM?Math.hypot(m.position.x-h.lastM.x,m.position.z-h.lastM.z):0;h.lastM={x:m.position.x,z:m.position.z};const walking=moved>dt*.025;if(walking)mayor.ph+=moved*25/avery.scale;
-    if(h.joined){const ph=mayor.ph||0;mayor.P.anim(dt,{walk:walking,ph,rain:raining,stride:.8});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});handTarget.set((m.position.x+a.position.x)/2,m.position.y+.201,(m.position.z+a.position.z)/2);mayor.P.holdHand(h.side,handTarget,h.weight);avery.P.holdHand(-h.side,handTarget,h.weight);h.weight=Math.min(1,h.weight+dt*4);}
+    if(h.joined){const ph=mayor.ph||0;mayor.P.anim(dt,{walk:walking,ph,rain:raining,stride:.8});avery.ph+=(h.joined?moved:step)*25/avery.scale;avery.P.anim(dt,{walk:h.joined?walking:step>dt*.025,ph:avery.ph,rain:raining});handTarget.set((m.position.x+a.position.x)/2,m.position.y+.201,(m.position.z+a.position.z)/2);mayor.P.holdHand(h.side,handTarget,h.weight);avery.P.holdHand(-h.side,handTarget,h.weight);h.weight=Math.min(1,h.weight+dt*4);}
     else{mayor.P.anim(dt,{walk:false,ph:mayor.ph,rain:raining});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});}
   }
   function finishFollow(at){handWalk=null;avery.mode='home';avery.anchor=hexAnchor('mayor');avery.rad=5;avery.modeT=25+Math.random()*20;avery.place(at.x,at.z);}
