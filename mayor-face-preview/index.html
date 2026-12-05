@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>市長臉型｜3D 單人預覽</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#332e2a;background:#f2efe8}canvas{display:block;width:100%;height:100%;touch-action:none}header{position:fixed;z-index:2;top:0;left:0;right:0;padding:14px 16px 10px;background:linear-gradient(#f2efe8f2,#f2efe8c9,transparent);pointer-events:none}h1{font-size:18px;margin:0 0 4px}p{margin:0;font-size:12px;color:#655d54}.buttons{position:fixed;z-index:2;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:min(96%,500px)}button{border:1px solid #d6cfc3;border-radius:999px;background:#fffdf8;color:#443d35;padding:10px 15px;font:600 13px system-ui;box-shadow:0 3px 10px #332e2a16}button:active{background:#e9dfce}.status{position:fixed;right:12px;bottom:74px;padding:7px 10px;border-radius:10px;background:#fffdf8cc;color:#6b6259;font-size:11px}.buttons a{display:inline-flex;align-items:center;text-decoration:none;border:1px solid #7e6b52;border-radius:999px;background:#584a39;color:white;padding:10px 15px;font:600 13px system-ui;box-shadow:0 3px 10px #332e2a25}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><h1>市長｜臉型與帽沿 3D 預覽</h1><p>拖曳旋轉・捏合縮放・按鈕切換角度</p></header>
+<div class="status">只載入市長模型；Avery 未修改</div>
+<nav class="buttons"><button data-view="front">正面</button><button data-view="threequarter">斜前方</button><button data-view="side">側面</button><button data-view="reset">重設</button><a id="open-browser" target="_blank" rel="noopener">用其他瀏覽器瀏覽 ↗</a></nav>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeMayor } from './city-v1.3/vip_mayor.js';
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#f2efe8');
+document.getElementById('open-browser').href=window.location.href;
+const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.01,20);camera.position.set(0,.40,1.56);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight('#fff6e8','#8b8175',2.1));const key=new THREE.DirectionalLight('#fff2df',2.5);key.position.set(-2,3,4);scene.add(key);const fill=new THREE.DirectionalLight('#d8e2ff',1.0);fill.position.set(2,1,2);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(2,48),new THREE.MeshStandardMaterial({color:'#e5ded1',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.012;scene.add(floor);
+const mayor=makeMayor();scene.add(mayor.obj);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.34,0);controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=.72;controls.maxDistance=2.8;controls.maxPolarAngle=Math.PI*.86;
+const presets={front:[0,.4,1.56],threequarter:[.78,.43,1.48],side:[1.56,.4,1.55],reset:[0,.4,1.56]};document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=presets[b.dataset.view];camera.position.set(...p);controls.target.set(0,.34,0);controls.update();});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function render(){requestAnimationFrame(render);controls.update();renderer.render(scene,camera)}render();
+</script>
+</body></html>
