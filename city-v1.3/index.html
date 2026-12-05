@@ -246,7 +246,7 @@ import { TRASH_LV, trashBlink } from './s1_trash.js';
 import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js';
 import { binLids } from './s1_trash.js';
-import { initLife } from './life.js';
+import { initLife } from './life.js?v=handwalk2';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
@@ -735,6 +735,11 @@ if(previewAquarium){
 renderCity();
 let LIFE=null; window.__life=()=>LIFE; try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
+
+if(new URLSearchParams(location.search).get('handwalk')==='1'){
+ const leader=LIFE?.previewHandWalk();
+ if(leader){ followPerson(leader); follow.distance=2.5; follow.elev=.51; follow.yaw=-FOLLOW_AZIMUTH; followTick(1); controls.update(); }
+}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
 /* 11-25：鏡頭看不到的建築，裡面的小動畫、旗子不用動（看得到的照常動） */

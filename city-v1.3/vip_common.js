@@ -47,6 +47,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   const rigs = arms.map((arm,i) => {
     const handY = avery ? -.215 : -.222;
     const palm = new THREE.Group();
+    palm.name=i===0?'VIP palm +X':'VIP palm -X';
     palm.position.y = handY;
     const handParts = arm.children.filter(mesh => mesh.position.y < -.19);
     arm.add(palm);
@@ -84,7 +85,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   let sit=0, action, elapsed=0, amount=0, consumed, cover=0, talking=0;
   let aim=0;
 
-  function poseHand(rig,target,weight,nearFace=false) {
+  function poseHand(rig,target,weight,fixedReach=false) {
     const {arm,palm,handY,upper,restY,forearm,side}=rig;
     palm.position.set(0,handY,0);
     palm.quaternion.identity();
@@ -95,7 +96,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const rest=palm.position.clone().applyQuaternion(arm.quaternion).add(arm.position);
     const wrist=rest.lerp(target,weight);
     let elbow;
-    if (nearFace) {
+    if (fixedReach) {
       // Solve a bent elbow with fixed limb lengths instead of stretching to the face.
       const upperLength=avery?.112:.115;
       const lowerLength=-handY-upperLength;
@@ -131,6 +132,9 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     palm.position.copy(localWrist);
     palm.quaternion.copy(inverse);
   }
+
+  out.canHoldHand=side=>side>0||!(souvenirLeft>0&&souvenir!==antlers);
+  out.holdHand=(side,target,weight)=>{ poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),weight,true); };
 
   // Seat anchor offset in city building units, matching the existing courtyard seats.
   out.sitDrop=.125;
