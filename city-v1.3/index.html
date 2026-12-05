@@ -264,7 +264,7 @@ import { HOME_LV } from './s1_home.js';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
 import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=snd1';
+import { initLife } from './life.js?v=snd1hw1';
 import { bakeLot, countMeshes } from './perf.js';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -931,6 +931,11 @@ renderCity();
 let airZ=0, airF=1;
 let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
+
+if(new URLSearchParams(location.search).get('handwalk')==='1'){
+ const leader=LIFE?.previewHandWalk();
+ if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.51; follow.yaw=-FOLLOW_AZIMUTH; follow.focusHeight=.32; followTick(1); controls.update(); }
+}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
 /* 11-25：鏡頭看不到的建築，裡面的小動畫、旗子不用動（看得到的照常動） */
