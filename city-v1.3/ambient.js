@@ -62,6 +62,7 @@ export function preload(names){ if(ctx) names.forEach(load); }
 
 /* ---- 每種建築的聲音（每個 [名字, 函式]；函式拿到 out 和開始時間 t） ---- */
 const birds=(o,t)=>{ for(let i=0;i<3+Math.random()*3|0;i++){ const s=t+i*.16+Math.random()*.06, f=2400+Math.random()*1400; osc(o,'sine',f,s,.01,.05,.03,.08,f*1.35); } };
+const SHOPBELL=[['門鈴',smp('shop-doorbell-a',.8)],['門鈴二',smp('shop-doorbell-b',.8)]];
 const SFX={
   /* 12-05 13:02 家長：只有早餐店、學校的合成聲音合格，其他換成真的錄音。海生館沒有錄音檔，先不放 */
   zoo:[['小鹿',smp('zoo-deer',.9)],['鳥叫',smp('bird-cardinal',.7)]],
@@ -80,8 +81,16 @@ const SFX={
   hotpot:[['滾湯',smp('hotpot-boil',.9)]],
   temple:[['廟鐘',smp('temple-bell',.7)]],
   nightmarket:[['熱鬧',smp('nightmarket',.8)]],
-  agri:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.7)]],   // 12-05 家長：農業用小鳥、蟋蟀這種野外聲音
+  agri:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.7)],['田野鳥叫',smp('bird-field',.7)]],   // 12-05 家長：農業用小鳥、蟋蟀這種野外聲音
   orchard:[['鳥叫',smp('bird-cardinal',.7)]], tea:[['鳥叫',smp('bird-cardinal',.7)]], garden:[['鳥叫',smp('bird-cardinal',.7)]],   // 12-05 家長：果園、茶園、菜園放單純鳥叫
+  /* 12-05 家長給的新音效：店面都用進門鈴聲，有特別聲音的例外 */
+  hall:[['號角',smp('hall-fanfare',.8)]],
+  gym:[['歡呼',smp('gym-cheer',.8)]],
+  power:[['電流',smp('power-hum',.8)]], water:[['抽水',smp('water-pump',.8)]], sewage:[['汙水',smp('sewer-water',.8)]], trash:[['垃圾車',smp('trash-truck',.8)]],
+  observatory:[['星星',smp('space-sparkle',.7)]],
+  icecream:[['搖冰塊',smp('ice-shake',.8)]], boba:[['搖冰塊',smp('ice-shake',.8)]],
+  bank:[['硬幣',smp('coin-drop',.9)]],
+  home:SHOPBELL, bakery:SHOPBELL, conv:SHOPBELL, stationery:SHOPBELL, clinic:SHOPBELL, burger:SHOPBELL, japanese:SHOPBELL, donut:SHOPBELL,
   mall:[['人聲鼎沸',smp('nightmarket',.7)]],   // 12-05 家長：百貨公司也用人聲，跟夜市、市場一樣
   market:[['人聲鼎沸',smp('nightmarket',.8)]],   // 12-05 家長：市場也要人聲鼎沸（用亞洲市場那段錄音）
   park:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.6)]],

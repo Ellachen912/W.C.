@@ -24,3 +24,15 @@
 | airplane-takeoff.mp3 | 機場 | freesound_community，airplane-95615 |
 | park-crickets.mp3 | 公園 | eryliaa，night-forest-with-frogs-and-crickets-for-sleep-451153 |
 | ranch-cow.mp3 | 牧場 | u_jd81cxyq22，cow-mooing-343423 |
+| hall-fanfare.mp3 | 市政廳 | aberrantrealities，loud-fanfare-trumpet-effect-04-412050 |
+| gym-cheer.mp3 | 運動中心 | dragon-studio，crowd-cheer-406646 |
+| shop-doorbell-a.mp3 | 店面、住宅區（進門鈴聲） | u_rbsjsi42wd，doorbell-223669 |
+| shop-doorbell-b.mp3 | 店面、住宅區（進門鈴聲） | freesound_community，doorbell2-6450 |
+| power-hum.mp3 | 發電廠 | freesound_community，electric-90746 |
+| water-pump.mp3 | 自來水廠 | freesound_community，basement-water-pump-75812 |
+| sewer-water.mp3 | 污水處理廠 | freesound_community，water-in-sewer-2-34837 |
+| trash-truck.mp3 | 垃圾處理中心 | mollyroselee，garbage-truck-picking-up-garbage-can-sound-effect-created-with-ai-494372 |
+| space-sparkle.mp3 | 天文台 | idoberg，weird-space-sound-333631 |
+| ice-shake.mp3 | 冰淇淋店、珍珠奶茶店 | realsoundeffects，shaking-ice-in-the-glass-cup-600590 |
+| coin-drop.mp3 | 銀行 | universfield，coin-drop-229314 |
+| bird-field.mp3 | 農產加工廠 | loswin23，bird-499442 |
