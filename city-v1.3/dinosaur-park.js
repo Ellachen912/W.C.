@@ -196,7 +196,7 @@ function pterosaur(lot) {
 
 function museum(lot,displayBase) {
   if(displayBase) ground(lot);
-  { const c=hex(4.01); for(const i of [4,5]) hedgeRun(lot,c[i],c[(i+1)%6]); }   // 12-05 家長：只有博物館後面（北、東北）用小樹叢；面向恐龍區那邊不放，才不擋通道
+  { const c=hex(4.01); for(const i of [4,5]) hedgeRun(lot,c[i],c[(i+1)%6]); const [ax,az]=c[4],[bx,bz]=c[3]; hedgeRun(lot,[ax,az],[ax+(bx-ax)*.27,az+(bz-az)*.27]); }   // 西北角稍微轉彎一小段（家長 16:48）   // 12-05 家長：只有博物館後面（北、東北）用小樹叢；面向恐龍區那邊不放，才不擋通道
   const plaster='#e7ae74', trim='#815747', glass='#3f8c82';
   for(const side of [-1,1]) for(let i=0;i<6;i++){
     const x=side*(.83+i*.205), z=3.27-Math.max(0,Math.abs(x)-1.6)*.55;
