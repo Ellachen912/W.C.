@@ -594,12 +594,12 @@ export function initLife(ctx){
     if(d<=Math.max(.012,step+.003)){a.position.set(tx,m.position.y,tz);h.joined=true;}
     const turn=Math.atan2(Math.sin(y-a.rotation.y),Math.cos(y-a.rotation.y));a.rotation.y+=turn*Math.min(1,dt*8);
     const moved=h.lastM?Math.hypot(m.position.x-h.lastM.x,m.position.z-h.lastM.z):0;h.lastM={x:m.position.x,z:m.position.z};const walking=moved>dt*.025;if(walking)mayor.ph+=moved*25/avery.scale;
-    if(h.joined){const ph=mayor.ph||0;mayor.P.anim(dt,{walk:walking,ph,rain:raining,stride:.8});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});handTarget.set((m.position.x+a.position.x)/2,m.position.y+.201,(m.position.z+a.position.z)/2);mayor.P.holdHand(h.side,handTarget,h.weight);avery.P.holdHand(-h.side,handTarget,h.weight);h.weight=Math.min(1,h.weight+dt*4);}
+    if(h.joined){const ph=mayor.ph||0;mayor.P.anim(dt,{walk:walking,ph,rain:raining,stride:.8});avery.ph+=(h.joined?moved:step)*25/avery.scale;avery.P.anim(dt,{walk:h.joined?walking:step>dt*.025,ph:avery.ph,rain:raining});handTarget.set((m.position.x+a.position.x)/2,m.position.y+.201,(m.position.z+a.position.z)/2);mayor.P.holdHand(h.side,handTarget,h.weight);avery.P.holdHand(-h.side,handTarget,h.weight);h.weight=Math.min(1,h.weight+dt*4);}
     else{mayor.P.anim(dt,{walk:false,ph:mayor.ph,rain:raining});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});}
   }
   function finishFollow(at){handWalk=null;avery.mode='home';avery.anchor=hexAnchor('mayor');avery.rad=5;avery.modeT=25+Math.random()*20;avery.place(at.x,at.z);}
   function previewHandWalk(){if(!mayor||!avery||mayor.vis||avery.vis)return null;avery.mode='follow';avery.modeT=9999;handWalk={side:1,joined:true,weight:1,lastM:null};const m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y;a.position.set(m.position.x+Math.cos(y)*HAND_GAP,m.position.y,m.position.z-Math.sin(y)*HAND_GAP);a.rotation.y=y;return mayor.P;}
-  function update(dt,t,v3,W2,H2){  function update(dt,t,v3,W2,H2){
+  function update(dt,t,v3,W2,H2){
     clock=t;
     for(const p of people) if(p.tag){ v3.setFromMatrixPosition(p.obj.matrixWorld); v3.y+=p.h*1.25; v3.project(camera); p.tag.style.display=v3.z<1?'block':'none'; p.tag.style.left=((v3.x+1)/2*W2)+'px'; p.tag.style.top=((1-v3.y)/2*H2)+'px'; }
     if(paused) return;
@@ -612,7 +612,7 @@ export function initLife(ctx){
     for(const w of walkers){ if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else w.update(dt,raining); }
     if(mayor&&avery){ visitTick(dt); if(!paused){ tripTick(dt); soloTick(dt); if(!handWalk||handWalk.joined) duoTick(dt,raining); } }
     if(mayor){ const mp=mayor.P.obj.position, tr=mayor.trail, last=tr[tr.length-1]; if(!mayor.vis&&(!last||Math.hypot(mp.x-last.x,mp.z-last.z)>.02)){ tr.push({x:mp.x,y:mp.y,z:mp.z,r:mayor.P.obj.rotation.y}); if(tr.length>160) tr.shift(); }
-      for(const w of walkers){ if(w===mayor||w===avery||w.waveCD>0||w.wave>0||w.vis||w.soc) continue; const p=w.P.obj.position; if(!handWalk&&!VISIT&&!mayor.vis&&Math.hypot(p.x-mp.x,p.z-mp.z)<.9{ w.wave=1.6; w.waveCD=25+Math.random()*20; w.face=mp.clone(); w.faceV='laugh'; w.faceT=1.6; if(mayor.wave<=0){ mayor.wave=1.2; mayor.face=p.clone(); } } } }   // 市長經過，居民揮手、市長也揮手
+      for(const w of walkers){ if(w===mayor||w===avery||w.waveCD>0||w.wave>0||w.vis||w.soc) continue; const p=w.P.obj.position; if(!handWalk&&!VISIT&&!mayor.vis&&Math.hypot(p.x-mp.x,p.z-mp.z)<.9){ w.wave=1.6; w.waveCD=25+Math.random()*20; w.face=mp.clone(); w.faceV='laugh'; w.faceT=1.6; if(mayor.wave<=0){ mayor.wave=1.2; mayor.face=p.clone(); } } } }   // 市長經過，居民揮手、市長也揮手
     if(avery&&mayor){ avery.modeT-=dt; const ap=avery.P.obj.position, mp=mayor.P.obj.position;                         // Avery：平常在市長的家附近；有時候走去找市長，跟在旁邊一起走
       if(avery.mode==='home'&&avery.modeT<0){ avery.mode='seek'; avery.anchor=()=>mayor.P.obj.position; avery.rad=.3; avery.modeT=40; }
       else if(avery.mode==='seek'&&!mayor.vis&&(Math.hypot(ap.x-mp.x,ap.z-mp.z)<1.0||avery.modeT<0)){ avery.mode='follow'; avery.modeT=25+Math.random()*20; }
