@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 24969)
-Total output lines: 1002
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -388,7 +385,183 @@ const quayM=L.mat('#cfc8ba',{roughness:.95}), quayDM=L.mat('#aba497',{roughness:
 function hexClip(r,zMax){ const p=[]; for(let i=0;i<6;i++){ const a=i*Math.PI/3; p.push([r*Math.cos(a),-r*Math.sin(a)]); }
   const out=[]; for(let i=0;i<6;i++){ const A=p[i], B=p[(i+1)%6];
     if(A[1]<=zMax) out.push(A);
-    if((A[1]-zMax)*(B[1]-zMax)<0){ const t=(zMax-A[1])/(B[1]-A[1]); out.push([A[0…4969 tokens truncated…有建築都拆掉重畫一次（建築越多越慢）。
+    if((A[1]-zMax)*(B[1]-zMax)<0){ const t=(zMax-A[1])/(B[1]-A[1]); out.push([A[0]+(B[0]-A[0])*t,zMax]); } }
+  const sh=new THREE.Shape(); out.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z)); sh.closePath(); return sh; }
+for(const h of allHex){
+  if(h.extra){   /* 碼頭那一格（家長 11-20 07:26、07:40）：後半是水泥碼頭、前半整個打開就是海，港池和海連成一片 */
+    const ZC=.05;
+    land.add(slab(hexClip(R+.2,ZC+.4),1.55,-1.6,quayM,.07,h.x,h.z));                 // 水泥碼頭塊（泡在水裡）
+    land.add(slab(hexClip(R+.05,ZC+.2),.1,-.12,quayDM,.03,h.x,h.z));                 // 岸壁收邊
+    land.add(slab(hexClip(R,ZC),.26,-.26,walkM,.04,h.x,h.z));
+    land.add(slab(hexClip(R-.3,ZC),.22,-.2,L.mat(ZONES[h.key].color,{roughness:.92}),.04,h.x,h.z));
+    continue; }
+  land.add(slab(hexShape(R-.12),1.15,-1.45,soilM,.1,h.x,h.z));                       // 土層
+  land.add(slab(hexShape(RA),.3,-.275,roadM,0,h.x,h.z));                              // 馬路（格子之間、外圍一圈）
+  land.add(slab(hexShape(R),.26,-.26,walkM,.04,h.x,h.z));                            // 人行道（格子邊緣一圈，比馬路高一階）
+  land.add(slab(hexShape(R-.3),.22,-.2,L.mat(ZONES[h.key].color,{roughness:.92}),.04,h.x,h.z)); // 各區地面
+}
+/* 碼頭的人行道：從火車站旁邊那一格穿過鐵軌走到碼頭（鐵軌上的平交道在 s2_station.js 畫） */
+for(const h of hexes) if(h.extra&&h.bridgeTo){ const u=hexes.find(x=>x.id===h.bridgeTo); if(!u) continue;
+  const z0=u.z+RR*.88, z1=h.z-RR*.88, m=new THREE.Mesh(new THREE.BoxGeometry(1.7,.05,z1-z0),walkM);
+  m.position.set(u.x,.015,(z0+z1)/2); m.receiveShadow=true; land.add(m);
+  for(let z=z0+.4;z<z1-.2;z+=.55){ const d=new THREE.Mesh(new THREE.BoxGeometry(1.4,.012,.14),L.mat('#ffffff',{roughness:.95})); d.position.set(u.x,.045,z); land.add(d); } }
+
+/* 馬路標線：每一段路畫黃色虛線分隔雙向；斑馬線先不畫、不要紅綠燈 */
+{ const mk=new THREE.Group(); land.add(mk); const yM=L.mat('#e9d9a6'), wM=L.mat('#f7f7f2'), seen=new Set();
+  for(const h of allHex){ if(h.extra) continue;   /* 碼頭那一格在海上，沒有馬路、不畫標線 */
+   for(let i=0;i<6;i++){ const a0=i*Math.PI/3, a1=(i+1)*Math.PI/3;
+    const A={x:h.x+RR*Math.cos(a0),z:h.z-RR*Math.sin(a0)}, B={x:h.x+RR*Math.cos(a1),z:h.z-RR*Math.sin(a1)}, k=Math.round((A.x+B.x)*5)+','+Math.round((A.z+B.z)*5);
+    if(seen.has(k)) continue; seen.add(k);
+    const L0=Math.hypot(B.x-A.x,B.z-A.z), ux=(B.x-A.x)/L0, uz=(B.z-A.z)/L0, rot=-Math.atan2(uz,ux);
+    const put=(m,d,off,w,l)=>{ const g=new THREE.Mesh(new THREE.BoxGeometry(l,.012,w),m); g.position.set(A.x+ux*d-uz*off,.031,A.z+uz*d+ux*off); g.rotation.y=rot; g.receiveShadow=true; mk.add(g); };
+    for(let d=1.55;d<L0-1.5;d+=.5) put(yM,d+.15,0,.07,.3);                                      // 中間黃色虛線
+    /* 斑馬線：家長 11-13 13:05 先不畫（要畫時：put(wM,距路口,j*.2,.12,.5)，j=-3..3） */
+  } } }
+/* 後山的山腳地和左邊的河岸：圓弧形的陸地，不是方形 */
+function ell(cx,cz,rx,rz){ const sh=new THREE.Shape(); for(let i=0;i<=48;i++){ const t=i/48*Math.PI*2, x=cx+rx*Math.cos(t), y=-(cz+rz*Math.sin(t)); if(i) sh.lineTo(x,y); else sh.moveTo(x,y); } return sh; }
+const GREEN=L.mat('#8fd06a',{roughness:.95});
+const MZ0=minBack-12, MZ1=minBack+H/2+.4;
+const BZ1=hexAt(4,0).z+H/2+.2;
+/* 家長 11-25 22:40：南邊新格子那邊的海岸線，改成一整條平順往外鼓的弧線（原本另外疊一塊橢圓，會有凹口、還會閃） */
+let BUMP=()=>0;
+function sup(cx,cz,rx,rz,n=2.6){ const sh=new THREE.Shape(); for(let i=0;i<=240;i++){ const t=i/240*Math.PI*2, c=Math.cos(t), s2=Math.sin(t); const x=cx+rx*Math.sign(c)*Math.pow(Math.abs(c),2/n); let z=cz+rz*Math.sign(s2)*Math.pow(Math.abs(s2),2/n); if(s2>0) z+=BUMP(x)*Math.min(1,s2*4); if(i) sh.lineTo(x,-z); else sh.moveTo(x,-z); } return sh; }
+/* 家長 11-18：外圍要繞一圈鐵路（全部在 50 格外面），整片陸地跟著放大、四角比較方 */
+const BL={cx:-1.5,rx:xR+12.5,rz:(maxFront-minBack)/2+12.8,n:4.5}; BL.cz=maxFront+8.3-BL.rz;   // 家長 19:43：陸地比格子大一圈，四周多留草地   // 整片陸地：圓角的大塊，不是六角形鋸齒
+const LANDS=[ [0,MZ0+8,xR+8,16] ];
+/* 新格子凸到海邊的那一格（垃圾 053）底下補一小塊陸地；寬度收在兩頭引道之間，不碰到引道 */
+{ const c0=x=>BL.cz+BL.rz*Math.pow(Math.max(0,1-Math.pow(Math.abs(x-BL.cx)/BL.rx,BL.n)),1/BL.n);
+  const far=hexes.filter(h=>h.south&&h.z+H/2+GAP>maxFront+.5);
+  if(far.length){ const hc=far.reduce((a,b)=>b.z>a.z?b:a), A=Math.max(...far.map(h=>h.z+H/2+GAP+1.8-c0(h.x))), xc=hc.x;
+    const xW=hexAt(0,0).x-5.0-GAP*1.2+3.0, tun=(STN.tunnels||[])[0], xE=tun?tun[1]+STN.trench.e+6:xc+14;   // 西邊從河口旁邊開始、東邊在引道東頭外面收掉
+    const sm=u=>{ u=Math.max(0,Math.min(1,u)); return u*u*u*(u*(u*6-15)+10); };
+    BUMP=x=>A*(x<xc?sm((x-xW)/(xc-xW)):sm((xE-x)/(xE-xc))); } }   // 第 5 個數字：岸邊白浪圈最寬到多少（不要伸進引道）   // [中心x, 中心z, 半徑x, 半徑z]   /* 家長 11-20 07:26：海岸線不要凸出去，碼頭那一格直接一半在海上 */
+for(const [cx,cz,rx,rz] of LANDS){ land.add(slab(holed(ell(cx,cz,rx,rz)),1.0,-1.35,soilM,.1)); land.add(slab(holed(ell(cx,cz,rx,rz)),.2,-.235,GREEN,.03)); }   // 比大塊陸地低一點點，兩層草地不會疊在一起閃
+land.add(slab(holed(sup(BL.cx,BL.cz,BL.rx,BL.rz,BL.n)),1.0,-1.35,soilM,.1)); land.add(slab(holed(sup(BL.cx,BL.cz,BL.rx,BL.rz,BL.n)),.2,-.215,GREEN,.03));
+/* 把六角街區的石板底蓋回在草地上面（草地比街區高一點點，所以先畫草地、街區再抬高一點） */
+land.children.forEach(m=>{});
+/* 河：從左後方山上的水庫一路流到左前方入海 */
+const riverX=hexAt(0,0).x-3.75;   // 河從自來水廠西邊流過
+const coastAt=x=>BL.cz+BL.rz*Math.pow(Math.max(0,1-Math.pow(Math.abs(x-BL.cx)/BL.rx,BL.n)),1/BL.n)+BUMP(x);   // 南邊海岸線在這個 x 的位置
+const RZ1=(()=>{ const rx=BL.rx,rz=BL.rz,n=BL.n, xm=hexAt(0,0).x-5.0-GAP*1.2; return BL.cz+rz*Math.pow(Math.max(.05,1-Math.pow(Math.min(.97,Math.abs(xm-BL.cx)/rx),n)),1/n); })();   /* 河口：河道最後的位置剛好碰到海岸（家長 11-18 陸地放大後重算） */
+/* 河道彎曲：不壓到格子，照家長畫的紅線做一個平順的大彎（家長 11-13 09:46、09:57） */
+const riverPath=z=>{ const h0=hexAt(0,0), z0=h0.z-H/2, tt=Math.min(1,Math.max(0,(z-z0)/(RZ1+.8-z0)));   /* 從第一排格子的北邊開始彎 */ return h0.x-5.0-GAP*1.2-3.2*Math.pow(Math.sin(Math.PI*tt),1.3); };   // 家長 09:57 畫的紅線：一個平順的大彎，中間往西
+/* 河口（家長 11-20 08:47）：河只接到出海口為止，外面的海不要畫東西。
+   河面高度一路維持 .031（和陸地一樣高），河口那一排的 z 夾在自己那個 x 的海岸線上，
+   所以收尾會貼著彎彎的海岸線，不會有一塊綠色露出來，也不會有一截藍色浮在海上。 */
+const river=(()=>{ const zA=MZ0, zB=RZ1+3.0, n=Math.ceil((zB-zA)/.4), pos=[], idx=[];
+  const sm=u=>{ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); };
+  const wOf=z=>.7+.62*sm((z-(RZ1-6.0))/6.0);                                  // 快到出海口時稍微變寬一點
+  for(let i=0;i<=n;i++){ const z=zA+(zB-zA)*i/n, x=riverPath(z), w=wOf(z);
+    const xa=x-w, xb=x+w;
+    pos.push(xa,.031,Math.min(z,coastAt(xa)+.02), xb,.031,Math.min(z,coastAt(xb)+.02));
+    if(i<n){ const k=i*2; idx.push(k,k+2,k+1, k+1,k+2,k+3); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x5cc6ee,roughness:.25,metalness:.05,side:THREE.DoubleSide})); })();
+land.add(river);
+STN.riverPath=riverPath; STN.riverZ=[MZ0,RZ1+.8]; STN.coastZ=coastAt;
+   // 水庫
+/* 山脈：一整條圓滑相連的山稜（弧形環繞在城市後方），不是尖錐 */
+const mountG=new THREE.Group(); scene.add(mountG);
+{ const W=2*(BL.rx+12), D=40, zc0=MZ0+2, PEAKS=[[-34,MZ0+2,6.5,7.5,6],[-23,MZ0-1,9,8.5,6.5],[-11,MZ0,8,8,6.2],[0,MZ0-2,10.5,9,7],[12,MZ0,8.5,8.5,6.5],[23,MZ0-1,9.5,8.5,6.5],[34,MZ0+2,7,7.5,6]], sm=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); };
+  const mg=new THREE.PlaneGeometry(W,D,160,80); mg.rotateX(-Math.PI/2);
+  const p=mg.attributes.position, col=new Float32Array(p.count*3), c=new THREE.Color();
+  const cLo=new THREE.Color('#7ccb68'), cMid=new THREE.Color('#58a96c'), cHi=new THREE.Color('#a8dca4');
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i), z=p.getZ(i)+zc0, cz=zc0+x*x*.0035;
+    // 一座一座圓胖的山（家長 19:49：不要扁長的一條），沿著城市後方排成一排、兩邊往前包
+    let h=0; for(const [px,pz,ph,sx,sz] of PEAKS){ const dx=(x-px)/sx, dz=(z-(pz+px*px*.0035))/sz; h=Math.max(h,ph*Math.exp(-(dx*dx+dz*dz))); }
+    h*=1-sm(xR-2,xR+8,Math.abs(x));
+    if(Math.abs(x)<xR+1) h*=1-sm(minBack-10,minBack-.2,z);
+    h*=sm(1.4,4.5,railDist(RAIL,x,z));   // 鐵路經過的地方壓平   // 家長 20:12：山不能長到格子底下（建築會陷進去），最後一排格子後面才開始隆起
+    const inSup=Math.pow(Math.abs(x-BL.cx)/BL.rx,BL.n)+Math.pow(Math.abs(z-BL.cz)/BL.rz,BL.n)<.985, inEll=Math.pow(x/LANDS[0][2],2)+Math.pow((z-LANDS[0][1])/LANDS[0][3],2)<.985;
+    p.setY(i,(inSup||inEll)?Math.max(h,.02):(h<.04?-3:h));   // 陸地上一路平順接到地面，不會有一道牆
+    c.copy(cLo).lerp(cMid,Math.min(1,h/5)).lerp(cHi,Math.max(0,Math.min(1,(h-7)/4)));
+    col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b;
+  }
+  mg.setAttribute('color',new THREE.BufferAttribute(col,3)); mg.computeVertexNormals();
+  const mm=new THREE.Mesh(mg,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95}));
+  mm.position.set(0,-.2,zc0); mm.castShadow=true; mm.receiveShadow=true; mountG.add(mm);
+}
+/* 山腳的茶園梯田 */
+L.setRoot(mountG);
+
+/* 遠處的小圓島：像參考圖一樣散在海上 */
+for(let [x,z,r,k] of [[-46,12,3.4,'tree'],[46,0,3,'rock'],[-30,40,2.6,'tree'],[34,40,3.2,'palm'],[-50,-14,2.8,'rock']]){ x*=K*1.05; z*=K;   /* 地圖變大，小島跟著往外 */
+  const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
+  for(const [rr,y,h,cc] of [[r+.9,-.62,.5,'#f2deae'],[r,-.2,.4,'#9ad874']]){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rr*.9,rr,h,18),L.mat(cc,{flatShading:true})); m.position.y=y; m.receiveShadow=true; g.add(m); }
+  L.setRoot(g); if(k==='tree'){ L.tree(0,0,1.1); L.tree(1.2,.8,.8); } else if(k==='palm'){ L.palm(0,0,1.1); L.palm(-1,.8,.8); } else { const rk=L.sphere(.9,'#b7a99a',0,.2,0,{flatShading:true}); rk.scale.set(1.3,.7,1); }
+}
+
+/* ---------- 海：低多邊形的波浪＋淺水區＋岸邊白浪（每格六角形各一圈，疊起來就是整條海岸線） ---------- */
+const seaGeo=new THREE.PlaneGeometry(320,320,100,100); seaGeo.rotateX(-Math.PI/2);
+const sea=new THREE.Mesh(seaGeo,new THREE.MeshStandardMaterial({color:0x3cb6e2,roughness:.35,metalness:.05,flatShading:true}));
+sea.position.y=-.7; sea.receiveShadow=true; scene.add(sea);
+const seaBase=seaGeo.attributes.position.array.slice();
+/* 引道底下的海面壓低（海面是一整片在陸地下面的平面，挖開地面後會從引道裡露出來） */
+const seaDeep=new Uint8Array(seaBase.length/3);
+for(const [a,b] of STN.tunnels||[]) for(let i=0;i<seaDeep.length;i++){ const x=seaBase[i*3]+sea.position.x, z=seaBase[i*3+2]+sea.position.z;
+  if(x>a-STN.trench.w-3.6&&x<b+STN.trench.e+3.6&&Math.abs(z-RAIL.z1)<1.35+3.6&&z<coastAt(x)-1) seaDeep[i]=1;   /* 只壓陸地底下的，海面上不會凹一個洞 */ }
+{ const p=seaGeo.attributes.position.array; for(let i=0;i<seaDeep.length;i++) if(seaDeep[i]) p[i*3+1]=-2.6; seaGeo.attributes.position.needsUpdate=true; }
+const shM=new THREE.MeshStandardMaterial({color:0x7fdbee,roughness:.3}), f2M=new THREE.MeshStandardMaterial({color:0xbdeff6,roughness:.5}), fM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6});
+const coast=new THREE.Group(); scene.add(coast);
+for(const [pad,y,m] of [[3.2,-.46,shM],[1.4,-.42,f2M],[.55,-.38,fM]]) { for(const [cx,cz,rx,rz,cap] of LANDS) coast.add(slab(holed(ell(cx,cz,cap?Math.min(rx+pad,cap):rx+pad,rz+pad)),.02,y-.012,m)); coast.add(slab(holed(sup(BL.cx,BL.cz,BL.rx+pad,BL.rz+pad,BL.n)),.02,y,m)); }   // 引道的洞也要挖穿岸邊的淺水圈
+const foam=fM, foam2=f2M;
+
+/* ---------- 被切成兩半的格子（其他區、美食區）：中間畫一條淡淡的分隔線 ---------- */
+L.setRoot(land);
+for(const h of hexes) if(SPLIT.has(h.key)){ const m=new THREE.Mesh(new THREE.BoxGeometry(2*R-1.4,.02,.09),L.mat('#ffffff',{transparent:true,opacity:.7})); m.position.set(h.x,.07,h.z); land.add(m); }   /* 家長 11-13：中線改成上下切的方向（沿 x）。家長 11-12 點半格會閃：各區地面頂在 y .06，中線、亮光、空地標線都要高過它 */
+/* 11-25 速度：地面、馬路、黃色虛線都不會動，同顏色的合成一個（原本光虛線就有幾百個） */
+/* 家長 11-25 22:57：蓋了火車站才出現地下化的引道。還沒蓋時引道收起來，挖開的洞用草地蓋子蓋住 */
+const trenchG=buildTrench(); scene.add(trenchG); trenchG.visible=false; try{ bakeLot(trenchG); }catch(e){}
+const lidG=new THREE.Group(); scene.add(lidG);
+for(const h of trenchHoles()){ const p=h.getPoints(), xs=p.map(q=>q.x), ys=p.map(q=>-q.y), x0=Math.min(...xs), x1=Math.max(...xs), z0=Math.min(...ys), z1=Math.max(...ys);
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,.25,z1-z0),GREEN);   /* 蓋子比草地的洞大一點點（洞邊有圓角），略高 3 毫米，蓋住圓角，不會看到一條線 */ lid.position.set((x0+x1)/2,.018-.125,(z0+z1)/2); lid.receiveShadow=true; lidG.add(lid); }
+try{ bakeLot(land); }catch(e){ console.warn('bake land',e); }
+
+/* ---------- 土地（Plot）：每塊地在畫面上的位置，和看不見的「點擊板」 ---------- */
+const tilePos=id=>{ const h=hexes.find(x=>x.id===id); return {x:h.x,z:h.z}; };
+function plotPos(pid,rec){   // 建築或空地的中心：半格上下切（A 上、B 下），上面那半轉 180 度讓門口對上面的路；整格建築蓋在半格上就放在整格中間；佔 2 格放在兩格中間
+  const p=PLOTS[pid], c=tilePos(p.tile), ty=rec&&TYPES[rec.t];
+  if(ty&&ty.size===2&&rec.occ&&rec.occ[0]){ const o=tilePos(rec.occ[0]); let dx=o.x-c.x, dz=o.z-c.z; if(dx<0){ dx=-dx; dz=-dz; } return {x:(c.x+o.x)/2,z:(c.z+o.z)/2,rot:Math.atan2(-dz,dx)}; }   /* 佔 2 格：群組轉到兩格排列的方向（建築的 x 沿著兩格，正門朝前） */
+  if(p.half&&(ty?.size!=='full'||legacyTempleHalf(pid,rec))) return {x:c.x,z:c.z+p.side*H*.24,rot:p.side<0?Math.PI:0};
+  return c;
+}
+function halfShape(side){ const k=Math.abs(side), sg=Math.sign(side), s=new THREE.Shape(), pts=[[-R*k,0],[-R/2*k,-sg*H/2*k],[R/2*k,-sg*H/2*k],[R*k,0]]; pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y)); s.closePath(); return s; }
+const pickG=new THREE.Group(); scene.add(pickG); const pickMat=new THREE.MeshBasicMaterial({visible:false});
+for(const pid in PLOTS){ const p=PLOTS[pid], c=tilePos(p.tile);
+  const g=new THREE.ShapeGeometry(p.half?halfShape(p.side):hexShape(R-.3)); g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,pickMat); m.position.set(c.x,.05,c.z); m.userData.pid=pid; pickG.add(m); }
+const hiMat=new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,opacity:.5,depthWrite:false});
+function plotGlow(pid,mat){ const p=PLOTS[pid], c=tilePos(p.tile), g=new THREE.ShapeGeometry(p.half?halfShape(p.side*.92):hexShape(R-.55)); g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,mat); m.position.set(c.x,.095,c.z+(p.half?p.side*.06:0)); m.renderOrder=2; return m; }
+
+/* ---------- 建築種類 → 怎麼畫、名牌多高 ---------- */
+const S1B={ airport:AIRPORT_LV, mall:MALL_LV, music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
+const S1TOP={ airport:AIRPORT_TOP, mall:MALL_TOP, music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
+const TOPS=[0,3.2,3.6,4.2,5.0,5.5], TOPM=[0,2.4,2.9,3.4,3.9,4.3];
+const TOPH=(t,lv0)=>{ const lv=artLv(t,lv0); return TOPH0(t,lv); };
+const TOPH0=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP[t][lv]:t==='mayor'?TOPM[lv]:TOPS[lv]*(t==='school'?.85:1);
+/* 整格建築的六角底盤（家長 11-13 09:46）：市政廳草地、市長的家淺石板、學校米色、菜園牧場泥土色；四座基礎建設不鋪；一之一 7 棟自己畫 */
+const PAD={hall:'#a9d98a',mayor:'#e9e2d3',school:'#e6dccb',garden:'#b9946a',ranch:'#c9a77a'};
+/* 底盤很薄，舊建築原本貼地的東西（跑道、廣場）才不會被蓋住 */
+function drawType(t,lv,legacyHalf=false){ lv=artLv(t,lv); if(t==='aquarium'){ drawAquarium(); return; } if(t==='dino'){ drawDinosaurMuseum(); return; } if(PAD[t]) L.hexPad(PAD[t],.42,.004,-.005); if(t==='temple') S1B[t][lv-1][2](legacyHalf); else if(S1B[t]) S1B[t][lv-1][2](); else BUILDINGS[t].levels.find(x=>x.lv===lv).fn(); }
+/* 測試模式：家長看每一棟逐級長大的樣子、試著蓋在別的格子，不動存檔 */
+const TM={on:false,b:{}};
+const curB=()=>TM.on?TM.b:S.b;
+/* 空地記號：家長 11-20 12:43：木牌「空地」和綠十字全部拿掉（emptyLot 不再呼叫，留著備用）。可以蓋的地只在「建造」選好建築後由 setHi 發亮 */
+const pulses=[];
+function emptyLot(size){
+  const h=size/2-.35;
+  /* 家長 11-14：平常不亮（拿掉四角標線和呼吸的淡綠色），選好要蓋的建築後才由 setHi 讓可以蓋的土地發亮；木牌和綠十字保留 */
+  for(const dx of [-.32,.32]) L.cyl(.03,.03,.6,'#8b5a3c',dx,0,size/2-.7,8);
+  L.textPlate('空地',.7,.3,'#f3ffe8','#3f9a4a',0,.36,size/2-.7);
+  const plus=L.rbox(.12,.5,.12,'#5fc46a',0,.95,size/2-.7,.04); const plus2=L.rbox(.5,.12,.12,'#5fc46a',0,1.14,size/2-.7,.04); pulses.push(plus,plus2);
+}
+const canBuildHere=pid=>Object.keys(TYPES).some(t=>TYPES[t].zone===PLOTS[pid].zone&&!canPlace(S.b,t,pid).why);
+
+/* ---------- 城市：依存檔（或測試模式）畫出每塊地上的建築 ---------- */
+let UI=null; const groupOf={}; const lotGroups=[]; const tagsEl=document.getElementById('tags'); const tags=[]; const lotTags=[]; let hiPids=[]; const hiMeshes=[];
+/* 家長 11-25 速度優化：原本每次蓋、升級、改名，整座城市所有建築都拆掉重畫一次（建築越多越慢）。
    改成每塊地記住自己畫了什麼（lots），只重畫有變動的那幾塊；每塊地的小動畫、旗子、煙等也記在自己名下，拆掉時一起拿掉。 */
 const LISTS=()=>[L.flags,L.anims,L.animals,L.drops,L.spinners,L.puffs,pulses,rotors,blinkers,sewBlink,trashBlink,binLids];
 const lots={}; let cityVer=0, shadowDirty=true; const PERF={before:0,after:0};
