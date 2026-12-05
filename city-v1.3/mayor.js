@@ -29,7 +29,8 @@ const roof=(cx,cz,w,d,y,h=.55)=>tiledHip(w+.3,d+.3,h,TERRA,cx,y,cz);   // 有瓦
 /* 有百葉窗的拱形窗（百葉窗和門同色） */
 function sWin(x,y,z,rot=0,h=.46){
   const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; ROOT.add(g);
-  archWin(.26,h,g,0,0,0,0,TRIM);
+  const pane=archWin(.26,h,g,0,0,0,0,TRIM);
+  for(const part of pane.children) if(part.position.z>0) part.position.z+=.025;
   rbox(.09,h+.14,.03,BLUE,-.24,-.04,.02,.01,g); rbox(.09,h+.14,.03,BLUE,.24,-.04,.02,.01,g);
 }
 /* 彩磚飾帶 */

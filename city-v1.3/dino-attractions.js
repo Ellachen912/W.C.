@@ -83,11 +83,20 @@ export function addDinoTrain(park){
   for(const x of [-1.13,-.59])L.cyl(.025,.027,.47,palette.teal,x,.089,2.29,8,station);
   L.rbox(.67,.064,.23,palette.coral,-.86,.535,2.28,.021,station);
   const previous=L.ROOT;L.setRoot(station);L.textPlate('恐龍小火車',.50,.103,palette.cream,palette.ink,-.86,.448,2.405);L.setRoot(previous);
+  let previousElapsed=null;
   return elapsed=>{
+    const frame=previousElapsed===null?0:Math.min(Math.max(elapsed-previousElapsed,0),.1);
+    previousElapsed=elapsed;
     cars.forEach((car,i)=>{
       const t=T.MathUtils.euclideanModulo(.29+elapsed/26-i*.66/trackLength,1);
       const p=rail.getPointAt(t),d=rail.getTangentAt(t);
-      car.position.set(p.x,.122,p.z);car.rotation.y=Math.atan2(d.x,d.z);
+      const target=Math.atan2(d.x,d.z), current=car.userData.smoothedHeading;
+      if(current===undefined)car.userData.smoothedHeading=target;
+      else{
+        const delta=T.MathUtils.euclideanModulo(target-current+Math.PI,Math.PI*2)-Math.PI;
+        car.userData.smoothedHeading=current+delta*(1-Math.exp(-frame*8));
+      }
+      car.position.set(p.x,.122,p.z);car.rotation.y=car.userData.smoothedHeading;
     });
   };
 }

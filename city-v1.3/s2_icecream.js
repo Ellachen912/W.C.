@@ -104,7 +104,8 @@ function icecream(){ seed=5; halfPad();
   showcase(cx-.45,Y+.42,fz+.01,1.35,.78);
   door(cx+.85,Y+.14,fz+.01);
   awning(W-.1,cx,Y+1.42,fz+.04,.62);
-  shopSign('icecream',cx,top+.04,fz+.05,1.0);   // 招牌（12-02 商標）
+  const sign=shopSign('icecream',cx,top+.04,fz+.05,1.0);   // 招牌（12-02 商標）
+  sign.position.z+=.025; Object.assign(sign.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); sign.material.needsUpdate=true;
   wallLamp(cx+.4,Y+1.0,fz+.02); wallLamp(cx+1.3,Y+1.0,fz+.02);
   // 側面一扇小圓窗
   { const r=add(new THREE.Mesh(new THREE.TorusGeometry(.16,.03,8,24),mat(MINT2))); r.position.set(cx+W/2+.005,Y+.85,cz); r.rotation.y=Math.PI/2;

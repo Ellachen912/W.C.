@@ -333,7 +333,7 @@ export function S3(){
   flag(-1.95,2.45,2.0,'city');
 }
 
-import { MAYOR } from './mayor.js';
+import { MAYOR } from './mayor.js?v=windowStability1';
 export const BUILDINGS={
   hall:{name:'市政廳', theme:'米白石牆、青綠圓頂和山牆、白色柱廊', levels:[
     {lv:1, stage:'啟航灣', desc:'石造小廳，四根柱子的門廊，屋頂小圓頂', fn:H1, cam:[1.3,1]},

@@ -16,7 +16,7 @@ const signText=signCanvas.getContext('2d');
 signText.textAlign='center';
 signText.textBaseline='middle';
 signText.fillStyle='#f4d58d';
-signText.font='bold 104px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+signText.font='bold 118px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
 signText.fillText('音樂廳',192,100);
 const sign=new THREE.CanvasTexture(signCanvas);
 sign.colorSpace=THREE.SRGBColorSpace;
@@ -36,8 +36,10 @@ function music(){
     model.parent.position.set(0,0,0);
   }});
   const emblem=add(new THREE.Mesh(new THREE.PlaneGeometry(1.10,.55),
-    new THREE.MeshBasicMaterial({map:sign,transparent:true,depthWrite:false})),root);
-  emblem.position.set(-.49,.642,1.401);
+    new THREE.MeshBasicMaterial({map:sign,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})),root);
+  emblem.position.set(-.49,.72,1.43);
+  // Tip the sign toward the usual elevated camera view to preserve letter height.
+  emblem.rotation.x=-.22;
   emblem.castShadow=false;
   const petals=createCherryPetals(root);
   const notes=Array.from({length:4},(_,i)=>{

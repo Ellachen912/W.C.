@@ -234,13 +234,13 @@ function dragonFill(o){
     const g=new THREE.Group(); g.add(mesh); g.position.set(cx,-dy*s,cz); g.rotation.y=dth*s; g.scale.set(shrink,1,shrink); o.add(g); }
 }
 /* 一間小廟殿：w 寬、d 深、高 h；正面兩根紅柱、三扇門（中間大門畫門神色塊）、匾額 */
-function hall(cx,cz,w,d,h,parent,{plaque=true,roofH=null,double=false}={}){ const g=grp(cx,0,cz,0,parent);
+function hall(cx,cz,w,d,h,parent,{plaque=true,roofH=null,double=false,fillDragon=true}={}){ const g=grp(cx,0,cz,0,parent);
   rbox(w+.3,.18,d+.35,cem(Math.max(2,Math.round(w)),1),0,0,.05,.02,g); for(let i=0;i<2;i++) rbox(.8,.06,.14,cem(2,1),0,.0+i*.06,d/2+.2+.12*(1-i),.01,g);   // 台基、台階
   rbox(w,h,d,texMat('tpwall',stoneTex(TP.red,'rgba(60,0,0,.35)'),Math.max(1,Math.round(w*2)),Math.max(1,Math.round(h*2))),0,.18,0,.03,g);   // 紅牆有磚紋（家長 11-18 23:28）
   const fz=d/2; rbox(w*.36,h*.72,.04,TP.redD,0,.18,fz+.005,.01,g);                           // 中門
   for(const s of [-1,1]){ rbox(w*.15,h*.6,.04,TP.redD,s*w*.32,.18,fz+.005,.01,g); rbox(w*.1,h*.36,.03,'#2a8fb0',s*.09*w,.3,fz+.03,.01,g); }   // 側門、門神（藍綠色塊）
   for(let i=0;i<5;i++) sphere(.03,TP.gold,-.1*w+i*.05*w,.18+h*.36,fz+.03,{},g);              // 門釘
-  for(const s of [-1,1]) kit('models/sk/tp_pillar.glb',s*(w/2-.1),fz+.2,{h:h+.02,y0:.18,parent:g,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.material.map=greyMap(m.material.map); m.material.color.setRGB(1.25,1.23,1.18); m.material.roughness=.95; } }); dragonFill(o); }});   /* 龍柱：家長下載的 Dragon Pillar；11-19 22:23 把上半段的龍身複製一圈補到中下段 */
+  for(const s of [-1,1]) kit('models/sk/tp_pillar.glb',s*(w/2-.1),fz+.2,{h:h+.02,y0:.18,parent:g,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.material.map=greyMap(m.material.map); m.material.color.setRGB(1.25,1.23,1.18); m.material.roughness=.95; } }); if(fillDragon) dragonFill(o); }});   /* 雕龍柱：側廂房保留原模型，關閉會在中間通道生成白色錯位補片的複製段 */
   rbox(w+.1,.12,.3,TP.green,0,.18+h,fz+.08,.02,g); plate(caiTex,w+.08,.11,0,.18+h+.06,fz+.235,0,g); rbox(w+.12,.03,.32,TP.gold,0,.18+h-.02,fz+.08,.01,g);   // 簷下彩繪樑
   dougong(w+.1,.18+h+.12,fz+.12,g);                                                           // 斗栱
   for(const s of [-1,1]) kit('models/sk/tp_relief.glb',s*w*.32,fz+.025,{w:.28,y0:.18+h*.66,parent:g,then:unmetal});   // 石雕龍（龍堵）
@@ -278,7 +278,7 @@ function templeContents(lv,legacyHalf){
   const G=grp(0,0,OZ);
   rbox(4.6,.03,2.6,'#e6dccb',0,.11,OZ+.3,.01);   /* 11-19 18:59：石板原本和地基同高會閃，抬高一點 */                                                // 廣場石板
   hall(0,-1.85,2.4,1.3,1.15,G,{double:true});                                                 // 正殿（兩層屋頂）
-  for(const s of [-1,1]){ const w=hall(s*2.5,-.15,1.3,.9,.8,G,{plaque:false}); w.rotation.y=-s*Math.PI/2; }   // 兩側廂房（正面朝廣場）
+  for(const s of [-1,1]){ const w=hall(s*2.5,-.15,1.3,.9,.8,G,{plaque:false,fillDragon:false}); w.rotation.y=-s*Math.PI/2; }   // 兩側廂房（正面朝廣場）；保留原始龍柱，不在通道中央複製補片
   // 三川門（前面的大門）：三個門洞的牌樓
   { const g=grp(0,0,2.25,0,G); for(const x of [-1.35,-.45,.45,1.35]) cyl(.08,.09,1.15,TP.red,x,.09,0,12,g);
     rbox(3.0,.18,.3,TP.green,0,1.24,0,.02,g); rbox(3.02,.06,.32,TP.gold,0,1.2,0,.01,g); plate(textTex('木星宮',TP.red,TP.gold,TP.gold,512,160),.9,.28,0,1.0,.17,0,g);
@@ -338,7 +338,8 @@ function stationery(){
   gacha(cx+.65,fz-.2,ST.red); gacha(cx+1.05,fz-.2,ST.blue);
   // 騎樓上方招牌＋二樓
   const y2=Y+gf; rbox(W+.04,.08,D+.04,ST.wall2,cx,y2-.04,cz,.01);
-  rbox(W,ff,D,wallMat(ST.wall,W,ff),cx,y2+.04,cz,.03); shopSign('stationery',cx,y2+.18,fz+.03,1.45);   // 招牌（12-02 商標）
+  rbox(W,ff,D,wallMat(ST.wall,W,ff),cx,y2+.04,cz,.03); const sign=shopSign('stationery',cx,y2+.18,fz+.03,1.45);   // 招牌（12-02 商標）
+  sign.position.z+=.025; Object.assign(sign.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); sign.material.needsUpdate=true;
   for(const x of [cx-.75,cx+.05,cx+.85]) win(x,y2+.47,fz+.005,.42,.28,'#ffffff');
   // 二樓陽台小花盆、屋頂女兒牆＋大鉛筆
   const top=y2+.04+ff; rbox(W+.08,.06,D+.08,'#ffffff',cx,top,cz,.01);

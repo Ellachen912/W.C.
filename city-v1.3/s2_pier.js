@@ -374,7 +374,7 @@ function sailSound(T){ if(window.__wcMuted) return; try{
 const lerpAng=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
 // 船先從橫向泊位退出，再在港口南側迴轉。
 export const SAIL_PATHS={
-  ferry:{out:'fwd',inn:'fwd',pts:(x,z)=>[[x,z],[x-.04,z+.85],[.17,3.26],[-1.37,4.70],[-2.53,6.49],[-1.85,8.18],[.31,8.65],[1.88,7.22],[1.81,5.25],[1.11,3.61],[x+.08,z+1.03],[x,z]]},
+  ferry:{out:'fwd',inn:'fwd',pts:(x,z)=>[[x,z],[x-1.1,z],[-1.55,2.2],[-2.45,4.25],[-2.05,6.55],[-.35,7.62],[1.75,7.0],[3.0,5.15],[2.75,3.15],[2.05,2.0],[x+1.0,z],[x,z]]},
   boat:{out:'fwd',inn:'fwd',pts:(x,z)=>[[x,z],[x,2.3],[-1.3,3.8],[-2.0,5.4],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.0,6.2],[.2,4.4],[-.7,3.3],[x,2.3],[x,z]]}
 };
 export function sailCurve(mode,dx,dz){ const c=new THREE.CatmullRomCurve3(SAIL_PATHS[mode].pts(dx,dz).map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'); c.arcLengthDivisions=400; return c; }
@@ -386,19 +386,21 @@ export function sailPose(curve,mode,s,ry0){
   return {x:p.x,z:p.z,h}; }
 function setupSail(boat,L,dx,dz,ry0,funnel,mode){
   const curve=sailCurve(mode,dx,dz), total=curve.getLength();
-  const sail={active:false,started:0}; sails.set(ROOT,sail);
+  const sail={active:false,started:0,heading:ry0}; sails.set(ROOT,sail);
   boat.userData.moving=1;   // 告訴 perf.js 這艘船會動，不要把船身零件烤進靜態合併網格（不然船開走了零件還留在原地；Lv1 小漁船原本就因此只剩藍色船殼）
   const wake=new THREE.Group(); boat.add(wake); const fm=[];   // 白浪：船尾拖一串慢慢散開的泡沫
   for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.CircleGeometry(.09,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); m.rotation.x=-Math.PI/2; wake.add(m); fm.push(m); }
   const pm=[], puffs=new THREE.Group(); boat.add(puffs);
   for(let i=0;i<5;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xe6e6ee,transparent:true,opacity:0,depthWrite:false})); puffs.add(m); pm.push(m); }
-  anims.push(t=>{
+  anims.push((t,dt)=>{
     if(!sail.active){ for(const m of fm) m.material.opacity=0; for(const m of pm) m.material.opacity=0; return; }
     const e=(performance.now()-sail.started)/1000;
     if(e>=SAIL_T){ sail.active=false; boat.position.set(dx,WY,dz); boat.rotation.y=ry0; return; }
     const u0=e/SAIL_T, u=sm01(u0), q=sailPose(curve,mode,u*total,ry0);
     boat.position.set(q.x,THREE.MathUtils.lerp(WY,OPEN_WATER,sm01((q.z-1.9)/3.5))+.008*Math.sin(t*1.15),q.z);
-    boat.rotation.y=q.h;
+    const frame=Math.min(Math.max(dt||1/60,0),.1);
+    sail.heading=lerpAng(sail.heading,q.h,1-Math.exp(-frame*10));
+    boat.rotation.y=sail.heading;
     const w=Math.sqrt(Math.sin(Math.PI*u0));
     fm.forEach((m,i)=>{ const ph=(t*.9+i/8)%1, side=i%2?1:-1; m.position.set(-L/2-ph*L*.9,.024,side*(.05+ph*.28)); m.scale.setScalar(1+ph*2.4); m.material.opacity=(1-ph)*.6*w; });
     pm.forEach((m,i)=>{ const ph=(t*.7+i/5)%1; m.position.set(funnel[0]-ph*.5,funnel[1]+ph*.6,funnel[2]); m.scale.setScalar(.7+ph*1.8); m.material.opacity=(1-ph)*.45*w; });

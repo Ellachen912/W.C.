@@ -25,12 +25,12 @@ function halfPad(inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.2
   const m=add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.85}))); m.position.y=y; m.receiveShadow=true; return m; }
 
 /* 拱形窗：木框＋玻璃＋上面半圓＋兩片藍綠百葉窗＋窗台花箱 */
-function archWin(x,y,z,w,h,parent,flowers=true){ const g=grp(x,y,z,0,parent);
-  rbox(w+.08,h-w/2+.04,.05,WOOD,0,0,0,.008,g); const top=add(new THREE.Mesh(new THREE.CylinderGeometry(w/2+.04,w/2+.04,.05,18,1,false,Math.PI/2,Math.PI),mat(WOOD)),g); top.rotation.x=Math.PI/2; top.position.y=h-w/2+.04;
+function archWin(x,y,z,w,h,parent,flowers=true){ const g=grp(x,y,z,0,parent), front=.025;
+  rbox(w+.08,h-w/2+.04,.05,WOOD,0,0,0,.008,g); const top=add(new THREE.Mesh(new THREE.CylinderGeometry(w/2+.04,w/2+.04,.05,18,1,false,Math.PI/2,Math.PI),mat(WOOD)),g); top.rotation.x=Math.PI/2; top.position.set(0,h-w/2+.04,front);
   const gl=mat('#ffd59a',{emissive:new THREE.Color('#ffb85a'),emissiveIntensity:.25,roughness:.2});
-  rbox(w-.04,h-w/2,.02,gl,0,.02,.03,.004,g); const a=add(new THREE.Mesh(new THREE.CylinderGeometry(w/2-.02,w/2-.02,.02,18,1,false,Math.PI/2,Math.PI),gl),g); a.rotation.x=Math.PI/2; a.position.set(0,h-w/2+.02,.03);
-  rbox(.02,h,.03,WOOD,0,.02,.045,.003,g); rbox(w-.04,.02,.03,WOOD,0,(h-w/2)*.55,.045,.003,g);
-  for(const s of [-1,1]){ const sh=rbox(w*.5,h-w/2,.025,TEAL,s*(w*.5+.05),.02,.035,.006,g); for(let i=0;i<5;i++) rbox(w*.44,.012,.03,TEAL2,s*(w*.5+.05),.08+i*(h-w/2-.1)/5,.05,.002,g); }
+  rbox(w-.04,h-w/2,.02,gl,0,.02,.06,.004,g); const a=add(new THREE.Mesh(new THREE.CylinderGeometry(w/2-.02,w/2-.02,.02,18,1,false,Math.PI/2,Math.PI),gl),g); a.rotation.x=Math.PI/2; a.position.set(0,h-w/2+.02,.06);
+  rbox(.02,h,.03,WOOD,0,.02,.075,.003,g); rbox(w-.04,.02,.03,WOOD,0,(h-w/2)*.55,.075,.003,g);
+  for(const s of [-1,1]){ const sh=rbox(w*.5,h-w/2,.025,TEAL,s*(w*.5+.05),.02,.06,.006,g); for(let i=0;i<5;i++) rbox(w*.44,.012,.03,TEAL2,s*(w*.5+.05),.08+i*(h-w/2-.1)/5,.08,.002,g); }
   if(flowers){ rbox(w+.12,.1,.14,WOODL,0,-.1,.07,.01,g); for(let i=0;i<5;i++) sphere(.045,['#f5a21b','#b8293a','#f5a21b','#e8577a','#b8293a'][i],-w/2+.02+i*(w/4),.02,.08,{flatShading:true},g); }
   return g; }
 /* 牆面紋路（家長 23:28：牆面盡量要有紋路）：奶油色灰泥＋淡淡斑駁＋轉角下方露出幾塊紅磚 */
