@@ -59,14 +59,15 @@ const SFX={
          ['雞',(o,t)=>{ for(let i=0;i<4;i++) osc(o,'square',650+Math.random()*250,t+i*.11,.005,.025,.03,.05,900,1800); }]],
   train:[['汽笛',(o,t)=>{ osc(o,'sine',370,t,.08,.07,.7,.4); osc(o,'sine',466,t,.08,.06,.7,.4); osc(o,'triangle',740,t,.08,.015,.7,.4); }],
          ['喀噠',(o,t)=>{ for(let i=0;i<4;i++) for(const d of [0,.12]) noise(o,t+i*.42+d,.003,.08,.01,.06,'bandpass',1800,2); }]],
-  firestation:[['消防車',(o,t)=>{ for(let i=0;i<3;i++){ osc(o,'sine',660,t+i*.8,.04,.05,.3,.06); osc(o,'sine',550,t+i*.8+.4,.04,.05,.3,.06); } }],
-               ['鈴',(o,t)=>{ for(let i=0;i<5;i++){ osc(o,'sine',1568,t+i*.09,.002,.05,.01,.25); osc(o,'sine',2350,t+i*.09,.002,.02,.01,.15); } }]],
-  policebox:[['警笛',(o,t)=>{ const x=osc(o,'sine',520,t,.15,.05,1.3,.3); x.frequency.setValueAtTime(520,t); x.frequency.linearRampToValueAtTime(720,t+.6); x.frequency.linearRampToValueAtTime(520,t+1.2); }],
-             ['哨子',(o,t)=>{ for(const [d,l] of [[0,.12],[.22,.3]]){ const x=osc(o,'sine',2100,t+d,.01,.04,l,.05); vib(x,t+d,28,60,l+.1); } }]],
-  hospital:[['救護車',(o,t)=>{ for(let i=0;i<2;i++){ osc(o,'sine',880,t+i*1.0,.04,.045,.42,.05); osc(o,'sine',700,t+i*1.0+.5,.04,.045,.42,.05); } }],
-            ['心跳機',(o,t)=>{ for(let i=0;i<3;i++) osc(o,'sine',1000,t+i*.8,.005,.035,.08,.05); }]],
+  /* 12-05 家長：不用每棟都有。消防站、派出所、醫院拿掉（一直聽到警笛會像出事了），只留點一下的聲音 */
   temple:[['木魚',(o,t)=>{ for(let i=0;i<4;i++){ osc(o,'sine',720,t+i*.42,.002,.1,.01,.12,600); noise(o,t+i*.42,.002,.03,.005,.05,'bandpass',900,3); } }],
           ['鐘',(o,t)=>{ for(const [f,g] of [[196,.08],[392,.03],[523,.02],[784,.012]]) osc(o,'sine',f,t,.005,g,.05,3.2); }]],
+  nightmarket:[['熱鬧',(o,t)=>{ for(let i=0;i<3;i++){ const s=t+i*.55; noise(o,s,.15,.05,.25,.3,'bandpass',700+Math.random()*500,1.5); } }],
+               ['遊戲攤',(o,t)=>{ for(let i=0;i<3;i++) osc(o,'triangle',1320+i*220,t+i*.12,.005,.05,.04,.2); }]],
+  aquarium:[['泡泡',(o,t)=>{ for(let i=0;i<5;i++){ const f=280+Math.random()*200; osc(o,'sine',f,t+i*.18+Math.random()*.08,.005,.06,.02,.08,f*2.6); } }],
+            ['海豚',(o,t)=>{ const x=osc(o,'sine',3200,t,.03,.035,.35,.15,5200); vib(x,t,9,250,.6); }]],
+  park:[['鳥叫',birds],
+        ['蟲鳴',(o,t)=>{ for(let k=0;k<2;k++) for(let i=0;i<7;i++) osc(o,'sine',4300,t+k*.7+i*.045,.005,.02,.015,.02); }]],
 };
 /* 看全城：很小聲的海浪、偶爾鳥叫 */
 const BG=[['海浪',(o,t)=>noise(o,t,1.4,.05,.4,1.8,'lowpass',380,.7,900)],['遠處鳥叫',birds]];
