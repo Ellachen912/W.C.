@@ -6,7 +6,9 @@ import { createCherryPetals } from './concert-effects.js';
 const modelUrl=new URL('../concert-preview/concert-hall.glb',import.meta.url);
 const trackUrl=new URL('../concert-preview/spring.mp3',import.meta.url);
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const LOT_SCALE=.77, AUDIO_RANGE=7, AUDIO_PEAK=.18;
+const LOT_SCALE=.77, AUDIO_RANGE=7, AUDIO_PEAK=.07;   /* 12-05 家長：太大聲、太久 → 音量降到原本約 4 成；每次只播 12 秒（最後 2 秒淡出），播完 30 秒內不再播 */
+const PLAY_SEC=12, FADE_SEC=2, REST_SEC=30;
+let startedAt=0, restUntil=0, offset=0;
 const signCanvas=document.createElement('canvas');
 signCanvas.width=384;
 signCanvas.height=192;
@@ -101,11 +103,14 @@ export function updateMusic(camera,root,focus){
       return res.arrayBuffer();
     }).then(bytes=>ctx.decodeAudioData(bytes)).then(data=>{recording=data;}).catch(console.warn);
   }
-  if(active&&recording&&!source){
+  if(active&&recording&&!source&&ctx.currentTime>=restUntil){
     source=ctx.createBufferSource();source.buffer=recording;source.loop=true;
-    source.connect(gain);source.start();quietSince=0;
+    source.connect(gain);source.start(0,offset%recording.duration);startedAt=ctx.currentTime;quietSince=0;   // 下次從上次停的地方接著播
   }
-  const target=active&&source?THREE.MathUtils.clamp((AUDIO_RANGE-distance)*.085,0,AUDIO_PEAK):0;
+  const played=source?ctx.currentTime-startedAt:0;
+  if(source&&played>=PLAY_SEC){ offset+=played; stopMusic(); level=0; gain.gain.setValueAtTime(0,ctx.currentTime); restUntil=ctx.currentTime+REST_SEC; }
+  const fade=source?THREE.MathUtils.clamp((PLAY_SEC-played)/FADE_SEC,0,1)*THREE.MathUtils.clamp(played/1.5,0,1):0;
+  const target=active&&source?THREE.MathUtils.clamp((AUDIO_RANGE-distance)*.085,0,AUDIO_PEAK)*fade:0;
   if(Math.abs(level-target)>.004||(target===0&&level!==0)){
     level=target;
     gain.gain.setTargetAtTime(target,ctx.currentTime,.15);
@@ -113,7 +118,8 @@ export function updateMusic(camera,root,focus){
   if(active) quietSince=0;
   else if(source){
     quietSince ||= ctx.currentTime;
-    if(ctx.currentTime-quietSince>.72) stopMusic();
+    if(ctx.currentTime-quietSince>.72){ offset+=ctx.currentTime-startedAt; stopMusic(); }
   }
   return near;
 }
+window.__mus=()=>({t:ctx?+ctx.currentTime.toFixed(1):null,playing:!!source,level:+level.toFixed(3),rest:+(restUntil-(ctx?ctx.currentTime:0)).toFixed(0)});
