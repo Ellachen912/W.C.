@@ -40,5 +40,5 @@
 | art-footsteps.mp3 | 美術館 | freeeverythingxx，wallking-in-heels-on-concrete-268481 |
 | mayor-dog-a.mp3 | 市長的家 | freesound_community，a-bird-singing-and-a-dog-barking-25240 |
 | airport-announce.mp3 | 機場（點建築） | freesound_community，call-from-japan-airlines-in-lax-airport-29290 |
-| conv-chime.mp3 | 便利商店 | 家長提供：Taiwan FamilyMart Jingle 2022 台灣全家入店音（Piano Tutorial，Javin Tham，vd6s.net 下載），原檔第 4.7～7.9 秒；版權未確認 |
+| conv-chime.mp3 | 便利商店 | 家長提供：Taiwan FamilyMart Jingle 2022 台灣全家入店音（Piano Tutorial，Javin Tham，vd6s.net 下載），原檔第 4.7 秒到結束（約 8.7 秒）；版權未確認 |
 | zoo-elephant.mp3 | 動物園 | 家長提供：animal-elephant-trumpetblast（作者待補，原檔未帶作者名），全長 3.2 秒 |
