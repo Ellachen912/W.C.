@@ -145,7 +145,7 @@ export function reqText(st){
   if(st.kind==='some') return '要有 '+st.need+' 個升到 Lv'+st.lv+'：'+st.ts.map(nameOfT).join('、');
   if(st.kind==='food') return '要先蓋好 '+st.need+' 家美食店';
   return st.need>1?`要先把${nameOfT(st.t)}升到 Lv${st.need}`:`要先蓋好${nameOfT(st.t)}`; }
-export const unmet=(B,t,lv)=>reqList(t,lv).map(it=>reqState(B,it)).filter(s=>!s.ok);
+export const unmet=(B,t,lv)=>SB.on?[]:reqList(t,lv).map(it=>reqState(B,it)).filter(s=>!s.ok);
 /* 廟：同一格另一半 */
 export const TEMPLE_OFFSET=-.66;
 export const TEMPLE_FIT=[1,.94,.84];
@@ -157,7 +157,9 @@ function onlyWhy(t,p){ const ty=TYPES[t], ol=TILE_ONLY[p.tile];
   if(ty.only&&p.tile!==ty.only) return ty.name+'要蓋在專用的那一格喔';
   return ''; }
 /* 回傳 {why:'不能蓋的原因'} 或 {occ:[還要佔用的地]}；need:1＝是條件還沒做到（點了會跳提醒）；test＝測試模式（不管前置、上限、開放） */
+export const SB={on:false};   /* 12-05 家長：測試模式改成直接用正式的建造清單（木星不限、不管前置條件、不存檔） */
 export function canPlace(B,t,pid,test=false){
+  test=test||SB.on;
   const ty=TYPES[t], p=PLOTS[pid], occ=occupied(B);
   if(!ty||!p) return {why:'這裡不能蓋'};
   if(ty.previewOnly) return {why:'目前只提供獨立測試'};
@@ -185,6 +187,7 @@ export function whyNoUp(B,pid){
   const r=B[pid], ty=TYPES[r.t];
   if(r.lv>=ty.maxLv) return '已經升到最高級了';
   if(ty.grow&&r.lv===1){ const o=otherHalf(pid), occ=occupied(B); if(o&&occ[o]&&occ[o]!==pid) return '旁邊的半格有建築了，廟沒辦法長大'; }
+  if(SB.on) return '';
   const u=unmet(B,r.t,r.lv+1); if(u.length) return reqText(u[0]);
   return '';
 }
@@ -291,7 +294,7 @@ function normalize(j){
   return out;
 }
 try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&typeof j==='object') Object.assign(S,normalize(j)); }catch(e){}
-export function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+export function save(){ if(SB.on) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 export function reset(){ for(const k of Object.keys(S)) delete S[k]; Object.assign(S,fresh()); save(); }
 save();   // 舊存檔讀進來後馬上存成新版本
 

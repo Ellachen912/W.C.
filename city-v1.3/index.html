@@ -251,11 +251,11 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=cityReview1';
-import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js';
+import { BUILDINGS } from './buildings.js?v=hall5fix';
+import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=snd1';
-import * as AMB from './ambient.js?v=7';
+import * as AMB from './ambient.js?v=8';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
@@ -718,12 +718,12 @@ function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; s
     if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); AMB.playOnce('heli',.6); }
     if(B[pid].t==='pier'){ pierTap(groupOf[pid]); AMB.duck(36); }
   }
-  if(LIFE) LIFE.react(B[pid].t,groupOf[pid]); flyTo(plotPos(pid,B[pid]),B[pid].t); if(TM.on) tmPick(pid); else UI.openCard(pid); }
+  if(LIFE) LIFE.react(B[pid].t,groupOf[pid]); flyTo(plotPos(pid,B[pid]),B[pid].t); if(TM.on) tmPick(pid); UI.openCard(pid); }
 function tapPlot(pid){ if(UI.moveTapPlot&&UI.moveTapPlot(pid)) return; if(PLOTS[pid]&&PLOTS[pid].zone==='none'&&!TM.on){ setHi([]); UI.toast&&UI.toast('這塊地還沒決定要蓋什麼喔'); return; }   /* 待定的地（家長 11-20 23:37） */
   selPid=null; const pend=hiPids.includes(pid)?UI.pendingType():null;
   /* 家長 11-27 20:31：點土地不再直接跳出可以蓋什麼；要先按「建造」選建築，再點發亮的土地（測試模式照舊） */
-  if(!TM.on&&!pend) return;
-  setHi([pid]); flyTo(plotPos(pid)); if(TM.on) UI.testPlace(pid); else UI.openPlot(pid,pend); }
+  if(!pend) return;
+  setHi([pid]); flyTo(plotPos(pid)); UI.openPlot(pid,pend); }
 
 /* ---------- 拍照（升級前後對照）、彈一下 ---------- */
 // 建築圖示只畫該地塊，不把周圍道路、鄰居或天空一起截入。
@@ -803,7 +803,10 @@ function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].o
     document.getElementById('tmChat').onclick=e=>{ const n=V()?V().chatTest():0; flash(e.target,n?n+' 組聊天':'附近沒有人'); }; }
   document.querySelectorAll('#tmW [data-n]').forEach(b=>b.onclick=()=>LIFE&&LIFE.setNight(+b.dataset.n)); document.querySelectorAll('#tmW [data-w]').forEach(b=>b.onclick=()=>LIFE&&LIFE.setWeather(b.dataset.w));
   tmB.onclick=()=>{ TM.on=!TM.on; document.getElementById('tmW').classList.toggle('on',TM.on); if(!TM.on&&LIFE) LIFE.setNight(null); tmB.classList.toggle('on',TM.on); tmB.textContent=TM.on?'離開測試':'測試模式'; if(!TM.on){ tmB.hidden=true; tmB.style.display='none'; } tmSel=null; tmc.classList.remove('on'); setHi([]);
-    if(TM.on){ TM.b={}; for(const t in TEST_LAYOUT) TM.b[TEST_LAYOUT[t]]={t,lv:1}; UI.closeSheet(); }
+    if(TM.on){ /* 12-05 家長：測試模式直接用正式的建造清單／卡片／移動；暫時換一份測試的城市，木星不限、不管條件、不存檔，離開就換回來 */
+      TM.bak=JSON.parse(JSON.stringify(S)); SB.on=true; for(const k of Object.keys(S.b)) delete S.b[k];
+      for(const t in TEST_LAYOUT) S.b[TEST_LAYOUT[t]]={t,lv:1}; S.b['HEX-026']={t:'hall',lv:5}; S.stars=9999; TM.b=S.b; UI.closeSheet(); UI.refreshTop(); }
+    else if(TM.bak){ SB.on=false; for(const k of Object.keys(S)) delete S[k]; Object.assign(S,TM.bak); TM.bak=null; TM.b={}; UI.cancelMove&&UI.cancelMove(); UI.refreshTop(); }
     renderCity(); flyTo(null); };
 }
 UI.setTestPlace(tmPlace);

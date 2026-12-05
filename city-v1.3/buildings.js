@@ -1,7 +1,7 @@
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
 import { tiledHip, tiledGable, ionicCol } from './lib.js';
-import { CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
+import { anims, CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
 
 /* ---------- 學校共用零件：紅磚牆＋米白飾帶＋藍色四坡屋頂（學校主題色），每一級都看得出是同一棟長大 ---------- */
 export function brickHall(cx,cz,w,d,h,{floors=1,roofH=.7,over=.3,skip=0,sideWins=true}={}){
