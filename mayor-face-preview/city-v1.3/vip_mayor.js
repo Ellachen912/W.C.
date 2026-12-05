@@ -125,7 +125,10 @@ function hairBase(yaw){
  const f=Math.abs(yaw),pts=[[0,.285],[.65,.29],[1.05,.25],[1.28,.10],[1.52,.23],[1.76,.20],[2.0,-.03],[2.35,-.36],[2.75,-.50],[Math.PI,-.55]];
  for(let i=1;i<pts.length;i++)if(f<=pts[i][0]){const [a,p]=pts[i-1],[b,q]=pts[i];return p+(q-p)*sstep(a,b,f);}return -.55;
 }
-function hairline(yaw){const f=Math.abs(yaw),fade=1-sstep(.8,1.28,f);return hairBase(yaw)+fade*(.035*Math.cos(3.4*yaw-.7)+.024*Math.sin(7*yaw-.5));}
+function hairline(yaw){
+ const f=Math.abs(yaw),fade=1-sstep(.78,1.30,f),period=.46,phase=((f/period+.5)%1),zig=2*Math.abs(2*phase-1)-1;
+ return hairBase(yaw)+fade*(.070*zig+.008*Math.cos(3.4*yaw-.7));
+}
 function ridge(yaw,pitch){const t=(pitch-hairline(yaw))/(Math.PI/2-hairline(yaw)),fade=Math.sin(Math.PI*Math.max(0,Math.min(1,t)));return fade*(.009*Math.cos(5*yaw+2.2*t)+.005*Math.cos(9*yaw+3*t));}
 {const NY=96,NP=28,pos=[],idx=[];
  for(let i=0;i<=NY;i++){const yaw=-Math.PI+2*Math.PI*i/NY,hl=hairline(yaw);
@@ -190,9 +193,7 @@ function glowTick(t){
 const CAPFRINGE=[]; // Continuous hair shell already supplies the fringe under the cap.
 
 /* ---------- 棒球帽：貼著頭的六片帽身、往前伸又微微彎的帽簷、頭頂扣子、透氣孔、後面的調整帶、正面小木星 ---------- */
-const CAPC={'藍':['#2b3a68','#212d54','#182140'],'橘':['#f58a2e','#d9661c','#a84c14']};
-const CAPM={c:new THREE.MeshStandardMaterial({roughness:.85,side:THREE.DoubleSide}),d:M('#000',{roughness:.8}),u:M('#000',{roughness:.9})};
-function capColor(k){ const [c,d,u]=CAPC[k]; CAPM.c.color.set(c); CAPM.d.color.set(d); CAPM.u.color.set(u); }
+const CAPM={c:new THREE.MeshStandardMaterial({color:'#8B3FEA',roughness:.82,side:THREE.DoubleSide}),d:M('#6B2CC0',{roughness:.8}),u:M('#B88AF5',{roughness:.82})};
 const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.rotation.x=-.17;
 { const mC=CAPM.c, mD=CAPM.d, mU=CAPM.u;
   const CR=HR*1.1, TH=1.27, ey=CR*Math.cos(TH), er=CR*Math.sin(TH);
@@ -215,7 +216,10 @@ const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.
     sh.closePath();
     const g=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2,curveSegments:8,steps:1}); g.rotateX(Math.PI/2);
     const p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i), d=Math.max(0,Math.hypot(x,z)-er*.97); p.setY(i,p.getY(i)-.2*d-1.2*x*x*Math.min(1,d/.1)); }
-    g.computeVertexNormals(); const br=new THREE.Mesh(g,[mD,mU]); br.position.y=ey+.004; br.castShadow=true; cap.add(br); }
+    g.computeVertexNormals(); const br=new THREE.Mesh(g,[mD,mU]); br.position.y=ey+.004; br.castShadow=true; cap.add(br);
+    // Same-color piping follows the curved visor edge, echoing the reference cap.
+    const trimPts=[]; for(let k=0;k<=40;k++){ const t=t0+(Math.PI-2*t0)*k/40, x=a*Math.cos(t), z=bz*Math.sin(t), d=Math.max(0,Math.hypot(x,z)-er*.97), y=ey+.004-.2*d-1.2*x*x*Math.min(1,d/.1); trimPts.push(new THREE.Vector3(x,y+.002,z)); }
+    add(cap,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trimPts),64,.0028,6,false),mU); }
   // 後面的調整帶：橫過開口的下緣
   { const pts=[]; for(let k=0;k<=10;k++) pts.push(PC(Math.PI-.42+.84*k/10,Math.PI/2-TH+.045,CR*1.0)); add(cap,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.011,6,false),mD); }
   // 正面的白色 W
@@ -242,9 +246,9 @@ const shades=new THREE.Group(); face.add(shades);
   const bridge=new THREE.CatmullRomCurve3([P(-.105,.05,HR*1.045),P(0,.075,HR*1.05),P(.105,.05,HR*1.045)]);
   add(shades,new THREE.TubeGeometry(bridge,12,.0075,8,false),mF); }
 
-  /* 家長 11-26：上衣、帽子（可能不戴）、表情都隨機；表情過一陣子會換 */
-  const capc=pickCap(), sh=SHIRT[Math.random()<.5?'橘':'白']; mShirt.color.set(sh[0]); mTrim.color.set(sh[1]);
-  const hat=capc!=='不戴'; if(hat) capColor(capc); cap.visible=hat; for(const m of FRINGE) m.visible=!hat; shades.visible=false;
+  /* 市長帽色固定為明亮紫色；上衣和表情沿用既有設定。 */
+  const sh=SHIRT[Math.random()<.5?'橘':'白']; mShirt.color.set(sh[0]); mTrim.color.set(sh[1]);
+  cap.visible=true; for(const m of FRINGE) m.visible=false; shades.visible=false;
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
