@@ -29,8 +29,8 @@
 | shop-doorbell-a.mp3 | 店面、住宅區（進門鈴聲） | u_rbsjsi42wd，doorbell-223669 |
 | shop-doorbell-b.mp3 | 店面、住宅區（進門鈴聲） | freesound_community，doorbell2-6450 |
 | power-hum.mp3 | 發電廠 | freesound_community，electric-90746 |
-| water-pump.mp3 | 自來水廠 | freesound_community，basement-water-pump-75812 |
-| sewer-water.mp3 | 污水處理廠 | freesound_community，water-in-sewer-2-34837 |
+| water-pump.mp3 | 污水處理廠 | freesound_community，basement-water-pump-75812 |
+| sewer-water.mp3 | 自來水廠 | freesound_community，water-in-sewer-2-34837 |
 | trash-truck.mp3 | 垃圾處理中心 | mollyroselee，garbage-truck-picking-up-garbage-can-sound-effect-created-with-ai-494372 |
 | space-sparkle.mp3 | 天文台 | idoberg，weird-space-sound-333631 |
 | ice-shake.mp3 | 冰淇淋店、珍珠奶茶店 | realsoundeffects，shaking-ice-in-the-glass-cup-600590 |
