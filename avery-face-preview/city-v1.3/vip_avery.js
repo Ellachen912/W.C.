@@ -55,11 +55,10 @@ const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
 const shapeHeadPoint=v=>{
  const ny=THREE.MathUtils.clamp(v.y/HR,-1,1);
  const lower=smoothHead((-ny-.02)/.52);
- const chin=smoothHead((-ny-.48)/.42);
+ const chin=smoothHead((-ny-.60)/.30);
  const cheek=lower*(1-chin);
- v.x*=1+.22*cheek+.27*chin;
- v.z*=1+.08*cheek+.10*chin;
- v.y+=.020*chin*(1-smoothHead(Math.abs(v.x/HR)/.55));
+ v.x*=1+.10*cheek+.12*chin;
+ v.z*=1+.04*cheek+.05*chin;
  return v;
 };
 const headGeo=new THREE.SphereGeometry(HR,48,32);const hp=headGeo.attributes.position;for(let i=0;i<hp.count;i++){const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i)));hp.setXYZ(i,v.x,v.y,v.z);}hp.needsUpdate=true;headGeo.computeVertexNormals();add(face,headGeo,mSkin);
