@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { M, add } from './people.js';
-import { VSCALE, wrapUp, pickCap, SHIRT, pickA, preserveVipJoints, installVipActions } from './vip_common.js';
+import { VSCALE, wrapUp, pickCap, SHIRT, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=handwalk1';
 import { buildExpressions, expressionController } from './vip_expressions.js';
 export function makeMayor(){
 const mSkin=M('#f6c9ab',{roughness:.82}), mHair=M('#29262c',{roughness:.72}), mShirt=new THREE.MeshStandardMaterial({color:'#f7882a',roughness:.65}), mTrim=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.55}), mShorts=M('#24366e',{roughness:.7}),
@@ -242,7 +242,7 @@ const shades=new THREE.Group(); face.add(shades);
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
   OUT.react=expressions.react;
-  OUT.anim=(dt,st)=>{ T+=dt; glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph):0; jupTick(dt,T,wave);
+  OUT.anim=(dt,st)=>{ T+=dt; glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; jupTick(dt,T,wave);
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?(1-Math.cos(st.ph*2))*.007:Math.sin(T*2)*.003; body.rotation.z=walk?Math.sin(st.ph)*.022:Math.sin(T*1.2)*.004;
     armL.rotation.x=-sw*.5; armL.rotation.z=.18;
