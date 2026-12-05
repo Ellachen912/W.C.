@@ -11,8 +11,8 @@ import { tapOk } from './ambient.js?v=8';
 import { TALK, PEOPLE_TALK } from './texts.js';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
-import { createVisits } from './visit.js?v=visit-cityReview1';   /* 11-27 A-0：人物進建築 */
-import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js';
+import { createVisits } from './visit.js?v=sb1';   /* 11-27 A-0：人物進建築 */
+import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb1';
 
 const loader=new GLTFLoader();
 let PACK=null;
