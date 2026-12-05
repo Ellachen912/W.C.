@@ -87,7 +87,7 @@ function sweptLock(y0,p0,y1,p1,w){const pos=[],idx=[],N=40,K=20;for(let i=0;i<=N
 // Hair flow integrated into continuous shell to eliminate overlapping seams.
 // 兔耳髮箍
 const band=new THREE.Group(); band.rotation.x=.1; face.add(band);
-const BR=HR*1.22; add(band,new THREE.TorusGeometry(BR,.034,10,40,Math.PI*.92),mFur,[0,0,0],[0,0,Math.PI*.04]);
+const BR=HR*1.22; add(band,new THREE.TorusGeometry(BR,.018,10,40,Math.PI*.92),mFur,[0,0,0],[0,0,Math.PI*.04]);
 const ears=[]; for(const s of [-1,1]){ const g=new THREE.Group(); g.position.set(s*.1,Math.sqrt(BR*BR-.01)-.01,0); g.rotation.z=-s*.2; band.add(g); ears.push(g);
   add(g,new THREE.SphereGeometry(1,20,16),mFur,[0,.13,0],[0,0,0],[.06,.145,.034]);
   add(g,new THREE.SphereGeometry(1,20,16),mPink,[0,.125,.024],[0,0,0],[.034,.105,.014]); }
