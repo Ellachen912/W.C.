@@ -266,7 +266,7 @@ import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
 import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=mayortap1';
-import { bakeLot, countMeshes } from './perf.js';
+import { bakeLot, countMeshes } from './perf.js?v=opt1';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
@@ -275,7 +275,7 @@ import { buildDinosaurPair } from './dinosaur-park.js?v=hedge7';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
 import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=astro5';
-import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=heading1';
+import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=opt1';
 import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=cityReview1';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
 import { BOOKSTORE_LV, BOOKSTORE_TOP } from './s2_bookstore.js';
@@ -295,7 +295,7 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js';
 import { ART_LV, ART_TOP } from './s2_art.js?v=cityReview1';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=visualFix3';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=opt1';
 import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=cityReview1';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
@@ -953,7 +953,16 @@ function updateSeen(){ pv.multiplyMatrices(camera.projectionMatrix,camera.matrix
 const seen=o=>!o.__lot||lotSeen[o.__lot]!==false;
 let seaTick=0, lvFrame=0, detailTick=0; const dv=new THREE.Vector3(), DETAIL_K=.0022;
 let ambTick=0; const ambList=[];
+/* 12-05 家長「進行優化」：畫面太卡時自動把解析度調低一點（最低 1 倍），順了再慢慢調回來（最高 1.5 倍）。
+   每 2 秒看一次平均一格花多久：超過 1/30 秒就降、低於 1/50 秒就升 */
+const PR_MAX=Math.min(devicePixelRatio,1.5), PR_MIN=Math.min(1,PR_MAX); let prNow=PR_MAX, prAcc=0, prN=0, prLast=performance.now();
+function adaptPR(){ const now=performance.now(), f=now-prLast; prLast=now; if(f>250||document.hidden) return; prAcc+=f; prN++; if(prAcc<2000) return;
+  const avg=prAcc/prN; prAcc=0; prN=0; let next=prNow;
+  if(avg>33&&prNow>PR_MIN) next=Math.max(PR_MIN,prNow-.15); else if(avg<20&&prNow<PR_MAX) next=Math.min(PR_MAX,prNow+.1);
+  if(next!==prNow){ prNow=next; renderer.setPixelRatio(prNow); } }
+window.__prNow=()=>prNow;
 renderer.setAnimationLoop(()=>{
+  adaptPR();
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
   const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;

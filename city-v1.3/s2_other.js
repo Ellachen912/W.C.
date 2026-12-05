@@ -7,6 +7,7 @@
    廟新建時兩級都佔整格；舊存檔的半格 Lv1 沿用原刻度。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
+import { slim } from './perf.js?v=opt1';
 import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
 import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js?v=sb2';
@@ -154,7 +155,7 @@ function templeRoof(w,d,h,x,y,z,parent,{phoenix=true}={}){ const g=grp(x,y,z,0,p
     for(const sz of [-1,1]){ const pts=[]; for(let j=0;j<=10;j++){ const t=j/10; pts.push(new THREE.Vector3(sx*hw*(.97+.03*t),Y(hw,t)+.035,sz*hd*t)); }
       const last=pts[10]; pts.push(new THREE.Vector3(last.x+sx*.04,last.y+.1,last.z+sz*.05));
       add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.025,6),mat('#9c3f22',{roughness:.5})),g);
-      if(phoenix) kit('models/sk/tp_phoenix.glb',last.x-sx*.08,last.z-sz*.12,{h:.12,y0:last.y-.02,rot:sz>0?0:Math.PI,parent:g,then:unmetal}); } }
+      if(phoenix) kit('models/sk/tp_phoenix.glb',last.x-sx*.08,last.z-sz*.12,{h:.12,y0:last.y-.02,rot:sz>0?0:Math.PI,parent:g,then:o=>{ unmetal(o); slim(o,.15); }}); } }
   // 簷口瓦當（綠色小圓片）
   { const n=Math.floor(w/.075), im=new THREE.InstancedMesh(new THREE.CylinderGeometry(.022,.022,.025,10),mat('#3f9a6b',{roughness:.4}),n*2), o=new THREE.Object3D(); let k=0;
     for(const sz of [-1,1]) for(let i=0;i<n;i++){ const xx=-hw+.04+i*(w-.08)/(n-1); o.position.set(xx,Y(xx,1)-.005,sz*(hd+.005)); o.rotation.set(Math.PI/2,0,0); o.updateMatrix(); im.setMatrixAt(k++,o.matrix); } g.add(im); }
@@ -240,10 +241,10 @@ function hall(cx,cz,w,d,h,parent,{plaque=true,roofH=null,double=false,fillDragon
   const fz=d/2; rbox(w*.36,h*.72,.04,TP.redD,0,.18,fz+.005,.01,g);                           // 中門
   for(const s of [-1,1]){ rbox(w*.15,h*.6,.04,TP.redD,s*w*.32,.18,fz+.005,.01,g); rbox(w*.1,h*.36,.03,'#2a8fb0',s*.09*w,.3,fz+.03,.01,g); }   // 側門、門神（藍綠色塊）
   for(let i=0;i<5;i++) sphere(.03,TP.gold,-.1*w+i*.05*w,.18+h*.36,fz+.03,{},g);              // 門釘
-  for(const s of [-1,1]) kit('models/sk/tp_pillar.glb',s*(w/2-.1),fz+.2,{h:h+.02,y0:.18,parent:g,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.material.map=greyMap(m.material.map); m.material.color.setRGB(1.25,1.23,1.18); m.material.roughness=.95; } }); if(fillDragon) dragonFill(o); }});   /* 雕龍柱：側廂房保留原模型，關閉會在中間通道生成白色錯位補片的複製段 */
+  for(const s of [-1,1]) kit('models/sk/tp_pillar.glb',s*(w/2-.1),fz+.2,{h:h+.02,y0:.18,parent:g,then:o=>{ unmetal(o); slim(o,.45); o.traverse(m=>{ if(m.isMesh){ m.material=m.material.clone(); m.material.map=greyMap(m.material.map); m.material.color.setRGB(1.25,1.23,1.18); m.material.roughness=.95; } }); if(fillDragon) dragonFill(o); }});   /* 雕龍柱：側廂房保留原模型，關閉會在中間通道生成白色錯位補片的複製段 */
   rbox(w+.1,.12,.3,TP.green,0,.18+h,fz+.08,.02,g); plate(caiTex,w+.08,.11,0,.18+h+.06,fz+.235,0,g); rbox(w+.12,.03,.32,TP.gold,0,.18+h-.02,fz+.08,.01,g);   // 簷下彩繪樑
   dougong(w+.1,.18+h+.12,fz+.12,g);                                                           // 斗栱
-  for(const s of [-1,1]) kit('models/sk/tp_relief.glb',s*w*.32,fz+.025,{w:.28,y0:.18+h*.66,parent:g,then:unmetal});   // 石雕龍（龍堵）
+  for(const s of [-1,1]) kit('models/sk/tp_relief.glb',s*w*.32,fz+.025,{w:.28,y0:.18+h*.66,parent:g,then:o=>{ unmetal(o); slim(o,.35); }});   // 石雕龍（龍堵）
   if(plaque) plate(tpPlaque,.2,.44,0,.18+h*.82,fz+.24,0,g);
   templeRoof(w+.45,d+.6,(roofH||h*.55),0,.18+h+.24,0,g).position.z=.08;
   if(double){ const ry=.18+h+.24+(roofH||h*.55)*.62; rbox(w*.55,.32,d*.35,TP.red,0,ry-.1,.04,.02,g); plate(caiTex,w*.55,.08,0,ry+.06,.04+d*.175+.005,0,g); templeRoof(w*.78,d*.55,(roofH||h*.55)*.75,0,ry+.2,.04,g); }   // 重簷

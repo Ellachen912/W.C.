@@ -6,6 +6,7 @@
    格子裡：後半是比地面高的碼頭石岸，前半挖成港池（海水），船停在港池裡。座標：格子中心為原點，正門朝 +z（前面）。
    六角格是平頂（左右尖），可用範圍約 ±3.4。 */
 import * as THREE from 'three';
+import { bakeLot } from './perf.js?v=opt1';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, anims, GOLD, glassMat } from './lib.js';
 
 const NAVY='#30598c', NAVYD='#244873', WHITE='#f4f1ea', RED='#d9483b', QUAY='#e3ddd1', QUAYE='#cfc6b6', WOOD='#b9875a', WOODD='#94673f';
@@ -134,7 +135,7 @@ function ferry(x,z,ry=0){
 /* 貨櫃的角件、門框、直條肋板和鎖桿。岸上和船上使用同一款。 */
 const CC=['#a95549','#3b607b','#c99a4a','#5e815f','#4a8985','#bd8057'];
 function container(x,y,z,c,ry=0,parent){
-  const g=grp(x,y,z,ry,parent);
+  const g=grp(x,y,z,ry,parent); g.userData.rigid=1;   // 12-05 優化：吊車吊的貨櫃整個一起動或一起出現，裡面的零件可以先合併
   const shadow=new THREE.Color(c).offsetHSL(0,0,-.13);
   rbox(.8,.3,.32,c,0,0,0,.012,g);
   for(let k=-5;k<=5;k++) rbox(.015,.258,.336,shadow.getHex(),k*.061,.023,0,.003,g);
@@ -150,7 +151,7 @@ function container(x,y,z,c,ry=0,parent){
   return g;
 }
 function cargoShip(x,z,crane=false){
-  const g=grp(x,WY,z); g.name='Container freighter';
+  const g=grp(x,WY,z); g.name='Container freighter'; g.userData.rigid=1;
   hull(2.75,.81,.54,'#aa493e','#203c53','#778480',g);
   rbox(.50,.22,.45,'#c9d0c9',-.94,.415,0,.023,g);
   rbox(.44,.37,.41,WHITE,-.94,.65,0,.019,g);
@@ -222,6 +223,7 @@ function titanic(){ const root=grp(-15,OPEN_WATER,12), g=new THREE.Group(); root
   }
   root.scale.setScalar(1);
   const wk=[]; for(let i=0;i<6;i++){ const m=new THREE.Mesh(new THREE.CircleGeometry(.1,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.06; g.add(m); wk.push(m); }   // 船尾白浪
+  try{ bakeLot(g); }catch(e){}   /* 12-05 優化：鐵達尼號 200 多個零件，同色的先合成一塊（船身整個一起動、淡入淡出） */
   const mats=[]; root.traverse(o=>{ if(o.isMesh&&o.material&&!wk.includes(o)){ o.material=o.material.clone(); mats.push(o.material); } });
   root.userData.moving=1; g.userData.moving=1;
   root.visible=false;
@@ -252,14 +254,14 @@ function titanic(){ const root=grp(-15,OPEN_WATER,12), g=new THREE.Group(); root
   return root; }
 /* 貨櫃起重機（Lv3）：藍色門形支架、長吊臂伸到港池上方，吊車小車來回移動 */
 const ZA=-.45, ZB=.1, zP0=-.15;
-function gantry(x,z,ship){ const g=grp(x,QH,z); const H=3.4, C=NAVY;
+function gantry(x,z,ship){ const g=grp(x,QH,z); g.userData.rigid=1; const H=3.4, C=NAVY;
   for(const sx of [-.55,.55]) for(const sz of [-.75,.45]){ rbox(.12,H,.12,C,sx,0,sz,.02,g); rbox(.24,.1,.24,'#3b3550',sx,0,sz,.02,g); }
   for(const sz of [-.75,.45]) rbox(1.22,.12,.12,C,0,H*.45,sz,.02,g);
   for(const sx of [-.55,.55]){ rbox(.12,.12,1.32,C,sx,H*.45,-.15,.02,g); stick([sx,.2,-.75],[sx,H*.45,.45],.03,C,g); }
   rbox(1.3,.18,5.6,C,0,H,1.5,.03,g); rbox(.6,.12,.6,'#f2c230',0,H+.18,-.95,.02,g);                    // 吊臂：加長，一路伸到貨輪上方（家長 12-05）
   stick([0,H+.18,-.9],[0,H+.9,-.6],.03,C,g); stick([0,H+.9,-.6],[0,H+.12,4.1],.015,'#9d98ad',g); stick([0,H+.9,-.6],[0,H+.12,1.6],.015,'#9d98ad',g);
   rbox(.42,.38,.4,WHITE,.45,H-.38,-.6,.03,g); rbox(.42,.12,.02,'#a8dcf0',.45,H-.22,-.39,.01,g).material=glassMat;
-  const TY=H-.12, tr=grp(0,TY,zP0,0,g); tr.userData.moving=1; rbox(.5,.14,.4,'#f2c230',0,0,0,.02,tr);
+  const TY=H-.12, tr=grp(0,TY,zP0,0,g); tr.userData.moving=1; tr.userData.rigid=1; rbox(.5,.14,.4,'#f2c230',0,0,0,.02,tr);
   const cab=[-.12,.12].map(sx=>{ const m=add(new THREE.Mesh(new THREE.BoxGeometry(.02,1,.02),mat('#3b3550')),tr); m.position.x=sx; return m; });
   const hang=new THREE.Group(); tr.add(hang); rbox(.7,.06,.3,'#f2c230',0,0,0,.01,hang);
   const SC=[.80/.72,.68/.72,.83/.72], BH=.3*SC[1];   // 貨櫃縮放成跟船上的一樣大（吊車整體縮了 .72）
@@ -437,7 +439,7 @@ function animateSwim(lion,edge){
       +turn*facing,.25*Math.sin(2*Math.PI*u));
   });
 }
-function sealRaft(x,z,w,d,n,interactive=false){ const g=grp(x,WY,z); g.name='Sea lion raft'; rbox(w,.08,d,'#b9875a',0,0,0,.02,g); for(let i=0;i<Math.round(w/.16);i++) rbox(.012,.085,d+.01,WOODD,-w/2+.08+i*.16,0,0,.003,g);
+function sealRaft(x,z,w,d,n,interactive=false){ const g=grp(x,WY,z); g.name='Sea lion raft'; g.userData.rigid=1; rbox(w,.08,d,'#b9875a',0,0,0,.02,g); for(let i=0;i<Math.round(w/.16);i++) rbox(.012,.085,d+.01,WOODD,-w/2+.08+i*.16,0,0,.003,g);
   for(const s of [-1,1]) rbox(w+.04,.06,.08,'#e8e4dc',0,-.03,s*(d/2-.02),.02,g);
   const P=[[-.18,.24,.15],[.2,-.24,Math.PI+.2],[.22,.26,-.3],[-.24,-.22,Math.PI-.25]]; for(let i=0;i<n;i++){ const [px,pz,r]=P[i]; const lion=seaLion(px*w,.08,pz*d,r,g); if(interactive&&i===0) animateSwim(lion,d/2); }   // 分兩排躺，不要擠在一起
   bob(g,.012,1.0); return g; }

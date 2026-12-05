@@ -9,6 +9,7 @@
    - 多材質、鏡像（負縮放）、有子物件的零件不合併；半透明的不會動才合併（11-25）。 */
 import * as THREE from 'three';
 import { mergeGeometries, deinterleaveGeometry } from 'three/addons/utils/BufferGeometryUtils.js';
+import { SimplifyModifier } from 'three/addons/modifiers/SimplifyModifier.js';
 
 const SAMPLES=[.7,3.3,8.1,15.6];
 function sig(geo){ const a=geo.attributes, ks=Object.keys(a).sort();
@@ -95,6 +96,10 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
     M.castShadow=f.castShadow; M.receiveShadow=f.receiveShadow; M.renderOrder=f.renderOrder; M.userData.baked=list.length;
     for(const [m] of list){ m.parent.remove(m); m.geometry.dispose(); }   // 舊零件已經送進顯示卡了，要放掉，不然記憶體會一直漲
     A.add(M); after++; }
+  /* 12-05 家長「進行優化」：會整個一起動的東西（標了 userData.rigid，例如海獅浮板、貨櫃船）裡面不會自己動的零件，
+     合併到它自己身上（跟著它一起動）；它裡面自己會動的零件（海獅、吊上來的貨櫃）照樣不碰 */
+  for(const o of [...moving]) if(o&&o.userData&&o.userData.rigid&&!o.userData.rigidBaked&&o.traverse){ o.userData.rigidBaked=1;
+    try{ const r=bakeLot(o,{anims,known:known.filter(k=>k!==o)}); before+=r.before; after+=r.after; if(window.__perfLog) console.log('rigid',o.name,r.before,r.after); }catch(e){ console.warn('rigid bake',e); } }
   /* 家長 11-28 加速：合併後還剩下的小零件（多半是會動的小東西）記下來，鏡頭離很遠、小到看不到時就先不畫。
      自己會開關顯示的零件（和它底下的）不碰，免得跟它的動畫打架 */
   const skip=new Set(); for(const o of moving.toggles) o.traverse(x=>skip.add(x));
@@ -110,3 +115,10 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
 
 /* 數一棟（或整個場景）有幾個要畫的零件 */
 export function countMeshes(root){ let n=0; root.traverse(o=>{ if(o.isMesh&&o.visible) n++; }); return n; }
+
+/* 12-05 家長「進行優化」：有些下載的小模型面數很多（廟屋頂上 0.12 高的鳳凰一隻 6500 個三角形、共 24 隻），
+   縮小後根本看不出細節 → 載入時減面（同一個模型只算一次，之後共用） */
+const slimCache=new Map();
+export function slim(o,keep=.2){ o.traverse(m=>{ if(!m.isMesh||m.isSkinnedMesh||!m.geometry) return; const g=m.geometry, k=g.uuid+'|'+keep;
+  if(!slimCache.has(k)){ let out=g; try{ const n=g.attributes.position.count; if(n>600){ const r=new SimplifyModifier().modify(g,Math.floor(n*(1-keep))); if(r&&r.attributes.position&&r.attributes.position.count>3){ if(!r.attributes.normal) r.computeVertexNormals(); out=r; } } }catch(e){ out=g; } slimCache.set(k,out); }
+  m.geometry=slimCache.get(k); }); return o; }
