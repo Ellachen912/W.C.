@@ -99,8 +99,6 @@ const SFX={
   market:[['人聲鼎沸',smp('nightmarket',.8)]],   // 12-05 家長：市場也要人聲鼎沸（用亞洲市場那段錄音）
   park:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.6)]],
 };
-/* 12-05 家長：這些建築再加一種「人聲」（跟夜市同一段錄音，小聲一點），跟原本的聲音輪流響。音樂廳有自己的音樂、機場點飛機才有聲音，所以不加 */
-for(const t of ['train','gym','school','zoo','dino','aquarium','hall','breakfast','hotpot','japanese']) SFX[t]=[...SFX[t],['人聲',smp('nightmarket',.55)]];
 /* 看全城：很小聲的海浪、偶爾鳥叫 */
 const BG=[['海浪',smp('sea-waves',.8)],['遠處鳥叫',smp('bird-cardinal',.35)]];
 /* 消防總局、警察總部用消防站、派出所的聲音 */
