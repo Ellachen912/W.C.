@@ -9,7 +9,7 @@ import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
-import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js?v=sb1';
+import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js?v=sb2';
 
 const WHITE='#f6f3ec';
 const em=(c,i=.6)=>mat(c,{emissive:new THREE.Color(c),emissiveIntensity:i});

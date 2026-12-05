@@ -159,7 +159,7 @@ function onlyWhy(t,p){ const ty=TYPES[t], ol=TILE_ONLY[p.tile];
 /* 回傳 {why:'不能蓋的原因'} 或 {occ:[還要佔用的地]}；need:1＝是條件還沒做到（點了會跳提醒）；test＝測試模式（不管前置、上限、開放） */
 export const SB={on:false};   /* 12-05 家長：測試模式改成直接用正式的建造清單（木星不限、不管前置條件、不存檔） */
 export function canPlace(B,t,pid,test=false){
-  test=test||SB.on;
+  const sb=SB.on&&!test;   // 12-05 家長：測試城市也要像正式版一樣只讓對的分區發亮、其他變暗；只放寬前置條件、上限、開放與否
   const ty=TYPES[t], p=PLOTS[pid], occ=occupied(B);
   if(!ty||!p) return {why:'這裡不能蓋'};
   if(ty.previewOnly) return {why:'目前只提供獨立測試'};
@@ -168,11 +168,13 @@ export function canPlace(B,t,pid,test=false){
     if(p.zone==='none') return {why:'這塊地還沒決定要蓋什麼喔'};
     if(ty.zone!==p.zone) return {why:'要蓋在'+ZONES[ty.zone].name};
     const ow=onlyWhy(t,p); if(ow) return {why:ow};
+    if(!sb){
     if(ty.soon||ty.draft) return {why:'還在設計，之後開放'};   // draft：已經畫好草稿、家長還沒確認，只有測試模式看得到
     if(ty.fixed) return {why:'一開始就蓋好了'};
     if(ty.s1&&!OPEN_S1) return {why:'快要開放了'};
     const n=instances(B,t).length; if(n>=ty.max) return {why:ty.max>1?`已經蓋了 ${n} 間，最多 ${ty.max} 間`:'已經蓋好了'};
     const u=unmet(B,t,1); if(u.length) return {why:reqText(u[0]),need:1};
+    }
   }
   // 占地：半格直接蓋；整格蓋在被切開的格子要兩個半格都空；佔 2 格要旁邊同一區還有一格空地（有固定配對就只能用那一格）
   if(ty.size==='half'&&!p.half&&!test) return {why:'這種店要蓋在半格'};
