@@ -61,7 +61,7 @@ function hexShape(radius){const s=new THREE.Shape();for(let i=0;i<6;i++){const a
 const base=mesh(new THREE.ExtrudeGeometry(hexShape(4.12),{depth:.28,bevelEnabled:true,bevelThickness:.07,bevelSize:.06,bevelSegments:2}),mat('#9fbd8a',.92),0,-.30,0);
 base.rotation.x=-Math.PI/2;
 const paving=mesh(new THREE.ExtrudeGeometry(hexShape(3.94),{depth:.08,bevelEnabled:false}),mat('#e6e2d8',.9),0,-.015,0);paving.rotation.x=-Math.PI/2;
-const rim=mesh(new THREE.EdgesGeometry(new THREE.BufferGeometry().setFromPoints([])),edge,0,0,0);root.remove(rim);
+
 const ring=(radius,tube,y,material)=>{const o=mesh(new THREE.TorusGeometry(radius,tube,8,72),material,0,y,0);o.rotation.x=Math.PI/2;return o};
 ring(3.45,.025,.045,edge);
 for(let i=0;i<12;i++){const a=i*Math.PI/6;const x=Math.cos(a)*3.45,z=Math.sin(a)*3.45;const tile=box(1.15,.018,.018,mat(i%2?'#d8c49a':'#b4cdd0',.8),x,.048,z,a);tile.castShadow=false}
