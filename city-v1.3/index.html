@@ -253,19 +253,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=visualFix3';
-import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb2';
+import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb3';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=sb17';
+import { initUI } from './ui.js?v=night1';
 import * as AMB from './ambient.js?v=24';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
 import { TRASH_LV, trashBlink } from './s1_trash.js?v=cityReview1';
 import { HOME_LV } from './s1_home.js';
-import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=steps1';
+import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=mayortap1';
+import { initLife } from './life.js?v=night1';
 import { bakeLot, countMeshes } from './perf.js?v=opt1';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -295,7 +295,7 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js';
 import { ART_LV, ART_TOP } from './s2_art.js?v=cityReview1';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=opt1';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=night1';
 import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=cityReview1';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
@@ -660,6 +660,7 @@ function renderCity(){
               const on=ws.length===0||ws.some(w=>w.vis&&w.vis.pid===pid&&w.vis.phase==='inside');
               if(on&&!duty.on) duty.t=0; duty.on=on; if(on) duty.t+=dt;       // 飼育員剛上班，園區裡的飼育員從頭開始一輪工作
               zoo.keeper.setDuty(on); }
+            zoo.care.settleWeather(!!(LIFE&&LIFE.weather==='rain'));   /* 12-06 家長：下雨時動物走進休息棚 */
             zoo.update(time,duty.t);
           });
           zoo.ready.then(()=>{
@@ -938,7 +939,7 @@ if(previewAquarium){
 }
 renderCity();
 let airZ=0, airF=1;
-let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
+let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,lotIcon,readyLotIcon,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 
 if(new URLSearchParams(location.search).get('handwalk')==='1'){

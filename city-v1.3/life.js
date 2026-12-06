@@ -8,11 +8,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
 import { HAS } from './ambient.js?v=24';
-import { TALK, PEOPLE_TALK } from './texts.js';
+import { TALK, PEOPLE_TALK } from './texts.js?v=home2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
-import { createVisits } from './visit.js?v=sb2';   /* 11-27 A-0：人物進建築 */
-import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb2';
+import { createVisits } from './visit.js?v=sb3';   /* 11-27 A-0：人物進建築 */
+import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb3';
 
 const loader=new GLTFLoader();
 let PACK=null;
@@ -474,7 +474,7 @@ export function initLife(ctx){
     return addPerson(P,{speed:(P.kid?.2:.18)+Math.random()*.05,anchor:an,rad:an?6:9,scale:.62}); }
   let rosterT=0, spawnT=0;
   function syncPeople(dt){ rosterT-=dt; spawnT-=dt; if(rosterT>0&&spawnT>0) return; rosterT=1.5;
-    const {n,roles}=roster(), keys=new Set(roles.map(r=>r.key)), res=walkers.filter(w=>w!==mayor&&w!==avery);
+    const {n,roles}=roster(), keys=new Set(roles.map(r=>r.key)), res=walkers.filter(w=>w!==mayor&&w!==avery&&!w.nightCop);
     for(const w of res) if(w.key&&!keys.has(w.key)) w.gone=true;                                     // 建築拆掉了，那棟的人離開
     const live=res.filter(w=>!w.gone), civ=live.filter(w=>!w.key);
     if(live.length>n){ const ex=(civ.length?civ:live)[0]; ex.gone=true; }
@@ -482,7 +482,7 @@ export function initLife(ctx){
     if(spawnT>0) return; spawnT=.35;                                                                   // 一次只多一個人，不會卡
     const have=new Set(walkers.map(w=>w.key).filter(Boolean)), need=roles.find(r=>!have.has(r.key));
     if(need){ const w=makeResident(need.role,need.an); w.key=need.key; return; }
-    if(walkers.length-2<n){ const B=curB(), pids=Object.keys(B), h=Math.random()<.6&&pids.length?hexOf(pickA(pids)):null; makeResident(null,h?{x:h.x,z:h.z}:null); } }
+    if(walkers.filter(w=>!w.nightCop).length-2<n){ const B=curB(), pids=Object.keys(B), h=Math.random()<.6&&pids.length?hexOf(pickA(pids)):null; makeResident(null,h?{x:h.x,z:h.z}:null); } }
   /* 有建築的格子中心（家長 11-20 00:05） */
   let liveKey='', liveVer=-1;
   function syncLive(){ const v=ver(); if(v===liveVer) return; liveVer=v;   // 11-25：城市有變才重算
@@ -604,9 +604,19 @@ export function initLife(ctx){
   }
   function finishFollow(at){handWalk=null;avery.mode='home';avery.anchor=hexAnchor('mayor');avery.rad=5;avery.modeT=25+Math.random()*20;avery.place(at.x,at.z);}
   function previewHandWalk(){if(!mayor||!avery||mayor.vis||avery.vis)return null;avery.mode='follow';avery.modeT=9999;handWalk={side:1,joined:true,weight:1,lastM:null};const m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y;a.position.set(m.position.x+Math.cos(y)*HAND_GAP,m.position.y,m.position.z-Math.sin(y)*HAND_GAP);a.rotation.y=y;return mayor.P;}
+  /* 12-06 家長：晚上市長、Avery、居民都回家（慢慢縮小消失，一個一個走），只有警察留在外面巡邏，晚上再多 3 位巡邏警察；天亮大家再出來 */
+  const isCop=w=>w.nightCop||(w.key&&w.key.includes(':警察:'));
+  let nightCops=[], nightSpawnT=0;
+  function nightTick(dt){ const dark=night()>.5;
+    for(const w of walkers){ if(isCop(w)) continue; const o=w.P.obj; if(w.baseS==null) w.baseS=o.scale.x; const base=w.baseS;
+      if(w.homeH==null){ w.homeH=dark?0:1; w.homeDelay=Math.random()*6; if(dark){ o.scale.setScalar(base*.001); o.visible=false; continue; } }   // 晚上才出生的居民直接待在家裡
+      if(dark){ if(w.homeDelay>0){ w.homeDelay-=dt; continue; } if(w.homeH>0){ w.homeH=Math.max(0,w.homeH-dt*.8); o.scale.setScalar(base*Math.max(w.homeH,.001)); } if(w.homeH<=0) o.visible=false; }
+      else if(w.homeH<1){ if(w.homeH<=0&&!(w.vis&&w.vis.phase==='inside')){ if(w!==mayor&&w!==avery) w.place&&w.place(); o.visible=true; } w.homeH=Math.min(1,w.homeH+dt*.8); o.scale.setScalar(base*Math.max(w.homeH,.001)); if(w.homeH>=1) w.homeDelay=Math.random()*6; } }
+    if(dark){ nightSpawnT-=dt; if(nightCops.length<3&&nightSpawnT<=0&&ready){ nightSpawnT=2.5; const w=makeResident('警察',null); w.nightCop=true; w.key='night:警察:'+nightCops.length; nightCops.push(w); } }
+    else if(nightCops.length){ for(const w of nightCops) w.gone=true; for(const w of nightCops){ root.remove(w.P.obj); const i=people.indexOf(w.P); if(i>=0) people.splice(i,1); const j=walkers.indexOf(w); if(j>=0) walkers.splice(j,1); } nightCops=[]; } }
   function update(dt,t,v3,W2,H2){
     clock=t;
-    for(const p of people) if(p.tag){ v3.setFromMatrixPosition(p.obj.matrixWorld); v3.y+=p.h*1.25; v3.project(camera); p.tag.style.display=v3.z<1?'block':'none'; p.tag.style.left=((v3.x+1)/2*W2)+'px'; p.tag.style.top=((1-v3.y)/2*H2)+'px'; }
+    for(const p of people) if(p.tag){ v3.setFromMatrixPosition(p.obj.matrixWorld); v3.y+=p.h*1.25; v3.project(camera); p.tag.style.display=v3.z<1&&p.obj.visible?'block':'none'; p.tag.style.left=((v3.x+1)/2*W2)+'px'; p.tag.style.top=((1-v3.y)/2*H2)+'px'; }
     if(paused) return;
     { const tg=ctx.target&&ctx.target(), far=!!tg&&camera.position.distanceTo(tg)>60;   // 看全城時居民影子先不畫
       if(far!==farView){ farView=far; } }
@@ -633,8 +643,12 @@ export function initLife(ctx){
         const moving=moved>dt*.025; if(moving) avery.ph+=moved*25/avery.scale; if(avery.cheer>0) avery.cheer-=dt; avery.P.anim(dt,{walk:moving,ph:avery.ph,wave:!moving&&mayor.wave>0&&!(avery.cheer>0),rain:raining,cheer:!moving&&avery.cheer>0});
         if(avery.modeT<0) finishFollow(ap); } }
     if(ready) for(const m of movers){ if(m.need){ const on=built(m.need); /* 測試模式也一樣：要有那棟建築才出現 */ m.obj.visible=on; if(!on) continue; } m.update(dt); }
+    nightTick(dt);
     // 動物
     const nt=night()>.5; for(const a of L.animals) a.night=nt;
+    /* 12-06 家長：下雨時動物進建築（小動物慢慢縮小消失＝躲進窩裡、牛舍；動物園的動物走進休息棚），雨停再出來 */
+    globalThis.__wcRain=W.kind==='rain';
+    for(const a of L.animals){ if(a.wetBase==null){ a.wetBase=a.g.scale.x; a.wetH=1; } const h=Math.max(0,Math.min(1,a.wetH+(W.kind==='rain'?-dt*.6:dt*.6))); if(h!==a.wetH){ a.wetH=h; a.g.scale.setScalar(a.wetBase*Math.max(h,.001)); a.g.visible=h>0; } }
     for(const a of L.animals){ const g=a.g, k=t*.5+a.ph;
       if(a.kind==='chicken'){ g.position.x=a.x0+Math.sin(k*1.3)*a.r; g.position.z=a.z0+Math.cos(k*.9)*a.r*.7; g.rotation.y=k*.8; g.rotation.z=Math.max(0,Math.sin(k*5))*.35; }
       else if(a.kind==='pig'||a.kind==='cow'){ }   // 家長：牛和豬不要動，維持原本

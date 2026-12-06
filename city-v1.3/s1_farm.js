@@ -185,7 +185,10 @@ function walkingLivestock(kind,x,z,height,rotation,phase){
   walker.name=kind==='pig'?'牧場散步小豬':'牧場散步乳牛';
   walker.userData.moving=true;
   let time=0;
+  let wetH=1, wetBase=null;   /* 12-06 家長：下雨時動物進建築（慢慢縮小消失＝走進牛舍），雨停再出來 */
   anims.push((_,dt)=>{
+    if(walker&&dt>0){ const wet=!!globalThis.__wcRain; if(wetBase==null) wetBase=walker.scale.x; const h=Math.max(0,Math.min(1,wetH+(wet?-dt*.6:dt*.6)));
+      if(h!==wetH){ wetH=h; walker.scale.setScalar(wetBase*Math.max(h,.001)); walker.visible=h>0; } }
     if(!step||motion.matches||!(dt>0)) return;
     time+=dt;
     step(time);

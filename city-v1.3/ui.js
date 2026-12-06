@@ -3,13 +3,13 @@ import {EXPLORE,complete} from './explore.js';
    3D 場景的東西（鏡頭、畫建築、拍照）由 index.html 透過 initUI 傳進來。 */
 import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
-  movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb2';
-import { TEXT } from './texts.js';
+  movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb3';
+import { TEXT } from './texts.js?v=home2';
 import { duck, HAS } from './ambient.js?v=24';
-import { ZY } from './zy.js';
+import { ZY } from './zy.js?v=home2';
 
 /* 建造選單的分類（同一類可能在好幾區） */
-const THUMB_V='1220';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
+const THUMB_V='1206a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
   ['商業與生活',['market','mall','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],

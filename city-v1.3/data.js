@@ -62,7 +62,7 @@ const T=(name,zone,o={})=>({name,zone,size:'full',max:1,maxLv:3,cost:[0,0,0,0,0,
 const U3=n=>[0,...Array(n).fill(0)].map((_,i)=>i===0?0:3);   // 升級一律 3 顆
 const C=(lv1,maxLv)=>{ const c=U3(maxLv); c[1]=lv1; return c; };
 /* 12-04 家長：幾棟建築改成兩級，沿用原本其中兩級的外觀：新等級 → 原本畫的等級 */
-export const ART_LV={school:[1,3],library:[1,3],observatory:[1,3],pier:[2,3],train:[2,3],home:[2,3]};
+export const ART_LV={school:[1,3],library:[1,3],observatory:[1,3],pier:[2,3],train:[2,3],home:[1,2]};
 export const artLv=(t,lv)=>ART_LV[t]?ART_LV[t][Math.min(lv,2)-1]:lv;
 export const TYPES={
   hall:  T('市政廳','civic',{maxLv:5,cost:[0,0,5,5,5,5],fixed:1}),
@@ -72,7 +72,7 @@ export const TYPES={
   // 第一階段
   power: T('發電廠','power',{cost:C(5,3),s1:1}),
   water: T('自來水廠','water',{cost:C(5,3),s1:1}),
-  home:  T('住宅區','res',{max:99,maxLv:2,cost:[0,5,4],req:{1:[['power',1],['water',1]],2:[['power',2],['water',2],['sewage',1],['hall',3]]},s1:1}),   /* 12-04：兩級（原 Lv2、Lv3 外觀） */   // 住宅不限間數（家長 11-20 23:33）
+  home:  T('住宅區','res',{max:99,maxLv:2,cost:[0,5,4],req:{1:[['power',1],['water',1]],2:[['power',2],['water',2],['sewage',1],['hall',3]]},s1:1}),   /* 12-06 家長：兩級改用原本 Lv1、Lv2 外觀 */   // 住宅不限間數（家長 11-20 23:33）
   sewage:T('污水處理廠','sewage',{cost:C(5,3),req:[['home',1]],s1:1}),
   trash: T('垃圾處理中心','trash',{maxLv:2,cost:C(5,2),req:{2:[['home',2]]},s1:1}),
   garden:T('菜園','farm',{maxLv:2,cost:C(4,2),req:[['water',1]],s1:1}),
