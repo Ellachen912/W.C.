@@ -1,6 +1,6 @@
 /* Winston City：市民廣場｜行星軌道雕塑
    尖形石座、中央原子軌道、四顆獨立行星。
-   行星各自自轉並繞核心公轉；行星之間不設連桿。 */
+   四顆行星位於同一黃道面，各自自轉並沿同方向繞核心公轉；行星之間不設連桿。 */
 import * as THREE from 'three';
 import { ROOT, add, mat, tree, bench, hexPad, anims } from './lib.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -47,11 +47,11 @@ function sculptureFallback(){
     m.userData.moving=true;electrons.push({mesh:m,normal:o.n,phase:o.phase,speed:o.speed});m.position.copy(pointOnOrbit(o.n,.68,o.phase));
   }
   add(new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),mat(IVORY,{roughness:.38}))).position.copy(core);
-  /* 三顆行星各自沿不同軌道公轉；第二顆環的傾角較陡 */
-  orbiter(-1.18,4.02,-.1,.13,-.18,V(.05,.08,1),.105,.68);
-  orbiter(-.78,3.38,-.1,.17,-.72,V(-.1,.06,1),-.13,-.82);
-  orbiter(-.18,2.78,-.1,.22,-.28,V(.08,-.06,1),.085,.55);
-  orbiter(1.02,3.02,-.1,.34,0,V(-.04,.12,1),-.065,-.42);
+  /* 四顆行星都在與廣場地面平行的同一軌道面，公轉方向一致；行星環仍保留不同傾角 */
+  orbiter(-1.18,2.34,-1.02,.13,-.18,V(0,1,0),.105,.68);
+  orbiter(-1.57,2.34,1.22,.17,-.72,V(0,1,0),.13,-.82);
+  orbiter(1.72,2.34,-1.20,.22,-.28,V(0,1,0),.085,.55);
+  orbiter(2.17,2.34,1.52,.34,0,V(0,1,0),.065,-.42);
   anims.push((_,dt)=>{
     for(const o of orbiters){o.phase+=o.speed*dt;o.pivot.quaternion.setFromAxisAngle(o.axis,o.phase);o.body.rotation.y+=o.spin*dt;}
     for(const e of electrons){e.phase+=e.speed*dt;e.mesh.position.copy(pointOnOrbit(e.normal,.68,e.phase));e.mesh.rotation.y+=dt*.7;}
@@ -63,7 +63,7 @@ function sculpture(){
   const fallback=new THREE.Group();fallback.userData.moving=true;host.add(fallback);
   sculptureFallback();
   for(const child of [...host.children]) if(!before.has(child)&&child!==fallback) fallback.attach(child);
-  const url=new URL('./models/plaza-planetary-sculpture.glb?v=two-crossing-orbits-v6',import.meta.url).href;
+  const url=new URL('./models/plaza-planetary-sculpture.glb?v=single-ecliptic-plane-v7',import.meta.url).href;
   new GLTFLoader().load(url,gltf=>{
     if(!host.parent)return;
     const model=gltf.scene;
