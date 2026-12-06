@@ -34,7 +34,7 @@
 | trash-truck.mp3 | 垃圾處理中心 | mollyroselee，garbage-truck-picking-up-garbage-can-sound-effect-created-with-ai-494372 |
 | space-sparkle.mp3 | 天文台 | idoberg，weird-space-sound-333631 |
 | ice-shake.mp3 | 冰淇淋店、珍珠奶茶店 | realsoundeffects，shaking-ice-in-the-glass-cup-600590 |
-| coin-drop.mp3 | 銀行 | universfield，coin-drop-229314 |
+| coin-drop.mp3 | 銀行、百貨飯店、市場 | universfield，coin-drop-229314（同一段 1.3 秒接兩次） |
 | bird-field.mp3 | 農產加工廠 | loswin23，bird-499442 |
 | pier-seagull.mp3 | 碼頭（點建築） | dragon-studio，seagull-calls-339723 |
 | art-footsteps.mp3 | 美術館 | freeeverythingxx，wallking-in-heels-on-concrete-268481 |
