@@ -46,7 +46,7 @@ function sculptureFallback(){
     const m=add(new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(DARK,{roughness:.42,metalness:.12})));
     m.userData.moving=true;electrons.push({mesh:m,normal:o.n,phase:o.phase,speed:o.speed});m.position.copy(pointOnOrbit(o.n,.68,o.phase));
   }
-  add(new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),mat(IVORY,{roughness:.38}))).position.copy(core);
+  add(new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),mat('#d8bd98',{roughness:.58}))).position.copy(core);
   /* 四顆行星都在與廣場地面平行的同一軌道面，公轉方向一致；行星環仍保留不同傾角 */
   orbiter(-1.18,2.34,-1.02,.13,-.18,V(0,1,0),.105,.68);
   orbiter(-1.57,2.34,1.22,.17,-.72,V(0,1,0),.13,-.82);
@@ -63,7 +63,7 @@ function sculpture(){
   const fallback=new THREE.Group();fallback.userData.moving=true;host.add(fallback);
   sculptureFallback();
   for(const child of [...host.children]) if(!before.has(child)&&child!==fallback) fallback.attach(child);
-  const url=new URL('./models/plaza-planetary-sculpture.glb?v=single-ecliptic-plane-v9',import.meta.url).href;
+  const url=new URL('./models/plaza-planetary-sculpture.glb?v=jupiter-cloudbands-v10',import.meta.url).href;
   new GLTFLoader().load(url,gltf=>{
     if(!host.parent)return;
     const model=gltf.scene;
