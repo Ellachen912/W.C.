@@ -34,10 +34,10 @@ footer{position:fixed;z-index:3;bottom:max(14px,env(safe-area-inset-bottom));lef
 <circle cx="561" cy="547" r="20" fill="#8daa84"/><path d="M561 567v24m-5-13h10" stroke="#7b8d84" stroke-width="5"/>
 <circle cx="805" cy="547" r="20" fill="#8daa84"/><path d="M805 567v24m-5-13h10" stroke="#7b8d84" stroke-width="5"/>
 <!-- one continuous split stone form: grounded feet, widening chalice void, pointed light slit -->
-<path d="M668 617 L637 480 L674 278 L680 278 L678 480 L679 617Z" fill="url(#stone)" stroke="#b9beb9" stroke-width="3"/>
-<path d="M698 617 L729 480 L692 278 L686 278 L688 480 L687 617Z" fill="url(#stone)" stroke="#b9beb9" stroke-width="3"/>
+<path d="M648 617 L630 480 L678 278 L682 278 L665 480 L682 617Z" fill="url(#stone)" stroke="#b9beb9" stroke-width="3"/>
+<path d="M718 617 L736 480 L688 278 L684 278 L701 480 L684 617Z" fill="url(#stone)" stroke="#b9beb9" stroke-width="3"/>
 <!-- subtle horizontal stone courses on both faces -->
-<path d="M663 594l31-1m-36-44l29-1m-34-44l27-1m-20-44l18-1m-10-42l8 0 M703 594l-31-1m36-44l-29-1m34-44l-27-1m20-44l-18-1m10-42l-8 0" fill="none" stroke="#c9c9c2" stroke-width="2"/>
+<path d="M648 594l34-1m-35-44l34-1m-34-44l34-1m-23-44l20-1m-11-42l9 0 M718 594l-34-1m35-44l-34-1m34-44l-34-1m23-44l-20-1m11-42l-9 0" fill="none" stroke="#c9c9c2" stroke-width="2"/>
 <path d="M642 614h82v13h-82z" fill="#d5d6d0"/><path d="M654 606h58v8h-58z" fill="#ebeae4"/>
 <path d="M654 649h58v13h-58z" fill="#5d686b"/><text x="683" y="659" text-anchor="middle" font-size="8" font-family="sans-serif" fill="#fff">自由・民主</text>
 </svg>
@@ -61,12 +61,12 @@ box(.42,.018,2.35,'#cfcec8',0,.103,1.62);
 const water=new THREE.Mesh(new THREE.BoxGeometry(2.4,.035,2.55),new THREE.MeshStandardMaterial({color:'#91a9ab',roughness:.2,metalness:.06,side:THREE.DoubleSide}));water.position.set(0,.115,-.08);water.receiveShadow=true;scene.add(water);
 box(1.46,.18,1.3,'#e7e6df',0,.09,-.08,.015,.88);
 /* Build a single cut-out-like chalice from two continuous tapered stone walls. */
-const form=new THREE.Shape();form.moveTo(-.58,0);form.lineTo(-.78,1.72);form.lineTo(-.10,4);form.lineTo(-.015,4);form.lineTo(-.11,1.72);form.lineTo(-.02,.18);form.closePath();
+const form=new THREE.Shape();form.moveTo(-.58,0);form.lineTo(-.78,1.72);form.lineTo(-.10,4);form.lineTo(-.015,4);form.lineTo(-.32,1.72);form.lineTo(-.02,.18);form.closePath();
 const geo=new THREE.ExtrudeGeometry(form,{depth:.18,bevelEnabled:false,steps:1});
 const stone=M('#e7e6df',.88),joint=M('#c9c9c2',1);
 const left=new THREE.Mesh(geo,stone);left.position.set(0,.26,-.08);left.castShadow=true;left.receiveShadow=true;scene.add(left);
 const right=new THREE.Mesh(geo,stone);right.position.set(0,.26,-.08);right.scale.x=-1;right.castShadow=true;right.receiveShadow=true;scene.add(right);
-for(const y of [.55,1.1,1.65,2.2,2.75,3.3,3.75]){let outer,inner;if(y<=1.72){outer=.58+.20*y/1.72;inner=.02+.09*y/1.72}else{outer=.78-.68*(y-1.72)/2.28;inner=.11-.095*(y-1.72)/2.28}const w=outer-inner;for(const side of [-1,1]){const line=new THREE.Mesh(new THREE.BoxGeometry(w,.012,.008),joint);line.position.set(side*(inner+w/2),.26+y,.105);scene.add(line)}}
+for(const y of [.55,1.1,1.65,2.2,2.75,3.3,3.75]){let outer,inner;if(y<=1.72){outer=.58+.20*y/1.72;inner=.02+.30*y/1.72}else{outer=.78-.68*(y-1.72)/2.28;inner=.32-.305*(y-1.72)/2.28}const w=outer-inner;for(const side of [-1,1]){const line=new THREE.Mesh(new THREE.BoxGeometry(w,.012,.008),joint);line.position.set(side*(inner+w/2),.26+y,.105);scene.add(line)}}
 const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#596367';g.font='48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('自由・民主',256,48);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.52,.095),new THREE.MeshBasicMaterial({map:texture,transparent:true}));plaque.position.set(0,.19,.59);scene.add(plaque);
 function bench(x,z){box(.95,.12,.27,'#aaaFAA',x,.06,z);for(const s of [-1,1])box(.05,.23,.055,'#858e8a',x+s*.32,.01,z)}
 bench(-1.72,1.45);bench(1.72,1.45);
