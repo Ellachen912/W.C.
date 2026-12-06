@@ -892,7 +892,7 @@ function followTick(dt){
   /* 家長 12-02：跟隨的人走進建築（開始淡掉、看不見）時，鏡頭停在門外等，不跟著鑽進建築裡（會變黑）；人走出來再繼續跟 */
   let hidden=!o.visible||!!follow.p._fm; for(let q=o.parent;q&&!hidden;q=q.parent) if(!q.visible) hidden=true;
   if(hidden) return true;
-  o.getWorldPosition(followTarget); followTarget.y+=.62;
+  o.getWorldPosition(followTarget); followTarget.y+=Math.min(.62,(follow.p.h||.8)*.75);   /* 12-06 家長：居民鏡頭壓低：看的高度跟著人的身高（小孩比較矮，原本固定 .62 會從頭上往下看） */
   /* 家長 12-02：人走進建築的地（去店裡、上台階、坐椅子）時，鏡頭改站在「建築外面那一側」看著他，
      不再站在他前面（他朝門走的時候，前面就是建築裡面，鏡頭會鑽進牆裡變黑）；也抬高一點看得到門口 */
   const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), vg=vv&&groupOf[vv.pid];
