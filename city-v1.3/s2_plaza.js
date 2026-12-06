@@ -1,45 +1,66 @@
 /* Winston City：市民廣場｜行星軌道雕塑
-   依照手繪概念：尖形石座、中央原子軌道、上方獨立行星。
-   行星間不設連桿；各行星自帶方向不同的環。 */
+   尖形石座、中央原子軌道、四顆獨立行星。
+   行星各自自轉並繞核心公轉；行星之間不設連桿。 */
 import * as THREE from 'three';
-import { ROOT, add, rbox, mat, tree, bench, hexPad } from './lib.js';
+import { ROOT, add, mat, tree, bench, hexPad, anims } from './lib.js';
 
-const IVORY='#e9e6de', STONE='#d9d8d1', DARK='#535d62', GREEN='#83ae75';
+const IVORY='#e9e6de', DARK='#535d62', GREEN='#83ae75';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-function sphere(r,c,x,y,z,material){const m=add(new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material||mat(c,{roughness:.42})));m.position.set(x,y,z);return m;}
-function orbit(radius,tube,center,normal,material){const m=add(new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,48),material));m.position.copy(center);m.quaternion.setFromUnitVectors(V(0,0,1),normal.clone().normalize());return m;}
-function ringedPlanet(x,y,z,r,angle,shade=IVORY){
-  const center=V(x,y,z), ball=mat(shade,{roughness:.48}), metal=mat('#45413a',{roughness:.48,metalness:.32});
-  sphere(r,shade,x,y,z,ball);
-  /* 每顆行星環的軸向不同；第二顆採較陡角度 */
-  const n=V(Math.cos(angle)*.78,Math.sin(angle)*.78,.48);
-  orbit(r*1.55,r*.075,center,n,metal);
+const core=V(0,2.34,-.1);
+const orbiters=[], electrons=[];
+function orbit(radius,tube,center,normal,material){
+  const m=add(new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,48),material));
+  m.position.copy(center);m.quaternion.setFromUnitVectors(V(0,0,1),normal.clone().normalize());return m;
+}
+function orbiter(x,y,z,r,ringAngle,orbitAxis,speed,spin,shade=IVORY){
+  const pivot=new THREE.Group();pivot.position.copy(core);pivot.userData.moving=true;ROOT.add(pivot);
+  const g=new THREE.Group();g.position.set(x-core.x,y-core.y,z-core.z);g.userData.moving=true;pivot.add(g);
+  const body=new THREE.Group();g.add(body);
+  const ball=add(new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat(shade,{roughness:.43})),body);
+  /* 小小的低對比表面斑點，讓自轉能被看見 */
+  const mark=add(new THREE.Mesh(new THREE.SphereGeometry(r*.17,8,6),mat('#b7b0a3',{roughness:.7})),body);
+  mark.position.set(r*.32,0,r*.91);
+  const ringMat=mat('#45413a',{roughness:.48,metalness:.28});
+  const ring=add(new THREE.Mesh(new THREE.TorusGeometry(r*1.55,r*.075,8,48),ringMat),g);
+  ring.quaternion.setFromUnitVectors(V(0,0,1),V(Math.cos(ringAngle)*.78,Math.sin(ringAngle)*.78,.48).normalize());
+  orbiters.push({pivot,axis:orbitAxis.clone().normalize(),phase:0,speed,body,spin});
+}
+function pointOnOrbit(normal,r,phase){
+  const n=normal.clone().normalize(),ref=Math.abs(n.y)>.9?V(1,0,0):V(0,1,0);
+  const u=n.clone().cross(ref).normalize(),v=n.clone().cross(u).normalize();
+  return core.clone().addScaledVector(u,r*Math.cos(phase)).addScaledVector(v,r*Math.sin(phase));
 }
 function sculpture(){
   const stone=mat(IVORY,{roughness:.84});
   const pedestal=add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.78,1.72,3,1),stone));
   pedestal.rotation.y=Math.PI/6;pedestal.position.set(0,.95,-.1);pedestal.castShadow=true;pedestal.receiveShadow=true;
-  const core=V(0,2.34,-.1), orbitMat=mat('#49463f',{roughness:.55,metalness:.25});
-  /* 三條清楚分開的中央軌道，不額外連接行星 */
-  orbit(.68,.018,core,V(0,1,.15),orbitMat);
-  orbit(.68,.018,core,V(.82,.22,.42),orbitMat);
-  orbit(.68,.018,core,V(-.68,.48,.38),orbitMat);
-  sphere(.23,IVORY,core.x,core.y,core.z,mat(IVORY,{roughness:.38}));
-  for(const [x,y,z] of [[-.56,2.55,-.1],[.55,2.28,-.1],[-.02,1.68,-.1]]) sphere(.075,DARK,x,y,z,mat(DARK,{roughness:.42,metalness:.15}));
-  /* 斜向上三顆獨立小行星，彼此沒有連線 */
-  ringedPlanet(-1.18,4.02,-.1,.13,-.18);
-  ringedPlanet(-.78,3.38,-.1,.17,-.72);
-  ringedPlanet(-.18,2.78,-.1,.22,-.28);
-  /* 右上較大的行星，環接近水平 */
-  ringedPlanet(1.02,3.02,-.1,.34,0);
-  return pedestal;
+  const orbitMat=mat('#49463f',{roughness:.55,metalness:.25});
+  const specs=[
+    {n:V(0,1,.15),phase:0,speed:.9},
+    {n:V(.82,.22,.42),phase:2.15,speed:-.72},
+    {n:V(-.68,.48,.38),phase:4.2,speed:.62}
+  ];
+  for(const o of specs){
+    orbit(.68,.018,core,o.n,orbitMat);
+    const m=add(new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(DARK,{roughness:.42,metalness:.12})));
+    m.userData.moving=true;electrons.push({mesh:m,normal:o.n,phase:o.phase,speed:o.speed});m.position.copy(pointOnOrbit(o.n,.68,o.phase));
+  }
+  add(new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),mat(IVORY,{roughness:.38}))).position.copy(core);
+  /* 三顆行星各自沿不同軌道公轉；第二顆環的傾角較陡 */
+  orbiter(-1.18,4.02,-.1,.13,-.18,V(.05,.08,1),.105,.68);
+  orbiter(-.78,3.38,-.1,.17,-.72,V(-.1,.06,1),-.13,-.82);
+  orbiter(-.18,2.78,-.1,.22,-.28,V(.08,-.06,1),.085,.55);
+  orbiter(1.02,3.02,-.1,.34,0,V(-.04,.12,1),-.065,-.42);
+  anims.push((_,dt)=>{
+    for(const o of orbiters){o.phase+=o.speed*dt;o.pivot.quaternion.setFromAxisAngle(o.axis,o.phase);o.body.rotation.y+=o.spin*dt;}
+    for(const e of electrons){e.phase+=e.speed*dt;e.mesh.position.copy(pointOnOrbit(e.normal,.68,e.phase));e.mesh.rotation.y+=dt*.7;}
+  });
 }
 export function plazaModel(){
   hexPad('#e5e4de',.42,.09,0);
   const path=add(new THREE.Mesh(new THREE.BoxGeometry(.42,.018,2.35),mat('#cfcec8',{roughness:.92})));
   path.position.set(0,.103,1.62);path.castShadow=false;
-  sculpture();
-  bench(-1.8,1.45);bench(1.8,1.45);
+  sculpture();bench(-1.8,1.45);bench(1.8,1.45);
   tree(-2.75,-1.1,.48,GREEN);tree(2.75,-1.1,.48,GREEN);
 }
 export const PLAZA_LV=[['plaza','市民廣場 Lv1 行星軌道雕塑',plazaModel,'whole']];
