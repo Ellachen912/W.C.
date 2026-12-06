@@ -24,7 +24,8 @@ export function unlock(){ if(ctx){ if(ctx.state==='suspended'&&!document.hidden)
   duckG=ctx.createGain(); duckG.gain.value=1; duckG.connect(master);
   ambG=ctx.createGain(); ambG.gain.value=0; ambG.connect(duckG);
   bgG=ctx.createGain(); bgG.gain.value=0; bgG.connect(duckG);
-  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  preloadAll(); }   // 12-06 家長：點了要馬上響 → 第一次碰螢幕就把所有音效先載好
 document.addEventListener('pointerdown',unlock,{passive:true}); document.addEventListener('keydown',unlock);
 document.addEventListener('visibilitychange',()=>{ if(!ctx) return; if(document.hidden) ctx.suspend().catch(()=>{}); else ctx.resume().catch(()=>{}); });
 
@@ -46,13 +47,13 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
 /* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
-const SFX_V='7', bufs=new Map(), loading=new Map();
+const SFX_V='8', bufs=new Map(), loading=new Map();
 function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
   fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
 function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
-  const s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=gain; s.connect(g); g.connect(out); s.start(t); return true; }
+  const s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=b; s.playbackRate.value=rate; g.gain.value=gain; s.connect(g); g.connect(out); s.start(t); return b.duration/rate; }
 /* smp('檔名',音量)：變成一個「聲音」；names 給預先載入用 */
-const smp=(name,gain=1,again)=>{ const f=(o,t)=>{ const ok=playBuf(o,name,t,gain); if(ok&&again) playBuf(o,name,t+again,gain*.8); return ok; }; f.names=[name]; return f; };
+const smp=(name,gain=1,again)=>{ const f=(o,t)=>{ const ok=playBuf(o,name,t,gain); if(ok&&again) playBuf(o,name,t+again,gain*.8); return ok&&again?Math.max(ok,again+ok):ok; }; f.names=[name]; return f; };
 /* 點建築的招牌聲（船、直升機、飛機）：不經過環境音的讓位，但靜音鍵一樣有效 */
 export function playOnce(name,gain=.8,delay=0,tries=0){ if(!ctx||muted) return; const b=bufs.get(name); if(!b){ load(name); if(tries<8) setTimeout(()=>playOnce(name,gain,0,tries+1),Math.max(400,delay*1000)); return; }
   if(delay>=1){ setTimeout(()=>playOnce(name,gain,0,tries),delay*1000); return; }
@@ -79,7 +80,7 @@ const SFX={
   breakfast:[['煎台',(o,t)=>{ noise(o,t,.15,.035,1.6,.5,'highpass',3500,.7); for(let i=0;i<14;i++) noise(o,t+Math.random()*2,.001,.014,.004,.02,'highpass',5000,1); }]],
   hotpot:[['滾湯',smp('hotpot-boil',.9)]],
   temple:[['廟鐘',smp('temple-bell',.75)]],
-  nightmarket:[['熱鬧',smp('nightmarket',.8)]],
+  nightmarket:null,   // 12-06 家長：人聲全部拿掉，夜市改用早餐店的煎台聲（下面接）
   agri:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.7)],['田野鳥叫',smp('bird-field',.7)]],   // 12-05 家長：農業用小鳥、蟋蟀這種野外聲音
   orchard:[['鳥叫',smp('bird-cardinal',.7)]], tea:[['鳥叫',smp('bird-cardinal',.7)]], garden:[['鳥叫',smp('bird-cardinal',.7)]],   // 12-05 家長：果園、茶園、菜園放單純鳥叫
   /* 12-05 家長給的新音效：店面都用進門鈴聲，有特別聲音的例外 */
@@ -94,11 +95,12 @@ const SFX={
   mayor:[['鳥叫和狗叫',smp('mayor-dog-a',.8)]],   // 12-05 家長：只用 22～26.5 秒那一段
   pier:[['海鷗',smp('pier-seagull',.8)]],
   airport:[['機場廣播',smp('airport-announce',.8)]],   // 12-05 家長：點碼頭、機場建築本身也要有聲音（點船、點飛機原本的聲音不變）
-  mall:[['人聲鼎沸',smp('nightmarket',.7)]],   // 12-05 家長：百貨公司也用人聲，跟夜市、市場一樣
-  market:[['人聲鼎沸',smp('nightmarket',.8)]],   // 12-05 家長：市場也要人聲鼎沸（用亞洲市場那段錄音）
+  mall:[['收銀',smp('coin-drop',.9)]],   // 12-06 家長：人聲拿掉，百貨公司改成收銀聲
+  market:[['收銀',smp('coin-drop',.9)]],   // 12-06 家長：人聲全部拿掉（市場家長沒指定，先用收銀聲）
   park:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.6)]],
 };
 /* 看全城：很小聲的海浪、偶爾鳥叫 */
+SFX.nightmarket=SFX.breakfast;
 const BG=[['海浪',smp('sea-waves',.8)],['遠處鳥叫',smp('bird-cardinal',.35)]];
 /* 消防總局、警察總部用消防站、派出所的聲音 */
 const ALIAS={firedept:'firestation',police:'policebox'};
@@ -131,10 +133,16 @@ export function tick(cam,focus,list,quiet){
   return cur?cur.t:null; }
 
 /* ---- 點建築：播一次（同時只一個、同一個聲音 30 秒內不重複） ---- */
-export function tap(t){ if(!ctx||muted||!SFX[t]) return false; unlock();
-  const v=pickVariant(t); if(!v) return false; const now=ctx.currentTime;
-  ambG.gain.cancelScheduledValues(now); ambG.gain.setTargetAtTime(.9,now,.05);
-  if(v[1](ambG,now+.02)===false){ setTimeout(()=>tap(t),1000); return false; } return true; }
+/* 12-06 家長：點了要馬上響；一個聲音播完後再過 1 秒才可以播下一個（不管是哪一棟） */
+let busyUntil=0;
+function preloadAll(){ for(const list of Object.values(SFX)) if(list) for(const v of list) for(const n of (v[1].names||[])) load(n); for(const n of ['boat-horn','heli','airplane-takeoff','airplane-landing']) load(n); }
+export function tap(t,_retry){ if(!ctx||muted||!SFX[t]) return false; unlock();
+  const now=ctx.currentTime; if(now<busyUntil) return false;
+  const v=pickVariant(t); if(!v) return false;
+  ambG.gain.cancelScheduledValues(now); ambG.gain.setValueAtTime(.9,now);
+  const d=v[1](ambG,now+.005);
+  if(d===false){ busyUntil=now+.25; const names=v[1].names||[]; let n=0; const wait=()=>{ if(names.every(x=>bufs.has(x))){ busyUntil=0; tap(t,1); } else if(++n<40) setTimeout(wait,50); }; if(!_retry) setTimeout(wait,50); return false; }
+  busyUntil=now+(typeof d==='number'?d:2.5)+1; return true; }
 
 /* ---- 6. 喇叭按鈕 ---- */
 export function mountButton(parent){
