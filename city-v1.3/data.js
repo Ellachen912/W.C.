@@ -73,6 +73,7 @@ export const TYPES={
   power: T('發電廠','power',{cost:C(5,3),s1:1}),
   water: T('自來水廠','water',{cost:C(5,3),s1:1}),
   home:  T('住宅區','res',{max:99,maxLv:2,cost:[0,5,4],req:{1:[['power',1],['water',1]],2:[['power',2],['water',2],['sewage',1],['hall',3]]},s1:1}),   /* 12-06 家長：兩級改用原本 Lv1、Lv2 外觀 */   // 住宅不限間數（家長 11-20 23:33）
+  plaza: T('市民廣場','res',{maxLv:1,cost:[0,5],req:[['home',2],['park',1]],soon:1}),   /* 12-06 家長：住宅區新建築，之後開發（先放進建造清單，灰色「還在設計」）；1 級、5 顆木星、要住宅區 Lv2＋社區公園 */
   sewage:T('污水處理廠','sewage',{cost:C(5,3),req:[['home',1]],s1:1}),
   trash: T('垃圾處理中心','trash',{maxLv:2,cost:C(5,2),req:{2:[['home',2]]},s1:1}),
   garden:T('菜園','farm',{maxLv:2,cost:C(4,2),req:[['water',1]],s1:1}),
@@ -168,6 +169,7 @@ export function canPlace(B,t,pid,test=false){
     if(p.zone==='none') return {why:'這塊地還沒決定要蓋什麼喔'};
     if(ty.zone!==p.zone) return {why:'要蓋在'+ZONES[ty.zone].name};
     const ow=onlyWhy(t,p); if(ow) return {why:ow};
+    if(ty.soon) return {why:'還在設計，之後開放'};   // 還沒畫好的建築，測試模式也不能蓋
     if(!sb){
     if(ty.soon||ty.draft) return {why:'還在設計，之後開放'};   // draft：已經畫好草稿、家長還沒確認，只有測試模式看得到
     if(ty.fixed) return {why:'一開始就蓋好了'};
