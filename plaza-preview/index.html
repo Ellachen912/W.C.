@@ -1,5 +1,4 @@
-<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#dce9e8"><title>市民廣場｜行星軌道雕塑</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#dce9e8"><title>市民廣場｜行星軌道雕塑</title>
 <style>
 :root{color-scheme:light;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#35464a}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:linear-gradient(#dce9e8,#f1f0e9)}canvas{position:fixed;inset:0;z-index:1;display:block;width:100%;height:100%;touch-action:none}.fallback{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}header{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.card{background:#ffffffeb;border:1px solid #ffffffcc;border-radius:16px;padding:12px 16px;box-shadow:0 4px 16px #20393d18;max-width:min(520px,calc(100vw - 130px))}h1{font-size:clamp(17px,3.2vw,23px);margin:0 0 4px}p{font-size:13px;line-height:1.5;margin:0;color:#617477}.controls{display:flex;gap:8px;pointer-events:auto}button{font:inherit;font-size:14px;color:#354a4d;background:#ffffffed;border:1px solid #d5e0e1;border-radius:12px;padding:10px 14px;min-height:42px}footer{position:fixed;z-index:3;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#ffffffd1;border-radius:999px;padding:7px 14px;font-size:12px;color:#617477;white-space:nowrap}@media(max-width:520px){.card{padding:10px 12px}.controls{flex-direction:column}button{padding:8px 10px;min-height:38px}footer{font-size:11px}}
 </style></head><body>
@@ -7,17 +6,13 @@
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dce9e8"/><stop offset="1" stop-color="#f1f0e9"/></linearGradient><linearGradient id="stone" x2="1" y2="1"><stop stop-color="#f1f0ea"/><stop offset="1" stop-color="#d5d6d0"/></linearGradient></defs><rect width="1366" height="936" fill="url(#sky)"/>
 <polygon points="683,448 826,530 826,695 683,778 540,695 540,530" fill="#b6c7ba" stroke="#f8f8f4" stroke-width="7"/><polygon points="683,462 815,538 815,687 683,763 551,687 551,538" fill="#e9e9e2" stroke="#c9cec8" stroke-width="3"/>
 <path d="M683 745v-48" stroke="#cfcec8" stroke-width="12"/><path d="M623 700L658 610H708L743 700Z" fill="url(#stone)" stroke="#b9beb9" stroke-width="3"/>
-<!-- Central atom: three separated orbit paths and three electrons -->
 <g fill="none" stroke="#49463f" stroke-width="3"><ellipse cx="683" cy="584" rx="69" ry="24"/><ellipse cx="683" cy="584" rx="69" ry="24" transform="rotate(58 683 584)"/><ellipse cx="683" cy="584" rx="69" ry="24" transform="rotate(-58 683 584)"/></g>
-<circle cx="683" cy="584" r="22" fill="#e9e6de" stroke="#aaa99f" stroke-width="2"/><g fill="#535d62"><circle cx="650" cy="570" r="7"/><circle cx="716" cy="585" r="7"/><circle cx="682" cy="628" r="7"/></g>
-<!-- Freestanding planets; no rods connect one planet to another -->
+<circle cx="683" cy="584" r="22" fill="#e9e6de" stroke="#aaa99f" stroke-width="2"/>
 <g fill="none" stroke="#49463f" stroke-width="3"><ellipse cx="575" cy="252" rx="28" ry="8" transform="rotate(-12 575 252)"/><ellipse cx="605" cy="338" rx="35" ry="9" transform="rotate(-52 605 338)"/><ellipse cx="642" cy="425" rx="43" ry="11" transform="rotate(-18 642 425)"/><ellipse cx="777" cy="462" rx="54" ry="12"/></g>
 <g fill="#eee9df" stroke="#77756e" stroke-width="2"><circle cx="575" cy="252" r="18"/><circle cx="605" cy="338" r="22"/><circle cx="642" cy="425" r="28"/><circle cx="777" cy="462" r="42"/></g>
-<!-- Benches and small trees -->
-<path d="M572 662h64v9h-64zm-62-50h8v47h-8zm220 50h64v9h-64zm62-50h8v47h-8z" fill="#aab0ac"/><path d="M572 671v18m56-18v18m164-18v18m-56-18v18" stroke="#858e8a" stroke-width="5"/>
-<circle cx="558" cy="547" r="19" fill="#8daa84"/><circle cx="808" cy="547" r="19" fill="#8daa84"/><path d="M558 566v24m250-24v24" stroke="#7b8d84" stroke-width="5"/>
+<path d="M572 662h64v9h-64zm-62-50h8v47h-8zm220 50h64v9h-64zm62-50h8v47h-8z" fill="#aab0ac"/><path d="M572 671v18m56-18v18m164-18v18m-56-18v18" stroke="#858e8a" stroke-width="5"/><circle cx="558" cy="547" r="19" fill="#8daa84"/><circle cx="808" cy="547" r="19" fill="#8daa84"/><path d="M558 566v24m250-24v24" stroke="#7b8d84" stroke-width="5"/>
 </svg>
-<canvas id="scene"></canvas><header><div class="card"><h1>市民廣場｜行星軌道雕塑</h1><p>尖形石座、中央原子軌道、獨立行星；各行星環方向略有不同。拖曳旋轉，雙指縮放。</p></div><div class="controls"><button id="home">回到正面</button><button id="spin" aria-pressed="true">停止自動旋轉</button></div></header><footer>行星不相連・環軌方向各異・單格六角廣場</footer>
+<canvas id="scene"></canvas><header><div class="card"><h1>市民廣場｜行星軌道雕塑</h1><p>行星各自自轉並繞中央核心公轉；行星環方向各異。拖曳旋轉，雙指縮放。</p></div><div class="controls"><button id="home">回到正面</button><button id="spin" aria-pressed="true">停止自動旋轉</button></div></header><footer>行星自轉・繞核心公轉・單格六角廣場</footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -25,24 +20,21 @@ const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('#scene'),
 const scene=new THREE.Scene();scene.background=new THREE.Color('#dce9e8');scene.fog=new THREE.Fog('#dce9e8',20,42);const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(8,5.8,13);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2.1,0);controls.enableDamping=true;controls.minDistance=6;controls.maxDistance=24;controls.maxPolarAngle=Math.PI*.48;controls.autoRotate=true;controls.autoRotateSpeed=.4;
 scene.add(new THREE.HemisphereLight(0xf5f6f2,0x747c79,2));const sun=new THREE.DirectionalLight(0xffffff,2.15);sun.position.set(-7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const M=(c,r=.78)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.12,side:THREE.DoubleSide});
-function add(mesh){mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
+const M=(c,r=.78)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.12,side:THREE.DoubleSide});function add(m){m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const ground=add(new THREE.Mesh(new THREE.PlaneGeometry(200,200),M('#d8e2d5',1)));ground.rotation.x=-Math.PI/2;ground.position.y=-.3;
 const hs=new THREE.Shape();for(let i=0;i<6;i++){const a=i*Math.PI/3,x=3.78*Math.cos(a),z=3.78*Math.sin(a);i?hs.lineTo(x,-z):hs.moveTo(x,-z)}hs.closePath();const tile=add(new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:.18,bevelEnabled:true,bevelThickness:.04,bevelSize:.035,bevelSegments:1}),M('#e6e5df',.9)));tile.rotation.x=-Math.PI/2;tile.position.y=-.08;
 function box(w,h,d,c,x,y,z){const m=add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c)));m.position.set(x,y+h/2,z);return m}
 box(.42,.018,2.35,'#cfcec8',0,.103,1.62);
 const pedestal=add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.78,1.72,3,1),M('#e9e6de',.84)));pedestal.rotation.y=Math.PI/6;pedestal.position.set(0,.95,-.1);
-const v=(x,y,z)=>new THREE.Vector3(x,y,z);
-function orb(rad,color,pos){const ball=add(new THREE.Mesh(new THREE.SphereGeometry(rad,20,16),M(color,.42)));ball.position.copy(pos);return ball}
-function ring(rad,tube,pos,normal){const m=add(new THREE.Mesh(new THREE.TorusGeometry(rad,tube,8,56),M('#49443b',.48)));m.position.copy(pos);m.quaternion.setFromUnitVectors(v(0,0,1),normal.clone().normalize());return m}
-function planet(x,y,z,r,angle){const p=v(x,y,z);orb(r,'#eee9df',p);ring(r*1.55,r*.075,p,v(Math.cos(angle)*.78,Math.sin(angle)*.78,.48))}
-const nucleus=v(0,2.34,-.1),om=M('#49463f',.5);
-ring(.68,.018,nucleus,v(0,1,.15));ring(.68,.018,nucleus,v(.82,.22,.42));ring(.68,.018,nucleus,v(-.68,.48,.38));orb(.23,'#e9e6de',nucleus);
-for(const p of [[-.56,2.55,-.1],[.55,2.28,-.1],[-.02,1.68,-.1]])orb(.075,'#535d62',v(...p));
-planet(-1.18,4.02,-.1,.13,-.18);planet(-.78,3.38,-.1,.17,-.72);planet(-.18,2.78,-.1,.22,-.28);planet(1.02,3.02,-.1,.34,0);
-function bench(x,z){box(.95,.12,.27,'#aaaFAA',x,.06,z);for(const s of [-1,1])box(.05,.23,.055,'#858e8a',x+s*.32,.01,z)}
-bench(-1.72,1.45);bench(1.72,1.45);
-function tree(x,z){const tr=add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.4,6),M('#928e81')));tr.position.set(x,.3,z);const crown=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.31,1),M('#83ae75',.9)));crown.position.set(x,.68,z)}
-tree(-2.65,-1.15);tree(2.65,-1.15);
-const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};addEventListener('resize',resize);resize();let spin=true;document.querySelector('#spin').onclick=e=>{spin=!spin;controls.autoRotate=spin;e.currentTarget.textContent=spin?'停止自動旋轉':'開始自動旋轉';e.currentTarget.setAttribute('aria-pressed',String(spin))};document.querySelector('#home').onclick=()=>{camera.position.set(8,5.8,13);controls.target.set(0,2.1,0);controls.update()};function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+const v=(x,y,z)=>new THREE.Vector3(x,y,z),center=v(0,2.34,-.1),orbiters=[],electrons=[];
+function orbit(rad,tube,at,normal,material){const mesh=add(new THREE.Mesh(new THREE.TorusGeometry(rad,tube,8,56),material));mesh.position.copy(at);mesh.quaternion.setFromUnitVectors(v(0,0,1),normal.clone().normalize());return mesh}
+function planet(x,y,z,r,ringAngle,axis,speed,spin){const pivot=new THREE.Group();pivot.position.copy(center);scene.add(pivot);const g=new THREE.Group();g.position.set(x-center.x,y-center.y,z-center.z);pivot.add(g);const body=new THREE.Group();g.add(body);const ball=add(new THREE.Mesh(new THREE.SphereGeometry(r,20,16),M('#eee9df',.42)));ball.position.set(0,0,0);body.add(ball);const mark=new THREE.Mesh(new THREE.SphereGeometry(r*.17,8,6),M('#b7b0a3',.7));mark.position.set(r*.32,0,r*.91);body.add(mark);const hoop=new THREE.Mesh(new THREE.TorusGeometry(r*1.55,r*.075,8,56),M('#49443b',.48));hoop.quaternion.setFromUnitVectors(v(0,0,1),v(Math.cos(ringAngle)*.78,Math.sin(ringAngle)*.78,.48));g.add(hoop);orbiters.push({pivot,axis:axis.clone().normalize(),phase:0,speed,body,spin})}
+function electronPoint(n,r,a){const axis=n.clone().normalize(),ref=Math.abs(axis.y)>.9?v(1,0,0):v(0,1,0),u=axis.clone().cross(ref).normalize(),w=axis.clone().cross(u).normalize();return center.clone().addScaledVector(u,r*Math.cos(a)).addScaledVector(w,r*Math.sin(a))}
+const om=M('#49463f',.5),specs=[{n:v(0,1,.15),phase:0,speed:.9},{n:v(.82,.22,.42),phase:2.15,speed:-.72},{n:v(-.68,.48,.38),phase:4.2,speed:.62}];
+for(const s of specs){orbit(.68,.018,center,s.n,om);const e=add(new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),M('#535d62',.42)));electrons.push({mesh:e,normal:s.n,phase:s.phase,speed:s.speed});e.position.copy(electronPoint(s.n,.68,s.phase))}
+orbiter(-1.18,4.02,-.1,.13,-.18,v(.05,.08,1),.105,.68);orbiter(-.78,3.38,-.1,.17,-.72,v(-.1,.06,1),-.13,-.82);orbiter(-.18,2.78,-.1,.22,-.28,v(.08,-.06,1),.085,.55);orbiter(1.02,3.02,-.1,.34,0,v(-.04,.12,1),-.065,-.42);
+add(new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),M('#e9e6de',.38))).position.copy(center);
+function bench(x,z){box(.95,.12,.27,'#aab0ac',x,.06,z);for(const s of [-1,1])box(.05,.23,.055,'#858e8a',x+s*.32,.01,z)}bench(-1.72,1.45);bench(1.72,1.45);
+function tree(x,z){const tr=add(new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.4,6),M('#928e81')));tr.position.set(x,.3,z);const crown=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.31,1),M('#83ae75',.9)));crown.position.set(x,.68,z)}tree(-2.65,-1.15);tree(2.65,-1.15);
+let last=performance.now()/1000;const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};addEventListener('resize',resize);resize();let spin=true;document.querySelector('#spin').onclick=e=>{spin=!spin;controls.autoRotate=spin;e.currentTarget.textContent=spin?'停止自動旋轉':'開始自動旋轉';e.currentTarget.setAttribute('aria-pressed',String(spin))};document.querySelector('#home').onclick=()=>{camera.position.set(8,5.8,13);controls.target.set(0,2.1,0);controls.update()};function animate(){requestAnimationFrame(animate);const now=performance.now()/1000,dt=Math.min(.05,now-last);last=now;for(const o of orbiters){o.phase+=o.speed*dt;o.pivot.quaternion.setFromAxisAngle(o.axis,o.phase);o.body.rotation.y+=o.spin*dt}for(const e of electrons){e.phase+=e.speed*dt;e.mesh.position.copy(electronPoint(e.normal,.68,e.phase));e.mesh.rotation.y+=.7*dt}controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>
