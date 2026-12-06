@@ -64,4 +64,4 @@ export function plazaModel(){
   tree(-2.75,-1.1,.48,GREEN);tree(2.75,-1.1,.48,GREEN);
 }
 export const PLAZA_LV=[['plaza','市民廣場 Lv1 行星軌道雕塑',plazaModel,'whole']];
-export const PLAZA_TOP=[0,4.18];
+export const PLAZA_TOP=[0,4.42];
