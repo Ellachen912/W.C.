@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{background:linear-gradient(#b8e3f2,#f1f3e8)}
-canvas{display:block;width:100%;height:100%;touch-action:none}
+canvas{position:fixed;inset:0;z-index:1;display:block;width:100%;height:100%;touch-action:none}.fallback{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}header,footer{z-index:3}
 header{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .card{background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:12px 16px;box-shadow:0 6px 20px #274b5b20;max-width:min(520px,calc(100vw - 130px))}
 h1{font-size:clamp(17px,3.2vw,23px);margin:0 0 4px;letter-spacing:.04em}
@@ -22,6 +22,42 @@ footer{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;tran
 </style>
 </head>
 <body>
+<svg class="fallback" viewBox="0 0 1366 936" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b8e3f2"/><stop offset="1" stop-color="#f1f3e8"/></linearGradient><linearGradient id="cup" x2="0.8" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#d9d5ca"/></linearGradient></defs>
+<rect width="1366" height="936" fill="url(#sky)"/>
+<ellipse cx="683" cy="796" rx="510" ry="54" fill="#789d8050"/>
+<polygon points="683,445 835,534 835,710 683,798 531,710 531,534" fill="#8eaa7c" stroke="#f4f1e8" stroke-width="8"/>
+<polygon points="683,457 824,539 824,700 683,781 542,700 542,539" fill="#e7e2d7" stroke="#c7bfae" stroke-width="4"/>
+<ellipse cx="683" cy="625" rx="137" ry="53" fill="none" stroke="#d0c9bb" stroke-width="6"/>
+<ellipse cx="683" cy="625" rx="109" ry="42" fill="none" stroke="#d0c9bb" stroke-width="4"/>
+<path d="M683 628 L683 715 M683 628 L602 582 M683 628 L764 582 M683 628 L683 744" stroke="#d0c9bb" stroke-width="6" fill="none"/>
+<!-- seating, lights, and small trees -->
+<g fill="#d8d2c6" stroke="#bdb5a6" stroke-width="3"><path d="M577 649h70v12h-70z"/><path d="M719 649h70v12h-70z"/></g>
+<g stroke="#b89a66" stroke-width="5" fill="#f6edcf"><path d="M579 651v28m64-28v28m76-28v28m64-28v28"/></g>
+<g fill="#7faf72"><circle cx="565" cy="571" r="25"/><circle cx="800" cy="571" r="25"/><circle cx="608" cy="716" r="22"/><circle cx="758" cy="716" r="22"/></g>
+<g stroke="#6ca1a6" stroke-width="6" fill="#fff2d2"><path d="M559 616v-58"/><circle cx="559" cy="555" r="9"/><path d="M807 616v-58"/><circle cx="807" cy="555" r="9"/></g>
+<!-- layered stone pedestal -->
+<ellipse cx="683" cy="653" rx="73" ry="25" fill="#c7c0b2"/>
+<path d="M610 646v17q73 44 146 0v-17q-73 36-146 0" fill="#ded9ce" stroke="#bcb5a9" stroke-width="3"/>
+<ellipse cx="683" cy="646" rx="73" ry="25" fill="#f6f2e9" stroke="#c7a267" stroke-width="5"/>
+<ellipse cx="683" cy="635" rx="51" ry="18" fill="#d4c39e"/>
+<ellipse cx="683" cy="628" rx="44" ry="15" fill="#f8f5ee"/>
+<!-- tall tapered chalice stem -->
+<path d="M666 632 L674 501 Q683 476 692 501 L700 632 Q683 642 666 632Z" fill="url(#cup)" stroke="#d5d0c5" stroke-width="3"/>
+<path d="M683 628 L682 506" stroke="#c7a267" stroke-width="5"/>
+<!-- open bowl -->
+<path d="M674 505 L655 455 Q647 438 635 423 Q683 399 731 423 Q719 438 711 455 L692 505 Q683 511 674 505Z" fill="url(#cup)" stroke="#c9a56a" stroke-width="4"/>
+<path d="M635 423 Q683 444 731 423" fill="none" stroke="#b99a66" stroke-width="7"/>
+<path d="M657 454 Q683 467 709 454 M666 480 Q683 489 700 480" fill="none" stroke="#d1b477" stroke-width="4"/>
+<!-- pointed spire through the cup -->
+<path d="M683 418 L674 378 L679 368 L683 271 L687 368 L692 378Z" fill="#e2c687" stroke="#ae8b52" stroke-width="3"/>
+<circle cx="683" cy="418" r="8" fill="#fff1c8" stroke="#ba985d" stroke-width="3"/>
+<!-- ascending civic ribbons -->
+<path d="M658 473 Q636 448 665 429 M683 473 Q710 447 700 427 M704 471 Q734 446 710 430" fill="none" stroke="#c4a36b" stroke-width="4"/>
+<!-- front plaque -->
+<path d="M648 676h70v29h-70z" fill="#70aab1" stroke="#f4f1e8" stroke-width="3"/>
+<text x="683" y="696" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#fffdf6">自由・民主</text>
+</svg>
 <canvas id="scene"></canvas>
 <header>
  <div class="card"><h1>市民廣場｜自由民主紀念盃</h1><p>概念預覽：以向上展開的紀念盃象徵自由與民主持續生長。拖曳旋轉，雙指縮放。</p></div>
