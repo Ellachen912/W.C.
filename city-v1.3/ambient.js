@@ -47,7 +47,7 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
 /* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
-const SFX_V='10', bufs=new Map(), loading=new Map();
+const SFX_V='11', bufs=new Map(), loading=new Map();
 function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
   fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
 function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
@@ -86,7 +86,7 @@ const SFX={
   /* 12-05 家長給的新音效：店面都用進門鈴聲，有特別聲音的例外 */
   hall:[['號角',smp('hall-fanfare',.8)]],
   gym:[['歡呼',smp('gym-cheer',.8)]],
-  power:[['電流',smp('power-hum',.8)]], water:[['汙水',smp('sewer-water',.8)]], sewage:[['抽水',smp('water-pump',.8)]], trash:[['垃圾車',smp('trash-truck',.8)]],   // 12-05 家長：污水廠和自來水廠的聲音互換
+  power:[['電流',smp('power-hum',.8)]], water:[['水滴',smp('water-drops',.9)]],   // 12-06 家長給的水滴聲 sewage:[['抽水',smp('water-pump',.8)]], trash:[['垃圾車',smp('trash-truck',.8)]],   // 12-05 家長：污水廠和自來水廠的聲音互換
   observatory:[['星星',smp('space-sparkle',.7)]],
   icecream:[['搖冰塊',smp('ice-shake',.8)]], boba:[['搖冰塊',smp('ice-shake',.8)]],
   bank:[['硬幣',smp('coin-drop',.9)]],
