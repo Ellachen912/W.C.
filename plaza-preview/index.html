@@ -34,18 +34,18 @@ footer{position:fixed;z-index:3;bottom:max(14px,env(safe-area-inset-bottom));lef
 <!-- single plain base -->
 <path d="M636 650h94v18h-94z" fill="#c6c9c4"/>
 <path d="M646 642h74v8h-74z" fill="#f2f2ed"/>
-<!-- tapered shaft -->
-<path d="M668 642 L674 504 L692 504 L698 642Z" fill="url(#stone)" stroke="#c7cbc6" stroke-width="3"/>
+<!-- grounded tapered marble slabs with restrained horizontal joints -->
+<path d="M668 650 L674 505 L692 505 L698 650Z" fill="url(#stone)" stroke="#c7cbc6" stroke-width="3"/><path d="M670 615l26-2M671 579l23-2M672 543l21-2" stroke="#c4c5bf" stroke-width="2"/>
 <!-- open, angular cup -->
-<path d="M674 507 L641 455 L636 432 L730 432 L725 455 L692 507Z" fill="url(#stone)" stroke="#bfc4bf" stroke-width="4"/>
-<path d="M641 455 L683 470 L725 455 M636 432 L683 448 L730 432" fill="none" stroke="#aab1ad" stroke-width="4"/>
+<path d="M674 505 L641 453 L636 430 L730 430 L725 453 L692 505Z" fill="url(#stone)" stroke="#bfc4bf" stroke-width="4"/>
+<path d="M641 453 L683 468 L725 453 M636 430 L683 446 L730 430" fill="none" stroke="#aab1ad" stroke-width="4"/><path d="M650 468l33 11 33-11" fill="none" stroke="#c4c5bf" stroke-width="2"/>
 <!-- one uninterrupted pointed axis -->
 <path d="M683 433 L677 403 L680 393 L683 274 L686 393 L689 403Z" fill="#e5e6e1" stroke="#aeb4b0" stroke-width="3"/>
 <path d="M664 680h38v13h-38z" fill="#686d70"/><text x="683" y="690" text-anchor="middle" font-size="8" font-family="sans-serif" fill="#fff">自由・民主</text>
 </svg>
 <canvas id="scene"></canvas>
-<header><div class="card"><h1>市民廣場｜自由民主紀念盃</h1><p>極簡現代主義：高尖直立軸線、幾何杯口、素色石材。拖曳旋轉，雙指縮放。</p></div><div class="controls"><button id="home">回到正面</button><button id="spin" aria-pressed="true">停止自動旋轉</button></div></header>
-<footer>單格六角廣場・素色幾何・簡潔直線</footer>
+<header><div class="card"><h1>市民廣場｜自由民主紀念盃</h1><p>極簡現代主義：石板砌面、細緻接縫、塔身接地。拖曳旋轉，雙指縮放。</p></div><div class="controls"><button id="home">回到正面</button><button id="spin" aria-pressed="true">停止自動旋轉</button></div></header>
+<footer>單格六角廣場・白色石板・簡潔直線</footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -54,7 +54,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#dcebed');scene.
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(10,8.7,12);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.45,0);controls.enableDamping=true;controls.minDistance=6;controls.maxDistance=24;controls.maxPolarAngle=Math.PI*.48;controls.autoRotate=true;controls.autoRotateSpeed=.55;
 scene.add(new THREE.HemisphereLight(0xf2f6f5,0x89918a,2));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-7,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const M=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r,flatShading:true});const ivory=M('#efeee9',.62),edge=M('#d6d5cf');
+const M=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const ivory=M('#f0efea',.88),edge=M('#d7d6d0');
 function add(g,x,y,z){const m=new THREE.Mesh(g,ivory);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),M('#d8e3d2',1));ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
@@ -63,11 +63,13 @@ const tile=new THREE.Mesh(new THREE.ExtrudeGeometry(hex,{depth:.18,bevelEnabled:
 box(.16,.025,2.1,'#cecec7',0,.105,1.48);
 box(.92,.14,.92,'#d6d5cf',0,.09,-.12);
 const stone=M('#efeee9',.62);
-const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.145,.34,1.92,4,1),stone);shaft.rotation.y=Math.PI/4;shaft.position.set(0,1.47,-.12);shaft.castShadow=true;shaft.receiveShadow=true;scene.add(shaft);
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.145,.34,1.92,4,1),stone);shaft.rotation.y=Math.PI/4;shaft.position.set(0,1.19,-.12);shaft.castShadow=true;shaft.receiveShadow=true;scene.add(shaft);
+const joint=M('#d4d3cd',1),seams=new THREE.Group();seams.position.copy(shaft.position);seams.rotation.y=shaft.rotation.y;scene.add(seams);
+for(const t of [.25,.5,.75]){const y=-.96+1.92*t,r=.34+(.145-.34)*t;for(let f=0;f<4;f++){const line=new THREE.Mesh(new THREE.BoxGeometry(r*1.38,.012,.008),joint);line.position.set(0,y,r*.707+.003);line.rotation.y=f*Math.PI/2;seams.add(line)}}
 const section=[[.12,0],[.15,.12],[.58,.49],[.61,.54],[.49,.54],[.45,.48],[.14,.16],[.12,0]].map(([r,y])=>new THREE.Vector2(r,y));
-const cup=new THREE.Mesh(new THREE.LatheGeometry(section,4),stone);cup.rotation.y=Math.PI/4;cup.position.set(0,2.39,-.12);cup.castShadow=true;cup.receiveShadow=true;scene.add(cup);
-const neck=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.22,4),stone);neck.rotation.y=Math.PI/4;neck.position.set(0,2.98,-.12);neck.castShadow=true;scene.add(neck);
-const point=new THREE.Mesh(new THREE.ConeGeometry(.075,1.15,4),stone);point.rotation.y=Math.PI/4;point.position.set(0,3.665,-.12);point.castShadow=true;scene.add(point);
+const cup=new THREE.Mesh(new THREE.LatheGeometry(section,4),stone);cup.rotation.y=Math.PI/4;cup.position.set(0,2.15,-.12);cup.castShadow=true;cup.receiveShadow=true;scene.add(cup);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.22,4),stone);neck.rotation.y=Math.PI/4;neck.position.set(0,2.80,-.12);neck.castShadow=true;scene.add(neck);
+const point=new THREE.Mesh(new THREE.ConeGeometry(.075,1.15,4),stone);point.rotation.y=Math.PI/4;point.position.set(0,3.485,-.12);point.castShadow=true;scene.add(point);
 box(.62,.13,.025,'#686d70',0,.16,.36);
 const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#686d70';g.font='48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('自由・民主',256,48);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.52,.095),new THREE.MeshBasicMaterial({map:texture,transparent:true}));plaque.position.set(0,.245,.375);scene.add(plaque);
 function bench(x,z){box(.95,.14,.28,'#b6b8b2',x,.06,z);for(const s of [-1,1])box(.055,.24,.055,'#888e89',x+s*.32,.01,z)}
