@@ -47,7 +47,7 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
 /* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
-const SFX_V='8', bufs=new Map(), loading=new Map();
+const SFX_V='9', bufs=new Map(), loading=new Map();
 function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
   fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
 function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
@@ -74,10 +74,10 @@ const SFX={
   firestation:[['消防車',smp('fire-siren',.45)]],
   policebox:[['警車',smp('police-siren',.45)]],
   hospital:[['救護車',smp('hospital-ambulance',.45)]],
-  school:[['鐘聲',(o,t)=>{ [659,523,587,392].forEach((f,i)=>{ osc(o,'sine',f,t+i*.55,.005,.05,.05,1.1); osc(o,'sine',f*2,t+i*.55,.005,.012,.05,.6); }); }]],   // 12-05 家長：學校只要鐘聲
+  school:[['鐘聲',(o,t)=>{ [659,523,587,392].forEach((f,i)=>{ osc(o,'sine',f,t+i*.55,.005,.05,.05,1.1); osc(o,'sine',f*2,t+i*.55,.005,.012,.05,.6); }); return 2.8; }]],   // 12-05 家長：學校只要鐘聲（回傳聲音長度，算間隔用）
   library:[['翻書',smp('page-turn',1)],['翻兩頁',smp('page-turn',1,.55)]],
   bookstore:[['翻書',smp('page-turn',1)],['翻兩頁',smp('page-turn',1,.55)]],
-  breakfast:[['煎台',(o,t)=>{ noise(o,t,.15,.035,1.6,.5,'highpass',3500,.7); for(let i=0;i<14;i++) noise(o,t+Math.random()*2,.001,.014,.004,.02,'highpass',5000,1); }]],
+  breakfast:[['煎台',(o,t)=>{ noise(o,t,.15,.035,1.6,.5,'highpass',3500,.7); for(let i=0;i<14;i++) noise(o,t+Math.random()*2,.001,.014,.004,.02,'highpass',5000,1); return 2.25; }]],
   hotpot:[['滾湯',smp('hotpot-boil',.9)]],
   temple:[['廟鐘',smp('temple-bell',.75)]],
   nightmarket:null,   // 12-06 家長：人聲全部拿掉，夜市改用早餐店的煎台聲（下面接）
@@ -136,13 +136,15 @@ export function tick(cam,focus,list,quiet){
 /* 12-06 家長：點了要馬上響；一個聲音播完後再過 1 秒才可以播下一個（不管是哪一棟） */
 let busyUntil=0;
 function preloadAll(){ for(const list of Object.values(SFX)) if(list) for(const v of list) for(const n of (v[1].names||[])) load(n); for(const n of ['boat-horn','heli','airplane-takeoff','airplane-landing']) load(n); }
+const wall=()=>performance.now()/1000;   // 用真實時間算間隔（音訊時鐘在背景、切換分頁時可能停住）
+export function busyLeft(){ return Math.max(0,busyUntil-wall()); }
 export function tap(t,_retry){ if(!ctx||muted||!SFX[t]) return false; unlock();
-  const now=ctx.currentTime; if(now<busyUntil) return false;
+  const now=ctx.currentTime; if(wall()<busyUntil) return false;
   const v=pickVariant(t); if(!v) return false;
   ambG.gain.cancelScheduledValues(now); ambG.gain.setValueAtTime(.9,now);
   const d=v[1](ambG,now+.005);
-  if(d===false){ busyUntil=now+.25; const names=v[1].names||[]; let n=0; const wait=()=>{ if(names.every(x=>bufs.has(x))){ busyUntil=0; tap(t,1); } else if(++n<40) setTimeout(wait,50); }; if(!_retry) setTimeout(wait,50); return false; }
-  busyUntil=now+(typeof d==='number'?d:2.5)+1; return true; }
+  if(d===false){ busyUntil=wall()+.25; const names=v[1].names||[]; let n=0; const wait=()=>{ if(names.every(x=>bufs.has(x))){ busyUntil=0; tap(t,1); } else if(++n<40) setTimeout(wait,50); }; if(!_retry) setTimeout(wait,50); return false; }
+  busyUntil=wall()+(typeof d==='number'?d:2.5)+1; return true; }
 
 /* ---- 6. 喇叭按鈕 ---- */
 export function mountButton(parent){
