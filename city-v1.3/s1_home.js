@@ -57,10 +57,10 @@ export function home(lv){
     kit(SUB('building-type-p'),0,-.4,{w:2.05,dark:true});
     kit(SUB('building-type-o'),2.1,-.25,{w:1.95,dark:true});
     shrubs(-2.9,-1.9,.75); shrubs(-.85,-.1,.75); shrubs(1.9,2.9,.75);
-    bed(-2.8,-1.9,Fz-.2); bed(-.8,.0,Fz-.2); bed(1.9,2.8,Fz-.2);
+    bed(-2.6,-1.9,Fz-.2); bed(-.8,.0,Fz-.2); bed(1.9,2.6,Fz-.2);   // 12-06 家長：花圃往內收，居民走人行道不會踩過去
     for(const [x,z,w] of [[-2.0,-1.8,.55],[-.8,-2.2,.5],[.9,-2.2,.55],[2.1,-1.9,.5],[0,-3.0,.5],[-2.9,1.2,.42],[2.9,1.3,.42]]) kit(SUB('tree-large'),x,z,{w});
     for(const [x,z] of [[-1.4,-2.8],[1.5,-2.8],[-2.7,-1.0],[2.8,-1.0]]) kit(SUB('tree-small'),x,z,{w:.4});
-    flowers(-2.3,1.5); flowers(.3,1.5); flowers(2.3,1.5); flowers(-2.4,-2.4,8); flowers(2.4,-2.4,8);
+    flowers(-2.3,1.5); flowers(.3,1.5); flowers(2.3,1.5); flowers(-2.15,-2.2,8); flowers(2.15,-2.2,8);
   }
   if(lv===3){
     kit(COM('building-h'),-1.6,-1.6,{w:2.3,dark:true,rot:Math.PI});   // 轉 180°，門朝前（家長 11-18 23:38：門在背面）

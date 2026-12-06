@@ -97,7 +97,7 @@ function policebox(){
   anims.push(t=>{ const k=Math.floor(t*3)%2; lr.emissiveIntensity=k?1.2:.15; lb.emissiveIntensity=k?.15:1.2; });
   flag(x+.53,z-.13,.72,'city',roof);
 
-  kit('models/car3/police.glb',x-2.05,front+.55,{d:.95,rot:Math.PI/2,y0:y});
+  kit('models/car3/police.glb',x-1.45,front+.55,{d:.95,rot:Math.PI/2,y0:y});   // 12-06：警車往內停，不要壓到人行道（原本 x-2.05）
   bench(x+1.12,front+.95,0);
   for(const dx of [-.94,.94]){
     rbox(.49,.13,.30,PB.base,x+dx,y,front+.33,.024);

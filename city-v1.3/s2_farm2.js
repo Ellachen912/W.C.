@@ -207,7 +207,7 @@ function tea(lv){ hexPad(TEA_SOIL2,.42,.09,0); const Y=.1;
   ext(PP.map(([x,z])=>[x+(x>1.9?-.06:.06),z+(z<-1?.06:-.06)]),.02,Y+.27,'#d2c19c',0);
   // 左邊：梯田茶區（斜斜的一排排），越後面越高
   const rows=lv>=2?7:4, TG=grp(lv>=2?-1.45:-1.4,Y,lv>=2?-.35:-.75,.5);   // 家長 18:13：茶區往左移
-  for(let i=0;i<rows;i++){ const z=-1.45+i*.55*(lv>=2?1:1.05), h=(rows-i)*.1, len=lv>=2?3.3-Math.abs(i-3)*.18:2.7;
+  for(let i=0;i<rows;i++){ const z=-1.45+i*.55*(lv>=2?1:1.05), h=(rows-i)*.1, len=lv>=2?3.05-Math.abs(i-3)*.18:2.7;   /* 12-06：茶樹排短一點，不要伸到人行道 */
     rbox(len,h,.538,i%2?TEA_SOIL:'#c09a70',0,0,z,.02,TG); rbox(len,.02,.18,'#c7a77e',0,h,z+.2,.005,TG);
     const pts=[]; for(let k=0;k<Math.floor(len/.2);k++) pts.push([-len/2+.12+k*.2+(i%2?.06:0),h,z-.06]); teaHedge(pts,TG); }
   if(lv<2) for(let i=0;i<3;i++){

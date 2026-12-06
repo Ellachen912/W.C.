@@ -259,24 +259,24 @@ import { initUI } from './ui.js?v=plaza2';
 import * as AMB from './ambient.js?v=24';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
-import { SEWAGE_LV, sewBlink } from './s1_sewage.js';
-import { TRASH_LV, trashBlink } from './s1_trash.js?v=cityReview1';
-import { HOME_LV } from './s1_home.js';
+import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=clip1';
+import { TRASH_LV, trashBlink } from './s1_trash.js?v=clip1';
+import { HOME_LV } from './s1_home.js?v=clip1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
-import { binLids, animBinLids } from './s1_trash.js?v=cityReview1';
+import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=plaza2';
+import { initLife } from './life.js?v=clip1';
 import { bakeLot, countMeshes } from './perf.js?v=opt1';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=marine2';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
 import { buildZoo } from '../zoo-test/site.js?v=3';
-import { buildDinosaurPair } from './dinosaur-park.js?v=hedge7';
+import { buildDinosaurPair } from './dinosaur-park.js?v=clip1';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
 import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=astro5';
-import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=opt1';
-import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=cityReview1';
+import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=clip1';
+import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=clip1';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
 import { BOOKSTORE_LV, BOOKSTORE_TOP } from './s2_bookstore.js';
 import { FIRE_HQ_LV, FIRE_HQ_TOP, heliTap, heliCamPull } from './s2_fire_hq.js';
@@ -286,16 +286,16 @@ import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=cityReview1';
 import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js';
 import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js';
 import { DONUT_LV, DONUT_TOP } from './s2_donut.js';
-import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=signStability1';
-import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=windowStability1';
+import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=clip1';
+import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=clip1';
 import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=cityReview1';
 import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=cityReview1';
-import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=fieldDetails1';
+import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js';
 import { ART_LV, ART_TOP } from './s2_art.js?v=cityReview1';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=plaza2';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=clip1';
 import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=cityReview1';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */

@@ -56,7 +56,7 @@ function awning(w,x,y,z,depth=.55,parent){ const g=grp(x,y,z,0,parent), n=Math.m
   for(const s of [-1,1]){ const a=rbox(.02,.02,depth+.05,'#2b2b2b',s*(w/2),-drop,depth/2,.002,g); a.rotation.x=Math.atan2(drop,depth); a.position.y=-drop/2; }
   return g; }
 function bistro(x,z){ cyl(.17,.17,.02,'#2b2b2b',x,.52,z,16); cyl(.02,.02,.43,'#2b2b2b',x,.09,z,6); cyl(.1,.1,.015,'#2b2b2b',x,.09,z,10);
-  for(const s of [-1,1]){ const cx=x+s*.3; cyl(.1,.1,.02,WOODL,cx,.35,z,12); for(const k of [-1,1]) cyl(.01,.01,.26,'#2b2b2b',cx+k*.06,.09,z,4); rbox(.18,.18,.02,WOODL,cx+s*.08,.38,z,.004).rotation.y=Math.PI/2; }
+  for(const s of [-1,1]){ const cx=x+s*.3; cyl(.1,.1,.02,WOODL,cx,.35,z,12); for(const k of [-1,1]) cyl(.01,.01,.26,'#2b2b2b',cx+k*.06,.09,z,4); rbox(.18,.18,.02,WOODL,cx+s*.13,.38,z,.004).rotation.y=Math.PI/2; }   // 12-06 家長：坐下會穿過椅背 → 椅背往外挪到椅面邊緣
   cyl(.04,.035,.06,'#ffffff',x+.05,.54,z,10); food(('Croissant'),x-.06,z,{h:.05,y0:.54}); }
 
 
@@ -114,7 +114,7 @@ function lv1(){ halfPad(); const Y=.1, W=2.5, D=1.35, h=1.5, cx=-.25, cz=-.85, f
   rbox(.24,.75,.24,'#a5523a',cx+.8,ry+.1,cz-.3,.01); rbox(.3,.06,.3,'#7a3a28',cx+.8,ry+.85,cz-.3,.01);
   bistro(cx+.2,fz+.95); board(cx-1.0,fz+.55,.25);
   pot(cx-1.35,fz+.35,Y); pot(cx+1.45,fz+.35,Y); lamp(cx-W/2-.1,Y,fz);
-  for(const [x,z,k,c] of [[-3.1,-1.15,.55],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
+  for(const [x,z,k,c] of [[-2.85,-1.15,.55],[2.85,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
 function lv2(){ halfPad(); const Y=.1, D=1.5, cz=-.9, fz=cz+D/2;
   // 左：主屋（二樓高度、山牆＋圓窗）；右：側翼（矮一點、大展示櫥窗）
@@ -141,7 +141,7 @@ function lv2(){ halfPad(); const Y=.1, D=1.5, cz=-.9, fz=cz+D/2;
   rbox(.24,.75,.24,'#a5523a',c1-.6,ry1+.1,cz-.3,.01); rbox(.3,.06,.3,'#7a3a28',c1-.6,ry1+.85,cz-.3,.01);
   bistro(c1+.05,fz+.95); bistro(c2+.15,fz+.95); board(c1+1.15,fz+.5,-.2);
   pot(c1-W1/2-.15,fz+.3,Y); pot(c2+W2/2+.2,fz+.3,Y); lamp(c1-W1/2-.1,Y,fz); lamp(c2+W2/2+.1,Y,fz);
-  for(const [x,z,k,c] of [[-3.2,-1.15,.55],[3.2,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
+  for(const [x,z,k,c] of [[-2.85,-1.15,.55],[2.85,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
 
 export const BAKERY_LV=[['bakery','麵包店 Lv1 小麵包坊',lv1,'half'],['bakery2','麵包店 Lv2 麵包咖啡館',lv2,'half']], BAKERY_TOP=[0,2.6,2.9];

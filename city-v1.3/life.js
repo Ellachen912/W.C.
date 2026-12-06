@@ -11,7 +11,7 @@ import { HAS } from './ambient.js?v=24';
 import { TALK, PEOPLE_TALK } from './texts.js?v=home2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
-import { createVisits } from './visit.js?v=sb5';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=clip1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
 
 const loader=new GLTFLoader();
@@ -270,6 +270,14 @@ export function initLife(ctx){
         for(const i of AIR_CLOSED){ const a=h.walk[i], b=h.walk[(i+1)%6]; WALK.nodes[a].nb=WALK.nodes[a].nb.filter(e=>!(e.to===b&&!e.cross)); WALK.nodes[b].nb=WALK.nodes[b].nb.filter(e=>!(e.to===a&&!e.cross)); }
         for(const a of h.walk){ const n=WALK.nodes[a]; if(n.nb.some(e=>!e.cross&&WALK.nodes[e.to].hex===h)) continue;      // 這個點在機場裡面、已經沒有走道連出去了 → 連過馬路的路也拿掉
           for(const e of n.nb) WALK.nodes[e.to].nb=WALK.nodes[e.to].nb.filter(f=>f.to!==a); n.nb=[]; } } }
+    /* 12-06 家長：居民不要穿過動物園、恐龍博物館、運動中心（2 格建築）→ 兩格中間那段人行道和過馬路的路都拿掉（車子的馬路本來就拿掉了） */
+    for(const [pid,rec] of Object.entries(curB())){ if(!rec.occ?.[0]||rec.t==='airport') continue; const A=hexOf(pid), Bh=hexOf(rec.occ[0]); if(!A||!Bh||!A.walk||!Bh.walk) continue;
+      const side=(h,o)=>{ let bi=0, bd=1e9; for(let i=0;i<6;i++){ const a0=i*Math.PI/3, a1=(i+1)*Math.PI/3, mx=h.x+R*(Math.cos(a0)+Math.cos(a1))/2, mz=h.z-R*(Math.sin(a0)+Math.sin(a1))/2, d=Math.hypot(mx-o.x,mz-o.z); if(d<bd){ bd=d; bi=i; } } return bi; };
+      const cut=new Set(); for(const [h,o] of [[A,Bh],[Bh,A]]){ const i=side(h,o); cut.add(h.walk[i]); cut.add(h.walk[(i+1)%6]);
+        const a=h.walk[i], b=h.walk[(i+1)%6]; WALK.nodes[a].nb=WALK.nodes[a].nb.filter(e=>!(e.to===b&&!e.cross)); WALK.nodes[b].nb=WALK.nodes[b].nb.filter(e=>!(e.to===a&&!e.cross)); }
+      const inA=new Set(A.walk), inB=new Set(Bh.walk);
+      for(const a of cut){ WALK.nodes[a].nb=WALK.nodes[a].nb.filter(e=>!(e.cross&&cut.has(e.to)&&((inA.has(a)&&inB.has(e.to))||(inB.has(a)&&inA.has(e.to))))); }   // 兩格之間的斑馬線
+    }
     if(has&&WALK.bypass) for(const [a,b,cr] of WALK.bypass.links){ WALK.nodes[a].nb.push({to:b,cross:cr}); WALK.nodes[b].nb.push({to:a,cross:cr}); }   // 繞過機場的人行道（碼頭 ↔ 城市）
     if(bypassG) bypassG.visible=has;
     for(const w of walkers){ if(w.vis||w.a==null) continue; const A=WALK.nodes[w.a]; if(!A.nb.length||(w.a!==w.b&&!A.nb.some(e=>e.to===w.b))) w.place(); }   // 蓋機場時剛好走在被拿掉的人行道上的人：挪到別的地方，不要穿過機場

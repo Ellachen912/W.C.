@@ -464,7 +464,7 @@ function pier(lv){
   lifeRing(.2,-.5,0); lampQ(-.05,-1.3); lampQ(2.9,-.45); gull(2.9,QH+1.27,-.45,2);
   tree(-1.55,-2.55,.85,'#5aa957'); tree(1.85,-2.55,.9,'#62b955');
   crabSign(.75,-2.75,lv>=2?'木星碼頭':'木星漁港',lv>=2);   // 螃蟹圓招牌（家長 11-18）
-  gull(-.5,QH+.18,zE-.25,.8); gull(1.9,QH+.18,zE-.25,-2.4); gull(-1.6,QH+.09,zE+.6,1.6);   // 停在繫船柱和棧橋上的海鷗
+  gull(-.5,QH+.18,zE-.25,.8); gull(1.9,QH+.18,zE-.25,-2.4); gull(-1.83,QH+.09,zE+.6,1.6);   // 12-06：海鷗移到棧橋邊上，不擋路   // 停在繫船柱和棧橋上的海鷗
   flyingGulls(.3,1.4,1.4,lv>=2?3.2:2.4,lv>=2?3:2);
   const left=-5.45;
   sealRaft(left,1.18,1.7,.95,2,lv<2);
@@ -488,7 +488,8 @@ function pier(lv){
   }
   // ── Lv3 貨運港 ──
   if(lv>=3){ gantry(-2.34,-.95,freighter).scale.setScalar(.72); titanic();
-    [[-2.15,-2.1],[-1.3,-2.6]].forEach(([x,z],i)=>{ for(let a=0;a<2;a++) for(let k=0;k<2-(a&i);k++) container(x,QH+k*.31,z+a*.34,CC[(i*4+a*2+k)%6]); }); }
+    [[-2.15,-2.1],[-1.65,-2.78]].forEach(   // 12-06 家長：右邊那疊貨櫃往左移一點，讓出走到棧橋的通道（原本 -1.3）
+      ([x,z],i)=>{ for(let a=0;a<2;a++) for(let k=0;k<2-(a&i);k++) container(x,QH+k*.31,z+a*.34,CC[(i*4+a*2+k)%6]); }); }
 }
 
 const LV=(id,name,fn,n)=>Array.from({length:n},(_,i)=>[id+(i?i+1:''),name+' Lv'+(i+1),()=>fn(i+1),'whole']);

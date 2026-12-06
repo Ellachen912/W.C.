@@ -78,7 +78,7 @@ function door(x,y,z){ const g=grp(x,y,z); rbox(.52,.9,.06,MINT2,0,0,0,.01,g); rb
   const sign=rbox(.2,.06,.01,'#ffffff',0,.68,.055,.002,g); }   // 門上掛「營業中」小牌
 function wallLamp(x,y,z){ rbox(.03,.12,.03,DARK,x,y,z,.004); const l=sphere(.05,mat('#fff3d0',{emissive:new THREE.Color('#ffd98a'),emissiveIntensity:.6}),x,y-.02,z+.06); cyl(.06,.03,.04,DARK,x,y+.03,z+.06,10); }
 function bistro(x,z){ cyl(.16,.16,.02,'#f7f4ee',x,.5,z,16); cyl(.02,.02,.41,'#d9d5cc',x,.09,z,6); cyl(.1,.1,.015,'#d9d5cc',x,.09,z,10);
-  for(const s of [-1,1]){ const cx=x+s*.29; cyl(.09,.09,.02,MINT,cx,.33,z,12); for(const k of [-1,1]) cyl(.01,.01,.24,'#d9d5cc',cx+k*.05,.09,z,4); rbox(.16,.18,.02,MINT,cx+s*.08,.36,z,.004).rotation.y=Math.PI/2; }
+  for(const s of [-1,1]){ const cx=x+s*.29; cyl(.09,.09,.02,MINT,cx,.33,z,12); for(const k of [-1,1]) cyl(.01,.01,.24,'#d9d5cc',cx+k*.05,.09,z,4); rbox(.16,.18,.02,MINT,cx+s*.12,.36,z,.004).rotation.y=Math.PI/2; }   // 12-06 家長：坐下會穿過椅背 → 椅背往外挪
   // 桌上一杯冰淇淋聖代
   cyl(.03,.045,.08,mat('#ffffff',{transparent:true,opacity:.7}),x,.52,z,10); scoop(x,.63,z,.04,'#f4c6cf'); }
 /* 冰淇淋推車：小車身＋兩個輪子＋把手＋陽傘＋車上的冰桶 */

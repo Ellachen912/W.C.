@@ -9,7 +9,7 @@ function table(x,pair){
   return {
     who:['小孩','小女孩','小黃帽＋書包'],no:['市長','Avery'],max:2,door:[x,1.52],in:[[x,1.48]],
     stay:[-1,1].map(side=>({
-      at:[x+side*.29,1.10],act:'sit',face:[x,1.10],seat:.35,pair,
+      at:[x+side*.26,1.10],act:'sit',face:[x,1.10],seat:.35,pair,
       go:[[x+side*.29,1.48]],stand:[x+side*.38,1.43],sec:[12,25],
     })),out:[[x,1.48]],
   };
