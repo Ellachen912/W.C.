@@ -3,6 +3,7 @@
    行星各自自轉並繞核心公轉；行星之間不設連桿。 */
 import * as THREE from 'three';
 import { ROOT, add, mat, tree, bench, hexPad, anims } from './lib.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const IVORY='#e9e6de', DARK='#535d62', GREEN='#83ae75';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -30,7 +31,7 @@ function pointOnOrbit(normal,r,phase){
   const u=n.clone().cross(ref).normalize(),v=n.clone().cross(u).normalize();
   return core.clone().addScaledVector(u,r*Math.cos(phase)).addScaledVector(v,r*Math.sin(phase));
 }
-function sculpture(){
+function sculptureFallback(){
   const stone=mat(IVORY,{roughness:.84});
   const pedestal=add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.78,1.72,3,1),stone));
   pedestal.rotation.y=Math.PI/6;pedestal.position.set(0,.95,-.1);pedestal.castShadow=true;pedestal.receiveShadow=true;
@@ -56,6 +57,24 @@ function sculpture(){
     for(const e of electrons){e.phase+=e.speed*dt;e.mesh.position.copy(pointOnOrbit(e.normal,.68,e.phase));e.mesh.rotation.y+=dt*.7;}
   });
 }
+function sculpture(){
+  const host=ROOT;
+  const before=new Set(host.children);
+  const fallback=new THREE.Group();fallback.userData.moving=true;host.add(fallback);
+  sculptureFallback();
+  for(const child of [...host.children]) if(!before.has(child)&&child!==fallback) fallback.attach(child);
+  const url=new URL('./models/plaza-planetary-sculpture.glb?v=blender1',import.meta.url).href;
+  new GLTFLoader().load(url,gltf=>{
+    if(!host.parent)return;
+    const model=gltf.scene;
+    model.traverse(o=>{o.userData.moving=true;if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    host.add(model);
+    fallback.parent?.remove(fallback);
+    const mixer=new THREE.AnimationMixer(model);
+    for(const clip of gltf.animations)mixer.clipAction(clip).play();
+    anims.push((_,dt)=>mixer.update(dt));
+  },undefined,error=>console.warn('Blender 行星雕塑載入失敗，改用即時 3D 備援模型',error));
+}
 export function plazaModel(){
   hexPad('#e5e4de',.42,.09,0);
   const path=add(new THREE.Mesh(new THREE.BoxGeometry(.42,.018,2.35),mat('#cfcec8',{roughness:.92})));
@@ -64,4 +83,4 @@ export function plazaModel(){
   tree(-2.75,-1.1,.48,GREEN);tree(2.75,-1.1,.48,GREEN);
 }
 export const PLAZA_LV=[['plaza','市民廣場 Lv1 行星軌道雕塑',plazaModel,'whole']];
-export const PLAZA_TOP=[0,4.42];
+export const PLAZA_TOP=[0,4.02];
