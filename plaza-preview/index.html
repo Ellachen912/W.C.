@@ -24,7 +24,7 @@ try{
  const resize=()=>{const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};addEventListener('resize',resize);resize();
  let mixer=null,spin=true,last=performance.now()/1000;
  const loader=new GLTFLoader();
- loader.load(new URL('../city-v1.3/models/plaza-planetary-sculpture.glb?v=tilted-orbits-v3',import.meta.url).href,gltf=>{
+ loader.load(new URL('../city-v1.3/models/plaza-planetary-sculpture.glb?v=coplanar-v4',import.meta.url).href,gltf=>{
    const model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    scene.add(model);mixer=new THREE.AnimationMixer(model);for(const clip of gltf.animations)mixer.clipAction(clip).play();
    errorBox.hidden=true;
