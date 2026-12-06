@@ -607,8 +607,23 @@ export function initLife(ctx){
   /* 12-06 家長：晚上市長、Avery、居民都回家（慢慢縮小消失，一個一個走），只有警察留在外面巡邏，晚上再多 3 位巡邏警察；天亮大家再出來 */
   const isCop=w=>w.nightCop||(w.key&&w.key.includes(':警察:'));
   let nightCops=[], nightSpawnT=0;
+  /* 12-06 家長：晚上巡邏的警察拿手電筒（手上一支黑色手電筒，前面照出一道黃色光束，地上一圈亮光） */
+  const torchBeamM=new THREE.MeshBasicMaterial({color:'#ffd24a',transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide});
+  const torchSpotM=new THREE.MeshBasicMaterial({color:'#ffd862',transparent:true,opacity:.45,depthWrite:false});
+  const torchBodyM=new THREE.MeshStandardMaterial({color:'#2a2d36',roughness:.5,metalness:.3}), torchLensM=new THREE.MeshBasicMaterial({color:'#fff6cf'});
+  function makeTorch(P){ const hold=P.d&&P.d.hold; if(!hold) return null; const g=new THREE.Group(); g.name='torch';
+    const t=new THREE.Group(); t.rotation.x=.55; g.add(t);   // 手電筒往前下方照
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.024,.02,.15,10),torchBodyM); body.rotation.x=Math.PI/2; body.position.z=.04; t.add(body);
+    const head=new THREE.Mesh(new THREE.CylinderGeometry(.036,.025,.045,12),torchBodyM); head.rotation.x=Math.PI/2; head.position.z=.13; t.add(head);
+    const lens=new THREE.Mesh(new THREE.CircleGeometry(.032,12),torchLensM); lens.position.z=.153; t.add(lens);
+    const beam=new THREE.Mesh(new THREE.ConeGeometry(.11,.5,16,1,true),torchBeamM); beam.rotation.x=-Math.PI/2; beam.position.z=.153+.25; t.add(beam);
+    hold.add(g); g.position.set(0,-.02,.045);
+    const spot=new THREE.Mesh(new THREE.CircleGeometry(.12,20),torchSpotM); spot.rotation.x=-Math.PI/2; spot.scale.y=1.4; spot.position.set(0,.012,.5); P.obj.add(spot);   // 地上的光圈（跟著人，在前面）
+    [body,head,lens,beam,spot].forEach(m=>{ m.castShadow=false; m.receiveShadow=false; });
+    return {g,spot}; }
+  function torchOn(w,on){ if(on&&!w.torch) w.torch=makeTorch(w.P); if(w.torch){ w.torch.g.visible=on; w.torch.spot.visible=on; } }
   function nightTick(dt){ const dark=night()>.5;
-    for(const w of walkers){ if(isCop(w)) continue; const o=w.P.obj; if(w.baseS==null) w.baseS=o.scale.x; const base=w.baseS;
+    for(const w of walkers){ if(isCop(w)){ torchOn(w,dark); continue; } const o=w.P.obj; if(w.baseS==null) w.baseS=o.scale.x; const base=w.baseS;
       if(w.homeH==null){ w.homeH=dark?0:1; w.homeDelay=Math.random()*6; if(dark){ o.scale.setScalar(base*.001); o.visible=false; continue; } }   // 晚上才出生的居民直接待在家裡
       if(dark){ if(w.homeDelay>0){ w.homeDelay-=dt; continue; } if(w.homeH>0){ w.homeH=Math.max(0,w.homeH-dt*.8); o.scale.setScalar(base*Math.max(w.homeH,.001)); } if(w.homeH<=0) o.visible=false; }
       else if(w.homeH<1){ if(w.homeH<=0&&!(w.vis&&w.vis.phase==='inside')){ if(w!==mayor&&w!==avery) w.place&&w.place(); o.visible=true; } w.homeH=Math.min(1,w.homeH+dt*.8); o.scale.setScalar(base*Math.max(w.homeH,.001)); if(w.homeH>=1) w.homeDelay=Math.random()*6; } }
