@@ -9,7 +9,7 @@ const STONE='#e7e6df', JOINT='#c9c9c2', GREEN='#83ae75';
 function makeBlade(){
   const s=new THREE.Shape();
   s.moveTo(-.58,0);s.lineTo(-.78,1.72);s.lineTo(-.10,4);s.lineTo(-.015,4);
-  s.lineTo(-.11,1.72);s.lineTo(-.02,.18);s.closePath();
+  s.lineTo(-.32,1.72);s.lineTo(-.02,.18);s.closePath();
   return new THREE.ExtrudeGeometry(s,{depth:.18,bevelEnabled:false,steps:1});
 }
 function monument(){
@@ -22,8 +22,8 @@ function monument(){
   const joint=mat(JOINT,{roughness:1});
   for(const y of [.55,1.1,1.65,2.2,2.75,3.3,3.75]){
     let outer,inner;
-    if(y<=1.72){outer=.58+.20*y/1.72;inner=.02+.09*y/1.72;}
-    else{outer=.78-.68*(y-1.72)/2.28;inner=.11-.095*(y-1.72)/2.28;}
+    if(y<=1.72){outer=.58+.20*y/1.72;inner=.02+.30*y/1.72;}
+    else{outer=.78-.68*(y-1.72)/2.28;inner=.32-.305*(y-1.72)/2.28;}
     const w=outer-inner;
     for(const side of [-1,1]){
       const seam=add(new THREE.Mesh(new THREE.BoxGeometry(w,.012,.008),joint),body);
