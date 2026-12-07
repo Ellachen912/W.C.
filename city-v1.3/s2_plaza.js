@@ -17,14 +17,15 @@ function orbiter(x,y,z,r,ringAngle,orbitAxis,speed,spin,shade=IVORY){
   const pivot=new THREE.Group();pivot.position.copy(core);pivot.userData.moving=true;ROOT.add(pivot);
   const g=new THREE.Group();g.position.set(x-core.x,y-core.y,z-core.z);g.userData.moving=true;pivot.add(g);
   const body=new THREE.Group();g.add(body);
+  const ringFrame=new THREE.Group();g.add(ringFrame);
   const ball=add(new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat(shade,{roughness:.43})),body);
   /* 小小的低對比表面斑點，讓自轉能被看見 */
   const mark=add(new THREE.Mesh(new THREE.SphereGeometry(r*.17,8,6),mat('#b7b0a3',{roughness:.7})),body);
   mark.position.set(r*.32,0,r*.91);
   const ringMat=mat('#45413a',{roughness:.48,metalness:.28});
-  const ring=add(new THREE.Mesh(new THREE.TorusGeometry(r*1.55,r*.075,8,48),ringMat),g);
+  const ring=add(new THREE.Mesh(new THREE.TorusGeometry(r*1.55,r*.075,8,48),ringMat),ringFrame);
   ring.quaternion.setFromUnitVectors(V(0,0,1),V(Math.cos(ringAngle)*.78,Math.sin(ringAngle)*.78,.48).normalize());
-  orbiters.push({pivot,axis:orbitAxis.clone().normalize(),phase:0,speed,body,spin});
+  orbiters.push({pivot,axis:orbitAxis.clone().normalize(),phase:0,speed,body,spin,ringFrame});
 }
 function pointOnOrbit(normal,r,phase){
   const n=normal.clone().normalize(),ref=Math.abs(n.y)>.9?V(1,0,0):V(0,1,0);
@@ -61,7 +62,7 @@ function sculptureFallback(){
   orbiter(1.72,core.y,-1.20,.22,-.28,V(0,1,0),.085,.55,'#83b996');
   orbiter(2.17,core.y,1.52,.34,0,V(0,1,0),.065,-.42,'#c99b66');
   anims.push((_,dt)=>{
-    for(const o of orbiters){o.phase+=o.speed*dt;o.pivot.quaternion.setFromAxisAngle(o.axis,o.phase);o.body.rotation.y+=o.spin*dt;}
+    for(const o of orbiters){o.phase+=o.speed*dt;o.pivot.quaternion.setFromAxisAngle(o.axis,o.phase);o.ringFrame.quaternion.setFromAxisAngle(o.axis,-o.phase);o.body.rotation.y+=o.spin*dt;}
     for(const r of coreRings){r.phase+=r.speed*dt;r.pivot.quaternion.setFromAxisAngle(r.axis,r.phase);}
     for(const e of electrons){e.phase+=e.speed*dt;e.path.rotation.z=e.phase;}
     jupiter.rotation.z+=dt*.28;
@@ -73,7 +74,7 @@ function sculpture(){
   const fallback=new THREE.Group();fallback.userData.moving=true;host.add(fallback);
   sculptureFallback();
   for(const child of [...host.children]) if(!before.has(child)&&child!==fallback) fallback.attach(child);
-  const url=new URL('./models/plaza-planetary-sculpture.glb?v=jupiter-cloudbands-v11',import.meta.url).href;
+  const url=new URL('./models/plaza-planetary-sculpture.glb?v=jupiter-rings-stable-v12',import.meta.url).href;
   new GLTFLoader().load(url,gltf=>{
     if(!host.parent)return;
     const model=gltf.scene;
