@@ -22,6 +22,16 @@ function orbiter(x,y,z,r,ringAngle,orbitAxis,speed,spin,shade=IVORY){
   /* 小小的低對比表面斑點，讓自轉能被看見 */
   const mark=add(new THREE.Mesh(new THREE.SphereGeometry(r*.17,8,6),mat('#b7b0a3',{roughness:.7})),body);
   mark.position.set(r*.32,0,r*.91);
+  const bandPalette={
+    '#81b7c9':['#d8e7e5','#5c8f99'], '#c97055':['#f0c8a8','#974533'],
+    '#83b996':['#dce5ce','#568a7d'], '#c99b66':['#f2e2c1','#916b49']
+  };
+  for(const [i,y] of [-.34,.34].entries()){
+    const palette=bandPalette[shade]||['#f1e4cf','#a98b70'];
+    const radius=Math.sqrt(Math.max(.01,r*r-y*y))*.95;
+    const band=add(new THREE.Mesh(new THREE.TorusGeometry(radius,r*.055,6,28),mat(palette[i],{roughness:.62})),body);
+    band.rotation.x=Math.PI/2;band.position.y=y;band.userData.moving=true;
+  }
   const ringMat=mat('#45413a',{roughness:.48,metalness:.28});
   const ring=add(new THREE.Mesh(new THREE.TorusGeometry(r*1.55,r*.075,8,48),ringMat),ringFrame);
   ring.quaternion.setFromUnitVectors(V(0,0,1),V(Math.cos(ringAngle)*.78,Math.sin(ringAngle)*.78,.48).normalize());
@@ -58,7 +68,7 @@ function sculptureFallback(){
   spot.scale.set(.055,.027,.009);spot.position.set(.045,.09,.195);spot.userData.moving=true;jupiter.add(spot);
   /* 四顆行星位於同一水平面，呈現柔和星體色；行星環仍保留各自傾角 */
   orbiter(-1.18,core.y,-1.02,.13,-.18,V(0,1,0),.105,.68,'#81b7c9');
-  orbiter(-1.57,core.y,1.22,.17,-.72,V(0,1,0),.13,-.82,'#a18ebf');
+  orbiter(-1.57,core.y,1.22,.17,-.72,V(0,1,0),.13,-.82,'#c97055');
   orbiter(1.72,core.y,-1.20,.22,-.28,V(0,1,0),.085,.55,'#83b996');
   orbiter(2.17,core.y,1.52,.34,0,V(0,1,0),.065,-.42,'#c99b66');
   anims.push((_,dt)=>{
