@@ -8,6 +8,34 @@ const soil=mat('#78956a',{roughness:.95});
 const leaf=mat('#65834e',{roughness:.9});
 const blooms=[mat('#f0e5d2',{roughness:.72}),mat('#d99b90',{roughness:.72}),mat('#e3c67a',{roughness:.74})];
 const flowerCenter=mat('#d5aa58',{roughness:.72});
+function makeMarbleTexture(){
+  const canvas=document.createElement('canvas'); canvas.width=canvas.height=1024;
+  const ctx=canvas.getContext('2d'), size=128, grout='#d8d5ce';
+  ctx.fillStyle=grout; ctx.fillRect(0,0,1024,1024);
+  const shades=[[246,244,239],[242,240,234],[248,246,241],[240,238,232],[244,242,237]];
+  for(let row=0;row<8;row++) for(let col=0;col<8;col++){
+    const x=col*size,y=row*size,[r,g,b]=shades[(row*5+col*3)%shades.length];
+    const grad=ctx.createLinearGradient(x,y,x+size,y+size);
+    grad.addColorStop(0,`rgb(${r+3},${g+3},${b+3})`);
+    grad.addColorStop(1,`rgb(${r-2},${g-2},${b-2})`);
+    ctx.fillStyle=grad; ctx.fillRect(x+4,y+4,size-8,size-8);
+    // 淡暖灰石紋只留在單磚內，亮度接近白底，不做黑白強烈對比。
+    ctx.save(); ctx.beginPath(); ctx.rect(x+7,y+7,size-14,size-14); ctx.clip();
+    const seed=(row*17+col*29)%13;
+    ctx.beginPath(); ctx.moveTo(x+10,y+34+seed);
+    ctx.bezierCurveTo(x+42,y+18+seed,x+66,y+94-seed,x+118,y+72-seed);
+    ctx.strokeStyle='rgba(177,171,160,.13)'; ctx.lineWidth=1.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+18,y+106-seed);
+    ctx.bezierCurveTo(x+48,y+88-seed,x+71,y+44+seed,x+111,y+29+seed);
+    ctx.strokeStyle='rgba(205,199,188,.22)'; ctx.lineWidth=.9; ctx.stroke();
+    ctx.restore();
+  }
+  const tex=new THREE.CanvasTexture(canvas);
+  tex.colorSpace=THREE.SRGBColorSpace; tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  tex.repeat.set(.5,.5); tex.needsUpdate=true;
+  return tex;
+}
+const marbleMat=new THREE.MeshStandardMaterial({map:makeMarbleTexture(),roughness:.36,metalness:0});
 function makePetalGeometry(){
   // 狹窄花根、外展後收尖，避免花朵看起來像一圈圓球。
   const rings=[[0,.012],[.035,.031],[.082,.044],[.125,.029],[.158,.003]], sides=8;
@@ -30,6 +58,18 @@ function makePetalGeometry(){
 }
 const petalGeometry=makePetalGeometry();
 const R=3.9; // 遊戲地面六角半徑：4.2 - 0.3
+
+function marbleFloor(parent){
+  const shape=new THREE.Shape();
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3, x=R*Math.cos(a), z=R*Math.sin(a);
+    if(i) shape.lineTo(x,-z); else shape.moveTo(x,-z);
+  }
+  shape.closePath();
+  const geo=new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI/2);
+  const floor=new THREE.Mesh(geo,marbleMat); floor.position.y=.064;
+  floor.receiveShadow=true; floor.userData.noCheck=1; parent.add(floor);
+}
 
 function planter(parent,x,z,yaw){
   const g=new THREE.Group(); g.position.set(x,.035,z); g.rotation.y=yaw; parent.add(g);
@@ -87,6 +127,7 @@ function installSculpture(){
 }
 function plaza(){
   const g=new THREE.Group(); ROOT.add(g);
+  marbleFloor(g);
   flowerBorder(g);
   installSculpture();
 }
