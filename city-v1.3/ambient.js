@@ -84,7 +84,7 @@ const SFX={
   agri:[['蟲鳴',smp('park-crickets',.8)],['鳥叫',smp('bird-cardinal',.7)],['田野鳥叫',smp('bird-field',.7)]],   // 12-05 家長：農業用小鳥、蟋蟀這種野外聲音
   orchard:[['鳥叫',smp('bird-cardinal',.7)]], tea:[['鳥叫',smp('bird-cardinal',.7)]], garden:[['鳥叫',smp('bird-cardinal',.7)]],   // 12-05 家長：果園、茶園、菜園放單純鳥叫
   /* 12-05 家長給的新音效：店面都用進門鈴聲，有特別聲音的例外 */
-  hall:[['號角',smp('hall-fanfare',.8)]],
+  hall:[['號角',smp('hall-fanfare',.8)]], plaza:[['號角',smp('hall-fanfare',.8)]],   // 12-07 家長：市民廣場先用市政廳的號角聲
   gym:[['歡呼',smp('gym-cheer',.8)]],
   power:[['電流',smp('power-hum',.8)]], water:[['水滴',smp('water-drops',.9)]], sewage:[['抽水',smp('water-pump',.8)]], trash:[['垃圾車',smp('trash-truck',.8)]],   // 12-06 家長：自來水廠用家長給的水滴聲；污水廠用抽水聲
   observatory:[['星星',smp('space-sparkle',.7)]],

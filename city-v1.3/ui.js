@@ -5,7 +5,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
 import { TEXT } from './texts.js?v=plaza2';
-import { duck, HAS } from './ambient.js?v=31';
+import { duck, HAS } from './ambient.js?v=32';
 import { ZY } from './zy.js?v=vip3';
 
 /* 建造選單的分類（同一類可能在好幾區） */
