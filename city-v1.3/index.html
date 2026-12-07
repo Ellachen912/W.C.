@@ -293,6 +293,7 @@ import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=cityReview1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
+import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=cityPlaza2';
 import { ART_LV, ART_TOP } from './s2_art.js?v=water1';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
 import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=clip1';
@@ -537,8 +538,8 @@ function plotGlow(pid,mat){ const p=PLOTS[pid], c=tilePos(p.tile), g=new THREE.S
   const m=new THREE.Mesh(g,mat); m.position.set(c.x,.095,c.z+(p.half?p.side*.06:0)); m.renderOrder=2; return m; }
 
 /* ---------- 建築種類 → 怎麼畫、名牌多高 ---------- */
-const S1B={ airport:AIRPORT_LV, mall:MALL_LV, music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
-const S1TOP={ airport:AIRPORT_TOP, mall:MALL_TOP, music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
+const S1B={ airport:AIRPORT_LV, mall:MALL_LV, music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, plaza:PLAZA_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
+const S1TOP={ airport:AIRPORT_TOP, mall:MALL_TOP, music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, plaza:PLAZA_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
 const TOPS=[0,3.2,3.6,4.2,5.0,5.5], TOPM=[0,2.4,2.9,3.4,3.9,4.3];
 const TOPH=(t,lv0)=>{ const lv=artLv(t,lv0); return TOPH0(t,lv); };
 const TOPH0=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP[t][lv]:t==='mayor'?TOPM[lv]:TOPS[lv]*(t==='school'?.85:1);
@@ -936,6 +937,14 @@ if(previewAquarium){
   button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試';
   const pos=plotPos(pid,TM.b[pid]);
   controls.target.set(pos.x,2,pos.z); camera.position.set(pos.x+4,6.5,pos.z+10.8); controls.update();
+}
+const previewPlaza=new URLSearchParams(location.search).get('plaza')==='1';
+if(previewPlaza){
+  const pid='HEX-025', button=document.getElementById('tmB');
+  TM.on=true; TM.b={...S.b,[pid]:{t:'plaza',lv:1}};
+  button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試';
+  const pos=plotPos(pid,TM.b[pid]);
+  controls.target.set(pos.x,2.1,pos.z); camera.position.set(pos.x+5.2,9.5,pos.z+12.5); controls.update();
 }
 renderCity();
 let airZ=0, airF=1;
