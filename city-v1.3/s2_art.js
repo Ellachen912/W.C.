@@ -80,6 +80,14 @@ function mainHall(){ const X=.6, Z=-1.3, W=3.3, D=1.7, H=1.3, Y=.1, fz=Z+D/2;
   for(const sx of [-1.35,.25]) cyl(.025,.025,H,STEEL,X+sx,Y,fz+.95,8);
   // 側面一道窄長窗、右邊高牆上香檳金的細線條
   rbox(.04,H*.8,.5,glassLit,X+W/2+.005,Y+.25,Z+.2,.003); for(let i=0;i<4;i++) rbox(.02,.02,D+.02,GOLD,X+W/2-.4,Y+.35+i*.3,Z,.002);
+  /* 12-07 家長：收邊原則（建築風格文件「二之一」）。現代建築的收邊要細、要直：牆頂白色壓頂、牆腳石材踢腳、懸挑板前緣加厚、上層量體底下黑鋼細線、側窗黑鋼框 */
+  const CAP=mat('#f6f5f1');
+  rbox(.96,.045,D+.06,CAP,X-W/2+.45,Y+.08+H,Z,.004); rbox(W-1.64,.045,D-.24,CAP,X-.05,Y+.08+H,Z-.15,.004);            // 左牆、門廳後牆的壓頂
+  rbox(.94,.11,D+.04,STONE2,X-W/2+.45,Y+.08,Z,.006); rbox(.84,.11,D+.04,STONE2,X+W/2-.4,Y+.08,Z,.006);                  // 牆腳石材踢腳
+  rbox(2.04,.1,.05,CAP,X-.55,Y+.08+H-.04,fz+1.075,.006); rbox(2.04,.015,.055,STEEL,X-.55,Y+.08+H-.045,fz+1.076,.002);   // 大屋簷前緣加厚＋黑鋼滴水線
+  rbox(2.42,.03,1.42,STEEL,X+.8,Y+.08+H+.005,Z-.1,.003);                                                               // 上層量體底下的黑鋼細線
+  for(const dz of [-.27,.27]) rbox(.05,H*.8+.04,.03,STEEL,X+W/2+.015,Y+.23,Z+.2+dz,.003);
+  for(const dy of [0,H*.8+.02]) rbox(.05,.03,.58,STEEL,X+W/2+.015,Y+.23+dy,Z+.2,.003);                                   // 側面窄長窗的黑鋼框
   return {X,Z,W,D,fz}; }
 function pool(x,z,w,d){ rbox(w+.16,.08,d+.16,STONE2,x,.1,z,.01); const wm=new THREE.Mesh(new THREE.BoxGeometry(w,.01,d),mat('#3d5f73',{roughness:.05,metalness:.3})); wm.position.set(x,.185,z); wm.receiveShadow=true; add(wm);
   for(let i=0;i<5;i++) rbox(.09,.012,.05,mat('#fff3d0',{emissive:new THREE.Color('#ffd98a'),emissiveIntensity:.6}),x-w/2+.2+i*(w-.4)/4,.18,z+d/2+.04,.004);   // 家長 11-28 15:30 燈會閃：原本燈埋在石邊裡、只露出前面一條細縫 → 整個放到石邊的上面   // 池邊地燈：放在石邊上，不要埋在水面裡（11-19 18:58 家長說燈會閃）
@@ -89,7 +97,9 @@ function pool(x,z,w,d){ rbox(w+.16,.08,d+.16,STONE2,x,.1,z,.01); const wm=new TH
 /* 古根漢式螺旋圓樓：白色環帶一圈比一圈寬，中間夾玻璃窗帶，頂上玻璃天窗 */
 function rotunda(x,z){ const g=grp(x,.1,z,0); let y=.06; rbox(2.3,.06,2.3,STONE2,0,0,0,.02,g);
   for(let i=0;i<4;i++){ const r=.7+i*.1, h=.34; const band=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r-.06,h,40,1,false),concM(2,.4)),g); band.position.y=y+h/2; band.castShadow=true;
-    const gl=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.1,r-.12,.1,40,1,true),glassLit),g); gl.position.y=y+h+.05; y+=h+.1; }
+    const gl=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.1,r-.12,.1,40,1,true),glassLit),g); gl.position.y=y+h+.05;
+    const lip=add(new THREE.Mesh(new THREE.CylinderGeometry(r+.025,r+.02,.035,40),mat('#f6f5f1')),g); lip.position.y=y+h-.012;   // 每一圈環帶頂上一條白色壓頂（收邊）
+    y+=h+.1; }
   const cap=add(new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,.05,40),mat('#f6f5f1')),g); cap.position.y=y+.02;
   const dome=add(new THREE.Mesh(new THREE.SphereGeometry(.62,32,12,0,Math.PI*2,0,Math.PI*.32),glassM),g); dome.position.y=y-.33; dome.scale.y=1;
   for(let i=0;i<12;i++){ const a=i/12*Math.PI*2, rib=add(new THREE.Mesh(new THREE.TorusGeometry(.62,.008,4,24,Math.PI*.32),mat(STEEL)),g); rib.position.y=y-.33; rib.rotation.set(0,a,Math.PI/2); rib.rotation.order='YZX'; }
