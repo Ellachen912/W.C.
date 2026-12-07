@@ -54,7 +54,7 @@ function sculptureFallback(){
   const jupiter=add(new THREE.Mesh(new THREE.SphereGeometry(.23,24,18),mat('#d8bd98',{roughness:.58})));jupiter.position.copy(core);
   jupiter.rotation.z=0;jupiter.userData.moving=true;
   const spot=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat('#a34b38',{roughness:.62})));
-  spot.scale.set(.055,.027,.009);spot.position.copy(core).add(V(.045,.09,.195));spot.userData.moving=true;
+  spot.scale.set(.055,.027,.009);spot.position.set(.045,.09,.195);spot.userData.moving=true;jupiter.add(spot);
   /* 四顆行星位於同一水平面，呈現柔和星體色；行星環仍保留各自傾角 */
   orbiter(-1.18,core.y,-1.02,.13,-.18,V(0,1,0),.105,.68,'#81b7c9');
   orbiter(-1.57,core.y,1.22,.17,-.72,V(0,1,0),.13,-.82,'#a18ebf');
@@ -64,7 +64,7 @@ function sculptureFallback(){
     for(const o of orbiters){o.phase+=o.speed*dt;o.pivot.quaternion.setFromAxisAngle(o.axis,o.phase);o.body.rotation.y+=o.spin*dt;}
     for(const r of coreRings){r.phase+=r.speed*dt;r.pivot.quaternion.setFromAxisAngle(r.axis,r.phase);}
     for(const e of electrons){e.phase+=e.speed*dt;e.path.rotation.z=e.phase;}
-    jupiter.rotation.z+=dt*.28;spot.rotation.z=jupiter.rotation.z;
+    jupiter.rotation.z+=dt*.28;
   });
 }
 function sculpture(){
