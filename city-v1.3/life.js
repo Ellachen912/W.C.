@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
 import { HAS } from './ambient.js?v=31';
-import { TALK, PEOPLE_TALK } from './texts.js?v=home2';
+import { TALK, PEOPLE_TALK } from './texts.js?v=plaza2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
 import { createVisits } from './visit.js?v=clip1';   /* 11-27 A-0：人物進建築 */

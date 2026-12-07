@@ -4,12 +4,12 @@ import {EXPLORE,complete} from './explore.js';
 import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
-import { TEXT } from './texts.js?v=home2';
+import { TEXT } from './texts.js?v=plaza2';
 import { duck, HAS } from './ambient.js?v=31';
-import { ZY } from './zy.js?v=plaza1';
+import { ZY } from './zy.js?v=plaza2';
 
 /* 建造選單的分類（同一類可能在好幾區） */
-const THUMB_V='1206a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
+const THUMB_V='1207a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home','plaza']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
   ['商業與生活',['market','mall','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
@@ -133,12 +133,11 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     const fact=textOf(r.t,'fact',lv), now=textOf(r.t,'lv',lv);
     openSheet(`<h2>${nameHtml(B,pid)}　Lv${lv} <button class="pen" id="pen" type="button" aria-label="改名字">✎</button></h2><div class="sub">${zt(r.t==='hall'?STAGES[lv]:'第 '+lv+' 級')}${r.name?'・本來叫'+esc(nameOfT(r.t)):''}</div><div class="lvs" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`
       
-      +(lv>=max?`<button class="go" disabled type="button">${zt('已經升到最高級了')}</button>`:`<button class="go${why?' soft':''}" id="goBtn" type="button">${why?'':UPI}${zt('升到')} Lv${lv+1}　${J} ${next}</button><div class="why">${zt(why)}${why?'<br><small>'+zt('點按鈕看看要先做什麼')+'</small>':''}</div>`)   /* 家長 11-14：升級按鈕放在最上面，不用滑到最下面 */
-      +moveBtnHtml(pid)+thumb(r.t,'card-building-icon')+`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
+      +(lv>=max?`<button class="go" disabled type="button">${zt('已經升到最高級了')}</button>`:`<button class="go${why?' soft':''}" id="goBtn" type="button">${why?'':UPI}${zt('升到')} Lv${lv+1}　${J} ${next}</button>`)   /* 家長 12-07：按鈕下面兩行說明、建築小圖示都不要 */   /* 家長 11-14：升級按鈕放在最上面，不用滑到最下面 */
+      +`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
     if($('exploreBtn')) $('exploreBtn').onclick=()=>exploreView(r.t,()=>openCard(pid,back)); $('exploreLog').onclick=()=>exploreLog(()=>openCard(pid,back));
     const gb=$('goBtn'); if(gb) gb.onclick=()=>why?needView(r.t,lv+1,pid):doUp(pid,back);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
     $('pen').onclick=()=>renameView(pid,()=>openCard(pid,back));
-    if($('mvBtn')) $('mvBtn').onclick=()=>startMove(pid);
   }
   function exploreView(t,back){const d=EXPLORE[t];if(!d)return;const answers=Math.random()<.5?[d.correct,d.wrong]:[d.wrong,d.correct];openSheet(`<h2>${ruby(d.role)}</h2><p>${ruby(d.fact)}</p><div class="fact">${ruby(d.question)}</div>${answers.map((a,i)=>`<button class="go alt" id="ex${i}">${ruby(a)}</button>`).join('')}<p id="exFeedback" aria-live="polite"></p>`,back);answers.forEach((a,i)=>{$('ex'+i).onclick=()=>{if(a!==d.correct){$('exFeedback').textContent='再想想看！';return;}complete(S,t);save();$('exFeedback').textContent='答對了！已記錄探索成果。';answers.forEach((_,j)=>$('ex'+j).disabled=true);};});}
   function exploreLog(back){const keys=Object.keys(EXPLORE).filter(t=>instances(S.b,t).length);openSheet(`<h2>${ruby('探索紀錄')}</h2><p>${keys.filter(t=>S.explore?.[t]).length} / ${keys.length}</p>${keys.map(t=>`<button class="go alt" data-ex="${t}">${S.explore?.[t]?'✓ ':''}${ruby(nameOfT(t))}</button>`).join('')}`,back);sheet.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exploreView(b.dataset.ex,()=>exploreLog(back)));}
@@ -239,20 +238,26 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   /* ---- 搬家／互換（家長 12-03）：免費。空地→搬過去；同一區的其他建築→兩邊對調。大小規則見 data.js 的 swapPlan ---- */
   let moving=null;
   const moveInfo=pid=>{ const e=emptyTargets(S.b,pid), w=swapTargets(S.b,pid); return {e,w,n:e.length+Object.keys(w).length}; };
-  function moveBtnHtml(pid){ if(!movable(S.b,pid)) return '';
-    const n=moveInfo(pid).n;
-    return n?`<button class="go alt" id="mvBtn" type="button">${zt('搬家')}</button>`:`<button class="go alt" id="mvBtn" type="button" disabled>${zt('搬家')}</button><div class="why">${zt('這一區沒有地方可以搬')}</div>`; }
   function moveHiList(info){ const out=new Set(info.e.map(x=>x.pid));
     for(const c in info.w) for(const k of info.w[c].to){ out.add(k); for(const x of S.b[k].occ||[]) out.add(x); const t=PLOTS[k]?.tile; if(t&&PLOTS[t+'-A']){ out.add(t+'-A'); out.add(t+'-B'); } }
     return [...out].filter(x=>PLOTS[x]); }
-  let mvTimer=0;
-  function cancelMove(){ if(!moving) return; clearInterval(mvTimer); moving=null; setHi([]); const b=$('mvCancel'); if(b) b.remove(); }
+  let mvTimer=0, picking=false;
+  function cancelMove(){ if(!moving&&!picking) return; clearInterval(mvTimer); moving=null; picking=false; setHi([]); const b=$('mvCancel'); if(b) b.remove(); $('bMove')?.classList.remove('on'); }
+  function cancelBtn(txt,fn){ let b=$('mvCancel'); if(!b){ b=document.createElement('button'); b.id='mvCancel'; b.type='button'; b.className='go alt';
+      b.style.cssText='position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:translateX(-50%);z-index:30;min-width:140px;padding:12px 22px;border:0;border-radius:16px;background:#fff;color:#3b3550;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);'; document.body.appendChild(b); }
+    b.style.display=''; b.innerHTML=zt(txt); b.onclick=fn; }
+  /* 家長 12-07 22:07：「搬家」移到下面，放在「建造」旁邊。按了以後可以搬的建築會發亮，點一棟選它，再點要搬去的地方 */
+  function pickMove(){ if(moving||picking){ cancelMove(); return; }
+    const list=Object.keys(S.b).filter(k=>movable(S.b,k)&&moveInfo(k).n);
+    if(!list.length){ toast('現在沒有可以搬的建築'); return; }
+    closeSheet(); picking=true; $('bMove')?.classList.add('on'); setHi(list,true); flyTo(null);
+    cancelBtn('不搬了',()=>cancelMove());
+    toast('點一棟發亮的建築，選要搬哪一棟'); }
   function startMove(pid){ const info=moveInfo(pid); if(!info.n) return;
     moving={pid,info}; closeSheet(); const hi=moveHiList(info); setHi(hi,true); flyTo(null);
-    let b=$('mvCancel'); if(!b){ b=document.createElement('button'); b.id='mvCancel'; b.type='button'; b.className='go alt';
-      b.style.cssText='position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%);z-index:30;min-width:140px;padding:12px 22px;border:0;border-radius:16px;background:#fff;color:#3b3550;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);'; document.body.appendChild(b); }
+    picking=false; $('bMove')?.classList.add('on');
     const poke=()=>{ for(const k of Object.keys(info.w)) bounce(k); }; poke(); mvTimer=setInterval(poke,1600);
-    b.innerHTML=zt('不搬了'); b.onclick=()=>{ cancelMove(); openCard(pid); };
+    cancelBtn('不搬了',()=>cancelMove());
     toast('點發亮的土地搬過去，或點發亮的建築和它對調'); }
   const namesHtml=list=>list.map(k=>nameHtml(S.b,k)).join(zt('、'));
   const thumbsHtml=list=>list.map(k=>thumb(S.b[k].t,'mvth')).join('');
@@ -268,11 +273,13 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
       setTimeout(()=>{ for(const k of Object.keys(S.b)) if(moved.includes(S.b[k].t)) bounce(k); },500); };
     $('swN').onclick=()=>{ closeSheet(); const m=$('mvCancel'); if(m) m.style.display=''; if(moving) setHi(moveHiList(moving.info),true); };
   }
-  function moveTap(pid){ if(!moving) return false;
-    if(pid===moving.pid){ const p=pid; cancelMove(); openCard(p); return true; }
+  function moveTap(pid){ if(picking){ if(movable(S.b,pid)&&moveInfo(pid).n){ setHi([]); startMove(pid); } else toast('這棟現在不能搬，點發亮的建築'); return true; }
+    if(!moving) return false;
+    if(pid===moving.pid){ cancelMove(); return true; }
     const plan=moving.info.w[pid]; if(plan){ setHi([]); confirmSwap(moving.pid,plan); return true; }
     return true; }
-  function moveTapPlot(pid){ if(!moving) return false;
+  function moveTapPlot(pid){ if(picking){ const occ=occupied(S.b)[pid]; if(occ) return moveTap(occ); toast('先點一棟發亮的建築'); return true; }
+    if(!moving) return false;
     const tl=x=>PLOTS[x]?.tile||x, half=PLOTS[pid]?.half&&TYPES[S.b[moving.pid].t].size==='half';
     const e=moving.info.e.find(x=>half?x.pid===pid:[x.pid,...x.occ].some(y=>tl(y)===tl(pid))); if(e){ doMoveEmpty(moving.pid,e); return true; }
     const occ=occupied(S.b)[pid]; if(occ) return moveTap(occ);
@@ -308,8 +315,9 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     if(eligible(t).length){ pickPlot(t); return; }
     if(unmet(S.b,t,1).length){ needView(t,1); return; }
     toast(TYPES[t].name+'現在沒有空地可以蓋'); }
-  { const bb=$('bBuild'); bb.innerHTML=bb.querySelector('svg').outerHTML+zt('建造'); $('bHome').innerHTML=zt('看全城'); }   /* 家長 11-14：主畫面按鈕加注音 */
-  $('bBuild').onclick=()=>menuCats();
+  { const bb=$('bBuild'); bb.innerHTML=bb.querySelector('svg').outerHTML+zt('建造'); $('bHome').innerHTML=zt('看全城'); $('bMove').innerHTML=zt('搬家'); }   /* 家長 11-14：主畫面按鈕加注音 */
+  $('bBuild').onclick=()=>{ cancelMove(); menuCats(); };
+  $('bMove').onclick=()=>pickMove();
   $('bHome').onclick=()=>{ closeSheet(); setHi([]); flyTo(null); };
 
   /* ---- 測試模式：點空地，選一種已經畫好的建築試蓋（不管前置、上限、木星） ---- */
@@ -417,5 +425,5 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   $('bStars').onclick=openStars;
   $('flagc').parentElement.onclick=()=>openLog();
 
-  return { needView, toast, ruby, refreshTop, tapFx, closeSheet, openCard, openPlot, testPlace, shiftView, pendingType:()=>pending, moveTap, moveTapPlot, isMoving:()=>!!moving, cancelMove, setTestPlace:f=>{ testPlaceFn=f; } };
+  return { needView, toast, ruby, refreshTop, tapFx, closeSheet, openCard, openPlot, testPlace, shiftView, pendingType:()=>pending, moveTap, moveTapPlot, isMoving:()=>!!moving||picking, cancelMove, setTestPlace:f=>{ testPlaceFn=f; } };
 }
