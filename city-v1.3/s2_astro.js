@@ -27,17 +27,6 @@ function surfMat(tex,rx,ry,o={}){ const t=tex.clone(); t.needsUpdate=true; t.rep
 const WALLM=surfMat(surf(WALL,{seamU:0,seamV:3,speck:1400,streak:60}),3,1);                       // 牆：細顆粒灰泥＋橫向板縫＋雨痕
 const WALLB=surfMat(surf(WALL,{seamU:2,seamV:2,speck:1400,streak:40}),1,1);                       // 方牆
 const DOMEM=surfMat(surf(DOME,{seamU:12,seamV:5,speck:900,rivet:true,seam:'rgba(70,64,96,.5)'}),1,1,{rough:.4,metal:.18,bump:1.2});   // 圓頂：金屬板縫＋鉚釘
-/* 12-05 家長：綠色雨棚質感還是不夠，參考磚瓦：做成一排排魚鱗瓦片（顏色照舊 LAV） */
-function tileTex(base,dark,light,rows=7,cols=8){
-  return canvasTex((g,s)=>{ g.fillStyle=dark; g.fillRect(0,0,s,s); let r=11; const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
-    const h=s/rows, w=s/cols;
-    for(let j=-1;j<rows;j++) for(let i=-1;i<=cols;i++){ const x=(i+(j%2?.5:0))*w+w/2, y=j*h+h*.5; const v=(rnd()-.5)*22;
-      g.fillStyle=base; g.beginPath(); g.moveTo(x-w/2,y-h*.5); g.lineTo(x+w/2,y-h*.5); g.lineTo(x+w/2,y+h*.25); g.arc(x,y+h*.25,w/2,0,Math.PI); g.closePath(); g.fill();
-      g.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.abs(v)/160})`; g.fill();
-      g.strokeStyle=dark; g.lineWidth=2.2; g.stroke();
-      g.strokeStyle=light; g.lineWidth=1.4; g.beginPath(); g.arc(x,y+h*.25-1.5,w/2-3,.25,Math.PI-.25); g.stroke(); } });
-}
-const TILEM=surfMat(tileTex(LAV,LAVD,'rgba(255,255,255,.28)'),2,1.3,{bump:2.4,rough:.7});
 const em=(c,i=.6)=>mat(c,{emissive:new THREE.Color(c),emissiveIntensity:i});
 
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
@@ -63,17 +52,29 @@ function wallSign(txt,w,x,y,z,ry=0,parent){ const g=new THREE.Group(); g.positio
 function monument(txt,x,z,w=1.5){ rbox(w+.3,.42,.32,'#d9d2e2',x,.09,z,.04); rbox(w+.36,.06,.38,LAVD,x,.51,z,.02); wallSign(txt,w,x,.31,z+.17); star(x+w/2+.02,.62,z+.02,.12); }
 
 /* 觀測圓頂：圓筒牆＋半球頂，圓頂開一條縫、望遠鏡從縫裡伸出來 */
+/* 12-07 家長：建築要有「邊、榫」才好看。參考真的天文台（Griffith、Palomar）：
+   圓頂是一條條凸起的金屬立縫、頂上有收口蓋、底下有一圈滴水邊；圓牆頂上是有厚度的石頭簷口（往外凸、分兩三層）；
+   牆面用淺色壁柱分段；入口大廳有台基、轉角柱、屋簷下一條線腳、門口台階。顏色都用原本的。 */
+const TRIMC='#e4dfeb';
+function cornice(r,y,parent){   // 圓牆頂上的簷口：腰帶 → 往外斜的線腳 → 頂蓋
+  cyl(r+.025,r+.025,.06,LAV,0,y,0,48,parent); cyl(r+.1,r+.035,.07,LAV,0,y+.06,0,48,parent); cyl(r+.115,r+.115,.03,LAVD,0,y+.13,0,48,parent); }
+function domeSeams(r,y,sy,n,parent,skip){   // 金屬立縫：從底到頂一條條凸起的細肋，頂上收口蓋，底下滴水邊
+  const m=mat('#ddd8e6',{roughness:.45,metalness:.15});
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; if(skip&&skip(a)) continue; const rib=add(new THREE.Mesh(new THREE.TorusGeometry(r+.006,.011,5,32,Math.PI/2),m),parent); rib.position.y=y; rib.scale.y=sy; rib.rotation.y=a; }
+  const ring=add(new THREE.Mesh(new THREE.TorusGeometry(r+.012,.022,6,48),mat(LAV)),parent); ring.rotation.x=Math.PI/2; ring.position.y=y+.01;
+  cyl(r*.13,r*.17,.05,'#ddd8e6',0,y+r*sy-.025,0,24,parent); }
 function obsDome(x,y,z,r,h,ry=0,door=true,parent){ const g=grp(x,y,z,ry,parent);
-  cyl(r+.07,r+.09,.12,LAVD,0,0,0,40,g); cyl(r,r,h,WALLM,0,.12,0,40,g); cyl(r+.03,r+.03,.1,LAV,0,.12+h-.12,0,40,g);
+  cyl(r+.07,r+.09,.12,LAVD,0,0,0,40,g); cyl(r,r,h,WALLM,0,.12,0,40,g); cornice(r,.12+h-.16,g);
   const dg=new THREE.Group(); dg.position.y=.12+h; g.add(dg);
   const dome=add(new THREE.Mesh(new THREE.SphereGeometry(r,40,20,0,Math.PI*2,0,Math.PI/2),DOMEM),dg);
   const sl=add(new THREE.Mesh(new THREE.SphereGeometry(r+.012,24,16,Math.PI/2-.16,.32,.05,Math.PI/2-.05),mat(SLIT,{side:THREE.DoubleSide})),dg);   // 開縫（朝 +z）
+  domeSeams(r,0,1,16,dg,a=>Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)))<.32);   // 立縫避開開縫
   for(const s of [-1,1]){ const rail=add(new THREE.Mesh(new THREE.TorusGeometry(r+.02,.025,6,40,Math.PI/2),mat(LAV)),dg); rail.rotation.y=-Math.PI/2+s*.17; }   // 開縫兩邊的紫色滑軌
   const tg=new THREE.Group(); tg.position.set(0,.05,0); tg.rotation.x=.75; dg.add(tg);   // 望遠鏡（白色鏡筒、紫色環、金色鏡口）
   const tl=r*1.3; cyl(r*.15,r*.19,tl,'#fbfaf6',0,0,0,20,tg); cyl(r*.2,r*.2,.07,LAV,0,tl*.55,0,20,tg); cyl(r*.17,r*.17,.05,LAVD,0,tl,0,20,tg); cyl(r*.12,r*.12,.02,'#2b2840',0,tl+.04,0,20,tg);
   sphere(.06,GOLD,0,r+.04,0,{metalness:.5,roughness:.3},dg);
-  if(door){ rbox(.42,.62,.12,LAVD,0,.12,r-.02,.03,g); rbox(.34,.54,.04,LAV,0,.14,r+.04,.02,g); sphere(.025,GOLD,.11,.42,r+.07,{},g); star(0,.86,r+.03,.1,0,g); }
-  for(const a of [-.9,.9,Math.PI-.6,Math.PI+.6]){ const w=rbox(.22,.26,.05,'#a8dcf0',Math.sin(a)*(r-.01),.12+h*.42,Math.cos(a)*(r-.01),.02,g); w.material=glassMat; w.rotation.y=a; const f=rbox(.3,.05,.08,LAV,Math.sin(a)*(r+.01),.12+h*.42-.04,Math.cos(a)*(r+.01),.01,g); f.rotation.y=a; }
+  if(door){ rbox(.42,.62,.12,LAVD,0,.12,r-.02,.03,g); rbox(.34,.54,.04,LAV,0,.14,r+.04,.02,g); sphere(.025,GOLD,.11,.42,r+.07,{},g); rbox(.56,.04,.2,LAVD,0,.76,r+.06,.015,g); rbox(.6,.05,.3,'#e8e3ee',0,.09,r+.14,.015,g); star(0,.94,r+.03,.1,0,g); }   // 門上小雨遮、門口一階石階
+  for(const a of [-.9,.9,Math.PI-.6,Math.PI+.6]){ const w=rbox(.22,.26,.05,'#a8dcf0',Math.sin(a)*(r-.01),.12+h*.42,Math.cos(a)*(r-.01),.02,g); w.material=glassMat; w.rotation.y=a; const f=rbox(.3,.05,.08,LAV,Math.sin(a)*(r+.01),.12+h*.42-.04,Math.cos(a)*(r+.01),.01,g); f.rotation.y=a; const hd=rbox(.28,.035,.06,LAV,Math.sin(a)*(r+.005),.12+h*.42+.26,Math.cos(a)*(r+.005),.01,g); hd.rotation.y=a; }
   return {g,dg,tg};
 }
 /* 小屋：Lv1 精緻小木屋（瓦片屋頂、圓窗、小門廊、百葉窗、轉角石、門燈）→ Lv2 高科技研究小屋（二樓玻璃帶、金屬板、屋頂小圓頂、碟形天線、太陽能板、紫色燈條）→ Lv3 研究塔（再加一層、大一點的圓頂、更高的天線） */
@@ -157,13 +158,18 @@ function radioDish(x,z,r=.95,spin=false){ const g=grp(x,0,z);
 
 /* 星象館：大圓頂、矮圓牆、前面有入口大廳和招牌 */
 function planetarium(x,z,r){ const g=grp(x,0,z);
-  cyl(r+.12,r+.16,.14,LAVD,0,.09,0,48,g); cyl(r,r,.85,WALLM,0,.23,0,48,g); cyl(r+.03,r+.03,.12,LAV,0,.96,0,48,g);
-  for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.6) continue; rbox(.36,.4,.04,'#a8dcf0',Math.sin(a)*(r+.01),.45,Math.cos(a)*(r+.01),.02,g).rotation.y=a; }
+  cyl(r+.12,r+.16,.14,LAVD,0,.09,0,48,g); cyl(r,r,.85,WALLM,0,.23,0,48,g); cornice(r,.92,g);
+  for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.6) continue; rbox(.36,.4,.04,'#a8dcf0',Math.sin(a)*(r+.01),.45,Math.cos(a)*(r+.01),.02,g).rotation.y=a;
+    rbox(.44,.05,.08,LAV,Math.sin(a)*(r+.02),.41,Math.cos(a)*(r+.02),.01,g).rotation.y=a; rbox(.4,.04,.06,LAV,Math.sin(a)*(r+.015),.86,Math.cos(a)*(r+.015),.01,g).rotation.y=a;   // 窗台、窗楣
+    const b=a+Math.PI/12; if(Math.abs(Math.atan2(Math.sin(b),Math.cos(b)))>.75) rbox(.1,.7,.05,TRIMC,Math.sin(b)*(r+.01),.23,Math.cos(b)*(r+.01),.015,g).rotation.y=b; }   // 窗和窗中間的壁柱
   const d=add(new THREE.Mesh(new THREE.SphereGeometry(r,48,24,0,Math.PI*2,0,Math.PI/2),DOMEM),g); d.position.y=1.08; d.scale.y=.82;
-  for(let i=0;i<8;i++){ const rib=add(new THREE.Mesh(new THREE.TorusGeometry(r+.005,.022,6,40,Math.PI/2),mat('#e2deeb')),g); rib.position.y=1.08; rib.scale.y=.82; rib.rotation.y=i*Math.PI/4; }
+  domeSeams(r,1.08,.82,24,g);
   sphere(.12,GOLD,0,1.08+r*.82+.06,0,{metalness:.5,roughness:.3},g); star(0,1.08+r*.82+.18,0,.16,0,g);
   // 入口大廳：玻璃門、紫色雨棚、招牌嵌在大廳牆上
-  const lz=r-.15; rbox(2.1,1.15,1.0,WALLB,0,.23,lz+.35,.05,g); rbox(2.2,.12,1.1,TILEM,0,1.38,lz+.35,.03,g);
+  const lz=r-.15; rbox(2.24,.16,1.12,'#d9d2e2',0,.09,lz+.37,.02,g); rbox(2.1,1.15,1.0,WALLB,0,.23,lz+.35,.05,g); rbox(2.2,.12,1.1,LAV,0,1.38,lz+.35,.03,g);
+  rbox(2.14,.07,1.04,LAVD,0,1.31,lz+.35,.01,g); rbox(2.26,.03,1.16,LAVD,0,1.5,lz+.35,.01,g);   // 屋簷下一條深色線腳、屋頂收邊
+  for(const s of [-1,1]) rbox(.16,1.08,.16,TRIMC,s*1.0,.23,lz+.82,.02,g);   // 正面兩個轉角壁柱
+  rbox(1.5,.07,.62,'#e8e3ee',0,.09,lz+1.12,.015,g); rbox(1.3,.07,.4,'#e8e3ee',0,.16,lz+1.02,.015,g);   // 門口兩階台階   /* 12-07 家長：魚鱗瓦像龜殼花、排列不好看 → 改回原本的平頂 */
   rbox(1.0,.62,.04,'#a8dcf0',0,.25,lz+.86,.02,g).material=glassMat; rbox(.04,.62,.05,LAVD,0,.25,lz+.87,.01,g); rbox(1.08,.05,.06,LAVD,0,.86,lz+.87,.01,g);
   rbox(1.3,.06,.45,LAVD,0,.78,lz+1.07,.02,g); for(const s of [-1,1]) cyl(.035,.035,.55,'#d5d0de',s*.58,.23,lz+1.24,8,g);
   wallSign('木星天文館',1.3,0,1.08,lz+.86,0,g);   // 招牌嵌在雨棚上方的牆上
