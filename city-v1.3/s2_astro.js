@@ -27,17 +27,6 @@ function surfMat(tex,rx,ry,o={}){ const t=tex.clone(); t.needsUpdate=true; t.rep
 const WALLM=surfMat(surf(WALL,{seamU:0,seamV:3,speck:1400,streak:60}),3,1);                       // 牆：細顆粒灰泥＋橫向板縫＋雨痕
 const WALLB=surfMat(surf(WALL,{seamU:2,seamV:2,speck:1400,streak:40}),1,1);                       // 方牆
 const DOMEM=surfMat(surf(DOME,{seamU:12,seamV:5,speck:900,rivet:true,seam:'rgba(70,64,96,.5)'}),1,1,{rough:.4,metal:.18,bump:1.2});   // 圓頂：金屬板縫＋鉚釘
-/* 12-05 家長：綠色雨棚質感還是不夠，參考磚瓦：做成一排排魚鱗瓦片（顏色照舊 LAV） */
-function tileTex(base,dark,light,rows=7,cols=8){
-  return canvasTex((g,s)=>{ g.fillStyle=dark; g.fillRect(0,0,s,s); let r=11; const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
-    const h=s/rows, w=s/cols;
-    for(let j=-1;j<rows;j++) for(let i=-1;i<=cols;i++){ const x=(i+(j%2?.5:0))*w+w/2, y=j*h+h*.5; const v=(rnd()-.5)*22;
-      g.fillStyle=base; g.beginPath(); g.moveTo(x-w/2,y-h*.5); g.lineTo(x+w/2,y-h*.5); g.lineTo(x+w/2,y+h*.25); g.arc(x,y+h*.25,w/2,0,Math.PI); g.closePath(); g.fill();
-      g.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.abs(v)/160})`; g.fill();
-      g.strokeStyle=dark; g.lineWidth=2.2; g.stroke();
-      g.strokeStyle=light; g.lineWidth=1.4; g.beginPath(); g.arc(x,y+h*.25-1.5,w/2-3,.25,Math.PI-.25); g.stroke(); } });
-}
-const TILEM=surfMat(tileTex(LAV,LAVD,'rgba(255,255,255,.28)'),2,1.3,{bump:2.4,rough:.7});
 const em=(c,i=.6)=>mat(c,{emissive:new THREE.Color(c),emissiveIntensity:i});
 
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
@@ -163,7 +152,7 @@ function planetarium(x,z,r){ const g=grp(x,0,z);
   for(let i=0;i<8;i++){ const rib=add(new THREE.Mesh(new THREE.TorusGeometry(r+.005,.022,6,40,Math.PI/2),mat('#e2deeb')),g); rib.position.y=1.08; rib.scale.y=.82; rib.rotation.y=i*Math.PI/4; }
   sphere(.12,GOLD,0,1.08+r*.82+.06,0,{metalness:.5,roughness:.3},g); star(0,1.08+r*.82+.18,0,.16,0,g);
   // 入口大廳：玻璃門、紫色雨棚、招牌嵌在大廳牆上
-  const lz=r-.15; rbox(2.1,1.15,1.0,WALLB,0,.23,lz+.35,.05,g); rbox(2.2,.12,1.1,TILEM,0,1.38,lz+.35,.03,g);
+  const lz=r-.15; rbox(2.1,1.15,1.0,WALLB,0,.23,lz+.35,.05,g); rbox(2.2,.12,1.1,LAV,0,1.38,lz+.35,.03,g);   /* 12-07 家長：魚鱗瓦像龜殼花、排列不好看 → 改回原本的平頂 */
   rbox(1.0,.62,.04,'#a8dcf0',0,.25,lz+.86,.02,g).material=glassMat; rbox(.04,.62,.05,LAVD,0,.25,lz+.87,.01,g); rbox(1.08,.05,.06,LAVD,0,.86,lz+.87,.01,g);
   rbox(1.3,.06,.45,LAVD,0,.78,lz+1.07,.02,g); for(const s of [-1,1]) cyl(.035,.035,.55,'#d5d0de',s*.58,.23,lz+1.24,8,g);
   wallSign('木星天文館',1.3,0,1.08,lz+.86,0,g);   // 招牌嵌在雨棚上方的牆上
