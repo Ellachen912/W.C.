@@ -84,7 +84,7 @@ function sculpture(){
   const fallback=new THREE.Group();fallback.userData.moving=true;host.add(fallback);
   sculptureFallback();
   for(const child of [...host.children]) if(!before.has(child)&&child!==fallback) fallback.attach(child);
-  const url=new URL('./models/plaza-planetary-sculpture.glb?v=jupiter-rings-stable-v12',import.meta.url).href;
+  const url=new URL('./models/plaza-planetary-sculpture.glb?v=night-patterns-v13',import.meta.url).href;
   new GLTFLoader().load(url,gltf=>{
     if(!host.parent)return;
     const model=gltf.scene;
