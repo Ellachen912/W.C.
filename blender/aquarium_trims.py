@@ -64,7 +64,6 @@ tube('Tank cove',offset(rr,.04),1.08,.05,PALE,res=3)
 # 3) 水池：圓弧壓頂＋外圈波浪青綠飾帶（流線）
 wat=G['water']; wx=[p[0] for p in wat]; wy=[p[1] for p in wat]; cx,cy=(min(wx)+max(wx))/2,(min(wy)+max(wy))/2; rx,ry=(max(wx)-min(wx))/2,(max(wy)-min(wy))/2
 tube('Pool coping',ellipse(cx,cy,rx+.13,ry+.13,120),.185,.05,PALE,res=3)
-flat_ring('Pool wave inlay',ellipse(cx,cy,rx+.3,ry+.3,240,.035,14),ellipse(cx,cy,rx+.37,ry+.37,240,.035,14),.112,TEAL)
-flat_ring('Pool wave inlay 2',ellipse(cx,cy,rx+.42,ry+.42,240,.03,14,math.pi),ellipse(cx,cy,rx+.46,ry+.46,240,.03,14,math.pi),.111,DTEAL)
+# 12-07 家長：水池外圈兩道波浪飾帶不要
 bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_yup=True,export_apply=True)
 print('center',cx,cy,rx,ry,'tank',x0,x1,y0,y1)
