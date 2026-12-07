@@ -941,7 +941,7 @@ if(previewAquarium){
 const previewPlaza=new URLSearchParams(location.search).get('plaza')==='1';
 if(previewPlaza){
   const pid='HEX-025', button=document.getElementById('tmB');
-  TM.on=true; TM.b={[pid]:{t:'plaza',lv:1}};
+  TM.on=true; TM.b={...S.b,[pid]:{t:'plaza',lv:1}};
   button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試';
   const pos=plotPos(pid,TM.b[pid]);
   controls.target.set(pos.x,2.1,pos.z); camera.position.set(pos.x+5.2,9.5,pos.z+12.5); controls.update();
