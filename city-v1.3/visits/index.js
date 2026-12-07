@@ -7,5 +7,6 @@ export const LIST=['bakery',
   'art','bank','bookstore','temple','market','nightmarket',   // B-3
   'park','home','pier','garden','orchard','tea','ranch','agri',   // B-4
   'power','water','sewage','trash','train','gym','observatory',   // B-5
-  'dino','zoo','aquarium','music','mall','airport',   // 12-03 百貨飯店；12-02 恐龍博物館、動物園（站著看）
+  'dino','zoo','aquarium','music','mall','airport',
+  'plaza',   // 12-07 市民廣場   // 12-03 百貨飯店；12-02 恐龍博物館、動物園（站著看）
 ];

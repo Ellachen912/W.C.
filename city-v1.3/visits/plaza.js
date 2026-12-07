@@ -1,0 +1,21 @@
+/* 市民廣場（s2_plaza.js，整格，1 級；家長 12-07 23:01 要居民也會去）。
+   座標：格子中心為原點、正門朝 +z。地面六角半徑 3.9，每一邊中間的花台之間有入口（花台在邊的 ±1.25，寬 1.02）。
+   中間的行星雕塑底座半徑約 0.6，上面的軌道環很高（4 以上），人站在半徑 1.1～1.3 的地方抬頭看。
+   路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
+const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];
+const door=[0,3.38], walkIn=[[0,2.6],[0,1.7]], back=walkIn.slice().reverse();
+const look=a=>({at:P(a),act:'look',face:[0,0],sec:[8,14]});
+// 繞雕塑：右邊、後面、左邊三個點，路線沿著圓走過去
+const arc=(a0,a1,n=4)=>Array.from({length:n},(_,i)=>P(a0+(a1-a0)*(i+1)/n));
+const ring=a=>({...look(a),go:[P(0),...arc(0,a)]});
+const vip=['市長','Avery'];
+export default {t:'plaza',lv:{1:{groups:{
+  front:{who:'*',no:['清潔隊員',...vip],max:3,door,in:walkIn,out:back,
+    stay:[look(0),look(.5),look(-.5)]},
+  around:{who:'*',no:['清潔隊員','嬰兒車',...vip],max:2,door,in:walkIn,out:back,
+    stay:[ring(Math.PI*.6),ring(Math.PI),ring(-Math.PI*.6)]},
+  kids:{who:['小孩','小女孩'],no:vip,max:2,door,in:walkIn,out:back,
+    stay:[{at:[1.1,2.5],act:'crouch',face:[1.25,3.08],sec:[6,10]},{at:[-1.1,2.5],act:'crouch',face:[-1.25,3.08],sec:[6,10]}]},   // 蹲下來看花台
+  sweep:{who:['清潔隊員'],max:1,door,in:walkIn,out:back,stay:[{at:[.9,2.0],act:'sweep',face:[0,1.2]}]},
+  vip:{who:vip,max:2,door,in:walkIn,out:back,stay:[look(.35),look(-.35)]},
+}}}};
