@@ -7,8 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const IVORY='#e9e6de', DARK='#535d62', GREEN='#83ae75';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-const core=V(0,2.34,-.1);
-const orbiters=[], electrons=[];
+const core=V(0,5.78,-.1);
+const orbiters=[], electrons=[], coreRings=[];
 function orbit(radius,tube,center,normal,material){
   const m=add(new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,48),material));
   m.position.copy(center);m.quaternion.setFromUnitVectors(V(0,0,1),normal.clone().normalize());return m;
@@ -33,28 +33,38 @@ function pointOnOrbit(normal,r,phase){
 }
 function sculptureFallback(){
   const stone=mat(IVORY,{roughness:.84});
-  const pedestal=add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.78,1.72,3,1),stone));
-  pedestal.rotation.y=Math.PI/6;pedestal.position.set(0,.95,-.1);pedestal.castShadow=true;pedestal.receiveShadow=true;
-  const orbitMat=mat('#49463f',{roughness:.55,metalness:.25});
+  const pedestal=add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.78,5.16,3,1),stone));
+  pedestal.rotation.y=Math.PI/6;pedestal.position.set(0,2.67,-.1);pedestal.castShadow=true;pedestal.receiveShadow=true;
+  const orbitMat=mat('#c7a25d',{roughness:.38,metalness:.55});
   const specs=[
-    {n:V(0,1,.15),phase:0,speed:.9},
-    {n:V(.82,.22,.42),phase:2.15,speed:-.72},
-    {n:V(-.68,.48,.38),phase:4.2,speed:.62}
+    {n:V(0,1,.15),phase:0,ringSpeed:.13,beadSpeed:.52},
+    {n:V(.82,.22,.42),phase:2.15,ringSpeed:.10,beadSpeed:.43},
+    {n:V(-.68,.48,.38),phase:4.2,ringSpeed:.08,beadSpeed:.35}
   ];
   for(const o of specs){
-    orbit(.68,.018,core,o.n,orbitMat);
-    const m=add(new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(DARK,{roughness:.42,metalness:.12})));
-    m.userData.moving=true;electrons.push({mesh:m,normal:o.n,phase:o.phase,speed:o.speed});m.position.copy(pointOnOrbit(o.n,.68,o.phase));
+    const pivot=new THREE.Group();pivot.position.copy(core);pivot.userData.moving=true;ROOT.add(pivot);
+    const frame=new THREE.Group();frame.quaternion.setFromUnitVectors(V(0,0,1),o.n.clone().normalize());pivot.add(frame);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.68,.018,8,48),orbitMat);ring.userData.moving=true;frame.add(ring);
+    const axis=o.n.clone().cross(Math.abs(o.n.y)>.9?V(1,0,0):V(0,1,0)).normalize();
+    coreRings.push({pivot,axis,phase:0,speed:o.ringSpeed});
+    const beadPath=new THREE.Group();frame.add(beadPath);
+    const bead=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat(DARK,{roughness:.42,metalness:.12}));bead.position.set(.68,0,0);bead.userData.moving=true;beadPath.add(bead);
+    electrons.push({path:beadPath,phase:o.phase,speed:o.beadSpeed});
   }
-  add(new THREE.Mesh(new THREE.SphereGeometry(.23,20,16),mat('#d8bd98',{roughness:.58}))).position.copy(core);
-  /* 四顆行星都在與廣場地面平行的同一軌道面，公轉方向一致；行星環仍保留不同傾角 */
-  orbiter(-1.18,2.34,-1.02,.13,-.18,V(0,1,0),.105,.68);
-  orbiter(-1.57,2.34,1.22,.17,-.72,V(0,1,0),.13,-.82);
-  orbiter(1.72,2.34,-1.20,.22,-.28,V(0,1,0),.085,.55);
-  orbiter(2.17,2.34,1.52,.34,0,V(0,1,0),.065,-.42);
+  const jupiter=add(new THREE.Mesh(new THREE.SphereGeometry(.23,24,18),mat('#d8bd98',{roughness:.58})));jupiter.position.copy(core);
+  jupiter.rotation.z=0;jupiter.userData.moving=true;
+  const spot=add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat('#a34b38',{roughness:.62})));
+  spot.scale.set(.055,.027,.009);spot.position.copy(core).add(V(.045,.09,.195));spot.userData.moving=true;
+  /* 四顆行星位於同一水平面，呈現柔和星體色；行星環仍保留各自傾角 */
+  orbiter(-1.18,core.y,-1.02,.13,-.18,V(0,1,0),.105,.68,'#81b7c9');
+  orbiter(-1.57,core.y,1.22,.17,-.72,V(0,1,0),.13,-.82,'#a18ebf');
+  orbiter(1.72,core.y,-1.20,.22,-.28,V(0,1,0),.085,.55,'#83b996');
+  orbiter(2.17,core.y,1.52,.34,0,V(0,1,0),.065,-.42,'#c99b66');
   anims.push((_,dt)=>{
     for(const o of orbiters){o.phase+=o.speed*dt;o.pivot.quaternion.setFromAxisAngle(o.axis,o.phase);o.body.rotation.y+=o.spin*dt;}
-    for(const e of electrons){e.phase+=e.speed*dt;e.mesh.position.copy(pointOnOrbit(e.normal,.68,e.phase));e.mesh.rotation.y+=dt*.7;}
+    for(const r of coreRings){r.phase+=r.speed*dt;r.pivot.quaternion.setFromAxisAngle(r.axis,r.phase);}
+    for(const e of electrons){e.phase+=e.speed*dt;e.path.rotation.z=e.phase;}
+    jupiter.rotation.z+=dt*.28;spot.rotation.z=jupiter.rotation.z;
   });
 }
 function sculpture(){
@@ -63,7 +73,7 @@ function sculpture(){
   const fallback=new THREE.Group();fallback.userData.moving=true;host.add(fallback);
   sculptureFallback();
   for(const child of [...host.children]) if(!before.has(child)&&child!==fallback) fallback.attach(child);
-  const url=new URL('./models/plaza-planetary-sculpture.glb?v=jupiter-cloudbands-v10',import.meta.url).href;
+  const url=new URL('./models/plaza-planetary-sculpture.glb?v=jupiter-cloudbands-v11',import.meta.url).href;
   new GLTFLoader().load(url,gltf=>{
     if(!host.parent)return;
     const model=gltf.scene;
