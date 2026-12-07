@@ -138,12 +138,13 @@ export function createVisits(o){
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   function startPair(m,a,pid){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
-    if(active().length>4) return false;
-    let pids=pid?[pid]:Object.keys(B).filter(p=>FILES[B[p].t]&&(night()<=.5||NIGHT_OK.includes(B[p].t))&&countB(p)===0&&(h=>h&&Math.hypot(h.x-mp.x,h.z-mp.z)<7)(hexOf(p)));   /* 市長走得慢：只去附近的 */
-    for(const p of pids.sort(()=>Math.random()-.5)){ for(const [gn,G] of pairGroups(p,m,a,rain).sort(()=>Math.random()-.5)){
+    /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元 → 不管居民多少人都可以出門、去的範圍放大 */
+    let pids=pid?[pid]:Object.keys(B).filter(p=>FILES[B[p].t]&&(night()<=.5||NIGHT_OK.includes(B[p].t))&&(h=>h&&Math.hypot(h.x-mp.x,h.z-mp.z)<10)(hexOf(p)));   /* 市長走得慢：只去附近的 */
+    const lastP=m._lastPair; pids.sort((x,y)=>(x===lastP)-(y===lastP)||Math.random()-.5);   /* 剛去過的放最後，每次去不一樣的地方 */
+    for(const p of pids){ for(const [gn,G] of pairGroups(p,m,a,rain).sort(()=>Math.random()-.5)){
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
       a.vis=va; const sec=rnd(...vm.sec); vm.sec=va.sec=[sec,sec]; va.t=-.6;   /* 一樣久；Avery 跟在市長後面 */
-      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } return gn; } }
+      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; return gn; } }
     return false; }
 
   /* ---------- 每一格：一個人的這一趟 ---------- */
@@ -295,7 +296,7 @@ export function createVisits(o){
   const stats=()=>({files:Object.keys(FILES),visits:active().map(w=>({who:role(w)||w.P.kind,pid:w.vis.pid,g:w.vis.gname,phase:w.vis.phase,act:w.vis.act,y:+w.P.obj.position.y.toFixed(3),vis:w.P.obj.visible,fade:!!w.P._fm})),soc:SOC.map(s=>s.kind),rolls,greets,free:walkers.filter(freeW).length});
   const trace=()=>active().map(w=>({g:w.vis.gname,ph:w.vis.phase,i:w.vis.i,n:w.vis.pts.length,bi:w.vis.bi,p:w.P.obj.position.toArray().map(x=>+x.toFixed(2)),hold:w.hold,wait:w.wait,wave:w.wave,soc:!!w.soc}));
   /* ---------- 市長一個人去市政廳：進辦公室，或在門口廣場跟一個居民握手（家長 11-28 00:02） ---------- */
-  function startSolo(m,want){ const B=curB(), mp=m.P.obj.position, rain=o.rain(); if(active().length>4||night()>.5) return false;
+  function startSolo(m,want){ const B=curB(), mp=m.P.obj.position, rain=o.rain(); if(night()>.5) return false;   /* 12-07：市長不受居民人數上限影響 */
     const pid=Object.keys(B).find(p=>B[p].t==='hall'&&FILES.hall); if(!pid) return false; const h=hexOf(pid); if(!h||Math.hypot(h.x-mp.x,h.z-mp.z)>9) return false;
     const L=lvOf(FILES.hall,B[pid].lv); if(!L) return false;
     const names=(want?[want]:rain?['mayorOffice']:Math.random()<.5?['mayorGreeting','mayorOffice']:['mayorOffice','mayorGreeting']).filter(n=>L.groups[n]&&countG(pid,n)===0);

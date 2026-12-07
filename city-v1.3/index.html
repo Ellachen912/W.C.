@@ -72,7 +72,7 @@ body{background:linear-gradient(var(--sky-top),var(--sky-low) 65%);font-family:v
 .row.dim{opacity:.55}
 .row.pick{outline:3px solid var(--accent)}
 .row button:disabled{background:#d9d4e3;color:#7d7791}
-.sheet p.now{background:#fff6e8;border-radius:12px;padding:6px 12px}
+.sheet p.now{background:#fff6e8;border-radius:12px;padding:6px 12px}.vipRow{background:#fff6e8;border-radius:14px;padding:6px 12px 10px;margin:8px 0}.sheet p.vipT{font-size:19px;font-weight:700;margin:4px 0 8px}
 .pen{font:inherit;font-size:16px;width:34px;height:34px;border:0;border-radius:50%;background:#f1eef7;color:var(--ink);cursor:pointer;vertical-align:middle;margin-left:4px}
 .sw{min-width:64px}.sw:not(.on){background:#d9d4e3!important;color:var(--ink)!important}
 /* 注音：國字右邊直排注音，聲調在右邊、輕聲點在上面（和 tools/zhuyin.py 的圖卡一樣） */
@@ -155,9 +155,11 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 #tp .tr{display:flex;flex-direction:column;gap:2px}#tp .tr>div{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
 #tp button{font:inherit;font-size:12px;min-height:30px;min-width:32px;padding:0 6px;border:0;border-radius:10px;background:#f1eef7;color:var(--ink);cursor:pointer}
 .toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:#3b3550;color:#fff;border-radius:16px;padding:10px 18px;font-size:17px;display:none;max-width:90vw;text-align:center}
-#tmB{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 64px);font:inherit;font-size:14px;min-height:34px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.88);color:var(--ink);box-shadow:0 4px 12px rgba(59,53,80,.18);cursor:pointer;z-index:6}
+#vipB{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 64px);z-index:6;font:inherit;font-size:17px;font-weight:700;min-height:44px;padding:0 14px 0 8px;border:0;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgba(59,53,80,.16);display:flex;align-items:center;gap:6px;cursor:pointer}
+#vipB .vf{width:30px;height:30px;border-radius:50%;background:#f7882a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+#tmB{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 116px);font:inherit;font-size:14px;min-height:34px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.88);color:var(--ink);box-shadow:0 4px 12px rgba(59,53,80,.18);cursor:pointer;z-index:6}
 #tmB.on{background:#3b3550;color:#fff}
-#tmW{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);display:none;flex-wrap:wrap;gap:4px;width:150px;justify-content:flex-end;z-index:6}
+#tmW{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 156px);display:none;flex-wrap:wrap;gap:4px;width:150px;justify-content:flex-end;z-index:6}
 #tmW.on{display:flex}#tmW button{font:inherit;font-size:13px;min-height:32px;min-width:44px;border:0;border-radius:10px;background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 2px 6px rgba(59,53,80,.18)}
 .mtag{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.93);color:#3b3550;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;box-shadow:0 2px 7px rgba(59,53,80,.2);pointer-events:none;white-space:nowrap}   /* 家長 11-20 00:05：市長標示不要紅底 */
 .mtag.tapme{pointer-events:auto;cursor:pointer;padding:5px 13px;font-size:13px}   /* 12-05 家長：市長名牌可以點 */
@@ -238,6 +240,7 @@ body:has(.tree) .pan{display:none}
 <div id="tmW"><button data-n="0" type="button">白天</button><button data-n=".5" type="button">傍晚</button><button data-n="1" type="button">晚上</button><button data-w="sun" type="button">晴</button><button data-w="rainbow" type="button">彩虹</button><button data-w="rain" type="button">雨</button><button id="tmRt" type="button">顯示路線</button><button id="tmGoB" type="button">叫人去這棟</button><button id="tmFace" type="button">表情</button><button id="tmChat" type="button">聊天</button><button id="tmAll" type="button">全部蓋好</button></div>
 <div id="tmc" aria-label="這棟升降級"><button id="tmD" type="button" aria-label="降一級">−</button><b id="tmL"></b><button id="tmU" type="button" aria-label="升一級">＋</button><button id="tmX" type="button" aria-label="拆掉" class="x2">拆</button></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"></div>
+<button id="vipB" type="button" aria-label="市長和 Avery 在哪裡"><span class="vf">🔍</span><span id="vipL">找市長</span></button>
 <nav class="dock" aria-label="主要功能">
   <button class="big main" id="bBuild" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>建造</button>
   <button class="big" id="bMove" type="button">搬家</button>
@@ -256,7 +259,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=trim1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=move2';
+import { initUI } from './ui.js?v=vip3';
 import * as AMB from './ambient.js?v=31';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
@@ -266,7 +269,7 @@ import { HOME_LV } from './s1_home.js?v=water1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=plaza3';
+import { initLife } from './life.js?v=vip1';
 import { bakeLot, countMeshes } from './perf.js?v=opt1';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=trim1';
 // Keep rendering museums placed before they were moved to the separate preview.
