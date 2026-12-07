@@ -1,6 +1,7 @@
 /* Winston City 市長的家 M1–M5：西西里島海岸別墅（配色 B：粉橘牆、赤陶瓦，門窗和屋頂同色系）。
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
+import { waterJets } from './water-fx.js?v=w1';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';
@@ -79,10 +80,9 @@ function fountain(lv,x,z){
   cyl(r0,r0+.04,.24,texMat('fstone',stoneTex(STONE,'rgba(120,90,50,.4)'),Math.round(r0*14),1),x,0,z,36);   // 池牆有石塊紋（家長 23:38）
   const wt=add(new THREE.Mesh(new THREE.CylinderGeometry(r0-.06,r0-.06,.012,36),waterMat())); wt.position.set(x,.245,z); wt.receiveShadow=false;   // 水面在盆口（原本在實心石盆裡看不到）
   { const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r0-.03,.035,8,40),mat(STONE))); rim.rotation.x=Math.PI/2; rim.position.set(x,.25,z); }
-  const jetMat=new THREE.MeshStandardMaterial({color:'#bfeefa',transparent:true,opacity:.75,roughness:.1,emissive:0x5bbfe0,emissiveIntensity:.3});
-  const jets=(n,rA,yA,rB,yB,tube=.011)=>{ for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+.3, c=Math.cos(a), s=Math.sin(a);
-    const cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*rA,yA,z+s*rA),new THREE.Vector3(x+c*(rA+rB)/2,yA+.12,z+s*(rA+rB)/2),new THREE.Vector3(x+c*rB,yB,z+s*rB));
-    ROOT.add(new THREE.Mesh(new THREE.TubeGeometry(cv,12,tube,6),jetMat)); } };
+  const jets=(n,rA,yA,rB,yB)=>{ const cs=[]; for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+.3, c=Math.cos(a), s=Math.sin(a);
+    cs.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*rA,yA,z+s*rA),new THREE.Vector3(x+c*(rA+rB)/2,yA+.12,z+s*(rA+rB)/2),new THREE.Vector3(x+c*rB,Math.max(yB,.25),z+s*rB))); }
+    waterJets(cs,{per:n>10?20:26}); };   /* 家長 12-07：水改成水滴串＋水花＋漣漪（water-fx.js） */
   if(lv>=3){ const n=lv>=5?18:14; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; rbox(.12,.05,.09,i%2?YEL:BLUE,x+Math.cos(a)*(r0+.01),.24,z+Math.sin(a)*(r0+.01),.012).rotation.y=-a; } }
   if(lv===2){ cyl(.07,.09,.3,STONE,x,.2,z,14); cyl(.17,.08,.07,STONE,x,.5,z,20); sphere(.04,'#bfeefa',x,.62,z,{emissive:0x5bbfe0,emissiveIntensity:.4}); jets(5,.1,.58,r0-.12,.22); return; }
   cyl(.08,.11,.42,STONE,x,.2,z,16);

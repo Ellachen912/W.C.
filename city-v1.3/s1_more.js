@@ -4,6 +4,7 @@
    用到家長的模型：Fantasy Town（攤子、噴水池、樹籬、燈籠）、Commercial（遮陽棚、陽傘）、Furniture（桌椅、書櫃、書、盆栽）、市場包（蔬果箱、購物車、冷藏櫃、貨架）、Suburban（花台）。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
+import { waterJets } from './water-fx.js?v=w1';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, flag, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
 import { kit, FT, FUR, COM, SUB, MKT } from './s1_kit.js';
@@ -572,8 +573,9 @@ function park(lv){
     cyl(.55,.55,.03,mat('#62c6e8',{roughness:.08,metalness:.1}),fx,.125,fz,40);
     cyl(.07,.09,.4,'#e3dfd6',fx,.12,fz,14); cyl(.28,.12,.1,'#ebe7de',fx,.5,fz,24); cyl(.25,.25,.02,mat('#62c6e8',{roughness:.08}),fx,.585,fz,24);
     cyl(.04,.05,.18,'#e3dfd6',fx,.58,fz,10); cyl(.12,.06,.06,'#ebe7de',fx,.74,fz,16); sphere(.06,mat('#bfe9f7',{transparent:true,opacity:.75}),fx,.84,fz);
-    { const dm=mat('#cfefff',{transparent:true,opacity:.85}); const ds=[...Array(10)].map(()=>sphere(.022,dm,fx,.84,fz));   /* 噴水池頂端噴水：水珠往外拋、落回水盤（家長 11-13） */
-      anims.push(t=>ds.forEach((d,i)=>{ const k=(t*.9+i/10)%1, a=i/10*Math.PI*2+.3; d.position.set(fx+Math.cos(a)*.2*k,.86+Math.sin(Math.PI*k)*.16-.26*k,fz+Math.sin(a)*.2*k); })); }
+    { const cs=[]; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+.3, c=Math.cos(a), s=Math.sin(a);   /* 噴水池頂端噴水，落回水盤（家長 11-13；12-07 改成水滴串＋水花＋漣漪） */
+        cs.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(fx+c*.03,.86,fz+s*.03),new THREE.Vector3(fx+c*.13,1.04,fz+s*.13),new THREE.Vector3(fx+c*.21,.6,fz+s*.21))); }
+      waterJets(cs,{per:22,size:.036}); }
     sandbox(.3,-1.3,1.35,.8,true);
     const mx=1.07, mz=.36; playMat(mx,mz,1.5,1.36);
     slideTower(mx-.46,mz-.4,-Math.PI/2); swings(mx+.5,mz-.05,Math.PI/2);

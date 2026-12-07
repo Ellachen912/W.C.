@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { kit } from './s1_kit.js';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, lamp, bench, hexPad, anims, clock, puff } from './lib.js';
+import { waterColumn } from './water-fx.js?v=w1';
 
 const em=(c,i=.6)=>mat(c,{emissive:new THREE.Color(c),emissiveIntensity:i});
 const glass=mat('#a8dcf0',{roughness:.12,metalness:.15,emissive:0x1d4a5c,emissiveIntensity:.18});
@@ -145,12 +146,8 @@ function mirrorPool(cx,cz,Y){ const flat=(sh,y,m)=>{ const g=new THREE.ShapeGeom
   flat(pondShape(cx,cz,0),.056,mat('#56747f',{roughness:.8}));                                   // 池底藍灰
   const w=flat(pondShape(cx,cz,0),.066,new THREE.MeshStandardMaterial({color:'#7db4c4',roughness:.05,metalness:.15,transparent:true,opacity:.7})); w.receiveShadow=false; Y=.01;
   /* 14:44 家長：不要圓石，改成像美術館那樣簡潔的直立水柱（沿著水池的曲線排一排，上下起伏） */
-  const jm=new THREE.MeshStandardMaterial({color:'#dff3ff',transparent:true,opacity:.75,roughness:.1,emissive:new THREE.Color('#bfe6ff'),emissiveIntensity:.25});
-  const jets=[[-.62,.04],[-.32,-.02],[0,0],[.32,-.06],[.62,-.02]].map(([dx,dz],i)=>{ const jx=cx+dx*.9, jz=cz+dz*.9;
-    cyl(.022,.022,.012,'#9aa0aa',jx,Y+.045,jz,10);
-    const col=new THREE.Mesh(new THREE.CylinderGeometry(.011,.018,1,8),jm); col.position.set(jx,Y+.05,jz); add(col).castShadow=false;
-    const top=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),jm); add(top).castShadow=false; return [col,top,jx,jz,i]; });
-  anims.push(t=>{ for(const [col,top,jx,jz,i] of jets){ const h=.32+.09*Math.sin(t*1.6+i*.9); col.scale.y=h; col.position.y=Y+.057+h/2; top.position.set(jx,Y+.057+h,jz); } }); }
+  for(const [dx,dz] of [[-.62,.04],[-.32,-.02],[0,0],[.32,-.06],[.62,-.02]]){ const jx=cx+dx*.9, jz=cz+dz*.9;   /* 12-07 家長：水改成水滴串＋水花＋漣漪 */
+    cyl(.022,.022,.012,'#9aa0aa',jx,Y+.045,jz,10); waterColumn(jx,Y+.057,jz,.34,{size:.036}); } }
 function bank(lv){ const Y=.1, fz0=-1.0+1.9/2, hole=pondPts(POND.x,fz0+2.15,3);   // 地基和石板地磚在水池那裡挖一個洞，水池才能往下凹
   { const g=new THREE.ExtrudeGeometry(hexHole(4.2-.42,hole),{depth:.09,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); g.rotateX(-Math.PI/2); const m=add(new THREE.Mesh(g,mat('#d9cfbb'))); m.userData.noCheck=1; }
   { const t=pavingTex.clone(); t.needsUpdate=true; t.repeat.set(1/1.6,1/1.6); const g=new THREE.ShapeGeometry(hexHole(4.2-.55,hole)); g.rotateX(-Math.PI/2); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.8})); m.position.y=Y+.012; m.receiveShadow=true; ROOT.add(m); }                                                                                    // 整格鋪石板地磚

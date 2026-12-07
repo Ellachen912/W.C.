@@ -42,11 +42,9 @@ export function smallFountain(x,z,r=.42){
   cyl(r,r+.02,.2,'#f1ede4',x,0,z,40);
   const water=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.06,r-.06,.02,40),mat('#7fd0ea',{roughness:.1,metalness:.1,emissive:0x2a8fb0,emissiveIntensity:.25}))); water.position.set(x,.205,z); water.receiveShadow=false;   /* 水面放到盆口（原本在實心石盆裡看不到，家長 11-18 23:45） */
   cyl(.06,.08,.4,'#f8f5ee',x,.18,z,16); cyl(.18,.08,.08,'#f1ede4',x,.58,z,24); sphere(.045,GOLDM(),x,.7,z);
-  const jetMat=new THREE.MeshStandardMaterial({color:'#bfeefa',transparent:true,opacity:.75,roughness:.1,emissive:0x5bbfe0,emissiveIntensity:.3});
-  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2, c=Math.cos(a), sn=Math.sin(a);
-    const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*.16,.65,z+sn*.16),new THREE.Vector3(x+c*.3,.68,z+sn*.3),new THREE.Vector3(x+c*(r-.08),.2,z+sn*(r-.08)));
-    ROOT.add(new THREE.Mesh(new THREE.TubeGeometry(curve,14,.011,6),jetMat));
-    const dd=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),jetMat); ROOT.add(dd); drops.push({d:dd,curve,o:k*.17%1}); }
+  const curves=[]; for(let k=0;k<6;k++){ const a=k/6*Math.PI*2, c=Math.cos(a), sn=Math.sin(a);
+    curves.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*.16,.65,z+sn*.16),new THREE.Vector3(x+c*.3,.68,z+sn*.3),new THREE.Vector3(x+c*(r-.08),.21,z+sn*(r-.08)))); }
+  waterJets(curves);   /* 家長 12-07：水不像真的 → 改成水滴串＋水花＋漣漪（water-fx.js） */
 }
 
 /* ===== 市政廳：米白石牆＋青綠圓頂和山牆＋白柱門廊（高等級加金邊）；升級＝柱子變多、圓頂變大、加翼樓和樓層 ===== */
@@ -200,13 +198,10 @@ export function grandFountain(x,z,r=.68){
   cyl(.2,.08,.08,'#f3efe6',x,1.19,z,24);
   const w3=add(new THREE.Mesh(new THREE.CylinderGeometry(.185,.185,.01,24),wm)); w3.position.set(x,1.272,z); w3.receiveShadow=false;
   sphere(.06,GOLDM(),x,1.33,z);
-  const jetMat=new THREE.MeshStandardMaterial({color:'#bfeefa',transparent:true,opacity:.75,roughness:.1,emissive:0x5bbfe0,emissiveIntensity:.3});
-  const jets=(n,r0,y0,rm,ym,r1,y1,off)=>{ for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+off, c=Math.cos(a), sn=Math.sin(a);
-    const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*r0,y0,z+sn*r0),new THREE.Vector3(x+c*rm,ym,z+sn*rm),new THREE.Vector3(x+c*r1,y1,z+sn*r1));
-    ROOT.add(new THREE.Mesh(new THREE.TubeGeometry(curve,14,.011,6),jetMat));
-    for(let j=0;j<2;j++){ const dd=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),jetMat); ROOT.add(dd); drops.push({d:dd,curve,o:(k*.13+j*.5)%1}); } } };
-  jets(6,.04,1.38,.2,1.52,.3,.88,0);          // 頂層往中層噴
-  jets(10,.42,.88,.52,.86,.58,.25,.3);        // 中層邊緣流到大水池
+  const jets=(n,r0,y0,rm,ym,r1,y1,off)=>{ const cs=[]; for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+off, c=Math.cos(a), sn=Math.sin(a);
+    cs.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*r0,y0,z+sn*r0),new THREE.Vector3(x+c*rm,ym,z+sn*rm),new THREE.Vector3(x+c*r1,y1,z+sn*r1))); } return cs; };
+  waterJets(jets(6,.04,1.38,.2,1.52,.3,.885,0));             // 頂層往中層噴（家長 12-07：改成真的水滴＋水花＋漣漪）
+  waterJets(jets(10,.42,.88,.52,.86,.58,.265,.3),{per:22});  // 中層邊緣流到大水池
 }
 export function lawn(x,z,w,d){                         // 市政廳前面的小草皮：石邊框＋草地＋矮樹籬
   rbox(w,.08,d,'#e5e0d6',x,0,z,.03);
@@ -333,7 +328,8 @@ export function S3(){
   flag(-1.95,2.45,2.0,'city');
 }
 
-import { MAYOR } from './mayor.js?v=windowStability1';
+import { MAYOR } from './mayor.js?v=water1';
+import { waterJets } from './water-fx.js?v=w1';
 export const BUILDINGS={
   hall:{name:'市政廳', theme:'米白石牆、青綠圓頂和山牆、白色柱廊', levels:[
     {lv:1, stage:'啟航灣', desc:'石造小廳，四根柱子的門廊，屋頂小圓頂', fn:H1, cam:[1.3,1]},
