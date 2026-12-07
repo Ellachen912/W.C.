@@ -53,6 +53,20 @@ export function createAnimalCare(center,deerGround,random=Math.random) {
     }
     return yardGround;
   }
+  /* 12-08 家長：長頸鹿、鴕鳥會倒退走。原因：轉身有速度上限（每秒 1.5／2.9 弧度），但位置一開始就往回走 → 轉完 180° 前都在倒退。
+     改成：方向差太多時先站在原地轉身，轉到差不多朝前才開始走。 */
+  function turnFirst(a,way,distance,reverse,time,dt) {
+    const length=way.getLength();
+    const ratio=clamp(distance/length,0,1);
+    way.getPoint(ratio,position);
+    way.getPoint(clamp(ratio+.025,0,1),ahead);
+    way.getPoint(clamp(ratio-.025,0,1),back);
+    const bearing=facing(back,ahead)+(reverse?Math.PI:0);
+    const angle=bearing-a.forward-a.obj.rotation.y;
+    if(Math.abs(Math.atan2(Math.sin(angle),Math.cos(angle)))<.45) return false;
+    applyPose(a,position,bearing,time,dt,{distance:reverse?length-distance:distance,walking:0});
+    return true;
+  }
   function walk(a,way,distance,reverse,time,dt) {
     const length=way.getLength();
     const ratio=clamp(distance/length,0,1);
@@ -189,6 +203,7 @@ export function createAnimalCare(center,deerGround,random=Math.random) {
     const length=way.getLength();
     const rate=walkRate(animalWalkSpeed(a.id),focus.distance,length);
     if(focus.returning){
+      if(focus.distance>.02&&turnFirst(a,way,focus.distance,true,time,dt)) return;
       focus.distance=Math.max(0,focus.distance-dt*rate);
       walk(a,way,focus.distance,true,time,dt);
       if(!focus.distance){
@@ -201,6 +216,7 @@ export function createAnimalCare(center,deerGround,random=Math.random) {
         }
       }
     }else if(focus.distance<length){
+      if(focus.distance<length-.02&&turnFirst(a,way,focus.distance,false,time,dt)) return;
       focus.distance=Math.min(length,focus.distance+dt*rate);
       walk(a,way,focus.distance,false,time,dt);
     }else{

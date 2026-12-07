@@ -108,11 +108,32 @@ function flowerBorder(parent){
     }
   }
 }
+/* 12-08 家長：廣場上的球體不會轉、軌道線遠看是黑的。
+   原因：模型匯出時父子關係全被攤平（61 個零件都直接掛在 Root 下），動畫只動到「空的樞軸」，球體本身沒跟著動。
+   → 載入後照名字把父子關係接回去（attach 保留原本的位置）；軌道線改成會微微發光的銀色。 */
+const orbitSilver=new THREE.MeshStandardMaterial({color:0xe4e9ef,metalness:.55,roughness:.28,emissive:0xc9d3e0,emissiveIntensity:.6});
+function rigSculpture(model){
+  const N=n=>model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n));
+  model.updateMatrixWorld(true);
+  const hang=(parent,child)=>{ if(parent&&child){ parent.attach(child); parent.updateMatrixWorld(true); } };
+  for(const P of ['遠行星 A','遠行星 B','近行星 C','大型行星 D']){
+    const grp=N(P+'｜星體組'), pivot=N(P+'｜自轉樞軸'); if(!grp||!pivot) continue;
+    grp.position.copy(pivot.position); grp.updateMatrixWorld(true);       // 星體組的動畫給的是星球中心位置
+    hang(grp,pivot); pivot.quaternion.identity(); pivot.updateMatrixWorld(true);
+    hang(pivot,N(P+'｜球體')); for(let i=1;i<=3;i++) hang(pivot,N(P+'｜自轉辨識刻點 '+i));
+    hang(grp,N(P+'｜傾斜行星環'));
+  }
+  const core=N('原子核心｜乳白球體'); hang(core,N('木星大紅斑｜淡色外緣')); hang(core,N('木星大紅斑｜赭紅風暴'));
+  for(let k=1;k<=3;k++){ const plane=N('木星珠軌'+k+'｜跟隨金環平面'), run=N('木星珠軌'+k+'｜繞行'); if(!plane||!run) continue;
+    hang(plane,run); run.quaternion.identity(); run.updateMatrixWorld(true); hang(run,N('電子｜'+k)); }
+  model.traverse(o=>{ if(o.isMesh&&/固定公轉橢圓軌道/.test(o.name)) o.material=orbitSilver; });
+}
 function installSculpture(){
   let mixer=null;
   // 先登記更新函式；buildLot 同步擷取地塊動畫清單，模型完成載入後再接上 Blender 動畫。
   anims.push((_,dt)=>{if(mixer)mixer.update(dt);});
   kit('models/civic/plaza-orbit.glb',0,0,{h:7.4,y0:.045,then:(model,gltf)=>{
+    rigSculpture(model);
     if(!gltf.animations?.length) return;
     mixer=new THREE.AnimationMixer(model);
     for(const clip of gltf.animations){

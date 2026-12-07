@@ -7,7 +7,7 @@
    廟新建時兩級都佔整格；舊存檔的半格 Lv1 沿用原刻度。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
-import { slim } from './perf.js?v=opt1';
+import { slim } from './perf.js?v=opt2';
 import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
 import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js?v=sb5';

@@ -6,7 +6,7 @@
    格子裡：後半是比地面高的碼頭石岸，前半挖成港池（海水），船停在港池裡。座標：格子中心為原點，正門朝 +z（前面）。
    六角格是平頂（左右尖），可用範圍約 ±3.4。 */
 import * as THREE from 'three';
-import { bakeLot } from './perf.js?v=opt1';
+import { bakeLot } from './perf.js?v=opt2';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, anims, GOLD, glassMat } from './lib.js';
 
 const NAVY='#30598c', NAVYD='#244873', WHITE='#f4f1ea', RED='#d9483b', QUAY='#e3ddd1', QUAYE='#cfc6b6', WOOD='#b9875a', WOODD='#94673f';
@@ -374,18 +374,25 @@ function sailSound(T){ if(window.__wcMuted) return; try{
   o.connect(lp); lp.connect(g); g.connect(out); env(g,.12); o.start(t0); lfo.start(t0); o.stop(t0+T); lfo.stop(t0+T);
 }catch(e){} }
 const lerpAng=(a,b,k)=>{ const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+d*k; };
-// 船先從橫向泊位退出，再在港口南側迴轉。
+/* 12-08 家長：船不能撞到左邊貨櫃船、不能倒退走，要「上網學船怎麼開」。
+   真的渡輪離港（unberthing）：先用船頭／船尾側推器把船「橫著」推離碼頭 → 在港池裡原地轉向（雙俥＋側推器可以原地轉）→ 船頭朝外、往前開出港。
+   進港反過來：慢慢減速、船頭朝港池開回來 → 停在泊位外原地轉成和碼頭平行 → 側推器把船橫著推回碼頭。全程沒有倒車。 */
+const SLIDE=1.0;   // 側推離碼頭的距離（往海那邊）
+const PH=[4,7.5,27,30.5,SAIL_T];   // 秒：側推出去｜原地轉向｜出港繞一圈回來｜原地轉向｜側推靠岸
 export const SAIL_PATHS={
-  ferry:{out:'fwd',inn:'fwd',pts:(x,z)=>[[x,z],[x-1.1,z],[-1.55,2.2],[-2.45,4.25],[-2.05,6.55],[-.35,7.62],[1.75,7.0],[3.0,5.15],[2.75,3.15],[2.05,2.0],[x+1.0,z],[x,z]]},
-  boat:{out:'fwd',inn:'fwd',pts:(x,z)=>[[x,z],[x,2.3],[-1.3,3.8],[-2.0,5.4],[-2.9,6.9],[-2.4,8.5],[-.8,9.0],[.9,8.0],[1.0,6.2],[.2,4.4],[-.7,3.3],[x,2.3],[x,z]]}
+  ferry:{pts:(x,z)=>[[x,z+SLIDE],[x,z+2.0],[x+.5,3.9],[1.85,5.35],[2.15,6.85],[1.0,7.85],[-.6,7.7],[-1.45,6.4],[-1.15,4.85],[-.35,3.85],[x-.05,z+2.0],[x,z+SLIDE]]}
 };
 export function sailCurve(mode,dx,dz){ const c=new THREE.CatmullRomCurve3(SAIL_PATHS[mode].pts(dx,dz).map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'); c.arcLengthDivisions=400; return c; }
-export function sailPose(curve,mode,s,ry0){
-  const total=curve.getLength(), c=SAIL_PATHS[mode], p=curve.getPointAt(s/total), tn=curve.getTangentAt(s/total), r=total-s;
-  let h=Math.atan2(-tn.z,tn.x);
-  h=c.out==='back'?lerpAng(ry0,h,sm01((s-2)/2.8)):lerpAng(ry0,h,sm01(s/3.2));      // 倒車退出：船頭先固定不動
-  h=c.inn==='back'?lerpAng(ry0,h,sm01((r-2)/3.5)):lerpAng(ry0,h,sm01(r/3.2));      // 12-05 家長：船一律船頭朝前走，起步和靠岸的轉向拉長成一個彎，不要原地轉；倒車進港：最後一段船頭固定
-  return {x:p.x,z:p.z,h}; }
+const hOf=tn=>Math.atan2(-tn.z,tn.x);   // 船的本地 +x 是船頭
+export function sailPose(curve,mode,e,ry0,dx,dz){   // e＝出發後幾秒；回傳位置、船頭方向、和「往前開的速度感」（給白浪用）
+  const k=u=>sm01(u), z1=dz+SLIDE, hOut=hOf(curve.getTangentAt(0)), hIn=hOf(curve.getTangentAt(1));
+  const toward=(a,b)=>{ let d=((b-a)%(2*Math.PI)+2*Math.PI)%(2*Math.PI); if(d>Math.PI) d-=2*Math.PI; return d; };
+  if(e<PH[0]) return {x:dx,z:THREE.MathUtils.lerp(dz,z1,k(e/PH[0])),h:ry0,go:.15};
+  if(e<PH[1]) return {x:dx,z:z1,h:ry0+toward(ry0,hOut)*k((e-PH[0])/(PH[1]-PH[0])),go:.2};
+  if(e<PH[2]){ const u=k((e-PH[1])/(PH[2]-PH[1])), p=curve.getPointAt(u); return {x:p.x,z:p.z,h:hOf(curve.getTangentAt(u)),go:Math.sqrt(Math.sin(Math.PI*u))}; }
+  if(e<PH[3]) return {x:dx,z:z1,h:hIn+toward(hIn,ry0)*k((e-PH[2])/(PH[3]-PH[2])),go:.2};
+  return {x:dx,z:THREE.MathUtils.lerp(z1,dz,k((e-PH[3])/(PH[4]-PH[3]))),h:ry0,go:.15};
+}
 function setupSail(boat,L,dx,dz,ry0,funnel,mode){
   const curve=sailCurve(mode,dx,dz), total=curve.getLength();
   const sail={active:false,started:0,heading:ry0}; sails.set(ROOT,sail);
@@ -395,15 +402,18 @@ function setupSail(boat,L,dx,dz,ry0,funnel,mode){
   const pm=[], puffs=new THREE.Group(); boat.add(puffs);
   for(let i=0;i<5;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xe6e6ee,transparent:true,opacity:0,depthWrite:false})); puffs.add(m); pm.push(m); }
   anims.push((t,dt)=>{
+    /* 12-08 找到船「倒退走」的真正原因：perf.js 烤模型時用 quaternion 存回船的方向，Euler 變成 (-π,0,-π)；之後只改 rotation.y，
+       實際看到的方向會變成 π−heading（左右顛倒）→ 往左開時船尾在前。每一格都把 x、z 擺正，只留 bob 的小小搖晃。 */
+    if(Math.abs(boat.rotation.x)>1){ const eu=new THREE.Euler().setFromQuaternion(boat.quaternion,'YXZ'); boat.rotation.set(0,eu.y,0); }
     if(!sail.active){ for(const m of fm) m.material.opacity=0; for(const m of pm) m.material.opacity=0; return; }
     const e=(performance.now()-sail.started)/1000;
-    if(e>=SAIL_T){ sail.active=false; boat.position.set(dx,WY,dz); boat.rotation.y=ry0; return; }
-    const u0=e/SAIL_T, u=sm01(u0), q=sailPose(curve,mode,u*total,ry0);
+    if(e>=SAIL_T){ sail.active=false; boat.position.set(dx,WY,dz); boat.rotation.set(0,ry0,0); return; }
+    const q=sailPose(curve,mode,e,ry0,dx,dz);
     boat.position.set(q.x,THREE.MathUtils.lerp(WY,OPEN_WATER,sm01((q.z-1.9)/3.5))+.008*Math.sin(t*1.15),q.z);
     const frame=Math.min(Math.max(dt||1/60,0),.1);
-    sail.heading=lerpAng(sail.heading,q.h,1-Math.exp(-frame*10));
-    boat.rotation.y=sail.heading;
-    const w=Math.sqrt(Math.sin(Math.PI*u0));
+    sail.heading=lerpAng(sail.heading,q.h,1-Math.exp(-frame*12));
+    boat.rotation.set(0,sail.heading,Math.abs(boat.rotation.z)>1?0:boat.rotation.z);
+    const w=q.go;
     fm.forEach((m,i)=>{ const ph=(t*.9+i/8)%1, side=i%2?1:-1; m.position.set(-L/2-ph*L*.9,.024,side*(.05+ph*.28)); m.scale.setScalar(1+ph*2.4); m.material.opacity=(1-ph)*.6*w; });
     pm.forEach((m,i)=>{ const ph=(t*.7+i/5)%1; m.position.set(funnel[0]-ph*.5,funnel[1]+ph*.6,funnel[2]); m.scale.setScalar(.7+ph*1.8); m.material.opacity=(1-ph)*.45*w; });
   });
@@ -476,9 +486,11 @@ function pier(lv){
     const passengerFerry=ferry(fx,fz,heading);
     setupSail(passengerFerry,2.4,fx,fz,heading,[-.44,1.21,0],'ferry');
     /* 家長 11-25 23:02：燈塔原本放在防波堤尾端外面，底座比堤寬，看起來浮在水上 → 防波堤再往外伸，尾端做一個圓形平台，燈塔放在平台中間，底座比平台小 */
-    rbox(.6,QH,1.95,QUAY,2.6,0,zE+.95,.03); rbox(.62,.025,1.95,'#f2c230',2.6,QH,zE+.95,.005).material=mat(QUAYE);   // 石頭防波堤
-    cyl(.62,.66,QH+.36,QUAY,2.6,-.36,1.85,28); cyl(.64,.64,.025,QUAYE,2.6,QH,1.85,28);   // 尾端圓形平台（泡進水裡）
-    lighthouse(2.6,1.85,lv);
+    /* 12-08 家長：燈塔擋到渡輪的路線 → 防波堤和燈塔整組移到碼頭最右邊，防波堤縮短 */
+    const LX=3.2, LZ=1.0, BL=LZ-zE;
+    rbox(.6,QH,BL,QUAY,LX,0,zE+BL/2,.03); rbox(.62,.025,BL,'#f2c230',LX,QH,zE+BL/2,.005).material=mat(QUAYE);   // 石頭防波堤
+    cyl(.58,.62,QH+.36,QUAY,LX,-.36,LZ,28); cyl(.6,.6,.025,QUAYE,LX,QH,LZ,28);   // 尾端圓形平台（泡進水裡）
+    lighthouse(LX,LZ,lv);
     for(let i=0;i<8;i++){
       rbox(.35,.036,.144,'#d5d8de',.62,QH-.07-i*.036,zE+.06+i*.142,.01);
     }

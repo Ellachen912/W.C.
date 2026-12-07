@@ -40,9 +40,13 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   }
   /* 家長 11-14：iPad 等大螢幕上，卡片和「蓋好了」畫面放大（手機不變） */
   const uiZ=(h=560)=>{ const z=Math.min(1.7,innerWidth*.8/380,innerHeight/h); return z<1.15?1:z; };
-  function fitSheet(){ let z=uiZ(); const big=sheet.classList.contains('tall')||sheet.classList.contains('pw'), room=big?innerHeight-200:innerHeight*.62-90;
+  function fitSheet(){ let z=uiZ(); const big=sheet.classList.contains('tall')||sheet.classList.contains('pw'), side=sheet.classList.contains('side'), wide=sheet.classList.contains('wide');
+    const lotc=sheet.classList.contains('lotc'), room=big?innerHeight-200:side?innerHeight-200:wide?Math.min(innerHeight*.36,330):lotc?Math.min(innerHeight*.62-90,innerHeight*.4):innerHeight*.62-90;   // lotc：直的螢幕的建築卡片矮一點，上面留給建築
     if(big&&z>1){ sheet.style.maxHeight='none'; const need=sheet.scrollHeight; if(need*z>room) z=Math.max(1,room/need); }   /* 內容多的頁（設定、密碼、發木星）放大倍數自動縮一點，整頁放得下不用滑 */
-    sheet.style.transform=z>1?`translateX(-50%) scale(${z})`:''; sheet.style.transformOrigin=z>1?'50% 100%':''; sheet.style.maxHeight=z>1?Math.round(room/z)+'px':''; }   /* tall：設定頁內容多，iPad 上整個放得下（家長 11-25 22:56） */
+    /* 12-08：side＝靠左的卡片（從左下角放大）；wide＝佔兩格建築用的橫向卡片（寬度先除掉放大倍數） */
+    sheet.style.transform=z>1?(side?`scale(${z})`:`translateX(-50%) scale(${z})`):''; sheet.style.transformOrigin=z>1?(side?'0% 100%':'50% 100%'):'';
+    sheet.style.width=side?Math.round(Math.min(360,innerWidth*.36/z))+'px':wide?Math.round(Math.min(780,(innerWidth-28)/z))+'px':'';
+    sheet.style.maxHeight=z>1?Math.round(room/z)+'px':(side||wide||lotc)?Math.round(room)+'px':''; }   /* tall：設定頁內容多，iPad 上整個放得下（家長 11-25 22:56） */
   addEventListener('resize',()=>{ fitSheet(); const b=document.querySelector('.lvbox'); if(b) fitBox(b); });
   function fitBox(b){ b.style.transform=''; const z=Math.min(uiZ(b.offsetHeight/.9),innerHeight*.94/b.offsetHeight); b.parentNode.style.transform=z>1.15?`scale(${z})`:''; }
   const nameHtml=(B,pid)=>B[pid].name?esc(B[pid].name):ruby(nameOfT(B[pid].t));
@@ -63,15 +67,16 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   function toast(t){ const e=$('toast'); e.innerHTML=zt(t); e.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>e.style.display='none',3000); }
   function refreshTop(){ $('stage').innerHTML=zt(STAGES[bestLv(S.b,'hall')]||STAGES[1]); $('cityN').textContent=S.city; $('starN').textContent=S.stars; }
   { const g=$('flagc').getContext('2d'); g.drawImage(L.cityFlagTex.image,0,0,110,68); }
-  function closeSheet(){ sheet.classList.remove('on'); sheet.innerHTML=''; shiftView(); }
+  function closeSheet(){ sheet.classList.remove('on','side','wide','lotc'); delete sheet.dataset.pid; sheet.innerHTML=''; shiftView(); }
   function shiftView(){ // 卡片打開時：把建築放在「標題列」和「卡片」中間，空間不夠就縮小一點
     const W=innerWidth,H=innerHeight;
+    if(sheet.dataset.pid) return;   // 12-08：建築卡片由 index.html 的 cardFrameTick 每一格對準
     if(sheet.classList.contains('on')){ const top=sheet.getBoundingClientRect().top, hd=document.querySelector('.top').getBoundingClientRect().bottom+8, avail=Math.max(120,top-hd);
       camera.zoom=Math.max(.5,Math.min(1,avail/(H*.45))); camera.setViewOffset(W,H,0,H/2-(hd+top)/2,W,H); }
     else { camera.zoom=1; camera.clearViewOffset(); }
     camera.updateProjectionMatrix();
   }
-  function openSheet(html,back){ sheet.classList.remove('pw','tall'); sheet.innerHTML=`<button class="x" aria-label="關閉" type="button">✕</button>`+(back?`<button class="back" type="button">‹ 返回</button>`:'')+html; sheet.classList.add('on'); fitSheet(); sheet.querySelector('.x').onclick=()=>{ closeSheet(); setHi([]); }; if(back) sheet.querySelector('.back').onclick=back; sheet.scrollTop=0; shiftView(); }
+  function openSheet(html,back){ sheet.classList.remove('pw','tall','side','wide','lotc'); delete sheet.dataset.pid; sheet.innerHTML=`<button class="x" aria-label="關閉" type="button">✕</button>`+(back?`<button class="back" type="button">‹ 返回</button>`:'')+html; sheet.classList.add('on'); fitSheet(); sheet.querySelector('.x').onclick=()=>{ closeSheet(); setHi([]); }; if(back) sheet.querySelector('.back').onclick=back; sheet.scrollTop=0; shiftView(); }
 
   /* ---- 聲音和慶祝（尊重「減少動態」設定） ---- */
   let actx;
@@ -135,6 +140,9 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
       
       +(lv>=max?`<button class="go" disabled type="button">${zt('已經升到最高級了')}</button>`:`<button class="go${why?' soft':''}" id="goBtn" type="button">${why?'':UPI}${zt('升到')} Lv${lv+1}　${J} ${next}</button>`)   /* 家長 12-07：按鈕下面兩行說明、建築小圖示都不要 */   /* 家長 11-14：升級按鈕放在最上面，不用滑到最下面 */
       +`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
+    { const W=innerWidth,H=innerHeight, land=W>=700&&W>H*1.05; sheet.dataset.pid=pid; sheet.classList.add(land?(ty.size===2?'wide':'side'):'lotc');
+      if(land&&ty.size===2){ const A=document.createElement('div'), Bc=document.createElement('div'); for(const el of [...sheet.children]){ if(el.matches('.x,.back')) continue; (el.matches('h2,.sub,.lvs,.why')||(el.matches('.go')&&!el.matches('.alt'))?A:Bc).appendChild(el); } sheet.append(A,Bc); }   // 橫的卡片：左欄名字和升級，右欄介紹
+      fitSheet(); }   /* 12-08 家長：卡片不擋建築——橫螢幕靠左；佔兩格的在下面、橫的 */
     if($('exploreBtn')) $('exploreBtn').onclick=()=>exploreView(r.t,()=>openCard(pid,back)); $('exploreLog').onclick=()=>exploreLog(()=>openCard(pid,back));
     const gb=$('goBtn'); if(gb) gb.onclick=()=>why?needView(r.t,lv+1,pid):doUp(pid,back);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
     $('pen').onclick=()=>renameView(pid,()=>openCard(pid,back));

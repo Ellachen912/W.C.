@@ -4,7 +4,7 @@ import * as L from '../city-v1.3/lib.js';
 import {colorAnimal} from './animal-color.js';
 import {buildKeeper} from './keeper.js';
 import {buildShelter} from './habitat-layout.js';
-import {birdWaterStation, createAnimalCare, grainStation, grassStation} from './animal-care.js';
+import {birdWaterStation, createAnimalCare, grainStation, grassStation} from './animal-care.js?v=turn1';
 import { prepareZooAnimal, zooMotion, wideWalk } from './motion.js?v=5';
 
 export const zooHalfDistance=(Math.sqrt(3)*4.2+1.6)/2;

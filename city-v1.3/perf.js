@@ -19,13 +19,13 @@ function sig(geo){ const a=geo.attributes, ks=Object.keys(a).sort();
 const mstate=m=>[m.color?m.color.getHex():0,m.emissive?m.emissive.getHex():0,m.emissiveIntensity,m.opacity,m.visible].join();
 function findMoving(root,anims,known){
   const moving=new Set(known), snap=[], msnap=new Map(), toggles=new Set();
-  root.traverse(o=>{ if(o.userData.moving) moving.add(o); snap.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.geometry&&o.geometry.attributes.position?o.geometry.attributes.position.version:-1]);
+  root.traverse(o=>{ if(o.userData.moving) moving.add(o); snap.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.rotation.clone(),o.geometry&&o.geometry.attributes.position?o.geometry.attributes.position.version:-1]);
     if(o.material&&!Array.isArray(o.material)&&!msnap.has(o.material)) msnap.set(o.material,mstate(o.material)); });
   for(const t of SAMPLES) for(const f of anims){ try{ f(t,.016); }catch(e){} }
-  for(const [o,p,q,s,v,ver] of snap){
+  for(const [o,p,q,s,v,r,ver] of snap){
     if(o.visible!==v) toggles.add(o);
     if(!o.position.equals(p)||!o.quaternion.equals(q)||!o.scale.equals(s)||o.visible!==v||(ver>=0&&o.geometry.attributes.position.version!==ver)) moving.add(o);
-    o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); o.visible=v; }
+    o.position.copy(p); o.rotation.copy(r); o.scale.copy(s); o.visible=v; }   /* 12-08：還原時用原本的 Euler，不要用 quaternion（不然 rotation.y=π 會變成 (-π,0,-π)，之後動畫只改 rotation.y，方向就左右顛倒 → 船、長頸鹿、鴕鳥倒退走） */
   const blink=new Set(); for(const [m,st] of msnap) if(mstate(m)!==st) blink.add(m);   // 會閃、會變色的材質
   for(const o of known) if(o&&o.material) blink.add(o.material);
   moving.blink=blink; moving.toggles=toggles; return moving;
