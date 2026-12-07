@@ -819,7 +819,7 @@ function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].o
   tmB.onclick=()=>{ TM.on=!TM.on; document.getElementById('tmW').classList.toggle('on',TM.on); if(!TM.on&&LIFE) LIFE.setNight(null); tmB.classList.toggle('on',TM.on); tmB.textContent=TM.on?'離開測試':'測試模式'; if(!TM.on){ tmB.hidden=true; tmB.style.display='none'; } tmSel=null; tmc.classList.remove('on'); setHi([]);
     if(TM.on){ /* 12-05 家長：測試模式直接用正式的建造清單／卡片／移動；暫時換一份測試的城市，木星不限、不管條件、不存檔，離開就換回來 */
       TM.bak=JSON.parse(JSON.stringify(S)); SB.on=true; for(const k of Object.keys(S.b)) delete S.b[k];
-      for(const t in TEST_LAYOUT) S.b[TEST_LAYOUT[t]]={t,lv:1}; S.b['HEX-026']={t:'hall',lv:5}; S.stars=9999; TM.b=S.b; UI.closeSheet(); UI.refreshTop(); }
+      for(const t in TEST_LAYOUT){ const pid=TEST_LAYOUT[t]; S.b[pid]={t,lv:1}; if(PLOTS[pid]&&PLOTS[pid].half&&TYPES[t].size!=='half') S.b[pid].occ=[pid.slice(0,-1)+(pid.endsWith('A')?'B':'A')]; }   /* 12-07 家長：文具店地板閃爍＝測試排版把整格的公園放在半格上沒佔另一半，全部蓋好又把文具店蓋在另一半，兩塊地面疊在一起 */ S.b['HEX-026']={t:'hall',lv:5}; S.stars=9999; TM.b=S.b; UI.closeSheet(); UI.refreshTop(); }
     else if(TM.bak){ SB.on=false; for(const k of Object.keys(S)) delete S[k]; Object.assign(S,TM.bak); TM.bak=null; TM.b={}; UI.cancelMove&&UI.cancelMove(); UI.refreshTop(); }
     renderCity(); flyTo(null); };
 }
