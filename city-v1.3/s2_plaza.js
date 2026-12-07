@@ -32,7 +32,7 @@ function flowerBorder(parent){
     const nx=Math.cos(mid), nz=-Math.sin(mid);
     for(const side of [-1,1]){
       const along=side*offset;
-      planter(parent,nx*radial-tz*along,nz*radial+tx*along,yaw);
+      planter(parent,nx*radial+tx*along,nz*radial+tz*along,yaw);
     }
   }
 }
