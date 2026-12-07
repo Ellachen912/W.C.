@@ -50,7 +50,7 @@ export function kit(path,x,z,{w=null,h=null,d=null,rot=0,y0=0,map=null,spin=null
     const b=new THREE.Box3().setFromObject(wrap), sz=b.getSize(new THREE.Vector3());
     const k=w?w/sz.x:(h?h/sz.y:(d?d/sz.z:1)); wrap.scale.setScalar(k);
     const b2=new THREE.Box3().setFromObject(wrap), c=b2.getCenter(new THREE.Vector3());
-    wrap.position.set(-c.x,-b2.min.y,-c.z); g.add(wrap); if(then) then(o);   // then：模型載好後再調（例如調暗顏色）
+    wrap.position.set(-c.x,-b2.min.y,-c.z); g.add(wrap); if(then) then(o,gl);   // then：模型載好後再調（例如調暗顏色）
     if(spin&&rotors&&path.endsWith('.obj')){ o.traverse(n=>{ if(n.isMesh&&n.name.includes(spin)){ // OBJ 的葉片：把轉軸移到葉片中心，繞 z 轉
         n.geometry.computeBoundingBox(); const c=n.geometry.boundingBox.getCenter(new THREE.Vector3()); n.geometry=n.geometry.clone(); n.geometry.translate(-c.x,-c.y,-c.z);
         const piv=new THREE.Group(); piv.position.copy(c); n.parent.add(piv); piv.add(n); piv.userData.moving=1; rotors.push(piv); } }); }
