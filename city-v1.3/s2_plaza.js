@@ -1,25 +1,37 @@
-/* Winston City 市民廣場：遊戲原生六角地面作為廣場底板，雕塑不再另疊一塊尺寸不同的六角板。 */
+/* Winston City 市民廣場：沿用遊戲自己的六角地面，花台間留出六向入口。 */
 import * as THREE from 'three';
 import { ROOT, mat, rbox, sphere, cyl, anims } from './lib.js';
 import { kit } from './s1_kit.js';
 
 const stone=mat('#e9e3d8',{roughness:.88});
-const soil=mat('#87a27a',{roughness:.95});
-const leaf=mat('#789b69',{roughness:.9});
-const blooms=[mat('#e7a08c',{roughness:.68}),mat('#e9c879',{roughness:.7}),mat('#f3eee0',{roughness:.72})];
-const R=3.9; // index.html 的實際地面半徑：遊戲外圈 4.2，步道面半徑 4.2 - 0.3
+const soil=mat('#78956a',{roughness:.95});
+const leaf=mat('#65834e',{roughness:.9});
+const blooms=[mat('#f0e5d2',{roughness:.72}),mat('#d99b90',{roughness:.72}),mat('#e3c67a',{roughness:.74})];
+const flowerCenter=mat('#d5aa58',{roughness:.72});
+const R=3.9; // 遊戲地面六角半徑：4.2 - 0.3
 
 function planter(parent,x,z,yaw){
   const g=new THREE.Group(); g.position.set(x,.035,z); g.rotation.y=yaw; parent.add(g);
   rbox(1.02,.24,.42,stone,0,0,0,.055,g);
+  // 綠色地被藏住裸土色，花梗、葉片和花瓣清楚分層。
   rbox(.88,.055,.30,soil,0,.24,0,.02,g);
-  for(let i=0;i<7;i++){
-    const x0=-.36+i*.12, h=.28+(i%2)*.04;
-    const stem=cyl(.018,.022,h*.72,leaf,x0,.27,0,8,g);
-    stem.rotation.z=(i%2?-.12:.12);
-    sphere(.12,blooms[i%3],x0,.27+h*.72,.008,{},g);
-    sphere(.055,leaf,x0-.06,.34,.045,{},g).scale.set(1.6,.55,.8);
-    sphere(.043,leaf,x0+.06,.35,-.045,{},g).scale.set(1.5,.55,.8);
+  for(let i=0;i<3;i++){
+    const x0=-.29+i*.29, h=.30+(i%2)*.035, fy=.27+h*.82;
+    const stem=cyl(.016,.022,h,leaf,x0,.27,0,8,g);
+    stem.rotation.z=(i%2?-.08:.08);
+    for(const side of [-1,1]){
+      const l=sphere(.058,leaf,x0+side*.055,.34,side*.045,{},g);
+      l.scale.set(1.9,.32,.58);
+      l.rotation.z=side*.22; l.rotation.y=side*.3;
+    }
+    const petal=blooms[(i+1)%blooms.length];
+    for(let p=0;p<6;p++){
+      const a=p*Math.PI/3;
+      const q=sphere(.067,petal,x0+Math.cos(a)*.065,fy,.01+Math.sin(a)*.065,{},g);
+      q.scale.set(1.25,.38,.64);
+      q.rotation.y=-a;
+    }
+    sphere(.035,flowerCenter,x0,fy+.005,.01,{},g);
   }
 }
 function flowerBorder(parent){
@@ -37,9 +49,8 @@ function flowerBorder(parent){
   }
 }
 function installSculpture(){
-  // Blender 原作的 16 段自轉／公轉動畫；去掉攝影棚物件和白色六角底板。
   let mixer=null;
-  // buildLot 會同步擷取動畫清單；先登記更新函式，模型載入後再接上 16 個 Blender 動畫片段。
+  // 先登記更新函式；buildLot 同步擷取地塊動畫清單，模型完成載入後再接上 Blender 動畫。
   anims.push((_,dt)=>{if(mixer)mixer.update(dt);});
   kit('models/civic/plaza-orbit.glb',0,0,{h:7.4,y0:.045,then:(model,gltf)=>{
     if(!gltf.animations?.length) return;
