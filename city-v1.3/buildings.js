@@ -55,15 +55,21 @@ export function stoneHall(cx,cz,w,d,h,{floors=1,skip=0,sideWins=true,gold=false}
   rbox(w,h,d,stone,cx,.2,cz,.04);
   rbox(w+.16,.14,d+.16,STONE_TRIM,cx,.2+h,cz,.04);
   let top=.34+h;
-  if(gold) rbox(w+.05,.07,d+.05,GOLDM(),cx,.2+h-.08,cz,.02);   // 金邊藏在屋簷下方，屋頂不會變金色
+  /* 12-07 家長：收邊原則（建築風格文件「二之一」）：簷口下面加一層往外凸的線腳＋一排齒飾，牆腳台基上加一條腰線 */
+  rbox(w+.08,.05,d+.08,STONE_TRIM,cx,.2+h-.05,cz,.015);
+  { const dm=mat(STONE_TRIM), nF=Math.max(4,Math.round(w/.13)), nS=Math.max(3,Math.round(d/.13));
+    for(let i=0;i<nF;i++){ const x=cx-w/2+.06+i*(w-.12)/(nF-1); rbox(.05,.05,.04,dm,x,.2+h-.1,cz+d/2+.02,.006); rbox(.05,.05,.04,dm,x,.2+h-.1,cz-d/2-.02,.006); }
+    for(let j=0;j<nS;j++){ const z=cz-d/2+.06+j*(d-.12)/(nS-1); for(const sx of [-1,1]) rbox(.04,.05,.05,dm,cx+sx*(w/2+.02),.2+h-.1,z,.006); } }
+  rbox(w+.04,.05,d+.04,'#e7dcc7',cx,.2,cz,.015);
+  if(gold) rbox(w+.05,.07,d+.05,GOLDM(),cx,.2+h-.17,cz,.02);   // 金邊藏在屋簷下方，屋頂不會變金色
   const fh=h/floors;
   for(let f=0;f<floors;f++){
     const y=.2+f*fh, wh=Math.min(.55,fh*.45), wy=y+fh*.28;
     if(f>0) rbox(w+.06,.06,d+.06,STONE_TRIM,cx,y-.03,cz,.02);
     const n=Math.max(1,Math.round(w/.4));
-    for(let i=0;i<n;i++){ const x=cx-w/2+(i+.5)*w/n; if(Math.abs(x)<skip) continue; archWin(.22,wh,null,x,wy,cz+d/2+.005,0,STONE_TRIM); }
+    for(let i=0;i<n;i++){ const x=cx-w/2+(i+.5)*w/n; if(Math.abs(x)<skip) continue; archWin(.22,wh,null,x,wy,cz+d/2+.005,0,STONE_TRIM); rbox(.32,.04,.07,STONE_TRIM,x,wy-.06,cz+d/2+.03,.01); }   // 窗台
     if(sideWins){ const m=Math.max(1,Math.round(d/.55));
-      for(let j=0;j<m;j++){ const z=cz-d/2+(j+.5)*d/m; archWin(.22,wh,null,cx+w/2+.005,wy,z,Math.PI/2,STONE_TRIM); archWin(.22,wh,null,cx-w/2-.005,wy,z,-Math.PI/2,STONE_TRIM); } }
+      for(let j=0;j<m;j++){ const z=cz-d/2+(j+.5)*d/m; archWin(.22,wh,null,cx+w/2+.005,wy,z,Math.PI/2,STONE_TRIM); archWin(.22,wh,null,cx-w/2-.005,wy,z,-Math.PI/2,STONE_TRIM); for(const sx of [-1,1]) rbox(.07,.04,.32,STONE_TRIM,cx+sx*(w/2+.03),wy-.06,z,.01); } }
   }
   return top;
 }
