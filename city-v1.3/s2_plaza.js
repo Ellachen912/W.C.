@@ -8,6 +8,27 @@ const soil=mat('#78956a',{roughness:.95});
 const leaf=mat('#65834e',{roughness:.9});
 const blooms=[mat('#f0e5d2',{roughness:.72}),mat('#d99b90',{roughness:.72}),mat('#e3c67a',{roughness:.74})];
 const flowerCenter=mat('#d5aa58',{roughness:.72});
+function makePetalGeometry(){
+  // 狹窄花根、外展後收尖，避免花朵看起來像一圈圓球。
+  const rings=[[0,.012],[.035,.031],[.082,.044],[.125,.029],[.158,.003]], sides=8;
+  const vertices=[], indices=[];
+  for(let i=0;i<rings.length;i++){
+    const [x,w]=rings[i];
+    for(let j=0;j<sides;j++){
+      const a=j*2*Math.PI/sides;
+      vertices.push(x,Math.cos(a)*w*.48,Math.sin(a)*w);
+    }
+  }
+  for(let i=0;i<rings.length-1;i++) for(let j=0;j<sides;j++){
+    const a=i*sides+j,b=i*sides+(j+1)%sides,c=(i+1)*sides+j,d=(i+1)*sides+(j+1)%sides;
+    indices.push(a,b,c,b,d,c);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geo.setIndex(indices); geo.computeVertexNormals();
+  return geo;
+}
+const petalGeometry=makePetalGeometry();
 const R=3.9; // 遊戲地面六角半徑：4.2 - 0.3
 
 function planter(parent,x,z,yaw){
@@ -27,9 +48,8 @@ function planter(parent,x,z,yaw){
     const petal=blooms[(i+1)%blooms.length];
     for(let p=0;p<6;p++){
       const a=p*Math.PI/3;
-      const q=sphere(.067,petal,x0+Math.cos(a)*.065,fy,.01+Math.sin(a)*.065,{},g);
-      q.scale.set(1.25,.38,.64);
-      q.rotation.y=-a;
+      const q=new THREE.Mesh(petalGeometry,petal);
+      q.position.set(x0,fy,.01); q.rotation.y=-a; g.add(q);
     }
     sphere(.035,flowerCenter,x0,fy+.005,.01,{},g);
   }
