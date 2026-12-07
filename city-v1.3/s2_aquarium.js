@@ -6,6 +6,7 @@ import { ROOT, anims, setRoot, textPlate } from './lib.js';
 import { stripAquariumGround, aquariumPad, aquariumLift, aquariumSign, aquariumInnerSign, whaleSpout } from './aq_fix.js';   // 家長 11-27 14:45：拿掉模型自帶地台、改鋪我們的石板地、模型墊高
 
 const url = new URL('./models/aquarium-animated.glb?v=slim1', import.meta.url);
+const trimUrl = new URL('./models/aquarium-trims.glb?v=2', import.meta.url);
 const loader = new GLTFLoader();
 const mixers = new WeakMap();
 let assetBytes;
@@ -88,6 +89,9 @@ export function drawAquarium() {
       const { minY } = stripAquariumGround(gltf.scene);
       gltf.scene.position.y = aquariumLift(minY);
       gltf.scene.add(aquariumSign(), aquariumInnerSign());   // 英文招牌換中文
+      /* 12-07 家長：海生館用 Blender 修飾：屋頂板邊緣改成圓弧收邊＋青綠細飾條、水族箱和屋頂板接縫加圓弧凹線腳、
+         水池加圓弧壓頂＋外圈兩道波浪飾帶（流線）。另外一個檔案，跟著模型一起擺。 */
+      loader.loadAsync(trimUrl.href).then(t=>{ if(cancelled) return; t.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=true; } }); gltf.scene.add(t.scene); }).catch(e=>console.warn('aquarium trims',e));
       spout = whaleSpout(); gltf.scene.add(spout.group);   // 家長 11-27：鯨魚頭頂偶爾噴水柱（不高）
       exhibit.add(gltf.scene);
       mixer = new THREE.AnimationMixer(exhibit);
