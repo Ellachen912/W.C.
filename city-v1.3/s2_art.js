@@ -82,9 +82,11 @@ function mainHall(){ const X=.6, Z=-1.3, W=3.3, D=1.7, H=1.3, Y=.1, fz=Z+D/2;
   rbox(.04,H*.8,.5,glassLit,X+W/2+.005,Y+.25,Z+.2,.003); for(let i=0;i<4;i++) rbox(.02,.02,D+.02,GOLD,X+W/2-.4,Y+.35+i*.3,Z,.002);
   /* 12-07 家長：收邊原則（建築風格文件「二之一」）。現代建築的收邊要細、要直：牆頂白色壓頂、牆腳石材踢腳、懸挑板前緣加厚、上層量體底下黑鋼細線、側窗黑鋼框 */
   const CAP=mat('#f6f5f1');
-  rbox(.96,.045,D+.06,CAP,X-W/2+.45,Y+.08+H,Z,.004); rbox(W-1.64,.045,D-.24,CAP,X-.05,Y+.08+H,Z-.15,.004);            // 左牆、門廳後牆的壓頂
-  rbox(.94,.11,D+.04,STONE2,X-W/2+.45,Y+.08,Z,.006); rbox(.84,.11,D+.04,STONE2,X+W/2-.4,Y+.08,Z,.006);                  // 牆腳石材踢腳
-  rbox(2.04,.1,.05,CAP,X-.55,Y+.08+H-.04,fz+1.075,.006); rbox(2.04,.015,.055,STEEL,X-.55,Y+.08+H-.045,fz+1.076,.002);   // 大屋簷前緣加厚＋黑鋼滴水線
+  /* 12-07 家長：第一版看不出差別 → 加粗：壓頂往外凸、下面一條黑色陰影縫；牆腳石台基加高、上面一條黑色陰影縫；屋簷前緣香檳金收邊 */
+  for(const [w,d,x,z,top] of [[.9,D,X-W/2+.45,Z,Y+.08+H],[W-1.7,D-.3,X-.05,Z-.15,Y+.08+H],[.8,D,X+W/2-.4,Z,Y+.08+H+.35]]){
+    rbox(w+.14,.07,d+.14,CAP,x,top+.012,z,.008); rbox(w+.02,.025,d+.02,STEEL,x,top-.012,z,.002);                       // 壓頂（往外凸 7 公分）＋下面的陰影縫
+    rbox(w+.08,.2,d+.08,STONE2,x,Y+.08,z,.008); rbox(w+.02,.02,d+.02,STEEL,x,Y+.28,z,.002); }                         // 石材台基＋上面的陰影縫
+  rbox(2.06,.09,.06,mat(GOLD,{roughness:.4,metalness:.3}),X-.55,Y+.08+H-.02,fz+1.08,.006);                              // 大屋簷前緣：香檳金收邊
   rbox(2.42,.03,1.42,STEEL,X+.8,Y+.08+H+.005,Z-.1,.003);                                                               // 上層量體底下的黑鋼細線
   for(const dz of [-.27,.27]) rbox(.05,H*.8+.04,.03,STEEL,X+W/2+.015,Y+.23,Z+.2+dz,.003);
   for(const dy of [0,H*.8+.02]) rbox(.05,.03,.58,STEEL,X+W/2+.015,Y+.23+dy,Z+.2,.003);                                   // 側面窄長窗的黑鋼框
@@ -98,7 +100,7 @@ function pool(x,z,w,d){ rbox(w+.16,.08,d+.16,STONE2,x,.1,z,.01); const wm=new TH
 function rotunda(x,z){ const g=grp(x,.1,z,0); let y=.06; rbox(2.3,.06,2.3,STONE2,0,0,0,.02,g);
   for(let i=0;i<4;i++){ const r=.7+i*.1, h=.34; const band=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r-.06,h,40,1,false),concM(2,.4)),g); band.position.y=y+h/2; band.castShadow=true;
     const gl=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.1,r-.12,.1,40,1,true),glassLit),g); gl.position.y=y+h+.05;
-    const lip=add(new THREE.Mesh(new THREE.CylinderGeometry(r+.025,r+.02,.035,40),mat('#f6f5f1')),g); lip.position.y=y+h-.012;   // 每一圈環帶頂上一條白色壓頂（收邊）
+    const lip=add(new THREE.Mesh(new THREE.CylinderGeometry(r+.07,r+.06,.05,40),mat('#f6f5f1')),g); lip.position.y=y+h-.02;   // 每一圈環帶頂上一條白色壓頂（收邊）
     y+=h+.1; }
   const cap=add(new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,.05,40),mat('#f6f5f1')),g); cap.position.y=y+.02;
   const dome=add(new THREE.Mesh(new THREE.SphereGeometry(.62,32,12,0,Math.PI*2,0,Math.PI*.32),glassM),g); dome.position.y=y-.33; dome.scale.y=1;
