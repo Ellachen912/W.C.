@@ -77,6 +77,7 @@ body{background:linear-gradient(var(--sky-top),var(--sky-low) 65%);font-family:v
 .row.pick{outline:3px solid var(--accent)}
 .row button:disabled{background:#d9d4e3;color:#7d7791}
 .sheet p.now{background:#fff6e8;border-radius:12px;padding:6px 12px}.vipRow{background:#fff6e8;border-radius:14px;padding:6px 12px 10px;margin:8px 0}.sheet p.vipT{font-size:19px;font-weight:700;margin:4px 0 8px}
+.upb{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;vertical-align:middle;margin-left:4px}.upb .upi{display:block;width:40px;height:40px}.upb svg{width:100%;height:100%}.upb.soft circle{fill:#b8b2c6}.upb.max{opacity:.35}
 .pen{font:inherit;font-size:16px;width:34px;height:34px;border:0;border-radius:50%;background:#f1eef7;color:var(--ink);cursor:pointer;vertical-align:middle;margin-left:4px}
 .sw{min-width:64px}.sw:not(.on){background:#d9d4e3!important;color:var(--ink)!important}
 /* 注音：國字右邊直排注音，聲調在右邊、輕聲點在上面（和 tools/zhuyin.py 的圖卡一樣） */
@@ -263,7 +264,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=trim1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=card4';
+import { initUI } from './ui.js?v=card5';
 import * as AMB from './ambient.js?v=32';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
@@ -877,7 +878,7 @@ function flyTo(pos,t,pid){ stopFollow();
   const p=pos?tg.clone().add(t==='music'?new THREE.Vector3(2.7,3.2,5.25):t==='aquarium'?new THREE.Vector3(4,4.5,9.2):(t==='dino'||t==='zoo')?new THREE.Vector3(5.1,8.8,canvas.clientWidth<canvas.clientHeight?23:17):t==='school'?new THREE.Vector3(7,15,14):t==='airport'?new THREE.Vector3(3,10,20):new THREE.Vector3(9,12,17)):HOME.pos.clone();
   /* 12-08 家長：半格建築背對鏡頭（上面那半轉了 180 度）→ 鏡頭慢慢繞到它正面，用繞圈的方式轉，不要直直穿過去，比較不會暈 */
   let sph=false;
-  if(pos&&pid&&PLOTS[pid]?.half&&Math.abs(pos.rot||0)>1){ const L=p.distanceTo(tg); p.copy(tg).add(new THREE.Vector3(-.36,.74,-.57).normalize().multiplyScalar(L)); sph=true; }   // 從正面、稍微高一點看下去，前面的房子比較不會擋住
+  if(pos&&pid&&PLOTS[pid]?.half&&Math.abs(pos.rot||0)>1){ p.sub(tg); p.x=-p.x; p.z=-p.z; p.add(tg); sph=true; }   // 12-08 家長：轉到正面後的高度、角度要跟一般正面的建築一樣（之前調高了，只看得到屋頂）
   else if(pos&&pid){ const now=camera.position.clone().sub(controls.target), want=p.clone().sub(tg); if(now.x*want.x+now.z*want.z<0) sph=true; }
   fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:tg,p1:p,k:0,sph};
 }
