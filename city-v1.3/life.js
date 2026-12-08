@@ -689,6 +689,7 @@ export function initLife(ctx){
     rainbow.children.forEach(m=>m.material.opacity=rbA); rainbow.visible=rbA>0;   /* 11-25：這行原本被接在註解後面沒有執行，彩虹一直沒出現 */
     // 白天晚上
     const n=night(), dk=dusk(), wet=W.kind==='rain'?1:W.kind==='cloud'?.6:0;
+    window.__wcNight=n;   // 12-08：讓廣場雕塑之類的東西知道現在多暗（0 白天～1 晚上）
     // 家長 11-18：晚上不要太暗，改成月光（偏藍白的主光留 45%、天空光留 72%），天上有月亮
     sun.intensity=2.6*(1-n*.55)*(1-wet*.45); sun.color.set('#fff1d6').lerp(new THREE.Color('#ff8f52'),dk*.85).lerp(new THREE.Color('#b8c8ff'),n); hemi.intensity=1.5*(1-n*.28)*(1-wet*.2);
     hemi.color.set(0xdff4ff).lerp(new THREE.Color('#ffcfa6'),dk*.55).lerp(new THREE.Color('#9aa8e0'),n);   // 傍晚連環境光也染暖

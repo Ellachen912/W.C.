@@ -8,34 +8,67 @@ const soil=mat('#78956a',{roughness:.95});
 const leaf=mat('#65834e',{roughness:.9});
 const blooms=[mat('#f0e5d2',{roughness:.72}),mat('#d99b90',{roughness:.72}),mat('#e3c67a',{roughness:.74})];
 const flowerCenter=mat('#d5aa58',{roughness:.72});
-function makeMarbleTexture(){
-  const canvas=document.createElement('canvas'); canvas.width=canvas.height=1024;
-  const ctx=canvas.getContext('2d'), size=128, grout='#d8d5ce';
-  ctx.fillStyle=grout; ctx.fillRect(0,0,1024,1024);
-  const shades=[[246,244,239],[242,240,234],[248,246,241],[240,238,232],[244,242,237]];
-  for(let row=0;row<8;row++) for(let col=0;col<8;col++){
-    const x=col*size,y=row*size,[r,g,b]=shades[(row*5+col*3)%shades.length];
-    const grad=ctx.createLinearGradient(x,y,x+size,y+size);
-    grad.addColorStop(0,`rgb(${r+3},${g+3},${b+3})`);
-    grad.addColorStop(1,`rgb(${r-2},${g-2},${b-2})`);
-    ctx.fillStyle=grad; ctx.fillRect(x+4,y+4,size-8,size-8);
-    // 淡暖灰石紋只留在單磚內，亮度接近白底，不做黑白強烈對比。
-    ctx.save(); ctx.beginPath(); ctx.rect(x+7,y+7,size-14,size-14); ctx.clip();
-    const seed=(row*17+col*29)%13;
-    ctx.beginPath(); ctx.moveTo(x+10,y+34+seed);
-    ctx.bezierCurveTo(x+42,y+18+seed,x+66,y+94-seed,x+118,y+72-seed);
-    ctx.strokeStyle='rgba(177,171,160,.13)'; ctx.lineWidth=1.4; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x+18,y+106-seed);
-    ctx.bezierCurveTo(x+48,y+88-seed,x+71,y+44+seed,x+111,y+29+seed);
-    ctx.strokeStyle='rgba(205,199,188,.22)'; ctx.lineWidth=.9; ctx.stroke();
-    ctx.restore();
+/* 12-08 家長：廣場地磚太小、像方格紙 → 照市民廣場常見的鋪法重畫一張整片的地面：
+   ・中間：圍著雕塑的同心圓「圓環鋪」（一圈一圈的弧形石，接縫朝中心），外圈一條深色收邊環
+   ・往六個入口：六條淺褐色的引導帶（從圓環一路鋪到入口）
+   ・其餘：大塊長方形石板「丁字縫」錯縫鋪，每一區石板跟自己那一邊平行
+   ・最外圈：一條深色邊框，再一條細的淺色線
+   顏色都是淡暖色，不做強烈黑白對比。一張 2048 的圖蓋整個廣場，不重複。 */
+const PAVE_PX=2048;
+function makePavingTexture(){
+  const N=PAVE_PX, c=document.createElement('canvas'); c.width=c.height=N;
+  const g=c.getContext('2d'), S=N/(2*R);   // 1 單位 = S 像素，畫布中心＝廣場中心
+  const P=(x,z)=>[N/2+x*S,N/2+z*S];
+  const hexPath=(r,keep)=>{ if(!keep) g.beginPath(); for(let i=0;i<6;i++){ const a=i*Math.PI/3,[px,py]=P(r*Math.cos(a),-r*Math.sin(a)); i?g.lineTo(px,py):g.moveTo(px,py); } g.closePath(); };
+  const grout='#cfc7b9', field=['#efe9de','#ebe4d7','#f2ede4','#e8e1d3'];
+  const rnd=k=>{ const x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+  g.fillStyle=grout; g.fillRect(0,0,N,N);
+  // 六個扇形區：石板跟那一邊平行，丁字縫
+  const LW=.78, LH=.46, J=.018;   // 石板 0.78×0.46，縫 0.018
+  for(let i=0;i<6;i++){
+    const mid=i*Math.PI/3+Math.PI/6;   // 這一區的那一邊（入口）方向
+    g.save(); hexPath(R); g.clip();
+    g.beginPath(); const [cx,cy]=P(0,0); g.moveTo(cx,cy);
+    for(const a of [mid-Math.PI/6-.001,mid+Math.PI/6+.001]){ const [px,py]=P(9*Math.cos(a),-9*Math.sin(a)); g.lineTo(px,py); }
+    g.closePath(); g.clip();
+    g.translate(cx,cy); g.rotate(-(mid-Math.PI/2)); g.scale(S,S);   // 本地 y 軸朝外（朝入口）
+    for(let row=-12;row<12;row++) for(let col=-8;col<8;col++){
+      const x=col*LW+(row&1?LW/2:0), y=row*LH, k=i*1000+row*37+col;
+      g.fillStyle=field[Math.floor(rnd(k)*field.length)];
+      g.fillRect(x+J/2,y+J/2,LW-J,LH-J);
+      g.fillStyle='rgba(255,255,255,.18)'; g.fillRect(x+J/2,y+J/2,LW-J,.03);   // 上緣一點亮光，看起來有厚度
+    }
+    g.restore();
   }
-  const tex=new THREE.CanvasTexture(canvas);
-  tex.colorSpace=THREE.SRGBColorSpace; tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
-  tex.repeat.set(.5,.5); tex.needsUpdate=true;
+  // 往六個入口的引導帶
+  for(let i=0;i<6;i++){
+    const mid=i*Math.PI/3+Math.PI/6, [cx,cy]=P(0,0);
+    g.save(); hexPath(R-.2); g.clip(); g.translate(cx,cy); g.rotate(-(mid-Math.PI/2)); g.scale(S,S);
+    const w=.5; g.fillStyle=grout; g.fillRect(-w/2-.02,1.5,w+.04,3);
+    for(let y=1.5;y<4;y+=.32){ g.fillStyle=(Math.round(y/.32)&1)?'#d9c9ad':'#d2c1a3'; g.fillRect(-w/2,y+.01,w,.30); }
+    g.fillStyle='#b5a487'; g.fillRect(-w/2-.05,1.5,.05,3); g.fillRect(w/2,1.5,.05,3);
+    g.restore();
+  }
+  // 六個角方向的細分隔帶，把扇形區的石板分開（看起來是有意的六芒星分割，不是亂接）
+  for(let i=0;i<6;i++){ const a=i*Math.PI/3, [cx,cy]=P(0,0);
+    g.save(); hexPath(R-.17); g.clip(); g.translate(cx,cy); g.rotate(-(a-Math.PI/2)); g.scale(S,S);
+    g.fillStyle='#cdbfa9'; g.fillRect(-.06,1.6,.12,3); g.restore(); }
+  // 中間的同心圓圓環鋪
+  const ring=(r0,r1,seg,colors,k0)=>{ for(let j=0;j<seg;j++){ const a0=j/seg*2*Math.PI+.004, a1=(j+1)/seg*2*Math.PI-.004+(.0); const [cx,cy]=P(0,0);
+    g.beginPath(); g.arc(cx,cy,r1*S,a0,a1); g.arc(cx,cy,r0*S+1.5,a1,a0,true); g.closePath(); g.fillStyle=colors[Math.floor(rnd(k0+j)*colors.length)]; g.fill(); } };
+  { const [cx,cy]=P(0,0); g.beginPath(); g.arc(cx,cy,1.86*S,0,2*Math.PI); g.fillStyle=grout; g.fill(); }
+  ring(1.72,1.86,48,['#a99883','#a2917b'],7000);                 // 深色收邊環
+  const sand=['#e6d7bd','#e2d2b5','#eadcc4'], cream=['#f3eee5','#efe8dc','#f5f0e8'];
+  let r=.35, n=0;
+  while(r<1.70){ const r1=Math.min(1.70,r+.27), seg=Math.max(8,Math.round(2*Math.PI*r1/.42)); ring(r,r1-.016,seg,n&1?sand:cream,800+n*100); r=r1; n++; }
+  // 最外圈邊框
+  g.save(); hexPath(R); hexPath(R-.17,true); g.fillStyle='#b3a48f'; g.fill('evenodd'); g.restore();
+  g.save(); hexPath(R-.22); g.lineWidth=.035*S; g.strokeStyle='#ddd3c3'; g.stroke(); g.restore();
+  const tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4; tex.needsUpdate=true;
   return tex;
 }
-const marbleMat=new THREE.MeshStandardMaterial({map:makeMarbleTexture(),roughness:.36,metalness:0});
+let marbleMat=null;   // 等 R 定義好、第一次蓋廣場時才畫
 function makePetalGeometry(){
   // 狹窄花根、外展後收尖，避免花朵看起來像一圈圓球。
   const rings=[[0,.012],[.035,.031],[.082,.044],[.125,.029],[.158,.003]], sides=8;
@@ -67,6 +100,8 @@ function marbleFloor(parent){
   }
   shape.closePath();
   const geo=new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI/2);
+  { const pos=geo.attributes.position, uv=geo.attributes.uv; for(let i=0;i<pos.count;i++) uv.setXY(i,.5+pos.getX(i)/(2*R),.5-pos.getZ(i)/(2*R)); uv.needsUpdate=true; }   // 整片圖對整個廣場
+  if(!marbleMat) marbleMat=new THREE.MeshStandardMaterial({map:makePavingTexture(),roughness:.5,metalness:0});
   const floor=new THREE.Mesh(geo,marbleMat); floor.position.y=.064;
   floor.receiveShadow=true; floor.userData.noCheck=1; parent.add(floor);
 }
@@ -126,13 +161,20 @@ function rigSculpture(model){
   const core=N('原子核心｜乳白球體'); hang(core,N('木星大紅斑｜淡色外緣')); hang(core,N('木星大紅斑｜赭紅風暴'));
   for(let k=1;k<=3;k++){ const plane=N('木星珠軌'+k+'｜跟隨金環平面'), run=N('木星珠軌'+k+'｜繞行'); if(!plane||!run) continue;
     hang(plane,run); run.quaternion.identity(); run.updateMatrixWorld(true); hang(run,N('電子｜'+k)); }
-  model.traverse(o=>{ if(o.isMesh&&/固定公轉橢圓軌道/.test(o.name)) o.material=orbitSilver; });
+  model.traverse(o=>{ if(!o.isMesh) return;
+    if(/固定公轉橢圓軌道/.test(o.name)){ o.material=orbitSilver; return; }
+    /* 12-08 家長：晚上星體和軌道要發光 → 星球、木星、大紅斑、珠子、行星環用自己的顏色發光，晚上越暗越亮 */
+    if(/球體|大紅斑|電子|行星環|核心原子環/.test(o.name)){ const m=o.material.clone(); m.emissive=(m.color||new THREE.Color(1,1,1)).clone(); if(m.map) m.emissiveMap=m.map; m.emissiveIntensity=0; o.material=m; glowMats.push(m); }
+  });
 }
+const glowMats=[];
+function nightGlow(){ const k=Math.max(0,Math.min(1,window.__wcNight||0)); for(const m of glowMats) m.emissiveIntensity=k*.85; orbitSilver.emissiveIntensity=.6+k*1.9; orbitSilver.emissive.set(k>.3?0xe8f0ff:0xc9d3e0); }
+/* 12-08 家長：廣場正面（+z，朝前面的路）要正對三角柱的一個角 → 整座雕塑轉 30 度（三角柱的角原本在 0、120、240 度，轉完一個角朝正前方） */
 function installSculpture(){
   let mixer=null;
   // 先登記更新函式；buildLot 同步擷取地塊動畫清單，模型完成載入後再接上 Blender 動畫。
-  anims.push((_,dt)=>{if(mixer)mixer.update(dt);});
-  kit('models/civic/plaza-orbit.glb',0,0,{h:7.4,y0:.045,then:(model,gltf)=>{
+  anims.push((_,dt)=>{if(mixer)mixer.update(dt); nightGlow();});
+  kit('models/civic/plaza-orbit.glb',0,0,{h:7.4,y0:.045,rot:Math.PI/6,then:(model,gltf)=>{
     rigSculpture(model);
     if(!gltf.animations?.length) return;
     mixer=new THREE.AnimationMixer(model);

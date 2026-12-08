@@ -5,9 +5,11 @@ import {BALLOON_STANDS, addVisitBalloonStand, makeHeldVisitBalloon} from './visi
 export const museumX=6.3, museumZ=-4.2*Math.sqrt(3)/2;
 export const balloonPoint=BALLOON_STANDS.dino;
 export const visitorPath=[[0,1.92],[-.32,2.02],[-.86,2.18],[-.55,2.65],[0,3.30]];
+/* 12-08 家長：恐龍博物館的柵欄（12-06 往內收到 3.78）壓到小火車軌道 → 軌道整圈縮小一點（3.62→3.38） */
+const RR=3.38, RK=RR/3.62;
 const points=[];
 for(let i=0;i<6;i++){
-  const vertex=j=>new T.Vector3(3.62*Math.cos(j*Math.PI/3),0,3.62*Math.sin(j*Math.PI/3));
+  const vertex=j=>new T.Vector3(RR*Math.cos(j*Math.PI/3),0,RR*Math.sin(j*Math.PI/3));
   const here=vertex(i);
   points.push(here.clone().lerp(vertex(i-1),.14),here.clone().lerp(vertex(i+1),.14));
 }
@@ -53,9 +55,9 @@ export function addDinoTrain(park){
     const t=i/84,p=rail.getPointAt(t),d=rail.getTangentAt(t);
     L.rbox(.29,.014,.041,'#887051',p.x,.105,p.z,.002,railway).rotation.y=Math.atan2(d.x,d.z);
   }
-  for(let i=0;i<6;i++)L.rbox(.10,.016,.44,i%2?'#f4e2ad':'#f9ecc8',-.25+i*.10,.125,3.13,.003,railway);
+  for(let i=0;i<6;i++)L.rbox(.10,.016,.44,i%2?'#f4e2ad':'#f9ecc8',-.25+i*.10,.125,3.13*RK,.003,railway);
   for(let i=0;i<5;i++){
-    const crossing=L.rbox(.075,.015,.39,i%2?'#f4e2ad':'#f9ecc8',2.87,.125,-1.28,.003,railway);
+    const crossing=L.rbox(.075,.015,.39,i%2?'#f4e2ad':'#f9ecc8',2.87*RK,.125,-1.28*RK,.003,railway);
     crossing.rotation.y=Math.PI/2;
     crossing.position.z+=(i-2)*.084;
   }
