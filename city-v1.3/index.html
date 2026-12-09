@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=water1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=night1';
+import { initLife } from './life.js?v=fest1';
 import { bakeLot, countMeshes } from './perf.js?v=opt2';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=trim1';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -303,7 +303,7 @@ import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
-import { activeFestival, forceFestival, festivalForced } from './festival.js?v=1';
+import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
 import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=opt2';
@@ -819,7 +819,7 @@ function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].o
         const r=canPlace(B,t,pid); B[pid]={t,lv:TYPES[t].maxLv||1}; if(r.occ&&r.occ.length) B[pid].occ=r.occ; }
       setHi([]); renderCity(); flash(e.target,miss.length?'有 '+miss.length+' 種放不下':'全部蓋好了'); if(miss.length&&UI.toast) UI.toast('放不下：'+miss.join('、')); };
     /* 第五階段：節慶預覽（自動 → 聖誕節 → 不布置） */
-    document.getElementById('tmFest').onclick=e=>{ const c=festivalForced(), n=c===undefined?'xmas':c==='xmas'?null:undefined; forceFestival(n); e.target.textContent='節慶：'+(n===undefined?'自動':n==='xmas'?'聖誕節':'不布置'); renderCity(); };
+    document.getElementById('tmFest').onclick=e=>{ const L=[undefined,...FESTIVALS.map(f=>f.id),'newyear','lantern',null], c=festivalForced(), n=L[(L.indexOf(c)+1)%L.length]; forceFestival(n); const f=FESTIVALS.find(x=>x.id===n); e.target.textContent='節慶：'+(n===undefined?'自動':n===null?'不布置':n==='newyear'?'新年（說話）':n==='lantern'?'元宵（說話）':f?f.name:n); renderCity(); };
     document.getElementById('tmGoB').onclick=e=>{ const pid=tmSel||selPid; flash(e.target,pid&&V()?V().sendTo(pid):'先點一棟建築'); };
     document.getElementById('tmFace').onclick=()=>V()&&V().faceTest();
     document.getElementById('tmChat').onclick=e=>{ const n=V()?V().chatTest():0; flash(e.target,n?n+' 組聊天':'附近沒有人'); }; }

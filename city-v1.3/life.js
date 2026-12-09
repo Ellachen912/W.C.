@@ -11,6 +11,7 @@ import { HAS } from './ambient.js?v=32';
 import { TALK, PEOPLE_TALK } from './texts.js?v=plaza2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
+import { festivalLines } from './festival_talk.js?v=1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { createVisits } from './visit.js?v=vip1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
 
@@ -581,6 +582,7 @@ export function initLife(ctx){
     if(p.mayor){ who='市長'; pool=Math.random()<.78?mayorLines(B):MAYOR_GROW; }
     else if(p.avery){ who='Avery'; pool=[...(PEOPLE_TALK.avery||[]),...AVERY_MORE]; }
     else pool=role&&role!=='無'&&PEOPLE_TALK[role]?PEOPLE_TALK[role]:rain&&Math.random()<.5?PEOPLE_TALK.rain:[...TALK.generic,...types.flatMap(t=>TALK[t])];
+    const fl=festivalLines(p.mayor?'mayor':p.avery?'avery':'resident',role); if(fl) pool=fl;   /* 12-09 節慶期間約 70% 說節日的話 */
     say(p,pickA(pool),who); tone(660,0,.15,'sine',.12); tone(880,.1,.2,'sine',.12); return p; }   /* 11-19：回傳這個人，鏡頭才能跟著他跑 */
   /* 家長 11-20 23:12：字消失太快，小朋友讀不完 → 停留時間至少兩倍（4 秒→8 秒，字多的再加長） */
   function say(p,text,who){ p.react?.('微笑',Math.max(8,String(text).length*.45)); if(bubble) bubble.el.remove(); const el=document.createElement('div'); el.className='talk'; el.innerHTML=(who?`<b>${who}</b>`:'')+UI().ruby(text); tagsEl.appendChild(el); bubble={el,p,until:clock+Math.max(8,String(text).length*.45)}; }

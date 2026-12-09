@@ -6,7 +6,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
 import { TEXT } from './texts.js?v=plaza2';
 import { duck, HAS } from './ambient.js?v=32';
-import { ZY } from './zy.js?v=vip3';
+import { ZY } from './zy.js?v=fest1';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='1207a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
