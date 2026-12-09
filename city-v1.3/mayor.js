@@ -1,6 +1,7 @@
 /* Winston City 市長的家 M1–M5：西西里島海岸別墅（配色 B：粉橘牆、赤陶瓦，門窗和屋頂同色系）。
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
+import { addYardPet } from './ipad_assets.js';
 import { waterJets } from './water-fx.js?v=w1';
 import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=30';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
@@ -115,7 +116,7 @@ function telescope(x,y,z){
 function villa(lv){
   const W=lv>=5?2.8:2.4, D=1.7, cz=-.9, front=cz+D/2;
   path(front-.02,2.7);
-  cat(.3,front+.5,.35); walkDog(0,2.0,lv>=5?1.0:lv>=2?[0,0,.5,.62,.7,.8][lv]+.32:.85);   /* 移交 11-26：Lv5 狗的圈子往內收到 1.0，讓出 1.2 的步道給市長和 Avery 繞水池 */   // 門口的貓；狗繞著噴水池（Lv1 繞著前院）慢慢走（家長 23:45）
+  cat(.38,front+.68,.35); walkDog(0,2.0,lv>=5?1.0:lv>=2?[0,0,.5,.62,.7,.8][lv]+.32:.85);   /* 移交 11-26：Lv5 狗的圈子往內收到 1.0，讓出 1.2 的步道給市長和 Avery 繞水池 */   // 門口的貓；狗繞著噴水池（Lv1 繞著前院）慢慢走（家長 23:45）
   // 主樓
   const top1=wall(0,cz,W,D,1.0);
   let topM=top1;
@@ -196,53 +197,36 @@ function villa(lv){
   if(mayorChristmasActive()) addMayorChristmas(lv);   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
 }
 
-/* ---- 家長 11-13：市長家門口的貓和狗。身體不動（不會在地上滑），只有尾巴會擺 ---- */
-function cat(x,z,rot=0){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; ROOT.add(g);
-  const O='#e89a52', W='#fbf3e6', D='#c97a36';
-  const b=sphere(.1,O,0,.1,-.01,{},g); b.scale.set(.85,1.05,1.05);                       // 坐著的身體
-  const ch=sphere(.065,W,0,.11,.06,{},g); ch.scale.set(.9,1.2,.7);                        // 白胸口
-  for(const sx of [-1,1]){ const p=sphere(.035,W,sx*.045,.025,.08,{},g); p.scale.set(.9,.7,1.3); const h=sphere(.045,O,sx*.06,.05,-.03,{},g); h.scale.set(.8,.9,1.3); }   // 前腳、後腿
-  const hd=new THREE.Group(); hd.position.set(0,.235,.02); g.add(hd);
-  const hs=sphere(.075,O,0,0,0,{},hd); hs.scale.set(1.1,.95,.95); const mz=sphere(.035,W,0,-.025,.06,{},hd); mz.scale.set(1.2,.8,.7);
-  sphere(.01,'#e58b9a',0,-.01,.088,{},hd);
-  for(const sx of [-1,1]){ const e=add(new THREE.Mesh(new THREE.ConeGeometry(.03,.065,4),mat(O,{flatShading:true})),hd); e.position.set(sx*.045,.07,-.005); e.rotation.z=-sx*.25;
-    const ei=add(new THREE.Mesh(new THREE.ConeGeometry(.017,.04,4),mat('#f2b9b0')),hd); ei.position.set(sx*.045,.065,.008); ei.rotation.z=-sx*.25;
-    sphere(.013,'#3b3550',sx*.03,.012,.066,{},hd); }
-  const tl=new THREE.Group(); tl.position.set(0,.04,-.1); g.add(tl);                       // 尾巴：從屁股往後、往上翹，左右擺
-  let prev=tl; for(let i=0;i<4;i++){ const sg=new THREE.Group(); sg.position.set(0,i?.05:0,i?0:0); prev.add(sg); const c=cyl(.016-i*.002,.018-i*.002,.055,i===3?D:O,0,0,0,8,sg); sg.rotation.x=i?.4:-1.25; prev=sg; }
-  anims.push(t=>{ tl.rotation.y=Math.sin(t*1.6)*.6; hd.rotation.y=Math.sin(t*.4)*.25; });
+function cat(x,z,rot=0){
+  const pet=new THREE.Group();
+  pet.position.set(x,0,z);
+  pet.rotation.y=rot;
+  ROOT.add(pet);
+  const move=addYardPet(pet,'cat',.34);
+  anims.push(t=>move(t));
 }
-/* 會走路的狗（家長 11-18 23:45：原本趴著的狗看起來卡住）：繞一圈慢慢走，四條腿前後擺、尾巴搖、頭上下點 */
-function walkDog(cx,cz,R){ const C='#d99a5b', W='#fbf3e6', N='#3b3550';
-  const g=new THREE.Group(); ROOT.add(g); const body=new THREE.Group(); g.add(body);
-  const b=rbox(.13,.12,.3,C,0,.13,0,.05,body); rbox(.09,.04,.2,W,0,.12,.02,.02,body);
-  const legs=[]; for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){ const pv=new THREE.Group(); pv.position.set(sx*.045,.16,sz*.1); body.add(pv);
-    cyl(.022,.02,.14,C,0,-.15,0,8,pv); sphere(.026,W,0,-.15,.01,{},pv); legs.push([pv,sx*sz]); }
-  const hd=new THREE.Group(); hd.position.set(0,.29,.17); body.add(hd);
-  const hs=sphere(.07,C,0,0,0,{},hd); hs.scale.set(1.05,.95,1); rbox(.07,.05,.08,W,0,-.04,.05,.022,hd); sphere(.015,N,0,-.01,.095,{},hd);
-  for(const sx of [-1,1]){ sphere(.011,N,sx*.033,.022,.062,{},hd); const e=add(new THREE.Mesh(new THREE.ConeGeometry(.03,.07,4),mat(C,{flatShading:true})),hd); e.position.set(sx*.045,.07,-.01); e.rotation.z=-sx*.25; }
-  { const n=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,6,14),mat('#e5484d')); n.rotation.x=Math.PI/2-.3; n.position.set(0,.235,.13); body.add(n); }   // 紅色項圈
-  const tl=new THREE.Group(); tl.position.set(0,.22,-.15); body.add(tl); const tc=cyl(.016,.022,.1,C,0,0,0,8,tl); tc.rotation.x=-.7; sphere(.02,W,0,.075,-.06,{},tl);
-  const sp=.18/R;   // 每秒走 0.18
-  const place=t=>{ const a=t*sp; g.position.set(cx+Math.cos(a)*R,0,cz+Math.sin(a)*R); g.rotation.y=-a; };   // 逆時針走，頭朝前進方向
-  place(1.2);
-  let tt=1.2; const wp=new THREE.Vector3();
-  anims.push((t,dt)=>{ g.getWorldPosition(wp); const hold=blockers.some(b=>Math.hypot(b.x-wp.x,b.z-wp.z)<.42);   /* 有人在旁邊：停下來讓路（尾巴照搖） */
-    if(!hold) tt+=Math.min(dt||0,.1); place(tt); const w=hold?0:Math.sin(tt*7); for(const [pv,k] of legs) pv.rotation.x=w*.5*k; body.position.y=hold?0:Math.abs(Math.cos(tt*7))*.012; tl.rotation.y=Math.sin(t*10)*.6; hd.rotation.x=hold?0:Math.sin(tt*7)*.05; });
+
+function walkDog(cx,cz,radius){
+  const pet=new THREE.Group();
+  ROOT.add(pet);
+  const move=addYardPet(pet,'dog',.40);
+  let travel=1.2;
+  const world=new THREE.Vector3();
+  const place=()=>{
+    const angle=travel*.18/radius;
+    pet.position.set(cx+Math.cos(angle)*radius,0,cz+Math.sin(angle)*radius);
+    pet.rotation.y=-angle;
+  };
+  place();
+  anims.push((time,dt)=>{
+    pet.getWorldPosition(world);
+    const hold=blockers.some(b=>Math.hypot(b.x-world.x,b.z-world.z)<.42);
+    if(!hold)travel+=Math.min(dt||0,.1);
+    place();
+    move(time,hold?0:Math.sin(travel*7));
+  });
 }
-function dog(x,z,rot=0){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; ROOT.add(g);
-  const C='#d99a5b', W='#fbf3e6', N='#3b3550';
-  const b=rbox(.17,.11,.34,C,0,0,-.02,.05,g);                                               // 趴著的身體
-  rbox(.1,.05,.18,W,0,0,.02,.02,g);
-  for(const sx of [-1,1]){ rbox(.045,.04,.15,C,sx*.05,0,.2,.018,g); rbox(.05,.035,.05,W,sx*.05,0,.27,.015,g);   // 往前伸的前腳＋白腳掌
-    const h=sphere(.06,C,sx*.07,.05,-.12,{},g); h.scale.set(.7,.8,1.2); }                   // 後腿
-  const hd=new THREE.Group(); hd.position.set(0,.15,.17); g.add(hd);
-  const hs=sphere(.075,C,0,0,0,{},hd); hs.scale.set(1.05,.95,1);
-  rbox(.075,.055,.08,W,0,-.045,.05,.025,hd); sphere(.016,N,0,-.005,.095,{},hd);           // 白嘴巴、黑鼻子
-  for(const sx of [-1,1]){ sphere(.012,N,sx*.035,.025,.065,{},hd); const e=add(new THREE.Mesh(new THREE.ConeGeometry(.032,.06,4),mat(C,{flatShading:true})),hd); e.position.set(sx*.05,.08,-.01); e.rotation.z=-sx*.2; }
-  const tl=new THREE.Group(); tl.position.set(0,.09,-.19); g.add(tl); const tc=cyl(.018,.026,.1,C,0,0,0,8,tl); tc.rotation.x=-.8; sphere(.022,W,0,.075,-.06,{},tl);
-  anims.push(t=>{ tl.rotation.y=Math.sin(t*9)*.55; hd.rotation.y=Math.sin(t*.35)*.3; hd.rotation.z=Math.sin(t*.5)*.08; });   // 尾巴快速搖、頭偶爾轉
-}
+
 function onGround(fn){ const prev=ROOT, g=new THREE.Group(); g.position.y=.06; prev.add(g); setRoot(g); WALLN=0; fn(); setRoot(prev); }   // 抬到各區地面上（原本陷進地面，家長 23:45）
 const M1=()=>onGround(()=>villa(1)), M2=()=>onGround(()=>villa(2)), M3=()=>onGround(()=>villa(3)), M4=()=>onGround(()=>villa(4)), M5=()=>onGround(()=>villa(5));
 

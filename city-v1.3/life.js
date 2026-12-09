@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './lib.js';
 import { HAS } from './ambient.js?v=32';
-import { TALK, PEOPLE_TALK } from './texts.js?v=plaza2';
+import { TALK, PEOPLE_TALK } from './texts.js?v=orchardPear1';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=vipWardrobe1';
 import { festivalLines } from './festival_talk.js?v=2';   /* 12-09 節慶：節日期間點人說節日的話 */
@@ -155,8 +155,12 @@ class Mover{
 function animSmall(a,t){ const g=a.g; if(a.night) return;
   if(a.kind==='squirrel'){ const P=7, u=((t+a.ph*3)%P)/P, seg=Math.floor((t+a.ph*3)/P);
     const ang=seg*2.4+a.ph, tx=a.x0+Math.cos(ang)*a.r, tz=a.z0+Math.sin(ang)*a.r, px=a.x0+Math.cos(ang-2.4)*a.r, pz=a.z0+Math.sin(ang-2.4)*a.r;
+    if(a.plume){
+      a.plume.rotation.y=Math.sin(t*(u<.35?6:3)+a.ph)*.19;
+      a.plume.rotation.z=Math.sin(t*(u<.35?8:2.4)+a.ph)*.095;
+    }
     if(u<.35){ const v=u/.35; g.position.x=px+(tx-px)*v; g.position.z=pz+(tz-pz)*v; g.position.y=a.y0+Math.abs(Math.sin(v*Math.PI*6))*.06; g.rotation.y=-Math.atan2(tz-pz,tx-px); g.rotation.z=0; }
-    else { g.position.x=tx; g.position.z=tz; g.position.y=a.y0; g.rotation.z=Math.sin(t*9)*(u>.6&&u<.7?.15:0); g.rotation.y+=Math.sin(t*1.7+a.ph)*.004; } }
+    else { g.position.x=tx; g.position.z=tz; g.position.y=a.y0; g.rotation.z=Math.sin(t*9)*(u>.6&&u<.7?.15:0); g.rotation.y=-Math.atan2(tz-pz,tx-px)+Math.sin(t*1.7+a.ph)*.19; } }
   else { if(a.perch){ g.rotation.y=a.ph+Math.sin(t*.7)*.6; g.position.y=a.y0+Math.max(0,Math.sin(t*3+a.ph))*.01; return; }
     const P=12, u=((t+a.ph*5)%P)/P, seg=Math.floor((t+a.ph*5)/P), ang=seg*1.9+a.ph;
     const bx=a.x0+Math.cos(ang)*a.r*.6, bz=a.z0+Math.sin(ang)*a.r*.6;

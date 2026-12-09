@@ -1,5 +1,5 @@
 /* Winston City 第二階段：果園（農業區，整格，2 級；家長 2026-11-18 23:48「先做看看」）
-   Lv1 小果園：草地＋碎石路不規則石板步道；左後方兩排橘子樹、前面一排綠色芭樂樹、一排紅蘋果樹（家長 11-19 00:00：不要套袋）；
+   Lv1 小果園：草地＋碎石路不規則石板步道；左後方兩排橘子樹、前面一排黃綠梨樹、一排紅蘋果樹（家長 11-19 00:00：不要套袋）；
                右後方紅磚農舍（紅磚牆、紅瓦斜屋頂有瓦片線、綠色木窗、木門、斗笠、水缸、長板凳）；
                木梯靠在樹上、裝滿橘子的木箱、手推車；前面一圈矮竹籬笆；路口一疊水果箱上放一顆大橘子（不放門框招牌）
    Lv2 擴大果園：同一套顏色，加香蕉樹（家長 11-19 傳的 Sketchfab「Banana Tree」）、水果攤（Sketchfab「Vegetables shop」，CC-BY-4.0，
@@ -7,10 +7,11 @@
    家長 23:48：不要溫室（留給農產加工）、不要採果體驗。
    座標：格子中心為原點、正門朝 +z；平頂六角形，|x| ≤ 3.78 − |z|/√3。 */
 import * as THREE from 'three';
+import { addFruitInstances } from './ipad_assets.js';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, hexPad } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
 
-const WOOD='#a8703f', WOODD='#7a5236', LEAF='#4fae5a', LEAF2='#6cc46c', LEAF3='#3f9c50', ORANGE='#ff9a1f', GUAVA='#a6d05a', BAG='#f4f0e2',
+const WOOD='#a8703f', WOODD='#7a5236', LEAF='#4fae5a', LEAF2='#6cc46c', LEAF3='#3f9c50', ORANGE='#ff9a1f', BAG='#f4f0e2',
       TERRA='#b4472a', TERRA2='#9a3a22', BAMBOO='#c9b46a', BAMBOO2='#a8944e', WINGREEN='#3f7a52';
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
 function rectTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
@@ -26,23 +27,38 @@ const brickTex=rectTex(256,256,(g,W,H)=>{ g.fillStyle='#d8c2a2'; g.fillRect(0,0,
 const brickMat=(w,h)=>{ const t=brickTex.clone(); t.needsUpdate=true; t.repeat.set(Math.max(1,w*1.6),Math.max(1,h*1.6)); return new THREE.MeshStandardMaterial({map:t,roughness:.9}); };
 
 /* ---------- 果樹：樹幹＋三團樹冠＋樹下一圈土；果子用 InstancedMesh 一次畫 ---------- */
-const FR={ orange:[], guava:[], apple:[] };
+const FR={ orange:[], pear:[], apple:[] };
 function fruitTree(x,z,s=1,kind='orange'){
   cyl(.3*s,.34*s,.02,'#6b4a2e',x,.09,z,20);                                    // 樹下的土圈
   cyl(.055*s,.085*s,.55*s,'#8a5a35',x,.1,z,8);
-  for(const [a,dy,k] of [[0,0,1],[2.1,.12,.78],[4.2,.08,.72]]){ const r=.36*s*k, f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat([LEAF,LEAF2,LEAF3][Math.round(a)%3],{flatShading:true,roughness:.9})));
-    f.position.set(x+Math.cos(a)*.16*s*(k<1?1:0),.1+.78*s+dy*s,z+Math.sin(a)*.16*s*(k<1?1:0)); f.castShadow=true; }
+  const canopy=[[0,0,0,.36*s],[Math.cos(2.1)*.16*s,.12*s,Math.sin(2.1)*.16*s,.36*s*.78],
+    [Math.cos(4.2)*.16*s,.08*s,Math.sin(4.2)*.16*s,.36*s*.72]];
+  canopy.forEach(([dx,dy,dz,r],i)=>{
+    const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat([LEAF,LEAF3,LEAF2][i],{flatShading:true,roughness:.9})));
+    f.position.set(x+dx,.1+.78*s+dy,z+dz);
+    f.castShadow=true;
+  });
   const n=kind==='apple'?12:14;
-  for(let i=0;i<n;i++){ const th=rnd()*Math.PI*2, ph=.35+rnd()*1.0, r=.4*s;               // 掛在樹冠外面、偏下半圈
-    const p=[x+Math.cos(th)*Math.sin(ph)*r, .1+.8*s+Math.cos(ph)*r*.8, z+Math.sin(th)*Math.sin(ph)*r];
-    FR[kind].push(p); } }
+  for(let i=0;i<n;i++){
+    const th=rnd()*Math.PI*2, phi=rnd();
+    const ph=.61+phi*1.11;
+    const dx=Math.cos(th)*Math.sin(ph),dy=Math.cos(ph),dz=Math.sin(th)*Math.sin(ph);
+    let distance=0;
+    for(const [cx,cy,cz,r] of canopy){
+      const along=cx*dx+cy*dy+cz*dz;
+      const hit=r*r-(cx*cx+cy*cy+cz*cz-along*along);
+      if(hit>=0)distance=Math.max(distance,along+Math.sqrt(hit));
+    }
+    // Sink the inner side of each fruit into the faceted canopy.
+    distance-=.015*s;
+    FR[kind].push([x+dx*distance,.1+.78*s+dy*distance,z+dz*distance]);
+  }
+}
 function flushFruit(){
-  const mk=(geo,m,list)=>{ if(!list.length) return; const im=new THREE.InstancedMesh(geo,m,list.length), o=new THREE.Object3D();
-    list.forEach((p,i)=>{ o.position.set(...p); o.rotation.set(rnd()*.4,rnd()*6,rnd()*.4); o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); im.castShadow=true; add(im); };
-  mk(new THREE.SphereGeometry(.055,10,8),mat(ORANGE,{roughness:.5}),FR.orange);
-  mk(new THREE.SphereGeometry(.062,10,8),mat(GUAVA,{roughness:.6}),FR.guava);                         // 綠色芭樂
-  mk(new THREE.SphereGeometry(.058,10,8),mat('#d8342a',{roughness:.45}),FR.apple);                    // 紅蘋果
-  FR.orange=[]; FR.guava=[]; FR.apple=[]; }
+  for(const [kind,label,size] of [['orange','Orange',.110],['pear','Pear',.138],['apple','Apple',.116]]){
+    addFruitInstances(ROOT,label,FR[kind].map(p=>[...p,size,rnd()*6,rnd()*.35]));
+  }
+  FR.orange=[]; FR.pear=[]; FR.apple=[]; }
 
 /* ---------- 香蕉樹（Lv2）：假莖＋七片長葉子往外垂＋一串綠黃香蕉＋紫色花苞 ---------- */
 function banana(x,z,s=1){ const g=grp(x,.09,z,1.25);
@@ -121,10 +137,10 @@ function path(pts){ // 米色碎石路底＋不規則多邊形石板（深淺不
 function orchard(lv){ seed=11;
   const gt=grassTex.clone(); gt.needsUpdate=true; gt.repeat.set(3,3); hexPad(new THREE.MeshStandardMaterial({map:gt,roughness:.95}),.42,.07,0);
   path([[0,2.95],[.15,1.9],[.9,.5],[1.4,-.55]]);
-  // 果樹：後面兩排橘子、前面兩排套袋芭樂
+  // 果樹：後面兩排橘子、前面兩排梨樹
   for(const x of [-1.9,-.9,.1]) fruitTree(x,-2.05,.95,'orange');
   for(const x of [-2.4,-1.4,-.4]) fruitTree(x,-1.0,1.0,'orange');
-  for(const x of [-2.6,-1.6,-.6]) fruitTree(x,.1,.95,'guava');
+  for(const x of [-2.6,-1.6,-.6]) fruitTree(x,.1,.95,'pear');
   for(const x of [-2.1,-1.1]) fruitTree(x,1.2,.9,'apple');
   ladder(-.4,-.6,0.2);
   farmhouse(1.5,-1.35);

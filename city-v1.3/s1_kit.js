@@ -33,6 +33,9 @@ async function loadGlb(p){
   return loader.parseAsync(bin,p.slice(0,p.lastIndexOf('/')+1));
 }
 function load(p){ if(!cache[p]) cache[p]=p.endsWith('.obj')?loadObj(p):loadGlb(p); return cache[p]; }
+export function afterKit(path,apply){
+  PENDING.push(load(path).then(apply).catch(error=>console.warn('Could not load model',path,error)));
+}
 export const FARMB=n=>`models/farm/${n}.obj`, FOOD=n=>`models/food/${n}.obj`, ANIMAL=n=>`models/animals/${n}.obj`;
 export const FT=n=>`models/ft/${n}.glb`, FUR=n=>`models/fur/${n}.glb`, MKT='models/mkt/market.glb';
 export const IND=n=>`models/ind/${n}.glb`, SUB=n=>`models/sub/${n}.glb`, COM=n=>`models/com/${n}.glb`;

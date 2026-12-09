@@ -261,10 +261,10 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=mxmas32';
+import { BUILDINGS } from './buildings.js?v=ipadPets2';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=card6';
+import { initUI } from './ui.js?v=orchardPear1';
 import * as AMB from './ambient.js?v=32';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=water2';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=vipWardrobe1nl8';
+import { initLife } from './life.js?v=ipadPets2';
 import { bakeLot, countMeshes } from './perf.js?v=opt4';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
 if(new URLSearchParams(location.search).get('fps')==='1'){ FPSBOX=document.createElement('div'); FPSBOX.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.65);color:#fff;font:600 13px/1.3 monospace;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(FPSBOX); }
@@ -302,7 +302,7 @@ import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=clip1';
 import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=cityReview1';
 import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=cityReview1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
-import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
+import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
 import './festival_xmas.js?v=5';
@@ -312,7 +312,7 @@ import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './fest
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
 import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=opt4';
-import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=crate5';
+import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=ipadPets2';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
 THREE.DefaultLoadingManager.setURLModifier(u=>u.replace('/Textures/','/textures/'));

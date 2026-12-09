@@ -4,9 +4,9 @@ import {EXPLORE,complete} from './explore.js';
 import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
-import { TEXT } from './texts.js?v=plaza2';
+import { TEXT } from './texts.js?v=orchardPear1';
 import { duck, HAS } from './ambient.js?v=32';
-import { ZY } from './zy.js?v=fest2';
+import { ZY } from './zy.js?v=orchardPear1';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='1207a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */

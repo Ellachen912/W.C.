@@ -4,6 +4,8 @@
    用到家長的模型：Fantasy Town（攤子、噴水池、樹籬、燈籠）、Commercial（遮陽棚、陽傘）、Furniture（桌椅、書櫃、書、盆栽）、市場包（蔬果箱、購物車、冷藏櫃、貨架）、Suburban（花台）。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
+import { addFruitInstances } from './ipad_assets.js';
+import { makeParkSquirrel } from './park_squirrel.js';
 import { waterJets } from './water-fx.js?v=w1';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, flag, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
@@ -187,8 +189,16 @@ const BOXES=['FruitBox_Tomato','FruitBox_Apples','FruitBox_Orange','FruitBox_Egg
 const VEG=['#8fd36a','#ef4f43','#ff8c3a','#ffd23a','#c77dff','#5bb04f'];
 let signTex=null;   // 木星市場（第一次用到才做，因為 rectTex 在後面）
 function woodSign(x,y,z,w,h){ if(!signTex) signTex=woodNameTex('木星市場'); const m=add(new THREE.Mesh(new THREE.BoxGeometry(w,h,.06),[mat('#8a5a32'),mat('#8a5a32'),mat('#8a5a32'),mat('#8a5a32'),new THREE.MeshStandardMaterial({map:signTex,roughness:.8}),mat('#8a5a32')])); m.position.set(x,y,z); return m; }
+const basketFruit={'#ef4f43':'Apple','#ff8c3a':'Orange','#ffd23a':'Bananas','#c77dff':'Cherries'};
 function basket(x,y,z,c,red=false){ rbox(.26,.12,.2,'#3d7fd0',x,y,z,.01); for(let i=0;i<3;i++) rbox(.27,.015,.21,'#2f66ad',x,y+.03+i*.035,z,.003);   // 藍色塑膠菜籃（家長 09:23）
-  for(let k=0;k<4;k++) sphere(.05,c,x-.05+(k%2)*.1,y+.13,z-.04+Math.floor(k/2)*.08); }
+  const kind=basketFruit[c];
+  if(kind){
+    const placements=Array.from({length:4},(_,i)=>[x-.049+(i%2)*.098,y+.135,z-.04+Math.floor(i/2)*.08,.105,i*.81,.14]);
+    addFruitInstances(ROOT,kind,placements);
+  }else{
+    for(let k=0;k<4;k++) sphere(.05,c,x-.05+(k%2)*.1,y+.13,z-.04+Math.floor(k/2)*.08);
+  }
+}
 function hangScale(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); ROOT.add(g);   /* 掛點當軸，秤輕輕晃（家長 11-13） */
   cyl(.005,.005,.25,'#9aa0ab',0,-.25,0,4,g); cyl(.07,.05,.02,'#cfd3da',0,-.28,0,12,g); rbox(.05,.08,.03,'#e9e9e6',0,-.12,0,.01,g);
   const ph=x*3+z; anims.push(t=>{ g.rotation.z=Math.sin(t*1.7+ph)*.12; g.rotation.x=Math.sin(t*1.3+ph)*.06; }); }
@@ -487,10 +497,14 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
 /* ---------- 社區公園（家長 11-13 10:21～10:33：改一整格、2 級；松鼠和小鳥會動；不要垃圾桶、不要長輩健身器材、要沙坑；補充包的花不要用）
    Lv1 草地底盤＋石邊、前面橫向石板步道、大榕樹＋樹下長椅、圓形花圃、後面矮樹籬、兩盞燈、長椅、松鼠和小鳥
    Lv2 右邊遊戲區（橘色軟墊、溜滑梯、盪鞦韆、沙坑）、中間花圃換小噴水池、多兩棵樹和一張長椅、更多松鼠小鳥 ---------- */
-function squirrel(x,z,rot=0,y=0,r=.5){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; g.scale.setScalar(.75); ROOT.add(g); animals.push({g,kind:'squirrel',x0:x,z0:z,y0:y,r,ph:Math.random()*9}); const C='#a8693c';
-  const b=sphere(.07,C,0,.08,0,{},g); b.scale.set(1,1.15,.9); sphere(.05,C,.04,.18,0,{},g); sphere(.012,'#2a2230',.085,.19,.025,{},g); sphere(.012,'#2a2230',.085,.19,-.025,{},g);
-  for(const sz of [-1,1]) sphere(.018,C,.03,.24,sz*.025,{},g); sphere(.03,'#f3dcc0',.05,.06,0,{},g);
-  for(let i=0;i<5;i++){ const t=i/4; sphere(.045-.004*i,'#b8774a',-.08-.03*Math.sin(t*2.6),.06+.2*t,0,{},g); } }   // 大尾巴往上捲
+function squirrel(x,z,rot=0,y=0,r=.5){
+  const {group:g,plume}=makeParkSquirrel();
+  g.position.set(x,y,z);
+  g.rotation.y=rot;
+  g.scale.setScalar(.75);
+  ROOT.add(g);
+  animals.push({g,plume,kind:'squirrel',x0:x,z0:z,y0:y,r,ph:Math.random()*9});
+}
 export function bird(x,z,rot=0,y=0,c='#7a6a5a',perch=false,r=.7){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; ROOT.add(g); animals.push({g,kind:'bird',x0:x,z0:z,y0:y,r,perch,ph:Math.random()*9});
   const b=sphere(.045,c,0,.05,0,{},g); b.scale.set(1.3,.9,.9); sphere(.03,c,.05,.09,0,{},g); sphere(.02,'#f3e3c8',.02,.035,0,{},g);
   const k=add(new THREE.Mesh(new THREE.ConeGeometry(.012,.035,6),mat('#f2b43a')),g); k.rotation.z=-Math.PI/2; k.position.set(.09,.09,0);
