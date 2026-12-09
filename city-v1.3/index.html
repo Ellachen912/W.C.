@@ -242,7 +242,7 @@ body:has(.tree) .pan{display:none}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <button id="tmB" type="button" hidden style="display:none">測試模式</button><!-- 家長 11-13 13:37：正式版，測試模式按鈕藏起來（程式保留） -->
-<div id="tmW"><button data-n="0" type="button">白天</button><button data-n=".5" type="button">傍晚</button><button data-n="1" type="button">晚上</button><button data-w="sun" type="button">晴</button><button data-w="rainbow" type="button">彩虹</button><button data-w="rain" type="button">雨</button><button id="tmRt" type="button">顯示路線</button><button id="tmGoB" type="button">叫人去這棟</button><button id="tmFace" type="button">表情</button><button id="tmChat" type="button">聊天</button><button id="tmAll" type="button">全部蓋好</button></div>
+<div id="tmW"><button data-n="0" type="button">白天</button><button data-n=".5" type="button">傍晚</button><button data-n="1" type="button">晚上</button><button data-w="sun" type="button">晴</button><button data-w="rainbow" type="button">彩虹</button><button data-w="rain" type="button">雨</button><button id="tmRt" type="button">顯示路線</button><button id="tmGoB" type="button">叫人去這棟</button><button id="tmFace" type="button">表情</button><button id="tmChat" type="button">聊天</button><button id="tmAll" type="button">全部蓋好</button><button id="tmFest" type="button">節慶：自動</button></div>
 <div id="tmc" aria-label="這棟升降級"><button id="tmD" type="button" aria-label="降一級">−</button><b id="tmL"></b><button id="tmU" type="button" aria-label="升一級">＋</button><button id="tmX" type="button" aria-label="拆掉" class="x2">拆</button></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"></div>
 <button id="vipB" type="button" aria-label="市長和 Avery 在哪裡"><span class="vf">🔍</span><span id="vipL">找市長</span></button>
@@ -302,7 +302,8 @@ import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=cityReview1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
-import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=pave2';
+import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
+import { activeFestival, forceFestival, festivalForced } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
 import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=opt2';
@@ -637,7 +638,7 @@ function renderCity(){
   for(const t of lotTags){ t.remove(); const i=tags.findIndex(x=>x.el===t); if(i>=0) tags.splice(i,1); } lotTags.length=0;
   /* 碼頭和火車站會互相影響（鐵路、平交道），其中一個變了兩個都重畫 */
   const tp=Object.keys(B).filter(p=>B[p].t==='train'||B[p].t==='pier').map(p=>p+B[p].t+B[p].lv).sort().join();
-  const sigOf=pid=>{ const r=B[pid]; return r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:''); };
+  const sigOf=pid=>{ const r=B[pid]; return r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:'')+(r.t==='plaza'?'|'+(activeFestival()||''):''); };
   for(const id of Object.keys(lots)) if(id!=='__rail'&&(!B[id]||lots[id].sig!==sigOf(id))) dropLot(id);
   for(const pid in B){ const rec=B[pid], pos=plotPos(pid,rec), sig=sigOf(pid);
     if(rec.t==='train') STN.dz=RAIL.z1-pos.z;
@@ -817,6 +818,8 @@ function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].o
       for(const t of order){ const pid=Object.keys(PLOTS).find(pid=>!canPlace(B,t,pid).why); if(!pid){ miss.push(TYPES[t].name); continue; }
         const r=canPlace(B,t,pid); B[pid]={t,lv:TYPES[t].maxLv||1}; if(r.occ&&r.occ.length) B[pid].occ=r.occ; }
       setHi([]); renderCity(); flash(e.target,miss.length?'有 '+miss.length+' 種放不下':'全部蓋好了'); if(miss.length&&UI.toast) UI.toast('放不下：'+miss.join('、')); };
+    /* 第五階段：節慶預覽（自動 → 聖誕節 → 不布置） */
+    document.getElementById('tmFest').onclick=e=>{ const c=festivalForced(), n=c===undefined?'xmas':c==='xmas'?null:undefined; forceFestival(n); e.target.textContent='節慶：'+(n===undefined?'自動':n==='xmas'?'聖誕節':'不布置'); renderCity(); };
     document.getElementById('tmGoB').onclick=e=>{ const pid=tmSel||selPid; flash(e.target,pid&&V()?V().sendTo(pid):'先點一棟建築'); };
     document.getElementById('tmFace').onclick=()=>V()&&V().faceTest();
     document.getElementById('tmChat').onclick=e=>{ const n=V()?V().chatTest():0; flash(e.target,n?n+' 組聊天':'附近沒有人'); }; }

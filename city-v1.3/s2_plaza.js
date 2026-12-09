@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { ROOT, mat, rbox, sphere, cyl, anims } from './lib.js';
 import { kit } from './s1_kit.js';
+import { activeFestival, SEASONAL } from './festival.js?v=1';
 
 const stone=mat('#e9e3d8',{roughness:.88});
 const soil=mat('#78956a',{roughness:.95});
@@ -190,9 +191,10 @@ function installSculpture(){
 }
 function plaza(){
   const g=new THREE.Group(); ROOT.add(g);
-  marbleFloor(g);
-  flowerBorder(g);
-  installSculpture();
+  /* 第五階段：節慶期間（見 festival.js）用登記的節日布置；沒有登記、或不在期間內，就是平常的廣場 */
+  const fest=activeFestival(), deco=fest&&SEASONAL[fest];
+  if(deco) deco(g,{floor:marbleFloor,planters:flowerBorder,sculpture:installSculpture});
+  else { marbleFloor(g); flowerBorder(g); installSculpture(); }
 }
 export const PLAZA_LV=[['plaza','市民廣場｜行星軌道雕塑',plaza,'whole']];
 export const PLAZA_TOP=[0,7.4];
