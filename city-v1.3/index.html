@@ -276,6 +276,8 @@ import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=nl1';
 import { bakeLot, countMeshes } from './perf.js?v=opt2';
+let FPSN=0,FPST=performance.now(),FPSBOX=null;
+if(new URLSearchParams(location.search).get('fps')==='1'){ FPSBOX=document.createElement('div'); FPSBOX.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.65);color:#fff;font:600 13px/1.3 monospace;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(FPSBOX); }
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=trim1';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
@@ -1099,6 +1101,7 @@ renderer.setAnimationLoop(()=>{
   const wantZoom=heliZoom*(cf?cf.z:1);   /* 12-08：原本這裡每一格都把縮放蓋回 1，卡片打開時的縮小一直沒有作用 */
   if(camera.zoom!==wantZoom){ camera.zoom=wantZoom; camera.updateProjectionMatrix(); }
   renderer.render(scene,camera);
+  if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
   if(LIFE) LIFE.update(dt,t,v3,W,H2);
   for(const updateLights of christmasLights) updateLights(window.__wcNight ?? 0);
