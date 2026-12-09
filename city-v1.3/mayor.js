@@ -2,7 +2,7 @@
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
 import { addYardPet } from './ipad_assets.js';
-import { PET, patrol } from './mayor_pets.js?v=4';
+import { PET, patrol } from './mayor_pets.js?v=8';
 import { waterJets } from './water-fx.js?v=w1';
 import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=31';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
@@ -202,7 +202,7 @@ function cat(lv){
   const pet=new THREE.Group();
   ROOT.add(pet);
   const move=addYardPet(pet,'cat',.34);
-  patrol(pet,move,anims,PET[lv].cat,{speed:.1,pause:5});
+  patrol(pet,move,anims,PET[lv].cat,{speed:.07,pause:14,rest:.9});
 }
 
 function walkDog(lv){

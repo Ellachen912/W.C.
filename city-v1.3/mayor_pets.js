@@ -12,7 +12,7 @@ export const PET={
   3:{cat:{pts:CAT_L,loop:true},dog:{pts:arc(0,2.0,R[3],150,190),loop:false}},
   4:{cat:{pts:CAT_L,loop:true},dog:{pts:arc(0,2.0,R[4],150,190),loop:false}},
   /* Lv5 左邊被涼亭、花圃、噴水池佔滿 → 貓在噴水池左後方的小草地，狗在右前角草地（最顯眼的位置） */
-  5:{cat:{pts:[[-1.1,1.0],[-.75,1.05],[-.72,1.4],[-1.05,1.42]],loop:true},dog:{pts:[[1.5,2.5],[1.88,2.62],[1.85,2.95],[1.5,2.85]],loop:true}},
+  5:{cat:{pts:[[-1.1,1.0],[-.75,1.05],[-.72,1.4],[-1.05,1.42]],loop:true},dog:{pts:[[1.2,1.2],[1.5,1.2],[1.5,1.45],[1.2,1.45]],loop:true}},
 };
 const rnd=(a,b)=>a+Math.random()*(b-a);
 export function patrol(pet,move,anims,route,o){
@@ -38,7 +38,7 @@ export function patrol(pet,move,anims,route,o){
       else{
         const tx=pts[i][0], tz=pts[i][1], dx=tx-px, dz=tz-pz, d=Math.hypot(dx,dz);
         if(d<.03){ if(route.loop) i=(i+1)%n; else { if(i+dir<0||i+dir>=n) dir=-dir; i+=dir; }
-          if(Math.random()<(route.loop?.45:.2)||(!route.loop&&(i===0||i===n-1))) wait=rnd(pause*.6,pause*1.4); }
+          if(Math.random()<(route.loop?(o.rest||.45):.2)||(!route.loop&&(i===0||i===n-1))) wait=rnd(pause*.6,pause*1.4); }
         else{ const s=Math.min(d,speed*dt); px+=dx/d*s; pz+=dz/d*s; head=Math.atan2(dx,dz); moving=true; }
       }
     }
