@@ -1,12 +1,12 @@
 /* 傍晚與晚上的打燈系統（家長 2026-12-09 起）
    原則（見《建築風格與做法》二之四）：低位暖白投射燈、從主體前面往上打、中心向外柔和漸淡、照出立體感。
-   效能：真的聚光燈只有 POOL 盞（固定數量，永遠 visible，只改亮度，避免重新編譯 shader），
+   效能：真的聚光燈只有 POOL 盞（白天完全沒亮時整組 visible=false，不然白天也在算；傍晚才打開，開關那一下會重編 shader 一次），
    每一格畫面指派給鏡頭最近、而且現在該亮的建築；其他建築只有「假光」（柔光貼圖，幾乎不花效能）。
    每棟建築在 NIGHT_LIGHTS[建築代號] 登記：燈具位置、照哪裡（建築自己的座標，原點是那塊地的中心，正面 +z）。 */
 import * as THREE from 'three';
 import { NIGHT } from './lib.js';
 
-export const POOL = 6;   // 每棟建築前後各 2 盞，所以比之前多 2 盞
+export const POOL = 4;   // 12-09 優化：6→4，真聚光燈每盞都讓整座城每個像素多算一次
 const COL = '#ffd9a8';
 
 /* tier：'A' 傍晚和晚上都亮；'B' 只在傍晚亮。fix：[燈位 x,y,z, 照向 x,y,z]；pool：地上柔光 [中心 x,z, 寬, 深] */
@@ -71,6 +71,7 @@ export function lightFactor(tier) {
   return tier === 'A' ? Math.max(d * .55, n) : d * .55;
 }
 
+let lightsOn = true;
 const slots = [];   // 真的燈池
 let fixtureKey = '';
 
@@ -137,4 +138,7 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
       s.l.distance = d * 3;
     }
   }
+  /* 12-09：白天全部沒亮就整組關掉，shader 少算 POOL 盞燈；有任何一盞在亮或在淡出就全開（不會一盞一盞開關，免得一直重編） */
+  const anyOn = slots.some(s => s.key != null || s.cur >= .005);
+  if (anyOn !== lightsOn) { lightsOn = anyOn; for (const s of slots) s.l.visible = anyOn; }
 }
