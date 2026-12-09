@@ -71,7 +71,7 @@ export function lightFactor(tier) {
   return tier === 'A' ? Math.max(d * .55, n) : d * .55;
 }
 
-let lightsOn = true;
+let lightsOn = true, lim = POOL;
 const slots = [];   // 真的燈池
 let fixtureKey = '';
 
@@ -102,6 +102,8 @@ let acc = 0;
 /* 每一格畫面呼叫：B 是目前的建築表、groupOf 是 pid→group、focus 是鏡頭看的位置（Vector3） */
 export function tickNightLights(dt, B, groupOf, plotPos, focus) {
   const lensK = .5 + Math.max(NIGHT.k || 0, (NIGHT.dusk || 0) * .55) * 1.1; lensMat.emissiveIntensity = lensK;
+  /* 12-09：傍晚只開 2 盞真燈（省效能），天黑透了才開到 POOL 盞；用兩個門檻避免在邊界上一直開關 */
+  const nk = NIGHT.k || 0; const wantLim = nk > .3 ? POOL : nk < .15 ? 2 : lim; if (wantLim !== lim) lim = wantLim;
   acc += dt;
   const reassign = acc > .25; if (reassign) { acc = 0; cand.length = 0; }
   for (const pid in B) {
@@ -117,7 +119,7 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
     cand.sort((a, b) => a.d - b.d);
     let i = 0; const used = new Set();
     for (const c of cand) {
-      for (let k = 0; k < c.spec.fix.length && i < POOL; k++) {
+      for (let k = 0; k < c.spec.fix.length && i < lim; k++) {
         if (c.d > 40) break;
         const s = slots[i++], key = c.pid + ':' + k; used.add(s);
         if (s.key !== key) { s.key = key; s.cur = 0; }
@@ -140,5 +142,5 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
   }
   /* 12-09：白天全部沒亮就整組關掉，shader 少算 POOL 盞燈；有任何一盞在亮或在淡出就全開（不會一盞一盞開關，免得一直重編） */
   const anyOn = slots.some(s => s.key != null || s.cur >= .005);
-  if (anyOn !== lightsOn) { lightsOn = anyOn; for (const s of slots) s.l.visible = anyOn; }
+  lightsOn = anyOn; slots.forEach((s, j) => { const v = anyOn && j < lim; if (s.l.visible !== v) s.l.visible = v; });
 }
