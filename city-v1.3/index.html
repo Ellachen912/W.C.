@@ -306,8 +306,8 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
 import './festival_xmas.js?v=4';
-import { christmasLights } from './christmas_lights.js?v=16';
-import { initNightLights, tickNightLights } from './lights.js?v=16';
+import { christmasLights } from './christmas_lights.js?v=18';
+import { initNightLights, tickNightLights } from './lights.js?v=18';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
@@ -1011,7 +1011,7 @@ if(new URLSearchParams(location.search).get('nl')==='all'){
   const button=document.getElementById('tmB'), want=(new URLSearchParams(location.search).get('types')||'').split(',').filter(Boolean);
   const lvq=Number(new URLSearchParams(location.search).get('nllv'))||1;
   const B={}; window.__nlAll={};
-  import('./lights.js?v=16').then(async LM=>{
+  import('./lights.js?v=18').then(async LM=>{
     const D=await import('./data.js?v=sb5');
     const types=want.length?want:Object.keys(LM.NIGHT_LIGHTS);
     for(const t of types){ if(!D.TYPES[t]) continue;
@@ -1059,7 +1059,7 @@ renderer.setAnimationLoop(()=>{
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
   const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;
-  followTick(dt); tickNightLights(dt,curB(),groupOf,plotPos,controls.target);
+  followTick(dt); tickNightLights(dt,curB(),groupOf,plotPos,controls.target,camera.position.distanceTo(controls.target));
   flyStep(dt); cardFrameTick(dt); fitNear();
   const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
   /* 12-05 家長：建築環境音（ambient.js）。音樂廳在響時環境音讓位 */

@@ -12,7 +12,9 @@ const COL = '#ffd9a8';
 /* tier：'A' 傍晚和晚上都亮；'B' 只在傍晚亮。fix：[燈位 x,y,z, 照向 x,y,z]；pool：地上柔光 [中心 x,z, 寬, 深] */
 export const NIGHT_LIGHTS = {
   hall:        { tier: 'A', fix: [[-2.4, .4, 2.6, -.6, 1.4, .6], [2.4, .4, 2.6, .6, 1.4, .6]], pool: [0, 1.6, 5, 3] },
-  nightmarket: { tier: 'A', boost: 1.6, fix: [[-1.5, .8, 1.5, -2.4, 1.1, -1.8], [.5, .8, 1.2, 1.6, 1.1, -1.4], [-.4, .8, .2, -.2, 1.1, -2.8]], back: [[-1.6, .5, -3.3, -1.0, 1.1, -2.3], [1.6, .5, -3.3, 1.0, 1.1, -2.3]], pool: [0, -.2, 6.4, 5] },
+  nightmarket: { tier: 'A', boost: .75, fix: [[-3.4, .7, 3.4, -.9, 1.0, .5], [3.4, .7, 3.4, .9, 1.0, .5]], back: [[-3.4, .7, -3.4, -.9, 1.0, -.5], [3.4, .7, -3.4, .9, 1.0, -.5]], pool: [0, -.2, 6.4, 5] },   // 12-09 家長：從六角形邊緣往中間打，不要探照燈
+  firedept   : { tier: 'A', fix: [[-2.1, 0.4, 1.8, -0.6, 1.5, 0.5], [2.1, 0.4, 1.8, 0.6, 1.5, 0.5]], pool: [0.0, 1.0, 7.1, 3.2] },   // 消防總局（12-09 補）
+  police     : { tier: 'A', fix: [[-2.1, 0.4, 1.8, -0.6, 1.5, 0.5], [2.1, 0.4, 1.8, 0.6, 1.5, 0.5]], pool: [0.0, 1.0, 7.1, 3.2] },   // 警察總部（12-09 補）
   zoo:         { tier: 'B', fix: [[-6.4, .4, 2.3, -5.2, 1.0, 1.0], [-3.4, .4, 2.4, -3.0, 1.0, .7]], pool: [-5, 1.5, 10, 4.5] },
   mayor:       { tier: 'A', boost: .6, fix: [[-1.7, .4, 1.9, -.6, 1.2, -.1], [1.9, .4, 1.9, .8, 1.2, -.1], [2.9, .5, 3.1, 1.8, .2, 1.7]], back: [[-1.7, .4, -1.9, -.6, 1.2, .1], [1.9, .4, -1.9, .8, 1.2, .1]], pool: [1.0, 1.8, 7, 4.4] },
   plaza      : { tier: 'A', fix: [[-2.2, 0.4, 3.4, -0.7, 1.5, 1.1], [2.2, 0.4, 3.4, 0.7, 1.5, 1.1]], pool: [0.0, 2.8, 7.6, 3.2] },
@@ -94,13 +96,15 @@ function ensureFixtures(g, spec) {
   const pm = new THREE.MeshBasicMaterial({ map: glowTex(), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const pool = new THREE.Mesh(poolGeo, pm); pool.rotation.x = -Math.PI / 2; pool.position.set(spec.pool[0], .03, spec.pool[1]); pool.scale.set(spec.pool[2] * 1.5, spec.pool[3] * 1.5, 1); pool.userData.noRay = true; pool.userData.noBake = true; pool.renderOrder = 3; grp.add(pool);
   const pm2 = pm.clone(); const pool2 = new THREE.Mesh(poolGeo, pm2); pool2.rotation.x = -Math.PI / 2; pool2.position.set(spec.pool2[0], .03, spec.pool2[1]); pool2.scale.set(spec.pool2[2] * 1.5, spec.pool2[3] * 1.5, 1); pool2.userData.noRay = true; pool2.userData.noBake = true; pool2.renderOrder = 3; grp.add(pool2);
-  g.add(grp); g.userData.nlFix = { grp, pm, pm2 }; return g.userData.nlFix;
+  g.add(grp); g.userData.nlFix = { grp, pm, pm2, pool, pool2, s1: pool.scale.clone(), s2: pool2.scale.clone() }; return g.userData.nlFix;
 }
 
 const cand = [], wp = new THREE.Vector3(), wt = new THREE.Vector3();
 let acc = 0;
 /* 每一格畫面呼叫：B 是目前的建築表、groupOf 是 pid→group、focus 是鏡頭看的位置（Vector3） */
-export function tickNightLights(dt, B, groupOf, plotPos, focus) {
+export function tickNightLights(dt, B, groupOf, plotPos, focus, camDist = 10) {
+  /* 12-09：拉遠看全城時，沒有真聚光燈的遠處建築也要看得出來亮著（家長：遠看要有熱鬧感）→ 地上光暈跟著鏡頭距離加亮加大 */
+  const far = Math.min(1, Math.max(0, (camDist - 16) / 30));
   const lensK = .5 + Math.max(NIGHT.k || 0, (NIGHT.dusk || 0) * .55) * 1.1; lensMat.emissiveIntensity = lensK;
   /* 12-09：傍晚只開 2 盞真燈（省效能），天黑透了才開到 POOL 盞；用兩個門檻避免在邊界上一直開關 */
   const nk = NIGHT.k || 0; const wantLim = nk > .3 ? POOL : nk < .15 ? 2 : lim; if (wantLim !== lim) lim = wantLim;
@@ -110,9 +114,10 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
     const rec = B[pid], spec = NIGHT_LIGHTS[rec.t], g = groupOf[pid]; if (!spec || !g) continue;
     const f = lightFactor(spec.tier), fx = g.userData.nlFix;
     if (f <= .01) { if (fx) fx.grp.visible = false; continue; }
-    const dd = Math.hypot(g.position.x - focus.x, g.position.z - focus.z); if (dd > 80) { if (fx) fx.grp.visible = false; continue; }
+    const dd = Math.hypot(g.position.x - focus.x, g.position.z - focus.z); if (dd > 140) { if (fx) fx.grp.visible = false; continue; }
     const x = ensureFixtures(g, spec); x.grp.visible = true;
-    x.pm.opacity = x.pm2.opacity = f * .42 * (spec.boost || 1);
+    x.pm.opacity = x.pm2.opacity = Math.min(1, f * .34 * (spec.boost || 1) * (1 + far * .8));
+    const zs = 1 + far * .35; x.pool.scale.set(x.s1.x * zs, x.s1.y * zs, 1); x.pool2.scale.set(x.s2.x * zs, x.s2.y * zs, 1);
     if (reassign && !spec.fake) cand.push({ pid, g, spec, f, d: dd });
   }
   if (reassign) {
@@ -136,7 +141,7 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
       wp.set(s.fx[0], s.fx[1], s.fx[2]).applyMatrix4(s.g.matrixWorld); wt.set(s.fx[3], s.fx[4], s.fx[5]).applyMatrix4(s.g.matrixWorld);
       s.l.position.copy(wp); s.tg.position.copy(wt); s.tg.updateMatrixWorld();
       const d = wp.distanceTo(wt);
-      s.l.intensity = s.cur * 6 * Math.pow(d, 1.4);   // 照到目標的亮度和距離無關：遠的燈自動加強
+      s.l.intensity = s.cur * 4.4 * Math.pow(d, 1.4);   /* 12-09 家長：太亮 → 6 降到 4.4 */   // 照到目標的亮度和距離無關：遠的燈自動加強
       s.l.distance = d * 3;
     }
   }
