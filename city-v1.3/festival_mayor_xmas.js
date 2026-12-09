@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
 import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=8';
-import { fillSleighGifts } from './plaza_gifts.js?v=2';
+import { fillSleighGifts } from './plaza_gifts.js?v=3';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -162,9 +162,9 @@ function addSleighSpots(rig) {
   anims.push(() => {
     /* 傍晚約一半、晚上全亮；全部是固定在世界裡的真燈和貼地柔光，不用會跟著鏡頭轉的 Sprite */
     const k = Math.max((NIGHT.dusk || 0) * .55, NIGHT.k), on = k > .02;
-    lights.forEach(l => { l.intensity = k * 4; l.visible = on; });
+    lights.forEach(l => { l.intensity = k * 2.6; l.visible = on; });
     lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 1.4; });
-    pm.visible = on; pm.opacity = k * .6;
+    pm.visible = on; pm.opacity = k * .35;
   });
 }
 

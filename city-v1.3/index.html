@@ -261,7 +261,7 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=mxmas26';
+import { BUILDINGS } from './buildings.js?v=mxmas27';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=card5';
@@ -304,8 +304,8 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
 import './festival_xmas.js?v=4';
-import { christmasLights } from './christmas_lights.js?v=13';
-import { initNightLights, tickNightLights } from './lights.js?v=13';
+import { christmasLights } from './christmas_lights.js?v=14';
+import { initNightLights, tickNightLights } from './lights.js?v=14';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
@@ -1009,7 +1009,7 @@ if(new URLSearchParams(location.search).get('nl')==='all'){
   const button=document.getElementById('tmB'), want=(new URLSearchParams(location.search).get('types')||'').split(',').filter(Boolean);
   const lvq=Number(new URLSearchParams(location.search).get('nllv'))||1;
   const B={}; window.__nlAll={};
-  import('./lights.js?v=13').then(async LM=>{
+  import('./lights.js?v=14').then(async LM=>{
     const D=await import('./data.js?v=sb5');
     const types=want.length?want:Object.keys(LM.NIGHT_LIGHTS);
     for(const t of types){ if(!D.TYPES[t]) continue;
