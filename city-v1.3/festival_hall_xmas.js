@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { activeFestival } from './festival.js?v=1';
 import { kit } from './s1_kit.js';
+import { installChristmasLights } from './christmas_lights.js?v=2';
 
 export const hallChristmasActive = () => activeFestival() === 'xmas';
 
@@ -136,15 +137,26 @@ function makeHallSnow(level) {
 }
 
 const snowByLevel = new Map();
+const treeLights = new Map([['燈串｜暖白燈泡', 3.2]]);
 
 export function addHallChristmasTree(parent, level = 5) {
   if (!hallChristmasActive()) return false;
   const [x, z, height] = layouts[level].tree;
+  const lights = installChristmasLights(treeLights);
   // 各級依前庭大小選擇樹高，樹頂星星統一朝正面（+z）。
   const tree = kit('models/civic/hall-christmas-tree.glb', x, z, {
-    parent, h: height, y0: .05, rot: Math.PI / 6,
+    parent, h: height, y0: .05, rot: Math.PI / 6, then: lights.apply,
   });
   tree.name = '市政廳聖誕樹';
+  // 投射範圍隨樹高調整，把暖光收在樹身與樹腳。
+  lights.addProjector(parent, {
+    position: [x + .38, .12, z + .90],
+    target: [x, height * .60, z],
+    strength: 2.45 * height ** 2,
+    range: 1.15 * height + .6,
+    angle: .62,
+    decay: 1.55,
+  });
   if (!snowByLevel.has(level)) snowByLevel.set(level, makeHallSnow(level));
   const snow = new THREE.Mesh(snowByLevel.get(level), SNOW);
   snow.name = '市政廳積雪';

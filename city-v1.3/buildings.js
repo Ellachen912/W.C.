@@ -1,6 +1,6 @@
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
-import { addHallChristmasTree } from './festival_hall_xmas.js?v=2';
+import { addHallChristmasTree } from './festival_hall_xmas.js?v=5';
 import { tiledHip, tiledGable, ionicCol } from './lib.js';
 import { anims, CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
 
@@ -39,13 +39,17 @@ export function clockTower(x,z,s,h,clockR=.3){
 export function flowerBed(x,z,w,d){ rbox(w,.12,d,'#d8cfbf',x,0,z,.03); rbox(w-.08,.06,d-.08,'#7a5a3a',x,.12,z,.02);
   const cols=['#ff8fa3','#ffd166','#c77dff','#ff6b6b'];
   for(let i=0;i<Math.round(w/.14);i++) for(let j=0;j<Math.round(d/.14);j++) sphere(.045,cols[(i+j)%4],x-w/2+.1+i*.14,.21,z-d/2+.1+j*.14); }
+// 市政廳的水面靠環境光，保留水滴與水花。
+const hallFountainWater = () => mat('#7fd0ea', { roughness: .15, metalness: .06 });
+const hallFountainJets = { size: .030, ripple: false, core: false };
+
 export function smallFountain(x,z,r=.42){
   cyl(r,r+.02,.2,'#f1ede4',x,0,z,40);
-  const water=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.06,r-.06,.02,40),mat('#7fd0ea',{roughness:.1,metalness:.1,emissive:0x2a8fb0,emissiveIntensity:.25}))); water.position.set(x,.205,z); water.receiveShadow=false;   /* 水面放到盆口（原本在實心石盆裡看不到，家長 11-18 23:45） */
+  const water=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.06,r-.06,.02,40),hallFountainWater())); water.position.set(x,.205,z); water.receiveShadow=false;   /* 水面放到盆口（原本在實心石盆裡看不到，家長 11-18 23:45） */
   cyl(.06,.08,.4,'#f8f5ee',x,.18,z,16); cyl(.18,.08,.08,'#f1ede4',x,.58,z,24); sphere(.045,GOLDM(),x,.7,z);
   const curves=[]; for(let k=0;k<6;k++){ const a=k/6*Math.PI*2, c=Math.cos(a), sn=Math.sin(a);
     curves.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*.16,.65,z+sn*.16),new THREE.Vector3(x+c*.3,.68,z+sn*.3),new THREE.Vector3(x+c*(r-.08),.21,z+sn*(r-.08)))); }
-  waterJets(curves);   /* 家長 12-07：水不像真的 → 改成水滴串＋水花＋漣漪（water-fx.js） */
+  waterJets(curves, hallFountainJets);
 }
 
 /* ===== 市政廳：米白石牆＋青綠圓頂和山牆＋白柱門廊（高等級加金邊）；升級＝柱子變多、圓頂變大、加翼樓和樓層 ===== */
@@ -206,7 +210,7 @@ export function H4(){
 export function grandFountain(x,z,r=.68){
   cyl(r,r+.03,.26,'#f3efe6',x,0,z,48);
   const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r,.035,8,48),GOLDM())); rim.rotation.x=Math.PI/2; rim.position.set(x,.26,z);
-  const wm=mat('#7fd0ea',{roughness:.08,metalness:.1,emissive:0x2a8fb0,emissiveIntensity:.28});
+  const wm=hallFountainWater();
   const w1=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.04,r-.04,.01,48),wm)); w1.position.set(x,.262,z); w1.receiveShadow=false;
   cyl(.1,.14,.5,'#f8f5ee',x,.24,z,20);
   cyl(.42,.16,.14,'#f3efe6',x,.74,z,32);
@@ -218,8 +222,8 @@ export function grandFountain(x,z,r=.68){
   sphere(.06,GOLDM(),x,1.33,z);
   const jets=(n,r0,y0,rm,ym,r1,y1,off)=>{ const cs=[]; for(let k=0;k<n;k++){ const a=k/n*Math.PI*2+off, c=Math.cos(a), sn=Math.sin(a);
     cs.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x+c*r0,y0,z+sn*r0),new THREE.Vector3(x+c*rm,ym,z+sn*rm),new THREE.Vector3(x+c*r1,y1,z+sn*r1))); } return cs; };
-  waterJets(jets(6,.04,1.38,.2,1.52,.3,.885,0));             // 頂層往中層噴（家長 12-07：改成真的水滴＋水花＋漣漪）
-  waterJets(jets(10,.42,.88,.52,.86,.58,.265,.3),{per:22});  // 中層邊緣流到大水池
+  waterJets(jets(6,.04,1.38,.2,1.52,.3,.885,0), hallFountainJets); // 頂層往中層噴
+  waterJets(jets(10,.42,.88,.52,.86,.58,.265,.3),{...hallFountainJets,per:22});  // 中層邊緣流到大水池
 }
 export function lawn(x,z,w,d){                         // 市政廳前面的小草皮：石邊框＋草地＋矮樹籬
   rbox(w,.08,d,'#e5e0d6',x,0,z,.03);

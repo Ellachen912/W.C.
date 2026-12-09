@@ -12,8 +12,8 @@ import { TALK, PEOPLE_TALK } from './texts.js?v=plaza2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
 import { festivalLines } from './festival_talk.js?v=1';   /* 12-09 節慶：節日期間點人說節日的話 */
-import { hallChristmasActive } from './festival_hall_xmas.js?v=2';
-import { createVisits } from './visit.js?v=hallxmas2';   /* 11-27 A-0：人物進建築 */
+import { hallChristmasActive } from './festival_hall_xmas.js?v=5';
+import { createVisits } from './visit.js?v=hallxmas5';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
 
 const loader=new GLTFLoader();

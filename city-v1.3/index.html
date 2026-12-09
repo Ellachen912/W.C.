@@ -261,7 +261,7 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=mxmas18';
+import { BUILDINGS } from './buildings.js?v=hallxmas5';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=card5';
@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=water1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=hallxmas3';
+import { initLife } from './life.js?v=hallxmas5';
 import { bakeLot, countMeshes } from './perf.js?v=opt2';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=trim1';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -303,7 +303,8 @@ import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
-import './festival_xmas.js?v=1';
+import './festival_xmas.js?v=4';
+import { christmasLights } from './christmas_lights.js?v=2';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
@@ -576,7 +577,7 @@ const canBuildHere=pid=>Object.keys(TYPES).some(t=>TYPES[t].zone===PLOTS[pid].zo
 let UI=null; const groupOf={}; const lotGroups=[]; const tagsEl=document.getElementById('tags'); const tags=[]; const lotTags=[]; let hiPids=[]; const hiMeshes=[];
 /* 家長 11-25 速度優化：原本每次蓋、升級、改名，整座城市所有建築都拆掉重畫一次（建築越多越慢）。
    改成每塊地記住自己畫了什麼（lots），只重畫有變動的那幾塊；每塊地的小動畫、旗子、煙等也記在自己名下，拆掉時一起拿掉。 */
-const LISTS=()=>[L.flags,L.anims,L.animals,L.drops,L.spinners,L.puffs,pulses,rotors,blinkers,sewBlink,trashBlink,binLids];
+const LISTS=()=>[L.flags,L.anims,L.animals,L.drops,L.spinners,L.puffs,pulses,rotors,blinkers,sewBlink,trashBlink,binLids,christmasLights];
 const lots={}; let cityVer=0, shadowDirty=true; const PERF={before:0,after:0};
 const SHARED=()=>new Set([...Object.values(L.mats),campusPaving]);
 /* 拆掉／重畫一塊地：零件、這棟自己的材質和貼圖都放掉（共用的材質不動）。原本只放掉零件，升級越多次記憶體越多，iPad 會越來越慢 */
@@ -1076,6 +1077,7 @@ renderer.setAnimationLoop(()=>{
   renderer.render(scene,camera);
   const W=innerWidth,H2=innerHeight;
   if(LIFE) LIFE.update(dt,t,v3,W,H2);
+  for(const updateLights of christmasLights) updateLights(window.__wcNight ?? 0);
   if(TM.on&&tmSel&&TM.b[tmSel]){ const r=TM.b[tmSel], pos=plotPos(tmSel,r); v3.set(pos.x,TOPH(r.t,r.lv),pos.z).project(camera); tmc.style.left=((v3.x+1)/2*W+62)+'px'; tmc.style.top=((1-v3.y)/2*H2-4)+'px'; }
   for(const tg of tags){ let vis=!tg.pid||tg.pid===selPid; if(vis){ v3.copy(tg.p).project(camera); vis=v3.z<1; }   /* 11-25：沒選到的名牌不用每格算位置 */
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
