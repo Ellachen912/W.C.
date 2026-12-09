@@ -4,7 +4,7 @@
    模型：models/sub、models/com（Kenney，CC0）。綠屋頂換炭灰、黑牆換磚紅（colormap_brick.png）。座標：前面朝 +z。 */
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, butterfly } from './lib.js';
-import { bird } from './s1_more.js?v=water1';
+import { bird } from './s1_more.js?v=water2';
 import { kit as kit0 } from './s1_kit.js';
 import { win } from './stage1.js';
 const BRICK=p=>p.startsWith('models/com')?'models/com/Textures/colormap_brick.png':'models/sub/Textures/colormap_brick.png';

@@ -6,7 +6,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
 import { TEXT } from './texts.js?v=plaza2';
 import { duck, HAS } from './ambient.js?v=32';
-import { ZY } from './zy.js?v=fest1';
+import { ZY } from './zy.js?v=fest2';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='1207a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
@@ -332,7 +332,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   function vipView(){ const LF=window.__life&&window.__life(); if(!LF||!LF.vipStatus){ toast('市長還在準備中，等一下再看'); return; }
     const st=LF.vipStatus(), B=S.b;
     openSheet(`<h2>${zt('市長和 Avery 在哪裡？')}</h2>`+st.map((v,i)=>`<div class="vipRow"><p class="vipT">${zt(vipSay(v))}</p>`
-      +`<button class="go${i?' alt':''}" type="button" data-vip="${i}">${zt(v.inside?'去那裡看看':(v.who==='市長'?'去找市長':'去找 Avery'))}</button></div>`).join(''));
+      +`<button class="go" type="button" data-vip="${i}">${zt(v.inside?'去那裡看看':(v.who==='市長'?'去找市長':'去找 Avery'))}</button></div>`).join(''));
     sheet.querySelectorAll('[data-vip]').forEach(b=>b.onclick=()=>{ const v=st[+b.dataset.vip]; closeSheet();
       if(!v.inside&&v.P.obj.visible&&window.__wcTapPerson) window.__wcTapPerson(v.P);
       else if(v.pid&&B[v.pid]){ setHi([]); flyTo(plotPos(v.pid,B[v.pid]),B[v.pid].t); toast(vipSay(v)); } }); }
