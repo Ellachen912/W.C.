@@ -304,8 +304,8 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
 import './festival_xmas.js?v=4';
-import { christmasLights } from './christmas_lights.js?v=8';
-import { initNightLights, tickNightLights } from './lights.js?v=8';
+import { christmasLights } from './christmas_lights.js?v=10';
+import { initNightLights, tickNightLights } from './lights.js?v=10';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
@@ -1003,6 +1003,22 @@ if(previewPlaza || previewHall || previewMayor){
   button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試';
   const pos=plotPos(pid,building);
   controls.target.set(pos.x,pk?2.3:2.1,pos.z); camera.position.set(pos.x+5.2,9.5,pos.z+12.5); controls.update();
+}
+/* 夜晚打燈：?nl=all 把所有有打燈的建築都放出來（每種各一棟），用來檢查燈位 */
+if(new URLSearchParams(location.search).get('nl')==='all'){
+  const button=document.getElementById('tmB'), want=(new URLSearchParams(location.search).get('types')||'').split(',').filter(Boolean);
+  const lvq=Number(new URLSearchParams(location.search).get('nllv'))||1;
+  const B={}; window.__nlAll={};
+  import('./lights.js?v=10').then(async LM=>{
+    const D=await import('./data.js?v=sb5');
+    const types=want.length?want:Object.keys(LM.NIGHT_LIGHTS);
+    for(const t of types){ if(!D.TYPES[t]) continue;
+      for(const pid of Object.keys(D.PLOTS).sort((m,n)=>Math.abs(parseInt(m.slice(4))-26)-Math.abs(parseInt(n.slice(4))-26))){ if(B[pid]) continue; const c=D.canPlace(B,t,pid,true); if(c.why) continue;
+        const rec={t,lv:Math.min(lvq,D.TYPES[t].maxLv||1)}; if(D.TYPES[t].size===2&&D.PAIR[D.PLOTS[pid].tile]) rec.occ=[D.PAIR[D.PLOTS[pid].tile]]; else if(D.TYPES[t].size===2) continue;
+        if(D.PLOTS[pid].half&&D.TYPES[t].size!=='half'&&D.TYPES[t].size!==2) continue;
+        B[pid]=rec; window.__nlAll[t]=pid; break; } }
+    TM.on=true; TM.b=B; button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試'; renderCity();
+  });
 }
 /* 夜晚打燈試做用：?nl=1 一次放市政廳（Lv3）、夜市、動物園，看傍晚和晚上的燈 */
 if(new URLSearchParams(location.search).get('nl')==='1'){
