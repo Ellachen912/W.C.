@@ -35,8 +35,9 @@ function tube(a, b, r, material) {   // 兩點之間的一條細圓柱（繩子�
 /* 做一隻聖誕麋鹿：面向 +x，腳踩在 y=0，身體中心大約在原點，長度 length（鹿的座標，單位和雪橇一樣）。 */
 function makeReindeer(source, length, { rudolph = false } = {}) {
   const pivot = new THREE.Group(); pivot.name = rudolph ? '聖誕麋鹿（魯道夫）' : '聖誕麋鹿';
-  const model = source.clone(); pivot.add(model);
-  pivot.rotation.y = Math.PI / 2 - Math.atan2(STAG_FORWARD[0], STAG_FORWARD[1]);
+  const model = source.clone();
+  const holder = new THREE.Group(); holder.add(model); pivot.add(holder);   // holder 負責把鹿轉成面向 +x；裝飾放在 pivot 底下，不跟著轉
+  holder.rotation.y = Math.PI / 2 - Math.atan2(STAG_FORWARD[0], STAG_FORWARD[1]);
   pivot.updateMatrixWorld(true);
   const pts = [], v = new THREE.Vector3();
   model.traverse(m => {
@@ -46,24 +47,24 @@ function makeReindeer(source, length, { rudolph = false } = {}) {
   });
   const box = new THREE.Box3().setFromPoints(pts), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   const k = length / size.x, k0 = .5 / size.x;       // k0：量測時的比例（長 .5）；下面的位置都以長 .5 的鹿來量，再乘 k/k0
-  model.position.set(-c.x * k, -box.min.y * k, -c.z * k); model.scale.setScalar(k);
+  holder.position.set(-c.x * k, -box.min.y * k, -c.z * k); holder.scale.setScalar(k);
   model.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   const u = k / k0;                                      // 1 = 長 .5 的鹿
   const deco = new THREE.Group(); deco.scale.setScalar(u); pivot.add(deco);   // 裝飾用「長 .5 的鹿」的座標畫，整組縮放
   const red = '#d6403a', gold = GOLD;
   /* 鈴鐺項圈 + 紅綠格紋圍巾（脖子大約在 x≈.09、y≈.37，往前上方斜） */
-  const neck = new THREE.Vector3(.085, .36, .03), axis = new THREE.Vector3(.55, .84, 0).normalize();
+  const neck = new THREE.Vector3(.082, .338, .004), axis = new THREE.Vector3(.67, .74, 0).normalize();
   const ringQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis);
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(.042, .017, 6, 14), new THREE.MeshStandardMaterial({ map: plaid(), roughness: .95 }));
-  scarf.position.copy(neck); scarf.quaternion.copy(ringQ); scarf.scale.set(1, 1.1, 1); deco.add(scarf);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(.04, .016, 6, 14), new THREE.MeshStandardMaterial({ map: plaid(), roughness: .95 }));
+  scarf.position.copy(neck); scarf.quaternion.copy(ringQ); scarf.scale.set(1.05, .9, 1); deco.add(scarf);
   for (const [dz, len] of [[.02, .13], [-.02, .09]]) {
     const tail = new THREE.Mesh(new THREE.BoxGeometry(.032, len, .012), new THREE.MeshStandardMaterial({ map: plaid(), roughness: .95 }));
-    tail.position.set(neck.x - .01, neck.y - .035 - len / 2 + .02, neck.z + .045 + dz * 0); tail.rotation.z = .12; deco.add(tail);
+    tail.position.set(neck.x - .01, neck.y - .03 - len / 2 + .02, neck.z + .042); tail.rotation.z = .12; deco.add(tail);
   }
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(.05, .006, 5, 16), goldMat()); collar.position.copy(neck).addScaledVector(axis, -.045); collar.quaternion.copy(ringQ); deco.add(collar);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(.052, .006, 5, 16), goldMat()); collar.position.copy(neck).addScaledVector(axis, -.06); collar.quaternion.copy(ringQ); deco.add(collar);
   for (const a of [-.9, -.3, .3, .9]) {   // 胸前掛幾顆金鈴鐺
     const bell = sph(.009, gold, { metalness: .5, roughness: .35 });
-    const p = new THREE.Vector3(Math.cos(a) * .05, Math.sin(a) * .05, 0).applyQuaternion(ringQ).add(neck).addScaledVector(axis, -.045); bell.position.copy(p); deco.add(bell);
+    const p = new THREE.Vector3(Math.cos(a) * .052, Math.sin(a) * .052, 0).applyQuaternion(ringQ).add(neck).addScaledVector(axis, -.06); bell.position.copy(p); deco.add(bell);
   }
   /* 背上的紅色挽具（繞過身體）和金色扣環 */
   const trunk = new THREE.Mesh(new THREE.TorusGeometry(1, .09, 5, 18), mat(red, { roughness: .6 }));
@@ -109,39 +110,17 @@ export async function addReindeerTeam(parent, { frontX = 1.2, length = .55 } = {
 }
 
 
-/* ---------- 聖誕老公公大氣球：像恐龍博物館的氣球，用繩子拴在地上、慢慢飄 ---------- */
-export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2.9]) {
-  const G = new THREE.Group(); G.name = '聖誕老公公氣球'; G.userData.moving = true; ROOT.add(G);
-  const body = new THREE.Group(); G.add(body);
-  const glossy = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .32, metalness: 0, ...o });
-  const orb = (x, y, z, rx, ry, rz, c, parent = body, seg = [14, 10]) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg[0], seg[1]), glossy(c)); m.scale.set(rx, ry, rz); m.position.set(x, y, z); m.castShadow = false; parent.add(m); return m; };
-  const RED = '#d6403a', WHITE = '#fbf6ee', SKIN = '#f6c9a6', BLACK = '#2f3138';
-  orb(0, 0, 0, .5, .56, .45, RED);                                   // 紅色大外套（肚子）
-  orb(0, -.5, 0, .44, .1, .4, WHITE);                                // 外套下擺的白邊
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(.485, .05, 6, 24), glossy(BLACK)); belt.rotation.x = Math.PI / 2; belt.position.set(0, -.1, 0); belt.scale.set(1, .92, 1); body.add(belt);
-  const buckle = new THREE.Mesh(new THREE.BoxGeometry(.16, .13, .04), glossy('#e8bf4a', { metalness: .4 })); buckle.position.set(0, -.1, .44); body.add(buckle);
-  const buckle2 = new THREE.Mesh(new THREE.BoxGeometry(.09, .07, .045), glossy(RED)); buckle2.position.set(0, -.1, .445); body.add(buckle2);
-  for (const s of [-1, 1]) {
-    const arm = orb(s * .56, .1, .06, .17, .32, .17, RED); arm.rotation.z = -s * .55;                 // 手臂（舉起來揮手）
-    orb(s * .72, .36, .06, .17, .07, .17, WHITE).rotation.z = -s * .55;                                // 白袖口
-    orb(s * .78, .46, .07, .11, .11, .11, BLACK);                                                      // 手套
-    orb(s * .2, -.62, .1, .19, .13, .26, BLACK);                                                       // 靴子
-  }
-  const head = new THREE.Group(); head.position.set(0, .84, .02); body.add(head);
-  orb(0, 0, 0, .29, .29, .27, SKIN, head);                           // 臉
-  orb(0, -.16, .1, .27, .24, .2, WHITE, head);                       // 大鬍子
-  for (const s of [-1, 1]) { orb(s * .1, -.0, .22, .12, .06, .08, WHITE, head).rotation.z = s * .3; orb(s * .095, .08, .245, .033, .033, .03, '#2f3138', head); orb(s * .16, -.03, .22, .06, .05, .03, '#f19a90', head); }
-  orb(0, .02, .27, .06, .055, .05, '#f19a90', head);                 // 鼻子
-  orb(0, .1, 0, .06, .06, .06, SKIN, head);
-  const hat = new THREE.Mesh(new THREE.ConeGeometry(.3, .62, 14), glossy(RED)); hat.position.set(-.03, .43, -.02); hat.rotation.z = .35; head.add(hat);   // 紅色聖誕帽，頂端往旁邊歪
-  orb(0, .21, 0, .33, .08, .31, WHITE, head);                        // 帽子的白毛邊
-  orb(.24, .62, -.06, .1, .1, .1, WHITE, head);                      // 帽尖的白毛球
-  /* 小禮物袋：掛在氣球下面，像恐龍氣球下面的吊籃 */
-  const sack = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), glossy('#b84a3e')); sack.scale.set(.2, .22, .18); sack.position.set(0, -.95, 0); body.add(sack);
-  const tie = new THREE.Mesh(new THREE.TorusGeometry(.07, .02, 5, 12), glossy('#e8bf4a', { metalness: .4 })); tie.rotation.x = Math.PI / 2; tie.position.set(0, -.74, 0); body.add(tie);
-  for (const s of [-1, 1]) { const rope = tube([s * .12, -.52, 0], [s * .04, -.78, 0], .008, mat('#d5a762')); body.add(rope); }
-  /* 拴在地上：小木樁 + 一條繩子（每一幀把繩子拉到氣球底下） */
+/* ---------- 聖誕老公公大氣球：像恐龍博物館的氣球，用繩子拴在地上、慢慢飄 ----------
+   模型是用 Blender 做的（blender/santa_balloon.py → models/santa-balloon.glb）：圓滾滾的充氣造型，面向 +z。 */
+let balloonPromise = null;
+const loadBalloon = () => balloonPromise || (balloonPromise = new GLTFLoader().loadAsync(new URL('./models/santa-balloon.glb', import.meta.url).href).then(({ scene }) => {
+  scene.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+  return scene;
+}));
+export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2.9], scale = 1.15) {
+  const G = new THREE.Group(); G.name = '聖誕老公公氣球'; G.userData.moving = true; G.position.set(...hover); G.scale.setScalar(scale); ROOT.add(G);
+  loadBalloon().then(scene => { G.add(scene.clone()); });
+  /* 拴在地上：小木樁 + 金環 + 一條繩子（每一幀把繩子拉到氣球肚子下面的小結） */
   const stake = new THREE.Mesh(new THREE.CylinderGeometry(.1, .13, .1, 8), mat('#b27c48')); stake.position.set(anchor[0], .05, anchor[2]); ROOT.add(stake);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(.05, .014, 5, 10), goldMat()); ring.position.set(anchor[0], .13, anchor[2]); ring.rotation.x = Math.PI / 2; ROOT.add(ring);
   const stringMesh = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1, 5), mat('#d5a762')); stringMesh.userData.moving = true; ROOT.add(stringMesh);
@@ -149,7 +128,7 @@ export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2
   anims.push(t => {
     G.position.set(hover[0] + Math.sin(t * .6) * .12, hover[1] + Math.sin(t * 1.15) * .14, hover[2] + Math.cos(t * .5) * .06);
     G.rotation.y = Math.sin(t * .45) * .35; G.rotation.z = Math.sin(t * .7) * .035;
-    B.set(G.position.x, G.position.y - 1.17, G.position.z);
+    B.set(G.position.x, G.position.y - .74 * scale, G.position.z);   // 小結在氣球中心下面 .74
     const line = B.clone().sub(A); stringMesh.scale.y = line.length(); stringMesh.position.copy(A).lerp(B, .5); stringMesh.quaternion.setFromUnitVectors(up, line.normalize());
   });
   return G;

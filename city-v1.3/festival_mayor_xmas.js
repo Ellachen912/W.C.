@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
-import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=1';
+import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=2';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -260,7 +260,8 @@ export function addMayorChristmas(lv) {
 
   /* --- 雪橇（門口前院的空地）：旁邊堆一點雪 --- */
   /* 雪橇隊：雪橇車頭朝左（-x 方向）、稍微朝向房子，麋鹿在前面拉；放在前院左下方的空地，不擋步道 */
-  const sx = -1.05, sz = 3.05, sr = Math.PI - .5;
+  /* 每一級的擺放不同：Lv1 靠房子（門口左邊）、Lv2～4 在拱廊前面、Lv5 院子很滿，放在前面的空地 */
+  const [sx, sz, sr] = ({ 1: [-1.3, .95, Math.PI - .1], 2: [-1.5, 1.55, Math.PI - .12], 3: [-1.55, 1.7, Math.PI - .12], 4: [-1.55, 1.75, Math.PI - .12], 5: [-1.0, 3.2, Math.PI - .45] })[lv];
   const rig = new THREE.Group(); rig.name = '雪橇隊'; rig.position.set(sx, .035, sz); rig.rotation.y = sr; ROOT.add(rig);
   const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh);
   addReindeerTeam(rig);
