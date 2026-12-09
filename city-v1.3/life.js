@@ -12,7 +12,8 @@ import { TALK, PEOPLE_TALK } from './texts.js?v=plaza2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
 import { festivalLines } from './festival_talk.js?v=1';   /* 12-09 節慶：節日期間點人說節日的話 */
-import { createVisits } from './visit.js?v=xmas1';   /* 11-27 A-0：人物進建築 */
+import { hallChristmasActive } from './festival_hall_xmas.js';
+import { createVisits } from './visit.js?v=hallxmas1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
 
 const loader=new GLTFLoader();
@@ -326,7 +327,7 @@ export function initLife(ctx){
       enter:[[[-.9,3.2],[-1.9,2.62],[-2.24,2.24],[-2.27,2.04]],[[-.72,2.95],[-1.72,2.45],[-1.96,2.24],[-1.93,2.04]]],
       leave:[[[-2.27,2.04],[-2.24,2.3],[-1.9,2.62]],[[-1.93,2.04],[-1.96,2.24],[-1.72,2.45]]],
       walk:()=>{ const r=1.2, a0=Math.atan2(2.55-2,-1.8), pts=[]; for(let k=0;k<=56;k++){ const a=a0-k*(2*Math.PI+a0-Math.PI/2)/56; pts.push([r*Math.cos(a),2+r*Math.sin(a)]); } return pts; } },
-    hall:{ ok:lv=>lv===2||lv===3||lv===5, seatTop:()=>.21,
+    hall:{ ok:lv=>lv===2||lv===3||(lv===5&&!hallChristmasActive()), seatTop:()=>.21,
       ground:()=>.045,   // 廣場石板（實測 .03～.08）
       bench:lv=>lv===2?[-1.2,1.95,0]:lv===3?[-1.1,1.75,0]:[-1.55,2.2,.35],
       walk:lv=>{ if(lv===5){ /* 噴水池後面離柱廊台階只剩 0.2，過不去 → 只走前面的弧：從左邊繞到右前方，再往右前方出去（不走回頭路） */ const pts=[]; for(let k=0;k<=20;k++){ const a=Math.PI-k*(Math.PI*.8)/20; pts.push([1.0*Math.cos(a),1.82+.9*Math.sin(a)]); } pts.push([1.05,2.75]); return pts; }

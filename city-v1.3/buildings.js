@@ -1,5 +1,6 @@
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
+import { addHallChristmasTree } from './festival_hall_xmas.js';
 import { tiledHip, tiledGable, ionicCol } from './lib.js';
 import { anims, CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
 
@@ -225,8 +226,13 @@ export function H5(){
   civicDome(0,-.95,top,.8,{drumH:.55,ribs:12,colRing:true,goldRibs:true,top:'jupiter'});
   lawn(-1.75,.48,1.0,.72); lawn(1.75,.48,1.0,.72);
   grandFountain(0,1.72,.68);
-  lamp(-1.25,1.2); lamp(1.25,1.2);
-  bench(-1.55,2.2,.35); bench(1.55,2.2,-.35);
+  lamp(1.25,1.2);
+  if (addHallChristmasTree(ROOT)) {
+    lamp(-1.57,2.52);
+  } else {
+    lamp(-1.25,1.2);
+    bench(-1.55,2.2,.35); bench(1.55,2.2,-.35);
+  }
   flag(-2.35,1.2,2.0,'city'); flag(2.35,1.2,2.0,'city');
   tree(-2.2,-2.0,.8); tree(2.2,-2.0,.8,'#6fc463');
   const o={h:.42,t:.26,flower:'#ff8fa3'};

@@ -1,5 +1,7 @@
 /* buildings.js H1–H5. The three treads are .08, .16, .22 high.
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
+import { hallChristmasActive } from '../festival_hall_xmas.js';
+
 function benchVisit(x,z,yaw){
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
   const seats=[-.14,.14].map(offset=>[x+Math.cos(yaw)*offset,z-fx*offset]);
@@ -13,14 +15,14 @@ function benchVisit(x,z,yaw){
       face:[sx+fx,sz+fz],stand:approach[i],go:lead[i],sec:[10,10]}))};
 }
 
-function floor({approach,steps,entry,meeting,bench,driver=false}){
+function floor({approach,steps,entry,meeting,bench,driver=false,christmas=false}){
   const door=[0,3.42];
   const way=[...approach,...steps,...entry];
   const inside={inside:true,stairs:true,door,in:way,out:way.slice(0,-1).reverse()};
   const [a,b]=meeting;
   // Two facing spots stay usable for a future handshake without occupying the steps.
   const plaza={door,in:[[(a[0]+b[0])/2,a[1]+.32]],out:[[(a[0]+b[0])/2,a[1]+.32]]};
-  return {groups:{
+  const groups = {
     visitors:{...inside,who:['大人'],no:['市長','Avery','郵差','公車司機'],max:1,sec:[8,16]},
     mayorOffice:{...inside,who:['市長'],max:1,sec:[30,60]},
     service:{...plaza,who:driver?['郵差','公車司機']:['郵差'],max:1,sec:[6,12],
@@ -30,7 +32,10 @@ function floor({approach,steps,entry,meeting,bench,driver=false}){
     vipPlaza:{...plaza,who:['市長','Avery'],max:2,sec:[8,15],
       stay:[{at:a,act:'stand',face:b},{at:b,act:'stand',face:a}]},
     ...(bench?{vipBench:benchVisit(...bench)}:{}),
-  }};
+  };
+  if (!christmas || !bench) return { groups };
+  const { vipBench, ...outdoor } = groups;
+  return { get groups() { return hallChristmasActive() ? outdoor : groups; } };
 }
 
 export default {t:'hall',lv:{
@@ -45,5 +50,5 @@ export default {t:'hall',lv:{
     meeting:[[-.40,2.55],[.40,2.55]],driver:true}),
   5:floor({approach:[[0,3.03],[.98,2.72],[1.01,1.60],[.60,1.08]],
     steps:[[0,.92],[0,.82],[0,.72]],entry:[[0,.36],[0,-.23]],
-    meeting:[[-.43,2.76],[.43,2.76]],bench:[-1.55,2.2,.35],driver:true}),
+    meeting:[[-.43,2.76],[.43,2.76]],bench:[-1.55,2.2,.35],driver:true,christmas:true}),
 }};
