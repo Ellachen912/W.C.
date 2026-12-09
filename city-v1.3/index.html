@@ -261,7 +261,7 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=hallxmas1';
+import { BUILDINGS } from './buildings.js?v=hallxmas2';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=card5';
@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=water1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=hallxmas1';
+import { initLife } from './life.js?v=hallxmas2';
 import { bakeLot, countMeshes } from './perf.js?v=opt2';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=trim1';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -639,7 +639,7 @@ function renderCity(){
   for(const t of lotTags){ t.remove(); const i=tags.findIndex(x=>x.el===t); if(i>=0) tags.splice(i,1); } lotTags.length=0;
   /* 碼頭和火車站會互相影響（鐵路、平交道），其中一個變了兩個都重畫 */
   const tp=Object.keys(B).filter(p=>B[p].t==='train'||B[p].t==='pier').map(p=>p+B[p].t+B[p].lv).sort().join();
-  const sigOf=pid=>{ const r=B[pid]; return r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:'')+(r.t==='plaza'?'|'+(activeFestival()||''):r.t==='hall'&&r.lv===5&&activeFestival()==='xmas'?'|xmas':''); };
+  const sigOf=pid=>{ const r=B[pid]; return r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:'')+(r.t==='plaza'?'|'+(activeFestival()||''):r.t==='hall'&&activeFestival()==='xmas'?'|xmas':''); };
   for(const id of Object.keys(lots)) if(id!=='__rail'&&(!B[id]||lots[id].sig!==sigOf(id))) dropLot(id);
   for(const pid in B){ const rec=B[pid], pos=plotPos(pid,rec), sig=sigOf(pid);
     if(rec.t==='train') STN.dz=RAIL.z1-pos.z;
@@ -992,7 +992,9 @@ const previewPlaza=new URLSearchParams(location.search).get('plaza')==='1';
 const previewHall=new URLSearchParams(location.search).get('hallchristmas')==='1';
 if(previewPlaza || previewHall){
   const pid=previewHall?TEST_LAYOUT.hall:'HEX-025', button=document.getElementById('tmB');
-  const building=previewHall?{...S.b[pid],t:'hall',lv:5}:{t:'plaza',lv:1};
+  const hallLevel = Number(new URLSearchParams(location.search).get('halllv'));
+  const lv = Number.isInteger(hallLevel) && hallLevel >= 1 && hallLevel <= 5 ? hallLevel : 5;
+  const building=previewHall?{...S.b[pid],t:'hall',lv}:{t:'plaza',lv:1};
   TM.on=true; TM.b={...S.b,[pid]:building};
   button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試';
   const pos=plotPos(pid,building);

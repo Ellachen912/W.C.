@@ -1,6 +1,6 @@
 /* buildings.js H1–H5. The three treads are .08, .16, .22 high.
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
-import { hallChristmasActive } from '../festival_hall_xmas.js';
+import { hallChristmasActive } from '../festival_hall_xmas.js?v=2';
 
 function benchVisit(x,z,yaw){
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
@@ -15,7 +15,7 @@ function benchVisit(x,z,yaw){
       face:[sx+fx,sz+fz],stand:approach[i],go:lead[i],sec:[10,10]}))};
 }
 
-function floor({approach,steps,entry,meeting,bench,driver=false,christmas=false}){
+function floor({approach,steps,entry,meeting,bench,driver=false}){
   const door=[0,3.42];
   const way=[...approach,...steps,...entry];
   const inside={inside:true,stairs:true,door,in:way,out:way.slice(0,-1).reverse()};
@@ -33,7 +33,7 @@ function floor({approach,steps,entry,meeting,bench,driver=false,christmas=false}
       stay:[{at:a,act:'stand',face:b},{at:b,act:'stand',face:a}]},
     ...(bench?{vipBench:benchVisit(...bench)}:{}),
   };
-  if (!christmas || !bench) return { groups };
+  if (!bench) return { groups };
   const { vipBench, ...outdoor } = groups;
   return { get groups() { return hallChristmasActive() ? outdoor : groups; } };
 }
@@ -50,5 +50,5 @@ export default {t:'hall',lv:{
     meeting:[[-.40,2.55],[.40,2.55]],driver:true}),
   5:floor({approach:[[0,3.03],[.98,2.72],[1.01,1.60],[.60,1.08]],
     steps:[[0,.92],[0,.82],[0,.72]],entry:[[0,.36],[0,-.23]],
-    meeting:[[-.43,2.76],[.43,2.76]],bench:[-1.55,2.2,.35],driver:true,christmas:true}),
+    meeting:[[-.43,2.76],[.43,2.76]],bench:[-1.55,2.2,.35],driver:true}),
 }};

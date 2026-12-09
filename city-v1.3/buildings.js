@@ -1,6 +1,6 @@
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
-import { addHallChristmasTree } from './festival_hall_xmas.js';
+import { addHallChristmasTree } from './festival_hall_xmas.js?v=2';
 import { tiledHip, tiledGable, ionicCol } from './lib.js';
 import { anims, CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
 
@@ -125,7 +125,8 @@ export function H1(){
   flag(-1.35,1.25,2.0,'city');
   lamp(.75,1.35);
   tree(-1.8,-1.7,.85); tree(1.8,-1.75,.85,'#6fc463'); tree(1.75,.55,.7,'#5aaf50');
-  bush(-1.6,.45,.8); bush(1.2,1.6,.8,'#ffd166'); bush(-.9,1.75,.75);
+  bush(-1.6,.45,.8); bush(1.2,1.6,.8,'#ffd166');
+  if (!addHallChristmasTree(ROOT, 1)) bush(-.9,1.75,.75);
 }
 export function H2(){
   plaza('#f3ede1','#e8dfcf',10,3,-1.7,1.15);
@@ -134,7 +135,8 @@ export function H2(){
   archDoor(.44,.8,'#3f8f86',null,0,.2,.255,0,STONE_TRIM);
   civicDome(0,-.5,top,.6,{drumH:.35,top:'flag'});
   lamp(-1.1,1.3); lamp(1.1,1.3);
-  bench(-1.2,1.95); bench(1.2,1.95);
+  if (!addHallChristmasTree(ROOT, 2)) bench(-1.2,1.95);
+  bench(1.2,1.95);
   flag(-1.95,1.3,1.9,'city');
   bush(1.85,1.3,.8);
   tree(-1.9,-1.8,.85); tree(1.9,-1.8,.85,'#6fc463'); tree(1.95,.3,.7,'#5aaf50');
@@ -150,8 +152,12 @@ export function H3(){
   P.forEach(([x,z],i)=>i%2?cyl(.025,.03,1.75,'#8c8aa0',x,0,z,10):flag(x,z,1.75,'city'));
   const H=1.7;
   bunting([-1.95,H,1.25],[-1.95,H,2.05],5,.2); bunting([1.95,H,1.25],[1.95,H,2.05],5,.2);
-  bunting([-1.95,H,2.05],[1.95,H,2.05],14,.45); bunting([-1.95,H,1.25],[1.95,H,1.25],14,.5);
-  bench(-1.1,1.75); bench(1.1,1.75);
+  if (!addHallChristmasTree(ROOT, 3)) {
+    bunting([-1.95,H,2.05],[1.95,H,2.05],14,.45);
+    bench(-1.1,1.75);
+  }
+  bunting([-1.95,H,1.25],[1.95,H,1.25],14,.5);
+  bench(1.1,1.75);
   bush(-.5,1.95,.75,'#ffd166'); bush(.5,1.95,.75);
   tree(-1.9,-1.85,.8); tree(1.9,-1.85,.8,'#6fc463');
 }
@@ -185,8 +191,13 @@ export function H4(){
   archDoor(.5,.95,'#3f8f86',null,0,.2,.205,0,STONE_TRIM);
   civicDome(0,-.65,top,.78,{drumH:.5,ribs:12,colRing:true,goldRibs:true,top:'flag'});
   smallFountain(0,1.8,.42);
-  lamp(-1.0,1.35); lamp(1.0,1.35);
-  flowerBed(-1.55,1.85,.6,.4); flowerBed(1.55,1.85,.6,.4);
+  lamp(1.0,1.35);
+  if (addHallChristmasTree(ROOT, 4)) lamp(-1.60,2.67);
+  else {
+    lamp(-1.0,1.35);
+    flowerBed(-1.55,1.85,.6,.4);
+  }
+  flowerBed(1.55,1.85,.6,.4);
   flag(-1.95,1.25,1.9,'city'); flag(1.95,1.25,1.9,'city');
   tree(-1.95,-1.9,.75); tree(1.95,-1.9,.75,'#6fc463');
   hexHedge(3.45,.95); const gz=3.45*Math.sin(Math.PI/3); gatePost(-.85,gz); gatePost(.85,gz);
