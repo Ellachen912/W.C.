@@ -12,7 +12,7 @@ const COL = '#ffd9a8';
 /* tier：'A' 傍晚和晚上都亮；'B' 只在傍晚亮。fix：[燈位 x,y,z, 照向 x,y,z]；pool：地上柔光 [中心 x,z, 寬, 深] */
 export const NIGHT_LIGHTS = {
   hall:        { tier: 'A', fix: [[-2.4, .4, 2.6, -.6, 1.4, .6], [2.4, .4, 2.6, .6, 1.4, .6]], pool: [0, 1.6, 5, 3] },
-  nightmarket: { tier: 'A', fix: [[-1.5, .8, 1.5, -2.4, 1.1, -1.8], [.5, .8, 1.2, 1.6, 1.1, -1.4]], pool: [0, -.2, 6.4, 5] },
+  nightmarket: { tier: 'A', boost: 1.6, fix: [[-1.5, .8, 1.5, -2.4, 1.1, -1.8], [.5, .8, 1.2, 1.6, 1.1, -1.4], [-.4, .8, .2, -.2, 1.1, -2.8]], pool: [0, -.2, 6.4, 5] },
   zoo:         { tier: 'B', fix: [[-6.4, .4, 2.3, -5.2, 1.0, 1.0], [-3.4, .4, 2.4, -3.0, 1.0, .7]], pool: [-5, 1.5, 10, 4.5] },
 };
 
@@ -73,7 +73,7 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
     const f = lightFactor(spec.tier), fx = g.userData.nlFix;
     if (f <= .01) { if (fx) fx.grp.visible = false; continue; }
     const x = ensureFixtures(g, spec); x.grp.visible = true;
-    x.glows.forEach(s => { s.material.opacity = f * .3; }); x.pm.opacity = f * .42;
+    x.glows.forEach(s => { s.material.opacity = f * .3; }); x.pm.opacity = f * .42 * (spec.boost || 1);
     if (reassign) cand.push({ pid, g, spec, f, d: Math.hypot(g.position.x - focus.x, g.position.z - focus.z) });
   }
   if (reassign) {
@@ -84,7 +84,7 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
         if (c.d > 40) break;
         const s = slots[i++], key = c.pid + ':' + k; used.add(s);
         if (s.key !== key) { s.key = key; s.cur = 0; }
-        const f = c.spec.fix[k]; s.g = c.g; s.fx = f; s.want = c.f;
+        const f = c.spec.fix[k]; s.g = c.g; s.fx = f; s.want = c.f * (c.spec.boost || 1);
       }
     }
     for (const s of slots) if (!used.has(s)) { s.key = null; s.want = 0; }
