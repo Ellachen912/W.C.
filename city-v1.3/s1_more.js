@@ -12,7 +12,11 @@ import { plasticStool as makeStool } from './stool.js';
 const WHITE='#fbfaf6', DARK='#4d4a63', SOIL='#7a5a3a';
 function scaled(k,fn){ const prev=ROOT, g=new THREE.Group(); g.scale.setScalar(k); prev.add(g); setRoot(g); fn(); setRoot(prev); }
 const libStone=()=>texMat('lib',stoneTex(LIB.wall,'rgba(140,100,60,.3)'),4,2);
-const crate=(name,x,z,w=.42,rot=0,y0=0)=>kit(MKT,x,z,{node:name,w,rot,y0});
+/* 12-10 家長：市場的水果箱被拉成一長條。模型包裡的箱子大小量不準 → 改成自己疊的藍色塑膠箱＋水果球，固定尺寸 */
+const CRATE_FRUIT={Tomato:'#e5484d',Apples:'#8fd36a',Banana:'#f2c230',Eggplant:'#8a4fd0',Orange:'#ff8c3a',Pineapple:'#f2c230',Lemon:'#f2e04a',Strawberry:'#e5484d'};
+const crate=(name,x,z,w=.42,rot=0,y0=0)=>{ const c=CRATE_FRUIT[name.replace('FruitBox_','')]||'#e5484d', g=new THREE.Group(); g.position.set(x,y0,z); g.rotation.y=rot; ROOT.add(g);
+  const d=w*.72, h=w*.34; rbox(w,h,d,'#2f7fc6',0,0,0,.015,g); rbox(w*.96,.012,d*.96,'#3d93de',0,h*.55,0,.004,g);
+  for(const [dx,dz] of [[-.28,-.2],[.28,-.2],[-.28,.2],[.28,.2],[0,0],[0,-.28],[0,.28]]) sphere(w*.12,c,dx*w,h+w*.07,dz*d,{},g); return g; };
 const table=(x,z,s=1)=>{ kit(FUR('tableRound'),x,z,{w:.42*s}); for(const [dx,r] of [[-.32,Math.PI/2],[.32,-Math.PI/2]]) kit(FUR('chair'),x+dx*s,z,{h:.42*s,rot:r}); };
 
 /* ---------- 圖書館（整格）：比照市長的家加細節（家長 23:37～23:41）
@@ -179,7 +183,7 @@ function hospital(lv){ hexPad('#e3e1da'); scaled(1.3,()=>{
 /* ---------- 市場（整格）：台灣菜市場（家長 23:58 選 A）
    棚子都是平的（從上面看得到菜）、招牌是素面木牌只寫「市場」、雜物排整齊（菜放在竹籃、紅色塑膠籃、蔬果箱）。
    Lv1 露天早市：一排平頂帆布棚攤子、吊秤、機車 → Lv2 加一座有屋頂的市場（前面開放、騎樓下也擺攤）→ Lv3 日治時期白色老市場建築（拱窗、拱門、騎樓、屋頂通風天窗），參考台北新富市場、南門市場 ---------- */
-const BOXES=['FruitBox_Tomato','FruitBox_Apples','FruitBox_Banana','FruitBox_Eggplant','FruitBox_Lemon','FruitBox_Orange','FruitBox_Pineapple','FruitBox_Strawberry'];
+const BOXES=['FruitBox_Tomato','FruitBox_Apples','FruitBox_Orange','FruitBox_Eggplant','FruitBox_Eggplant','FruitBox_Orange','FruitBox_Tomato','FruitBox_Apples'];
 const VEG=['#8fd36a','#ef4f43','#ff8c3a','#ffd23a','#c77dff','#5bb04f'];
 let signTex=null;   // 木星市場（第一次用到才做，因為 rectTex 在後面）
 function woodSign(x,y,z,w,h){ if(!signTex) signTex=woodNameTex('木星市場'); const m=add(new THREE.Mesh(new THREE.BoxGeometry(w,h,.06),[mat('#8a5a32'),mat('#8a5a32'),mat('#8a5a32'),mat('#8a5a32'),new THREE.MeshStandardMaterial({map:signTex,roughness:.8}),mat('#8a5a32')])); m.position.set(x,y,z); return m; }
@@ -209,7 +213,7 @@ const marketRoofMat=()=>texMat('marketRoofTerracotta',marketRoofTiles,3,1);
 function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                            // 水泥地改成貼合六角格
   const S=(x,z,w,items)=>flatStall(x,z,w,MK.brick,MK.cream,items);           // 帆布棚全部磚紅＋奶油白；g＝沒桌子、菜籃放地上
   if(lv===1){ // 露天早市
-    S(-1.05,-.85,1.1,['FruitBox_Tomato',['#8fd36a',0],['#ff8c3a',1]]); S(.15,-.85,1.1,[['#ffd23a',0],'FruitBox_Banana',['#c77dff',1]]); S(1.3,-.85,1.0,['FruitBox_Apples','FruitBox_Lemon']);
+    S(-1.05,-.85,1.1,['FruitBox_Tomato',['#8fd36a',0],['#ff8c3a',1]]); S(.15,-.85,1.1,[['#ffd23a',0],'FruitBox_Orange',['#c77dff',1]]); S(1.3,-.85,1.0,['FruitBox_Apples','FruitBox_Eggplant']);
     S(-.6,.45,1.1,[['#ef4f43',1],'FruitBox_Eggplant',['#8fd36a',0]]); S(.75,.45,1.1,['FruitBox_Orange',['#fff6e2',0],['#5bb04f',1]]);
     /* 門口的木頭門牌和兩根柱子拿掉（家長 11-19 00:05：不用木星市場的標示） */ }
   else if(lv===2){ // 有屋頂的市場：磚紅牆、奶油白飾帶、前面開放
@@ -221,12 +225,12 @@ function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                    
     rbox(W-.12,.024,D-.12,marketRoofMat(),0,1.532,z0,.006);
     for(const sx of [-1,1]) rbox(W+.24,.18,.08,MK.cream,0,1.53,z0+sx*(D/2+.08),.01); for(const sx of [-1,1]) rbox(.08,.18,D+.24,MK.cream,sx*(W/2+.08),1.53,z0,.01);   // 女兒牆
     woodSign(0,1.38,z0+D/2+.12,1.0,.32);
-    ['FruitBox_Tomato','FruitBox_Apples','FruitBox_Banana','FruitBox_Eggplant','FruitBox_Orange'].forEach((b,i)=>{ crate(b,-1.15+i*.6,z0-.2,.34,0,.2); basket(-1.15+i*.6,.2,z0+.2,VEG[i%6]); });   // 沒有攤台，放地上
+    ['FruitBox_Tomato','FruitBox_Apples','FruitBox_Orange','FruitBox_Eggplant','FruitBox_Orange'].forEach((b,i)=>{ crate(b,-1.15+i*.6,z0-.2,.34,0,.2); basket(-1.15+i*.6,.2,z0+.2,VEG[i%6]); });   // 沒有攤台，放地上
     for(const x of [-1.2,0,1.2]) sphere(.06,mat('#fff3c4',{emissive:0xffcf5a,emissiveIntensity:.6}),x,1.18,z0);
     for(const x of [-1.1,-.75]){ cyl(.16,.16,.36,MK.cream,x,1.53,z0-.35,16); cyl(.17,.17,.04,MK.trim,x,1.89,z0-.35,16); }   // 屋頂水塔
     for(const dx of [.8,1.25]) kit(CITY,dx,z0-.3,{node:'1286_Air_Conditioner005',w:.32,y0:1.53});
     for(const x of [-1.5,1.5]){ cyl(.1,.08,.18,MK.brick2,x,.08,z0+D/2+.25,10); bush(x,z0+D/2+.25,.35,'#ffd166'); }
-    inRot(-1.15,.45,Math.PI/2,()=>S(0,0,1.1,[['#8fd36a',0],'FruitBox_Lemon',['#ef4f43',1]])); inRot(1.15,.45,-Math.PI/2,()=>S(0,0,1.1,['FruitBox_Pineapple',['#ffd23a',0],['#5bb04f',1]])); }   // 兩攤轉向，和市場排成ㄇ字（家長 00:09）
+    inRot(-1.15,.45,Math.PI/2,()=>S(0,0,1.1,[['#8fd36a',0],'FruitBox_Pineapple',['#ef4f43',1]])); inRot(1.15,.45,-Math.PI/2,()=>S(0,0,1.1,['FruitBox_Pineapple',['#ffd23a',0],['#5bb04f',1]])); }   // 兩攤轉向，和市場排成ㄇ字（家長 00:09）
   else { // 日治時期紅磚老市場：兩層、拱窗、中間拱門、騎樓、屋頂通風天窗
     const W=3.6, D=1.7, z0=-.7, TR=MK.cream;
     const top=block(0,z0,W,D,2.0,brickMat(),{base:'#8f7a66',trim:TR});
@@ -251,7 +255,7 @@ function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                    
     rbox(W+.05,.031,.65,marketRoofMat(),0,1.237,az-.3,.007);
     rbox(W+.08,.05,.052,'#956342',0,1.264,az+.03,.008);
     for(const side of [-1,1]) rbox(.055,.05,.64,MK.trim,side*(W/2-.017),1.264,az-.295,.006);
-    ['FruitBox_Tomato','FruitBox_Banana','FruitBox_Orange','FruitBox_Eggplant'].forEach((b,i)=>{ const x=[-1.2,-.6,.6,1.2][i]; crate(b,x-.1,az-.3,.32,0,.08); basket(x+.18,.08,az-.25,VEG[(i+2)%6]); });   // 沒有攤台，放地上
+    ['FruitBox_Tomato','FruitBox_Orange','FruitBox_Orange','FruitBox_Eggplant'].forEach((b,i)=>{ const x=[-1.2,-.6,.6,1.2][i]; crate(b,x-.1,az-.3,.32,0,.08); basket(x+.18,.08,az-.25,VEG[(i+2)%6]); });   // 沒有攤台，放地上
     for(const x of [-1.2,1.2]) hangScale(x+.15,1.06,az-.15);
     S(-1.0,1.35,.9,[['#8fd36a',0],['#ef4f43',1]]); }
   scooter(-1.6,1.45,.4,MK.cream); if(lv>=2) scooter(1.65,1.3,-.5,MK.brick); if(lv>=3) scooter(1.35,1.6,-.4,MK.cream);

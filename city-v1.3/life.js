@@ -12,8 +12,9 @@ import { TALK, PEOPLE_TALK } from './texts.js?v=plaza2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
 import { festivalLines } from './festival_talk.js?v=2';   /* 12-09 節慶：節日期間點人說節日的話 */
-import { hallChristmasActive } from './festival_hall_xmas.js?v=5';
-import { createVisits } from './visit.js?v=hallxmas5';   /* 11-27 A-0：人物進建築 */
+import { hallChristmasActive } from './festival_hall_xmas.js?v=6';
+import { activeFestival } from './festival.js?v=1';
+import { createVisits } from './visit.js?v=hallxmas6';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
 
 const loader=new GLTFLoader();
@@ -320,7 +321,7 @@ export function initLife(ctx){
      市政廳 Lv2、3、5：坐廣場長椅 10 秒 → 在廣場走一走（Lv5 繞噴水池）→ 回人行道。不進室內。
      下面的座標都是建築自己的座標（大門朝 +z），用那棟建築的群組換算成世界座標；路線已用障礙物圖檢查過，避開柱子、花圃、水池、樹。 */
   const COURT={
-    mayor:{ ok:lv=>lv>=5, seatTop:()=>.315,
+    mayor:{ ok:lv=>lv>=5&&!(activeFestival()==='xmas'),   /* 12-09：聖誕期間雪橇擋住路線，不去涼亭 */ seatTop:()=>.315,
       ground:(x,z)=>Math.hypot(x+2.1,z-1.6)<.62?.13:Math.abs(x)<.32&&z>-.1&&z<2.85?.1:.02,   // 院子地面 .02、涼亭地板 .13、大門前步道 .1（實測）
       seats:()=>[[-2.27,1.48],[-1.93,1.48]], yaw:0,
       /* 西邊座位走外側、東邊座位走內側，兩人並排不交叉 */
@@ -543,7 +544,7 @@ export function initLife(ctx){
     if(h<17) return (h-16.2)/.8;                             // 四點多開始染上晚霞
     if(h<20.4) return 1;                                     // 五點～八點二十：整片晚霞
     return Math.max(0,1-(h-20.4)/1.0); };                    // 慢慢褪掉，接到晚上
-  const lampMats=Object.entries(L.mats).filter(([k])=>k.startsWith('#fff3c4')).map(([,m])=>m);
+  let lampMats=[], lampN=-1; const refreshLamps=()=>{ const n=Object.keys(L.mats).length; if(n===lampN) return; lampN=n; lampMats=Object.entries(L.mats).filter(([k])=>k.startsWith('#fff3c4')).map(([,m])=>m); };   /* 12-09：新蓋的建築才有的路燈材質也要算進來 */
   const seaDay=new THREE.Color(0x3cb6e2), seaNight=new THREE.Color(0x2c5f94), tmp=new THREE.Color();
   const moon=new THREE.Mesh(new THREE.SphereGeometry(5,24,16),new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:0,fog:false})); moon.position.set(-70,62,-120); moon.visible=false; scene.add(moon);   // 月亮
   const halo=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:0,fog:false,depthWrite:false})); halo.position.copy(moon.position); halo.visible=false; scene.add(halo);
@@ -692,14 +693,15 @@ export function initLife(ctx){
     rainbow.children.forEach(m=>m.material.opacity=rbA); rainbow.visible=rbA>0;   /* 11-25：這行原本被接在註解後面沒有執行，彩虹一直沒出現 */
     // 白天晚上
     const n=night(), dk=dusk(), wet=W.kind==='rain'?1:W.kind==='cloud'?.6:0;
-    window.__wcNight=n;   // 12-08：讓廣場雕塑之類的東西知道現在多暗（0 白天～1 晚上）
+    window.__wcNight=n; window.__wcDusk=dk; window.__wcRain=W.kind==='rain';   // 12-08：讓廣場雕塑之類的東西知道現在多暗（0 白天～1 晚上）
     // 家長 11-18：晚上不要太暗，改成月光（偏藍白的主光留 45%、天空光留 72%），天上有月亮
-    sun.intensity=2.6*(1-n*.55)*(1-wet*.45)*(1+n*.35);   /* 12-09：晚上月光亮 35%（只改數字，不加燈） */ sun.color.set('#fff1d6').lerp(new THREE.Color('#ff8f52'),dk*.85).lerp(new THREE.Color('#b8c8ff'),n); hemi.intensity=1.5*(1-n*.28)*(1-wet*.2)*(1+dk*(1-n)*.22)*(1+n*.35);   /* 12-09：傍晚整體環境光亮 22%，補傍晚只開 2 盞真燈的不足（改環境光不花效能） */
+    const dayDim=(1-(1-n)*.2)*(1-(W.rainbow>0?.12:0));   /* 12-09 家長：白天太亮、建築細節看不到 → 白天整體降 20%，彩虹時再降 12% */
+    sun.intensity=2.6*dayDim*(1-n*.55)*(1-wet*.45)*(1+n*.35);   /* 12-09：晚上月光亮 35%（只改數字，不加燈） */ sun.color.set('#fff1d6').lerp(new THREE.Color('#ff8f52'),dk*.85).lerp(new THREE.Color('#b8c8ff'),n); hemi.intensity=1.5*dayDim*(1-n*.28)*(1-wet*.2)*(1+dk*(1-n)*.22)*(1+n*.35);   /* 12-09：傍晚整體環境光亮 22%，補傍晚只開 2 盞真燈的不足（改環境光不花效能） */
     hemi.color.set(0xdff4ff).lerp(new THREE.Color('#ffcfa6'),dk*.55).lerp(new THREE.Color('#9aa8e0'),n);   // 傍晚連環境光也染暖
     moon.visible=halo.visible=n>.4; moon.material.opacity=Math.min(1,(n-.4)*2.5); halo.material.opacity=moon.material.opacity*.25;   /* 11-25：月亮這行原本也被接在註解後面 */
     sea.material.color.copy(seaDay).lerp(tmp.set('#e08a6a'),dk*.38*(1-n)).lerp(seaNight,n).lerp(tmp.set('#5f8fa6'),wet*.4*(1-n));   // 海面映晚霞
     stars.material.opacity=Math.max(0,n-.3)*1.2*(1-wet); stars.visible=stars.material.opacity>0; cm.color.set('#ffffff').lerp(tmp.set('#9aa3ad'),wet*.8).lerp(tmp.set('#4a5070'),n*.8); clouds.scale.setScalar(1);
-    for(const m of lampMats) m.emissiveIntensity=.35+n*1.4; L.NIGHT.k=n; L.NIGHT.dusk=dk;
+    refreshLamps(); for(const m of lampMats) m.emissiveIntensity=Math.max(n*1.4+.35*n,dk*.7,W.kind==='rain'?.6:0);   /* 12-09：路燈白天不亮，傍晚、晚上、下雨才亮 */ L.NIGHT.k=n; L.NIGHT.dusk=dk;
     L.glassMat.emissiveIntensity=clock<glowUntil?1.3:.15+n*1.1; L.glassMat.emissive.set(n>.3||clock<glowUntil?0xffc66a:0x1d4a5c);   // 晚上窗戶亮燈
     const key=[n.toFixed(2),dk.toFixed(2),wet].join(); if(key!==lastSky){ lastSky=key; sky(n,dk,wet); }
     for(let i=pops.length-1;i>=0;i--){ const p=pops[i]; p.t+=dt; p.o.position.y+=dt*.8; p.o.material.transparent=true; if(p.t>1.5){ scene.remove(p.o); pops.splice(i,1); } }

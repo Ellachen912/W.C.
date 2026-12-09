@@ -141,8 +141,8 @@ export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2
   anims.push(t => {
     G.position.set(hover[0] + Math.sin(t * .6) * .12, hover[1] + Math.sin(t * 1.15) * .14, hover[2] + Math.cos(t * .5) * .06);
     G.rotation.y = Math.sin(t * .45) * .35; G.rotation.z = Math.sin(t * .7) * .035;
-    const k = Math.max((NIGHT.dusk || 0) * .55, NIGHT.k); fl.emissiveIntensity = .5 + k * 1.1;
-    spotT.position.copy(G.position); spot.visible = k > .02; spot.intensity = k * 4.5 * Math.pow(Math.max(1, G.position.distanceTo(flood.position)), 1.2);
+    const k = Math.max((NIGHT.dusk || 0) * .55, NIGHT.k, window.__wcRain ? .4 : 0); fl.emissiveIntensity = k * 1.0;   /* 12-09：白天不亮 */
+    spotT.position.copy(G.position); spot.visible = k > .02; spot.intensity = k * 3.6 * Math.pow(Math.max(1, G.position.distanceTo(flood.position)), 1.2);
     for (const m of bmats) m.emissiveIntensity = k * .22;
     B.set(G.position.x, G.position.y - .74 * scale, G.position.z);   // 小結在氣球中心下面 .74
     const line = B.clone().sub(A); stringMesh.scale.y = line.length(); stringMesh.position.copy(A).lerp(B, .5); stringMesh.quaternion.setFromUnitVectors(up, line.normalize());

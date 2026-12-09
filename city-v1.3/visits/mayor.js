@@ -1,5 +1,6 @@
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
+import { activeFestival } from '../festival.js?v=1';
 const frontDoor=[0,3.43];
 const steps=[[0,.31],[0,.24],[0,.12],[0,-.23]];
 function home(approach,withBench=false){
@@ -26,5 +27,7 @@ export default {t:'mayor',lv:{
   2:home([[0,2.95],[.82,2.57],[.86,1.49],[.49,1.02]]),
   3:home([[0,3.00],[.91,2.62],[.93,1.46],[.51,1.02]]),
   4:home([[0,3.05],[1.01,2.65],[1.02,1.45],[.51,1.03]]),
-  5:home([[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01]],true),
+  /* 12-09：聖誕期間 Lv5 的雪橇和麋鹿放在前院左前方，剛好擋住「大門→涼亭」的路，所以聖誕期間不去涼亭（和市政廳聖誕期間不坐長椅同樣做法） */
+  5:(()=>{ const pts=[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01]], withBench=home(pts,true), plain=home(pts,false);
+    return { get groups(){ return activeFestival()==='xmas'?plain.groups:withBench.groups; } }; })(),
 }};

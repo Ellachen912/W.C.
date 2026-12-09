@@ -1,0 +1,96 @@
+/* Winston City 夜晚熱鬧感（家長 12-09）：不用投射燈，改用「窗戶燈」和「路燈」。
+   1. 窗戶燈：建築上本來就帶暖色發光的材質（窗、燈罩），晚上亮、傍晚亮六成、下雨亮五成、白天全部關掉；
+      美術館、銀行、醫院這類窗戶是半透明玻璃的，晚上把窗戶變成暖黃色亮窗。
+   2. 學校、市場、農場這類晚上不營業的（DARK）全部不亮，連共用的 glassMat 也換成不亮的。
+   3. 書店、恐龍博物館、機場、漢堡店、披薩店窗戶少，旁邊補幾支路燈（亮度跟著 life.js 的 lampMats 走）。
+   不要用 Sprite、不要用真的聚光燈（家長 12-09：投射燈不好看、也吃效能）。 */
+import * as THREE from 'three';
+import { mat, glassMat } from './lib.js';
+
+const DARK = new Set(['school', 'market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
+const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home']);
+/* 路燈位置（建築自己的座標，大門朝 +z，六角格大約 ±4.8 × ±3.9；放在建築外圍） */
+const MASK_TYPES = new Set(['burger', 'fastfood']);
+function buildMask(mt) {
+  const im = mt.map && mt.map.image; if (!im || !(im.width > 0)) return false;
+  const w = Math.min(im.width, 512), h = Math.min(im.height, 512), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, w, h); const d = cx.getImageData(0, 0, w, h), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, win = l < 62 && Math.max(a[i], a[i + 1], a[i + 2]) - Math.min(a[i], a[i + 1], a[i + 2]) < 40; a[i] = win ? 255 : 0; a[i + 1] = win ? 196 : 0; a[i + 2] = win ? 105 : 0; a[i + 3] = 255; }
+  cx.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.flipY = mt.map.flipY; t.channel = mt.map.channel; t.colorSpace = THREE.SRGBColorSpace; mt.emissiveMap = t; mt.emissive.set(0xffffff); mt.emissiveIntensity = 0; mt.needsUpdate = true; return true;
+}
+const EXTRA_LAMPS = {
+  bookstore: [[-3.2, 2.6], [3.2, 2.6], [-3.2, -2.2], [3.2, -2.2]],
+  dino:      [[-3.6, 3.0], [3.6, 3.0], [-3.8, -1.0], [3.8, -1.0], [0, -3.4]],
+  airport:   [[-3.8, 3.1], [3.8, 3.1], [-4.1, -.5], [4.1, -.5], [-3, -3.3], [3, -3.3]],
+  burger:    [[-3.0, 2.6], [3.0, 2.6], [-3.0, -2.2], [3.0, -2.2]],
+  fastfood:  [[-3.0, 2.6], [3.0, 2.6], [-3.0, -2.2], [3.0, -2.2]],
+};
+
+const POLE = mat('#4d4a63'), BULB = mat('#fff3c4', { emissive: 0xffe08a, emissiveIntensity: .35 });   // BULB 和 lib.js 的 lamp() 同一個材質 → 亮度由 life.js 的 lampMats 控制
+const poleGeo = new THREE.CylinderGeometry(.03, .04, 1.1, 10), bulbGeo = new THREE.SphereGeometry(.09, 12, 8), capGeo = new THREE.ConeGeometry(.11, .1, 12);
+function addLamps(g, list) {
+  for (const [x, z] of list) {
+    const a = new THREE.Mesh(poleGeo, POLE); a.position.set(x, .55, z);
+    const b = new THREE.Mesh(bulbGeo, BULB); b.position.set(x, 1.17, z);
+    const c = new THREE.Mesh(capGeo, POLE); c.position.set(x, 1.29, z);
+    for (const m of [a, b, c]) { m.userData.noRay = true; m.userData.noBake = true; m.castShadow = false; g.add(m); }
+  }
+}
+
+const OFF_GLASS = glassMat.clone();   // 不營業的建築用：永遠是淡藍色的玻璃，不亮燈
+OFF_GLASS.emissive.set(0x1d4a5c); OFF_GLASS.emissiveIntensity = .15;
+const WARM = new THREE.Color('#ffbf55');
+const hs = {};
+const isWarm = m => { if (!m.emissive || !(m.emissiveIntensity > 0)) return false; const h = m.emissive.getHex(); if (!h) return false; if (/floodlight|lens|燈罩/i.test(m.name || '')) return true;   // 棒球場探照燈等：白天不亮、晚上亮
+  const r = (h >> 16) & 255, g = (h >> 8) & 255, b = h & 255; return r > 150 && g / r > .55 && g / r <= 1 && b / r < .92; };
+const isWindowGlass = m => m.transparent && m.opacity < .7 && !m.emissive?.getHex() && m.color && !/water|水|shallow|acrylic/i.test(m.name || '') && (m.color.getHSL(hs), hs.l > .75);
+
+/* 合併之前先標記：窗戶材質（藍色小塊的玻璃）貼上 userData.night，perf.js 就不會把它烤成頂點色，合併後還找得到 */
+const bb = new THREE.Box3(), sz = new THREE.Vector3();
+export function markLot(g, type) {
+  if (!g || DARK.has(type) || !WIN_TYPES.has(type)) return;
+  g.updateMatrixWorld(true);
+  g.traverse(o => {
+    if (!o.isMesh || o.children.length || Array.isArray(o.material)) return;
+    const mt = o.material; if (!mt || !mt.isMeshStandardMaterial || mt.map || mt.userData.night || mt === glassMat || mt.emissive?.getHex()) return;
+    if (!mt.color) return; mt.color.getHSL(hs); const pale = mt.transparent && mt.opacity < .9;   // 淡淡的透明玻璃（披薩店、漢堡店的櫥窗）
+    if (!(hs.h > .45 && hs.h < .64 && (pale ? hs.s >= .1 && hs.l < .985 : hs.s >= .22 && hs.l > .3 && hs.l < .92))) return;
+    if (/water|水|shallow|acrylic|pool/i.test(mt.name || '')) return;
+    const gm = o.geometry; if (!gm.boundingBox) gm.computeBoundingBox(); bb.copy(gm.boundingBox).applyMatrix4(o.matrixWorld); bb.getSize(sz);
+    if (Math.max(sz.x, sz.y, sz.z) > 1.3) return;   // 太大的（水池、屋頂）不算窗戶
+    mt.userData.night = true;
+  });
+}
+
+const entries = [];   // {g, m, kind:'warm'|'win', base, op0, lit}
+export function registerLot(g, type) {
+  if (!g || g.userData.ngDone) return; g.userData.ngDone = true;
+  const dark = DARK.has(type), seen = new Set();
+  g.traverse(o => {
+    if (!o.isMesh || o.userData.noNightGlow) return;
+    for (const mt of [].concat(o.material)) {
+      if (!mt || seen.has(mt)) continue; seen.add(mt);
+      if (mt === glassMat) { if (dark) o.material = OFF_GLASS; continue; }
+      if (mt === BULB || mt.userData.keep && mt.userData.festival) continue;
+      if (MASK_TYPES.has(type) && mt.isMeshStandardMaterial && mt.map && !dark) { entries.push({ g, m: mt, kind: 'mask', base: 0, lit: true }); continue; }   // 披薩店、漢堡店：窗戶是畫在貼圖上的深色塊 → 用貼圖的深色部分當自發光遮罩
+      if (mt.userData.night && !dark) { mt.emissive = WARM.clone(); mt.emissiveIntensity = 0; entries.push({ g, m: mt, kind: 'win2', base: 0, lit: true }); }
+      else if (mt.isMeshStandardMaterial && isWarm(mt)) entries.push({ g, m: mt, kind: 'warm', base: mt.emissiveIntensity, lit: !dark });
+      else if (!dark && WIN_TYPES.has(type) && mt.isMeshStandardMaterial && isWindowGlass(mt)) { mt.emissive = WARM.clone(); entries.push({ g, m: mt, kind: 'win', base: 0, op0: mt.opacity, lit: true }); }
+    }
+  });
+  if (EXTRA_LAMPS[type]) addLamps(g, EXTRA_LAMPS[type]);
+}
+
+/* 每格畫面呼叫：n＝夜晚(0～1)、dk＝傍晚(0～1)、rain＝下雨 */
+export function tickNightGlow(n, dk, rain) {
+  const f = Math.max(n, dk * .6, rain ? .5 : 0);
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const e = entries[i]; if (!e.g.parent) { entries.splice(i, 1); continue; }
+    const k = e.lit ? f : 0;
+    if (e.kind === 'mask') { if (!e.ready) e.ready = buildMask(e.m); if (e.ready) e.m.emissiveIntensity = .9 * k; continue; }
+    if (e.kind === 'warm') e.m.emissiveIntensity = Math.max(e.base, .9) * k;
+    else if (e.kind === 'win2') e.m.emissiveIntensity = .8 * k;
+    else { e.m.emissiveIntensity = .9 * k; e.m.opacity = e.op0 + (Math.max(e.op0, .8) - e.op0) * k; }
+  }
+}
+export const _entries = entries;

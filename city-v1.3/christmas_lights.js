@@ -8,14 +8,14 @@ export function installChristmasLights(strengths) {
   let previousNight;
 
   function update(night) {
-    if (night === previousNight) return;
-    previousNight = night;
-    const brightness = THREE.MathUtils.smoothstep(night, .25, .85);
+    const key = night + (window.__wcRain ? 'r' : ''); if (key === previousNight) return;
+    previousNight = key;
+    const brightness = Math.max(THREE.MathUtils.smoothstep(night, .25, .85), window.__wcRain ? .45 : 0);   /* 白天關掉，下雨才亮 */
     for (const { material, strength } of materials.values()) {
       material.emissiveIntensity = strength * brightness;
     }
     for (const { light, strength } of projectors) {
-      light.intensity = strength * brightness;
+      light.intensity = strength * brightness * .8;   /* 12-09 家長：三棟聖誕投射燈再降 20% */
       light.visible = brightness > 0;
     }
   }

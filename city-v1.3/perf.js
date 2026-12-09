@@ -62,7 +62,7 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
   const same=mt=>{ if(moving.blink.has(mt)||mt.userData.keep) return mt; const k=mkey(mt); if(!canon.has(k)) canon.set(k,mt); return canon.get(k); };
   /* 11-25 夜市太卡：下載的模型每個零件顏色都不一樣，材質不同就合不起來。
      沒有貼圖、不發光、不透明的零件，把顏色寫進每個點（頂點顏色），就能共用一個材質、合成一塊，看起來一模一樣 */
-  const vcMats=new Map(), vcOK=mt=>mt.isMeshStandardMaterial&&(!mt.isMeshPhysicalMaterial||(!mt.clearcoat&&!mt.transmission&&!mt.sheen&&!mt.iridescence&&!mt.specularColorMap&&!mt.specularIntensityMap))&&(!mt.map||mt.map.channel===0)&&!mt.alphaMap&&!mt.normalMap&&!mt.roughnessMap&&!mt.metalnessMap&&!mt.aoMap&&!mt.lightMap&&!mt.bumpMap&&!mt.envMap&&!mt.transparent&&!mt.vertexColors&&mt.opacity===1&&!mt.emissiveMap&&!moving.blink.has(mt)&&!mt.userData.keep;
+  const vcMats=new Map(), vcOK=mt=>mt.isMeshStandardMaterial&&!mt.userData.night&&(!mt.isMeshPhysicalMaterial||(!mt.clearcoat&&!mt.transmission&&!mt.sheen&&!mt.iridescence&&!mt.specularColorMap&&!mt.specularIntensityMap))&&(!mt.map||mt.map.channel===0)&&!mt.alphaMap&&!mt.normalMap&&!mt.roughnessMap&&!mt.metalnessMap&&!mt.aoMap&&!mt.lightMap&&!mt.bumpMap&&!mt.envMap&&!mt.transparent&&!mt.vertexColors&&mt.opacity===1&&!mt.emissiveMap&&!moving.blink.has(mt)&&!mt.userData.keep;
   const vcMat=(mt,map=mt.map)=>{ const k=[mt.roughness,mt.metalness,mt.flatShading,mt.side,mt.envMapIntensity,mt.fog,mt.wireframe,map&&map.uuid,mt.emissive&&mt.emissive.getHex(),mt.emissiveIntensity].join(); let v=vcMats.get(k);
     if(!v){ v=new THREE.MeshStandardMaterial({vertexColors:true,roughness:mt.roughness,metalness:mt.metalness,flatShading:mt.flatShading,side:mt.side}); v.envMapIntensity=mt.envMapIntensity; if(map) v.map=map; if(mt.emissive){ v.emissive.copy(mt.emissive); v.emissiveIntensity=mt.emissiveIntensity; } vcMats.set(k,v); } return v; };
   const cand=[], put=(A,m,M,use,col,uv,rect)=>{ const g=m.geometry, vc=!!col;
@@ -109,7 +109,8 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
     for(let p=m.parent;p&&p!==root;p=p.parent) if(!p.visible||skip.has(p)) return;
     const g=m.geometry; if(!g) return; if(!g.boundingSphere) g.computeBoundingSphere(); if(!g.boundingSphere) return;
     m.matrixWorld.decompose(wp,wq,ws); const r=g.boundingSphere.radius*Math.max(Math.abs(ws.x),Math.abs(ws.y),Math.abs(ws.z));
-    if(r<.35) detail.push([m,r]); });
+    const em=m.material&&!Array.isArray(m.material)&&m.material.emissive&&m.material.emissive.getHex()>0&&m.material.emissiveIntensity>0;   /* 12-09：會發光的小零件（燈泡、燈罩）遠看也要看得到，不先隱藏（家長：靠近才亮不好看） */
+    if(r<.35&&!em) detail.push([m,r]); });
   return {before,after,detail};
 }
 
