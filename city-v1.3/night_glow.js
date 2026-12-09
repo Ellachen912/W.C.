@@ -10,6 +10,14 @@ import { mat, glassMat } from './lib.js';
 const DARK = new Set(['school', 'market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
 const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home']);
 /* 路燈位置（建築自己的座標，大門朝 +z，六角格大約 ±4.8 × ±3.9；放在建築外圍） */
+const MASK_TYPES = new Set(['burger', 'fastfood']);
+function buildMask(mt) {
+  const im = mt.map && mt.map.image; if (!im || !(im.width > 0)) return false;
+  const w = Math.min(im.width, 512), h = Math.min(im.height, 512), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, w, h); const d = cx.getImageData(0, 0, w, h), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, win = l < 62 && Math.max(a[i], a[i + 1], a[i + 2]) - Math.min(a[i], a[i + 1], a[i + 2]) < 40; a[i] = win ? 255 : 0; a[i + 1] = win ? 196 : 0; a[i + 2] = win ? 105 : 0; a[i + 3] = 255; }
+  cx.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.flipY = mt.map.flipY; t.channel = mt.map.channel; t.colorSpace = THREE.SRGBColorSpace; mt.emissiveMap = t; mt.emissive.set(0xffffff); mt.emissiveIntensity = 0; mt.needsUpdate = true; return true;
+}
 const EXTRA_LAMPS = {
   bookstore: [[-3.2, 2.6], [3.2, 2.6], [-3.2, -2.2], [3.2, -2.2]],
   dino:      [[-3.6, 3.0], [3.6, 3.0], [-3.8, -1.0], [3.8, -1.0], [0, -3.4]],
@@ -64,6 +72,7 @@ export function registerLot(g, type) {
       if (!mt || seen.has(mt)) continue; seen.add(mt);
       if (mt === glassMat) { if (dark) o.material = OFF_GLASS; continue; }
       if (mt === BULB || mt.userData.keep && mt.userData.festival) continue;
+      if (MASK_TYPES.has(type) && mt.isMeshStandardMaterial && mt.map && !dark) { entries.push({ g, m: mt, kind: 'mask', base: 0, lit: true }); continue; }   // 披薩店、漢堡店：窗戶是畫在貼圖上的深色塊 → 用貼圖的深色部分當自發光遮罩
       if (mt.userData.night && !dark) { mt.emissive = WARM.clone(); mt.emissiveIntensity = 0; entries.push({ g, m: mt, kind: 'win2', base: 0, lit: true }); }
       else if (mt.isMeshStandardMaterial && isWarm(mt)) entries.push({ g, m: mt, kind: 'warm', base: mt.emissiveIntensity, lit: !dark });
       else if (!dark && WIN_TYPES.has(type) && mt.isMeshStandardMaterial && isWindowGlass(mt)) { mt.emissive = WARM.clone(); entries.push({ g, m: mt, kind: 'win', base: 0, op0: mt.opacity, lit: true }); }
@@ -78,6 +87,7 @@ export function tickNightGlow(n, dk, rain) {
   for (let i = entries.length - 1; i >= 0; i--) {
     const e = entries[i]; if (!e.g.parent) { entries.splice(i, 1); continue; }
     const k = e.lit ? f : 0;
+    if (e.kind === 'mask') { if (!e.ready) e.ready = buildMask(e.m); if (e.ready) e.m.emissiveIntensity = .9 * k; continue; }
     if (e.kind === 'warm') e.m.emissiveIntensity = Math.max(e.base, .9) * k;
     else if (e.kind === 'win2') e.m.emissiveIntensity = .8 * k;
     else { e.m.emissiveIntensity = .9 * k; e.m.opacity = e.op0 + (Math.max(e.op0, .8) - e.op0) * k; }
