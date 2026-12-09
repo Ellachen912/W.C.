@@ -315,6 +315,7 @@ export function initLife(ctx){
   /* Avery 不沿著市場那一格走（家長 11-20 23:12：太靠近市場會卡進建築裡） */
   const marketHex=h=>{ if(!h) return false; const B=curB(); return Object.keys(B).some(p=>B[p].t==='market'&&String(p).slice(0,7)===h.id); };
   function addPerson(P,opt){ root.add(P.obj); P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=false; });   /* 家長 11-25 23:10：會動的東西影子會閃 → 小人、車子都不投影子 */ const w=new Walker(P,WALK,opt); P.w=w; people.push(P); walkers.push(w); return w; }
+  window.__wcPeople=()=>people;   /* 市長的家的貓狗用：附近有人就讓開 */
   try{ const M=makeMayor(); M.tag=tagOf('市長'); mayor=addPerson(M,{speed:.2,anchor:hexAnchor('hall'),rad:6,scale:.56}); mayor.trail=[]; }catch(e){ console.warn('mayor',e); }
   try{ const A=makeAvery(); avery=addPerson(A,{speed:.18,anchor:hexAnchor('mayor'),rad:5,scale:.45,out:.12,avoid:marketHex}); avery.mode='home'; avery.modeT=20+Math.random()*15; }catch(e){ console.warn('avery',e); }
   /* 12-05 家長：市長常常點不到 → ①點人的隱形方塊放大（市長、Avery）②頭上的「市長」名牌也可以點 */

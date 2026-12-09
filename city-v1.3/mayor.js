@@ -2,8 +2,9 @@
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
 import { addYardPet } from './ipad_assets.js';
+import { PET, patrol } from './mayor_pets.js?v=8';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=30';
+import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=31';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';
@@ -116,7 +117,7 @@ function telescope(x,y,z){
 function villa(lv){
   const W=lv>=5?2.8:2.4, D=1.7, cz=-.9, front=cz+D/2;
   path(front-.02,2.7);
-  cat(.38,front+.68,.35); walkDog(0,2.0,lv>=5?1.0:lv>=2?[0,0,.5,.62,.7,.8][lv]+.32:.85);   /* 移交 11-26：Lv5 狗的圈子往內收到 1.0，讓出 1.2 的步道給市長和 Avery 繞水池 */   // 門口的貓；狗繞著噴水池（Lv1 繞著前院）慢慢走（家長 23:45）
+  cat(lv); walkDog(lv);   /* 12-10 貓、狗的散步路線在 mayor_pets.js（避開市長/Avery/居民的路線，聖誕積雪也會讓出來） */
   // 主樓
   const top1=wall(0,cz,W,D,1.0);
   let topM=top1;
@@ -197,34 +198,18 @@ function villa(lv){
   if(mayorChristmasActive()) addMayorChristmas(lv);   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
 }
 
-function cat(x,z,rot=0){
+function cat(lv){
   const pet=new THREE.Group();
-  pet.position.set(x,0,z);
-  pet.rotation.y=rot;
   ROOT.add(pet);
   const move=addYardPet(pet,'cat',.34);
-  anims.push(t=>move(t));
+  patrol(pet,move,anims,PET[lv].cat,{speed:.07,pause:14,rest:.9});
 }
 
-function walkDog(cx,cz,radius){
+function walkDog(lv){
   const pet=new THREE.Group();
   ROOT.add(pet);
   const move=addYardPet(pet,'dog',.40);
-  let travel=1.2;
-  const world=new THREE.Vector3();
-  const place=()=>{
-    const angle=travel*.18/radius;
-    pet.position.set(cx+Math.cos(angle)*radius,0,cz+Math.sin(angle)*radius);
-    pet.rotation.y=-angle;
-  };
-  place();
-  anims.push((time,dt)=>{
-    pet.getWorldPosition(world);
-    const hold=blockers.some(b=>Math.hypot(b.x-world.x,b.z-world.z)<.42);
-    if(!hold)travel+=Math.min(dt||0,.1);
-    place();
-    move(time,hold?0:Math.sin(travel*7));
-  });
+  patrol(pet,move,anims,PET[lv].dog,{speed:.17,pause:3});
 }
 
 function onGround(fn){ const prev=ROOT, g=new THREE.Group(); g.position.y=.06; prev.add(g); setRoot(g); WALLN=0; fn(); setRoot(prev); }   // 抬到各區地面上（原本陷進地面，家長 23:45）

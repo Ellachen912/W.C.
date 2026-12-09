@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
+import { PET } from './mayor_pets.js?v=8';
 import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=9';
 import { fillSleighGifts } from './plaza_gifts.js?v=3';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
@@ -283,6 +284,7 @@ export function addMayorChristmas(lv) {
     let g = Math.min(path, door);
     /* 12-09 家長：積雪蓋住市長和 Avery 的腳 → 他們走的路線（visits/mayor.js 的 approach）沿線挖掉一條走道，邊緣自然變薄 */
     for (let i = 0; i + 1 < WALK.length; i++) g = Math.min(g, segDist(x, z, WALK[i], WALK[i + 1]) - .34);
+    for (const rt of [PET[lv].cat, PET[lv].dog]) for (let i = 0; i + 1 < rt.pts.length; i++) g = Math.min(g, segDist(x, z, rt.pts[i], rt.pts[i + 1]) - .3);   // 貓、狗的散步路線（mayor_pets.js）
     if (lv >= 2) {
       g = Math.min(g, outCircle(0, 2.0, r0 + .14)(x, z));                      // 噴水池
       const wx = -(W / 2 + .55);
