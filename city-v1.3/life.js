@@ -699,7 +699,7 @@ export function initLife(ctx){
     moon.visible=halo.visible=n>.4; moon.material.opacity=Math.min(1,(n-.4)*2.5); halo.material.opacity=moon.material.opacity*.25;   /* 11-25：月亮這行原本也被接在註解後面 */
     sea.material.color.copy(seaDay).lerp(tmp.set('#e08a6a'),dk*.38*(1-n)).lerp(seaNight,n).lerp(tmp.set('#5f8fa6'),wet*.4*(1-n));   // 海面映晚霞
     stars.material.opacity=Math.max(0,n-.3)*1.2*(1-wet); stars.visible=stars.material.opacity>0; cm.color.set('#ffffff').lerp(tmp.set('#9aa3ad'),wet*.8).lerp(tmp.set('#4a5070'),n*.8); clouds.scale.setScalar(1);
-    for(const m of lampMats) m.emissiveIntensity=.35+n*1.4;
+    for(const m of lampMats) m.emissiveIntensity=.35+n*1.4; L.NIGHT.k=n;
     L.glassMat.emissiveIntensity=clock<glowUntil?1.3:.15+n*1.1; L.glassMat.emissive.set(n>.3||clock<glowUntil?0xffc66a:0x1d4a5c);   // 晚上窗戶亮燈
     const key=[n.toFixed(2),dk.toFixed(2),wet].join(); if(key!==lastSky){ lastSky=key; sky(n,dk,wet); }
     for(let i=pops.length-1;i>=0;i--){ const p=pops[i]; p.t+=dt; p.o.position.y+=dt*.8; p.o.material.transparent=true; if(p.t>1.5){ scene.remove(p.o); pops.splice(i,1); } }

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
 import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=5';
-import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex } from './lib.js';
+import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
 
@@ -102,26 +102,39 @@ function lightsBuilder() {
       for (let s = 0; s < k; s++) { const p = A.clone().lerp(B, s / k), q = A.clone().lerp(B, (s + 1) / k); swag([p.x, p.y, p.z], [q.x, q.y, q.z], dip); }
     }
   }
-  /* 樹上的燈：球面上隨意散幾顆 */
+  /* 樹上的燈：一條燈串螺旋繞著樹冠由下往上纏，上面再加一圈頂端的小燈 */
   function treeBulbs(x, y, z, r, count) {
-    for (let i = 0; i < count; i++) {
-      const u = hash(i, 3.1) * 2 - 1, a = hash(i, 7.7) * Math.PI * 2, s = Math.sqrt(1 - u * u);
-      const g = new THREE.OctahedronGeometry(.027, 0); g.translate(x + Math.cos(a) * s * r, y + u * r * .9, z + Math.sin(a) * s * r);
-      bulbs[n++ % LIGHT_COLORS.length].push(g);
+    const turns = 4.5, pts = [], N = 48;
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, u = -.7 + 1.55 * f, a = f * turns * Math.PI * 2 + hash(count, 1.7) * 6, s = Math.sqrt(Math.max(0, 1 - u * u)) * 1.04;
+      pts.push(new THREE.Vector3(x + Math.cos(a) * s * r, y + u * r * .95, z + Math.sin(a) * s * r));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    wires.push(new THREE.TubeGeometry(curve, 64, .004, 3, false));
+    const cnt = Math.round(curve.getLength() / .11);
+    for (let i = 0; i <= cnt; i++) {
+      const p = curve.getPoint(i / cnt), g = new THREE.OctahedronGeometry(.028, 0);
+      g.translate(p.x, p.y, p.z); bulbs[n++ % LIGHT_COLORS.length].push(g);
     }
   }
   function finish() {
     if (wires.length) {
       const m = new THREE.Mesh(mergeGeometries(wires), mat('#2f5a3c', { roughness: .8 })); m.name = '燈串電線'; m.userData.noRay = true; ROOT.add(m);
     }
-    const mats = [];
+    const mats = [], halos = [];
     bulbs.forEach((list, k) => {
       if (!list.length) return;
       const mt = new THREE.MeshStandardMaterial({ color: LIGHT_COLORS[k], emissive: LIGHT_COLORS[k], emissiveIntensity: .9, roughness: .4 });
       mt.userData.keep = true; mats.push(mt);
       const m = new THREE.Mesh(mergeGeometries(list), mt); m.name = '燈串小燈'; m.userData.noRay = true; ROOT.add(m);
+      /* 晚上的光暈：比小燈大一圈的半透明加亮球，只有夜晚才看得到 */
+      const hg = list.map(g => { const b = g.clone(); b.computeBoundingBox(); const c = b.boundingBox.getCenter(new THREE.Vector3()); const o = new THREE.OctahedronGeometry(.045, 0); o.translate(c.x, c.y, c.z); return o; });
+      const hm = new THREE.MeshBasicMaterial({ color: LIGHT_COLORS[k], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+      hm.userData.keep = true; halos.push(hm);
+      const h = new THREE.Mesh(mergeGeometries(hg), hm); h.name = '燈串光暈'; h.userData.noRay = true; h.renderOrder = 5; ROOT.add(h);
     });
-    anims.push(t => { mats.forEach((mt, k) => { mt.emissiveIntensity = .75 + .3 * Math.sin(t * 2.4 + k * 1.9); }); });   // 四種顏色輪流輕輕閃
+    anims.push(t => { mats.forEach((mt, k) => { mt.emissiveIntensity = (.75 + .3 * Math.sin(t * 2.4 + k * 1.9)) * (1 + NIGHT.k * 1.1); });
+      halos.forEach((hm, k) => { hm.opacity = NIGHT.k * (.2 + .06 * Math.sin(t * 2.4 + k * 1.9)); hm.visible = NIGHT.k > .02; }); });   // 四種顏色輪流輕輕閃
   }
   return { swag, strand, treeBulbs, finish };
 }
@@ -183,7 +196,7 @@ export function buildSleigh() {
   /* 後板上的小燈籠（會發暖光） */
   const lan = new THREE.Group(); lan.position.set(-.485, .24, 0); G.add(lan);
   add(new THREE.Mesh(new THREE.BoxGeometry(.045, .06, .045), goldMat()), lan);
-  const glow = new THREE.Mesh(new THREE.BoxGeometry(.034, .05, .034), new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffcf5a', emissiveIntensity: .9 })); glow.material.userData.keep = true; lan.add(glow);
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(.034, .05, .034), new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffcf5a', emissiveIntensity: .9 })); glow.material.userData.keep = true; lan.add(glow); anims.push(() => { glow.material.emissiveIntensity = .9 + NIGHT.k * 1.6; });
   const cap2 = add(new THREE.Mesh(new THREE.ConeGeometry(.035, .03, 4), goldMat()), lan); cap2.position.y = .045; cap2.rotation.y = Math.PI / 4;
   const ring = add(new THREE.Mesh(new THREE.TorusGeometry(.014, .004, 5, 10), goldMat()), lan); ring.position.y = .075;
   /* 金色滑板：兩端往上捲起來，加三根支柱和兩條橫桿 */
@@ -301,6 +314,6 @@ export function addMayorChristmas(lv) {
     L.strand([[-.3, y0 + .02, front + .03], ...pts.reverse(), [.3, y0 + .02, front + .03]], .16, .0); }
   // 檸檬樹上也掛燈
   const trees = lv === 1 ? [[2.0, front + .9, 1.05]] : lv <= 3 ? [[W / 2 + .9, front + .9, 1.05]] : [[W / 2 + .8, front + .7, 1], [W / 2 + 1.15, front + 1.45, .85], ...(lv >= 5 ? [[W / 2 + .45, front + 1.95, .9]] : [])];
-  for (const [x, z, s] of trees) L.treeBulbs(x, .88 * s, z, .47 * s, 16);
+  for (const [x, z, s] of trees) L.treeBulbs(x, .88 * s, z, .47 * s, Math.round(s * 10));
   L.finish();
 }
