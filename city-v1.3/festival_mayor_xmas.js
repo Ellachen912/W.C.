@@ -57,7 +57,7 @@ const outCircle = (cx, cz, r) => (x, z) => Math.hypot(x - cx, z - cz) - r;   // 
    融掉的地方露出屋瓦，邊緣是彎彎曲曲的。n 是低頻雜訊（一大塊一大塊），thr 是「這裡的雪留不留得住」的門檻。 */
 const meltSd = (x, z, seed, up) => {
   const n = .65 * vnoise(x * 2.4 + seed * 3.1, z * 2.4 - seed * 1.7) + .35 * vnoise(x * 6.5 - seed, z * 6.5 + seed * 2);
-  const thr = .5 - .24 * up;                       // up：0＝屋簷、1＝屋脊
+  const thr = .36 - .24 * up;                       // up：0＝屋簷、1＝屋脊
   return (n - thr) * .8;
 };
 function hipRoofSnow(cx, cz, w, d, h, y0, seed) {
@@ -65,8 +65,8 @@ function hipRoofSnow(cx, cz, w, d, h, y0, seed) {
   snowField({
     x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, step: .05, seed, name: '市長的家屋頂積雪',
     surf: (x, z) => y0 + f(x - cx, z - cz),
-    sd: (x, z) => Math.min(inRect(cx, cz, hw, hd)(x, z) - (.04 + .09 * fbm(x, z, seed + 9)), meltSd(x, z, seed, f(x - cx, z - cz) / h)),
-    T: (x, z) => .034 + .026 * fbm(x * .8, z * .8, seed + 2) + .022 * (f(x - cx, z - cz) / h),
+    sd: (x, z) => Math.min(inRect(cx, cz, hw, hd)(x, z) - (.02 + .06 * fbm(x, z, seed + 9)), meltSd(x, z, seed, f(x - cx, z - cz) / h)),
+    T: (x, z) => .05 + .03 * fbm(x * .8, z * .8, seed + 2) + .03 * (f(x - cx, z - cz) / h),
   });
 }
 function flatSnow(cx, cz, hw, hd, y, seed, { thick = .05, holes = [], margin = .03 } = {}) {

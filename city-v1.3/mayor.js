@@ -2,7 +2,7 @@
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=21';
+import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=22';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';
