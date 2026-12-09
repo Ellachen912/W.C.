@@ -11,8 +11,8 @@ export const PET={
   2:{cat:{pts:CAT_L,loop:true},dog:{pts:arc(0,2.0,R[2],150,190),loop:false}},
   3:{cat:{pts:CAT_L,loop:true},dog:{pts:arc(0,2.0,R[3],150,190),loop:false}},
   4:{cat:{pts:CAT_L,loop:true},dog:{pts:arc(0,2.0,R[4],150,190),loop:false}},
-  /* Lv5 左邊被涼亭、花圃、噴水池佔滿 → 狗在噴水池左後方的小草地來回，貓在右前角草地 */
-  5:{cat:{pts:[[1.55,2.6],[1.85,2.6],[1.8,2.85],[1.5,2.82]],loop:true},dog:{pts:[[-1.1,1.0],[-.75,1.05],[-.72,1.4],[-1.05,1.42]],loop:true}},
+  /* Lv5 左邊被涼亭、花圃、噴水池佔滿 → 貓在噴水池左後方的小草地，狗在右前角草地（最顯眼的位置） */
+  5:{cat:{pts:[[-1.1,1.0],[-.75,1.05],[-.72,1.4],[-1.05,1.42]],loop:true},dog:{pts:[[1.5,2.5],[1.88,2.62],[1.85,2.95],[1.5,2.85]],loop:true}},
 };
 const rnd=(a,b)=>a+Math.random()*(b-a);
 export function patrol(pet,move,anims,route,o){
