@@ -153,11 +153,19 @@ function addSleighSpots(rig) {
   const pm = new THREE.MeshBasicMaterial({ map: softGlowTex(), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); pm.userData.keep = true;
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.8, .014, 0); pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
   const halo = glowSprite('#ffb25a', 5); halo.position.set(.8, .3, 0); rig.add(halo);
+  /* 真的投射燈（低位暖白）：從麋鹿前面往上打在麋鹿身上，中心最亮、往外慢慢淡掉（penumbra=1），照出角和身體的立體感；
+     同時也會自然地照到雪橇和雪地。只有兩盞、不產生陰影，晚上才有亮度 */
+  const lights = [];
+  [[1.95, .45], [1.95, -.45]].forEach(([x, z]) => {
+    const sp = new THREE.SpotLight('#ffd9a8', 0, 4.2, .95, 1, 1.6); sp.position.set(x, .16, z); sp.castShadow = false;
+    const tg = new THREE.Object3D(); tg.position.set(1.15, .32, 0); rig.add(tg); sp.target = tg; rig.add(sp); lights.push(sp);
+  });
   anims.push(() => {
     const k = NIGHT.k, on = k > .02;
+    lights.forEach(l => { l.intensity = k * 4; l.visible = on; });
     lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 1.4; });
     glows.forEach(g => { g.visible = on; g.material.opacity = k * .45; });
-    pm.visible = on; pm.opacity = k * .8; halo.visible = on; halo.material.opacity = k * .5;
+    pm.visible = on; pm.opacity = k * .4; halo.visible = on; halo.material.opacity = k * .18;
   });
 }
 
