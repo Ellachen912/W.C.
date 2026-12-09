@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
+import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=1';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -52,20 +53,27 @@ const hipH = (w, d, h) => { const hw = w / 2, hd = d / 2, r = Math.min(hw, hd); 
 const inRect = (cx, cz, hw, hd) => (x, z) => Math.min(hw - Math.abs(x - cx), hd - Math.abs(z - cz));
 const outCircle = (cx, cz, r) => (x, z) => Math.hypot(x - cx, z - cz) - r;   // 圓外為正
 
+/* 融雪：屋頂上不是整片均勻的雪，而是一塊一塊、靠屋簷（下面）比較容易先融掉，屋脊（上面）留得比較多；
+   融掉的地方露出屋瓦，邊緣是彎彎曲曲的。n 是低頻雜訊（一大塊一大塊），thr 是「這裡的雪留不留得住」的門檻。 */
+const meltSd = (x, z, seed, up) => {
+  const n = .65 * vnoise(x * 2.4 + seed * 3.1, z * 2.4 - seed * 1.7) + .35 * vnoise(x * 6.5 - seed, z * 6.5 + seed * 2);
+  const thr = .5 - .24 * up;                       // up：0＝屋簷、1＝屋脊
+  return (n - thr) * .8;
+};
 function hipRoofSnow(cx, cz, w, d, h, y0, seed) {
   const f = hipH(w, d, h), hw = w / 2, hd = d / 2;
   snowField({
-    x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, step: .06, seed, name: '市長的家屋頂積雪',
+    x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, step: .05, seed, name: '市長的家屋頂積雪',
     surf: (x, z) => y0 + f(x - cx, z - cz),
-    sd: (x, z) => inRect(cx, cz, hw, hd)(x, z) - (.035 + .07 * fbm(x, z, seed + 9)),           // 屋簷口留一圈不規則的空隙
-    T: (x, z) => .05 + .03 * fbm(x * .8, z * .8, seed + 2) + .03 * (f(x - cx, z - cz) / h),   // 越靠屋脊越厚
+    sd: (x, z) => Math.min(inRect(cx, cz, hw, hd)(x, z) - (.04 + .09 * fbm(x, z, seed + 9)), meltSd(x, z, seed, f(x - cx, z - cz) / h)),
+    T: (x, z) => .034 + .026 * fbm(x * .8, z * .8, seed + 2) + .022 * (f(x - cx, z - cz) / h),
   });
 }
 function flatSnow(cx, cz, hw, hd, y, seed, { thick = .05, holes = [], margin = .03 } = {}) {
   snowField({
     x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, step: .04, seed, name: '市長的家平台積雪',
     surf: () => y,
-    sd: (x, z) => { let s = inRect(cx, cz, hw, hd)(x, z) - margin; for (const [hx, hz, r] of holes) s = Math.min(s, outCircle(hx, hz, r)(x, z)); return s; },
+    sd: (x, z) => { let s = Math.min(inRect(cx, cz, hw, hd)(x, z) - margin, meltSd(x, z, seed, .55) + .08); for (const [hx, hz, r] of holes) s = Math.min(s, outCircle(hx, hz, r)(x, z)); return s; },
     T: (x, z) => thick * (.8 + .4 * fbm(x, z, seed)),
   });
 }
@@ -214,7 +222,7 @@ export function addMayorChristmas(lv) {
     // 拱廊的斜屋頂（前面高、後面低）
     const f = (x, z) => 1.10 + .12 * (z - .3);
     snowField({ x0: wx - .75, x1: wx + .75, z0: .3 - .425, z1: .3 + .425, step: .05, seed: 7, name: '市長的家拱廊積雪',
-      surf: f, sd: (x, z) => inRect(wx, .3, .75, .425)(x, z) - (.03 + .05 * fbm(x, z, 7)), T: (x, z) => .045 + .02 * fbm(x, z, 8) });
+      surf: f, sd: (x, z) => Math.min(inRect(wx, .3, .75, .425)(x, z) - (.03 + .05 * fbm(x, z, 7)), meltSd(x, z, 7, .4)), T: (x, z) => .045 + .02 * fbm(x, z, 8) });
   }
   if (lv >= 5) hipRoofSnow(W / 2 + .55, -.75, 1.6, 1.6, .45, .26 + .8, 8);   // 右翼
   if (lv >= 4) {   // 塔樓
@@ -251,14 +259,18 @@ export function addMayorChristmas(lv) {
   });
 
   /* --- 雪橇（門口前院的空地）：旁邊堆一點雪 --- */
-  const sx = lv >= 5 ? -1.45 : -1.4, sz = lv >= 5 ? 3.0 : 1.75, sr = -.4;
-  const sleigh = buildSleigh(); sleigh.position.set(sx, .035, sz); sleigh.rotation.y = sr; sleigh.scale.setScalar(1.05); ROOT.add(sleigh);
+  /* 雪橇隊：雪橇車頭朝左（-x 方向）、稍微朝向房子，麋鹿在前面拉；放在前院左下方的空地，不擋步道 */
+  const sx = -1.05, sz = 3.05, sr = Math.PI - .5;
+  const rig = new THREE.Group(); rig.name = '雪橇隊'; rig.position.set(sx, .035, sz); rig.rotation.y = sr; ROOT.add(rig);
+  const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh);
+  addReindeerTeam(rig);
+  addSantaBalloon();
   {
     const c = Math.cos(sr), s = Math.sin(sr);
     const loc = (x, z) => { const dx = x - sx, dz = z - sz; return [dx * c - dz * s, dx * s + dz * c]; };
-    snowField({ x0: sx - .9, x1: sx + .9, z0: sz - .9, z1: sz + .9, step: .06, seed: 31, name: '雪橇旁的雪',
-      surf: () => .0, sd: (x, z) => { const [u, v] = loc(x, z); return 1 - Math.hypot(u / .72, v / .36); },
-      T: (x, z) => { const [u, v] = loc(x, z); return .06 * (1 - Math.min(1, Math.abs(v) / .3)) * (Math.abs(u) > .35 ? 1 : .35); } });
+    snowField({ x0: sx - 1.6, x1: sx + 1.6, z0: sz - 1.2, z1: sz + 1.2, step: .07, seed: 31, name: '雪橇旁的雪',
+      surf: () => .0, sd: (x, z) => { const [u, v] = loc(x, z); return 1 - Math.hypot(u / 1.9, v / .42); },
+      T: (x, z) => { const [u, v] = loc(x, z); return .05 * (1 - Math.min(1, Math.abs(v) / .38)); } });
   }
 
   /* --- 燈串 --- */
