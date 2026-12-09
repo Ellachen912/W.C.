@@ -139,7 +139,7 @@ export const jupiterTex=(()=>{ const cv=document.createElement('canvas'); cv.wid
   const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; })();
 export const spinners=[];
 export const blockers=[];   /* 移交 11-26：市長、Avery 的位置（Vector3）；市長家的狗走到他們旁邊會停下來讓路 */
-export const NIGHT={k:0};   /* 夜晚程度 0~1，life.js 每格更新，節慶燈串等會發光的東西讀它 */
+export const NIGHT={k:0,dusk:0};   /* 夜晚程度 0~1，life.js 每格更新，節慶燈串等會發光的東西讀它 */
 export const anims=[];   /* 家長 11-13 17:46：建築裡會動的小東西，每一格畫面呼叫 f(t,dt) */
 export const cityFlagMat=new THREE.MeshStandardMaterial({map:cityFlagTex,side:THREE.DoubleSide,roughness:.8});
 export function flag(x,z,h,c,y0=0){

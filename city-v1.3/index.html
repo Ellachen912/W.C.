@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=water1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=hallxmas5';
+import { initLife } from './life.js?v=nl1';
 import { bakeLot, countMeshes } from './perf.js?v=opt2';
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=trim1';
 // Keep rendering museums placed before they were moved to the separate preview.
@@ -304,7 +304,8 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
 import './festival_xmas.js?v=4';
-import { christmasLights } from './christmas_lights.js?v=2';
+import { christmasLights } from './christmas_lights.js?v=4';
+import { initNightLights, tickNightLights } from './lights.js?v=4';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
@@ -1003,6 +1004,13 @@ if(previewPlaza || previewHall || previewMayor){
   const pos=plotPos(pid,building);
   controls.target.set(pos.x,pk?2.3:2.1,pos.z); camera.position.set(pos.x+5.2,9.5,pos.z+12.5); controls.update();
 }
+/* 夜晚打燈試做用：?nl=1 一次放市政廳（Lv3）、夜市、動物園，看傍晚和晚上的燈 */
+if(new URLSearchParams(location.search).get('nl')==='1'){
+  const button=document.getElementById('tmB'), lv=Number(new URLSearchParams(location.search).get('nllv'))||3;
+  TM.on=true; TM.b={...S.b,'HEX-026':{t:'hall',lv},'HEX-020':{t:'nightmarket',lv:1},'HEX-011':{t:'zoo',lv:1,occ:['HEX-012']}};
+  button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試';
+}
+initNightLights(scene);
 renderCity();
 let airZ=0, airF=1;
 let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,lotIcon,readyLotIcon,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
@@ -1033,7 +1041,7 @@ renderer.setAnimationLoop(()=>{
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
   const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;
-  followTick(dt);
+  followTick(dt); tickNightLights(dt,curB(),groupOf,plotPos,controls.target);
   flyStep(dt); cardFrameTick(dt); fitNear();
   const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
   /* 12-05 家長：建築環境音（ambient.js）。音樂廳在響時環境音讓位 */
