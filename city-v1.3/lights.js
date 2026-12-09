@@ -41,7 +41,7 @@ let fixtureKey = '';
 
 export function initNightLights(scene) {
   for (let i = 0; i < POOL; i++) {
-    const l = new THREE.SpotLight(COL, 0, 7, .95, 1, 1.6); l.castShadow = false;
+    const l = new THREE.SpotLight(COL, 0, 7, 1.3, 1, 1.4); l.castShadow = false;
     const tg = new THREE.Object3D(); scene.add(l); scene.add(tg); l.target = tg;
     slots.push({ l, tg, key: null, want: 0, cur: 0 });
   }
@@ -54,10 +54,10 @@ function ensureFixtures(g, spec) {
   for (const f of spec.fix) {
     const b = new THREE.Mesh(baseGeo, baseMat); b.position.set(f[0], f[1] - .06, f[2]); b.userData.noRay = true; b.userData.noBake = true; grp.add(b);
     const m = new THREE.Mesh(lensGeo, lensMat); m.position.set(f[0], f[1] - .01, f[2]); m.userData.noRay = true; m.userData.noBake = true; grp.add(m);
-    const sp = new THREE.Sprite(glowMat()); sp.position.set(f[0], f[1], f[2]); sp.scale.set(.4, .4, 1); sp.userData.noRay = true; sp.renderOrder = 6; grp.add(sp); glows.push(sp);
+    const sp = new THREE.Sprite(glowMat()); sp.position.set(f[0], f[1], f[2]); sp.scale.set(1.1, 1.1, 1); sp.userData.noRay = true; sp.renderOrder = 6; grp.add(sp); glows.push(sp);
   }
   const pm = new THREE.MeshBasicMaterial({ map: glowTex(), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-  const pool = new THREE.Mesh(poolGeo, pm); pool.rotation.x = -Math.PI / 2; pool.position.set(spec.pool[0], .03, spec.pool[1]); pool.scale.set(spec.pool[2], spec.pool[3], 1); pool.userData.noRay = true; pool.userData.noBake = true; pool.renderOrder = 3; grp.add(pool);
+  const pool = new THREE.Mesh(poolGeo, pm); pool.rotation.x = -Math.PI / 2; pool.position.set(spec.pool[0], .03, spec.pool[1]); pool.scale.set(spec.pool[2] * 1.5, spec.pool[3] * 1.5, 1); pool.userData.noRay = true; pool.userData.noBake = true; pool.renderOrder = 3; grp.add(pool);
   g.add(grp); g.userData.nlFix = { grp, glows, pm }; return g.userData.nlFix;
 }
 
@@ -73,7 +73,7 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
     const f = lightFactor(spec.tier), fx = g.userData.nlFix;
     if (f <= .01) { if (fx) fx.grp.visible = false; continue; }
     const x = ensureFixtures(g, spec); x.grp.visible = true;
-    x.glows.forEach(s => { s.material.opacity = f * .6; }); x.pm.opacity = f * .38;
+    x.glows.forEach(s => { s.material.opacity = f * .3; }); x.pm.opacity = f * .42;
     if (reassign) cand.push({ pid, g, spec, f, d: Math.hypot(g.position.x - focus.x, g.position.z - focus.z) });
   }
   if (reassign) {
@@ -90,14 +90,14 @@ export function tickNightLights(dt, B, groupOf, plotPos, focus) {
     for (const s of slots) if (!used.has(s)) { s.key = null; s.want = 0; }
   }
   for (const s of slots) {
-    s.cur += (s.want - s.cur) * Math.min(1, dt * 4);
+    s.cur += (s.want - s.cur) * Math.min(1, dt * 1.2);
     if (s.key == null && s.cur < .005) { s.l.intensity = 0; continue; }
     if (s.g) {
       s.g.updateWorldMatrix(true, false);
       wp.set(s.fx[0], s.fx[1], s.fx[2]).applyMatrix4(s.g.matrixWorld); wt.set(s.fx[3], s.fx[4], s.fx[5]).applyMatrix4(s.g.matrixWorld);
       s.l.position.copy(wp); s.tg.position.copy(wt); s.tg.updateMatrixWorld();
       const d = wp.distanceTo(wt);
-      s.l.intensity = s.cur * 7 * Math.pow(d, 1.6);   // 照到目標的亮度和距離無關：遠的燈自動加強
+      s.l.intensity = s.cur * 6 * Math.pow(d, 1.4);   // 照到目標的亮度和距離無關：遠的燈自動加強
       s.l.distance = d * 3;
     }
   }
