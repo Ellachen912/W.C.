@@ -65,7 +65,7 @@ function hipRoofSnow(cx, cz, w, d, h, y0, seed) {
   snowField({
     x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, step: .05, seed, name: '市長的家屋頂積雪',
     surf: (x, z) => y0 + f(x - cx, z - cz),
-    sd: (x, z) => Math.min(inRect(cx, cz, hw, hd)(x, z) - (.02 + .06 * fbm(x, z, seed + 9)), meltSd(x, z, seed, f(x - cx, z - cz) / h)),
+    sd: (x, z) => Math.min(inRect(cx, cz, hw, hd)(x, z) - (.02 + .06 * fbm(x, z, seed + 9)), (f(x - cx, z - cz) / h > .3 ? 1 : meltSd(x, z, seed, f(x - cx, z - cz) / h))),
     T: (x, z) => .05 + .03 * fbm(x * .8, z * .8, seed + 2) + .03 * (f(x - cx, z - cz) / h),
   });
 }
