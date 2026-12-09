@@ -1,19 +1,27 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { M, add } from './people.js';
-import { VSCALE, wrapUp, pickCap, SHIRT, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
+import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
 import { buildExpressions, expressionController } from './vip_expressions.js';
-export function makeAvery(){
-const mSkin=M('#f2c4a2',{roughness:.6})   /* 家長 11-27 12:54：原本 #ffdcc6 太白，改成居民清單的膚色 */, mHair=M('#503b32',{roughness:.78,side:THREE.DoubleSide}), mDress=M('#cbbdf5',{roughness:.65,side:THREE.DoubleSide})   /* 家長 11-26 19:15：裙子固定粉紫色（樣張原本的顏色），不隨機 */,
-  mShoePink=M('#f8cbd8',{roughness:.65}), mWhite=M('#fbfaf7',{roughness:.6}), mInk=M('#22202a',{roughness:.3}), mBrow=M('#24202a'), mLip=M('#c0604f'), mBlush=M('#f7a0a0',{transparent:true,opacity:.35}),
-  mFur=M('#fdeef2',{roughness:1}), mPink=M('#f58fa6',{roughness:.9}), mYel=M('#f4c63d');
+import { activeFestival } from './festival.js?v=1';
+import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
+import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
+import { averyChristmasClothes } from './vip_avery_xmas.js';
+import { addAveryDailyDress, addAveryDailySleeve, addAveryDailyShoes, createAveryRabbitBand } from './vip_avery_daily.js?v=2';
+
+import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
+
+export function makeAvery({christmas:festive=activeFestival()==='xmas',christmasHeadwear=dailyHolidayHeadwear('averyHeadwear',['bow','reindeer'])}={}){
+const christmas=festive?averyChristmasClothes():null;
+const mSkin=M('#f2c4a2',{roughness:.6})   /* 家長 11-27 12:54：原本 #ffdcc6 太白，改成居民清單的膚色 */, mHair=M('#503b32',{roughness:.78,side:THREE.DoubleSide}),
+  mInk=M('#22202a',{roughness:.3}), mLip=M('#c0604f'),
+  mFur=M('#fdeef2',{roughness:1}), mPink=M('#f58fa6',{roughness:.9});
 
 /* ---------- 做一個人：每個部位是一塊硬零件，關節只會轉 ---------- */
 const person=new THREE.Group();
 const body=new THREE.Group(); person.add(body);
 const lathe=(pts,seg=36)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg);
 // 洋裝（A 字裙，一整塊硬的，腿在裡面擺）
-const dress=add(body,lathe([[0,.31],[.16,.275],[.186,.27],[.192,.285],[.145,.39],[.112,.45],[.1,.49],[.07,.52],[.05,.525],[0,.525]]),mDress,[0,0,0],[0,0,0],[1,1,.78]);
+const dress=christmas?.torso(body,lathe)??addAveryDailyDress(body,lathe);
 // Lower only the skirt hem in the crouch, keeping the fitted bodice in place.
 const skirtPositions=dress.geometry.attributes.position;
 const loweredHem=skirtPositions.clone();
@@ -29,21 +37,19 @@ dress.updateMorphTargets();
 add(body,new THREE.CylinderGeometry(.045,.05,.06,16),mSkin,[0,.535,0]);   // 脖子
 // 腿＋襪子＋鞋子（鞋上有小花）
 function leg(x){ const g=new THREE.Group(); g.position.set(x,.26,0); body.add(g);
-  add(g,new THREE.CapsuleGeometry(.042,.1,4,14),mSkin,[0,-.09,0]);
-  add(g,new THREE.CylinderGeometry(.047,.047,.075,16),mWhite,[0,-.185,0]);
-  add(g,new THREE.TorusGeometry(.047,.01,8,18),mWhite,[0,-.15,0],[Math.PI/2,0,0]);
-  add(g,new THREE.SphereGeometry(1,18,12),mShoePink,[0,-.228,.022],[0,0,0],[.056,.034,.088]);
-  add(g,new THREE.TorusGeometry(.05,.009,6,18),mShoePink,[0,-.208,.012],[Math.PI/2-.25,0,0]);
-  const f=new THREE.Group(); f.position.set(0,-.2,.078); f.rotation.x=-.9; g.add(f);
-  add(f,new THREE.SphereGeometry(.009,8,6),mYel);
-  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; add(f,new THREE.SphereGeometry(1,8,6),M('#ffe58a'),[Math.cos(a)*.014,Math.sin(a)*.014,-.002],[0,0,a],[.011,.007,.005]); }
+  add(g,new THREE.CapsuleGeometry(.042,christmas?.15:.1,4,14),mSkin,[0,christmas?-.073:-.09,0]);
+  if(christmas){ christmas.boots(g,Math.sign(x)); return g; }
+  addAveryDailyShoes(g,Math.sign(x));
   return g; }
 const legL=leg(.062), legR=leg(-.062);
-// 手臂（沒有袖子）
+// 手臂與袖口
 function arm(x){ const g=new THREE.Group(); g.position.set(x,.485,0); body.add(g);
   add(g,new THREE.SphereGeometry(.04,12,10),mSkin);
   add(g,new THREE.CapsuleGeometry(.034,.15,4,12),mSkin,[0,-.1,0]);
-  add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.215,0],[0,0,0],[.036,.044,.04]); return g; }
+  add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.215,0],[0,0,0],[.036,.044,.04]);
+  if(christmas) christmas.sleeve(g,lathe);
+  else addAveryDailySleeve(g);
+  return g; }
 const armL=arm(.118), armR=arm(-.118);
 
 // 頭
@@ -78,23 +84,29 @@ function hairline(y){const f=Math.abs(y),pts=[[0,.49],[.45,.48],[.72,.43],[.95,.
 {const pos=[],idx=[],N=96,K=32;for(let i=0;i<=N;i++){const y=-Math.PI+2*Math.PI*i/N,hl=hairline(y);for(let j=0;j<=K;j++){const t=j/K,p=hl+(Math.PI/2-hl)*t;const edge=.018+.082*smooth(t/.12),flow=.023*Math.sin(Math.PI*t)*Math.cos(9*y+3*t);const back=smooth((Math.abs(y)-.95)/1.5);const volume=back*Math.pow(Math.sin(Math.PI*t),.8)*(.095+.025*Math.cos(11*y+2.4*t));const sweep=y+.48*t;const ridges=.014*Math.sin(Math.PI*t)*Math.cos(18*sweep);const front=1-smooth(Math.abs(y)/1.4);const locks=.033*front*Math.sin(Math.PI*t)*Math.cos(5*(y+.65*t));const r=HR*(1+edge+flow+volume+ridges+locks);const v=P(y,p,r);pos.push(v.x,v.y,v.z);}}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(face,g,mHair);}
 function sweptLock(y0,p0,y1,p1,w){const pos=[],idx=[],N=40,K=20;for(let i=0;i<=N;i++){const t=i/N,y=y0+(y1-y0)*t,p=p0+(p1-p0)*t;const width=w*Math.pow(Math.sin(Math.PI*t),.65);for(let j=0;j<=K;j++){const u=j/K*2-1,yy=y+u*width;const rad=HR*(1.095+.065*Math.sin(Math.PI*t)*Math.sqrt(Math.max(0,1-u*u)));const v=P(yy,p,rad);pos.push(v.x,v.y,v.z);}}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(face,g,mHair);}
 // Hair flow integrated into continuous shell to eliminate overlapping seams.
-// 兔耳髮箍
-const band=new THREE.Group(); band.rotation.x=.1; face.add(band);
-const BR=HR*1.22; add(band,new THREE.TorusGeometry(BR,.018,10,40,Math.PI*.92),mFur,[0,0,0],[0,0,Math.PI*.04]);
-const ears=[]; for(const s of [-1,1]){ const g=new THREE.Group(); g.position.set(s*.1,Math.sqrt(BR*BR-.01)-.01,0); g.rotation.z=-s*.2; band.add(g); ears.push(g);
-  add(g,new THREE.SphereGeometry(1,20,16),mFur,[0,.13,0],[0,0,0],[.06,.145,.034]);
-  add(g,new THREE.SphereGeometry(1,20,16),mPink,[0,.125,.024],[0,0,0],[.034,.105,.014]); }
+const {band,ears}=createAveryRabbitBand(HR);
+face.add(band);
 
 // Small white rabbit clip on the side of the fringe.
 const clip=new THREE.Group();onHead(clip,.72,.65,HR*1.08);clip.rotation.z=-.25;
 add(clip,new THREE.SphereGeometry(1,20,14),mFur,[0,0,.014],[0,0,0],[.038,.03,.014]);
 for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.037,.012],[0,0,-s*.22],[.012,.027,.009]);add(clip,new THREE.SphereGeometry(1,12,8),mPink,[s*.017,.038,.020],[0,0,-s*.22],[.006,.017,.004]);add(clip,new THREE.SphereGeometry(.004,10,8),mInk,[s*.012,.003,.027]);}add(clip,new THREE.SphereGeometry(.004,10,8),mPink,[0,-.009,.028]);
-// Dress collar and tiny buttons.
-for(const s of [-1,1])add(body,new THREE.SphereGeometry(1,16,10),mWhite,[s*.033,.49,.074],[0,0,s*.3],[.039,.019,.012]);
-for(let i=0;i<2;i++)add(body,new THREE.SphereGeometry(.009,12,8),mWhite,[0,.447-i*.035,.093+i*.009]);
-
   /* 家長 11-26：髮飾（兔夾或兔耳，一定戴）、表情都隨機；表情過一陣子會換 */
-  const ear=pickA(['兔夾','兔耳']);   /* 家長 11-26 19:10：一定要戴，只是隨機選兔子髮夾或兔耳髮箍 */ band.visible=ear==='兔耳'; clip.visible=ear==='兔夾';
+  const ear=pickA(['兔夾','兔耳']);   /* 家長 11-26 19:10：平日戴兔子髮夾或兔耳髮箍。 */
+  band.visible=!festive&&ear==='兔耳';
+  clip.visible=!festive&&ear==='兔夾';
+  let headwear=band.visible?band:clip;
+  if(festive){
+    if(christmasHeadwear==='reindeer'){
+      headwear=createMayorChristmasHeadwear('reindeer');
+      headwear.scale.set(1.05,1,1.04);
+      headwear.position.set(0,.016,.011);
+      face.add(headwear);
+    }else{
+      headwear=onHead(createAveryGingerbreadBow(),.72,.65,HR*1.10);
+      headwear.rotateZ(-.21);
+    }
+  }
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyes,...normalLashes];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'; for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'; for(const m of eyes) m.visible=!happy&&e!=='閉眼'; };
@@ -114,5 +126,5 @@ for(let i=0;i<2;i++)add(body,new THREE.SphereGeometry(.009,12,8),mWhite,[0,.447-
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     for(const e of eyes) e.scale.y=closed?.004:.034; };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
-    avery:true,expressions,face,headwear:band,radius:HR,dress});
+    avery:true,expressions,face,headwear,radius:HR,dress});
   return OUT; }
