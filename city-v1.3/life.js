@@ -694,7 +694,7 @@ export function initLife(ctx){
     const n=night(), dk=dusk(), wet=W.kind==='rain'?1:W.kind==='cloud'?.6:0;
     window.__wcNight=n;   // 12-08：讓廣場雕塑之類的東西知道現在多暗（0 白天～1 晚上）
     // 家長 11-18：晚上不要太暗，改成月光（偏藍白的主光留 45%、天空光留 72%），天上有月亮
-    sun.intensity=2.6*(1-n*.55)*(1-wet*.45); sun.color.set('#fff1d6').lerp(new THREE.Color('#ff8f52'),dk*.85).lerp(new THREE.Color('#b8c8ff'),n); hemi.intensity=1.5*(1-n*.28)*(1-wet*.2);
+    sun.intensity=2.6*(1-n*.55)*(1-wet*.45)*(1+n*.35);   /* 12-09：晚上月光亮 35%（只改數字，不加燈） */ sun.color.set('#fff1d6').lerp(new THREE.Color('#ff8f52'),dk*.85).lerp(new THREE.Color('#b8c8ff'),n); hemi.intensity=1.5*(1-n*.28)*(1-wet*.2)*(1+dk*(1-n)*.22)*(1+n*.35);   /* 12-09：傍晚整體環境光亮 22%，補傍晚只開 2 盞真燈的不足（改環境光不花效能） */
     hemi.color.set(0xdff4ff).lerp(new THREE.Color('#ffcfa6'),dk*.55).lerp(new THREE.Color('#9aa8e0'),n);   // 傍晚連環境光也染暖
     moon.visible=halo.visible=n>.4; moon.material.opacity=Math.min(1,(n-.4)*2.5); halo.material.opacity=moon.material.opacity*.25;   /* 11-25：月亮這行原本也被接在註解後面 */
     sea.material.color.copy(seaDay).lerp(tmp.set('#e08a6a'),dk*.38*(1-n)).lerp(seaNight,n).lerp(tmp.set('#5f8fa6'),wet*.4*(1-n));   // 海面映晚霞
