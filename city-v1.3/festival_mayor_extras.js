@@ -10,7 +10,6 @@ import { ROOT, mat, anims, canvasTex, NIGHT } from './lib.js';
 /* 柔和的放射狀光暈貼圖（中間亮、邊緣慢慢淡掉，沒有硬邊） */
 let glowT = null;
 export const softGlowTex = () => glowT || (glowT = (() => { const t = canvasTex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); [[0, 1], [.15, .72], [.3, .46], [.45, .26], [.6, .12], [.8, .035], [1, 0]].forEach(([o, a]) => r.addColorStop(o, `rgba(255,255,255,${a})`)); g.fillStyle = r; g.fillRect(0, 0, n, n); }, 128); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })());
-export function glowSprite(color, size) { const m = new THREE.SpriteMaterial({ map: softGlowTex(), color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); m.userData.keep = true; const sp = new THREE.Sprite(m); sp.scale.set(size, size, 1); sp.userData.noRay = true; sp.renderOrder = 6; return sp; }
 
 const GOLD = '#e2b04c', RED = '#c9372f', GREEN = '#2f7a4a';
 const goldMat = () => mat(GOLD, { roughness: .35, metalness: .45 });
@@ -131,8 +130,9 @@ export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2
   const fb = new THREE.Mesh(new THREE.CylinderGeometry(.06, .08, .06, 8), mat('#3a3f48', { roughness: .5 })); fb.position.y = .03; fb.userData.noRay = true; flood.add(fb);
   const fl = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffa63d', emissiveIntensity: .6 }); fl.userData.keep = true;
   const lens = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), fl); lens.position.y = .08; lens.userData.noRay = true; flood.add(lens);
-  const fg = glowSprite('#ffb04a', .5); fg.position.y = .1; flood.add(fg);
-  const bg = glowSprite('#ffae52', 4.2 * scale); bg.userData.moving = true; ROOT.add(bg);
+  /* 真的聚光燈（固定在世界裡，不會跟鏡頭轉）：從地上往上打氣球，目標每格跟著氣球飄 */
+  const spot = new THREE.SpotLight('#ffd9a8', 0, 9, .55, 1, 1.2); spot.position.set(0, .1, 0); spot.castShadow = false;
+  const spotT = new THREE.Object3D(); ROOT.add(spotT); spot.target = spotT; flood.add(spot);
   /* 拴在地上：小木樁 + 金環 + 一條繩子（每一幀把繩子拉到氣球肚子下面的小結） */
   const stake = new THREE.Mesh(new THREE.CylinderGeometry(.1, .13, .1, 8), mat('#b27c48')); stake.position.set(anchor[0], .05, anchor[2]); ROOT.add(stake);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(.05, .014, 5, 10), goldMat()); ring.position.set(anchor[0], .13, anchor[2]); ring.rotation.x = Math.PI / 2; ROOT.add(ring);
@@ -141,7 +141,8 @@ export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2
   anims.push(t => {
     G.position.set(hover[0] + Math.sin(t * .6) * .12, hover[1] + Math.sin(t * 1.15) * .14, hover[2] + Math.cos(t * .5) * .06);
     G.rotation.y = Math.sin(t * .45) * .35; G.rotation.z = Math.sin(t * .7) * .035;
-    const k = NIGHT.k; bg.visible = fg.visible = k > .02; bg.material.opacity = k * .3; fg.material.opacity = k * .45; fl.emissiveIntensity = .5 + k * 1.1; bg.position.copy(G.position);
+    const k = Math.max((NIGHT.dusk || 0) * .55, NIGHT.k); fl.emissiveIntensity = .5 + k * 1.1;
+    spotT.position.copy(G.position); spot.visible = k > .02; spot.intensity = k * 4.5 * Math.pow(Math.max(1, G.position.distanceTo(flood.position)), 1.2);
     for (const m of bmats) m.emissiveIntensity = k * .22;
     B.set(G.position.x, G.position.y - .74 * scale, G.position.z);   // 小結在氣球中心下面 .74
     const line = B.clone().sub(A); stringMesh.scale.y = line.length(); stringMesh.position.copy(A).lerp(B, .5); stringMesh.quaternion.setFromUnitVectors(up, line.normalize());

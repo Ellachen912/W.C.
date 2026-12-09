@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
-import { addReindeerTeam, addSantaBalloon, softGlowTex, glowSprite } from './festival_mayor_extras.js?v=7';
+import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=8';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -141,18 +141,16 @@ function lightsBuilder() {
 
 /* ---------- 雪橇旁的地面投射燈：兩盞小燈，晚上一盞就把雪橇和麋鹿整片照亮（柔光，沒有硬邊的光柱） ---------- */
 function addSleighSpots(rig) {
-  const body = mat('#3a3f48', { roughness: .5, metalness: .3 }), lensMats = [], glows = [];
+  const body = mat('#3a3f48', { roughness: .5, metalness: .3 }), lensMats = [];
   [[2.0, .5], [2.0, -.5]].forEach(([x, z]) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); rig.add(g);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .035, 8), body); base.position.y = .018; base.userData.noRay = true; g.add(base);
     const lm = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffa63d', emissiveIntensity: .6 }); lm.userData.keep = true; lensMats.push(lm);
     const lens = new THREE.Mesh(new THREE.SphereGeometry(.032, 8, 6), lm); lens.position.y = .05; lens.userData.noRay = true; g.add(lens);
-    const gl = glowSprite('#ffb04a', .34); gl.position.y = .06; g.add(gl); glows.push(gl);
   });
   /* 雪地上一大片柔光 + 雪橇隊周圍一團柔光 */
   const pm = new THREE.MeshBasicMaterial({ map: softGlowTex(), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); pm.userData.keep = true;
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.8, .014, 0); pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
-  const halo = glowSprite('#ffb25a', 5); halo.position.set(.8, .3, 0); rig.add(halo);
   /* 真的投射燈（低位暖白）：從麋鹿前面往上打在麋鹿身上，中心最亮、往外慢慢淡掉（penumbra=1），照出角和身體的立體感；
      同時也會自然地照到雪橇和雪地。只有兩盞、不產生陰影，晚上才有亮度 */
   const lights = [];
@@ -161,11 +159,11 @@ function addSleighSpots(rig) {
     const tg = new THREE.Object3D(); tg.position.set(1.15, .32, 0); rig.add(tg); sp.target = tg; rig.add(sp); lights.push(sp);
   });
   anims.push(() => {
-    const k = NIGHT.k, on = k > .02;
+    /* 傍晚約一半、晚上全亮；全部是固定在世界裡的真燈和貼地柔光，不用會跟著鏡頭轉的 Sprite */
+    const k = Math.max((NIGHT.dusk || 0) * .55, NIGHT.k), on = k > .02;
     lights.forEach(l => { l.intensity = k * 4; l.visible = on; });
     lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 1.4; });
-    glows.forEach(g => { g.visible = on; g.material.opacity = k * .45; });
-    pm.visible = on; pm.opacity = k * .4; halo.visible = on; halo.material.opacity = k * .18;
+    pm.visible = on; pm.opacity = k * .6;
   });
 }
 
