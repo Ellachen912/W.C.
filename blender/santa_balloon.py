@@ -2,10 +2,11 @@
 用法：python3 -I blender/santa_balloon.py  →  輸出 city-v1.3/models/santa-balloon.glb
 做法：全部用平滑的球體組合（身體、頭、鬍子、帽子、手腳），同顏色的合併成一個物件，用 PBR 材質（有點亮面像氣球）。
 單位 = 遊戲單位（身體直徑約 1）；肚子最低點（綁繩的地方）在 z=-.68。"""
-import bpy, math, os
+import bpy, math, os, sys
 from mathutils import Vector
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city-v1.3', 'models', 'santa-balloon.glb')
+VARIANT = (sys.argv[-1] if sys.argv[-1] in ('a', 'b') else 'a')   # a＝瞇瞇笑眼，b＝圓圓亮眼＋張嘴笑；兩種都沒有眉毛
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city-v1.3', 'models', f'santa-balloon-{VARIANT}.glb')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 MATS = {}
@@ -89,11 +90,30 @@ for s in (-1, 1):
 # ---------- 頭 ----------
 H = Vector((0, F * .02, .84))
 sph(H, (.33, .31, .31), SKIN, 24, 16)
+def arc_eye(center, r, depth=.014):
+    """彎彎的笑眼（^ ^）：一條往上拱的圓弧，用曲線加粗再轉成網格"""
+    cu = bpy.data.curves.new('arc', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = depth * 1.15; cu.bevel_resolution = 4
+    sp = cu.splines.new('POLY'); sp.points.add(10)
+    for i in range(11):
+        a = math.radians(165 - i * 15)            # 165°→ 15°，往上拱的一小段圓弧（^）
+        sp.points[i].co = (math.cos(a) * r, 0, math.sin(a) * r * .8, 1)
+    ob = bpy.data.objects.new('arc', cu); bpy.context.collection.objects.link(ob); ob.location = center
+    bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    ob = bpy.context.active_object
+    return add(ob, DARK)
+
 for s in (-1, 1):
     sph(H + Vector((s * .18, F * .26, -.03)), (.065, .03, .045), PINK, 10, 8)                  # 腮紅
-    sph(H + Vector((s * .115, F * .28, .06)), (.045, .03, .065), DARK, 12, 10)               # 眼睛
-    sph(H + Vector((s * .125, F * .3, .085)), (.016, .012, .02), EYEW, 8, 6)               # 眼睛亮點
-    sph(H + Vector((s * .12, F * .27, .15)), (.1, .028, .028), WHITE, 12, 8, (0, s * .3, 0))  # 白眉毛
+    if VARIANT == 'a':
+        arc_eye(H + Vector((s * .115, F * .295, .035)), .062)                                   # 瞇瞇笑眼
+    else:
+        sph(H + Vector((s * .115, F * .28, .06)), (.055, .035, .075), DARK, 14, 10)            # 圓圓大眼睛
+        sph(H + Vector((s * .13, F * .31, .09)), (.02, .014, .026), EYEW, 8, 6)                # 眼睛亮點
+        sph(H + Vector((s * .09, F * .305, .045)), (.011, .008, .014), EYEW, 8, 6)
+if VARIANT == 'b':   # 張開的笑嘴（在小鬍子下面、大鬍子中間）
+    sph(H + Vector((0, F * .325, -.145)), (.085, .03, .05), mat('mouth', hexc('#8f2a2f'), .35), 14, 10)
+    sph(H + Vector((0, F * .335, -.17)), (.05, .022, .025), PINK, 10, 8)
 sph(H + Vector((0, F * .32, -.01)), (.07, .06, .06), PINK, 14, 10)                             # 圓圓的鼻子
 # 小鬍子（兩撮往上翹）+ 大鬍子（一圈圓圓的白毛）
 for s in (-1, 1):

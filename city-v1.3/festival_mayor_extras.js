@@ -112,8 +112,10 @@ export async function addReindeerTeam(parent, { frontX = 1.2, length = .55 } = {
 
 /* ---------- 聖誕老公公大氣球：像恐龍博物館的氣球，用繩子拴在地上、慢慢飄 ----------
    模型是用 Blender 做的（blender/santa_balloon.py → models/santa-balloon.glb）：圓滾滾的充氣造型，面向 +z。 */
+/* 兩種臉讓家長選：a＝瞇瞇笑眼、b＝圓圓亮眼＋張嘴笑（都沒有眉毛）。預設 a；網址加 ?santa=b 看 b。定案後只留一個。 */
 let balloonPromise = null;
-const loadBalloon = () => balloonPromise || (balloonPromise = new GLTFLoader().loadAsync(new URL('./models/santa-balloon.glb', import.meta.url).href).then(({ scene }) => {
+const SANTA_FACE = new URLSearchParams(location.search).get('santa') === 'b' ? 'b' : 'a';
+const loadBalloon = () => balloonPromise || (balloonPromise = new GLTFLoader().loadAsync(new URL(`./models/santa-balloon-${SANTA_FACE}.glb`, import.meta.url).href).then(({ scene }) => {
   scene.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
   return scene;
 }));

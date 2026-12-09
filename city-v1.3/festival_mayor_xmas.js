@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
-import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=2';
+import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=3';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -260,16 +260,18 @@ export function addMayorChristmas(lv) {
 
   /* --- 雪橇（門口前院的空地）：旁邊堆一點雪 --- */
   /* 雪橇隊：雪橇車頭朝左（-x 方向）、稍微朝向房子，麋鹿在前面拉；放在前院左下方的空地，不擋步道 */
-  /* 每一級的擺放不同：Lv1 靠房子（門口左邊）、Lv2～4 在拱廊前面、Lv5 院子很滿，放在前面的空地 */
-  const [sx, sz, sr] = ({ 1: [-1.3, .95, Math.PI - .1], 2: [-1.5, 1.55, Math.PI - .12], 3: [-1.55, 1.7, Math.PI - .12], 4: [-1.55, 1.75, Math.PI - .12], 5: [-1.0, 3.2, Math.PI - .45] })[lv];
+  /* 每一級的擺放不同。方向：從正門看出去要看到麋鹿的臉，所以雪橇靠房子、麋鹿在前面（朝街道方向）。
+     Lv1 靠房子（門口左邊）、Lv2～4 在拱廊前面、Lv5 院子很滿，斜著放在前面左下的空地 */
+  const [sx, sz, sr] = ({ 1: [-1.3, .95, -1.42], 2: [-1.55, 1.4, -1.42], 3: [-1.55, 1.45, -1.42], 4: [-1.55, 1.5, -1.42], 5: [-1.65, 2.7, -.6435] })[lv];
   const rig = new THREE.Group(); rig.name = '雪橇隊'; rig.position.set(sx, .035, sz); rig.rotation.y = sr; ROOT.add(rig);
   const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh);
   addReindeerTeam(rig);
   addSantaBalloon();
   {
     const c = Math.cos(sr), s = Math.sin(sr);
-    const loc = (x, z) => { const dx = x - sx, dz = z - sz; return [dx * c - dz * s, dx * s + dz * c]; };
-    snowField({ x0: sx - 1.6, x1: sx + 1.6, z0: sz - 1.2, z1: sz + 1.2, step: .07, seed: 31, name: '雪橇旁的雪',
+    const ex = sx + c * .45, ez = sz - s * .45;   // 雪橇隊的中心（在雪橇和麋鹿中間）
+    const loc = (x, z) => { const dx = x - ex, dz = z - ez; return [dx * c - dz * s, dx * s + dz * c]; };
+    snowField({ x0: ex - 1.6, x1: ex + 1.6, z0: ez - 1.6, z1: ez + 1.6, step: .07, seed: 31, name: '雪橇旁的雪',
       surf: () => .0, sd: (x, z) => { const [u, v] = loc(x, z); return 1 - Math.hypot(u / 1.9, v / .42); },
       T: (x, z) => { const [u, v] = loc(x, z); return .05 * (1 - Math.min(1, Math.abs(v) / .38)); } });
   }
