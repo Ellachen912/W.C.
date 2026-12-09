@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { activeFestival } from './festival.js?v=1';
 import { kit } from './s1_kit.js';
-import { installChristmasLights } from './christmas_lights.js?v=2';
+import { installChristmasLights } from './christmas_lights.js?v=19';
 
 export const hallChristmasActive = () => activeFestival() === 'xmas';
 
