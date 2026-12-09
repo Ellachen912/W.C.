@@ -5,8 +5,7 @@
 import bpy, math, os, sys
 from mathutils import Vector
 
-VARIANT = (sys.argv[-1] if sys.argv[-1] in ('a', 'b') else 'a')   # a＝瞇瞇笑眼，b＝圓圓亮眼＋張嘴笑；兩種都沒有眉毛
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city-v1.3', 'models', f'santa-balloon-{VARIANT}.glb')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city-v1.3', 'models', 'santa-balloon.glb')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 MATS = {}
@@ -90,30 +89,27 @@ for s in (-1, 1):
 # ---------- 頭 ----------
 H = Vector((0, F * .02, .84))
 sph(H, (.33, .31, .31), SKIN, 24, 16)
-def arc_eye(center, r, depth=.014):
-    """彎彎的笑眼（^ ^）：一條往上拱的圓弧，用曲線加粗再轉成網格"""
-    cu = bpy.data.curves.new('arc', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = depth * 1.15; cu.bevel_resolution = 4
-    sp = cu.splines.new('POLY'); sp.points.add(10)
-    for i in range(11):
-        a = math.radians(165 - i * 15)            # 165°→ 15°，往上拱的一小段圓弧（^）
-        sp.points[i].co = (math.cos(a) * r, 0, math.sin(a) * r * .8, 1)
+def arc_eye(center, r, depth=.02):
+    """笑瞇瞇的眼睛（^ ^）：一彎往上拱的月牙，中間粗、兩頭尖（用錐形曲線加粗），不是一圈圓框"""
+    tc = bpy.data.curves.new('taper', 'CURVE'); tc.dimensions = '2D'
+    tsp = tc.splines.new('POLY'); tsp.points.add(6)
+    for i, (x, y) in enumerate([(0, 0), (.15, .55), (.35, .9), (.5, 1), (.65, .9), (.85, .55), (1, 0)]): tsp.points[i].co = (x, y, 0, 1)
+    tob = bpy.data.objects.new('taper', tc); bpy.context.collection.objects.link(tob)
+    cu = bpy.data.curves.new('arc', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = depth; cu.bevel_resolution = 5; cu.taper_object = tob; cu.use_fill_caps = True
+    sp = cu.splines.new('POLY'); sp.points.add(12)
+    for i in range(13):
+        a = math.radians(155 - i * (130 / 12))   # 155° → 25°，往上拱的圓弧
+        sp.points[i].co = (math.cos(a) * r, 0, math.sin(a) * r * 1.05 - r * .45, 1)
     ob = bpy.data.objects.new('arc', cu); bpy.context.collection.objects.link(ob); ob.location = center
-    bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = ob; ob.select_set(True)
     bpy.ops.object.convert(target='MESH')
     ob = bpy.context.active_object
+    bpy.data.objects.remove(tob)
     return add(ob, DARK)
 
 for s in (-1, 1):
     sph(H + Vector((s * .18, F * .26, -.03)), (.065, .03, .045), PINK, 10, 8)                  # 腮紅
-    if VARIANT == 'a':
-        arc_eye(H + Vector((s * .115, F * .295, .035)), .062)                                   # 瞇瞇笑眼
-    else:
-        sph(H + Vector((s * .115, F * .28, .06)), (.055, .035, .075), DARK, 14, 10)            # 圓圓大眼睛
-        sph(H + Vector((s * .13, F * .31, .09)), (.02, .014, .026), EYEW, 8, 6)                # 眼睛亮點
-        sph(H + Vector((s * .09, F * .305, .045)), (.011, .008, .014), EYEW, 8, 6)
-if VARIANT == 'b':   # 張開的笑嘴（在小鬍子下面、大鬍子中間）
-    sph(H + Vector((0, F * .325, -.145)), (.085, .03, .05), mat('mouth', hexc('#8f2a2f'), .35), 14, 10)
-    sph(H + Vector((0, F * .335, -.17)), (.05, .022, .025), PINK, 10, 8)
+    arc_eye(H + Vector((s * .115, F * .295, .045)), .065)                                   # 笑瞇瞇的眼睛
 sph(H + Vector((0, F * .32, -.01)), (.07, .06, .06), PINK, 14, 10)                             # 圓圓的鼻子
 # 小鬍子（兩撮往上翹）+ 大鬍子（一圈圓圓的白毛）
 for s in (-1, 1):
