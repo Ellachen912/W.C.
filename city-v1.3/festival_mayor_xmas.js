@@ -1,0 +1,291 @@
+/* Winston City 市長的家聖誕布置（12-09 家長：屋頂屋簷和地板有自然的積雪、門口空地放雪橇（裡面有禮物）、掛節慶小燈串）。
+   只在聖誕跨年期間（festival.js 的 xmas）出現；villa() 畫完後呼叫 addMayorChristmas(lv)。座標和 mayor.js 的 villa() 相同（已抬到地面上，地面 y=0）。
+   積雪：不是一坨一坨的小丘，而是「貼著屋面／地面的高度場」：厚度由雜訊決定，屋簷邊緣留一圈薄薄的、不規則的空隙，
+   邊緣厚度漸漸變成 0（像真的雪蓋在屋頂上），屋脊稍厚；步道、水池、涼亭地板、露台桌子等地方挖掉不蓋。 */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { activeFestival } from './festival.js?v=1';
+import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex } from './lib.js';
+
+export const mayorChristmasActive = () => activeFestival() === 'xmas';
+
+const SNOW = new THREE.MeshStandardMaterial({ color: 0xf3f8ff, roughness: .94 });
+
+/* ---------- 雜訊（固定的，每次畫出來都一樣） ---------- */
+const hash = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7 + 17.3) * 43758.5453; return s - Math.floor(s); };
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function vnoise(x, z) {
+  const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  return hash(i, j) * (1 - u) * (1 - v) + hash(i + 1, j) * u * (1 - v) + hash(i, j + 1) * (1 - u) * v + hash(i + 1, j + 1) * u * v;
+}
+const fbm = (x, z, seed = 0) => .6 * vnoise(x * 5 + seed, z * 5 - seed) + .4 * vnoise(x * 11 - seed * 2, z * 11 + seed);   // 0..1
+
+/* ---------- 高度場積雪 ----------
+   surf(x,z)：底下那個面的高度；sd(x,z)：離「雪的邊界」的距離（正＝在雪裡面）；T(x,z)：雪厚。
+   沒有雪的格點被放在面底下一點點（藏起來），所以邊緣是一條自然的、漸薄的線。 */
+function snowField({ x0, x1, z0, z1, step, surf, sd, T, seed = 0, name = '市長的家積雪' }) {
+  const nx = Math.ceil((x1 - x0) / step) + 1, nz = Math.ceil((z1 - z0) / step) + 1;
+  const pos = new Float32Array(nx * nz * 3), has = new Uint8Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + i * step, z = z0 + j * step, k = j * nx + i;
+    const d = sd(x, z) + (fbm(x, z, seed) - .5) * .06;                       // 邊界稍微彎彎曲曲
+    const th = T(x, z) * sstep(0, .13, d) * (.75 + .5 * fbm(x * 1.7, z * 1.7, seed + 5));
+    const t = th + Math.min(d, 0) * .5;                                      // 邊界外慢慢沉到面下
+    const y = surf(x, z) + Math.max(t, -.06) + (t > 0 ? .008 : 0);
+    pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z; has[k] = t > .002 ? 1 : 0;
+  }
+  const idx = [];
+  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+    if (!(has[a] || has[b] || has[c] || has[d])) continue;
+    idx.push(a, c, b, b, c, d);
+  }
+  if (!idx.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, SNOW); m.name = name; m.receiveShadow = true; m.userData.noRay = true; m.userData.noBake = true;
+  ROOT.add(m); return m;
+}
+/* 屋面高度（和 lib.js hipGeom 同一個形狀）：屋脊沿 x，w×d 的底，高 h */
+const hipH = (w, d, h) => { const hw = w / 2, hd = d / 2, r = Math.min(hw, hd); return (x, z) => h * Math.max(0, Math.min(1 - Math.abs(z) / hd, (hw - Math.abs(x)) / r)); };
+/* 矩形：離邊的距離（正＝在裡面） */
+const inRect = (cx, cz, hw, hd) => (x, z) => Math.min(hw - Math.abs(x - cx), hd - Math.abs(z - cz));
+const outCircle = (cx, cz, r) => (x, z) => Math.hypot(x - cx, z - cz) - r;   // 圓外為正
+
+function hipRoofSnow(cx, cz, w, d, h, y0, seed) {
+  const f = hipH(w, d, h), hw = w / 2, hd = d / 2;
+  snowField({
+    x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, step: .06, seed, name: '市長的家屋頂積雪',
+    surf: (x, z) => y0 + f(x - cx, z - cz),
+    sd: (x, z) => inRect(cx, cz, hw, hd)(x, z) - (.035 + .07 * fbm(x, z, seed + 9)),           // 屋簷口留一圈不規則的空隙
+    T: (x, z) => .05 + .03 * fbm(x * .8, z * .8, seed + 2) + .03 * (f(x - cx, z - cz) / h),   // 越靠屋脊越厚
+  });
+}
+function flatSnow(cx, cz, hw, hd, y, seed, { thick = .05, holes = [], margin = .03 } = {}) {
+  snowField({
+    x0: cx - hw, x1: cx + hw, z0: cz - hd, z1: cz + hd, step: .04, seed, name: '市長的家平台積雪',
+    surf: () => y,
+    sd: (x, z) => { let s = inRect(cx, cz, hw, hd)(x, z) - margin; for (const [hx, hz, r] of holes) s = Math.min(s, outCircle(hx, hz, r)(x, z)); return s; },
+    T: (x, z) => thick * (.8 + .4 * fbm(x, z, seed)),
+  });
+}
+
+/* ---------- 燈串 ---------- */
+const LIGHT_COLORS = ['#fff0a8', '#ff7a7a', '#86e39a', '#82c8ff'];
+function lightsBuilder() {
+  const wires = [], bulbs = LIGHT_COLORS.map(() => []);
+  let n = 0;
+  /* 兩個固定點之間垂下來一條弧線，每隔一小段掛一顆燈 */
+  function swag(a, b, dip = .07, gap = .13) {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), len = A.distanceTo(B);
+    const mid = A.clone().lerp(B, .5); mid.y -= dip * 2;                       // 二次貝茲：最低點約 dip
+    const curve = new THREE.QuadraticBezierCurve3(A, mid, B);
+    wires.push(new THREE.TubeGeometry(curve, 6, .004, 3, false));
+    const cnt = Math.max(2, Math.round(len / gap));
+    for (let i = 0; i <= cnt; i++) {
+      const p = curve.getPoint(i / cnt), g = new THREE.OctahedronGeometry(.024, 0);
+      g.translate(p.x, p.y - .018, p.z); bulbs[n++ % LIGHT_COLORS.length].push(g);
+    }
+  }
+  /* 沿一條線掛一整串：points 是 [x,y,z] 的折線，每段掛一個弧 */
+  function strand(points, spanLen = .42, dip = .07) {
+    for (let i = 0; i < points.length - 1; i++) {
+      const A = new THREE.Vector3(...points[i]), B = new THREE.Vector3(...points[i + 1]), L = A.distanceTo(B), k = Math.max(1, Math.round(L / spanLen));
+      for (let s = 0; s < k; s++) { const p = A.clone().lerp(B, s / k), q = A.clone().lerp(B, (s + 1) / k); swag([p.x, p.y, p.z], [q.x, q.y, q.z], dip); }
+    }
+  }
+  /* 樹上的燈：球面上隨意散幾顆 */
+  function treeBulbs(x, y, z, r, count) {
+    for (let i = 0; i < count; i++) {
+      const u = hash(i, 3.1) * 2 - 1, a = hash(i, 7.7) * Math.PI * 2, s = Math.sqrt(1 - u * u);
+      const g = new THREE.OctahedronGeometry(.027, 0); g.translate(x + Math.cos(a) * s * r, y + u * r * .9, z + Math.sin(a) * s * r);
+      bulbs[n++ % LIGHT_COLORS.length].push(g);
+    }
+  }
+  function finish() {
+    if (wires.length) {
+      const m = new THREE.Mesh(mergeGeometries(wires), mat('#2f5a3c', { roughness: .8 })); m.name = '燈串電線'; m.userData.noRay = true; ROOT.add(m);
+    }
+    const mats = [];
+    bulbs.forEach((list, k) => {
+      if (!list.length) return;
+      const mt = new THREE.MeshStandardMaterial({ color: LIGHT_COLORS[k], emissive: LIGHT_COLORS[k], emissiveIntensity: .9, roughness: .4 });
+      mt.userData.keep = true; mats.push(mt);
+      const m = new THREE.Mesh(mergeGeometries(list), mt); m.name = '燈串小燈'; m.userData.noRay = true; ROOT.add(m);
+    });
+    anims.push(t => { mats.forEach((mt, k) => { mt.emissiveIntensity = .75 + .3 * Math.sin(t * 2.4 + k * 1.9); }); });   // 四種顏色輪流輕輕閃
+  }
+  return { swag, strand, treeBulbs, finish };
+}
+
+/* ---------- 雪橇（照家長 12-09 給的圖：紅色車身、金色滾邊和滑板、綠色絨面座椅、格紋毯、禮物、小燈籠） ---------- */
+const RED = '#c9372f', GOLD = '#e2b04c', GREEN = '#2f7a4a', WOOD = '#b27c48';
+let plaidTex = null;
+const plaid = () => plaidTex || (plaidTex = canvasTex((g, s) => {
+  g.fillStyle = '#b32d2b'; g.fillRect(0, 0, s, s);
+  g.fillStyle = 'rgba(30,90,50,.55)'; for (let i = 0; i < 4; i++) { g.fillRect(i * s / 4 + s / 16, 0, s / 12, s); g.fillRect(0, i * s / 4 + s / 16, s, s / 12); }
+  g.fillStyle = 'rgba(240,200,90,.8)'; for (let i = 0; i < 4; i++) { g.fillRect(i * s / 4, 0, 3, s); g.fillRect(0, i * s / 4, s, 3); }
+}, 128));
+const goldMat = () => mat(GOLD, { roughness: .35, metalness: .45 });
+
+function present(parent, w, h, d, body, ribbon, x, y, z, rotY = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; parent.add(g);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(body)); box.position.y = h / 2; box.castShadow = true; g.add(box);
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(w * .2, h + .006, d + .006), mat(ribbon)); r1.position.y = h / 2; g.add(r1);
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(w + .006, h + .006, d * .2), mat(ribbon)); r2.position.y = h / 2; g.add(r2);
+  for (const s of [-1, 1]) { const loop = new THREE.Mesh(new THREE.TorusGeometry(Math.min(w, d) * .13, .007, 5, 10), mat(ribbon)); loop.position.set(s * Math.min(w, d) * .14, h + .02, 0); loop.rotation.set(Math.PI / 2 * .35, 0, s * .5); g.add(loop); }
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(Math.min(w, d) * .08, 6, 5), mat(ribbon)); knot.position.y = h + .008; g.add(knot);
+  return g;
+}
+
+export function buildSleigh() {
+  const G = new THREE.Group(); G.name = '聖誕雪橇';
+  const add = (m, p = G) => { m.castShadow = true; m.receiveShadow = true; p.add(m); return m; };
+  /* 車身側板：外形是一條封閉的曲線（後面低、中間凹、前面翹起來），擠出一點點厚度 */
+  const outline = [[-.47, .31], [-.40, .25], [-.28, .205], [-.12, .19], [.06, .195], [.22, .235], [.34, .30], [.42, .39], [.49, .45],
+    [.50, .40], [.45, .30], [.38, .19], [.28, .115], [.12, .085], [-.2, .085], [-.36, .115], [-.45, .19]];
+  const pts = outline.map(p => new THREE.Vector2(p[0], p[1]));
+  const loop = new THREE.SplineCurve([...pts, pts[0]]).getPoints(90);
+  const shape = new THREE.Shape(loop);
+  const sideGeo = new THREE.ExtrudeGeometry(shape, { depth: .03, bevelEnabled: false, curveSegments: 1 });
+  const topEdge = new THREE.CatmullRomCurve3(outline.slice(0, 9).map(p => new THREE.Vector3(p[0], p[1], 0)));
+  for (const s of [-1, 1]) {
+    const side = add(new THREE.Mesh(sideGeo, mat(RED, { roughness: .55 }))); side.position.z = s * .19 - .015;
+    const trim = add(new THREE.Mesh(new THREE.TubeGeometry(topEdge, 30, .014, 6, false), goldMat())); trim.position.z = s * .19 + s * .016;
+    const scroll = add(new THREE.Mesh(new THREE.TorusGeometry(.034, .012, 6, 14, Math.PI * 1.6), goldMat())); scroll.position.set(.49, .465, s * .19 + s * .016); scroll.rotation.z = -.6;
+    // 側板上的金色冬青葉小圖案
+    const em = add(new THREE.Mesh(new THREE.CircleGeometry(.04, 6), goldMat())); em.position.set(.17, .15, s * .19 + s * .0165); em.rotation.y = s > 0 ? 0 : Math.PI;
+  }
+  /* 車底、前後擋板 */
+  add(new THREE.Mesh(new THREE.BoxGeometry(.8, .03, .35), mat(WOOD))).position.set(-.02, .095, 0);
+  add(new THREE.Mesh(new THREE.BoxGeometry(.03, .2, .38), mat(RED, { roughness: .55 }))).position.set(-.45, .2, 0);
+  add(new THREE.Mesh(new THREE.BoxGeometry(.03, .22, .38), mat(RED, { roughness: .55 }))).position.set(.40, .2, 0);
+  const bar = add(new THREE.Mesh(new THREE.CylinderGeometry(.034, .034, .44, 12), mat(RED, { roughness: .5 }))); bar.rotation.x = Math.PI / 2; bar.position.set(-.47, .335, 0);   // 後面捲起來的紅色橫條
+  for (const s of [-1, 1]) { const cap = add(new THREE.Mesh(new THREE.TorusGeometry(.034, .014, 6, 12), goldMat())); cap.position.set(-.47, .335, s * .222); }
+  /* 座椅：綠色絨面、椅背有釦子；紅綠格紋毯披在座椅上 */
+  add(new THREE.Mesh(new THREE.BoxGeometry(.27, .07, .31), mat(GREEN, { roughness: .9 }))).position.set(-.14, .145, 0);
+  const back = add(new THREE.Mesh(new THREE.BoxGeometry(.07, .2, .31), mat(GREEN, { roughness: .9 }))); back.position.set(-.29, .24, 0); back.rotation.z = -.08;
+  for (const z of [-.08, 0, .08]) for (const y of [.21, .27]) { const b = add(new THREE.Mesh(new THREE.SphereGeometry(.009, 6, 5), goldMat())); b.position.set(-.252, y, z); }
+  const blanket = add(new THREE.Mesh(new THREE.BoxGeometry(.15, .014, .2), new THREE.MeshStandardMaterial({ map: plaid(), roughness: .95 }))); blanket.position.set(-.1, .184, .06); blanket.rotation.set(0, .12, -.1);
+  /* 禮物：綠色大禮盒（紅緞帶）、紅色條紋禮盒（金緞帶）、紅色小布袋 */
+  present(G, .13, .12, .13, '#2e7d4f', '#d33a3a', .19, .11, -.06, .2);
+  present(G, .11, .09, .11, '#d7473e', '#f0c14a', .17, .11, .1, -.25);
+  const sack = add(new THREE.Mesh(new THREE.SphereGeometry(.055, 10, 8), mat('#c43a35'))); sack.scale.set(1, 1.05, .9); sack.position.set(.3, .16, .1);
+  const tie = add(new THREE.Mesh(new THREE.TorusGeometry(.022, .007, 5, 10), goldMat())); tie.position.set(.3, .205, .1); tie.rotation.x = Math.PI / 2;
+  /* 後板上的小燈籠（會發暖光） */
+  const lan = new THREE.Group(); lan.position.set(-.485, .24, 0); G.add(lan);
+  add(new THREE.Mesh(new THREE.BoxGeometry(.045, .06, .045), goldMat()), lan);
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(.034, .05, .034), new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffcf5a', emissiveIntensity: .9 })); glow.material.userData.keep = true; lan.add(glow);
+  const cap2 = add(new THREE.Mesh(new THREE.ConeGeometry(.035, .03, 4), goldMat()), lan); cap2.position.y = .045; cap2.rotation.y = Math.PI / 4;
+  const ring = add(new THREE.Mesh(new THREE.TorusGeometry(.014, .004, 5, 10), goldMat()), lan); ring.position.y = .075;
+  /* 金色滑板：兩端往上捲起來，加三根支柱和兩條橫桿 */
+  const runnerPath = new THREE.CatmullRomCurve3([[-.55, .17], [-.54, .1], [-.46, .045], [-.36, .03], [.36, .03], [.47, .05], [.55, .11], [.56, .18]].map(p => new THREE.Vector3(p[0], p[1], 0)));
+  for (const s of [-1, 1]) {
+    const r = add(new THREE.Mesh(new THREE.TubeGeometry(runnerPath, 40, .017, 8, false), goldMat())); r.position.z = s * .225;
+    for (const x of [-.55, .56]) { const c = add(new THREE.Mesh(new THREE.TorusGeometry(.03, .013, 6, 14, Math.PI * 1.5), goldMat())); c.position.set(x, .2, s * .225); c.rotation.z = x < 0 ? Math.PI * .9 : -Math.PI * .4; }
+    for (const x of [-.25, .0, .25]) { const st = add(new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, .08, 6), goldMat())); st.position.set(x, .068, s * .21); }
+  }
+  for (const x of [-.3, .3]) { const cb = add(new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .47, 6), goldMat())); cb.rotation.x = Math.PI / 2; cb.position.set(x, .045, 0); }
+  return G;
+}
+
+/* ---------- 各級的尺寸（照 mayor.js villa()） ---------- */
+export function addMayorChristmas(lv) {
+  const W = lv >= 5 ? 2.8 : 2.4, D = 1.7, cz = -.9, front = cz + D / 2;
+  const top1 = .26 + 1.0, topM = lv >= 3 ? top1 + .9 : top1;
+  const roofW = (lv >= 3 ? W - .3 : W) + .3, roofD = (lv >= 3 ? 1.5 : D) + .3;
+  const L = lightsBuilder();
+
+  /* --- 屋頂積雪 --- */
+  hipRoofSnow(0, cz, roofW, roofD, .55, topM, 1);
+  const eaveZ = cz + roofD / 2, hw = roofW / 2;
+  // 煙囪頂
+  flatSnow(W / 2 - .5, cz - .2, .12, .12, topM + .12 + .5 + .06 + .0, 3, { thick: .035, margin: .01 });
+  if (lv >= 3) {   // 二樓陽台地板
+    flatSnow(0, front + .12 - .05, .5, .15, top1 + .07, 4, { thick: .035 });
+  }
+  if (lv >= 4) {   // 門廊頂（柱子上的小屋頂）
+    flatSnow(0, front + .2, .72, .27, 1.10, 5, { thick: .05 });
+  }
+  if (lv >= 2) {   // 左翼：Lv2、3 是小屋頂，Lv4 起是露台
+    const wx = -(W / 2 + .55), wz = -.75, topW = .26 + .8;
+    if (lv >= 4) flatSnow(wx, wz, .68, .68, topW + .1, 6, { thick: .06, holes: [[wx - .2, wz, .1], [wx + .25, wz + .2, .17]], margin: .09 });
+    else hipRoofSnow(wx, wz, 1.6, 1.6, .45, topW, 6);
+    // 拱廊的斜屋頂（前面高、後面低）
+    const f = (x, z) => 1.10 + .12 * (z - .3);
+    snowField({ x0: wx - .75, x1: wx + .75, z0: .3 - .425, z1: .3 + .425, step: .05, seed: 7, name: '市長的家拱廊積雪',
+      surf: f, sd: (x, z) => inRect(wx, .3, .75, .425)(x, z) - (.03 + .05 * fbm(x, z, 7)), T: (x, z) => .045 + .02 * fbm(x, z, 8) });
+  }
+  if (lv >= 5) hipRoofSnow(W / 2 + .55, -.75, 1.6, 1.6, .45, .26 + .8, 8);   // 右翼
+  if (lv >= 4) {   // 塔樓
+    const tx = W / 2 - .1, tz = -1.95, th = lv >= 5 ? 2.75 : 2.45;
+    if (lv >= 5) flatSnow(tx, tz, .42, .42, .26 + th + .0, 9, { thick: .03, holes: [[tx, tz, .3]], margin: .06 });
+    else hipRoofSnow(tx, tz, 1.15, 1.15, .75, .26 + th, 9);
+  }
+
+  /* --- 地面積雪：整個前院和後院都蓋，挖掉步道、噴水池、拱廊地磚、涼亭、花圃 --- */
+  const r0 = [0, 0, .5, .62, .7, .8][lv];
+  const cut = (x, z) => {
+    // 步道（x ±.4、z 從門口到 2.7，往兩邊多留一點）
+    const path = (z > front - .1 && z < 2.78) ? Math.abs(x) - .46 : 9;
+    // 門口台階、花盆旁
+    const door = (z > front - .1 && z < front + .45) ? Math.abs(x) - .82 : 9;
+    let g = Math.min(path, door);
+    if (lv >= 2) {
+      g = Math.min(g, outCircle(0, 2.0, r0 + .14)(x, z));                      // 噴水池
+      const wx = -(W / 2 + .55);
+      g = Math.min(g, Math.max(Math.abs(x - wx) - .76, Math.abs(z - .3) - .42) );   // 拱廊地磚
+    }
+    if (lv >= 5) {
+      g = Math.min(g, outCircle(-2.1, 1.6, .7)(x, z));                           // 涼亭
+      for (const s of [-1, 1]) g = Math.min(g, Math.max(Math.abs(x - s * 1.55) - .32, Math.abs(z - 1.9) - .32));   // 花圃
+    }
+    return g;
+  };
+  const hexLimit = (x, z) => Math.min(3.78 - Math.abs(z) / Math.sqrt(3) - Math.abs(x), 3.45 - Math.abs(z)) - .12;
+  snowField({
+    x0: -3.7, x1: 3.7, z0: -3.5, z1: 3.5, step: .11, seed: 11, name: '市長的家地面積雪',
+    surf: () => 0,
+    sd: (x, z) => Math.min(hexLimit(x, z), cut(x, z)),
+    T: (x, z) => .035 + .04 * fbm(x * .6, z * .6, 20),
+  });
+
+  /* --- 雪橇（門口前院的空地）：旁邊堆一點雪 --- */
+  const sx = lv >= 5 ? -1.45 : -1.4, sz = lv >= 5 ? 3.0 : 1.75, sr = -.4;
+  const sleigh = buildSleigh(); sleigh.position.set(sx, .035, sz); sleigh.rotation.y = sr; sleigh.scale.setScalar(1.05); ROOT.add(sleigh);
+  {
+    const c = Math.cos(sr), s = Math.sin(sr);
+    const loc = (x, z) => { const dx = x - sx, dz = z - sz; return [dx * c - dz * s, dx * s + dz * c]; };
+    snowField({ x0: sx - .9, x1: sx + .9, z0: sz - .9, z1: sz + .9, step: .06, seed: 31, name: '雪橇旁的雪',
+      surf: () => .0, sd: (x, z) => { const [u, v] = loc(x, z); return 1 - Math.hypot(u / .72, v / .36); },
+      T: (x, z) => { const [u, v] = loc(x, z); return .06 * (1 - Math.min(1, Math.abs(v) / .3)) * (Math.abs(u) > .35 ? 1 : .35); } });
+  }
+
+  /* --- 燈串 --- */
+  const eaveY = topM - .005;
+  // 主屋頂：前面一排、左右兩側各一排
+  L.strand([[-hw, eaveY, eaveZ + .01], [hw, eaveY, eaveZ + .01]], .4);
+  L.strand([[hw + .01, eaveY, eaveZ], [hw + .01, eaveY, cz - roofD / 2]], .42);
+  L.strand([[-hw - .01, eaveY, eaveZ], [-hw - .01, eaveY, cz - roofD / 2]], .42);
+  if (lv >= 3) L.strand([[-.52, top1 + .3, front + .33], [.52, top1 + .3, front + .33]], .3, .05);   // 二樓陽台欄杆
+  if (lv >= 4) L.strand([[-.75, 1.09, front + .5], [.75, 1.09, front + .5]], .3, .05);               // 門廊屋簷
+  if (lv >= 2) {
+    const wx = -(W / 2 + .55), wz = -.75, topW = .26 + .8;
+    if (lv >= 4) L.strand([[wx - .72, topW + .1, wz + .76], [wx + .72, topW + .1, wz + .76]], .4, .06);
+    else L.strand([[wx - .8, topW, wz + .81], [wx + .8, topW, wz + .81]], .4, .06);
+    L.strand([[wx - .75, 1.0, .75], [wx + .75, 1.0, .75]], .38, .05);                       // 拱廊的前緣
+  }
+  if (lv >= 5) { const wx = W / 2 + .55, wz = -.75, topW = .26 + .8; L.strand([[wx - .8, topW, wz + .81], [wx + .8, topW, wz + .81]], .4, .06); }
+  if (lv >= 4) {
+    const tx = W / 2 - .1, tz = -1.95, th = lv >= 5 ? 2.75 : 2.45;
+    if (lv >= 5) L.strand([[tx - .46, .26 + th + .27, tz + .46], [tx + .46, .26 + th + .27, tz + .46]], .3, .05);
+    else L.strand([[tx - .57, .26 + th, tz + .58], [tx + .57, .26 + th, tz + .58]], .3, .05);
+  }
+  // 門口：沿著門框掛一圈（門寬 .46、高 .78，從地面 .16 起）
+  { const y0 = .16, pts = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * i / 8; pts.push([Math.cos(a) * .3, y0 + .62 + Math.sin(a) * .26, front + .03]); }
+    L.strand([[-.3, y0 + .02, front + .03], ...pts.reverse(), [.3, y0 + .02, front + .03]], .16, .0); }
+  // 檸檬樹上也掛燈
+  const trees = lv === 1 ? [[2.0, front + .9, 1.05]] : lv <= 3 ? [[W / 2 + .9, front + .9, 1.05]] : [[W / 2 + .8, front + .7, 1], [W / 2 + 1.15, front + 1.45, .85], ...(lv >= 5 ? [[W / 2 + .45, front + 1.95, .9]] : [])];
+  for (const [x, z, s] of trees) L.treeBulbs(x, .88 * s, z, .47 * s, 16);
+  L.finish();
+}
