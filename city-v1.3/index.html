@@ -217,7 +217,7 @@ body:has(.tree) .pan{display:none}
 .sheet.pw .pwd{margin:4px 0}.sheet.pw .pad{gap:6px;max-width:230px;margin:4px auto}.sheet.pw .pad button{min-height:40px;font-size:19px}
 #musicControls{position:fixed;z-index:5;right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);padding:6px 8px;gap:7px;display:flex;align-items:center;background:#fffaf2;border:1px solid #c9c6bf;border-radius:11px;color:#243746}
 #musicControls[hidden]{display:none}
-#sndBtn{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 64px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;padding:0}
+#sndBtn{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 118px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;padding:0}
 #musicControls button{font:inherit;border:1px solid #a0b3ad;border-radius:7px;background:#f6fbf8;color:inherit;min-height:38px;padding:3px 7px}
 #musicControls a{color:inherit;font-size:.78rem}
 </style>
@@ -261,21 +261,23 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=mxmas24';
+import { BUILDINGS } from './buildings.js?v=mxmas27';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=card5';
+import { initUI } from './ui.js?v=card6';
 import * as AMB from './ambient.js?v=32';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=clip1';
 import { TRASH_LV, trashBlink } from './s1_trash.js?v=clip1';
-import { HOME_LV } from './s1_home.js?v=water1';
+import { HOME_LV } from './s1_home.js?v=water2';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=nl1';
+import { initLife } from './life.js?v=nl4';
 import { bakeLot, countMeshes } from './perf.js?v=opt2';
+let FPSN=0,FPST=performance.now(),FPSBOX=null;
+if(new URLSearchParams(location.search).get('fps')==='1'){ FPSBOX=document.createElement('div'); FPSBOX.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.65);color:#fff;font:600 13px/1.3 monospace;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(FPSBOX); }
 import { drawAquarium, disposeAquariums } from './s2_aquarium.js?v=trim1';
 // Keep rendering museums placed before they were moved to the separate preview.
 import { drawDinosaurMuseum } from './s2_dino.js';
@@ -304,13 +306,13 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=fieldDetails1';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
 import './festival_xmas.js?v=4';
-import { christmasLights } from './christmas_lights.js?v=12';
-import { initNightLights, tickNightLights } from './lights.js?v=12';
+import { christmasLights } from './christmas_lights.js?v=18';
+import { initNightLights, tickNightLights } from './lights.js?v=18';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
 import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=opt2';
-import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=water1';
+import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=water2';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
 THREE.DefaultLoadingManager.setURLModifier(u=>u.replace('/Textures/','/textures/'));
@@ -1009,7 +1011,7 @@ if(new URLSearchParams(location.search).get('nl')==='all'){
   const button=document.getElementById('tmB'), want=(new URLSearchParams(location.search).get('types')||'').split(',').filter(Boolean);
   const lvq=Number(new URLSearchParams(location.search).get('nllv'))||1;
   const B={}; window.__nlAll={};
-  import('./lights.js?v=12').then(async LM=>{
+  import('./lights.js?v=18').then(async LM=>{
     const D=await import('./data.js?v=sb5');
     const types=want.length?want:Object.keys(LM.NIGHT_LIGHTS);
     for(const t of types){ if(!D.TYPES[t]) continue;
@@ -1057,7 +1059,7 @@ renderer.setAnimationLoop(()=>{
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
   const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;
-  followTick(dt); tickNightLights(dt,curB(),groupOf,plotPos,controls.target);
+  followTick(dt); tickNightLights(dt,curB(),groupOf,plotPos,controls.target,camera.position.distanceTo(controls.target));
   flyStep(dt); cardFrameTick(dt); fitNear();
   const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
   /* 12-05 家長：建築環境音（ambient.js）。音樂廳在響時環境音讓位 */
@@ -1099,6 +1101,7 @@ renderer.setAnimationLoop(()=>{
   const wantZoom=heliZoom*(cf?cf.z:1);   /* 12-08：原本這裡每一格都把縮放蓋回 1，卡片打開時的縮小一直沒有作用 */
   if(camera.zoom!==wantZoom){ camera.zoom=wantZoom; camera.updateProjectionMatrix(); }
   renderer.render(scene,camera);
+  if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
   if(LIFE) LIFE.update(dt,t,v3,W,H2);
   for(const updateLights of christmasLights) updateLights(window.__wcNight ?? 0);

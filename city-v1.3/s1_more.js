@@ -188,7 +188,6 @@ function basket(x,y,z,c,red=false){ rbox(.26,.12,.2,'#3d7fd0',x,y,z,.01); for(le
 function hangScale(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); ROOT.add(g);   /* 掛點當軸，秤輕輕晃（家長 11-13） */
   cyl(.005,.005,.25,'#9aa0ab',0,-.25,0,4,g); cyl(.07,.05,.02,'#cfd3da',0,-.28,0,12,g); rbox(.05,.08,.03,'#e9e9e6',0,-.12,0,.01,g);
   const ph=x*3+z; anims.push(t=>{ g.rotation.z=Math.sin(t*1.7+ph)*.12; g.rotation.x=Math.sin(t*1.3+ph)*.06; }); }
-function tag(x,y,z){ rbox(.1,.07,.012,'#ffffff',x,y,z,.004); rbox(.06,.012,.013,'#3b3550',x,y+.01,z,.002); }
 let SCN=0; const SCB=['#5b8fd0','#2f5f9e','#8fb6e6'];   // 機車都是藍色系、深淺不同（家長 09:02、09:17）
 function scooter(x,z,rot,c){ c=(c&&c[0]==='!')?c.slice(1):SCB[SCN++%3]; const g=new THREE.Group(); g.position.set(x,.11,z); g.rotation.y=rot; ROOT.add(g);
   rbox(.5,.12,.16,c,0,.12,0,.04,g); rbox(.22,.07,.15,'#3b3550',-.08,.3,0,.03,g); rbox(.1,.32,.12,c,.2,.12,0,.03,g); rbox(.04,.03,.3,'#3b3550',.24,.46,0,.01,g);
@@ -198,7 +197,7 @@ function flatStall(x,z,w,c1,c2,items,ground=true){ for(const sx of [-1,1]) for(c
   const n=Math.round(w/.2); for(let i=0;i<n;i++) rbox(w/n+.002,.03,.78,i%2?c2:c1,x-w/2+(i+.5)*w/n,1.13,z,.005);
   rbox(w,.06,.08,c1,x,1.08,z+.39,.01);
   const ty=ground?.08:.55; if(!ground){ rbox(w-.1,.05,.5,'#ece0c4',x,.5,z,.01); for(const sx of [-1,1]) rbox(.04,.42,.04,'#9aa0ab',x+sx*(w/2-.12),.08,z,.005); }   // 折疊桌
-  items.forEach((it,i)=>{ const bx=x-w/2+.22+i*(w-.44)/Math.max(1,items.length-1); if(typeof it==='string'&&it.startsWith('FruitBox')) crate(it,bx,z,.34,0,ty); else basket(bx,ty,z,it[0],it[1]); tag(bx,ty+.07,z+.24); });
+  items.forEach((it,i)=>{ const bx=x-w/2+.22+i*(w-.44)/Math.max(1,items.length-1); if(typeof it==='string'&&it.startsWith('FruitBox')) crate(it,bx,z,.34,0,ty); else basket(bx,ty,z,it[0],it[1]); });   /* 12-09：白色小價牌全部拿掉（浪費面數） */
   hangScale(x+w/2-.15,1.1,z+.2); kit(FT('stall-stool'),x-w/2+.2,z-.5,{h:.22}); }
 function arcadeRow(x0,x1,z,h,c){ for(let x=x0;x<=x1+.01;x+=.6) rbox(.12,h,.12,c,x,.08,z,.01); }
 /* 配色統一偏磚紅（家長 00:07：回到台灣菜市場第一版、不要紅牌樓）：磚紅＋奶油白＋木頭色 */
@@ -256,7 +255,7 @@ function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                    
     for(const x of [-1.2,1.2]) hangScale(x+.15,1.06,az-.15);
     S(-1.0,1.35,.9,[['#8fd36a',0],['#ef4f43',1]]); }
   scooter(-1.6,1.45,.4,MK.cream); if(lv>=2) scooter(1.65,1.3,-.5,MK.brick); if(lv>=3) scooter(1.35,1.6,-.4,MK.cream);
-  for(let i=0;i<3;i++) rbox(.26,.12,.2,'#3d7fd0',1.55,.08+i*.125,lv>=2?.45:1.2,.01);   // 一疊空的藍色菜籃
+   /* 12-09 家長：落單在棚子外面的一疊藍色菜籃拿掉（看起來像跑出來了） */
   for(const [x,z,k,c] of [[-1.45,-1.75,.5],[1.5,-1.65,.5,'#6fc463'],[0,-1.95,.45]].slice(0,lv>=3?1:3)) tree(x,z,k,c);
   if(lv>=3){ tree(-2.0,.15,.45,'#6fc463'); tree(2.0,.15,.45); }
 }); }
