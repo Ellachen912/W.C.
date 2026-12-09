@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
-import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=4';
+import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=5';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
