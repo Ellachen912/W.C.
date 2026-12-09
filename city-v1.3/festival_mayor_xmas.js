@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
-import { addReindeerTeam, addSantaBalloon } from './festival_mayor_extras.js?v=5';
+import { addReindeerTeam, addSantaBalloon, softGlowTex, glowSprite } from './festival_mayor_extras.js?v=6';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -137,6 +137,28 @@ function lightsBuilder() {
       halos.forEach((hm, k) => { hm.opacity = NIGHT.k * (.2 + .06 * Math.sin(t * 2.4 + k * 1.9)); hm.visible = NIGHT.k > .02; }); });   // 四種顏色輪流輕輕閃
   }
   return { swag, strand, treeBulbs, finish };
+}
+
+/* ---------- 雪橇旁的地面投射燈：兩盞小燈，晚上一盞就把雪橇和麋鹿整片照亮（柔光，沒有硬邊的光柱） ---------- */
+function addSleighSpots(rig) {
+  const body = mat('#3a3f48', { roughness: .5, metalness: .3 }), lensMats = [], glows = [];
+  [[.15, .6], [1.0, -.62]].forEach(([x, z]) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); rig.add(g);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .035, 8), body); base.position.y = .018; base.userData.noRay = true; g.add(base);
+    const lm = new THREE.MeshStandardMaterial({ color: '#fff2c0', emissive: '#ffd98a', emissiveIntensity: .6 }); lm.userData.keep = true; lensMats.push(lm);
+    const lens = new THREE.Mesh(new THREE.SphereGeometry(.032, 8, 6), lm); lens.position.y = .05; lens.userData.noRay = true; g.add(lens);
+    const gl = glowSprite('#ffd98a', .34); gl.position.y = .06; g.add(gl); glows.push(gl);
+  });
+  /* 雪地上一大片柔光 + 雪橇隊周圍一團柔光 */
+  const pm = new THREE.MeshBasicMaterial({ map: softGlowTex(), color: '#ffd98a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); pm.userData.keep = true;
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.8), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.6, .014, 0); pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
+  const halo = glowSprite("#ffd98a", 2.8); halo.position.set(.55, .35, 0); rig.add(halo);
+  anims.push(() => {
+    const k = NIGHT.k, on = k > .02;
+    lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 2; });
+    glows.forEach(g => { g.visible = on; g.material.opacity = k * .6; });
+    pm.visible = on; pm.opacity = k * .95; halo.visible = on; halo.material.opacity = k * .5;
+  });
 }
 
 /* ---------- 雪橇（照家長 12-09 給的圖：紅色車身、金色滾邊和滑板、綠色絨面座椅、格紋毯、禮物、小燈籠） ---------- */
@@ -280,6 +302,7 @@ export function addMayorChristmas(lv) {
   const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh);
   addReindeerTeam(rig);
   addSantaBalloon();
+  addSleighSpots(rig);
   {
     const c = Math.cos(sr), s = Math.sin(sr);
     const ex = sx + c * .45, ez = sz - s * .45;   // 雪橇隊的中心（在雪橇和麋鹿中間）
