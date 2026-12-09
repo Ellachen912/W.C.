@@ -9,7 +9,7 @@ import { ROOT, mat, anims, canvasTex, NIGHT } from './lib.js';
 
 /* 柔和的放射狀光暈貼圖（中間亮、邊緣慢慢淡掉，沒有硬邊） */
 let glowT = null;
-export const softGlowTex = () => glowT || (glowT = (() => { const t = canvasTex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.45)'); r.addColorStop(.7, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); }, 128); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })());
+export const softGlowTex = () => glowT || (glowT = (() => { const t = canvasTex((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); [[0, 1], [.15, .72], [.3, .46], [.45, .26], [.6, .12], [.8, .035], [1, 0]].forEach(([o, a]) => r.addColorStop(o, `rgba(255,255,255,${a})`)); g.fillStyle = r; g.fillRect(0, 0, n, n); }, 128); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })());
 export function glowSprite(color, size) { const m = new THREE.SpriteMaterial({ map: softGlowTex(), color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); m.userData.keep = true; const sp = new THREE.Sprite(m); sp.scale.set(size, size, 1); sp.userData.noRay = true; sp.renderOrder = 6; return sp; }
 
 const GOLD = '#e2b04c', RED = '#c9372f', GREEN = '#2f7a4a';
@@ -129,10 +129,10 @@ export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2
   /* 晚上：地上一盞小投射燈往上打氣球，氣球自己也微微發亮，外面一圈柔光 */
   const flood = new THREE.Group(); flood.position.set(anchor[0] + .45, 0, anchor[2] + .5); ROOT.add(flood);
   const fb = new THREE.Mesh(new THREE.CylinderGeometry(.06, .08, .06, 8), mat('#3a3f48', { roughness: .5 })); fb.position.y = .03; fb.userData.noRay = true; flood.add(fb);
-  const fl = new THREE.MeshStandardMaterial({ color: '#fff2c0', emissive: '#ffd98a', emissiveIntensity: .6 }); fl.userData.keep = true;
+  const fl = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffa63d', emissiveIntensity: .6 }); fl.userData.keep = true;
   const lens = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), fl); lens.position.y = .08; lens.userData.noRay = true; flood.add(lens);
-  const fg = glowSprite('#ffd98a', .5); fg.position.y = .1; flood.add(fg);
-  const bg = glowSprite('#ffcf8a', 4.2 * scale); bg.userData.moving = true; ROOT.add(bg);
+  const fg = glowSprite('#ffb04a', .5); fg.position.y = .1; flood.add(fg);
+  const bg = glowSprite('#ffae52', 4.2 * scale); bg.userData.moving = true; ROOT.add(bg);
   /* 拴在地上：小木樁 + 金環 + 一條繩子（每一幀把繩子拉到氣球肚子下面的小結） */
   const stake = new THREE.Mesh(new THREE.CylinderGeometry(.1, .13, .1, 8), mat('#b27c48')); stake.position.set(anchor[0], .05, anchor[2]); ROOT.add(stake);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(.05, .014, 5, 10), goldMat()); ring.position.set(anchor[0], .13, anchor[2]); ring.rotation.x = Math.PI / 2; ROOT.add(ring);
@@ -141,8 +141,8 @@ export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2
   anims.push(t => {
     G.position.set(hover[0] + Math.sin(t * .6) * .12, hover[1] + Math.sin(t * 1.15) * .14, hover[2] + Math.cos(t * .5) * .06);
     G.rotation.y = Math.sin(t * .45) * .35; G.rotation.z = Math.sin(t * .7) * .035;
-    const k = NIGHT.k; bg.visible = fg.visible = k > .02; bg.material.opacity = k * .38; fg.material.opacity = k * .6; fl.emissiveIntensity = .5 + k * 2; bg.position.copy(G.position);
-    for (const m of bmats) m.emissiveIntensity = k * .32;
+    const k = NIGHT.k; bg.visible = fg.visible = k > .02; bg.material.opacity = k * .3; fg.material.opacity = k * .45; fl.emissiveIntensity = .5 + k * 1.1; bg.position.copy(G.position);
+    for (const m of bmats) m.emissiveIntensity = k * .22;
     B.set(G.position.x, G.position.y - .74 * scale, G.position.z);   // 小結在氣球中心下面 .74
     const line = B.clone().sub(A); stringMesh.scale.y = line.length(); stringMesh.position.copy(A).lerp(B, .5); stringMesh.quaternion.setFromUnitVectors(up, line.normalize());
   });

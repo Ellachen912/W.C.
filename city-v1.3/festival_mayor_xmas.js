@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
-import { addReindeerTeam, addSantaBalloon, softGlowTex, glowSprite } from './festival_mayor_extras.js?v=6';
+import { addReindeerTeam, addSantaBalloon, softGlowTex, glowSprite } from './festival_mayor_extras.js?v=7';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -79,7 +79,7 @@ function flatSnow(cx, cz, hw, hd, y, seed, { thick = .05, holes = [], margin = .
 }
 
 /* ---------- 燈串 ---------- */
-const LIGHT_COLORS = ['#fff0a8', '#ff7a7a', '#86e39a', '#82c8ff'];
+const LIGHT_COLORS = ['#ffc65a', '#ff6f62', '#6fd88a', '#68b4f0'];
 function lightsBuilder() {
   const wires = [], bulbs = LIGHT_COLORS.map(() => []);
   let n = 0;
@@ -133,8 +133,8 @@ function lightsBuilder() {
       hm.userData.keep = true; halos.push(hm);
       const h = new THREE.Mesh(mergeGeometries(hg), hm); h.name = '燈串光暈'; h.userData.noRay = true; h.renderOrder = 5; ROOT.add(h);
     });
-    anims.push(t => { mats.forEach((mt, k) => { mt.emissiveIntensity = (.75 + .3 * Math.sin(t * 2.4 + k * 1.9)) * (1 + NIGHT.k * 1.1); });
-      halos.forEach((hm, k) => { hm.opacity = NIGHT.k * (.2 + .06 * Math.sin(t * 2.4 + k * 1.9)); hm.visible = NIGHT.k > .02; }); });   // 四種顏色輪流輕輕閃
+    anims.push(t => { mats.forEach((mt, k) => { mt.emissiveIntensity = (.75 + .3 * Math.sin(t * 2.4 + k * 1.9)) * (1 + NIGHT.k * .45); });
+      halos.forEach((hm, k) => { hm.opacity = NIGHT.k * (.15 + .04 * Math.sin(t * 2.4 + k * 1.9)); hm.visible = NIGHT.k > .02; }); });   // 四種顏色輪流輕輕閃
   }
   return { swag, strand, treeBulbs, finish };
 }
@@ -145,19 +145,19 @@ function addSleighSpots(rig) {
   [[.15, .6], [1.0, -.62]].forEach(([x, z]) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); rig.add(g);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .035, 8), body); base.position.y = .018; base.userData.noRay = true; g.add(base);
-    const lm = new THREE.MeshStandardMaterial({ color: '#fff2c0', emissive: '#ffd98a', emissiveIntensity: .6 }); lm.userData.keep = true; lensMats.push(lm);
+    const lm = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffa63d', emissiveIntensity: .6 }); lm.userData.keep = true; lensMats.push(lm);
     const lens = new THREE.Mesh(new THREE.SphereGeometry(.032, 8, 6), lm); lens.position.y = .05; lens.userData.noRay = true; g.add(lens);
-    const gl = glowSprite('#ffd98a', .34); gl.position.y = .06; g.add(gl); glows.push(gl);
+    const gl = glowSprite('#ffb04a', .34); gl.position.y = .06; g.add(gl); glows.push(gl);
   });
   /* 雪地上一大片柔光 + 雪橇隊周圍一團柔光 */
-  const pm = new THREE.MeshBasicMaterial({ map: softGlowTex(), color: '#ffd98a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); pm.userData.keep = true;
+  const pm = new THREE.MeshBasicMaterial({ map: softGlowTex(), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); pm.userData.keep = true;
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.8), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.6, .014, 0); pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
   const halo = glowSprite("#ffd98a", 2.8); halo.position.set(.55, .35, 0); rig.add(halo);
   anims.push(() => {
     const k = NIGHT.k, on = k > .02;
-    lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 2; });
-    glows.forEach(g => { g.visible = on; g.material.opacity = k * .6; });
-    pm.visible = on; pm.opacity = k * .95; halo.visible = on; halo.material.opacity = k * .5;
+    lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 1.1; });
+    glows.forEach(g => { g.visible = on; g.material.opacity = k * .45; });
+    pm.visible = on; pm.opacity = k * .6; halo.visible = on; halo.material.opacity = k * .32;
   });
 }
 
@@ -218,7 +218,7 @@ export function buildSleigh() {
   /* 後板上的小燈籠（會發暖光） */
   const lan = new THREE.Group(); lan.position.set(-.485, .24, 0); G.add(lan);
   add(new THREE.Mesh(new THREE.BoxGeometry(.045, .06, .045), goldMat()), lan);
-  const glow = new THREE.Mesh(new THREE.BoxGeometry(.034, .05, .034), new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffcf5a', emissiveIntensity: .9 })); glow.material.userData.keep = true; lan.add(glow); anims.push(() => { glow.material.emissiveIntensity = .9 + NIGHT.k * 1.6; });
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(.034, .05, .034), new THREE.MeshStandardMaterial({ color: '#ffd89a', emissive: '#ffa63d', emissiveIntensity: .9 })); glow.material.userData.keep = true; lan.add(glow); anims.push(() => { glow.material.emissiveIntensity = .9 + NIGHT.k * .8; });
   const cap2 = add(new THREE.Mesh(new THREE.ConeGeometry(.035, .03, 4), goldMat()), lan); cap2.position.y = .045; cap2.rotation.y = Math.PI / 4;
   const ring = add(new THREE.Mesh(new THREE.TorusGeometry(.014, .004, 5, 10), goldMat()), lan); ring.position.y = .075;
   /* 金色滑板：兩端往上捲起來，加三根支柱和兩條橫桿 */
