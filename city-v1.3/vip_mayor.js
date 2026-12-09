@@ -1,62 +1,66 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { M, add } from './people.js';
-import { VSCALE, wrapUp, pickCap, SHIRT, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
+import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
 import { buildExpressions, expressionController } from './vip_expressions.js';
-export function makeMayor(){
-const mSkin=M('#f6c9ab',{roughness:.82}), mHair=M('#29262c',{roughness:.72}), mShirt=new THREE.MeshStandardMaterial({color:'#f7882a',roughness:.65}), mTrim=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.55}), mShorts=M('#24366e',{roughness:.7}),
-  mWhite=M('#fbfaf7',{roughness:.6}), mInk=M('#25212a',{roughness:.48}), mLip=M('#a8523f'), mBlush=M('#ef9b92',{transparent:true,opacity:.20,depthWrite:false}),
-  mShoe=M('#2a2d3a',{roughness:.55}), mSole=M('#3b7be8',{roughness:.6});
+import { activeFestival } from './festival.js?v=1';
+import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=2';
+import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=3';
+
+import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
+
+import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
+
+const daily=MAYOR_DAILY_PALETTE;
+
+export function makeMayor({christmas=activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
+const mSkin=M('#f6c9ab',{roughness:.82}), mShirt=christmas?mayorKnitMaterial():mayorDailyCotton(),
+  mTrim=M(christmas?'#39482f':daily.trim,{roughness:.55}), mDenim=mayorDenimMaterial(),
+  mInk=M('#25212a',{roughness:.48}), mLip=M('#a8523f');
 
 /* ---------- 做一個人：每個部位是一塊硬零件，關節只會轉 ---------- */
 const person=new THREE.Group();
 const body=new THREE.Group(); person.add(body);
+const mSleeve=christmas?mayorKnitMaterial(true):mayorDailyCotton(true);
+const mTrouserLeg=mayorDenimMaterial(true);
 const lathe=(pts,seg=36)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg);
-add(body,lathe([[0,.29],[.126,.29],[.136,.32],[.13,.45],[.106,.5],[.06,.525],[0,.525]]),mShirt,[0,0,0],[0,0,0],[1,1,.8]);
-add(body,lathe([[0,.2],[.118,.2],[.136,.24],[.138,.3],[0,.3]]),mShorts,[0,0,0],[0,0,0],[1,1,.8]);
+const shirt=lathe([[0,.29],[.126,.29],[.136,.32],[.13,.45],[.106,.5],[.06,.525],[0,.525]]);
+if(!christmas){
+  const {position,uv}=shirt.attributes;
+  for(let i=0;i<uv.count;i++)uv.setY(i,(position.getY(i)-.29)/.235);
+}
+add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);
+add(body,lathe([[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
+if(christmas) add(body,lathe([[.125,.291],[.132,.294],[.134,.306],[.131,.313]]),mTrim,[0,0,0],[0,0,0],[1,1,.8]);
 add(body,new THREE.CylinderGeometry(.043,.048,.06,16),mSkin,[0,.535,0]);
 add(body,new THREE.TorusGeometry(.054,.009,8,28),mTrim,[0,.521,0],[Math.PI/2,0,0],[1,.85,1]);   // 領口白邊
-// 胸前的木星：圓形星球，橘、奶油、棕色的橫帶，有一顆紅色大斑點
-{ const cv2=document.createElement('canvas'); cv2.width=256; cv2.height=256; const g=cv2.getContext('2d');
-  g.translate(128,128); g.beginPath(); g.arc(0,0,112,0,7); g.clip(); g.fillStyle='#e9b777'; g.fillRect(-130,-130,260,260);
-  g.rotate(-.12);
-  const bands=[[-112,24,'#b8743d'],[-92,20,'#f4dcae'],[-72,24,'#d28a4b'],[-50,14,'#f7e6c0'],[-36,24,'#c47a43'],[-12,18,'#f2d6a2'],[8,24,'#d98f50'],[32,14,'#f7e6c0'],[46,24,'#bd7b45'],[70,18,'#f2d6a2'],[88,30,'#b5703a']];
-  for(const [y,h,c] of bands){ g.fillStyle=c; g.beginPath(); g.moveTo(-130,y+8); g.bezierCurveTo(-40,y-8,40,y+14,130,y); g.lineTo(130,y+h); g.bezierCurveTo(40,y+h+14,-40,y+h-8,-130,y+h+8); g.closePath(); g.fill(); }
-  g.fillStyle='#c9503a'; g.beginPath(); g.ellipse(40,46,30,15,.05,0,7); g.fill(); g.strokeStyle='#f4dcae'; g.lineWidth=5; g.stroke();
-  const gr=g.createRadialGradient(-30,-40,10,0,0,125); gr.addColorStop(0,'rgba(255,255,255,.18)'); gr.addColorStop(1,'rgba(60,30,10,.12)'); g.fillStyle=gr; g.fillRect(-130,-130,260,260);
-  const tx=new THREE.CanvasTexture(cv2); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4;
+// 將節慶或平日圖樣貼合原有短袖的前胸弧面。
+{
+  const tx=christmas?mayorTreePrint():mayorDailyJupiterPrint(); tx.anisotropy=4;
   const m=new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-4});
-  const w=.098, R0=.1365; const d=new THREE.Mesh(new THREE.CylinderGeometry(R0,R0+.002,.2,32,1,true,-.7,1.4),new THREE.MeshBasicMaterial({visible:false}));
   // 用一小片貼著衣服的弧面當貼紙
   // 從正面投影貼在衣服上：每個點都貼著上衣表面，往上移也不會被肩膀切掉
   const SH=[[.29,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]], shR=y=>{ for(let i=1;i<SH.length;i++) if(y<=SH[i][0]){ const [y0,r0]=SH[i-1],[y1,r1]=SH[i]; return r0+(r1-r0)*(y-y0)/(y1-y0); } return .06; };
-  const N=24, WD=.17, CY=.418, pos=[], uv=[], idx=[];
-  for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N, v=j/N, x=(u-.5)*WD, y=CY+(v-.5)*WD, r=shR(y)+.003; pos.push(x,y,Math.sqrt(Math.max(0,r*r-x*x))); uv.push(u,v); }
+  const N=24, WD=christmas?.215:.17, HT=christmas?.198:.17, CY=christmas?.41:.418, pos=[], uv=[], idx=[];
+  for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N, v=j/N, x=(u-.5)*WD, y=CY+(v-.5)*HT, r=shR(y)+.003; pos.push(x,y,Math.sqrt(Math.max(0,r*r-x*x))); uv.push(u,v); }
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const p=j*(N+1)+i; idx.push(p,p+1,p+N+1, p+1,p+N+2,p+N+1); }
   const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); gg.setIndex(idx); gg.computeVertexNormals();
   const mesh=new THREE.Mesh(gg,m); mesh.scale.set(1,1,.8); body.add(mesh); }
-const mSockLine=new THREE.MeshStandardMaterial({color:"#f7882a",roughness:.6});
-// 腿：短褲褲管＋腿＋白襪子＋深色球鞋（藍色鞋底、白鞋帶）
-function leg(x){ const g=new THREE.Group(); g.position.set(x,.26,0); body.add(g);
-  add(g,new THREE.CylinderGeometry(.064,.068,.1,18),mShorts,[0,-.03,0]);
-  add(g,new THREE.CapsuleGeometry(.04,.1,4,14),mSkin,[0,-.09,0]);
-  add(g,new THREE.CylinderGeometry(.045,.045,.07,16),mWhite,[0,-.18,0]);
-  for(const y of [-.154,-.168]) add(g,new THREE.CylinderGeometry(.0458,.0458,.0065,16),mSockLine,[0,y,0]);   // 家長 11/19：像足球襪，上面兩條橫線
-  add(g,new THREE.SphereGeometry(1,18,12),mShoe,[0,-.226,.026],[0,0,0],[.058,.034,.094]);
-  add(g,new THREE.SphereGeometry(1,14,10),mShoe,[0,-.212,-.004],[0,0,0],[.052,.04,.058]);
-  // 薄藍色鞋底，沿用原始配色與鞋型。
-  add(g,new THREE.SphereGeometry(1,24,12),mSole,[0,-.247,.026],[0,0,0],[.059,.013,.094]);
-  add(g,new THREE.SphereGeometry(1,20,10),mWhite,[0,-.238,.026],[0,0,0],[.059,.006,.094]);
-  for(const z of [.038,.055,.072]) add(g,new RoundedBoxGeometry(.05,.006,.012,1,.003),mWhite,[0,-.198,z],[.4,0,0]);
-  return g; }
+const fitDenimKnees=[];
+function leg(x){
+  const g=new THREE.Group();
+  g.position.set(x,.26,0);
+  body.add(g);
+  fitDenimKnees.push(addMayorWinterLeg(g,mTrouserLeg,lathe));
+  return g;
+}
 const legL=leg(.064), legR=leg(-.064);
-// 短褲口袋的低對比縫線，貼在前側曲面。
-const seamMat=M('#34477b',{roughness:.95});
+// 牛仔褲前口袋的車線。
+const seamMat=M('#a68053',{roughness:.95});
 for(const sign of [-1,1]){ const pts=[[.105,.285,.070],[.091,.271,.083],[.075,.258,.091]].map(([x,y,z])=>new THREE.Vector3(sign*x,y,z)); add(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.0022,6,false),seamMat); }
 // 手臂：短袖＋手（手臂細一點，手有一點手掌的樣子）
 function arm(x){ const g=new THREE.Group(); g.position.set(x,.482,0); body.add(g);
   add(g,new THREE.SphereGeometry(.047,14,10),mShirt);
-  add(g,new THREE.CylinderGeometry(.047,.05,.08,16),mShirt,[0,-.04,0]);
+  add(g,new THREE.CylinderGeometry(.047,.05,.08,16),mSleeve,[0,-.04,0]);
   add(g,new THREE.TorusGeometry(.05,.0075,8,24),mTrim,[0,-.078,0],[Math.PI/2,0,0]);   // 袖口白邊
   add(g,new THREE.CapsuleGeometry(.03,.13,4,12),mSkin,[0,-.115,0]);
   add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.222,.004],[0,0,0],[.034,.046,.04]);
@@ -183,11 +187,9 @@ function glowTick(t){
 const CAPFRINGE=[]; // Continuous hair shell already supplies the fringe under the cap.
 
 /* ---------- 棒球帽：貼著頭的六片帽身、往前伸又微微彎的帽簷、頭頂扣子、透氣孔、後面的調整帶、正面小木星 ---------- */
-const CAPC={'藍':['#2b3a68','#212d54','#182140'],'橘':['#f58a2e','#d9661c','#a84c14']};
-const CAPM={c:new THREE.MeshStandardMaterial({color:'#B7A273',roughness:.82,side:THREE.DoubleSide}),d:M('#927A50',{roughness:.8}),u:M('#D6C294',{roughness:.82})};
-function capColor(k){ const [c,d,u]=CAPC[k]; CAPM.c.color.set(c); CAPM.d.color.set(d); CAPM.u.color.set(u); }
 const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.rotation.x=-.17;
-{ const mC=CAPM.c, mD=CAPM.d, mU=CAPM.u;
+{ const mC=mayorCapTwill('#B7A273'), mD=M('#927A50',{roughness:.8}), mU=M('#D6C294',{roughness:.82});
+  const visor=[mayorCapTwill('#927A50'),mayorCapTwill('#D6C294')];
   const CR=HR*1.1, TH=1.27, ey=CR*Math.cos(TH), er=CR*Math.sin(TH);
   const crown=new THREE.SphereGeometry(CR,64,24,0,Math.PI*2,0,TH);
   { const p=crown.attributes.position; for(let i=0;i<p.count;i++){ const z=p.getZ(i), y=p.getY(i); if(z>0) p.setZ(i,z*(1+.05*Math.max(0,y/CR))); } crown.computeVertexNormals(); }   // 前面稍微挺一點
@@ -207,8 +209,13 @@ const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.
     const u0=Math.atan2(z0,-x0), u1=Math.atan2(z0,x0); for(let k=1;k<N;k++){ const u=u0+(u1-u0)*k/N; sh.lineTo(er*.985*Math.cos(u),er*.985*Math.sin(u)); }
     sh.closePath();
     const g=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2,curveSegments:8,steps:1}); g.rotateX(Math.PI/2);
-    const p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i), d=Math.max(0,Math.hypot(x,z)-er*.97); p.setY(i,p.getY(i)-.2*d-1.2*x*x*Math.min(1,d/.1)); }
-    g.computeVertexNormals(); const br=new THREE.Mesh(g,[mD,mU]); br.position.y=ey+.004; br.castShadow=true; cap.add(br); }
+    const p=g.attributes.position, uv=g.attributes.uv;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i), z=p.getZ(i), d=Math.max(0,Math.hypot(x,z)-er*.97);
+      p.setY(i,p.getY(i)-.2*d-1.2*x*x*Math.min(1,d/.1));
+      uv.setXY(i,x*.68+.5,z*1.02);
+    }
+    g.computeVertexNormals(); const br=new THREE.Mesh(g,visor); br.position.y=ey+.004; br.castShadow=true; cap.add(br); }
   // 後面的調整帶：橫過開口的下緣
   { const pts=[]; for(let k=0;k<=10;k++) pts.push(PC(Math.PI-.42+.84*k/10,Math.PI/2-TH+.045,CR*1.0)); add(cap,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.011,6,false),mD); }
   // 正面的白色 W
@@ -235,9 +242,11 @@ const shades=new THREE.Group(); face.add(shades);
   const bridge=new THREE.CatmullRomCurve3([P(-.105,.05,HR*1.045),P(0,.075,HR*1.05),P(.105,.05,HR*1.045)]);
   add(shades,new THREE.TubeGeometry(bridge,12,.0075,8,false),mF); }
 
-  /* 家長 11-26：上衣、帽子（可能不戴）、表情都隨機；表情過一陣子會換 */
-  const sh=SHIRT[Math.random()<.5?'橘':'白']; mShirt.color.set(sh[0]); mTrim.color.set(sh[1]);
-  const hat=true; cap.visible=true; for(const m of FRINGE) m.visible=false; shades.visible=false;
+  const headwear=christmas?createMayorChristmasHeadwear(christmasHat):cap;
+  cap.visible=!christmas;
+  if(christmas) face.add(headwear);
+  for(const mesh of FRINGE) mesh.visible=false;
+  shades.visible=false;
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
@@ -255,5 +264,7 @@ const shades=new THREE.Group(); face.add(shades);
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid} of eyeVariants){ eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
-    avery:false,expressions,face,headwear:cap,radius:HR});
+    avery:false,expressions,face,headwear,radius:HR});
+  const animate=OUT.anim;
+  OUT.anim=(dt,state)=>{ animate(dt,state); for(const fit of fitDenimKnees) fit(); };
   return OUT; }
