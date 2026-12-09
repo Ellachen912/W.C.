@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1';
 import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=8';
+import { fillSleighGifts } from './plaza_gifts.js?v=2';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 
 export const mayorChristmasActive = () => activeFestival() === 'xmas';
@@ -216,11 +217,6 @@ export function buildSleigh() {
   const back = add(new THREE.Mesh(new THREE.BoxGeometry(.07, .2, .31), mat(GREEN, { roughness: .9 }))); back.position.set(-.29, .24, 0); back.rotation.z = -.08;
   for (const z of [-.08, 0, .08]) for (const y of [.21, .27]) { const b = add(new THREE.Mesh(new THREE.SphereGeometry(.009, 6, 5), goldMat())); b.position.set(-.252, y, z); }
   const blanket = add(new THREE.Mesh(new THREE.BoxGeometry(.15, .014, .2), new THREE.MeshStandardMaterial({ map: plaid(), roughness: .95 }))); blanket.position.set(-.1, .184, .06); blanket.rotation.set(0, .12, -.1);
-  /* 禮物：綠色大禮盒（紅緞帶）、紅色條紋禮盒（金緞帶）、紅色小布袋 */
-  present(G, .13, .12, .13, '#2e7d4f', '#d33a3a', .19, .11, -.06, .2);
-  present(G, .11, .09, .11, '#d7473e', '#f0c14a', .17, .11, .1, -.25);
-  const sack = add(new THREE.Mesh(new THREE.SphereGeometry(.055, 10, 8), mat('#c43a35'))); sack.scale.set(1, 1.05, .9); sack.position.set(.3, .16, .1);
-  const tie = add(new THREE.Mesh(new THREE.TorusGeometry(.022, .007, 5, 10), goldMat())); tie.position.set(.3, .205, .1); tie.rotation.x = Math.PI / 2;
   /* 後板上的小燈籠（會發暖光） */
   const lan = new THREE.Group(); lan.position.set(-.485, .24, 0); G.add(lan);
   add(new THREE.Mesh(new THREE.BoxGeometry(.045, .06, .045), goldMat()), lan);
@@ -305,7 +301,7 @@ export function addMayorChristmas(lv) {
      Lv1 靠房子（門口左邊）、Lv2～4 在拱廊前面、Lv5 院子很滿，斜著放在前面左下的空地 */
   const [sx, sz, sr] = ({ 1: [-1.3, .95, -1.42], 2: [-1.55, 1.4, -1.42], 3: [-1.55, 1.45, -1.42], 4: [-1.55, 1.5, -1.42], 5: [-1.65, 2.7, -.6435] })[lv];
   const rig = new THREE.Group(); rig.name = '雪橇隊'; rig.position.set(sx, .035, sz); rig.rotation.y = sr; ROOT.add(rig);
-  const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh);
+  const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh); fillSleighGifts(sleigh, lv);   // 禮物抄市民廣場的，越高級越多，Lv5 堆滿
   addReindeerTeam(rig);
   addSantaBalloon();
   addSleighSpots(rig);
