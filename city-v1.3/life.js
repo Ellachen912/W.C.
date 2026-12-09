@@ -12,7 +12,7 @@ import { TALK, PEOPLE_TALK } from './texts.js?v=plaza2';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
 import { makeMayor, makeAvery } from './people_vip.js?v=mainHandwalk1';
 import { festivalLines } from './festival_talk.js?v=1';   /* 12-09 節慶：節日期間點人說節日的話 */
-import { createVisits } from './visit.js?v=vip1';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=xmas1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
 
 const loader=new GLTFLoader();

@@ -2,6 +2,8 @@
    座標：格子中心為原點、正門朝 +z。地面六角半徑 3.9，每一邊中間的花台之間有入口（花台在邊的 ±1.25，寬 1.02）。
    中間的行星雕塑底座半徑約 0.6，上面的軌道環很高（4 以上），人站在半徑 1.1～1.3 的地方抬頭看。
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
+import { activeFestival, SEASONAL } from '../festival.js?v=1';
+
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];
 const door=[0,3.38], walkIn=[[0,2.6],[0,1.7]], back=walkIn.slice().reverse();
 const look=a=>({at:P(a),act:'look',face:[0,0],sec:[8,14]});
@@ -9,7 +11,7 @@ const look=a=>({at:P(a),act:'look',face:[0,0],sec:[8,14]});
 const arc=(a0,a1,n=4)=>Array.from({length:n},(_,i)=>P(a0+(a1-a0)*(i+1)/n));
 const ring=a=>({...look(a),go:[P(0),...arc(0,a)]});
 const vip=['市長','Avery'];
-export default {t:'plaza',lv:{1:{groups:{
+const regular = {
   front:{who:'*',no:['清潔隊員',...vip],max:3,door,in:walkIn,out:back,
     stay:[look(0),look(.5),look(-.5)]},
   around:{who:'*',no:['清潔隊員','嬰兒車',...vip],max:2,door,in:walkIn,out:back,
@@ -18,4 +20,20 @@ export default {t:'plaza',lv:{1:{groups:{
     stay:[{at:[1.1,2.5],act:'crouch',face:[1.25,3.08],sec:[6,10]},{at:[-1.1,2.5],act:'crouch',face:[-1.25,3.08],sec:[6,10]}]},   // 蹲下來看花台
   sweep:{who:['清潔隊員'],max:1,door,in:walkIn,out:back,stay:[{at:[.9,2.0],act:'sweep',face:[0,1.2]}]},
   vip:{who:vip,max:2,door,in:walkIn,out:back,stay:[look(.35),look(-.35)]},
-}}}};
+};
+
+const christmasApproach = [[0, 2.75]];
+const christmasLook = (x, z, act = 'look') => ({ at: [x, z], act, face: [0, 0], sec: [8, 14] });
+const christmasGroup = (group, stay) => ({
+  ...group, in: christmasApproach, out: christmasApproach, stay,
+});
+const christmas = {
+  front: christmasGroup(regular.front, [christmasLook(0, 2.2), christmasLook(-.38, 2.35), christmasLook(.38, 2.35)]),
+  kids: christmasGroup(regular.kids, [christmasLook(-.62, 2.34, 'crouch'), christmasLook(.66, 2.34, 'crouch')]),
+  sweep: christmasGroup(regular.sweep, [christmasLook(.8, 2.28, 'sweep')]),
+  vip: christmasGroup(regular.vip, [christmasLook(-.48, 2.2), christmasLook(.48, 2.2)]),
+};
+
+export default {t:'plaza',lv:{1:{
+  get groups() { return activeFestival() === 'xmas' && SEASONAL.xmas ? christmas : regular; },
+}}};
