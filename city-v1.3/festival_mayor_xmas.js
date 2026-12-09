@@ -142,7 +142,7 @@ function lightsBuilder() {
 /* ---------- 雪橇旁的地面投射燈：兩盞小燈，晚上一盞就把雪橇和麋鹿整片照亮（柔光，沒有硬邊的光柱） ---------- */
 function addSleighSpots(rig) {
   const body = mat('#3a3f48', { roughness: .5, metalness: .3 }), lensMats = [], glows = [];
-  [[1.95, .25], [-.85, -.2]].forEach(([x, z]) => {
+  [[2.0, .5], [2.0, -.5]].forEach(([x, z]) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); rig.add(g);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .035, 8), body); base.position.y = .018; base.userData.noRay = true; g.add(base);
     const lm = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffa63d', emissiveIntensity: .6 }); lm.userData.keep = true; lensMats.push(lm);
@@ -151,13 +151,13 @@ function addSleighSpots(rig) {
   });
   /* 雪地上一大片柔光 + 雪橇隊周圍一團柔光 */
   const pm = new THREE.MeshBasicMaterial({ map: softGlowTex(), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); pm.userData.keep = true;
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.8), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.6, .014, 0); pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
-  const halo = glowSprite("#ffd98a", 2.8); halo.position.set(.55, .35, 0); rig.add(halo);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.8, .014, 0); pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
+  const halo = glowSprite('#ffb25a', 5); halo.position.set(.8, .3, 0); rig.add(halo);
   anims.push(() => {
     const k = NIGHT.k, on = k > .02;
-    lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 1.1; });
+    lensMats.forEach(m => { m.emissiveIntensity = .5 + k * 1.4; });
     glows.forEach(g => { g.visible = on; g.material.opacity = k * .45; });
-    pm.visible = on; pm.opacity = k * .6; halo.visible = on; halo.material.opacity = k * .32;
+    pm.visible = on; pm.opacity = k * .8; halo.visible = on; halo.material.opacity = k * .5;
   });
 }
 
