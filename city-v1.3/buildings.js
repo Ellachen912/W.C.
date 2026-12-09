@@ -351,7 +351,7 @@ export function S3(){
   flag(-1.95,2.45,2.0,'city');
 }
 
-import { MAYOR } from './mayor.js?v=xmas14';
+import { MAYOR } from './mayor.js?v=xmas15';
 import { waterJets } from './water-fx.js?v=w1';
 export const BUILDINGS={
   hall:{name:'市政廳', theme:'米白石牆、青綠圓頂和山牆、白色柱廊', levels:[

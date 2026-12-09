@@ -142,7 +142,7 @@ function lightsBuilder() {
 /* ---------- 雪橇旁的地面投射燈：兩盞小燈，晚上一盞就把雪橇和麋鹿整片照亮（柔光，沒有硬邊的光柱） ---------- */
 function addSleighSpots(rig) {
   const body = mat('#3a3f48', { roughness: .5, metalness: .3 }), lensMats = [], glows = [];
-  [[.15, .6], [1.0, -.62]].forEach(([x, z]) => {
+  [[1.95, .25], [-.85, -.2]].forEach(([x, z]) => {
     const g = new THREE.Group(); g.position.set(x, 0, z); rig.add(g);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .035, 8), body); base.position.y = .018; base.userData.noRay = true; g.add(base);
     const lm = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffa63d', emissiveIntensity: .6 }); lm.userData.keep = true; lensMats.push(lm);
