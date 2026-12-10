@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { SEASONAL } from './festival.js?v=1ef';
 import { kit } from './s1_kit.js';
 import { installChristmasLights } from './christmas_lights.js?v=19';
@@ -43,12 +44,15 @@ SEASONAL.xmas = (group, base) => {
     decay: .85,
   });
 
-  kit('models/civic/plaza-christmas.glb?v=hat1', 0, 0, {
+  kit('models/civic/plaza-christmas.glb?v=hat2', 0, 0, {
     parent: group,
     then: model => {
       // 保留 Blender 對齊的廣場原點和高度。
       model.parent.position.set(0, 0, 0);
       lights.apply(model);
+      // 聖誕老人帽簷：不要一顆一顆的點，改成平滑的白色一圈（家長 12-11）
+      let snow=null; model.traverse(o=>{ if(o.isMesh&&!snow){ const a=[].concat(o.material).find(m=>m.name==='Fresh snow'); if(a) snow=a; } });
+      if(snow){ const ring=new THREE.Mesh(new THREE.TorusGeometry(.225,.062,14,44),snow); ring.rotation.x=Math.PI/2; ring.position.set(-.035,1.365,1.383); ring.scale.set(1,1,.9); ring.name='帽簷'; model.add(ring); }
     },
   });
 };
