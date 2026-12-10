@@ -55,7 +55,8 @@ function paving(){
   add(new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:tex,roughness:.9})));
 }
 
-function rooftopCup(){
+function rooftopCup(){ const n0=L.ROOT.children.length; try{ rooftopCup0(); } finally { for(const o of L.ROOT.children.slice(n0)) o.userData.foodSign=1; } }   // 12-10 家長：屋頂大珍奶晚上自己亮
+function rooftopCup0(){
   const x=.51,z=-.53,y=1.41;
   cyl(.25,.29,.10,frame,x,y,z,20);
   cyl(.45,.30,.83,tea,x,y+.08,z,24);

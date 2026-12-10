@@ -35,7 +35,7 @@ function miniDonut(x,y,z,r,glaze,parent,sprinkles=true){
   return d; }
 
 /* 屋頂上立起來的大甜甜圈：麵團＋前面一層草莓糖霜（波浪邊）＋糖粒；每 8 秒繞直立軸轉一圈 */
-function bigDonut(x,y,z){ const g=grp(x,y,z);
+function bigDonut(x,y,z){ const g=grp(x,y,z); g.userData.foodSign=1;   /* 12-10 家長：食物招牌晚上自己亮（night_glow.js） */ 
   rbox(.5,.07,.3,TRIM,0,0,0,.015,g); for(const s of [-1,1]) rbox(.05,.34,.05,CHOC,s*.16,.06,0,.006,g);   // 底座＋兩支腳
   const spin=new THREE.Group(); spin.name='屋頂旋轉甜甜圈'; spin.position.y=.82; g.add(spin);
   const R=.42, T=.2;

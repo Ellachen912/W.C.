@@ -79,7 +79,7 @@ const yinTex=L.canvasTex((c,S)=>{ const m=S/2, r=S*.485;
   c.fillStyle='#d9674f'; c.beginPath(); c.arc(m-r/2,m-r*.25,r*.12,0,Math.PI*2); c.fill();
   c.strokeStyle='#b9bec6'; c.lineWidth=S*.022; c.beginPath(); c.arc(m+r/2,m,r/2,0,Math.PI,false); c.moveTo(m,m); c.arc(m-r/2,m,r/2,0,Math.PI,true); c.stroke();
 },256);
-function bigPot(x,y,z){ const g=grp(x,y,z), R=.62, H=.2, by=.14;
+function bigPot(x,y,z){ const g=grp(x,y,z), R=.62, H=.2, by=.14; g.userData.foodSign=1;   /* 12-10 家長：食物招牌晚上自己亮（night_glow.js） */ 
   cyl(.5,.54,.1,CREAM,0,0,0,28,g); cyl(.4,.44,.06,DARK,0,.1,0,28,g);                    // 圓底座＋爐
   // 扁圓的大鴛鴦鍋：寬、矮、鍋壁往外鼓（旋轉成形）
   const prof=[[0,0],[R*.62,0],[R*.86,.025],[R*.97,.075],[R*1.0,.14],[R*.99,H]].map(([r,h])=>new THREE.Vector2(r,h));

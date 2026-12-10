@@ -334,7 +334,7 @@ function breakfast(lv){
   const aw=W+.2, n=Math.round(aw/.22); for(let i=0;i<n;i++) rbox(aw/n+.002,.035,.75,i%2?BF.cream:BF.orange,cx-aw/2+(i+.5)*aw/n,1.18,fz+.36,.005);
   rbox(aw,.08,.05,BF.orange,cx,1.12,fz+.74,.01); for(const sx of [-1,1]) cyl(.025,.025,1.1,'#9aa0ab',cx+sx*(aw/2-.05),.08,fz+.7,6);
   griddle(cx+(lv>=2?.55:.2),fz+.25,.85);
-  rbox(.08,.4,.08,'#d9c79a',cx+W/2-.35,top+.08,cz,.01); friedEgg(cx+W/2-.35,top+.68,cz+.05,.8,1.15);   // 屋頂大荷包蛋
+  rbox(.08,.4,.08,'#d9c79a',cx+W/2-.35,top+.08,cz,.01); { const n0=ROOT.children.length; friedEgg(cx+W/2-.35,top+.68,cz+.05,.8,1.15); for(const o of ROOT.children.slice(n0)) o.userData.foodSign=1; }   // 屋頂大荷包蛋（12-10：晚上自己亮）
   shopSign('breakfast',cx-.15,top+.1,fz+.04,lv>=2?1.6:1.2);   // 招牌（12-02 商標）
   kit(CITY,cx-W/2+.4,cz-.1,{node:'1286_Air_Conditioner005',w:.3,y0:top+.08});
   // 座位、盆栽、機車

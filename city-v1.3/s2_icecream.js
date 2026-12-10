@@ -44,7 +44,7 @@ function scoop(x,y,z,r,c,parent){ const s=sphere(r,mat(c,{roughness:.55}),x,y,z,
   for(let i=0;i<9;i++){ const a=i/9*Math.PI*2+rnd()*.3, d=add(new THREE.Mesh(new THREE.CapsuleGeometry(r*.13,r*(.15+rnd()*.25),3,6),mat(c,{roughness:.55})),parent); d.position.set(x+Math.cos(a)*r*.9,y-r*.45,z+Math.sin(a)*r*.9); }
   const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r*.9,r*.16,8,24),mat(c,{roughness:.55})),parent); rim.rotation.x=Math.PI/2; rim.position.set(x,y-r*.38,z); }
 /* 屋頂上的大甜筒：格紋餅乾杯＋三球＋糖粒＋櫻桃 */
-function bigCone(x,y,z){ const g=grp(x,y,z);
+function bigCone(x,y,z){ const g=grp(x,y,z); g.userData.foodSign=1;   /* 12-10 家長：食物招牌晚上自己亮（night_glow.js） */ 
   rbox(.22,.06,.22,TRIM,0,0,0,.01,g); rbox(.06,.18,.06,DARK,0,.06,0,.004,g);   // 底座＋支柱
   const c=add(new THREE.Mesh(new THREE.ConeGeometry(.3,.95,24,1,true),new THREE.MeshStandardMaterial({map:coneTex,roughness:.75,side:THREE.DoubleSide})),g); c.rotation.x=Math.PI; c.position.y=.18+.475;
   const lip=add(new THREE.Mesh(new THREE.TorusGeometry(.3,.04,8,28),mat(CONE2)),g); lip.rotation.x=Math.PI/2; lip.position.y=1.13;

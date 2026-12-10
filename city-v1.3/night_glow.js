@@ -52,6 +52,7 @@ const bb = new THREE.Box3(), sz = new THREE.Vector3();
 export function markLot(g, type) {
   if (!g || DARK.has(type) || !WIN_TYPES.has(type)) return;
   g.updateMatrixWorld(true);
+  markSigns(g);
   g.traverse(o => {
     if (!o.isMesh || o.children.length || Array.isArray(o.material)) return;
     const mt = o.material; if (!mt || !mt.isMeshStandardMaterial || mt.map || mt.userData.night || mt === glassMat) return;
@@ -66,6 +67,20 @@ export function markLot(g, type) {
   });
 }
 
+/* 12-10 家長：食品店屋頂的食物招牌（大荷包蛋、可頌、咖啡杯、甜筒、甜甜圈、珍奶、鴛鴦鍋、漢堡）晚上自己亮，亮度不要太高、舒服為原則。
+   各店把招牌的群組標 userData.foodSign；這裡把它的材質各複製一份（不影響別的零件），標成 'sign'，不給 perf.js 烤掉 */
+const SIGN0 = new WeakMap();   // 招牌材質白天原本的自發光（晚上過了要還原）
+function markSigns(g) {
+  const copies = new Map();
+  g.traverse(o => {
+    if (!o.isMesh) return; let s = false; for (let p = o; p && p !== g.parent; p = p.parent) if (p.userData.foodSign) { s = true; break; }
+    if (!s) return;
+    o.material = [].concat(o.material).map(mt => { if (!mt || !mt.isMeshStandardMaterial) return mt; if (mt.userData.night === 'sign') return mt;
+      let c = copies.get(mt); if (!c) { c = mt.clone(); c.userData.night = 'sign'; SIGN0.set(c, { em: mt.emissive.getHex(), ei: mt.emissiveIntensity, map: mt.emissiveMap }); copies.set(mt, c); } return c; });
+    if (o.material.length === 1) o.material = o.material[0];
+  });
+}
+const SIGN_K = .32;   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
 const entries = [];   // {g, m, kind:'warm'|'win', base, op0, lit}
 export function registerLot(g, type) {
   if (!g || g.userData.ngDone) return; g.userData.ngDone = true;
@@ -80,6 +95,7 @@ function scan(g, root, type) {
       if (!mt || seen.has(mt) || entries.some(e => e.m === mt && e.g === g)) continue; seen.add(mt);
       if (mt === glassMat) { if (dark) o.material = OFF_GLASS; continue; }
       if (mt === BULB || mt.userData.keep && mt.userData.festival) continue;
+      if (mt.userData.night === 'sign') { if (!dark) entries.push({ g, m: mt, kind: 'sign', lit: true }); continue; }
       if (MASK_TYPES.has(type) && mt.isMeshStandardMaterial && mt.map && !dark) { entries.push({ g, m: mt, kind: 'mask', base: 0, lit: true }); continue; }   // 披薩店、漢堡店：窗戶是畫在貼圖上的深色塊 → 用貼圖的深色部分當自發光遮罩
       if (!mt.userData.night && /lobby glazing|清玻璃/i.test(mt.name || '')) mt.userData.night = true;   // 12-10：海生館一樓大廳玻璃、書店櫥窗（模型裡的名字）
       if (mt.userData.night && !dark) { mt.emissive = WARM.clone(); mt.emissiveIntensity = 0; entries.push({ g, m: mt, kind: mt.transparent ? 'win' : 'win2', base: 0, op0: mt.opacity, lit: true }); }   // 半透明的玻璃晚上也變得比較不透明，才看得出亮
@@ -98,6 +114,10 @@ export function tickNightGlow(n, dk, rain) {
     const e = entries[i]; if (!e.g.parent) { entries.splice(i, 1); continue; }
     const k = e.lit ? f : 0;
     if (e.kind === 'mask') { if (!e.ready) e.ready = buildMask(e.m); if (e.ready) e.m.emissiveIntensity = .9 * k; continue; }
+    if (e.kind === 'sign') { const m = e.m, o0 = SIGN0.get(m) || { em: 0, ei: 1, map: null };
+      if (k > .01) { if (!e.on) { e.on = 1; m.emissive.copy(m.color); m.emissiveMap = m.map || null; m.needsUpdate = true; } m.emissiveIntensity = SIGN_K * k; }
+      else if (e.on) { e.on = 0; m.emissive.setHex(o0.em); m.emissiveMap = o0.map; m.emissiveIntensity = o0.ei; m.needsUpdate = true; }
+      continue; }
     if (e.kind === 'warm') e.m.emissiveIntensity = Math.max(e.base, .9) * k;
     else if (e.kind === 'win2') e.m.emissiveIntensity = .8 * k;
     else { e.m.emissiveIntensity = .9 * k; e.m.opacity = e.op0 + (Math.max(e.op0, .8) - e.op0) * k; }
