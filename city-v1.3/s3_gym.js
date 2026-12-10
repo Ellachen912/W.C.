@@ -188,6 +188,7 @@ function ballpark(){ const x=CB, Y=.1, front=BP.face==='front', S=front?.9:1, R=
       const name=mesh.material.name;
       if(name==='Infield clay') mesh.position.y+=.014;
       if(name==='Scoreboard lettering') mesh.visible=false;
+      if(name==='Powder-blue glazing'||name==='Game night blue') mesh.material.userData.night=true;   // 12-10 家長：球場外牆藍色長方形小窗晚上要亮
       if(/seams|transom|stitch|Chalk|padding/.test(name)){
         mesh.material.polygonOffset=true;
         mesh.material.polygonOffsetFactor=-2;
@@ -195,6 +196,7 @@ function ballpark(){ const x=CB, Y=.1, front=BP.face==='front', S=front?.9:1, R=
         mesh.material.userData.keep=true;
       }
     });
+    window.__ngLate?.(model,'gym');   // 模型比合併晚載好：載好後補登記晚上的窗戶燈
   }});
   // Blender 座標 → 這裡：先換成模型自己的座標（lx, lz），縮放、轉向，再移到格子上
   const P=(bx,by,bz)=>{ const lx=bx*S, lz=-(by-BP_CY)*S, y=(bz-BP_Z0)*S; return front?[x+lx,y,lz]:[x-OFF-lz,y,lx]; };

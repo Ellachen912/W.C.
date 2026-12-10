@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { mat, glassMat } from './lib.js';
 
-const DARK = new Set(['market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
-const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium', 'school', 'mall']);   // 12-10 家長：學校窗戶晚上也要亮
+const DARK = new Set(['school', 'market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
+const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium', 'mall', 'nightmarket']);   // 12-10 家長：學校晚上不要亮（放在 DARK）
 /* 路燈位置（建築自己的座標，大門朝 +z，六角格大約 ±4.8 × ±3.9；放在建築外圍） */
 const MASK_TYPES = new Set(['burger', 'fastfood']);
 function buildMask(mt) {
@@ -80,7 +80,8 @@ function markSigns(g) {
     if (o.material.length === 1) o.material = o.material[0];
   });
 }
-const SIGN_K = .32;   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
+const SIGN_K = .32;
+const WIN_K = { bookstore: .3 };   // 12-10 家長：書店太亮看不到裡面 → 窗戶只亮一點點、玻璃保持透明   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
 const entries = [];   // {g, m, kind:'warm'|'win', base, op0, lit}
 export function registerLot(g, type) {
   if (!g || g.userData.ngDone) return; g.userData.ngDone = true;
@@ -98,9 +99,9 @@ function scan(g, root, type) {
       if (mt.userData.night === 'sign') { if (!dark) entries.push({ g, m: mt, kind: 'sign', lit: true }); continue; }
       if (MASK_TYPES.has(type) && mt.isMeshStandardMaterial && mt.map && !dark) { entries.push({ g, m: mt, kind: 'mask', base: 0, lit: true }); continue; }   // 披薩店、漢堡店：窗戶是畫在貼圖上的深色塊 → 用貼圖的深色部分當自發光遮罩
       if (!mt.userData.night && /lobby glazing|清玻璃/i.test(mt.name || '')) mt.userData.night = true;   // 12-10：海生館一樓大廳玻璃、書店櫥窗（模型裡的名字）
-      if (mt.userData.night && !dark) { mt.emissive = WARM.clone(); mt.emissiveIntensity = 0; entries.push({ g, m: mt, kind: mt.transparent ? 'win' : 'win2', base: 0, op0: mt.opacity, lit: true }); }   // 半透明的玻璃晚上也變得比較不透明，才看得出亮
+      if (mt.userData.night && !dark) { mt.emissive = WARM.clone(); mt.emissiveIntensity = 0; entries.push({ g, m: mt, kind: mt.transparent ? 'win' : 'win2', base: 0, op0: mt.opacity, lit: true, wk: WIN_K[type] ?? 1, keepOp: !!WIN_K[type] }); }   // 半透明的玻璃晚上也變得比較不透明，才看得出亮
       else if (mt.isMeshStandardMaterial && isWarm(mt)) entries.push({ g, m: mt, kind: 'warm', base: mt.emissiveIntensity, lit: !dark });
-      else if (!dark && WIN_TYPES.has(type) && mt.isMeshStandardMaterial && isWindowGlass(mt)) { mt.emissive = WARM.clone(); entries.push({ g, m: mt, kind: 'win', base: 0, op0: mt.opacity, lit: true }); }
+      else if (!dark && WIN_TYPES.has(type) && mt.isMeshStandardMaterial && isWindowGlass(mt)) { mt.emissive = WARM.clone(); entries.push({ g, m: mt, kind: 'win', base: 0, op0: mt.opacity, lit: true, wk: WIN_K[type] ?? 1, keepOp: !!WIN_K[type] }); }
     }
   });
 }
@@ -119,8 +120,8 @@ export function tickNightGlow(n, dk, rain) {
       else if (e.on) { e.on = 0; m.emissive.setHex(o0.em); m.emissiveMap = o0.map; m.emissiveIntensity = o0.ei; m.needsUpdate = true; }
       continue; }
     if (e.kind === 'warm') e.m.emissiveIntensity = Math.max(e.base, .9) * k;
-    else if (e.kind === 'win2') e.m.emissiveIntensity = .8 * k;
-    else { e.m.emissiveIntensity = .9 * k; e.m.opacity = e.op0 + (Math.max(e.op0, .8) - e.op0) * k; }
+    else if (e.kind === 'win2') e.m.emissiveIntensity = .8 * k * (e.wk ?? 1);
+    else { e.m.emissiveIntensity = .9 * k * (e.wk ?? 1); if (!e.keepOp) e.m.opacity = e.op0 + (Math.max(e.op0, .8) - e.op0) * k; }
   }
 }
 export const _entries = entries;
