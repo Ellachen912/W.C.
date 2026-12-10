@@ -107,7 +107,7 @@ export function addBalloonArea(park,hall,{demo=false}={}){
   const tether=group('Tethered dinosaur balloon',park);
   const floating=group('Dinosaur air balloon',park); floating.userData.moving=true;
   /* 12-10：氣球本體改用 blender/dino_balloon_v2.py 做的一整個充氣造型（距離場融合），不再是一顆顆橢球疊起來 */
-  new GLTFLoader().loadAsync(new URL('./models/dino-balloon.glb?v=5',import.meta.url).href).then(({scene})=>{ scene.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}}); floating.add(scene); });
+  new GLTFLoader().loadAsync(new URL('./models/dino-balloon.glb?v=6',import.meta.url).href).then(({scene})=>{ scene.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}}); floating.add(scene); });
   floating.scale.setScalar(2.7);
   L.rbox(.29,.14,.25,palette.coral,0,-.53,0,.035,floating);
   for(const side of [-1,1])cone(floating,[side*.10,-.41,0],[side*.16,-.20,0],.010,palette.cream,.010);

@@ -25,14 +25,14 @@ def hexc(h):
     f = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4   # sRGB → 線性
     return (f(r), f(g), f(b))
 
-RED = mat('coat_red', hexc('#d8403a'), .26)
-WHITE = mat('fur_white', hexc('#fbf6ee'), .5)
-SKIN = mat('skin', hexc('#f7caa8'), .4)
-BLACK = mat('black', hexc('#2b2d35'), .22)
-GOLD = mat('gold', hexc('#e7be4a'), .3, .6)
-PINK = mat('pink', hexc('#f2998f'), .4)
-DARK = mat('dark', hexc('#1f2026'), .2)
-EYEW = mat('eye_white', hexc('#ffffff'), .2)
+RED = mat('coat_red', hexc('#d8403a'), .82)
+WHITE = mat('fur_white', hexc('#fbf6ee'), .92)
+SKIN = mat('skin', hexc('#f7caa8'), .85)
+BLACK = mat('black', hexc('#2b2d35'), .75)
+GOLD = mat('gold', hexc('#e7be4a'), .6, .15)
+PINK = mat('pink', hexc('#f2998f'), .85)
+DARK = mat('dark', hexc('#1f2026'), .6)
+EYEW = mat('eye_white', hexc('#ffffff'), .5)
 
 parts = {}
 def add(obj, m):

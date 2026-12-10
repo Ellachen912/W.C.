@@ -48,5 +48,5 @@ for i in range(21):
     pts.append((x,y,z))
 D+=[tube(pts,.0075,'#c9745a')]
 v,n,c,f=merge((v,n,c,f),*D)
-write_glb(OUT,v,n,c,f,'dino_balloon',rough=.3)
+write_glb(OUT,v,n,c,f,'dino_balloon',rough=.88)
 print('dino',len(v),'verts',len(f),'tris',os.path.getsize(OUT)//1024,'KB',v.min(0),v.max(0))
