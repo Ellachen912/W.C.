@@ -25,11 +25,24 @@ for x in (-.135,.135):
 add('head',SUN,ellipsoid((0,-.06,.14),(.18,.155,.18)),.06)
 add('beak',CREAM,ellipsoid((0,-.115,.28),(.105,.08,.095)),.04)
 add('beak_lip',CORAL,ellipsoid((0,-.165,.27),(.085,.02,.075)),.02)
-add('nose_horn',CREAM,capsule((0,-.04,.335),(0,.035,.415),.04,.012),.03)
+add('nose_horn',CREAM,capsule((0,-.045,.335),(0,.0,.385),.036,.02),.03)
 for s in (-1,1):
-    add('brow%d'%s,CREAM,capsule((s*.115,.05,.205),(s*.2,.255,.325),.048,.011),.04)
-    add('cheek%d'%s,CORAL,sphere((s*.135,-.12,.225),.04),.025)
-    add('eye%d'%s,INK,ellipsoid((s*.095,-.012,.285),(.04,.05,.028)),.01)
+    add('brow%d'%s,CREAM,capsule((s*.13,.08,.19),(s*.19,.165,.23),.037,.021),.04)
+    add('cheek%d'%s,CORAL,sphere((s*.14,-.11,.215),.05),.03)
 v,n,c,f=build(P,(-.55,-.4,-1.1),(.55,.5,.6),.0135,tau=.006)
+# 臉：圓圓的大黑眼睛（兩個白色高光）＋微笑，親切不兇。眼睛放在頭兩側偏前、眼距寬一點。
+D=[]
+for s_ in (-1,1):
+    D+=[uv_ellipsoid((s_*.112,-.005,.262),(.052,.058,.034),INK,nu=16,nv=12)]                          # 黑眼睛（圓）
+    D+=[uv_ellipsoid((s_*.100,.02,.294),(.017,.019,.008),'#ffffff',nu=10,nv=8)]                   # 大高光
+    D+=[uv_ellipsoid((s_*.128,-.022,.292),(.008,.009,.005),'#ffffff',nu=8,nv=6)]                   # 小高光
+# 微笑：嘴喙下緣兩邊往上翹的細線（珊瑚色，一小段一小段的橢球接成弧線）
+pts=[]
+for i in range(21):
+    t=(i-10)/10.0
+    x=t*.075; y=-.148+.03*t*t; z=.28+.095*np.sqrt(max(1-(x/.105)**2-((y+.115)/.08)**2,.0))+.003
+    pts.append((x,y,z))
+D+=[tube(pts,.0075,'#b9503d')]
+v,n,c,f=merge((v,n,c,f),*D)
 write_glb(OUT,v,n,c,f,'dino_balloon',rough=.3)
 print('dino',len(v),'verts',len(f),'tris',os.path.getsize(OUT)//1024,'KB',v.min(0),v.max(0))

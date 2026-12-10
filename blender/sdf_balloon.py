@@ -119,3 +119,17 @@ def merge(*ms):
     v,n,c,f=[],[],[],[]; o=0
     for a,b,cc,ff in ms: v.append(a);n.append(b);c.append(cc);f.append(ff+o);o+=len(a)
     return np.concatenate(v).astype(np.float32),np.concatenate(n).astype(np.float32),np.concatenate(c).astype(np.float32),np.concatenate(f).astype(np.uint32)
+
+def tube(points,r,color,n=8):
+    """沿著一串點掃出一條連續的圓管（嘴巴微笑線這類細線用，不是一顆顆小球）"""
+    P=np.array(points,float); m=len(P); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True)
+    up=np.array([0,1.0,0]); V=[];N=[]
+    for i in range(m):
+        a=np.cross(T[i],up); a=a/np.linalg.norm(a) if np.linalg.norm(a)>1e-6 else np.array([1.0,0,0]); b=np.cross(a,T[i])
+        for j in range(n+1):
+            t=2*np.pi*j/n; d=np.cos(t)*a+np.sin(t)*b; V.append(P[i]+d*r*(1 if 0<i<m-1 else .6)); N.append(d)
+    idx=[]
+    for i in range(m-1):
+        for j in range(n):
+            a_=i*(n+1)+j; b_=a_+n+1; idx+=[a_,b_,a_+1,a_+1,b_,b_+1]
+    return np.array(V),np.array(N),np.tile(srgb(color),(len(V),1)),np.array(idx,np.uint32).reshape(-1,3)
