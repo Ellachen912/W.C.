@@ -81,7 +81,7 @@ function markSigns(g) {
   });
 }
 const SIGN_K = .32;
-const WIN_K = { bookstore: .3 };   // 12-10 家長：書店太亮看不到裡面 → 窗戶只亮一點點、玻璃保持透明   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
+const WIN_K = { bookstore: .5 };   // 12-10 家長：書店原本太亮、.3 又太暗 → 原本亮度的一半，玻璃保持透明看得到裡面   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
 const entries = [];   // {g, m, kind:'warm'|'win', base, op0, lit}
 export function registerLot(g, type) {
   if (!g || g.userData.ngDone) return; g.userData.ngDone = true;
