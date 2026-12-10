@@ -10,10 +10,10 @@ import * as L from './lib.js';
 import { HAS } from './ambient.js?v=32';
 import { TALK, PEOPLE_TALK } from './texts.js?v=orchardPear1';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
-import { makeMayor, makeAvery } from './people_vip.js?v=vipWardrobe1e';
-import { festivalLines } from './festival_talk.js?v=2e';   /* 12-09 節慶：節日期間點人說節日的話 */
-import { hallChristmasActive } from './festival_hall_xmas.js?v=6e';
-import { activeFestival } from './festival.js?v=1e';
+import { makeMayor, makeAvery } from './people_vip.js?v=vipWardrobe1ef';
+import { festivalLines } from './festival_talk.js?v=2ef';   /* 12-09 節慶：節日期間點人說節日的話 */
+import { hallChristmasActive } from './festival_hall_xmas.js?v=6ef';
+import { activeFestival } from './festival.js?v=1ef';
 import { createVisits } from './visit.js?v=hallxmas6';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
 

@@ -1,6 +1,6 @@
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
-import { addHallChristmasTree } from './festival_hall_xmas.js?v=6e';
+import { addHallChristmasTree } from './festival_hall_xmas.js?v=6ef';
 import { tiledHip, tiledGable, ionicCol } from './lib.js';
 import { anims, CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
 
@@ -355,7 +355,7 @@ export function S3(){
   flag(-1.95,2.45,2.0,'city');
 }
 
-import { MAYOR } from './mayor.js?v=pets14e';
+import { MAYOR } from './mayor.js?v=pets14ef';
 import { waterJets } from './water-fx.js?v=w1';
 export const BUILDINGS={
   hall:{name:'市政廳', theme:'米白石牆、青綠圓頂和山牆、白色柱廊', levels:[

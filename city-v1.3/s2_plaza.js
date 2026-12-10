@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { ROOT, mat, rbox, sphere, cyl, anims } from './lib.js';
 import { kit } from './s1_kit.js';
-import { activeFestival, SEASONAL } from './festival.js?v=1e';
+import { activeFestival, SEASONAL } from './festival.js?v=1ef';
 
 const stone=mat('#e9e3d8',{roughness:.88});
 const soil=mat('#78956a',{roughness:.95});

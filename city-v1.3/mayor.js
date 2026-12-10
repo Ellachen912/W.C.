@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { addYardPet } from './ipad_assets.js';
 import { PET, patrol } from './mayor_pets.js?v=8';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=35e';
+import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=35ef';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';

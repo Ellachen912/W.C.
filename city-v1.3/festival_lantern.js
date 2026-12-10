@@ -4,7 +4,7 @@
    用法（做元宵專屬東西的 AI）：import { lanternPhase } from './festival_lantern.js?v=1'；
      if(lanternPhase()) { …畫元宵專屬的東西… }   // 新年布置本身不要用它擋，只有元宵專屬的才用
    測試：網址 ?festival=lantern 會直接進元宵特別期；?festival=cny 是平常的新年（看不到元宵專屬）。 */
-import { activeFestival } from './festival.js?v=1e';
+import { activeFestival } from './festival.js?v=1ef';
 export const LANTERN_DAY=[2,20];      // 2027 元宵（每年要依農曆重算，同 festival.js 的 cny）
 export const LANTERN_DAYS_BEFORE=3;   // 前 3 天開始
 export function lanternPhase(d=new Date()){
