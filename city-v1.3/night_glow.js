@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import { mat, glassMat } from './lib.js';
 
-const DARK = new Set(['school', 'market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
-const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium']);
+const DARK = new Set(['market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
+const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium', 'school', 'mall']);   // 12-10 家長：學校窗戶晚上也要亮
 /* 路燈位置（建築自己的座標，大門朝 +z，六角格大約 ±4.8 × ±3.9；放在建築外圍） */
 const MASK_TYPES = new Set(['burger', 'fastfood']);
 function buildMask(mt) {
@@ -55,6 +55,7 @@ export function markLot(g, type) {
   g.traverse(o => {
     if (!o.isMesh || o.children.length || Array.isArray(o.material)) return;
     const mt = o.material; if (!mt || !mt.isMeshStandardMaterial || mt.map || mt.userData.night || mt === glassMat) return;
+    if (/玻璃|glass|窗|window|glazing/i.test(mt.name || '') && !/water|水|lens|鏡頭|指示燈|acrylic|pool/i.test(mt.name || '')) { mt.userData.night = true; return; }   // 12-10：模型裡名字叫玻璃／窗的（音樂廳青藍玻璃、日本料理店、百貨公司窗）
     if (mt.emissive?.getHex() === GLASS_EM) { if (!/water|水|shallow|acrylic|pool/i.test(mt.name || '')) mt.userData.night = true; return; }   // 12-10：各建築自己做的玻璃（和 glassMat 同一種淡藍、帶暗青自發光），不管多大都是窗戶
     if (mt.emissive?.getHex()) return;
     if (!mt.color) return; mt.color.getHSL(hs); const pale = mt.transparent && mt.opacity < .9;   // 淡淡的透明玻璃（披薩店、漢堡店的櫥窗）
