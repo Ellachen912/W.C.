@@ -121,7 +121,7 @@ const loadBalloon = () => balloonPromise || (balloonPromise = new GLTFLoader().l
   scene.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
   return scene;
 }));
-export function addSantaBalloon(anchor = [-1.2, 0, -3.0], hover = [-1.3, 4.3, -2.9], scale = 1.15) {
+export function addSantaBalloon(anchor = [-1.2, 0, -2.45], hover = [-1.3, 4.3, -2.35], scale = 1.15) {   /* 12-10：後面加了樹籬（z≈-3.1），氣球的繩子和地燈往內移，不壓到樹籬 */
   const G = new THREE.Group(); G.name = '聖誕老公公氣球'; G.userData.moving = true; G.position.set(...hover); G.scale.setScalar(scale); ROOT.add(G);
   const bmats = [];
   loadBalloon().then(scene => { const c = scene.clone(); c.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); if (o.material.color) { o.material.emissive = o.material.color.clone(); o.material.emissiveIntensity = 0; o.material.userData.keep = true; bmats.push(o.material); } } }); G.add(c); });

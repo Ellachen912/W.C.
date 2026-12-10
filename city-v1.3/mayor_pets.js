@@ -14,6 +14,20 @@ export const PET={
   /* Lv5 左邊被涼亭、花圃、噴水池佔滿 → 貓在噴水池左後方的小草地，狗在右前角草地（最顯眼的位置） */
   5:{cat:{pts:[[-1.1,1.0],[-.75,1.05],[-.72,1.4],[-1.05,1.42]],loop:true},dog:{pts:[[1.2,1.2],[1.5,1.2],[1.5,1.45],[1.2,1.45]],loop:true}},
 };
+/* 12-10 家長：貓狗走的位置會和聖誕擺設衝突 → 聖誕期間另外一套路線。
+   聖誕的雪橇隊（Lv1–4）斜放在步道左邊（雪橇靠房子左邊、麋鹿朝前面步道），原本狗繞噴水池左邊那段會撞到麋鹿，
+   所以聖誕期間狗改到步道右邊、人走的路線外側的草地（Lv4 那邊有兩棵檸檬樹，再往前一點）；貓留在步道左邊、雪橇隊和步道中間。
+   Lv2 若雪橇改放右邊（方案 B），狗照平常繞噴水池左邊。Lv5 雪橇在左前方，原本的路線碰不到，不改。 */
+export const XMAS_SLEIGH_LV2=(()=>{ try{ return new URLSearchParams(location.search).get('sleigh')==='b'?'b':'a'; }catch(e){ return 'a'; } })();   // 家長還沒選，預覽用 ?sleigh=b 看方案 B
+const DOG_R=[[1.55,1.7],[1.95,1.75],[1.95,2.3],[1.55,2.35]], DOG_R4=[[1.6,2.05],[1.9,2.1],[1.85,2.6],[1.55,2.6]];
+export const PET_XMAS={
+  1:{cat:{pts:CAT_L,loop:true},dog:{pts:DOG_R,loop:true}},
+  2:XMAS_SLEIGH_LV2==='b'?PET[2]:{cat:{pts:CAT_L,loop:true},dog:{pts:DOG_R,loop:true}},
+  3:{cat:{pts:CAT_L,loop:true},dog:{pts:DOG_R,loop:true}},
+  4:{cat:{pts:CAT_L,loop:true},dog:{pts:DOG_R4,loop:true}},
+  5:PET[5],
+};
+export const petRoutes=(lv,xmas)=>(xmas?PET_XMAS:PET)[lv];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 export function patrol(pet,move,anims,route,o){
   const pts=route.pts, n=pts.length, speed=o.speed, pause=o.pause;

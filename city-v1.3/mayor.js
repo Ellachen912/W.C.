@@ -2,9 +2,9 @@
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
 import { addYardPet } from './ipad_assets.js';
-import { PET, patrol } from './mayor_pets.js?v=8';
+import { petRoutes, patrol } from './mayor_pets.js?v=n1210';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=35ef';
+import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=n1210';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';
@@ -195,21 +195,32 @@ function villa(lv){
       const cols=[BOUG,YEL,BOUG2,'#ff8f5a']; for(let i=0;i<4;i++) for(let j=0;j<4;j++) bloom(.043,cols[(i+j)%4],s*1.55-.15+i*.1,.2,1.9-.15+j*.1,true); }
   }
   if(lv===2||lv===3){ lemonTree(W/2+.9,front+.9,1.05); }
+  backHedge(3.62);   /* 12-10 家長：像市政廳一樣用樹籬隔開空間，只做六角形後面三面（前面不做，院子比較寬）；離房子、側翼、塔樓都留空隙 */
   if(mayorChristmasActive()) addMayorChristmas(lv);   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
 }
+
+/* 樹籬：和市政廳（buildings.js 的 hedge）同一種做法——一叢叢低多邊形灌木沿著邊排，深淺綠交錯，偶爾一朵小黃花 */
+function hedgeRow(x1,z1,x2,z2,h=.34,t=.28){
+  const length=Math.hypot(x2-x1,z2-z1), n=Math.max(2,Math.ceil(length/(t*.67))), colors=['#618e52','#557d47','#639754','#739e5f'];
+  for(let i=0;i<=n;i++){ const u=i/n, px=x1+(x2-x1)*u, pz=z1+(z2-z1)*u, phase=i*2.39996+x1;
+    const b=add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(colors[i%4],{flatShading:true,roughness:.94})));
+    b.position.set(px+Math.sin(phase)*t*.14,h*.48+Math.cos(phase)*h*.10,pz+Math.sin(phase*.83)*t*.14);
+    b.scale.set(t*(.55+(i%3)*.07),h*(.46+(i%4)*.04),t*(.56+(i%2)*.1)); b.rotation.y=phase;
+    if(i%4===1) sphere(.025,'#ffd166',px+.045,h*.85,pz+.055); } }
+function backHedge(Rh){ for(let i=3;i<6;i++){ const a1=i*Math.PI/3, a2=(i+1)*Math.PI/3; hedgeRow(Rh*Math.cos(a1),Rh*Math.sin(a1),Rh*Math.cos(a2),Rh*Math.sin(a2)); } }   // i=3 左後、4 正後、5 右後
 
 function cat(lv){
   const pet=new THREE.Group();
   ROOT.add(pet);
   const move=addYardPet(pet,'cat',.34);
-  patrol(pet,move,anims,PET[lv].cat,{speed:.07,pause:14,rest:.9});
+  patrol(pet,move,anims,petRoutes(lv,mayorChristmasActive()).cat,{speed:.07,pause:14,rest:.9});
 }
 
 function walkDog(lv){
   const pet=new THREE.Group();
   ROOT.add(pet);
   const move=addYardPet(pet,'dog',.40);
-  patrol(pet,move,anims,PET[lv].dog,{speed:.17,pause:3});
+  patrol(pet,move,anims,petRoutes(lv,mayorChristmasActive()).dog,{speed:.17,pause:3});
 }
 
 function onGround(fn){ const prev=ROOT, g=new THREE.Group(); g.position.y=.06; prev.add(g); setRoot(g); WALLN=0; fn(); setRoot(prev); }   // 抬到各區地面上（原本陷進地面，家長 23:45）
