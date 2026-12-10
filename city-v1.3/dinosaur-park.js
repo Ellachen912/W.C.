@@ -197,7 +197,8 @@ function pterosaur(lot) {
 function museum(lot,displayBase) {
   if(displayBase) ground(lot);
   { const c=hex(3.78); for(const i of [4,5]) hedgeRun(lot,c[i],c[(i+1)%6]); const [ax,az]=c[4],[bx,bz]=c[3]; hedgeRun(lot,[ax,az],[ax+(bx-ax)*.27,az+(bz-az)*.27]); }   // 西北角稍微轉彎一小段（家長 16:48）   // 12-05 家長：只有博物館後面（北、東北）用小樹叢；面向恐龍區那邊不放，才不擋通道
-  const plaster='#e7ae74', trim='#815747', glass='#3f8c82';
+  const plaster='#e7ae74', trim='#815747', glass=L.mat('#3f8c82',{roughness:.35});
+  glass.userData.night=true;   // 12-10 家長：窗戶燈優先——博物館的窗晚上要亮（night_glow.js 會換成暖黃）
   for(const side of [-1,1]) for(let i=0;i<6;i++){
     const x=side*(.83+i*.205), z=3.27-Math.max(0,Math.abs(x)-1.6)*.55;
     rock(lot,x,.19+(i%2)*.024,z,.16,.124,.15,i%2?'#72955e':'#8eac72');

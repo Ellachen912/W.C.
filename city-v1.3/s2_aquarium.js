@@ -98,6 +98,7 @@ export function drawAquarium() {
       duration = clip.duration;
       mixer.clipAction(marine?.clip ?? clip).play();
       exhibit.userData.aquarium = 'ready';
+      try { window.__ngLate && window.__ngLate(gltf.scene,'aquarium'); } catch (e) {}   // 12-10：模型載好後，一樓大廳玻璃補登記晚上的窗戶燈（night_glow.js）
     })
     .catch(error => {
       if (cancelled) return;

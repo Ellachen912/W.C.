@@ -99,6 +99,7 @@ function glassBlock(x,z,w,d,floors,fh=.62){ const MUL=[];
   rbox(w+.12,.14,d+.12,'#d9d6ce',x,0,z,.03); const H=.14+floors*fh;
   rbox(w,H-.14,d,GL.frame,x,.14,z,.03);
   const gm=mat(GL.glass,{roughness:.2,metalness:.15,emissive:0x1d3f66,emissiveIntensity:.15});
+  gm.userData.night=true;   // 12-10 家長：窗戶燈優先——醫院的玻璃帶晚上亮（night_glow.js）
   for(let f=0;f<floors;f++){ const y=.14+f*fh+.08, hh=fh-.16;
     rbox(w-.16,hh,d+.02,gm,x,y,z,.01); rbox(w+.02,hh,d-.16,gm,x,y,z,.01);              // 四面的玻璃帶（角落留淺灰框）
     rbox(w-.14,.035,d+.04,GL.line,x,y+hh-.02,z,.005); rbox(w+.04,.035,d-.14,GL.line,x,y+hh-.02,z,.005);
