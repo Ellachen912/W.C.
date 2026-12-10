@@ -15,6 +15,15 @@ const ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 const HEX = (x, z) => Math.min(3.78 - Math.abs(z) / Math.sqrt(3) - Math.abs(x), 3.45 - Math.abs(z));   // 離地塊邊緣多遠（<0 在外面）
 
 /* opts：zone（活動區 [x0,x1,z0,z1]）、obstacles（[[x,z,r],…] 要繞開的東西，例如樹幹） */
+// 12-10 家長：跑步時前兩腳一起、後兩腳一起（像兔子跳那樣的「彈跳步」），走路才是四腳交替
+// gait 0 站、1 走（對角交替）、2 跑（前後成對）；負的角度＝腳往前伸
+export function gaitLegs(gait, ph) {
+  const g = Math.min(1, gait), r = Math.max(0, Math.min(1, gait - 1)), w = Math.sin(ph) * .42 * g * (1 - r);
+  const fA = -Math.sin(ph) * .7 * r, bA = Math.sin(ph - .55) * .75 * r;
+  return { FL: w + fA, FR: -w + fA, BL: -w + bA, BR: w + bA,
+    rock: Math.sin(ph - 1.6) * .12 * r, lift: Math.abs(Math.sin(ph)) * .012 * g * (1 - r) + Math.max(0, Math.sin(ph - .3)) * .045 * r };
+}
+
 export function yardDog(root, anims, height, opts) {
   const pet = new THREE.Group(); pet.name = '市長家的小狗'; pet.userData.moving = true; root.add(pet);   // moving：perf.js 不要把小狗合併成不會動的一塊
   const Z = opts.zone, obs = opts.obstacles || [];   // Z＝活動區 [x0,x1,z0,z1]
@@ -139,19 +148,17 @@ export function yardDog(root, anims, height, opts) {
     }
     if (window.__dogPose) { Object.assign(T, window.__dogPose); moving = T.gait || 0; }   // 測試用：直接指定姿勢
     // 走路的腳步
-    T.gait = moving; const f = moving === 2 ? 13 : moving === 1 ? 7.5 : 0; P.ph += dt * f;
+    T.gait = moving; const f = moving === 2 ? 10.5 : moving === 1 ? 7.5 : 0; P.ph += dt * f;
     for (const k in P) if (k !== 'ph') P[k] += (T[k] - P[k]) * Math.min(1, dt * (k === 'spin' ? 3 : 7));
     pet.position.set(st.x, P.hop, st.z); pet.rotation.y = st.yaw + (st.mode === 'joy' ? Math.min(1, Math.max(0, (2.4 - st.t) / .8)) * Math.PI * 2 * (st.t < 2.4 && st.t > 1.6 ? 1 : 0) : 0);
     if (!rig) return;
-    const g = Math.min(1, P.gait), amp = (P.gait > 1.2 ? .62 : .42) * g, s = Math.sin(P.ph) * amp;
-    // 身體前後傾：坐（抬頭）、伏地邀玩（前低）；繞後腳附近轉，後腳踩在地上
+    const G = gaitLegs(P.gait, P.ph);
+    // 身體前後傾：坐（抬頭）、伏地邀玩（前低）、跑步的前後起伏；繞後腳附近轉，後腳踩在地上
     const pitch = -.42 * P.sit + .3 * P.bow, m = rig.model, pv = new THREE.Vector3(0, .12, -.2);
-    m.rotation.x = pitch; m.position.copy(pv).sub(pv.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), pitch)); m.position.y -= .1 * P.lie + Math.abs(Math.sin(P.ph)) * .012 * g;
+    m.rotation.x = pitch + G.rock; m.position.copy(pv).sub(pv.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), pitch + G.rock)); m.position.y += G.lift - .1 * P.lie;
     const leg = (o, base) => { if (o) o.rotation.x = base; };
-    leg(rig.FL, s - pitch * .9 * (1 - P.bow) - .9 * P.bow - 1.35 * P.lie - 1.15 * P.paw + Math.sin(P.ph * 0 + performance.now() / 180) * .25 * P.paw);
-    leg(rig.BR, s - .95 * P.sit - .25 * P.bow + 1.35 * P.lie);
-    leg(rig.FR, -s - pitch * .9 * (1 - P.bow) - .9 * P.bow - 1.35 * P.lie);
-    leg(rig.BL, -s - .95 * P.sit - .25 * P.bow + 1.35 * P.lie);
+    const fr = -pitch * .9 * (1 - P.bow) - .9 * P.bow - 1.35 * P.lie, br = -.95 * P.sit - .25 * P.bow + 1.35 * P.lie;
+    leg(rig.FL, G.FL + fr); leg(rig.FR, G.FR + fr); leg(rig.BL, G.BL + br); leg(rig.BR, G.BR + br);
     if (rig.head) { rig.head.rotation.set(P.hp - pitch * .6, P.hy, P.ht); }
     if (rig.tail) { tailPh += dt * (3 + P.wagF * .4); rig.tail.rotation.z = Math.sin(tailPh) * Math.min(P.wag, .35); }   // 12-10 家長：尾巴不要搖太快太大（相位累加，換動作時才不會突然甩很快）
   });
