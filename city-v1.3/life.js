@@ -342,7 +342,7 @@ export function initLife(ctx){
   const SIT_DROP=.125;
   const CS=(k,lv)=>{ const C=COURT[k]; if(C.seats) return {seats:C.seats(),yaw:C.yaw};
     const [bx,bz,r]=C.bench(lv), ux=Math.cos(r), uz=-Math.sin(r), fx=Math.sin(r), fz=Math.cos(r);
-    const seats=[-.14,.14].map(o=>[bx+ux*o,bz+uz*o]);
+    const seats=[-.14,.14].map(o=>[bx+ux*o+fx*.09,bz+uz*o+fz*.09]);   /* 12-10 家長：坐下時腳插進椅子 → 往椅子前緣挪 .09 */
     const ap=seats.map(([x,z])=>[x+fx*.45,z+fz*.45]);   /* 西邊座位的人先往外繞（z 大一點），兩人並排不擦撞 */
     return {seats,yaw:r,enter:[[[ap[0][0]*.55,3.35],ap[0]],[[(ap[1][0]-.2)/2,(ap[1][1]+3.25)/2],ap[1]]],leave:seats.map(([x,z])=>[[x+fx*.45,z+fz*.45]])}; };
   L.blockers.length=0; if(mayor) L.blockers.push(mayor.P.obj.position); if(avery) L.blockers.push(avery.P.obj.position);

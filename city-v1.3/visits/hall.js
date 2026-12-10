@@ -4,7 +4,8 @@ import { hallChristmasActive } from '../festival_hall_xmas.js?v=6';
 
 function benchVisit(x,z,yaw){
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
-  const seats=[-.14,.14].map(offset=>[x+Math.cos(yaw)*offset,z-fx*offset]);
+  const F=.09;   // 12-10 家長：市長、Avery 坐下時腳插進椅子 → 坐的位置往椅子前緣挪 .09，膝蓋才會超出椅面、小腿垂在前面
+  const seats=[-.14,.14].map(offset=>[x+Math.cos(yaw)*offset+fx*F,z-fx*offset+fz*F]);
   const approach=seats.map(([sx,sz])=>[sx+fx*.45,sz+fz*.45]);
   const lead=[
     [[approach[0][0]*.55,3.35],approach[0]],
