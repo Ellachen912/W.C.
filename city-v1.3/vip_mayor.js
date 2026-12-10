@@ -1,3 +1,5 @@
+import { create2027Headband } from './vip_2027_headband.js?v=glow1';
+import { countdownHeadwear } from './vip_countdown.js?v=1';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
@@ -14,7 +16,7 @@ import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYea
 
 const daily=MAYOR_DAILY_PALETTE;
 
-export function makeMayor({newYear=['cny','lantern'].includes(activeFestival()), christmas=activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
+export function makeMayor({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()), christmas=countdown||activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
 const mSkin=M('#f6c9ab',{roughness:.82}), mShirt=newYear?newYearFabric('pique'):christmas?mayorKnitMaterial():mayorDailyCotton(),
   mTrim=M(newYear?'#773d48':christmas?'#39482f':daily.trim,{roughness:.55}), mDenim=mayorDenimMaterial(),
   mInk=M('#25212a',{roughness:.48}), mLip=M('#a8523f');
@@ -270,9 +272,9 @@ const shades=new THREE.Group(); face.add(shades);
   const bridge=new THREE.CatmullRomCurve3([P(-.105,.05,HR*1.045),P(0,.075,HR*1.05),P(.105,.05,HR*1.045)]);
   add(shades,new THREE.TubeGeometry(bridge,12,.0075,8,false),mF); }
 
-  const headwear=newYear?createNewYearHeadband():christmas?createMayorChristmasHeadwear(christmasHat):cap;
-  cap.visible=!newYear&&!christmas;
-  if(newYear||christmas) face.add(headwear);
+  const headwear=countdown?create2027Headband():newYear?createNewYearHeadband():christmas?createMayorChristmasHeadwear(christmasHat):cap;
+  cap.visible=!countdown&&!newYear&&!christmas;
+  if(countdown||newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyeVariants.flatMap(v=>[v.eye,v.lid])];

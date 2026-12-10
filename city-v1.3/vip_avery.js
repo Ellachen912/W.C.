@@ -1,3 +1,5 @@
+import { create2027Headband } from './vip_2027_headband.js?v=glow1';
+import { countdownHeadwear } from './vip_countdown.js?v=1';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
@@ -12,7 +14,7 @@ import { createNewYearHeadband, createJupiterLantern } from './vip_mayor_new_yea
 import { averyNewYearClothes } from './vip_avery_new_year.js?v=matchedRed3';
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 
-export function makeAvery({newYear=['cny','lantern'].includes(activeFestival()),newYearHeadwear=dailyHolidayHeadwear('averyNewYearHeadwear',['clip','band']),christmas:festive=activeFestival()==='xmas',christmasHeadwear=dailyHolidayHeadwear('averyHeadwear',['bow','reindeer'])}={}){
+export function makeAvery({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()),newYearHeadwear=dailyHolidayHeadwear('averyNewYearHeadwear',['clip','band']),christmas:festive=countdown||activeFestival()==='xmas',christmasHeadwear=dailyHolidayHeadwear('averyHeadwear',['bow','reindeer'])}={}){
 const christmas=newYear?averyNewYearClothes():festive?averyChristmasClothes():null;
 const mSkin=M('#f2c4a2',{roughness:.6})   /* 家長 11-27 12:54：原本 #ffdcc6 太白，改成居民清單的膚色 */, mHair=M('#503b32',{roughness:.78,side:THREE.DoubleSide}),
   mInk=M('#22202a',{roughness:.3}), mLip=M('#c0604f'),
@@ -98,7 +100,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   band.visible=!newYear&&!festive&&ear==='兔耳';
   clip.visible=!newYear&&!festive&&ear==='兔夾';
   let headwear=band.visible?band:clip;
-  const newYearBand=newYear?createNewYearHeadband():null;
+  const newYearBand=countdown?create2027Headband():newYear?createNewYearHeadband():null;
   let newYearClip;
   if(newYear){
     face.add(newYearBand);
@@ -114,7 +116,8 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
     newYearClip.visible=newYearHeadwear!=='band';
     headwear=newYearHeadwear==='band'?newYearBand:newYearClip;
   }
-  if(!newYear&&festive){
+  if(countdown){face.add(newYearBand);band.visible=false;clip.visible=false;headwear=newYearBand;}
+  if(!countdown&&!newYear&&festive){
     if(christmasHeadwear==='reindeer'){
       headwear=createMayorChristmasHeadwear('reindeer');
       headwear.scale.set(1.05,1,1.04);
