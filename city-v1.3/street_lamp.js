@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 
 const IRON = '#2f3d38', IRON_HI = '#3f504a', GOLD = '#c9a55a';
-const WARM_GLASS = new THREE.Color('#ffb661'), WARM_GLOW = '#ffb35c';   // 暖黃（不要白光）
+const WARM_GLASS = new THREE.Color('#ffd9a8'), WARM_GLOW = '#ffe0b8';   // 12-10 家長：不要太黃、自然一點，像球場外牆小窗那種淡淡的暖米色光（也不要白光）
+const GLASS_DAY = new THREE.Color('#eef5f8'), GLASS_NIGHT = new THREE.Color('#fff2de');   // 白天：乾淨的透明玻璃（家長：原本白天看起來髒髒的）
 
 let GLOW_TEX = null, POOL_TEX = null;
 function radial(stops, size = 128) {
@@ -19,8 +20,8 @@ function radial(stops, size = 128) {
   for (const [o, col] of stops) gr.addColorStop(o, col);
   g.fillStyle = gr; g.fillRect(0, 0, size, size); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const glowTex = () => GLOW_TEX || (GLOW_TEX = radial([[0, 'rgba(255,200,120,1)'], [.25, 'rgba(255,175,90,.55)'], [.6, 'rgba(255,155,70,.16)'], [1, 'rgba(255,150,60,0)']]));
-const poolTex = () => POOL_TEX || (POOL_TEX = radial([[0, 'rgba(255,200,130,1)'], [.45, 'rgba(255,180,100,.45)'], [1, 'rgba(255,160,80,0)']]));
+const glowTex = () => GLOW_TEX || (GLOW_TEX = radial([[0, 'rgba(255,236,205,1)'], [.25, 'rgba(255,222,180,.55)'], [.6, 'rgba(255,210,160,.16)'], [1, 'rgba(255,205,150,0)']]));
+const poolTex = () => POOL_TEX || (POOL_TEX = radial([[0, 'rgba(255,230,195,1)'], [.45, 'rgba(255,215,170,.45)'], [1, 'rgba(255,205,150,0)']]));
 
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: .35, ...o });
 function lathe(pts, mat, seg = 28) { return new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), mat); }
@@ -43,10 +44,10 @@ export function makeStreetLamp(opt = {}) {
 
   // 燈籠：四面玻璃（下窄上寬），金色窗框
   const y0 = .995, h = .19, rB = .058, rT = .082;
-  const glassMat = new THREE.MeshStandardMaterial({ color: '#ffdcaa', emissive: WARM_GLASS.clone(), emissiveIntensity: 0, roughness: .2, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false });
+  const glassMat = new THREE.MeshStandardMaterial({ color: GLASS_DAY.clone(), emissive: WARM_GLASS.clone(), emissiveIntensity: 0, roughness: .08, metalness: 0, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false });
   glassMat.userData.night = true; glassMat.userData.keep = true;
   const glass = new THREE.Mesh(new THREE.CylinderGeometry(rT * .97, rB * .97, h, 4, 1, true), glassMat); glass.rotation.y = Math.PI / 4; glass.position.y = y0 + h / 2; g.add(glass);
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(.018, .022, .06, 12), new THREE.MeshStandardMaterial({ color: '#fff1c8', emissive: new THREE.Color('#ffc46a'), emissiveIntensity: .2 }));
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(.018, .022, .06, 12), new THREE.MeshStandardMaterial({ color: '#fbf7ef', emissive: new THREE.Color('#ffd9a8'), emissiveIntensity: 0, roughness: .4 }));
   core.position.y = y0 + .06; g.add(core);
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2;   // 四根角柱
     const p0 = new THREE.Vector3(Math.cos(a) * rB, y0, Math.sin(a) * rB), p1 = new THREE.Vector3(Math.cos(a) * rT, y0 + h, Math.sin(a) * rT);
@@ -69,8 +70,8 @@ export function makeStreetLamp(opt = {}) {
   const strength = { glow: .55, pool: .32, glass: 1.1 };   // 淡淡的：光暈 55%、光池 32%
   function setNight(k, mul = 1) {
     k = Math.max(0, Math.min(1, k));
-    glassMat.emissiveIntensity = strength.glass * k; glassMat.opacity = .55 + .3 * k;
-    core.material.emissiveIntensity = .2 + 1.4 * k;
+    glassMat.emissiveIntensity = strength.glass * k; glassMat.opacity = .35 + .5 * k; glassMat.color.copy(GLASS_DAY).lerp(GLASS_NIGHT, k);
+    core.material.emissiveIntensity = 1.4 * k;
     glowMat.opacity = strength.glow * k * mul; poolMat.opacity = strength.pool * k * mul;
     glow.visible = pool.visible = k > .01;
   }
