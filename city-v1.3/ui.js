@@ -3,7 +3,7 @@ import {EXPLORE,complete} from './explore.js';
    3D 場景的東西（鏡頭、畫建築、拍照）由 index.html 透過 initUI 傳進來。 */
 import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
-  movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
+  movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=plz1';
 import { TEXT } from './texts.js?v=orchardPear1';
 import { duck, HAS } from './ambient.js?v=32';
 import { ZY } from './zy.js?v=dog1';

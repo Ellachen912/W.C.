@@ -14,8 +14,8 @@ import { makeMayor, makeAvery } from './people_vip.js?v=up1210';
 import { festivalLines } from './festival_talk.js?v=2efg';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=6ef';
 import { activeFestival } from './festival.js?v=1ef';
-import { createVisits } from './visit.js?v=dog1';   /* 11-27 A-0：人物進建築 */
-import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=sb5';
+import { createVisits } from './visit.js?v=plz1';   /* 11-27 A-0：人物進建築 */
+import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=plz1';
 
 const loader=new GLTFLoader();
 let PACK=null;
