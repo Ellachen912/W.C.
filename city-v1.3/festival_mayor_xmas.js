@@ -239,6 +239,11 @@ export function buildSleigh() {
 }
 
 /* ---------- 各級的尺寸（照 mayor.js villa()） ---------- */
+/* 雪橇隊的位置和方向（mayor.js 的小狗也用它來繞開雪橇） */
+const H = a => Math.atan2(-Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));   // 車頭方向：從 +z（朝街道）往 +x 偏 a 度
+export function sleighPose(lv) {   /* 12-10 家長畫箭頭：Lv3、Lv4 麋鹿再朝街道一點（30°→15°） */
+  return ({ 1: [-2.0, 1.1, H(30)], 2: XMAS_SLEIGH_LV2 === 'b' ? [1.55, 1.6, H(-17)] : [-1.85, 1.3, H(30)], 3: [-1.85, 1.35, H(15)], 4: [-1.85, 1.4, H(15)], 5: [-1.65, 2.7, -.6435] })[lv];
+}
 export function addMayorChristmas(lv) {
   const W = lv >= 5 ? 2.8 : 2.4, D = 1.7, cz = -.9, front = cz + D / 2;
   const top1 = .26 + 1.0, topM = lv >= 3 ? top1 + .9 : top1;
@@ -285,7 +290,7 @@ export function addMayorChristmas(lv) {
     let g = Math.min(path, door);
     /* 12-09 家長：積雪蓋住市長和 Avery 的腳 → 他們走的路線（visits/mayor.js 的 approach）沿線挖掉一條走道，邊緣自然變薄 */
     for (let i = 0; i + 1 < WALK.length; i++) g = Math.min(g, segDist(x, z, WALK[i], WALK[i + 1]) - .34);
-    for (const rt of [PET[lv].cat, PET[lv].dog]) for (let i = 0; i + 1 < rt.pts.length; i++) g = Math.min(g, segDist(x, z, rt.pts[i], rt.pts[i + 1]) - .3);   // 貓、狗的散步路線（mayor_pets.js）
+    for (const rt of [PET[lv].dog]) for (let i = 0; i + 1 < rt.pts.length; i++) g = Math.min(g, segDist(x, z, rt.pts[i], rt.pts[i + 1]) - .3);   // 貓、狗的散步路線（mayor_pets.js）
     if (lv >= 2) {
       g = Math.min(g, outCircle(0, 2.0, r0 + .14)(x, z));                      // 噴水池
       const wx = -(W / 2 + .55);
@@ -311,8 +316,7 @@ export function addMayorChristmas(lv) {
      Lv1 靠房子（門口左邊）、Lv2～4 在拱廊前面、Lv5 院子很滿，斜著放在前面左下的空地 */
   /* 12-10 家長畫線：Lv1–4 雪橇隊斜放——雪橇在後、靠房子左邊，麋鹿往前、斜斜朝步道和街道（約往右偏 30 度）。
      Lv2 有兩個方案給家長選：a＝步道左邊（同 Lv3）；b＝右邊燈飾樹附近（不在樹下），方向照家長在右邊畫的線（朝前、稍微往步道偏）。 */
-  const H = a => Math.atan2(-Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));   // 車頭方向：從 +z（朝街道）往 +x 偏 a 度
-  const [sx, sz, sr] = ({ 1: [-2.0, 1.1, H(30)], 2: XMAS_SLEIGH_LV2 === 'b' ? [1.55, 1.6, H(-17)] : [-1.85, 1.3, H(30)], 3: [-1.85, 1.35, H(30)], 4: [-1.85, 1.4, H(30)], 5: [-1.65, 2.7, -.6435] })[lv];   /* Lv5：左前方；它擋住「大門→涼亭」和繞噴水池的路線，所以聖誕期間 Lv5 不走涼亭那條路線（見 visits/mayor.js、life.js COURT.mayor） */ 
+  const [sx, sz, sr] = sleighPose(lv);   /* Lv5：左前方；它擋住「大門→涼亭」和繞噴水池的路線，所以聖誕期間 Lv5 不走涼亭那條路線（見 visits/mayor.js、life.js COURT.mayor） */ 
   const rig = new THREE.Group(); rig.name = '雪橇隊'; rig.position.set(sx, .035, sz); rig.rotation.y = sr; ROOT.add(rig);
   const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh); fillSleighGifts(sleigh, lv);   // 禮物抄市民廣場的，越高級越多，Lv5 堆滿
   addReindeerTeam(rig);

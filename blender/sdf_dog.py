@@ -29,13 +29,17 @@ add('torso', TAN, ellipsoid((0, .43, -.03), (.19, .18, .29)), .0)
 add('chest', CREAM, ellipsoid((0, .41, .17), (.145, .16, .12)), .07)
 add('belly', CREAM, ellipsoid((0, .33, -.03), (.13, .075, .22)), .05)
 add('neck', TAN, capsule((0, .50, .16), (0, .63, .24), .12), .07)
-add('head', TAN, ellipsoid((0, .75, .27), (.205, .18, .18)), .07)
+v, n, c, f = build(P, (-.32, .2, -.42), (.32, .80, .40), STEP, tau=.01)   # 身體（不含頭）
+BODY0 = (v, n, c, f)
+# 頭另外一塊（原點在脖子上端），遊戲裡可以抬頭、歪頭、低頭聞；脖子伸進頭裡，轉的時候不會露縫
+P = []
+add('head', TAN, ellipsoid((0, .75, .27), (.205, .18, .18)), .0)
 add('muzzle', CREAM, ellipsoid((0, .675, .425), (.105, .078, .095)), .05)
 for s in (-1, 1):
     add('cheek', CREAM, ellipsoid((s * .105, .672, .355), (.075, .062, .065)), .05)
     add('brow', CREAM, ellipsoid((s * .065, .835, .405), (.024, .016, .014)), .015)   # 柴犬的白眉點
     add('ear', TAN, flat(capsule((s * .10, .84, .25), (s * .15, 1.01, .245), .088, .010), (s * .125, .92, .25), .5), .05)   # 三角形、前後扁的立耳
-v, n, c, f = build(P, (-.32, .2, -.42), (.32, 1.06, .58), STEP, tau=.01)
+v, n, c, f = build(P, (-.26, .55, .05), (.26, 1.06, .58), STEP, tau=.01)
 
 # 臉：大黑眼睛＋白色高光、黑鼻子、微笑；耳朵內側粉色；紅項圈＋金色名牌
 D = []
@@ -50,9 +54,9 @@ for i in range(15):
     z = .425 + .095 * np.sqrt(max(1 - (x / .105) ** 2 - ((y - .675) / .078) ** 2, 0)) + .003
     pts.append((x, y, z))
 D += [tube(pts, .0055, '#7a4a3a')]
-D += [uv_torus((0, .565, .205), .118, .022, RED, nu=36, nv=8)]
-D += [uv_ellipsoid((0, .515, .315), (.03, .03, .012), GOLD, nu=10, nv=8)]
-BODY = merge((v, n, c, f), *D); BODY[0][:, 1] += DY
+HEAD_AT = np.array([0, .62, .22])
+HEAD = merge((v, n, c, f), *D); HEAD[0][:] -= HEAD_AT
+BODY = merge(BODY0, uv_torus((0, .565, .205), .118, .022, RED, nu=36, nv=8), uv_ellipsoid((0, .515, .315), (.03, .03, .012), GOLD, nu=10, nv=8)); BODY[0][:, 1] += DY
 
 # ---------- 腿（各自一塊，原點在髖關節） ----------
 LEG_TOP = .36 + DY
@@ -117,7 +121,7 @@ def write(path, nodes):
         fh.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(blob))); fh.write(struct.pack('<II', len(js), 0x4E4F534A)); fh.write(js)
         fh.write(struct.pack('<II', len(blob), 0x004E4942)); fh.write(blob)
 
-nodes = [('body', BODY, (0, 0, 0)), ('tail', TAIL, TAIL_AT)] + [(k, LEG, h) for k, h in HIPS.items()]
+nodes = [('body', BODY, (0, 0, 0)), ('head', HEAD, (HEAD_AT[0], HEAD_AT[1] + DY, HEAD_AT[2])), ('tail', TAIL, TAIL_AT)] + [(k, LEG, h) for k, h in HIPS.items()]
 write(OUT, nodes)
 tri = sum(len(m[3]) for _, m, _ in nodes)
 print('toy dog', tri, 'tris', os.path.getsize(OUT) // 1024, 'KB')
