@@ -9,8 +9,8 @@ import os, sys, json, struct, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sdf_balloon import Part, ellipsoid, capsule, build, uv_ellipsoid, uv_torus, tube, merge, srgb
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city-v1.3', 'models', 'ipad-pets', 'toy-dog.glb')
-TAN, CREAM, INK, PINK, RED, GOLD = '#e6a466', '#f7e9d2', '#2d2420', '#f0b3a3', '#d9534f', '#f2c14e'
+OUT = os.environ.get('DOG_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city-v1.3', 'models', 'ipad-pets', 'toy-dog.glb')
+TAN, CREAM, INK, PINK, RED, GOLD = '#e29a5a', '#f7e9d2', '#2d2420', '#f0b3a3', '#d9534f', '#f2c14e'
 STEP = .0165
 DY = -.06   # 整隻身體往下移：腿短一點、比較圓胖可愛
 
@@ -33,64 +33,27 @@ v, n, c, f = build(P, (-.32, .2, -.42), (.32, .80, .40), STEP, tau=.01)   # 身�
 BODY0 = (v, n, c, f)
 # 頭另外一塊（原點在脖子上端），遊戲裡可以抬頭、歪頭、低頭聞；脖子伸進頭裡，轉的時候不會露縫
 P = []
-# 12-10 家長給的參考圖：頭更圓更寬、口鼻短、下半臉和兩頰白色蓬蓬的、白眉點、大圓眼睛、微笑、粉紅腮紅、耳朵內側奶油色
-add('head', TAN, ellipsoid((0, .75, .27), (.228, .192, .186)), .0)
-add('muzzle', CREAM, ellipsoid((0, .672, .405), (.108, .074, .085)), .05)
-add('chin', CREAM, ellipsoid((0, .632, .34), (.13, .055, .09)), .05)
+add('head', TAN, ellipsoid((0, .75, .27), (.205, .18, .18)), .0)
+add('muzzle', CREAM, ellipsoid((0, .675, .425), (.105, .078, .095)), .05)
 for s in (-1, 1):
-    add('cheek', CREAM, ellipsoid((s * .118, .688, .345), (.10, .082, .08)), .05)   # 兩頰蓬蓬的白毛
-    add('brow', CREAM, ellipsoid((s * .07, .842, .418), (.03, .02, .012)), .006)   # 柴犬的白眉點（麻呂眉）
-    add('ear', TAN, flat(capsule((s * .112, .855, .245), (s * .168, 1.0, .238), .086, .014), (s * .14, .925, .245), .5), .05)   # 立耳：三角形、尖端圓一點、稍微往外張
-v, n, c, f = build(P, (-.28, .55, .05), (.28, 1.06, .58), STEP, tau=.01)
+    add('cheek', CREAM, ellipsoid((s * .105, .672, .355), (.075, .062, .065)), .05)
+    add('brow', CREAM, ellipsoid((s * .065, .835, .405), (.024, .016, .014)), .015)   # 柴犬的白眉點
+    add('ear', TAN, flat(capsule((s * .10, .84, .25), (s * .15, 1.01, .245), .088, .010), (s * .125, .92, .25), .5), .05)   # 三角形、前後扁的立耳
+v, n, c, f = build(P, (-.26, .55, .05), (.26, 1.06, .58), STEP, tau=.01)
 
-def surf(x, y):
-    """頭的表面：(x, y) 正前方那一點的 z 和法線（貼眼睛、腮紅、嘴巴用）"""
-    d = (v[:, 0] - x) ** 2 + (v[:, 1] - y) ** 2; m = (d < .012 ** 2) & (v[:, 2] > .2)
-    i = np.where(m)[0][np.argmax(v[m, 2])]; return v[i, 2], n[i] / np.linalg.norm(n[i])
-def facing(nr):
-    """讓貼片的「厚度方向」對準表面法線"""
-    ay = np.arctan2(nr[0], nr[2]); ax = -np.arcsin(np.clip(nr[1], -1, 1))
-    best = None
-    for sx in (1, -1):
-        for sy in (1, -1):
-            R = np.array(__import__('sdf_balloon')._R((sx * ax, sy * ay, 0)))
-            z = np.array([0, 0, 1.]) @ R.T; e = np.dot(z, nr)
-            if best is None or e > best[0]: best = (e, (sx * ax, sy * ay, 0))
-    return best[1]
-def decal(x, y, r, col, lift=0., nu=16, nv=10):
-    z, nr = surf(x, y); c = np.array([x, y, z]) + nr * (lift - r[2] * .35)
-    return uv_ellipsoid(c, r, col, rot=facing(nr), nu=nu, nv=nv)
-
+# 臉：大黑眼睛＋白色高光、黑鼻子、微笑；耳朵內側粉色；紅項圈＋金色名牌
 D = []
-BLUSH, EARIN = '#f4a9a0', '#f8e2d2'
 for s in (-1, 1):
-    D += [decal(s * .084, .762, (.036, .037, .02), INK, lift=.004, nu=18, nv=12)]             # 大圓眼睛
-    D += [decal(s * .076, .778, (.012, .013, .006), '#ffffff', lift=.013, nu=10, nv=6)]      # 大高光
-    D += [decal(s * .093, .748, (.006, .006, .004), '#ffffff', lift=.012, nu=8, nv=5)]       # 小高光
-    D += [decal(s * .148, .69, (.032, .022, .006), BLUSH, lift=.002, nu=14, nv=8)]          # 腮紅
-    D += [uv_ellipsoid((s * .136, .915, .27), (.04, .062, .008), EARIN, rot=(0, 0, -s * .33), nu=12, nv=8)]   # 耳朵內側（奶油色）
-D += [decal(0, .698, (.036, .025, .021), INK, lift=.004, nu=14, nv=10)]                          # 小黑鼻子
-# 嘴巴：鼻子下一小段，再往兩邊彎上去的微笑
-def mouth_pts(xs, ys):
-    out = []
-    for x, y in zip(xs, ys):
-        z, nr = surf(x, y); out.append(tuple(np.array([x, y, z]) + nr * .003))
-    return out
-# 12-10 家長：狗的嘴巴有特別的弧度，不是單純微笑。照參考圖和畫狗的教學：
-#   鼻子下面先一小段直線（人中），到底分成兩邊（像倒過來的 Y），
-#   每一邊順著口鼻鼓起來的地方往外、稍微往下彎，再繞上去到臉頰，嘴角有一個往回勾的小彎（嘴角的口袋）
-def spline(P, k=8):
-    P = np.array(P, float); P = np.vstack([P[0], P, P[-1]]); out = []
-    for i in range(1, len(P) - 2):
-        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
-        for t in np.linspace(0, 1, k, endpoint=False):
-            out.append(.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-    out.append(P[-2]); return np.array(out)
-LIP = '#5e3529'
-D += [tube(mouth_pts([0, 0], [.678, .657]), .0045, LIP)]                                    # 人中
-for s in (-1, 1):
-    C = spline([(0, .657), (.016, .650), (.034, .647), (.055, .650), (.072, .658), (.082, .666), (.083, .672)])
-    D += [tube(mouth_pts(s * C[:, 0], C[:, 1]), .0045, LIP)]
+    D += [uv_ellipsoid((s * .074, .772, .445), (.030, .035, .016), INK, nu=14, nv=10)]
+    D += [uv_ellipsoid((s * .068, .785, .458), (.009, .010, .005), '#ffffff', nu=8, nv=6)]
+    D += [uv_ellipsoid((s * .122, .905, .272), (.036, .066, .008), PINK, rot=(0, 0, -s * .29), nu=12, nv=8)]   # 耳朵內側（貼在耳朵正面）
+D += [uv_ellipsoid((0, .695, .52), (.036, .026, .022), INK, nu=14, nv=10)]
+pts = []
+for i in range(15):
+    t = (i - 7) / 7.0; x = t * .045; y = .652 + .012 * t * t
+    z = .425 + .095 * np.sqrt(max(1 - (x / .105) ** 2 - ((y - .675) / .078) ** 2, 0)) + .003
+    pts.append((x, y, z))
+D += [tube(pts, .0055, '#7a4a3a')]
 HEAD_AT = np.array([0, .62, .22])
 HEAD = merge((v, n, c, f), *D); HEAD[0][:] -= HEAD_AT
 BODY = merge(BODY0, uv_torus((0, .565, .205), .118, .022, RED, nu=36, nv=8), uv_ellipsoid((0, .515, .315), (.03, .03, .012), GOLD, nu=10, nv=8)); BODY[0][:, 1] += DY
