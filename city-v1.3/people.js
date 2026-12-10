@@ -3,6 +3,7 @@
 import { makeHeldVisitBalloon } from './visit-balloon.js';
 import {keeperHat} from "./keeper-hat.js";
 import * as THREE from 'three';
+import { activeFestival } from './festival.js?v=1ef';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:0,...o});
@@ -159,6 +160,15 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
     add(g,new THREE.SphereGeometry(HR*.62,9,7),mChef,[0,HR*.62,0],[0,0,0],[1,.85,1]);
     for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(g,new THREE.SphereGeometry(HR*.42,8,6),mChef,[Math.cos(a)*HR*.52,HR*.5,Math.sin(a)*HR*.52],[0,0,0],[1,.9,1]); }
     A['廚師帽']=[g]; }
+  // 聖誕帽（家長 12-11）：只在聖誕跨年期間，沒戴職業帽的居民會戴；紅色軟帽、白色一圈帽簷、尖端彎下來有白色毛球
+  { const g=new THREE.Group(); g.position.y=HR*.52; g.rotation.x=-.12; head.add(g);
+    const red=M('#c4262e',{roughness:.85}), wh=M('#f6f1e6',{roughness:.9});
+    add(g,new THREE.TorusGeometry(HR*1.0,HR*.24,10,26),wh,[0,0,0],[Math.PI/2,0,0],[1,.92,1]);
+    add(g,new THREE.CylinderGeometry(HR*.55,HR*.95,HR*.8,18),red,[0,HR*.4,0]);
+    const tip=new THREE.Group(); tip.position.set(0,HR*.78,0); tip.rotation.z=-.75; g.add(tip);
+    add(tip,new THREE.CylinderGeometry(HR*.1,HR*.55,HR*.8,16),red,[0,HR*.32,0]);
+    add(tip,new THREE.SphereGeometry(HR*.2,10,8),wh,[0,HR*.76,0]);
+    A['聖誕帽']=[g]; }
   // 白袍：白色長外套，從肩膀蓋到大腿，前面一條開襟、兩顆扣子、一個口袋；袖子也變白
   { const g=new THREE.Group(); body.add(g);
     const pts=[[.07*B,.34*H],[.105*B,.315*H],[.13*B,.27*H],[.142*B,.2*H],[.146*B,.12],[.152*B,.03],[.156*B,-.035]].map(([x,y])=>new THREE.Vector2(x+.008,y));
@@ -450,7 +460,8 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
 /* 家長 11-27：斗笠不再當一般居民的配件（農夫的工作服才戴）；職業服裝取自 GitHub residents-professions-v9（b55cd163）：太空人、船長、列車長、畫家、農夫、牧場主人、老師 */
 function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗','氣球']:['無','菜籃','拐杖','背包','遛狗','嬰兒車','領巾','清潔隊員','警察','醫生','護士','消防員','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師','飼育員']; if(!ok.includes(k)) k='無';   // 小孩只能小黃帽＋書包，大人不行
   const vis=new Set(d.acc[k]||[]); for(const arr of Object.values(d.acc)) for(const o of arr) o.visible=vis.has(o);
-  d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','飼育員'].includes(k); d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
+  d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','飼育員'].includes(k);
+  if(activeFestival()==='xmas'&&!d.hat){ for(const o of d.acc['聖誕帽']) o.visible=true; d.hat=true; } d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
   for(const m of d.sleeves) m.material=k==='醫生'?mCoat:d.mats.mTop;
   // 制服一律穿褲子（男女都一樣）
   const uni=!!UNI[k], P=uni||!d.pantsTop?d.legsP:d.legsN;
