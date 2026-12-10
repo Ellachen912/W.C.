@@ -67,7 +67,7 @@ export function makeStreetLamp(opt = {}) {
 
   g.traverse(o => { if (o.isMesh && o !== pool) o.castShadow = true; });
   g.scale.setScalar(S);
-  const strength = { glow: .55, pool: .32, glass: 1.1 };   // 淡淡的：光暈 55%、光池 32%
+  const strength = { glow: .88, pool: .51, glass: 1.1 };   // 12-10 家長：亮度調到 160%（光暈 .55→.88、光池 .32→.51）
   function setNight(k, mul = 1) {
     k = Math.max(0, Math.min(1, k));
     glassMat.emissiveIntensity = strength.glass * k; glassMat.opacity = .35 + .5 * k; glassMat.color.copy(GLASS_DAY).lerp(GLASS_NIGHT, k);
