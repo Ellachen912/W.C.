@@ -903,26 +903,49 @@ function flyStep(dt){ if(!fly) return;
 /* 12-08 家長：卡片打開時，算出「沒被卡片、上面標題、下面按鈕擋到」的空間，把建築整棟放進去（太大就縮小） */
 const probe=new THREE.PerspectiveCamera(); let cf=null; const cfV=new THREE.Vector3();
 function lotBox(pid){ const g=groupOf[pid], B=curB(), r=B[pid]; if(!g||!r) return null; const p=plotPos(pid,r), two=TYPES[r.t]&&TYPES[r.t].size===2, R=two?8.6:(PLOTS[pid]?.half&&TYPES[r.t]?.size!=='full'?2.6:4.3);
-  const b=new THREE.Box3(), ob=new THREE.Box3(); g.traverse(o=>{ if(!o.isMesh||!o.visible||o.isSprite) return; ob.setFromObject(o,false); if(ob.max.y-ob.min.y<.25&&ob.max.y<.4) return; b.union(ob); });   // 地面、草皮這種扁平的不算，只框建築本身
+  const b=new THREE.Box3(), ob=new THREE.Box3(); const parts=[]; g.traverse(o=>{ if(!o.isMesh||!o.visible||o.isSprite) return; ob.setFromObject(o,false); if(ob.max.y-ob.min.y<.25&&ob.max.y<.4) return; b.union(ob); parts.push(ob.clone()); }); b.parts=parts;   // 地面、草皮這種扁平的不算，只框建築本身
   if(b.isEmpty()) b.setFromCenterAndSize(new THREE.Vector3(p.x,1,p.z),new THREE.Vector3(3,2,3));
-  b.min.x=Math.max(b.min.x,p.x-R); b.max.x=Math.min(b.max.x,p.x+R); b.min.z=Math.max(b.min.z,p.z-R); b.max.z=Math.min(b.max.z,p.z+R); b.min.y=Math.max(b.min.y,0); b.max.y=Math.min(b.max.y,9.5); return b; }
+  b.min.x=Math.max(b.min.x,p.x-R); b.max.x=Math.min(b.max.x,p.x+R); b.min.z=Math.max(b.min.z,p.z-R); b.max.z=Math.min(b.max.z,p.z+R); b.min.y=Math.max(b.min.y,0); b.max.y=Math.min(b.max.y,9.5);
+  if(b.parts) for(const q of b.parts) q.intersect(b);   // 每個零件各自的框（比整個大框貼身，建築不會被縮得太小）
+  return b; }
 window.__lotBox=lotBox;
-function cardFrameTick(dt){ const sh=document.getElementById('sheet'); const pid=sh.classList.contains('on')&&sh.dataset.pid;
-  if(!pid||!groupOf[pid]){ if(cf){ cf=null; camera.clearViewOffset(); camera.updateProjectionMatrix(); } return; }
-  if(!cf||cf.pid!==pid){ const box=lotBox(pid); if(!box) return; cf={pid,box,z:camera.zoom,ox:camera.view&&camera.view.enabled?camera.view.offsetX:0,oy:camera.view&&camera.view.enabled?camera.view.offsetY:0}; }
-  const W=innerWidth,H=innerHeight, sr=sh.getBoundingClientRect(), top=document.querySelector('.top').getBoundingClientRect().bottom+8, dock=document.querySelector('.dock').getBoundingClientRect().top-8;
+/* 12-10 家長：卡片打開時縮放、或佔兩格的建築，整棟明顯變形（大 BUG）。
+   原因：舊做法每一格用 camera.zoom（最低 .3，等於把鏡頭變成超廣角）和 setViewOffset（偏軸）把建築塞進空位，越縮越像魚眼。
+   新做法：鏡頭的視角、比例都不動，只算一次「鏡頭要退多遠、往哪裡挪」讓整棟落在沒被卡片擋住的空間，用原本的飛行慢慢過去；
+   之後小朋友縮放、旋轉都是正常的鏡頭，不會再變形。 */
+const fitR=new THREE.Vector3(), fitU=new THREE.Vector3(), fitC=new THREE.Vector3(), fitD=new THREE.Vector3();
+function cardFreeRect(sh){ const W=innerWidth,H=innerHeight, sr=sh.getBoundingClientRect(), top=document.querySelector('.top').getBoundingClientRect().bottom+8, dock=document.querySelector('.dock').getBoundingClientRect().top-8;
   let fx0,fx1,fy0,fy1;
   if(sh.classList.contains('side')){ fx0=sr.right+14; fx1=W-(TM.on?96:16); fy0=top; fy1=dock; }
   else { fx0=14; fx1=W-14; fy0=top; fy1=sr.top-10; }
-  if(fx1-fx0<80||fy1-fy0<80) return;
-  probe.fov=camera.fov; probe.aspect=camera.aspect; probe.near=camera.near; probe.far=camera.far; probe.position.copy(camera.position); probe.quaternion.copy(camera.quaternion); probe.updateMatrixWorld(); probe.updateProjectionMatrix();
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const b=cf.box;
-  for(let i=0;i<8;i++){ cfV.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(probe); x0=Math.min(x0,cfV.x); x1=Math.max(x1,cfV.x); y0=Math.min(y0,cfV.y); y1=Math.max(y1,cfV.y); }
-  const pw=(x1-x0)/2*W, ph=(y1-y0)/2*H, cx=(x0+x1)/2, cy=(y0+y1)/2;
-  const z=THREE.MathUtils.clamp(Math.min(1,(fx1-fx0)*.94/pw,(fy1-fy0)*.92/ph),.3,1);
-  const ox=W/2+z*cx*W/2-(fx0+fx1)/2, oy=H/2-z*cy*H/2-(fy0+fy1)/2;
-  const k=1-Math.exp(-(dt||.016)*7); cf.z+=(z-cf.z)*k; cf.ox+=(ox-cf.ox)*k; cf.oy+=(oy-cf.oy)*k;
-  camera.setViewOffset(W,H,cf.ox,cf.oy,W,H); camera.updateProjectionMatrix(); }   // 縮放（cf.z）在下面跟直升機／船的拉遠一起乘上去
+  if(fx1-fx0<80||fy1-fy0<80) return null;
+  return {nx:(fx0+fx1)/W-1, ny:1-(fy0+fy1)/H, hx:(fx1-fx0)/W*.92, hy:(fy1-fy0)/H*.9}; }   // NDC：中心和半寬、半高（留一點邊）
+function cardFitPose(box,dir,fr){ box.getCenter(fitC); fitD.copy(dir).normalize();
+  let d=Math.max(4,camera.position.distanceTo(controls.target));
+  probe.fov=camera.fov; probe.aspect=camera.aspect; probe.near=.1; probe.far=2000; probe.zoom=1; probe.clearViewOffset(); probe.updateProjectionMatrix();
+  let x0,x1,y0,y1;
+  const shoot=()=>{ probe.position.copy(fitC).addScaledVector(fitD,d); probe.lookAt(fitC); probe.updateMatrixWorld();
+    x0=1e9;x1=-1e9;y0=1e9;y1=-1e9; const L=box.parts&&box.parts.length?box.parts:[box];
+    for(const q of L){ if(q.isEmpty()) continue; for(let i=0;i<8;i++){ cfV.set(i&1?q.max.x:q.min.x,i&2?q.max.y:q.min.y,i&4?q.max.z:q.min.z).project(probe); x0=Math.min(x0,cfV.x); x1=Math.max(x1,cfV.x); y0=Math.min(y0,cfV.y); y1=Math.max(y1,cfV.y); } } };
+  for(let it=0;it<5;it++){ shoot(); const s=Math.max((x1-x0)/2/fr.hx,(y1-y0)/2/fr.hy); d=THREE.MathUtils.clamp(d*s,3,controls.maxDistance*.9); if(Math.abs(s-1)<.02) break; }
+  shoot();
+  // 把整棟的中心挪到空位的中心：鏡頭和注視點一起平移（不偏軸、不變焦）
+  const th=Math.tan(THREE.MathUtils.degToRad(probe.fov/2)); fitR.setFromMatrixColumn(probe.matrixWorld,0); fitU.setFromMatrixColumn(probe.matrixWorld,1);
+  const dx=fr.nx-(x0+x1)/2, dy=fr.ny-(y0+y1)/2;
+  const t=fitC.clone().addScaledVector(fitR,-dx*d*th*probe.aspect).addScaledVector(fitU,-dy*d*th);
+  return {t,p:t.clone().addScaledVector(fitD,d)}; }
+function cardFrameTick(dt){ const sh=document.getElementById('sheet'); const pid=sh.classList.contains('on')&&sh.dataset.pid;
+  if(!pid||!groupOf[pid]){ cf=null; return; }
+  if(camera.view&&camera.view.enabled){ camera.clearViewOffset(); camera.updateProjectionMatrix(); }   // 建築卡片不用偏軸（會變形）
+  if(cf&&cf.pid===pid&&cf.done) return;   // 對準過了：之後鏡頭完全交給小朋友
+  if(cf&&cf.pid!==pid) cf=null;
+  cf=cf||{pid,wait:0}; if(++cf.wait<2) return;   // 等卡片排版好（一兩格）再量空位
+  const fr=cardFreeRect(sh), box=lotBox(pid); if(!fr||!box){ cf={pid,done:1}; return; }
+  const dir=fly?fly.p1.clone().sub(fly.t1):camera.position.clone().sub(controls.target);
+  const pose=cardFitPose(box,dir,fr);
+  if(fly){ fly.t1=pose.t; fly.p1=pose.p; }   // 正在飛過去：直接改終點，不會飛兩次
+  else { stopFollow(); fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:pose.t,p1:pose.p,k:0}; }
+  cf={pid,done:1}; }
 /* ---------- 點到人物：鏡頭拉近、跟著他走（家長 11-19 17:18）；點別的地方、按「看全城」或箭頭就停 ---------- */
 let follow=null, followDrag=null, lastTap=null;
 const followTouches=new Map(); let followPinch=false;
@@ -1097,7 +1120,7 @@ renderer.setAnimationLoop(()=>{
   if(shadowDirty){ renderer.shadowMap.needsUpdate=true; shadowDirty=false; }
   // Adjust framing independently of OrbitControls distance to avoid accumulating zoom.
   const heliZoom=1/(1+(reduce||follow?0:Math.max(.45*heliCamPull(groupOf[selPid]),1.0*pierCamPull(groupOf[selPid]),1.1*(curB()[selPid]&&curB()[selPid].t==='airport'?airportCamPull():0))));   /* 12-04：船出港繞圈時鏡頭拉遠（碼頭拉得比直升機多，因為船會開到外海） */
-  const wantZoom=heliZoom*(cf?cf.z:1);   /* 12-08：原本這裡每一格都把縮放蓋回 1，卡片打開時的縮小一直沒有作用 */
+  const wantZoom=heliZoom;   /* 12-10：卡片不再用 zoom 縮小（會變形），改成鏡頭退後 */
   if(camera.zoom!==wantZoom){ camera.zoom=wantZoom; camera.updateProjectionMatrix(); }
   renderer.render(scene,camera);
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
