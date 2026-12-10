@@ -8,10 +8,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sdf_balloon import Part, ellipsoid, capsule, build, uv_ellipsoid, uv_torus, tube, merge, srgb, write_glb
 
 OUT = os.environ.get('SHEEP_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city-v1.3', 'models', 'festival', 'sheep.glb')
-WOOL, FACE, BLUSH, LEG, RED, GOLD, INK = '#fbf6ec', '#f6e6d3', '#f4a9a0', '#6a5650', '#d63a34', '#f2c14e', '#2a1f1c'
+WOOL, FACE, BLUSH, LEG, RED, GOLD, INK = '#fbf6ec', '#f9ecdc', '#f4a9a0', '#f3e4d0', '#d63a34', '#f2c14e', '#2a1f1c'
+HOOF, NOSE = '#e6bfae', '#f0a2a0'   # 家長 12-11 參考圖：奶油色的腿、粉米色的蹄、粉紅鼻子
 STEP = float(os.environ.get('SHEEP_STEP', .0115))
 
-def wooly(fn, amp=.010, f=62.0):
+def wooly(fn, amp=.016, f=40.0):
     """在表面上加很淺的、軟軟的起伏（捲毛）：把距離場減掉一個平滑的三角函數雜訊"""
     def g(P):
         d = fn(P)
@@ -28,32 +29,43 @@ def flat(fn, c, k, ax=1):
 P = []
 def add(n, col, fn, k=.05): P.append(Part(n, col, fn, k))
 add('wool', WOOL, wooly(ellipsoid((0, .365, -.01), (.255, .225, .29))), .0)
-add('woolF', WOOL, wooly(ellipsoid((0, .40, .12), (.20, .20, .19))), .06)
+add('woolF', WOOL, wooly(ellipsoid((0, .40, .12), (.21, .20, .19))), .06)
 add('woolB', WOOL, wooly(ellipsoid((0, .38, -.15), (.22, .21, .20))), .06)
-add('cap', WOOL, wooly(ellipsoid((0, .655, .19), (.135, .075, .12), (.25, 0, 0)), .008), .05)   # 頭頂一小團捲毛
-add('head', FACE, ellipsoid((0, .52, .27), (.125, .120, .125), (.1, 0, 0)), .04)
-add('muzzle', FACE, ellipsoid((0, .485, .365), (.068, .052, .062)), .04)
+# 頭：臉周圍一圈捲毛（參考圖：毛把小臉框起來），臉從毛裡露出來
+add('ruff', WOOL, wooly(ellipsoid((0, .55, .20), (.175, .165, .15), (.1, 0, 0)), .014, 44.0), .06)
+add('cap', WOOL, wooly(ellipsoid((0, .675, .21), (.15, .085, .12), (.25, 0, 0)), .012, 46.0), .05)
+add('head', FACE, ellipsoid((0, .52, .285), (.125, .118, .12), (.1, 0, 0)), .03)
+add('muzzle', FACE, ellipsoid((0, .485, .375), (.068, .052, .060)), .03)
 for s in (-1, 1):
-    add('ear', FACE, flat(capsule((s * .105, .55, .235), (s * .225, .475, .215), .055, .034), (s * .16, .51, .225), .45), .04)
-    add('legF', LEG, capsule((s * .105, .17, .15), (s * .105, .028, .16), .062, .052), .04)
-    add('legB', LEG, capsule((s * .105, .17, -.16), (s * .105, .028, -.15), .066, .054), .04)
-add('tail', WOOL, wooly(ellipsoid((0, .43, -.31), (.07, .07, .07)), .006), .03)
+    add('ear', FACE, flat(capsule((s * .135, .575, .245), (s * .275, .505, .225), .062, .036), (s * .20, .54, .235), .42), .035)
+    add('legF', LEG, capsule((s * .105, .17, .15), (s * .105, .034, .16), .062, .050), .04)
+    add('legB', LEG, capsule((s * .105, .17, -.16), (s * .105, .034, -.15), .066, .052), .04)
+    add('hoofF', HOOF, capsule((s * .105, .040, .165), (s * .105, .020, .168), .054, .054), .02)
+    add('hoofB', HOOF, capsule((s * .105, .040, -.145), (s * .105, .020, -.142), .056, .056), .02)
+add('tail', WOOL, wooly(ellipsoid((0, .43, -.31), (.075, .075, .075)), .010, 44.0), .03)
 lo, hi = (-.34, 0, -.42), (.34, .78, .50)
 v, n, c, f = build(P, lo, hi, STEP, tau=.006)
 
 D = []
 for s in (-1, 1):
-    D += [uv_ellipsoid((s * .062, .545, .366), (.031, .038, .019), INK, rot=(.1, 0, 0), nu=16, nv=12)]   # 大大圓圓的眼睛
-    D += [uv_ellipsoid((s * .056, .561, .382), (.0105, .012, .006), '#ffffff', nu=8, nv=6)]
-    D += [uv_ellipsoid((s * .096, .498, .346), (.028, .018, .009), BLUSH, rot=(0, s * .3, 0), nu=12, nv=8)]   # 腮紅
-    D += [uv_ellipsoid((s * .155, .496, .222), (.026, .020, .009), BLUSH, rot=(0, 0, -s * .3), nu=10, nv=8)]   # 耳朵裡面的粉色
-D += [uv_ellipsoid((0, .510, .415), (.026, .019, .018), INK, nu=14, nv=10)]   # 鼻子
-pts = []
-for i in range(13):
-    t = (i - 6) / 6.0; x = t * .034; y = .455 + .012 * t * t
-    z = .365 + .058 * np.sqrt(max(1 - (x / .068) ** 2 - ((y - .485) / .052) ** 2, 0)) + .004
-    pts.append((x, y, z))
-D += [tube(pts, .0042, '#7a4a3a')]   # 微笑
+    D += [uv_ellipsoid((s * .066, .548, .392), (.031, .038, .019), INK, rot=(.1, 0, 0), nu=16, nv=12)]   # 大大圓圓的眼睛
+    D += [uv_ellipsoid((s * .060, .564, .408), (.0105, .012, .006), '#ffffff', nu=8, nv=6)]
+    D += [uv_ellipsoid((s * .100, .497, .352), (.030, .020, .010), BLUSH, rot=(0, s * .3, 0), nu=12, nv=8)]   # 腮紅
+    D += [uv_ellipsoid((s * .205, .515, .212), (.040, .020, .010), BLUSH, rot=(0, 0, -s * .3), nu=10, nv=8)]   # 耳朵裡面的粉色
+    # 眉毛
+    pb = [(s * (.040 + .05 * i / 6), .606 + .008 * np.sin(np.pi * i / 6), .385 - .008 * i / 6) for i in range(7)]
+    D += [tube(pb, .0028, '#b98e78')]
+D += [uv_ellipsoid((0, .497, .430), (.027, .020, .018), NOSE, nu=14, nv=10)]   # 粉紅鼻子
+# 微笑：貓咪嘴（兩個小弧，像 ω）
+def arc(sg):
+    pts = []
+    for i in range(9):
+        t = i / 8.0; x = sg * (.001 + .048 * t); y = .468 - .018 * np.sin(np.pi * t) + .012 * t
+        zz = .375 + .060 * np.sqrt(max(1 - (x / .069) ** 2 - ((y - .485) / .052) ** 2, 0)) + .004
+        pts.append((x, y, zz))
+    return tube(pts, .0042, '#8a5a4a')
+D += [arc(-1), arc(1)]
+D += [tube([(0, .478, .434), (0, .468, .436)], .0035, '#8a5a4a')]
 
 # 新年：紅色小帽＋金色小球、紅圍巾＋金鈴鐺
 def cone(base_c, r0, h, color, tilt=(0.0, 0.0), nu=24, nv=10, tipbend=.05):
@@ -71,12 +83,9 @@ def cone(base_c, r0, h, color, tilt=(0.0, 0.0), nu=24, nv=10, tipbend=.05):
         for j in range(nu):
             a = i * (nu + 1) + j; b = a + nu + 1; I += [a, a + 1, b, a + 1, b + 1, b]
     return V, Nn, np.tile(srgb(color), (len(V), 1)), np.array(I, np.uint32).reshape(-1, 3), (V[-1])
-hv, hn, hc, hf, tip = cone((0, .645, .20), .115, .20, RED, tilt=(0, -.02), tipbend=.06)
-D += [(hv, hn, hc, hf)]
-D += [uv_torus((0, .655, .20), .112, .032, WOOL, axis='y', squash=.9, nu=30, nv=10)]   # 帽簷（白色毛毛一圈）
-D += [uv_ellipsoid(tuple(tip + np.array([0, .01, 0])), (.034, .034, .034), GOLD, nu=12, nv=10)]   # 帽尖金色小球
-D += [uv_torus((0, .425, .205), .128, .030, RED, axis='y', squash=1.0, nu=36, nv=10)]   # 圍巾（掛在脖子上的一圈）
-D += [uv_ellipsoid((0, .40, .335), (.030, .034, .028), GOLD, nu=12, nv=10)]   # 金鈴鐺
+# 家長 12-11 參考圖沒有帽子 → 先不戴帽子
+D += [uv_torus((0, .425, .215), .132, .030, RED, axis='y', squash=1.0, nu=36, nv=10)]   # 圍巾（掛在脖子上的一圈）
+D += [uv_ellipsoid((0, .395, .345), (.030, .034, .028), GOLD, nu=12, nv=10)]   # 金鈴鐺
 M = merge((v, n, c, f), *D)
 write_glb(OUT, *M, name='sheep', rough=.8)
 print('sheep', len(M[3]), 'tris', os.path.getsize(OUT) // 1024, 'KB', 'height', M[0][:, 1].max())
