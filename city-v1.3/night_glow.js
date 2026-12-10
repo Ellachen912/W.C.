@@ -6,6 +6,7 @@
    不要用 Sprite、不要用真的聚光燈（家長 12-09：投射燈不好看、也吃效能）。 */
 import * as THREE from 'three';
 import { mat, glassMat } from './lib.js';
+import { makeStreetLamp } from './street_lamp.js?v=lamp1';
 
 const DARK = new Set(['school', 'market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
 const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium', 'mall', 'nightmarket']);   // 12-10 家長：學校晚上不要亮（放在 DARK）
@@ -27,6 +28,26 @@ const EXTRA_LAMPS = {
 
 const POLE = mat('#4d4a63'), BULB = mat('#fff3c4', { emissive: 0xffe08a, emissiveIntensity: .35 });   // BULB 和 lib.js 的 lamp() 同一個材質 → 亮度由 life.js 的 lampMats 控制
 const poleGeo = new THREE.CylinderGeometry(.03, .04, 1.1, 10), bulbGeo = new THREE.SphereGeometry(.09, 12, 8), capGeo = new THREE.ConeGeometry(.11, .1, 12);
+/* 12-10 新路燈（street_lamp.js：復古鑄鐵燈柱＋四面玻璃燈籠、淡暖米色假光）。位置家長看過平面簡圖同意（20:50）：
+   盡量左右對稱、光平均分在整個六角形。座標：沒寫 frame 的是建築自己的座標（大門朝 +z）；有 frame 的是那個零件群組裡的座標 */
+const RETRO_LAMPS = {
+  park: [{ pts: [[3.1, 0], [-3.1, 0], [2.6, -1.63], [-2.6, -1.63], [2.3, 1.85], [-2.3, 1.85]] }],   // 公園：左右各三盞（右上、左上避開大樹，下面兩盞往外角移，家長畫的位置）
+  bookstore: [{ pts: [[-.95, 1.9], [.95, 1.9], [-2.45, -2], [2.45, -2]] }],   // 書店：前面步道兩旁、後面兩個角（窗戶調暗，用路燈補光）
+  zoo: [{ frame: '疊石入口', pts: [[-1.05, 2.2], [1.05, 2.2]] }],   // 動物園：石頭大門外左右
+  dino: [{ frame: 'Dinosaur museum hex', pts: [[3, 0], [1.5, 2.6], [-1.5, 2.6], [-3, 0]].map(([x, z]) => [x, z]) },   // 博物館：左右兩個角＋入口前兩邊（後面兩個角被房子擋住）
+         { frame: 'Dinosaur park hex', pts: [[-2.5, 2.5], [2.5, 2.5]] }],   // 恐龍公園：前面左右兩邊（家長畫的位置）
+};
+const LAMP_SCALE = .8;   // 高約 1.0，跟舊路燈差不多
+function addRetroLamps(g, specs) {
+  for (const sp of specs) {
+    let f = g; if (sp.frame) { f = null; g.traverse(o => { if (!f && o.name === sp.frame) f = o; }); if (!f) continue; }
+    for (const [x, z] of sp.pts) {
+      const L = makeStreetLamp({ scale: LAMP_SCALE }); L.group.position.set(x, 0, z);
+      L.group.traverse(o => { o.userData.noRay = true; o.userData.noBake = true; });
+      f.add(L.group); entries.push({ g, kind: 'lamp', L, lit: true });
+    }
+  }
+}
 function addLamps(g, list) {
   for (const [x, z] of list) {
     const a = new THREE.Mesh(poleGeo, POLE); a.position.set(x, .55, z);
@@ -87,6 +108,7 @@ export function registerLot(g, type) {
   if (!g || g.userData.ngDone) return; g.userData.ngDone = true;
   scan(g, g, type);
   if (EXTRA_LAMPS[type]) addLamps(g, EXTRA_LAMPS[type]);
+  if (RETRO_LAMPS[type]) addRetroLamps(g, RETRO_LAMPS[type]);
 }
 function scan(g, root, type) {
   const dark = DARK.has(type), seen = new Set();
@@ -114,6 +136,7 @@ export function tickNightGlow(n, dk, rain) {
   for (let i = entries.length - 1; i >= 0; i--) {
     const e = entries[i]; if (!e.g.parent) { entries.splice(i, 1); continue; }
     const k = e.lit ? f : 0;
+    if (e.kind === 'lamp') { e.L.setNight(k); continue; }
     if (e.kind === 'mask') { if (!e.ready) e.ready = buildMask(e.m); if (e.ready) e.m.emissiveIntensity = .9 * k; continue; }
     if (e.kind === 'sign') { const m = e.m, o0 = SIGN0.get(m) || { em: 0, ei: 1, map: null };
       if (k > .01) { if (!e.on) { e.on = 1; m.emissive.copy(m.color); m.emissiveMap = m.map || null; m.needsUpdate = true; } m.emissiveIntensity = SIGN_K * k; }
