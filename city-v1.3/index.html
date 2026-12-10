@@ -261,7 +261,7 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=ipadPets2';
+import { BUILDINGS } from './buildings.js?v=ipadPets2e';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=orchardPear1';
@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=water2';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=pets3';
+import { initLife } from './life.js?v=pets3e';
 import { bakeLot, countMeshes } from './perf.js?v=opt4';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
 if(new URLSearchParams(location.search).get('fps')==='1'){ FPSBOX=document.createElement('div'); FPSBOX.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.65);color:#fff;font:600 13px/1.3 monospace;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(FPSBOX); }
@@ -304,11 +304,11 @@ import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=cityReview1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
-import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1';
-import './festival_xmas.js?v=5';
+import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=fest1e';
+import './festival_xmas.js?v=5e';
 import { christmasLights } from './christmas_lights.js?v=19';
 import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=7';
-import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1';
+import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1e';
 import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=cityReview1';   // 11-27 運動中心（2 格）
 import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=opt4';

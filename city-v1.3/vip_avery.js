@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
 import { buildExpressions, expressionController } from './vip_expressions.js';
-import { activeFestival } from './festival.js?v=1';
+import { activeFestival } from './festival.js?v=1e';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
 import { averyChristmasClothes } from './vip_avery_xmas.js';

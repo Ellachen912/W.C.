@@ -4,7 +4,7 @@
    邊緣厚度漸漸變成 0（像真的雪蓋在屋頂上），屋脊稍厚；步道、水池、涼亭地板、露台桌子等地方挖掉不蓋。 */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { activeFestival } from './festival.js?v=1';
+import { activeFestival } from './festival.js?v=1e';
 import { PET } from './mayor_pets.js?v=8';
 import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=14';
 import { fillSleighGifts } from './plaza_gifts.js?v=3';

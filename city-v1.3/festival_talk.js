@@ -3,7 +3,7 @@
    話要短（給 7 歲孩子）、台灣語感；不提看不到的布置（只說節日本身、習俗、心情）。每句都要有注音（addzy.py 只新增進 zy.js）。
    分段：聖誕跨年 → 12/15～12/31 說聖誕（xmas）、1/1～1/4 說新年（newyear）；新年元宵 → 2/15～2/20 說元宵（lantern），之前說過年（cny）。
    測試：網址 ?festival=xmas／newyear／cny／lantern／easter／dragonboat／qixi／midautumn／national／halloween。 */
-import { activeFestival } from './festival.js?v=1';
+import { activeFestival } from './festival.js?v=1e';
 
 export const FESTIVAL_TALK={
   xmas:{

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { activeFestival } from './festival.js?v=1';
+import { activeFestival } from './festival.js?v=1e';
 import { kit } from './s1_kit.js';
 import { installChristmasLights } from './christmas_lights.js?v=19';
 
