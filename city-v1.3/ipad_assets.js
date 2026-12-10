@@ -11,7 +11,7 @@ const axis=new THREE.Vector3();
    距離場平滑融合的身體、另外貼上的眼鼻項圈、掃出來的捲尾巴；四條腿各自一塊，原點在髖關節）。 */
 function addToyDog(parent,height){
   let move=()=>{};
-  afterKit(folder+'toy-dog.glb',({scene})=>{
+  afterKit(folder+'toy-dog.glb?v=dogFluffy1',({scene})=>{
     const model=scene.clone(true), pivot=new THREE.Group(); pivot.add(model);
     const box=new THREE.Box3().setFromObject(model,true), k=height/(box.max.y-box.min.y);
     pivot.scale.setScalar(k); pivot.position.y=-box.min.y*k; parent.add(pivot);

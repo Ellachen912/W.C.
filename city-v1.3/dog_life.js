@@ -36,7 +36,7 @@ export function yardDog(root, anims, height, opts) {
   const P = { gait: 0, ph: 0, sit: 0, lie: 0, bow: 0, paw: 0, hop: 0, spin: 0, hp: 0, ht: 0, hy: 0, wag: .22, wagF: 5 }, T = { ...P };
   let rig = null;
 
-  afterKit('models/ipad-pets/toy-dog.glb?v=dog5', ({ scene }) => {
+  afterKit('models/ipad-pets/toy-dog.glb?v=dogFluffy1', ({ scene }) => {
     const model = scene.clone(true), box = new THREE.Box3().setFromObject(model, true), k = height / (box.max.y - box.min.y);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });   // 12-10 家長：取消毛茸茸
     model.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = true; o.receiveShadow = true; o.userData.noRay = true; o.userData.noBake = true; } });
