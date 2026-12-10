@@ -59,7 +59,7 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
   const buckets=new Map(); let before=0, after=0;
   /* 外觀完全一樣的材質（模型載進來常常每個零件各複製一份）當成同一個，才合併得起來；會閃、會變色的不算 */
   const canon=new Map(), mkey=m=>[m.type,m.color&&m.color.getHex(),m.emissive&&m.emissive.getHex(),m.emissiveIntensity,m.roughness,m.metalness,m.map&&m.map.uuid,m.emissiveMap&&m.emissiveMap.uuid,m.normalMap&&m.normalMap.uuid,m.side,m.flatShading,m.vertexColors,m.toneMapped,m.fog,m.wireframe].join('|');
-  const same=mt=>{ if(moving.blink.has(mt)||mt.userData.keep) return mt; const k=mkey(mt); if(!canon.has(k)) canon.set(k,mt); return canon.get(k); };
+  const same=mt=>{ if(moving.blink.has(mt)||mt.userData.keep||mt.userData.night) return mt;   /* 12-10：晚上會亮的（窗戶、食物招牌）不跟長得一樣的材質合併，不然亮錯地方 */ const k=mkey(mt); if(!canon.has(k)) canon.set(k,mt); return canon.get(k); };
   /* 11-25 夜市太卡：下載的模型每個零件顏色都不一樣，材質不同就合不起來。
      沒有貼圖、不發光、不透明的零件，把顏色寫進每個點（頂點顏色），就能共用一個材質、合成一塊，看起來一模一樣 */
   const vcMats=new Map(), vcOK=mt=>mt.isMeshStandardMaterial&&!mt.userData.night&&(!mt.isMeshPhysicalMaterial||(!mt.clearcoat&&!mt.transmission&&!mt.sheen&&!mt.iridescence&&!mt.specularColorMap&&!mt.specularIntensityMap))&&(!mt.map||mt.map.channel===0)&&!mt.alphaMap&&!mt.normalMap&&!mt.roughnessMap&&!mt.metalnessMap&&!mt.aoMap&&!mt.lightMap&&!mt.bumpMap&&!mt.envMap&&!mt.transparent&&!mt.vertexColors&&mt.opacity===1&&!mt.emissiveMap&&!moving.blink.has(mt)&&!mt.userData.keep;

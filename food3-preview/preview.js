@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { HOTPOT_LV } from '../city-v1.3/s2_hotpot.js?v=steam';
-import { DONUT_LV } from '../city-v1.3/s2_donut.js?v=spin';
+import { HOTPOT_LV } from '../city-v1.3/s2_hotpot.js?v=n1210';
+import { DONUT_LV } from '../city-v1.3/s2_donut.js?v=n1210';
 import * as L from '../city-v1.3/lib.js';
 import { backHedge } from '../city-v1.3/half-lot-hedge.js';
-import { bakeLot } from '../city-v1.3/perf.js';
+import { bakeLot } from '../city-v1.3/perf.js?v=n1210';
 const SHOPS={hotpot:[HOTPOT_LV,'火鍋店','暖白灰泥牆・栗紅木格窗・屋頂鴛鴦鍋冒熱氣'],donut:[DONUT_LV,'甜甜圈店','淡天藍牆・巧克力棕門窗・屋頂大甜甜圈']};
 const canvas=document.querySelector('canvas'), scene=new THREE.Scene(); scene.background=new THREE.Color('#ece7e3');
 scene.add(new THREE.HemisphereLight('#fffcf6','#c7b8ad',2.1));

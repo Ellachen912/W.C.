@@ -1,10 +1,10 @@
 /* Winston City 市長的家 M1–M5：西西里島海岸別墅（配色 B：粉橘牆、赤陶瓦，門窗和屋頂同色系）。
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
-import { addYardPet } from './ipad_assets.js';
-import { PET, patrol } from './mayor_pets.js?v=8';
+import { DOG_ZONE } from './mayor_pets.js?v=n1210b';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas } from './festival_mayor_xmas.js?v=35ef';
+import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=n1210b';
+import { yardDog } from './dog_life.js?v=dog5';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';
@@ -117,7 +117,7 @@ function telescope(x,y,z){
 function villa(lv){
   const W=lv>=5?2.8:2.4, D=1.7, cz=-.9, front=cz+D/2;
   path(front-.02,2.7);
-  cat(lv); walkDog(lv);   /* 12-10 貓、狗的散步路線在 mayor_pets.js（避開市長/Avery/居民的路線，聖誕積雪也會讓出來） */
+  /* 12-10 家長：放棄原本的貓和狗，只留自己做的小狗（dog_life.js：自己玩、迎接市長和 Avery、跟著走、握手、繞圈跑） */
   // 主樓
   const top1=wall(0,cz,W,D,1.0);
   let topM=top1;
@@ -195,21 +195,27 @@ function villa(lv){
       const cols=[BOUG,YEL,BOUG2,'#ff8f5a']; for(let i=0;i<4;i++) for(let j=0;j<4;j++) bloom(.043,cols[(i+j)%4],s*1.55-.15+i*.1,.2,1.9-.15+j*.1,true); }
   }
   if(lv===2||lv===3){ lemonTree(W/2+.9,front+.9,1.05); }
+  backHedge(3.62);
+  if(lv>=3&&window.__wcMayorDog) walkDog(lv,W,front);   /* 12-10 家長：Lv3 起、小朋友「養小狗」之後才有小狗 */   /* 12-10 家長：像市政廳一樣用樹籬隔開空間，只做六角形後面三面（前面不做，院子比較寬）；離房子、側翼、塔樓都留空隙 */
   if(mayorChristmasActive()) addMayorChristmas(lv);   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
 }
 
-function cat(lv){
-  const pet=new THREE.Group();
-  ROOT.add(pet);
-  const move=addYardPet(pet,'cat',.34);
-  patrol(pet,move,anims,PET[lv].cat,{speed:.07,pause:14,rest:.9});
-}
+/* 樹籬：和市政廳（buildings.js 的 hedge）同一種做法——一叢叢低多邊形灌木沿著邊排，深淺綠交錯，偶爾一朵小黃花 */
+function hedgeRow(x1,z1,x2,z2,h=.34,t=.28){
+  const length=Math.hypot(x2-x1,z2-z1), n=Math.max(2,Math.ceil(length/(t*.67))), colors=['#618e52','#557d47','#639754','#739e5f'];
+  for(let i=0;i<=n;i++){ const u=i/n, px=x1+(x2-x1)*u, pz=z1+(z2-z1)*u, phase=i*2.39996+x1;
+    const b=add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(colors[i%4],{flatShading:true,roughness:.94})));
+    b.position.set(px+Math.sin(phase)*t*.14,h*.48+Math.cos(phase)*h*.10,pz+Math.sin(phase*.83)*t*.14);
+    b.scale.set(t*(.55+(i%3)*.07),h*(.46+(i%4)*.04),t*(.56+(i%2)*.1)); b.rotation.y=phase;
+    if(i%4===1) sphere(.025,'#ffd166',px+.045,h*.85,pz+.055); } }
+function backHedge(Rh){ for(let i=3;i<6;i++){ const a1=i*Math.PI/3, a2=(i+1)*Math.PI/3; hedgeRow(Rh*Math.cos(a1),Rh*Math.sin(a1),Rh*Math.cos(a2),Rh*Math.sin(a2)); } }   // i=3 左後、4 正後、5 右後
 
-function walkDog(lv){
-  const pet=new THREE.Group();
-  ROOT.add(pet);
-  const move=addYardPet(pet,'dog',.40);
-  patrol(pet,move,anims,PET[lv].dog,{speed:.17,pause:3});
+function walkDog(lv,W,front){
+  const O=[];   // 活動區裡要繞開的樹幹：[x,z,半徑]
+  const trees=lv<=3?[[W/2+.9,front+.9]]:[[W/2+.8,front+.7],[W/2+1.15,front+1.45],...(lv>=5?[[W/2+.45,front+1.95]]:[])];
+  for(const [x,z] of trees) O.push([x,z,.28]);
+  if(lv>=5) O.push([1.55,1.9,.45]);   // 花圃
+  const dog=yardDog(ROOT,anims,.40,{zone:DOG_ZONE[lv],obstacles:O}); dog.userData.dogName=window.__wcMayorDog;
 }
 
 function onGround(fn){ const prev=ROOT, g=new THREE.Group(); g.position.y=.06; prev.add(g); setRoot(g); WALLN=0; fn(); setRoot(prev); }   // 抬到各區地面上（原本陷進地面，家長 23:45）

@@ -14,6 +14,13 @@ export const PET={
   /* Lv5 左邊被涼亭、花圃、噴水池佔滿 → 貓在噴水池左後方的小草地，狗在右前角草地（最顯眼的位置） */
   5:{cat:{pts:[[-1.1,1.0],[-.75,1.05],[-.72,1.4],[-1.05,1.42]],loop:true},dog:{pts:[[1.2,1.2],[1.5,1.2],[1.5,1.45],[1.2,1.45]],loop:true}},
 };
+/* 12-10 家長：小狗的活動區＝市長的家「右邊靠樹的空地」（俯視圖右手邊），平常、聖誕都一樣；市長、Avery 要跟小狗玩就走過去那邊（visits/mayor.js 的 dogPlay），
+   這樣不會跟左邊的雪橇、中間步道和噴水池的人衝突。小狗 Lv3 起才有（要先「養小狗」）。ZONE＝[x0,x1,z0,z1]，PLAY＝市長/Avery 站著陪小狗的位置和面向。 */
+export const DOG_ZONE={3:[1.4,2.05,1.5,2.6],4:[1.4,2.0,1.85,2.75],5:[1.45,1.95,2.5,2.95]};
+export const DOG_PLAY={3:{at:[1.15,2.1],face:[1.75,2.1],go:[[.91,2.62]]},4:{at:[1.17,2.3],face:[1.7,2.3],go:[[1.01,2.65]]},5:{at:[1.22,2.75],face:[1.7,2.75],go:[[1.08,2.67]]}};
+const zoneLoop=lv=>{ const [x0,x1,z0,z1]=DOG_ZONE[lv]; return {pts:[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],loop:true}; };
+export const PET_XMAS={1:{dog:{pts:[[0,0]]}},2:{dog:{pts:[[0,0]]}},3:{dog:zoneLoop(3)},4:{dog:zoneLoop(4)},5:{dog:zoneLoop(5)}};
+export const petRoutes=(lv,xmas)=>(lv>=3?{dog:zoneLoop(lv)}:(xmas?PET_XMAS:PET)[lv]);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 export function patrol(pet,move,anims,route,o){
   const pts=route.pts, n=pts.length, speed=o.speed, pause=o.pause;

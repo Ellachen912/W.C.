@@ -40,7 +40,8 @@ export function flowerBed(x,z,w,d){ rbox(w,.12,d,'#d8cfbf',x,0,z,.03); rbox(w-.0
   const cols=['#ff8fa3','#ffd166','#c77dff','#ff6b6b'];
   for(let i=0;i<Math.round(w/.14);i++) for(let j=0;j<Math.round(d/.14);j++) sphere(.045,cols[(i+j)%4],x-w/2+.1+i*.14,.21,z-d/2+.1+j*.14); }
 // 市政廳的水面靠環境光，保留水滴與水花。
-const hallFountainWater = () => mat('#7fd0ea', { roughness: .15, metalness: .06 });
+/* 12-10 家長：市政廳噴水池水底看起來白白亮亮的，不要 → 改成跟市長的家一樣的藍色水池（同一種材質，霧面、不反白光） */
+const hallFountainWater = () => mat('#7fd0ea', { roughness: .1, metalness: .1, emissive: 0x2a8fb0, emissiveIntensity: .25 });
 const hallFountainJets = { size: .030, ripple: false, core: false };
 
 export function smallFountain(x,z,r=.42){
@@ -355,7 +356,7 @@ export function S3(){
   flag(-1.95,2.45,2.0,'city');
 }
 
-import { MAYOR } from './mayor.js?v=pets14ef';
+import { MAYOR } from './mayor.js?v=dog5';
 import { waterJets } from './water-fx.js?v=w1';
 export const BUILDINGS={
   hall:{name:'市政廳', theme:'米白石牆、青綠圓頂和山牆、白色柱廊', levels:[

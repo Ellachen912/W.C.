@@ -1,7 +1,7 @@
 import { buildZoo, zooHalfDistance as center } from './site.js?v=1';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { bakeLot } from '../city-v1.3/perf.js';
+import { bakeLot } from '../city-v1.3/perf.js?v=n1210';
 import {buildRain} from './habitat-layout.js';
 
 const canvas=document.querySelector('canvas');

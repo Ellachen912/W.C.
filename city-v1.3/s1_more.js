@@ -4,7 +4,7 @@
    用到家長的模型：Fantasy Town（攤子、噴水池、樹籬、燈籠）、Commercial（遮陽棚、陽傘）、Furniture（桌椅、書櫃、書、盆栽）、市場包（蔬果箱、購物車、冷藏櫃、貨架）、Suburban（花台）。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
-import { addFruitInstances } from './ipad_assets.js';
+import { addFruitInstances } from './ipad_assets.js?v=n1210';
 import { makeParkSquirrel } from './park_squirrel.js';
 import { waterJets } from './water-fx.js?v=w1';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, flag, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
@@ -99,6 +99,7 @@ function glassBlock(x,z,w,d,floors,fh=.62){ const MUL=[];
   rbox(w+.12,.14,d+.12,'#d9d6ce',x,0,z,.03); const H=.14+floors*fh;
   rbox(w,H-.14,d,GL.frame,x,.14,z,.03);
   const gm=mat(GL.glass,{roughness:.2,metalness:.15,emissive:0x1d3f66,emissiveIntensity:.15});
+  gm.userData.night=true;   // 12-10 家長：窗戶燈優先——醫院的玻璃帶晚上亮（night_glow.js）
   for(let f=0;f<floors;f++){ const y=.14+f*fh+.08, hh=fh-.16;
     rbox(w-.16,hh,d+.02,gm,x,y,z,.01); rbox(w+.02,hh,d-.16,gm,x,y,z,.01);              // 四面的玻璃帶（角落留淺灰框）
     rbox(w-.14,.035,d+.04,GL.line,x,y+hh-.02,z,.005); rbox(w+.04,.035,d-.14,GL.line,x,y+hh-.02,z,.005);
@@ -333,7 +334,7 @@ function breakfast(lv){
   const aw=W+.2, n=Math.round(aw/.22); for(let i=0;i<n;i++) rbox(aw/n+.002,.035,.75,i%2?BF.cream:BF.orange,cx-aw/2+(i+.5)*aw/n,1.18,fz+.36,.005);
   rbox(aw,.08,.05,BF.orange,cx,1.12,fz+.74,.01); for(const sx of [-1,1]) cyl(.025,.025,1.1,'#9aa0ab',cx+sx*(aw/2-.05),.08,fz+.7,6);
   griddle(cx+(lv>=2?.55:.2),fz+.25,.85);
-  rbox(.08,.4,.08,'#d9c79a',cx+W/2-.35,top+.08,cz,.01); friedEgg(cx+W/2-.35,top+.68,cz+.05,.8,1.15);   // 屋頂大荷包蛋
+  rbox(.08,.4,.08,'#d9c79a',cx+W/2-.35,top+.08,cz,.01); { const n0=ROOT.children.length; friedEgg(cx+W/2-.35,top+.68,cz+.05,.8,1.15); for(const o of ROOT.children.slice(n0)) o.userData.foodSign=1; }   // 屋頂大荷包蛋（12-10：晚上自己亮）
   shopSign('breakfast',cx-.15,top+.1,fz+.04,lv>=2?1.6:1.2);   // 招牌（12-02 商標）
   kit(CITY,cx-W/2+.4,cz-.1,{node:'1286_Air_Conditioner005',w:.3,y0:top+.08});
   // 座位、盆栽、機車

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { BUBBLETEA_LV } from '../city-v1.3/s2_bubbletea.js';
+import { BUBBLETEA_LV } from '../city-v1.3/s2_bubbletea.js?v=n1210';
 import { setRoot } from '../city-v1.3/lib.js';
 import { backHedge } from '../city-v1.3/half-lot-hedge.js';
-import { bakeLot } from '../city-v1.3/perf.js';
+import { bakeLot } from '../city-v1.3/perf.js?v=n1210';
 
 const canvas=document.querySelector('canvas');
 const scene=new THREE.Scene();

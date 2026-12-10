@@ -6,7 +6,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
 import { TEXT } from './texts.js?v=orchardPear1';
 import { duck, HAS } from './ambient.js?v=32';
-import { ZY } from './zy.js?v=orchardPear1';
+import { ZY } from './zy.js?v=dog1';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='1207a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
@@ -116,7 +116,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     closeSheet(); flyTo(pos,r.t);
     const before=lotIcon(pid)||`thumbs/${r.t}.png?v=${THUMB_V}`;
     S.stars-=c; r.lv=nl; if(ty.grow&&nl===2){ const o=otherHalf(pid); if(o) r.occ=[o]; } save(); renderCity();   // 廟長大：佔滿整格
-    window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,nl,before,()=>{ bounce(pid); openCard(pid,back); });
+    window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,nl,before,()=>{ bounce(pid); if(r.t==='mayor'&&nl===3&&!r.dog) adoptView(pid,()=>openCard(pid,back)); else openCard(pid,back); });   /* 12-10 家長：市長的家升到 Lv3 → 來了一隻小黃狗，問要不要養 */
   }
   /* 真的蓋：在這塊地放一棟 Lv1 */
   function doBuild(pid,t,sure){
@@ -139,13 +139,35 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     openSheet(`<h2>${nameHtml(B,pid)} <button class="upb${lv>=max?' max':why?' soft':''}" id="goBtn" type="button" aria-label="升級">${UPI}</button> <button class="pen" id="pen" type="button" aria-label="改名字">✎</button></h2><div class="sub">${zt(r.t==='hall'?STAGES[lv]:'第 '+lv+' 級')}${r.name?'・本來叫'+esc(nameOfT(r.t)):''}</div><div class="lvs" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`
       
       /* 12-08 家長：名字旁的「Lv1」拿掉（下面已經寫第幾級），改成升級圖示，點了就跟原本的升級按鈕一樣；大的升級按鈕不要 */
-      +`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
+      +`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+(r.t==='mayor'?dogCardHtml(r):'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
     { const W=innerWidth,H=innerHeight, land=W>=700&&W>H*1.05; sheet.dataset.pid=pid; sheet.classList.add(land?(ty.size===2?'wide':'side'):'lotc');
       if(land&&ty.size===2){ const A=document.createElement('div'), Bc=document.createElement('div'); for(const el of [...sheet.children]){ if(el.matches('.x,.back')) continue; (el.matches('h2,.sub,.lvs,.why')||(el.matches('.go')&&!el.matches('.alt'))?A:Bc).appendChild(el); } sheet.append(A,Bc); }   // 橫的卡片：左欄名字和升級，右欄介紹
       fitSheet(); }   /* 12-08 家長：卡片不擋建築——橫螢幕靠左；佔兩格的在下面、橫的 */
     if($('exploreBtn')) $('exploreBtn').onclick=()=>exploreView(r.t,()=>openCard(pid,back)); $('exploreLog').onclick=()=>exploreLog(()=>openCard(pid,back));
     const gb=$('goBtn'); if(gb) gb.onclick=()=>lv>=max?toast('已經升到最高級了'):why?needView(r.t,lv+1,pid):doUp(pid,back);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
     $('pen').onclick=()=>renameView(pid,()=>openCard(pid,back));
+    if($('dogAdopt')) $('dogAdopt').onclick=()=>adoptView(pid,()=>openCard(pid,back));
+    if($('dogRename')) $('dogRename').onclick=()=>dogNameView(pid,()=>openCard(pid,back),true);
+  }
+  /* ---------- 12-10 家長：市長的家 Lv3 起可以養小狗、幫牠取名字（全部有注音） ---------- */
+  const DOG_NAMES=['小黃','阿福','豆豆','旺旺','麻糬','皮皮'];
+  function dogCardHtml(r){
+    if(r.lv<3) return `<div class="fact">${ruby('市長的家升到第三級，就可以養小狗喔！')}</div>`;
+    if(!r.dog) return `<button class="go" id="dogAdopt" type="button">${ruby('養小狗')}</button>`;
+    return `<div class="fact dogc"><img src="thumbs/dog.png?v=1" alt="" style="height:64px;float:right;margin:-4px 0 0 8px"><b>${ruby('小狗的名字')}</b>：${esc(r.dog)}<br>${zt('小狗住在院子右邊的草地，市長和')} Avery ${zt('回家時會去陪牠玩')}。</div><button class="go alt" id="dogRename" type="button">${ruby('幫小狗改名字')}</button>`;
+  }
+  function adoptView(pid,back){
+    openSheet(`<div style="text-align:center"><img src="thumbs/dog.png?v=1" alt="小黃狗" style="height:150px;margin:4px auto 6px;display:block"></div><h2 style="text-align:center">${ruby('市長的家來了一隻小黃狗！')}</h2><p>${ruby('院子變大了，有一隻小黃狗在門口搖尾巴，好像想住下來。')}</p><p>${ruby('要不要讓牠住在市長的家呢？')}</p><button class="go" id="dogYes" type="button">${ruby('好！我要養牠')}</button><button class="go alt" id="dogNo" type="button">${ruby('下次再說')}</button>`);
+    $('dogYes').onclick=()=>dogNameView(pid,back,false); $('dogNo').onclick=()=>{ closeSheet(); back(); };
+  }
+  function dogNameView(pid,back,rename){
+    const r=S.b[pid];
+    openSheet(`<div style="text-align:center"><img src="thumbs/dog.png?v=1" alt="" style="height:110px;display:block;margin:0 auto 4px"></div><h2>${ruby('幫小狗取個名字吧')}</h2><p>${ruby('可以自己打字，也可以點一個喜歡的名字。')}</p>`
+      +`<div class="dogpick" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0">${DOG_NAMES.map(n=>`<button class="go alt" data-dn="${esc(n)}" type="button" style="flex:1 1 30%;margin:0">${ruby(n)}</button>`).join('')}</div>`
+      +`<input id="dn" type="text" maxlength="6" value="${esc(r.dog||'')}" placeholder="小黃"><div class="sub">${ruby('最多六個字')}</div><div class="why" id="dnw"></div><button class="go" id="dnOk" type="button">${ruby('好了')}</button>`, rename?back:null);
+    const inp=$('dn'), ok=$('dnOk'), chk=()=>{ const v=inp.value.trim(); ok.disabled=!v; $('dnw').innerHTML=v?'':ruby('名字不能空白'); }; inp.oninput=chk; chk();
+    sheet.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{ inp.value=b.dataset.dn; chk(); });
+    ok.onclick=()=>{ const v=inp.value.trim().slice(0,6); if(!v) return; const first=!r.dog; r.dog=v; save(); renderCity(); closeSheet(); back(); toast(first?'小狗住進市長的家了！':'改好小狗的名字了'); if(first){ confetti(40); chime(); } };
   }
   function exploreView(t,back){const d=EXPLORE[t];if(!d)return;const answers=Math.random()<.5?[d.correct,d.wrong]:[d.wrong,d.correct];openSheet(`<h2>${ruby(d.role)}</h2><p>${ruby(d.fact)}</p><div class="fact">${ruby(d.question)}</div>${answers.map((a,i)=>`<button class="go alt" id="ex${i}">${ruby(a)}</button>`).join('')}<p id="exFeedback" aria-live="polite"></p>`,back);answers.forEach((a,i)=>{$('ex'+i).onclick=()=>{if(a!==d.correct){$('exFeedback').textContent='再想想看！';return;}complete(S,t);save();$('exFeedback').textContent='答對了！已記錄探索成果。';answers.forEach((_,j)=>$('ex'+j).disabled=true);};});}
   function exploreLog(back){const keys=Object.keys(EXPLORE).filter(t=>instances(S.b,t).length);openSheet(`<h2>${ruby('探索紀錄')}</h2><p>${keys.filter(t=>S.explore?.[t]).length} / ${keys.length}</p>${keys.map(t=>`<button class="go alt" data-ex="${t}">${S.explore?.[t]?'✓ ':''}${ruby(nameOfT(t))}</button>`).join('')}`,back);sheet.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exploreView(b.dataset.ex,()=>exploreLog(back)));}

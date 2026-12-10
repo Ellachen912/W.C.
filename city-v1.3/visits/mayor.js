@@ -1,7 +1,11 @@
+const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
 import { activeFestival } from '../festival.js?v=1';
-const frontDoor=[0,3.43];
+import { DOG_PLAY } from '../mayor_pets.js?v=n1210b';
+/* 12-10 家長：小狗只在右邊靠樹的空地活動；市長、Avery 要跟小狗玩就走到那邊站著（小狗會跑過來跳、握手、繞圈跑），比較不會跟其他人衝突。養了小狗（Lv3 起）才有這條。 */
+const dogPlay=lv=>{ const p=DOG_PLAY[lv]; return {who:['市長','Avery'],max:1,door:frontDoor,in:[],out:[],stay:[{at:p.at,act:'pat',face:p.face,go:p.go,sec:[12,18]}]}; };   // 蹲下來摸小狗的頭（vip_common.js 的 pat）
+const withDog=(lv,base)=>({ get groups(){ const g=base.groups; return window.__wcMayorDog?{...g,dogPlay:dogPlay(lv)}:g; } });
 const steps=[[0,.31],[0,.24],[0,.12],[0,-.23]];
 function home(approach,withBench=false){
   const porch=[...approach,[0,.72]];
@@ -25,9 +29,9 @@ function home(approach,withBench=false){
 export default {t:'mayor',lv:{
   1:home([[0,2.77],[0,1.65]]),
   2:home([[0,2.95],[.82,2.57],[.86,1.49],[.49,1.02]]),
-  3:home([[0,3.00],[.91,2.62],[.93,1.46],[.51,1.02]]),
-  4:home([[0,3.05],[1.01,2.65],[1.02,1.45],[.51,1.03]]),
+  3:withDog(3,home([[0,3.00],[.91,2.62],[.93,1.46],[.51,1.02]])),
+  4:withDog(4,home([[0,3.05],[1.01,2.65],[1.02,1.45],[.51,1.03]])),
   /* 12-09：聖誕期間 Lv5 的雪橇和麋鹿放在前院左前方，剛好擋住「大門→涼亭」的路，所以聖誕期間不去涼亭（和市政廳聖誕期間不坐長椅同樣做法） */
   5:(()=>{ const pts=[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01]], withBench=home(pts,true), plain=home(pts,false);
-    return { get groups(){ return activeFestival()==='xmas'?plain.groups:withBench.groups; } }; })(),
+    return withDog(5,{ get groups(){ return activeFestival()==='xmas'?plain.groups:withBench.groups; } }); })(),
 }};

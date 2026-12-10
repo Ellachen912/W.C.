@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildDinosaurPair } from '../city-v1.3/dinosaur-park.js?v=3';
-import { bakeLot } from '../city-v1.3/perf.js';
+import { buildDinosaurPair } from '../city-v1.3/dinosaur-park.js?v=n1210';
+import { bakeLot } from '../city-v1.3/perf.js?v=n1210';
 
 const stage=document.getElementById('stage');
 const status=document.getElementById('status');

@@ -65,14 +65,14 @@ const CRUST='#d98f3a', CRUST2='#b8702a', SCORE='#f6dca2';
 function bigLoaf(x,y,z,s=1){ const g=grp(x,y,z,0); const b=sphere(.5*s,mat(CRUST,{roughness:.6}),0,.24*s,0,{},g); b.scale.set(1,.55,.66);
   for(const k of [-1,0,1]){ const c=add(new THREE.Mesh(new THREE.CapsuleGeometry(.025*s,.22*s,4,8),mat(SCORE)),g); c.position.set(k*.2*s,.5*s,.08*s); c.rotation.set(-.35,0,Math.PI/2-.6); }
   rbox(.06*s,.2*s,.06*s,'#2b2b2b',0,-.05*s,-.05*s,.004,g); return g; }
-function bigCroissant(x,y,z,s=1){ const g=grp(x,y,z,0); const n=7;
+function bigCroissant(x,y,z,s=1){ const g=grp(x,y,z,0); g.userData.foodSign=1;   /* 12-10 家長：食物招牌晚上自己亮（night_glow.js） */  const n=7;
   for(let i=0;i<n;i++){ const t=i/(n-1), a=Math.PI*(.15+.7*t), r=.42*s, k=1-Math.abs(t-.5)*1.3;
     const seg=sphere(.17*s*k+.05*s,mat(i%2?CRUST:CRUST2,{roughness:.6}),Math.cos(a)*r*-1,.2*s,Math.sin(a)*r*-.55+.15*s,{},g); seg.scale.set(.75,.8,1); }
   return g; }
 /* Lv2 右屋頂的大咖啡杯（家長 23:25）：奶油色杯子＋藍綠杯緣＋把手＋杯盤＋咖啡＋三縷白煙 */
 /* 屋脊上的小底座（家長 11-19 13:09：麵包、咖啡杯不要直接黏在屋頂上，比照冰淇淋店有底座＋短柱） */
 function plinth(x,y,z,h=.24){ rbox(.3,.07,.22,CREAM,x,y-.02,z,.01); rbox(.24,.03,.16,WOOD,x,y+.05,z,.006); rbox(.06,h-.08,.06,'#2b2b2b',x,y+.08,z,.004); rbox(.2,.03,.14,WOOD,x,y+h-.03,z,.004); }
-function bigCup(x,y,z,s=1){ const g=grp(x,y,z,0);
+function bigCup(x,y,z,s=1){ const g=grp(x,y,z,0); g.userData.foodSign=1;   /* 12-10 家長：食物招牌晚上自己亮（night_glow.js） */ 
   cyl(.36*s,.36*s,.04*s,CREAM,0,0,0,28,g); const rm=add(new THREE.Mesh(new THREE.TorusGeometry(.36*s,.02*s,8,32),mat(TEAL2)),g); rm.rotation.x=Math.PI/2; rm.position.y=.04*s;
   cyl(.24*s,.18*s,.4*s,CREAM,0,.04*s,0,28,g);
   const lip=add(new THREE.Mesh(new THREE.TorusGeometry(.24*s,.025*s,8,32),mat(TEAL2)),g); lip.rotation.x=Math.PI/2; lip.position.y=.44*s;

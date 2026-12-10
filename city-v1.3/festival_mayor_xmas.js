@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1ef';
-import { PET } from './mayor_pets.js?v=8';
-import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=14';
+import { PET_XMAS as PET } from './mayor_pets.js?v=n1210b';
+import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=n1210';
 import { fillSleighGifts } from './plaza_gifts.js?v=3';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 /* 12-09：聖誕燈什麼時候亮：傍晚（d 倍）、晚上、下雨；白天全部關掉 */
@@ -146,7 +146,7 @@ function lightsBuilder() {
 /* ---------- 雪橇旁的地面投射燈：兩盞小燈，晚上一盞就把雪橇和麋鹿整片照亮（柔光，沒有硬邊的光柱） ---------- */
 function addSleighSpots(rig) {
   const body = mat('#3a3f48', { roughness: .5, metalness: .3 }), lensMats = [];
-  [[2.0, .5], [2.0, -.5]].forEach(([x, z]) => {
+  [[1.55, .55], [1.55, -.55]].forEach(([x, z]) => {   // 12-10：燈放在麋鹿兩側（雪橇隊往前挪了，放前面會超出院子）
     const g = new THREE.Group(); g.position.set(x, 0, z); rig.add(g);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .035, 8), body); base.position.y = .018; base.userData.noRay = true; g.add(base);
     const lm = new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffa63d', emissiveIntensity: .6 }); lm.userData.keep = true; lensMats.push(lm);
@@ -154,20 +154,21 @@ function addSleighSpots(rig) {
   });
   /* 雪地上一大片柔光 + 雪橇隊周圍一團柔光 */
   const pm = new THREE.MeshBasicMaterial({ map: softGlowTex(), color: '#ffb25a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); pm.userData.keep = true;
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.8, .014, 0); pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), pm); pool.rotation.x = -Math.PI / 2; pool.position.set(.9, .014, 0);   /* 12-10 家長：地上一大片光很怪 → 只留雪橇隊腳下一小圈 */ pool.userData.noRay = true; pool.renderOrder = 3; rig.add(pool);
   /* 真的投射燈（低位暖白）：從麋鹿前面往上打在麋鹿身上，中心最亮、往外慢慢淡掉（penumbra=1），照出角和身體的立體感；
      同時也會自然地照到雪橇和雪地。只有兩盞、不產生陰影，晚上才有亮度 */
   const lights = [];
-  [[1.95, .45], [1.95, -.45]].forEach(([x, z]) => {
-    const sp = new THREE.SpotLight('#ffd9a8', 0, 4.2, .95, 1, 1.6); sp.position.set(x, .16, z); sp.castShadow = false;
-    const tg = new THREE.Object3D(); tg.position.set(1.15, .32, 0); rig.add(tg); sp.target = tg; rig.add(sp); lights.push(sp);
+  /* 12-10 家長：麋鹿的燈照到地面一大片 → 光束收窄（.95→.5）、距離縮短（4.2→2.4），燈稍微抬高、往麋鹿和雪橇的身體打，地面只帶到一點 */
+  [[1.55, .5], [1.55, -.5]].forEach(([x, z]) => {
+    const sp = new THREE.SpotLight('#ffd9a8', 0, 2.4, .55, .85, 1.4); sp.position.set(x, .2, z); sp.castShadow = false;
+    const tg = new THREE.Object3D(); tg.position.set(.6, .5, 0); rig.add(tg); sp.target = tg; rig.add(sp); lights.push(sp);
   });
   anims.push(() => {
     /* 傍晚約一半、晚上全亮；全部是固定在世界裡的真燈和貼地柔光，不用會跟著鏡頭轉的 Sprite */
     const k = lampK(.55), on = k > .02;
-    lights.forEach(l => { l.intensity = k * 2.08;   /* 12-09 再降 20% */ l.visible = on; });
+    lights.forEach(l => { l.intensity = k * 2.6;   /* 12-10 光束收窄後稍微提高，主體一樣亮 */ l.visible = on; });
     lensMats.forEach(m => { m.emissiveIntensity = k * 1.3; });
-    pm.visible = on; pm.opacity = k * .28;
+    pm.visible = on; pm.opacity = k * .16;
   });
 }
 
@@ -238,6 +239,12 @@ export function buildSleigh() {
 }
 
 /* ---------- 各級的尺寸（照 mayor.js villa()） ---------- */
+/* 雪橇隊的位置和方向（mayor.js 的小狗也用它來繞開雪橇） */
+const H = a => Math.atan2(-Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180));   // 車頭方向：從 +z（朝街道）往 +x 偏 a 度
+export function sleighPose(lv) {   /* 12-10 家長畫箭頭：Lv3、Lv4 麋鹿再朝街道一點（30°→15°） */
+  /* 12-10 家長：Lv1～4 統一放左邊（俯視圖的左手邊），離房子遠一點（往街道挪）；右邊空地留給小狗 */
+  return ({ 1: [-2.0, 1.35, H(30)], 2: [-1.85, 1.55, H(30)], 3: [-1.85, 1.6, H(15)], 4: [-1.85, 1.6, H(15)], 5: [-1.65, 2.7, -.6435] })[lv];
+}
 export function addMayorChristmas(lv) {
   const W = lv >= 5 ? 2.8 : 2.4, D = 1.7, cz = -.9, front = cz + D / 2;
   const top1 = .26 + 1.0, topM = lv >= 3 ? top1 + .9 : top1;
@@ -284,7 +291,7 @@ export function addMayorChristmas(lv) {
     let g = Math.min(path, door);
     /* 12-09 家長：積雪蓋住市長和 Avery 的腳 → 他們走的路線（visits/mayor.js 的 approach）沿線挖掉一條走道，邊緣自然變薄 */
     for (let i = 0; i + 1 < WALK.length; i++) g = Math.min(g, segDist(x, z, WALK[i], WALK[i + 1]) - .34);
-    for (const rt of [PET[lv].cat, PET[lv].dog]) for (let i = 0; i + 1 < rt.pts.length; i++) g = Math.min(g, segDist(x, z, rt.pts[i], rt.pts[i + 1]) - .3);   // 貓、狗的散步路線（mayor_pets.js）
+    for (const rt of [PET[lv].dog]) for (let i = 0; i + 1 < rt.pts.length; i++) g = Math.min(g, segDist(x, z, rt.pts[i], rt.pts[i + 1]) - .3);   // 貓、狗的散步路線（mayor_pets.js）
     if (lv >= 2) {
       g = Math.min(g, outCircle(0, 2.0, r0 + .14)(x, z));                      // 噴水池
       const wx = -(W / 2 + .55);
@@ -308,7 +315,9 @@ export function addMayorChristmas(lv) {
   /* 雪橇隊：雪橇車頭朝左（-x 方向）、稍微朝向房子，麋鹿在前面拉；放在前院左下方的空地，不擋步道 */
   /* 每一級的擺放不同。方向：從正門看出去要看到麋鹿的臉，所以雪橇靠房子、麋鹿在前面（朝街道方向）。
      Lv1 靠房子（門口左邊）、Lv2～4 在拱廊前面、Lv5 院子很滿，斜著放在前面左下的空地 */
-  const [sx, sz, sr] = ({ 1: [-1.3, .95, -1.42], 2: [-1.55, 1.4, -1.42], 3: [-1.55, 1.45, -1.42], 4: [-1.55, 1.5, -1.42], 5: [-1.65, 2.7, -.6435] })[lv];   /* Lv5：左前方；它擋住「大門→涼亭」和繞噴水池的路線，所以聖誕期間 Lv5 不走涼亭那條路線（見 visits/mayor.js、life.js COURT.mayor） */ 
+  /* 12-10 家長畫線：Lv1–4 雪橇隊斜放——雪橇在後、靠房子左邊，麋鹿往前、斜斜朝步道和街道（約往右偏 30 度）。
+     Lv2 有兩個方案給家長選：a＝步道左邊（同 Lv3）；b＝右邊燈飾樹附近（不在樹下），方向照家長在右邊畫的線（朝前、稍微往步道偏）。 */
+  const [sx, sz, sr] = sleighPose(lv);   /* Lv5：左前方；它擋住「大門→涼亭」和繞噴水池的路線，所以聖誕期間 Lv5 不走涼亭那條路線（見 visits/mayor.js、life.js COURT.mayor） */ 
   const rig = new THREE.Group(); rig.name = '雪橇隊'; rig.position.set(sx, .035, sz); rig.rotation.y = sr; ROOT.add(rig);
   const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh); fillSleighGifts(sleigh, lv);   // 禮物抄市民廣場的，越高級越多，Lv5 堆滿
   addReindeerTeam(rig);

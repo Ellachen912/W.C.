@@ -7,7 +7,7 @@
    家長 23:48：不要溫室（留給農產加工）、不要採果體驗。
    座標：格子中心為原點、正門朝 +z；平頂六角形，|x| ≤ 3.78 − |z|/√3。 */
 import * as THREE from 'three';
-import { addFruitInstances } from './ipad_assets.js';
+import { addFruitInstances } from './ipad_assets.js?v=n1210';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, hexPad } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
 

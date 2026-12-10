@@ -65,10 +65,18 @@ function menuBoard(x,z,ry=0){ const g=grp(x,.09,z,ry);
 }
 function bikeRack(x,z){ for(let i=0;i<3;i++){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.12,.012,6,12,Math.PI),mat(DARK))); r.position.set(x+i*.18,.1,z); } }
 
+/* 12-10 家長：屋頂上的漢堡、披薩招牌晚上自己亮。模型是一整塊（招牌和房子同一個網格），
+   把「整個三角形都在最上面那一段」的面切出來另外成一塊，標 foodSign（night_glow.js 會讓它柔和地亮） */
+const FF_CUT={burger:.72,pizza:.72};   // 屋頂招牌從模型高度的幾成開始算（看截圖調）
+function topSign(o,frac){ o.updateMatrixWorld(true); const list=[]; o.traverse(m=>{ if(m.isMesh&&m.geometry.index) list.push(m); });
+  for(const m of list){ const g=m.geometry.clone(), pos=g.attributes.position, idx=g.index; g.computeBoundingBox(); const bb=g.boundingBox, cut=bb.min.y+(bb.max.y-bb.min.y)*frac, keep=[], rest=[];
+    for(let i=0;i<idx.count;i+=3){ const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2); (pos.getY(a)>cut&&pos.getY(b)>cut&&pos.getY(c)>cut?keep:rest).push(a,b,c); }
+    if(!keep.length) continue; const top=g.clone(); top.setIndex(keep); g.setIndex(rest); m.geometry=g;
+    const s=new THREE.Mesh(top,m.material); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); s.castShadow=m.castShadow; s.receiveShadow=m.receiveShadow; s.userData.foodSign=1; m.parent.add(s); } }
 function fastfood(){ halfPad();
   // 左：漢堡店、右：披薩店（模型朝 +z、縮小後並排）
-  kit('models/sk/ff_pizza.glb',-1.68,-.8,{w:2.65,y0:.1,then:o=>soften(o)});   // 家長 12:16：披薩放左、漢堡放右
-  kit('models/sk/ff_burger.glb',1.6,-.7,{w:2.45,y0:.1,then:o=>soften(o)});
+  kit('models/sk/ff_pizza.glb',-1.68,-.8,{w:2.65,y0:.1,then:o=>{ soften(o); topSign(o,FF_CUT.pizza); }});   // 家長 12:16：披薩放左、漢堡放右
+  kit('models/sk/ff_burger.glb',1.6,-.7,{w:2.45,y0:.1,then:o=>{ soften(o); topSign(o,FF_CUT.burger); }});
   // 中間的紅磚連接牆、小門、遮雨棚拿掉（家長 12:28）
   // 門口：兩組陽傘桌、盆栽、立牌、路燈、腳踏車架
   cafeSet(-1.15,1.2,'#b5553e'); cafeSet(1.0,1.2,'#b5553e');   // 兩把陽傘同色、紅色（家長 12:16、12:28）   // 漢堡店模型左邊自帶戶外長椅區，陽傘桌放前面一點

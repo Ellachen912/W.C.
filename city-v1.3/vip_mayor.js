@@ -2,7 +2,7 @@ import { create2027Headband } from './vip_2027_headband.js?v=glow1';
 import { countdownHeadwear } from './vip_countdown.js?v=1';
 import * as THREE from 'three';
 import { M, add } from './people.js';
-import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
+import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=up1210';
 import { buildExpressions, expressionController } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=2';
