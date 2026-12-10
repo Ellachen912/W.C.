@@ -6,7 +6,6 @@
      接著坐在面前抬頭看，市長會被「握手」、Avery 會被繞著跑一圈（都在活動區裡），一直玩到他們離開。
    ─ 蓋好、升級（wc-cheer）：小狗原地開心地跳。
    座標都是市長家的地塊座標（大門朝 +z）。不用球疊（照《建築風格與做法》二之六）。 */
-import { furDog } from './dog_fur.js?v=dog3';
 import * as THREE from 'three';
 import { afterKit } from './s1_kit.js';
 
@@ -37,10 +36,10 @@ export function yardDog(root, anims, height, opts) {
   const P = { gait: 0, ph: 0, sit: 0, lie: 0, bow: 0, paw: 0, hop: 0, spin: 0, hp: 0, ht: 0, hy: 0, wag: .22, wagF: 5 }, T = { ...P };
   let rig = null;
 
-  afterKit('models/ipad-pets/toy-dog.glb?v=dog3', ({ scene }) => {
+  afterKit('models/ipad-pets/toy-dog.glb?v=dog4', ({ scene }) => {
     const model = scene.clone(true), box = new THREE.Box3().setFromObject(model, true), k = height / (box.max.y - box.min.y);
-    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.noRay = true; o.userData.noBake = true; } });
-    furDog(model, box.max.y - box.min.y);   // 短短的毛（dog_fur.js）
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });   // 12-10 家長：取消毛茸茸
+    model.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = true; o.receiveShadow = true; o.userData.noRay = true; o.userData.noBake = true; } });
     const scaler = new THREE.Group(); scaler.scale.setScalar(k); scaler.position.y = -box.min.y * k; pet.add(scaler); scaler.add(model);
     const n = s => model.getObjectByName(s);
     rig = { model, head: n('head'), tail: n('tail'), body: n('body'), FL: n('legFL'), FR: n('legFR'), BL: n('legBL'), BR: n('legBR') };

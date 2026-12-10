@@ -69,17 +69,28 @@ for s in (-1, 1):
     D += [decal(s * .093, .748, (.006, .006, .004), '#ffffff', lift=.012, nu=8, nv=5)]       # 小高光
     D += [decal(s * .148, .69, (.032, .022, .006), BLUSH, lift=.002, nu=14, nv=8)]          # 腮紅
     D += [uv_ellipsoid((s * .136, .915, .27), (.04, .062, .008), EARIN, rot=(0, 0, -s * .33), nu=12, nv=8)]   # 耳朵內側（奶油色）
-D += [decal(0, .70, (.03, .021, .02), INK, lift=.004, nu=14, nv=10)]                          # 小黑鼻子
+D += [decal(0, .698, (.036, .025, .021), INK, lift=.004, nu=14, nv=10)]                          # 小黑鼻子
 # 嘴巴：鼻子下一小段，再往兩邊彎上去的微笑
 def mouth_pts(xs, ys):
     out = []
     for x, y in zip(xs, ys):
         z, nr = surf(x, y); out.append(tuple(np.array([x, y, z]) + nr * .003))
     return out
-D += [tube(mouth_pts([0, 0], [.682, .664]), .0045, '#6b3d30')]
+# 12-10 家長：狗的嘴巴有特別的弧度，不是單純微笑。照參考圖和畫狗的教學：
+#   鼻子下面先一小段直線（人中），到底分成兩邊（像倒過來的 Y），
+#   每一邊順著口鼻鼓起來的地方往外、稍微往下彎，再繞上去到臉頰，嘴角有一個往回勾的小彎（嘴角的口袋）
+def spline(P, k=8):
+    P = np.array(P, float); P = np.vstack([P[0], P, P[-1]]); out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for t in np.linspace(0, 1, k, endpoint=False):
+            out.append(.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(P[-2]); return np.array(out)
+LIP = '#5e3529'
+D += [tube(mouth_pts([0, 0], [.678, .657]), .0045, LIP)]                                    # 人中
 for s in (-1, 1):
-    t = np.linspace(0, 1, 10); xs = s * .052 * t; ys = .664 + .02 * t ** 2.2
-    D += [tube(mouth_pts(xs, ys), .0045, '#6b3d30')]
+    C = spline([(0, .657), (.016, .650), (.034, .647), (.055, .650), (.072, .658), (.082, .666), (.083, .672)])
+    D += [tube(mouth_pts(s * C[:, 0], C[:, 1]), .0045, LIP)]
 HEAD_AT = np.array([0, .62, .22])
 HEAD = merge((v, n, c, f), *D); HEAD[0][:] -= HEAD_AT
 BODY = merge(BODY0, uv_torus((0, .565, .205), .118, .022, RED, nu=36, nv=8), uv_ellipsoid((0, .515, .315), (.03, .03, .012), GOLD, nu=10, nv=8)); BODY[0][:, 1] += DY
