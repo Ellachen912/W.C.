@@ -7,7 +7,6 @@
    用法：const G = makeGoatLantern({ x, z, h, rot, parent }); 夜晚亮度由 night_glow.js 每格呼叫 setNight(0～1)（這裡自己登記進去）。 */
 import * as THREE from 'three';
 import { kit } from './s1_kit.js';
-import { _entries } from './night_glow.js?v=lamp3';
 
 let HALO = null, POOL = null;
 function radial(stops, size = 128) {
@@ -26,20 +25,11 @@ export function makeGoatLantern({ x = 0, z = 0, h = 1.1, rot = 0, parent, glow =
     o.traverse(m => {
       if (!m.isMesh) return;
       const old = m.material;
-      const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: 0, emissive: new THREE.Color('#d8402a'), emissiveIntensity: 0, flatShading: false });
-      mt.userData.night = true; mt.userData.keep = true; m.material = mt; m.userData.noNightGlow = true; m.userData.noBake = true; mats.push(mt); old.dispose?.();
+      const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: 0 });
+      m.material = mt; mats.push(mt); old.dispose?.();
     });
   } });
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false }));
-  halo.scale.setScalar(h * 2.1); halo.position.set(0, h * .5, 0); halo.renderOrder = 6; halo.userData.noBake = true; grp.add(halo);
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(h * .95, 28), new THREE.MeshBasicMaterial({ map: poolTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false }));
-  pool.rotation.x = -Math.PI / 2; pool.position.y = .02; pool.renderOrder = 5; pool.userData.noBake = true; grp.add(pool);
-  function setNight(k) {
-    for (const m of mats) m.emissiveIntensity = .75 * k * glow;
-    halo.material.opacity = .5 * k * glow; pool.material.opacity = .55 * k * glow; halo.visible = pool.visible = k > .01;
-  }
-  setNight(0);
-  // 登記進夜晚系統：每格會呼叫 setNight(夜晚亮度)
-  const ent = { g: grp, kind: 'lamp', L: { setNight }, lit: true }; _entries.push(ent);
+  // 家長 12-11：不要發光（看起來像妖怪）→ 沒有光暈、光池、自發光，也不登記進夜晚系統；跟別的物件一樣，晚上只是變暗。
+  function setNight() {}
   return { group: grp, setNight };
 }
