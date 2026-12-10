@@ -1,7 +1,7 @@
 /* Winston City 節慶：居民、市長、Avery 點一下會說的話（家長 12-09）。
    規則：只在節日顯示期間（festival.js 的 activeFestival）才會說；期間內約 70% 說節日的話，其餘照平常的話。
    話要短（給 7 歲孩子）、台灣語感；不提看不到的布置（只說節日本身、習俗、心情）。每句都要有注音（addzy.py 只新增進 zy.js）。
-   分段：聖誕跨年 → 12/15～12/31 說聖誕（xmas）、1/1～1/4 說新年（newyear）；新年元宵 → 2/15～2/20 說元宵（lantern），之前說過年（cny）。
+   分段：聖誕跨年 → 12/15～12/31 說聖誕（xmas）、1/1～1/4 說新年（newyear）；新年元宵 → 2/17～2/20 說元宵（lantern），之前說過年（cny）。
    測試：網址 ?festival=xmas／newyear／cny／lantern／easter／dragonboat／qixi／midautumn／national／halloween。 */
 import { activeFestival } from './festival.js?v=1ef';
 
@@ -73,7 +73,7 @@ export function festivalTalkKey(d=new Date()){
   const id=activeFestival(d); if(!id) return null;
   const m=d.getMonth()+1, day=d.getDate();
   if(id==='xmas'&&m===1) return 'newyear';
-  if(id==='cny'&&m===2&&day>=15) return 'lantern';
+  if(id==='cny'&&m===2&&day>=17) return 'lantern';
   return FESTIVAL_TALK[id]?id:null;
 }
 /* kind：'mayor'｜'avery'｜'resident'（role 是職業）。沒有節日、或機率沒中，回傳 null（照平常的話） */
