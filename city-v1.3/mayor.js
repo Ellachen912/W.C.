@@ -1,10 +1,10 @@
 /* Winston City 市長的家 M1–M5：西西里島海岸別墅（配色 B：粉橘牆、赤陶瓦，門窗和屋頂同色系）。
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';
-import { petRoutes, patrol } from './mayor_pets.js?v=n1210';
+import { DOG_ZONE } from './mayor_pets.js?v=n1210b';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=n1210';
-import { yardDog } from './dog_life.js?v=n1210';
+import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=n1210b';
+import { yardDog } from './dog_life.js?v=dog1';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';
@@ -196,7 +196,7 @@ function villa(lv){
   }
   if(lv===2||lv===3){ lemonTree(W/2+.9,front+.9,1.05); }
   backHedge(3.62);
-  walkDog(lv,W,front);   /* 12-10 家長：像市政廳一樣用樹籬隔開空間，只做六角形後面三面（前面不做，院子比較寬）；離房子、側翼、塔樓都留空隙 */
+  if(lv>=3&&window.__wcMayorDog) walkDog(lv,W,front);   /* 12-10 家長：Lv3 起、小朋友「養小狗」之後才有小狗 */   /* 12-10 家長：像市政廳一樣用樹籬隔開空間，只做六角形後面三面（前面不做，院子比較寬）；離房子、側翼、塔樓都留空隙 */
   if(mayorChristmasActive()) addMayorChristmas(lv);   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
 }
 
@@ -211,15 +211,11 @@ function hedgeRow(x1,z1,x2,z2,h=.34,t=.28){
 function backHedge(Rh){ for(let i=3;i<6;i++){ const a1=i*Math.PI/3, a2=(i+1)*Math.PI/3; hedgeRow(Rh*Math.cos(a1),Rh*Math.sin(a1),Rh*Math.cos(a2),Rh*Math.sin(a2)); } }   // i=3 左後、4 正後、5 右後
 
 function walkDog(lv,W,front){
-  const xmas=mayorChristmasActive(), O=[];   // 要繞開的東西：[x,z,半徑]
-  if(lv>=2) O.push([0,2.0,[0,0,.5,.62,.7,.8][lv]+.16]);                                   // 噴水池
-  const trees=lv<2?[[2.0,front+.9]]:lv<=3?[[W/2+.9,front+.9]]:[[W/2+.8,front+.7],[W/2+1.15,front+1.45],...(lv>=5?[[W/2+.45,front+1.95]]:[])];
-  for(const [x,z] of trees) O.push([x,z,.28]);                                              // 檸檬樹幹
-  for(const sx of [-1,1]) O.push([sx*.62,front+.3,.2]);                                     // 門口兩盆檸檬
-  if(lv>=2) for(const x of [-1.25,-1.8,-2.3]) O.push([x,.45,.42]);                         // 左邊拱廊
-  if(lv>=5){ for(const x of [1.25,1.8,2.3]) O.push([x,.45,.42]); O.push([-2.1,1.6,.78]); for(const s of [-1,1]) O.push([s*1.55,1.9,.45]); }   // 右邊側翼、涼亭、花圃
-  if(xmas){ const [sx,sz,sr]=sleighPose(lv), dx=Math.cos(sr), dz=-Math.sin(sr); for(let t=-.55;t<=1.95;t+=.3) O.push([sx+dx*t,sz+dz*t,.42]); }   // 聖誕雪橇隊
-  yardDog(ROOT,anims,.40,{route:petRoutes(lv,xmas).dog,obstacles:O,zMin:front+.45,door:[-.5,front+1.1]});
+  const O=[];   // 活動區裡要繞開的樹幹：[x,z,半徑]
+  const trees=lv<=3?[[W/2+.9,front+.9]]:[[W/2+.8,front+.7],[W/2+1.15,front+1.45],...(lv>=5?[[W/2+.45,front+1.95]]:[])];
+  for(const [x,z] of trees) O.push([x,z,.28]);
+  if(lv>=5) O.push([1.55,1.9,.45]);   // 花圃
+  const dog=yardDog(ROOT,anims,.40,{zone:DOG_ZONE[lv],obstacles:O}); dog.userData.dogName=window.__wcMayorDog;
 }
 
 function onGround(fn){ const prev=ROOT, g=new THREE.Group(); g.position.y=.06; prev.add(g); setRoot(g); WALLN=0; fn(); setRoot(prev); }   // 抬到各區地面上（原本陷進地面，家長 23:45）

@@ -1,9 +1,9 @@
-/* 市長家的小狗（12-10 家長：放棄原本的貓和狗，專心做新的狗，多設計一些動作可以和市長、Avery 互動）。
+/* 市長家的小狗（12-10 家長：放棄原本的貓和狗，專心做新的狗；小狗只在「右邊靠樹的空地」活動，市長、Avery 要跟牠玩就走過去那邊）。
    模型：models/ipad-pets/toy-dog.glb（blender/sdf_dog.py 產生；身體、頭、尾巴、四條腿各自一塊）。
-   ─ 自己玩（沒有市長、Avery 在附近）：沿著院子裡的散步路線走走停停；停下來時隨機做：坐下、趴下、低頭聞地上、伏地邀玩、歪頭。
-   ─ 市長或 Avery 走進院子：小狗跑過去迎接 → 原地跳兩三下、轉一圈、尾巴搖很快；市長、Avery 會開心大笑（沒有在走固定路線時還會停下來面向小狗揮手）。
-   ─ 迎接完：跟在旁邊走（不擋路，在側後方）；他們停下來，小狗就坐在旁邊抬頭看；跟市長時偶爾「握手」舉起前腳，跟 Avery 時偶爾繞著她跑一圈。
-   ─ 他們進屋：小狗跑到門口坐著等一下，再回去散步。
+   ─ 自己玩：在活動區裡走走停停；停下來隨機坐下、趴下、低頭聞地上、伏地邀玩、歪頭。
+   ─ 市長或 Avery 在院子裡（離活動區遠）：小狗跑到活動區靠他那一邊，坐著看他、搖尾巴，不跑出活動區。
+   ─ 市長或 Avery 走到活動區旁邊（visits/mayor.js 的 dogPlay 會讓他們過來站著陪牠）：小狗跑過去，跳一跳、轉一圈，他們開心大笑；
+     接著坐在面前抬頭看，市長會被「握手」、Avery 會被繞著跑一圈（都在活動區裡），一直玩到他們離開。
    ─ 蓋好、升級（wc-cheer）：小狗原地開心地跳。
    座標都是市長家的地塊座標（大門朝 +z）。不用球疊（照《建築風格與做法》二之六）。 */
 import * as THREE from 'three';
@@ -14,17 +14,20 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 const HEX = (x, z) => Math.min(3.78 - Math.abs(z) / Math.sqrt(3) - Math.abs(x), 3.45 - Math.abs(z));   // 離地塊邊緣多遠（<0 在外面）
 
-/* opts：route（散步路線 {pts,loop}）、obstacles（[[x,z,r],…] 要繞開的東西）、zMin（房子前緣，狗不走到房子裡）、door（門口的位置） */
+/* opts：zone（活動區 [x0,x1,z0,z1]）、obstacles（[[x,z,r],…] 要繞開的東西，例如樹幹） */
 export function yardDog(root, anims, height, opts) {
   const pet = new THREE.Group(); pet.name = '市長家的小狗'; pet.userData.moving = true; root.add(pet);   // moving：perf.js 不要把小狗合併成不會動的一塊
-  const route = opts.route, pts = route.pts, obs = opts.obstacles || [], zMin = opts.zMin ?? .6, door = opts.door || [0, .95];
-  const st = { x: pts[0][0], z: pts[0][1], yaw: 0, i: 1 % pts.length, dir: 1, mode: 'patrol', t: 0, idle: null, idleT: 0, wait: rnd(1, 3), vip: null, cool: new Map(), lastVip: null };
+  const Z = opts.zone, obs = opts.obstacles || [];   // Z＝活動區 [x0,x1,z0,z1]
+  const inZ = (x, z, m = 0) => [Math.min(Z[1] - m, Math.max(Z[0] + m, x)), Math.min(Z[3] - m, Math.max(Z[2] + m, z))];
+  const zDist = (x, z) => { const [cx, cz] = inZ(x, z); return Math.hypot(x - cx, z - cz); };
+  const rndZ = () => [rnd(Z[0] + .08, Z[1] - .08), rnd(Z[2] + .08, Z[3] - .08)];
+  const st = { x: (Z[0] + Z[1]) / 2, z: (Z[2] + Z[3]) / 2, yaw: 0, goal: rndZ(), mode: 'patrol', t: 0, idle: null, idleT: 0, wait: rnd(1, 3), vip: null, greeted: new Set(), trick: 0 };
   pet.position.set(st.x, 0, st.z);
   // 姿勢參數（每一格往目標慢慢靠近，動作才順）
   const P = { gait: 0, ph: 0, sit: 0, lie: 0, bow: 0, paw: 0, hop: 0, spin: 0, hp: 0, ht: 0, hy: 0, wag: .22, wagF: 5 }, T = { ...P };
   let rig = null;
 
-  afterKit('models/ipad-pets/toy-dog.glb', ({ scene }) => {
+  afterKit('models/ipad-pets/toy-dog.glb?v=dog1', ({ scene }) => {
     const model = scene.clone(true), box = new THREE.Box3().setFromObject(model, true), k = height / (box.max.y - box.min.y);
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
     model.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = true; o.receiveShadow = true; o.userData.noRay = true; o.userData.noBake = true; } });
@@ -39,10 +42,10 @@ export function yardDog(root, anims, height, opts) {
     for (const w of L.walkers || []) if (w.P && (w.P.mayor || w.P.avery)) out.push(w); if (window.__dogFakeVips) out.push(...window.__dogFakeVips); return out; };   // __dogFakeVips：測試用
   const local = obj => { obj.getWorldPosition(V); root.worldToLocal(Q.copy(V)); return [Q.x, Q.z]; };
   const visible = w => { let o = w.P.obj; for (; o; o = o.parent) if (!o.visible) return false; return true; };
-  const inYard = (x, z) => HEX(x, z) > -.2 && z > zMin - .4;
+  const inYard = (x, z) => HEX(x, z) > -.2 && z > -.4;
   const happy = (w, wave) => { try { w.P.react?.('開心大笑', 2.6); } catch (e) { }
     if (wave && !w.vis && !(w.cheer > 0)) { pet.getWorldPosition(V); w.face = V.clone(); w.wave = 2.2; } };
-  addEventListener('wc-cheer', () => { if (st.mode === 'patrol') { st.mode = 'joy'; st.t = 2.2; st.vip = null; } });
+  addEventListener('wc-cheer', () => { if (st.mode === 'patrol' || st.mode === 'watch') { st.mode = 'joy'; st.t = 2.2; st.vip = null; } });
 
   /* ---------- 移動：往目標走，繞開障礙物，不出院子、不進房子 ---------- */
   /* 直直走會撞到東西（噴水池、雪橇）：先走到那個東西旁邊的繞行點 */
@@ -56,14 +59,13 @@ export function yardDog(root, anims, height, opts) {
     let sx = best.cx - best.ox, sz = best.cz - best.oz; if (best.e < 1e-3) { sx = -dz; sz = dx; } const k = Math.hypot(sx, sz) || 1;
     return [best.ox + sx / k * (best.r + .22), best.oz + sz / k * (best.r + .22)];
   }
-  function stepTo(tx0, tz0, speed, dt) {
+  function stepTo(tx0, tz0, speed, dt, out = 0) {
     const [tx, tz] = detour(tx0, tz0), dx = tx - st.x, dz = tz - st.z, d = Math.hypot(dx, dz);
     const D0 = Math.hypot(tx0 - st.x, tz0 - st.z);
     if (D0 < .03) return true;
     const s = Math.min(d, speed * dt); let nx = st.x + dx / d * s, nz = st.z + dz / d * s;
     for (const [ox, oz, r] of obs) { const ex = nx - ox, ez = nz - oz, e = Math.hypot(ex, ez); if (e < r) { nx = ox + ex / (e || 1) * r; nz = oz + ez / (e || 1) * r; } }   // 碰到就沿著邊滑過去
-    for (let k = 0; k < 30 && HEX(nx, nz) < .22; k++) { nx *= .96; nz = 1.4 + (nz - 1.4) * .96; }   // 不出院子（往院子中間拉回來）
-    if (nz < zMin && Math.abs(nx) > .35) nz = zMin;
+    [nx, nz] = inZ(nx, nz, -out);   // 不出活動區（陪人玩的時候可以往他那邊多出去一點）
     const mx = nx - st.x, mz = nz - st.z; if (Math.hypot(mx, mz) > 1e-4) st.yaw += ang(Math.atan2(mx, mz) - st.yaw) * Math.min(1, dt * 8);
     st.x = nx; st.z = nz; return D0 < .06;
   }
@@ -73,67 +75,66 @@ export function yardDog(root, anims, height, opts) {
   const IDLES = ['sit', 'lie', 'sniff', 'bow', 'tilt', 'sit', 'sniff'];
   function pickIdle() { st.idle = IDLES[Math.floor(Math.random() * IDLES.length)]; st.idleT = { sit: rnd(4, 7), lie: rnd(6, 10), sniff: rnd(2, 3.5), bow: 1.6, tilt: 2.2 }[st.idle]; }
 
-  let tick = 0;
+  let tick = 0, near = null, tailPh = 0;
   anims.push((time, dt) => {
     dt = Math.min(dt || 0, .1); if (!dt) return;
     if (window.__dogTS) dt *= window.__dogTS;   // 測試用：加快時間
     if (window.__dogFakeTick) window.__dogFakeTick(dt);   // 測試用：假的市長/Avery 跟著遊戲時間走
-    // 每 .3 秒看一下市長、Avery 有沒有走進院子
-    if ((tick -= dt) <= 0) { tick = .3;
-      for (const [w, c] of st.cool) if (c - .3 <= 0) st.cool.delete(w); else st.cool.set(w, c - .3);
-      if (st.mode === 'patrol' || st.mode === 'joy' && !st.vip) for (const w of vips()) {
-        if (!visible(w) || st.cool.has(w)) continue; const [x, z] = local(w.P.obj);
-        if (inYard(x, z) && Math.hypot(x - st.x, z - st.z) < 3.6) { st.mode = 'run'; st.vip = w; st.t = 6; st.idle = null; break; } } }
+    // 每 .3 秒找最近的市長／Avery
+    if ((tick -= dt) <= 0) { tick = .3; near = null; let best = 1e9;
+      for (const w of vips()) { if (!visible(w)) continue; const [x, z] = local(w.P.obj); if (!inYard(x, z)) continue; const d = zDist(x, z); if (d < best) { best = d; near = { w, x, z, d }; } }
+      for (const w of [...st.greeted]) if (!near || near.w !== w) st.greeted.delete(w);   // 離開了，下次再來還會迎接
+      if (near && ['patrol', 'watch'].includes(st.mode)) {
+        if (near.d < 1.0 && !st.greeted.has(near.w)) { st.mode = 'run'; st.vip = near.w; st.t = 5; st.idle = null; }
+        else if (near.d >= 1.0 && st.mode === 'patrol' && Math.random() < .5) { st.mode = 'watch'; st.t = rnd(4, 8); st.idle = null; } }
+      if (st.vip && (!near || near.w !== st.vip || near.d > 1.5) && ['run', 'joy', 'play', 'bowplay', 'zoom'].includes(st.mode)) { st.mode = 'watch'; st.t = 3; st.vip = null; } }
     for (const k in T) T[k] = 0; T.wag = .22; T.wagF = 5; let moving = 0;
-    const w = st.vip, vp = w && visible(w) ? local(w.P.obj) : null;
+    const w = st.vip, vp = w && near && near.w === w ? [near.x, near.z] : null;
     switch (st.mode) {
       case 'patrol': {
         if (st.wait > 0) { st.wait -= dt; if (st.idle) { st.idleT -= dt; const I = st.idle;
             if (I === 'sit') { T.sit = 1; T.hp = -.15; } else if (I === 'lie') { T.lie = 1; T.wag = .1; T.wagF = 2; } else if (I === 'sniff') { T.hp = .55; T.hy = .25 * Math.sin(time * 2); }
             else if (I === 'bow') { T.bow = 1; T.wag = .4; T.wagF = 11; } else if (I === 'tilt') { T.ht = .35 * Math.sign(Math.sin(time * .9)); }
             if (st.idleT <= 0) st.idle = null; } break; }
-        const [tx, tz] = pts[st.i]; moving = 1;
-        if (stepTo(tx, tz, .17, dt)) { if (route.loop) st.i = (st.i + 1) % pts.length; else { if (st.i + st.dir < 0 || st.i + st.dir >= pts.length) st.dir = -st.dir; st.i += st.dir; }
-          if (Math.random() < .55) { st.wait = rnd(3, 7); pickIdle(); } }
+        moving = 1;
+        if (stepTo(st.goal[0], st.goal[1], .17, dt)) { st.goal = rndZ(); if (Math.random() < .6) { st.wait = rnd(3, 7); pickIdle(); } }
         break; }
-      case 'run': {   // 跑過去迎接（停在他側邊一點）
+      case 'watch': {   // 市長／Avery 在院子別處：跑到活動區靠他那邊，坐著看他、搖尾巴
+        if (!near) { st.mode = 'patrol'; break; }
+        const [gx, gz] = inZ(near.x, near.z, .1);
+        if (!stepTo(gx, gz, .45, dt)) { moving = 2; T.wag = .35; T.wagF = 10; }
+        else { face(near.x, near.z, dt); T.sit = 1; T.hp = -.3; T.wag = .32; T.wagF = 9; }
+        if ((st.t -= dt) <= 0) { st.mode = 'patrol'; st.wait = rnd(1, 3); }
+        break; }
+      case 'run': {   // 他走到活動區旁邊：跑過去迎接
         if (!vp || (st.t -= dt) <= 0) { st.mode = 'patrol'; st.vip = null; break; }
-        const dx = st.x - vp[0], dz = st.z - vp[1], d = Math.hypot(dx, dz) || 1, gx = vp[0] + dx / d * .45, gz = vp[1] + dz / d * .45;
-        moving = 2; T.wag = .45; T.wagF = 14;
-        if (stepTo(gx, gz, .62, dt) || d < .5) { st.mode = 'joy'; st.t = 2.6; happy(w, true); st.cool.set(w, 40); }
+        const [gx, gz] = inZ(vp[0], vp[1], .05); moving = 2; T.wag = .35; T.wagF = 12;
+        if (stepTo(gx, gz, .62, dt) || Math.hypot(st.x - vp[0], st.z - vp[1]) < .5) { st.mode = 'joy'; st.t = 2.6; happy(w, true); st.greeted.add(w); }
         break; }
       case 'joy': {   // 開心：跳兩三下、轉一圈、尾巴搖很快
         if (vp) face(vp[0], vp[1], dt);
-        T.hop = Math.max(0, Math.sin(time * 9)) * .09; T.wag = .5; T.wagF = 16; T.hp = -.25; T.spin = st.t > 1.6 && st.t < 2.4 ? 1 : 0;
-        if ((st.t -= dt) <= 0) { st.mode = st.vip ? 'heel' : 'patrol'; st.t = 0; st.trick = rnd(4, 8); }
+        T.hop = Math.max(0, Math.sin(time * 9)) * .09; T.wag = .35; T.wagF = 13; T.hp = -.25; T.spin = st.t > 1.6 && st.t < 2.4 ? 1 : 0;
+        if ((st.t -= dt) <= 0) { st.mode = st.vip ? 'play' : 'patrol'; st.trick = rnd(3, 5); }
         break; }
-      case 'heel': {   // 跟在旁邊；他停下來就坐下抬頭看；偶爾握手（市長）、繞圈跑（Avery）
-        if (!vp) { st.mode = 'door'; st.t = rnd(4, 6); break; }
-        if (!inYard(vp[0], vp[1])) { st.mode = 'patrol'; st.vip = null; break; }
-        const yaw = w.P.obj.getWorldQuaternion(new THREE.Quaternion()), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(yaw);
-        root.getWorldQuaternion(yaw).invert(); fwd.applyQuaternion(yaw);
-        const side = st.x - vp[0] >= 0 ? 1 : -1, gx = vp[0] - fwd.x * .15 + fwd.z * .45 * side, gz = Math.max(zMin + .08, vp[1] - fwd.z * .15 - fwd.x * .45 * side);   // 在旁邊稍後一點；不要算到房子裡
-        const moved = st.lastVip ? Math.hypot(vp[0] - st.lastVip[0], vp[1] - st.lastVip[1]) / dt : 0; st.lastVip = vp.slice();
-        if (Math.hypot(gx - st.x, gz - st.z) > .16) { moving = moved > .3 ? 2 : 1; stepTo(gx, gz, moved > .3 ? .5 : .25, dt); T.wag = .35; T.wagF = 10; }
-        else { face(vp[0], vp[1], dt); T.sit = 1; T.hp = -.45; T.wag = .3; T.wagF = 8;
-          if ((st.trick -= dt) <= 0) { st.mode = w.P.avery ? 'zoom' : 'paw'; st.t = w.P.avery ? 3.2 : 2.6; st.a0 = Math.atan2(st.x - vp[0], st.z - vp[1]); } }
+      case 'play': {   // 坐在他面前抬頭看；過一下就表演（市長握手、Avery 繞圈跑）
+        if (!vp) { st.mode = 'patrol'; st.vip = null; break; }
+        const cx = (Z[0] + Z[1]) / 2, cz = (Z[2] + Z[3]) / 2, dd = Math.hypot(cx - vp[0], cz - vp[1]) || 1, gx = vp[0] + (cx - vp[0]) / dd * .3, gz = vp[1] + (cz - vp[1]) / dd * .3;   // 坐在他面前（讓他摸得到頭）
+        if (Math.hypot(gx - st.x, gz - st.z) > .1) { moving = 1; stepTo(gx, gz, .35, dt, .2); }
+        else { face(vp[0], vp[1], dt); T.sit = 1; T.hp = -.4; T.ht = .12 * Math.sin(time * 1.3); T.wag = .3; T.wagF = 8; }   // 坐著抬頭給他摸，頭輕輕蹭
+        if ((st.trick -= dt) <= 0) { if (w.P.avery) { st.mode = 'zoom'; st.t = 3.2; const c = inZ(vp[0], vp[1], .32); st.cz = c; st.a0 = Math.atan2(st.x - c[0], st.z - c[1]); } else { st.mode = 'bowplay'; st.t = 2.6; } }
         break; }
-      case 'paw': {   // 坐著舉起前腳「握手」
-        if (!vp || !inYard(vp[0], vp[1])) { st.mode = 'door'; st.t = 5; break; }
-        face(vp[0], vp[1], dt); T.sit = 1; T.paw = 1; T.hp = -.4; T.ht = .2; T.wag = .45; T.wagF = 12;
-        if (Math.abs(st.t - 1.3) < dt) happy(w, false);
-        if ((st.t -= dt) <= 0) { st.mode = 'heel'; st.trick = rnd(8, 14); }
+      case 'bowplay': {   // 跟市長玩：伏地邀玩（前低後高）再跳一下（12-10 家長：握手太小看不清楚，拿掉）
+        if (!vp) { st.mode = 'patrol'; st.vip = null; break; }
+        face(vp[0], vp[1], dt); if (st.t > 1.0) { T.bow = 1; T.wag = .35; T.wagF = 12; } else { T.hop = Math.max(0, Math.sin(time * 9)) * .08; T.wag = .35; T.wagF = 12; T.hp = -.25; }
+        if (Math.abs(st.t - 1.0) < dt) happy(w, false);
+        if ((st.t -= dt) <= 0) { st.mode = 'play'; st.trick = rnd(7, 11); }
         break; }
-      case 'zoom': {   // 繞著 Avery 跑一圈
-        if (!vp || !inYard(vp[0], vp[1])) { st.mode = 'door'; st.t = 5; break; }
-        st.a0 += dt * 2.2; const r = .62, gx = vp[0] + Math.sin(st.a0) * r, gz = vp[1] + Math.cos(st.a0) * r;
-        moving = 2; stepTo(gx, gz, 1.4, dt); T.wag = .5; T.wagF = 16;
+      case 'zoom': {   // 在活動區裡繞一小圈跑給 Avery 看
+        if (!vp) { st.mode = 'patrol'; st.vip = null; break; }
+        st.a0 += dt * 2.6; const r = .28, gx = st.cz[0] + Math.sin(st.a0) * r, gz = st.cz[1] + Math.cos(st.a0) * r;
+        moving = 2; stepTo(gx, gz, 1.2, dt); T.wag = .35; T.wagF = 13;
         if (Math.abs(st.t - 2.0) < dt) happy(w, false);
-        if ((st.t -= dt) <= 0) { st.mode = 'heel'; st.trick = rnd(8, 14); }
-        break; }
-      case 'door': {   // 他們進屋了：跑到門口坐著等
-        const at = stepTo(door[0], door[1], .45, dt); moving = at ? 0 : 2;
-        if (at) { face(0, door[1] - 1, dt); T.sit = 1; T.hp = -.3; T.wag = .25; T.wagF = 6; if ((st.t -= dt) <= 0) { st.mode = 'patrol'; st.vip = null; st.wait = rnd(1, 3); } }
+        if ((st.t -= dt) <= 0) { st.mode = 'play'; st.trick = rnd(6, 10); }
         break; }
     }
     if (window.__dogPose) { Object.assign(T, window.__dogPose); moving = T.gait || 0; }   // 測試用：直接指定姿勢
@@ -152,7 +153,7 @@ export function yardDog(root, anims, height, opts) {
     leg(rig.FR, -s - pitch * .9 * (1 - P.bow) - .9 * P.bow - 1.35 * P.lie);
     leg(rig.BL, -s - .95 * P.sit - .25 * P.bow + 1.35 * P.lie);
     if (rig.head) { rig.head.rotation.set(P.hp - pitch * .6, P.hy, P.ht); }
-    if (rig.tail) rig.tail.rotation.z = Math.sin(performance.now() / 1000 * P.wagF) * P.wag;
+    if (rig.tail) { tailPh += dt * (3 + P.wagF * .4); rig.tail.rotation.z = Math.sin(tailPh) * Math.min(P.wag, .35); }   // 12-10 家長：尾巴不要搖太快太大（相位累加，換動作時才不會突然甩很快）
   });
   pet.userData.dog = st; window.__yardDog = { st, pet };
   return pet;

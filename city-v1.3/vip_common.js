@@ -13,8 +13,8 @@ export const pickA=a=>a[Math.floor(Math.random()*a.length)];
 export const EXPR=['原版','微笑','驚訝','開心大笑'];
 
 
-const timed = {clap:2.6, handshake:1.5, proud:4, pray:4};
-const standing = new Set(['clap','handshake','proud','crouch','pray','waitdoor','dance']);
+const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6};
+const standing = new Set(['clap','handshake','proud','crouch','pray','waitdoor','dance','pat']);
 const seated = new Set(['chat','icecream']);
 const smooth = x => x*x*(3-2*x);
 const clamp = THREE.MathUtils.clamp;
@@ -190,7 +190,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const time=Math.min(elapsed,duration);
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
-    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',handshake:'smile',proud:'smile',crouch:'laugh',
+    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
       pray:'calm',chat:'smile',dance:'smile'})[action] : undefined;
     expressions.tick(dt,st.wave,st.face,faceName);
     base(dt,st);
@@ -209,7 +209,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     }
 
     let direction=0;
-    const looking=Boolean(st.look && ['chat','handshake','crouch','waitdoor'].includes(action));
+    const looking=Boolean(st.look && ['chat','handshake','crouch','waitdoor','pat'].includes(action));
     if(looking){
       const origin=out.obj.getWorldPosition(point(0,0,0));
       const rotation=out.obj.getWorldQuaternion(new THREE.Quaternion()).invert();
@@ -225,7 +225,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     let handWeight=k;
     const chest=avery?.45:.46;
     for(const knee of knees) knee.rotation.x=0;
-    if(dress) dress.morphTargetInfluences[0]=action==='crouch'?k:0;
+    if(dress) dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:0;
     switch(action){
       case 'clap': {
         const spread=.036+.065*(.5+.5*Math.cos(time*Math.PI*4));
@@ -253,6 +253,14 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         head.rotation.x=.18*k;
         left=point(.122,.294,.155); right=point(-.122,.294,.155);
         break;
+      case 'pat': {   // 12-10 家長：蹲下來摸摸小狗的頭（左手放膝蓋，右手往前下方輕輕拍）
+        body.position.y-=.068*k;
+        for(const leg of legs) leg.rotation.x-=.77*k;
+        for(const knee of knees) knee.rotation.x=1.55*k;
+        head.rotation.x=.26*k;
+        left=point(.122,.294,.155); right=point(-.07,.25+.03*(.5+.5*Math.sin(time*6)),.27);
+        break;
+      }
       case 'pray': {
         left=point(.035,chest+.044,.175); right=point(-.035,chest+.044,.175);
         head.rotation.x=.27*k*(.5-.5*Math.cos(time*Math.PI*1.5));

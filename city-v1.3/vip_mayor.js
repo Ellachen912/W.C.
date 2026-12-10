@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { M, add } from './people.js';
-import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=mainHandwalk1';
+import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=dog1';
 import { buildExpressions, expressionController } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=2';

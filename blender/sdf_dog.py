@@ -70,29 +70,21 @@ HIPS = {'legFL': (.105, LEG_TOP, .17), 'legFR': (-.105, LEG_TOP, .17), 'legBL': 
 
 # ---------- 尾巴（沿捲曲的曲線掃出來，原點在尾巴根部） ----------
 def tail():
-    # 每一節：(y, z, 半徑)；從屁股往上、再往前捲到背上，尾尖收細並帶一點奶油色
-    key = np.array([(0, 0, .062), (.08, -.05, .066), (.17, -.07, .066), (.25, -.04, .060), (.29, .03, .052), (.28, .10, .042), (.23, .14, .032), (.18, .135, .018), (.155, .11, .004)])
-    K = np.vstack([key[0], key, key[-1]]); ring = []   # Catmull-Rom 平滑曲線：關鍵節點之間補成一節一節，彎的地方才圓順、不會一折一折
+    """12-10 家長：尾巴和屁股沒接起來、尾巴尖端像三角形太尖 →
+    改成距離場：沿著捲曲的曲線一節一節膠囊平滑融成一條，根部埋進屁股裡，尾巴尖是圓的（不是尖的）。"""
+    key = np.array([(-.03, .08, .066), (0, 0, .064), (.08, -.05, .067), (.17, -.07, .066), (.25, -.04, .060), (.29, .03, .053), (.28, .10, .046), (.235, .14, .040), (.19, .145, .034)])
+    K = np.vstack([key[0], key, key[-1]]); pts = []
     for i in range(len(key) - 1):
         p0, p1, p2, p3 = K[i], K[i + 1], K[i + 2], K[i + 3]
-        for t in np.linspace(0, 1, 5, endpoint=False):
-            ring.append(tuple(.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)))
-    ring.append(tuple(key[-1]))
-    m = 14; V = []; N = []; C = []; F = []
-    pts = np.array([[0, y, z] for y, z, _ in ring], float)
-    T = np.gradient(pts, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
-    tan, cream = srgb(TAN), srgb(CREAM)
-    for i, (y, z, r) in enumerate(ring):
-        a = np.array([1.0, 0, 0]); b = np.cross(T[i], a); b /= np.linalg.norm(b)
-        mix = max(0, (i / (len(ring) - 1) * 8 - 5) / 3)
-        for j in range(m + 1):
-            th = 2 * np.pi * j / m; rr = r * (1 + .05 * np.sin(i * .5 + j * 3))   # 毛邊一點點起伏
-            d = np.cos(th) * a + np.sin(th) * b
-            V.append(pts[i] + d * rr); N.append(d); C.append(tan * (1 - mix) + cream * mix)
-    for i in range(len(ring) - 1):
-        for j in range(m):
-            p = i * (m + 1) + j; q = p + m + 1; F += [[p, q, p + 1], [p + 1, q, q + 1]]
-    return np.array(V, np.float32), np.array(N, np.float32), np.array(C, np.float32), np.array(F, np.uint32)
+        for t in np.linspace(0, 1, 4, endpoint=False):
+            pts.append(.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    pts.append(key[-1])
+    Q = []
+    for i in range(len(pts) - 1):
+        (y0, z0, r0), (y1, z1, r1) = pts[i], pts[i + 1]
+        col = CREAM if i >= len(pts) - 5 else TAN   # 尾巴尖一小段奶油色
+        Q.append(Part('tail%d' % i, col, capsule((0, y0, z0), (0, y1, z1), r0, r1), .025))
+    return build(Q, (-.1, -.12, -.16), (.1, .4, .24), .0125, tau=.012)
 TAIL = tail(); TAIL_AT = (0, .50 + DY, -.29)
 
 # ---------- 寫出 GLB（多個節點，同一個頂點色材質） ----------

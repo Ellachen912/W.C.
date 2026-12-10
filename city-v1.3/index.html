@@ -261,10 +261,10 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=n1210';
+import { BUILDINGS } from './buildings.js?v=dog1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=sb5';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=orchardPear1';
+import { initUI } from './ui.js?v=dog1';
 import * as AMB from './ambient.js?v=32';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=water2';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=pets3efg';
+import { initLife } from './life.js?v=dog1';
 import { bakeLot, countMeshes } from './perf.js?v=n1210';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
 if(new URLSearchParams(location.search).get('fps')==='1'){ FPSBOX=document.createElement('div'); FPSBOX.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.65);color:#fff;font:600 13px/1.3 monospace;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(FPSBOX); }
@@ -643,9 +643,9 @@ function renderCity(){
   for(const t of lotTags){ t.remove(); const i=tags.findIndex(x=>x.el===t); if(i>=0) tags.splice(i,1); } lotTags.length=0;
   /* 碼頭和火車站會互相影響（鐵路、平交道），其中一個變了兩個都重畫 */
   const tp=Object.keys(B).filter(p=>B[p].t==='train'||B[p].t==='pier').map(p=>p+B[p].t+B[p].lv).sort().join();
-  const sigOf=pid=>{ const r=B[pid]; return r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:'')+(r.t==='plaza'?'|'+(activeFestival()||''):(r.t==='hall'||r.t==='mayor')&&activeFestival()==='xmas'?'|xmas':''); };
+  const sigOf=pid=>{ const r=B[pid]; return r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:'')+(r.t==='plaza'?'|'+(activeFestival()||''):(r.t==='hall'||r.t==='mayor')&&activeFestival()==='xmas'?'|xmas':'')+(r.t==='mayor'&&r.dog?'|dog:'+r.dog:''); };   /* 12-10：養了小狗（或改名字）要重畫市長的家 */
   for(const id of Object.keys(lots)) if(id!=='__rail'&&(!B[id]||lots[id].sig!==sigOf(id))) dropLot(id);
-  for(const pid in B){ const rec=B[pid], pos=plotPos(pid,rec), sig=sigOf(pid);
+  for(const pid in B){ const rec=B[pid], pos=plotPos(pid,rec), sig=sigOf(pid); if(rec.t==='mayor') window.__wcMayorDog=rec.dog||(TM.on&&rec.lv>=3&&new URLSearchParams(location.search).get('dog')!=='0'?'小黃':null);   /* 12-10：市長家的小狗（養了才有；測試模式 Lv3 起直接有） */
     if(rec.t==='train') STN.dz=RAIL.z1-pos.z;
     if(!lots[pid]) buildLot(pid,sig,()=>{
       const g=new THREE.Group(); g.position.set(pos.x,0,pos.z); g.rotation.y=pos.rot||0; scene.add(g); lotGroups.push(g); groupOf[pid]=g; g.userData.pid=pid; L.setRoot(g);
