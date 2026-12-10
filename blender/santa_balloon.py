@@ -80,10 +80,26 @@ for s in (-1, 1):
     sph((s * .21, F * .07, -.72), (.17, .24, .12), BLACK, 16, 10)
 
 # ---------- 手臂：往上揮 ----------
+def smooth_arm(a, b, r, taper_pts):
+    """12-10 家長：手臂不要一球一球 → 一條連續、中段微微鼓起的圓管（曲線加粗 + 錐形），肩膀端埋進身體、手腕端被袖口蓋住"""
+    tc = bpy.data.curves.new('armtaper', 'CURVE'); tc.dimensions = '2D'
+    tsp = tc.splines.new('POLY'); tsp.points.add(len(taper_pts) - 1)
+    for i, (x, y) in enumerate(taper_pts): tsp.points[i].co = (x, y, 0, 1)
+    tob = bpy.data.objects.new('armtaper', tc); bpy.context.collection.objects.link(tob)
+    cu = bpy.data.curves.new('arm', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 8; cu.resolution_u = 12
+    cu.taper_object = tob; cu.use_fill_caps = True
+    sp = cu.splines.new('BEZIER'); sp.bezier_points.add(1)
+    for pt, co in zip(sp.bezier_points, (a, b)):
+        pt.co = co; pt.handle_left_type = pt.handle_right_type = 'AUTO'
+    ob = bpy.data.objects.new('arm', cu); bpy.context.collection.objects.link(ob)
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    ob = bpy.context.active_object
+    bpy.data.objects.remove(tob)
+    return add(ob, RED)
 for s in (-1, 1):
-    sph((s * .56, 0, .26), (.17, .16, .2), RED, 16, 10)
-    sph((s * .7, F * .02, .46), (.15, .14, .22), RED, 16, 10, (0, s * .35, 0))
-    sph((s * .78, F * .03, .66), (.19, .17, .09), WHITE, 16, 10)    # 白袖口
+    smooth_arm((s * .28, 0, .08), (s * .76, F * .025, .64), .19, [(0, .85), (.2, 1), (.6, .96), (.9, .86), (1, .82)])
+    sph((s * .78, F * .03, .66), (.19, .17, .09), WHITE, 16, 10, (0, s * .5, 0))    # 白袖口（順著手臂的方向斜一點）
     sph((s * .8, F * .03, .78), (.14, .13, .14), BLACK, 16, 10)     # 黑手套
 
 # ---------- 頭 ----------
