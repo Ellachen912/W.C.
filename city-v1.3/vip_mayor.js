@@ -10,21 +10,34 @@ import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 
+import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYearFabric, newYearLanternPrint } from './vip_mayor_new_year.js?v=nocollar6';
+
 const daily=MAYOR_DAILY_PALETTE;
 
-export function makeMayor({christmas=activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
-const mSkin=M('#f6c9ab',{roughness:.82}), mShirt=christmas?mayorKnitMaterial():mayorDailyCotton(),
-  mTrim=M(christmas?'#39482f':daily.trim,{roughness:.55}), mDenim=mayorDenimMaterial(),
+export function makeMayor({newYear=['cny','lantern'].includes(activeFestival()), christmas=activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
+const mSkin=M('#f6c9ab',{roughness:.82}), mShirt=newYear?newYearFabric('pique'):christmas?mayorKnitMaterial():mayorDailyCotton(),
+  mTrim=M(newYear?'#773d48':christmas?'#39482f':daily.trim,{roughness:.55}), mDenim=mayorDenimMaterial(),
   mInk=M('#25212a',{roughness:.48}), mLip=M('#a8523f');
 
 /* ---------- 做一個人：每個部位是一塊硬零件，關節只會轉 ---------- */
 const person=new THREE.Group();
 const body=new THREE.Group(); person.add(body);
-const mSleeve=christmas?mayorKnitMaterial(true):mayorDailyCotton(true);
+const mSleeve=newYear?newYearFabric('sleeve'):christmas?mayorKnitMaterial(true):mayorDailyCotton(true);
 const mTrouserLeg=mayorDenimMaterial(true);
 const lathe=(pts,seg=36)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg);
-const shirt=lathe([[0,.29],[.126,.29],[.136,.32],[.13,.45],[.106,.5],[.06,.525],[0,.525]]);
-if(!christmas){
+const shirtProfile=[[.29,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]];
+const shirtRadius=y=>{
+  for(let i=1;i<shirtProfile.length;i++){
+    const [top,radius]=shirtProfile[i];
+    if(y<=top){
+      const [bottom,baseRadius]=shirtProfile[i-1];
+      return THREE.MathUtils.lerp(baseRadius,radius,(y-bottom)/(top-bottom));
+    }
+  }
+  return shirtProfile.at(-1)[1];
+};
+const shirt=lathe([[0,.29],...shirtProfile.map(([y,r])=>[r,y]),[0,.525]]);
+if(newYear||!christmas){
   const {position,uv}=shirt.attributes;
   for(let i=0;i<uv.count;i++)uv.setY(i,(position.getY(i)-.29)/.235);
 }
@@ -32,16 +45,16 @@ add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);
 add(body,lathe([[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
 if(christmas) add(body,lathe([[.125,.291],[.132,.294],[.134,.306],[.131,.313]]),mTrim,[0,0,0],[0,0,0],[1,1,.8]);
 add(body,new THREE.CylinderGeometry(.043,.048,.06,16),mSkin,[0,.535,0]);
-add(body,new THREE.TorusGeometry(.054,.009,8,28),mTrim,[0,.521,0],[Math.PI/2,0,0],[1,.85,1]);   // 領口白邊
+add(body,new THREE.TorusGeometry(.054,.009,8,28),mTrim,[0,.521,0],[Math.PI/2,0,0],[1,.85,1]);
 // 將節慶或平日圖樣貼合原有短袖的前胸弧面。
 {
-  const tx=christmas?mayorTreePrint():mayorDailyJupiterPrint(); tx.anisotropy=4;
+  const tx=newYear?newYearLanternPrint():christmas?mayorTreePrint():mayorDailyJupiterPrint(); tx.anisotropy=4;
   const m=new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-4});
   // 用一小片貼著衣服的弧面當貼紙
   // 從正面投影貼在衣服上：每個點都貼著上衣表面，往上移也不會被肩膀切掉
-  const SH=[[.29,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]], shR=y=>{ for(let i=1;i<SH.length;i++) if(y<=SH[i][0]){ const [y0,r0]=SH[i-1],[y1,r1]=SH[i]; return r0+(r1-r0)*(y-y0)/(y1-y0); } return .06; };
-  const N=24, WD=christmas?.215:.17, HT=christmas?.198:.17, CY=christmas?.41:.418, pos=[], uv=[], idx=[];
-  for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N, v=j/N, x=(u-.5)*WD, y=CY+(v-.5)*HT, r=shR(y)+.003; pos.push(x,y,Math.sqrt(Math.max(0,r*r-x*x))); uv.push(u,v); }
+
+  const N=24, WD=newYear?.101:christmas?.215:.17, HT=newYear?.092:christmas?.198:.17, CY=newYear?.406:christmas?.41:.418, pos=[], uv=[], idx=[];
+  for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N, v=j/N, x=(u-.5)*WD+(newYear?.065:0), y=CY+(v-.5)*HT, r=shirtRadius(y)+.003; pos.push(x,y,Math.sqrt(Math.max(0,r*r-x*x))); uv.push(u,v); }
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const p=j*(N+1)+i; idx.push(p,p+1,p+N+1, p+1,p+N+2,p+N+1); }
   const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); gg.setIndex(idx); gg.computeVertexNormals();
   const mesh=new THREE.Mesh(gg,m); mesh.scale.set(1,1,.8); body.add(mesh); }
@@ -62,6 +75,11 @@ function arm(x){ const g=new THREE.Group(); g.position.set(x,.482,0); body.add(g
   add(g,new THREE.SphereGeometry(.047,14,10),mShirt);
   add(g,new THREE.CylinderGeometry(.047,.05,.08,16),mSleeve,[0,-.04,0]);
   add(g,new THREE.TorusGeometry(.05,.0075,8,24),mTrim,[0,-.078,0],[Math.PI/2,0,0]);   // 袖口白邊
+  if(newYear){
+    add(g,new THREE.CylinderGeometry(.047,.046,.024,20),newYearFabric('linen'),[0,-.092,0]);
+    add(g,new THREE.TorusGeometry(.046,.0032,6,20),newYearFabric('linen'),[0,-.103,0],[Math.PI/2,0,0]);
+    add(g,new THREE.TorusGeometry(.0505,.0017,5,24),M('#eeb55e'),[0,-.067,0],[Math.PI/2,0,0]);
+  }
   add(g,new THREE.CapsuleGeometry(.03,.13,4,12),mSkin,[0,-.115,0]);
   add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.222,.004],[0,0,0],[.034,.046,.04]);
   add(g,new THREE.SphereGeometry(1,10,8),mSkin,[x>0?.02:-.02,-.205,.022],[0,0,0],[.011,.026,.012]); return g; }
@@ -167,13 +185,23 @@ const jup=new THREE.Group(); person.add(jup);
   const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4;
   const ball=new THREE.Mesh(new THREE.SphereGeometry(.068,32,20),new THREE.MeshStandardMaterial({map:tx,roughness:.55,emissive:'#5a3410',emissiveIntensity:.25}));
   ball.rotation.z=.05; ball.castShadow=true; jup.add(ball); jup.userData.ball=ball; }
-const trail=[]; for(let i=0;i<6;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:star,transparent:true,depthWrite:false,toneMapped:false})); person.add(sp); trail.push(sp); }
+const classicOrbit=createClassicOrbit(person,jup);
+const lantern=newYear?createJupiterLantern():null;
+if(lantern) jup.userData.ball.add(lantern);
+if(newYear) glow.visible=false;
+function setJupiterStyle(style){
+  if(lantern)lantern.visible=style==='lantern';
+}
 let jupA=0, jupBoost=0;
-const JR=.38, JY=.45;
+const JR=.44, JY=.39;
 const jupAt=(a,t)=>[Math.cos(a)*JR, JY+Math.sin(t*1.8)*.025+Math.sin(a*2)*.02, Math.sin(a)*JR];
-function jupTick(dt,t,waving){ jupBoost=waving?Math.min(1,jupBoost+dt*2):Math.max(0,jupBoost-dt); jupA+=dt*(2.1+jupBoost*4.2);
-  const [x,y,z]=jupAt(jupA,t); jup.position.set(x,y,z); jup.userData.ball.rotation.y+=dt*2.2;
-  trail.forEach((sp,i)=>{ const a=jupA-.17*(i+1), [tx,ty,tz]=jupAt(a,t-.05*(i+1)); sp.position.set(tx,ty,tz); const k=1-i/trail.length; sp.scale.setScalar(.05*k*(1+.2*Math.sin(t*10+i))); sp.material.opacity=.85*k; }); }
+function jupTick(dt,t,waving){
+  jupBoost=waving?Math.min(1,jupBoost+dt*2):Math.max(0,jupBoost-dt);
+  jupA+=dt*(2.1+jupBoost*4.2);
+  jup.position.set(...jupAt(jupA,t));
+  jup.userData.ball.rotation.y+=dt*2.2;
+  classicOrbit.tick(jupA,t,jupAt);
+}
 function glowTick(t){
   disc.scale.setScalar(.9+.07*Math.sin(t*2.4)); disc.material.opacity=.85+.15*Math.sin(t*2.4);
   rings.forEach((m,i)=>{ const k=((t*.45+i*.5)%1); m.scale.setScalar(.45+k*.95); m.material.opacity=Math.sin(Math.PI*Math.min(1,k*1.05))*.9; });
@@ -242,9 +270,9 @@ const shades=new THREE.Group(); face.add(shades);
   const bridge=new THREE.CatmullRomCurve3([P(-.105,.05,HR*1.045),P(0,.075,HR*1.05),P(.105,.05,HR*1.045)]);
   add(shades,new THREE.TubeGeometry(bridge,12,.0075,8,false),mF); }
 
-  const headwear=christmas?createMayorChristmasHeadwear(christmasHat):cap;
-  cap.visible=!christmas;
-  if(christmas) face.add(headwear);
+  const headwear=newYear?createNewYearHeadband():christmas?createMayorChristmasHeadwear(christmasHat):cap;
+  cap.visible=!newYear&&!christmas;
+  if(newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
@@ -255,7 +283,10 @@ const shades=new THREE.Group(); face.add(shades);
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
   OUT.react=expressions.react;
+  OUT.setJupiterStyle=setJupiterStyle;
+  setJupiterStyle(newYear?'lantern':'classic');
   OUT.anim=(dt,st)=>{ T+=dt; glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; jupTick(dt,T,wave);
+    headwear.userData.animate?.(T,walk);
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?(1-Math.cos(st.ph*2))*.007:Math.sin(T*2)*.003; body.rotation.z=walk?Math.sin(st.ph)*.022:Math.sin(T*1.2)*.004;
     armL.rotation.x=-sw*.5; armL.rotation.z=.18;

@@ -8,10 +8,12 @@ import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
 import { averyChristmasClothes } from './vip_avery_xmas.js';
 import { addAveryDailyDress, addAveryDailySleeve, addAveryDailyShoes, createAveryRabbitBand } from './vip_avery_daily.js?v=2';
 
+import { createNewYearHeadband, createJupiterLantern } from './vip_mayor_new_year.js?v=clipClean4';
+import { averyNewYearClothes } from './vip_avery_new_year.js?v=matchedRed3';
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 
-export function makeAvery({christmas:festive=activeFestival()==='xmas',christmasHeadwear=dailyHolidayHeadwear('averyHeadwear',['bow','reindeer'])}={}){
-const christmas=festive?averyChristmasClothes():null;
+export function makeAvery({newYear=['cny','lantern'].includes(activeFestival()),newYearHeadwear=dailyHolidayHeadwear('averyNewYearHeadwear',['clip','band']),christmas:festive=activeFestival()==='xmas',christmasHeadwear=dailyHolidayHeadwear('averyHeadwear',['bow','reindeer'])}={}){
+const christmas=newYear?averyNewYearClothes():festive?averyChristmasClothes():null;
 const mSkin=M('#f2c4a2',{roughness:.6})   /* 家長 11-27 12:54：原本 #ffdcc6 太白，改成居民清單的膚色 */, mHair=M('#503b32',{roughness:.78,side:THREE.DoubleSide}),
   mInk=M('#22202a',{roughness:.3}), mLip=M('#c0604f'),
   mFur=M('#fdeef2',{roughness:1}), mPink=M('#f58fa6',{roughness:.9});
@@ -93,10 +95,26 @@ add(clip,new THREE.SphereGeometry(1,20,14),mFur,[0,0,.014],[0,0,0],[.038,.03,.01
 for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.037,.012],[0,0,-s*.22],[.012,.027,.009]);add(clip,new THREE.SphereGeometry(1,12,8),mPink,[s*.017,.038,.020],[0,0,-s*.22],[.006,.017,.004]);add(clip,new THREE.SphereGeometry(.004,10,8),mInk,[s*.012,.003,.027]);}add(clip,new THREE.SphereGeometry(.004,10,8),mPink,[0,-.009,.028]);
   /* 家長 11-26：髮飾（兔夾或兔耳，一定戴）、表情都隨機；表情過一陣子會換 */
   const ear=pickA(['兔夾','兔耳']);   /* 家長 11-26 19:10：平日戴兔子髮夾或兔耳髮箍。 */
-  band.visible=!festive&&ear==='兔耳';
-  clip.visible=!festive&&ear==='兔夾';
+  band.visible=!newYear&&!festive&&ear==='兔耳';
+  clip.visible=!newYear&&!festive&&ear==='兔夾';
   let headwear=band.visible?band:clip;
-  if(festive){
+  const newYearBand=newYear?createNewYearHeadband():null;
+  let newYearClip;
+  if(newYear){
+    face.add(newYearBand);
+    newYearBand.visible=newYearHeadwear==='band';newYearBand.userData.keep=1;
+    newYearClip=new THREE.Group();newYearClip.userData.keep=1;
+    const charm=createJupiterLantern({suspension:false});charm.position.set(-.014,.035,.006);charm.scale.set(1.15,1.15,.16);newYearClip.add(charm);
+    add(newYearClip,new THREE.BoxGeometry(.082,.009,.006),M('#d8aa56'),[0,0,.006]);
+    const star=new THREE.Shape();
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?.006:.019;const x=.031+Math.cos(a)*r,y=.005+Math.sin(a)*r;i?star.lineTo(x,y):star.moveTo(x,y);}
+    star.closePath();
+    add(newYearClip,new THREE.ExtrudeGeometry(star,{depth:.002,bevelEnabled:false}),M('#e8b44d'),[0,0,.008]);
+    onHead(newYearClip,.72,.83,HR*1.105);
+    newYearClip.visible=newYearHeadwear!=='band';
+    headwear=newYearHeadwear==='band'?newYearBand:newYearClip;
+  }
+  if(!newYear&&festive){
     if(christmasHeadwear==='reindeer'){
       headwear=createMayorChristmasHeadwear('reindeer');
       headwear.scale.set(1.05,1,1.04);
@@ -115,7 +133,11 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   preserveVipJoints([armL,armR],[legL,legR],dress);
   const OUT=wrapUp(person,{avery:true},.98,VSCALE*.8);   // 家長 11-18：Avery 年紀比較小，縮小一點
   OUT.react=expressions.react;
-  OUT.anim=(dt,st)=>{ T+=dt; const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph):0;
+  OUT.setHeadwear=style=>{
+    if(!newYear)return;
+    newYearBand.visible=style==='band';newYearClip.visible=style!=='band';
+  };
+  OUT.anim=(dt,st)=>{ T+=dt; newYearBand?.userData.animate?.(T,st.walk); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph):0;
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?Math.abs(Math.cos(st.ph))*.02:Math.sin(T*2)*.004; body.rotation.z=walk?Math.sin(st.ph)*.03:0;
     dress.rotation.y=walk?Math.sin(st.ph)*.06:0;

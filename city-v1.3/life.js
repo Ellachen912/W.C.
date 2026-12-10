@@ -10,7 +10,7 @@ import * as L from './lib.js';
 import { HAS } from './ambient.js?v=32';
 import { TALK, PEOPLE_TALK } from './texts.js?v=orchardPear1';
 import { spawnDoll, HAIRS } from './people.js?v=visit-balloon1';
-import { makeMayor, makeAvery } from './people_vip.js?v=vipWardrobe1ef';
+import { makeMayor, makeAvery } from './people_vip.js?v=lunarFinal1';
 import { festivalLines } from './festival_talk.js?v=2efg';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=6ef';
 import { activeFestival } from './festival.js?v=1ef';
