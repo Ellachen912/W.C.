@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as L from './lib.js';
-import {addDinoTrain,addBalloonArea} from './dino-attractions.js?v=rail2';
+import {addDinoTrain,addBalloonArea} from './dino-attractions.js?v=bal3';
 
 const loader=new GLTFLoader();
 

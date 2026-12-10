@@ -1,3 +1,4 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as T from 'three';
 import * as L from './lib.js';
 import {BALLOON_STANDS, addVisitBalloonStand, makeHeldVisitBalloon} from './visit-balloon.js?v=cityReview1';
@@ -105,12 +106,9 @@ export function addDinoTrain(park){
 export function addBalloonArea(park,hall,{demo=false}={}){
   const tether=group('Tethered dinosaur balloon',park);
   const floating=group('Dinosaur air balloon',park); floating.userData.moving=true;
-  orb(floating,0,-.03,-.30,.24,.21,.39,palette.sun);
-  cone(floating,[0,-.01,-.55],[0,.14,-.94],.115,palette.sun,.018);
-  for(const x of [-.13,.13])for(const z of [-.14,-.53]){
-    orb(floating,x,-.155,z,.080,.125,.085,'#efb256');
-  }
-  triceratops(floating,palette.sun);floating.scale.setScalar(3.25);
+  /* 12-10：氣球本體改用 blender/dino_balloon_v2.py 做的一整個充氣造型（距離場融合），不再是一顆顆橢球疊起來 */
+  new GLTFLoader().loadAsync(new URL('./models/dino-balloon.glb?v=2',import.meta.url).href).then(({scene})=>{ scene.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}}); floating.add(scene); });
+  floating.scale.setScalar(3.25);
   L.rbox(.29,.14,.25,palette.coral,0,-.53,0,.035,floating);
   for(const side of [-1,1])cone(floating,[side*.10,-.41,0],[side*.16,-.20,0],.010,palette.cream,.010);
   const anchor=[.74,.085,-2.36];
