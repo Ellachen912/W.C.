@@ -14,7 +14,7 @@ import { makeMayor, makeAvery } from './people_vip.js?v=up1210';
 import { festivalLines } from './festival_talk.js?v=2efg';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=6ef';
 import { activeFestival } from './festival.js?v=1ef';
-import { createVisits } from './visit.js?v=plz1';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=stand1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=plz1';
 
 const loader=new GLTFLoader();
@@ -447,7 +447,9 @@ export function initLife(ctx){
     if(v.phase==='enter'){ pairStep(dt,.24); if(doneR(v.route[0])&&doneR(v.route[1])){ v.phase='sit'; v.rest=0; mayor.P.react?.('微笑',14); avery.P.react?.('微笑',14); } return; }
     if(v.phase==='sit'||v.phase==='stand'){ const sitting=v.phase==='sit';
       for(const [i,w] of [[0,mayor],[1,avery]]){ const o=w.P.obj, s=v.seatOf[i], st=cs.seats[s], g0=W(st[0],st[1]).y, k=w.P.sitK||0;
-        turnTo(o,yawW,dt); o.position.y=g0+(v.g.localToWorld(new THREE.Vector3(0,seatY,0)).y-g0)*k; w.P.sitting=sitting; stepActor(w,null,0,dt,sitting); }
+        let kY=k; if(!sitting){ /* 12-10 家長：站起來時腳插進椅子 → 先在椅面高度往前挪（往要離開的方向），再下來 */ const sp=W(st[0],st[1]), tp=W(...lea[s][0]), dx=tp.x-sp.x, dz=tp.z-sp.z, d=Math.hypot(dx,dz)||1, m=Math.min(.16,d)*Math.min(1,(1-k)*2);
+          o.position.x=sp.x+dx/d*m; o.position.z=sp.z+dz/d*m; kY=Math.min(1,k*2); }
+        turnTo(o,yawW,dt); o.position.y=g0+(v.g.localToWorld(new THREE.Vector3(0,seatY,0)).y-g0)*kY; w.P.sitting=sitting; stepActor(w,null,0,dt,sitting); }
       const kM=mayor.P.sitK||0, kA=avery.P.sitK||0;
       if(sitting){ if(kM>=1&&kA>=1){ v.rest+=dt; if(v.rest>=10){ v.phase='stand'; } } }   // 兩人都坐定才開始算 10 秒
       else if(kM<=0&&kA<=0){   // 完全站起來才開始走

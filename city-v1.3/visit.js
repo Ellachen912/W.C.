@@ -90,7 +90,7 @@ export function createVisits(o){
     const pos=w.P.obj.position.clone();
     return { pid, g, gname, G, st, si, act, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
-      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatY:st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,
+      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatY:st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null, standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
@@ -167,7 +167,12 @@ export function createVisits(o){
     if(v.phase==='stay'){
       const sit=v.act==='sit', k=sit?(P.sitK!=null?P.sitK:(v.standing?0:1)):0;
       if(v.faceW) turnTo(o3,Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z),dt);
-      const ground=v.pts[v.pts.length-1].y; if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=ground+(v.seatY-drop-ground)*k; }
+      const ground=v.pts[v.pts.length-1].y;
+      /* 12-10 家長：從椅子站起來時腳會插進椅子 → 先在椅面高度往前（往要站的地方）挪一點，再下來；坐下去不變 */
+      let kY=k; if(sit&&!v.standing&&!v.seatP) v.seatP={x:o3.position.x,z:o3.position.z};
+      if(sit&&v.standing&&v.seatP&&v.standW){ const u=1-k, dx=v.standW.x-v.seatP.x, dz=v.standW.z-v.seatP.z, d=Math.hypot(dx,dz)||1, s=Math.min(.16,d)*Math.min(1,u*2);
+        o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
+      if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=ground+(v.seatY-drop-ground)*kY; }
       const ex={act:v.act,sit:sit&&!v.standing}; if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
       /* 同一桌兩個人：聊天 */
       const mate=sit&&v.st&&v.st.pair&&active().find(x=>x!==w&&x.vis.pid===v.pid&&x.vis.phase==='stay'&&x.vis.st&&x.vis.st.pair===v.st.pair);
