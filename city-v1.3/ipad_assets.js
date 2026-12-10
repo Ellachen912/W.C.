@@ -7,7 +7,29 @@ const forward=new THREE.Quaternion();
 const adjustment=new THREE.Quaternion();
 const axis=new THREE.Vector3();
 
+/* 12-10 家長：原本的柴犬模型太寫實、和遊戲風格不搭 → 換成自己做的玩具感小狗（blender/sdf_dog.py 產生：
+   距離場平滑融合的身體、另外貼上的眼鼻項圈、掃出來的捲尾巴；四條腿各自一塊，原點在髖關節）。 */
+function addToyDog(parent,height){
+  let move=()=>{};
+  afterKit(folder+'toy-dog.glb',({scene})=>{
+    const model=scene.clone(true), pivot=new THREE.Group(); pivot.add(model);
+    const box=new THREE.Box3().setFromObject(model,true), k=height/(box.max.y-box.min.y);
+    pivot.scale.setScalar(k); pivot.position.y=-box.min.y*k; parent.add(pivot);
+    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85});
+    model.traverse(o=>{ if(o.isMesh){ o.material=mat; o.castShadow=true; o.receiveShadow=true; } });
+    const leg=n=>model.getObjectByName(n), legs=[[leg('legFL'),1],[leg('legBR'),1],[leg('legFR'),-1],[leg('legBL'),-1]].filter(a=>a[0]);
+    const tail=model.getObjectByName('tail'), body=model.getObjectByName('body');
+    move=(time,stride)=>{
+      for(const [o,side] of legs) o.rotation.x=side*stride*.42;                   // 對角的兩條腿一起往前擺
+      if(tail) tail.rotation.z=Math.sin(time*(stride?9:5))*(stride?.32:.22);      // 尾巴一直搖，走路時搖快一點
+      if(body) body.position.y=Math.abs(stride)*.012;                            // 走路時身體輕輕一顛一顛
+    };
+  });
+  return (time,stride=0)=>move(time,stride);
+}
+
 export function addYardPet(parent,kind,height){
+  if(kind==='dog') return addToyDog(parent,height);
   let move=()=>{};
   afterKit(folder+(kind==='cat'?'solid-cat.glb':'red-shiba.glb'),({scene})=>{
     const model=clone(scene);

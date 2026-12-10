@@ -4,7 +4,7 @@
    用到家長的模型：Fantasy Town（攤子、噴水池、樹籬、燈籠）、Commercial（遮陽棚、陽傘）、Furniture（桌椅、書櫃、書、盆栽）、市場包（蔬果箱、購物車、冷藏櫃、貨架）、Suburban（花台）。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
-import { addFruitInstances } from './ipad_assets.js';
+import { addFruitInstances } from './ipad_assets.js?v=n1210';
 import { makeParkSquirrel } from './park_squirrel.js';
 import { waterJets } from './water-fx.js?v=w1';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, flag, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
