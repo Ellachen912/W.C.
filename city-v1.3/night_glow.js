@@ -19,8 +19,7 @@ function buildMask(mt) {
   cx.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.flipY = mt.map.flipY; t.channel = mt.map.channel; t.colorSpace = THREE.SRGBColorSpace; mt.emissiveMap = t; mt.emissive.set(0xffffff); mt.emissiveIntensity = 0; mt.needsUpdate = true; return true;
 }
 const EXTRA_LAMPS = {
-  bookstore: [[-3.2, 2.6], [3.2, 2.6], [-3.2, -2.2], [3.2, -2.2]],
-  dino:      [[-3.6, 3.0], [3.6, 3.0], [-3.8, -1.0], [3.8, -1.0], [0, -3.4]],
+  // 12-10 家長：書店的跑到路上、恐龍博物館的亂放（插在展示台、圍欄裡、軌道旁）→ 先全部拿掉，新的位置先畫平面簡圖給家長同意才放
   airport:   [[-3.8, 3.1], [3.8, 3.1], [-4.1, -.5], [4.1, -.5], [-3, -3.3], [3, -3.3]],
   burger:    [[-3.0, 2.6], [3.0, 2.6], [-3.0, -2.2], [3.0, -2.2]],
   fastfood:  [[-3.0, 2.6], [3.0, 2.6], [-3.0, -2.2], [3.0, -2.2]],
