@@ -1,4 +1,4 @@
-import { halfPad } from './s2_fastfood.js?v=cityReview1';
+import { halfPad } from './s2_fastfood.js?v=n1210';
 /* Winston City 第二階段：日式料理店（美食區，半格，一級，6 顆；家長 11-19 11:26～13:00）
    日式老街的木造兩層町家：
    - 深褐木頭＋白灰泥牆、一樓木格子窗、二樓木格子窗＋小欄杆；深灰日式瓦屋頂（一樓上方一圈小屋簷＋頂上四坡屋頂），屋脊兩端魚形瓦飾。
