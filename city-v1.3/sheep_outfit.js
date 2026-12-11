@@ -254,9 +254,22 @@ export function dressSheep(root) {
   }
   // 頸邊紅繩 ＋ 吊飾（家長 12-11：鈴鐺打到下巴 → 繩子和吊飾往下放）
   const cordTex = canvasTex(128, 16, (c, W, Hh) => { c.fillStyle = '#c8352f'; c.fillRect(0, 0, W, Hh); c.strokeStyle = '#8f1f1b'; c.lineWidth = 3; for (let x = -16; x < W + 16; x += 12) { c.beginPath(); c.moveTo(x, Hh); c.lineTo(x + 12, 0); c.stroke(); } }, [14, 1]);
-  const cordPts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, u = 1 - (2 * t - 1) ** 2; cordPts.push([(t - .5) * .30, .340 - .075 * u, .20 + .100 * u]); }
-  outfit.add(tube(cordPts, .0075, new THREE.MeshStandardMaterial({ map: cordTex, roughness: .7 })));
-  const pend = new THREE.Group(); pend.position.set(0, .262, .306); outfit.add(pend);
+  // 紅繩完整繞脖子一圈（家長 12-11）：從脖子中心往外，在一個前低後高的斜面上打射線，找到毛的外表面，繩子貼在外面一點
+  const cordPts = [], NC = 48, ctrN = new THREE.Vector3(0, .335, .12), ray = new THREE.Raycaster(), wool = [];
+  root.updateMatrixWorld(true); root.traverse(m => { if (m.isMesh) { let p = m, inO = false; while (p) { if (p === outfit) inO = true; p = p.parent; } if (!inO) wool.push(m); } });
+  const toW = v => v.clone().applyMatrix4(root.matrixWorld), toL = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  for (let i = 0; i < NC; i++) {
+    const th = i / NC * Math.PI * 2, dir = new THREE.Vector3(Math.sin(th) * 1.05, -.40 * Math.cos(th), Math.cos(th)).normalize();
+    const far = ctrN.clone().addScaledVector(dir, .6), o = toW(far), d = toW(ctrN).sub(o).normalize();
+    ray.set(o, d); const hit = ray.intersectObjects(wool, false)[0];
+    const p = hit ? hit.point.applyMatrix4(toL) : ctrN.clone().addScaledVector(dir, .17);
+    p.addScaledVector(dir, .006); cordPts.push([p.x, p.y, p.z]);
+  }
+  // 平滑一下，避免毛球凹凸讓繩子抖
+  for (let pass = 0; pass < 3; pass++) { const c = cordPts.map(q => q.slice()); for (let i = 0; i < NC; i++) for (let k = 0; k < 3; k++) cordPts[i][k] = (c[(i + NC - 1) % NC][k] + 2 * c[i][k] + c[(i + 1) % NC][k]) / 4; }
+  const front = cordPts[0];
+  outfit.add(tube(cordPts, .0075, new THREE.MeshStandardMaterial({ map: cordTex, roughness: .7 }), true, 120));
+  const pend = new THREE.Group(); pend.position.set(front[0], front[1] - .004, front[2] + .006); outfit.add(pend);
   { const ig = makeIngot(.15); ig.rotation.x = .25; ig.position.y = .005; pend.add(ig); }
   const rope = tube([[0, -.012, 0], [0, -.026, .002]], .0016, goldMat); pend.add(rope);
   const bell = makeBell(.0145); bell.position.set(0, -.043, .002); pend.add(bell);
