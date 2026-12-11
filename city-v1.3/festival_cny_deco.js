@@ -4,22 +4,25 @@ import * as THREE from 'three';
 import { makeIngot } from './cny_ingot.js?v=i4';
 
 const Y0 = .064;
+export const STAGE = { z: 1.8, r: 1.2, h: .16 };   // 廣場前緣（平邊）在 z≈3.38，舞台＋台階前緣 ≈3.13，不壓到人行道   // 舞台：中心 z、半徑、高度（羊站在台面上）
 const gold = new THREE.MeshStandardMaterial({ color: '#f0c43c', roughness: .4, metalness: .35, emissive: '#7a5410', emissiveIntensity: .35 });
 const goldDark = new THREE.MeshStandardMaterial({ color: '#a8761c', roughness: .5, metalness: .5 });
 const red = new THREE.MeshStandardMaterial({ color: '#c8281e', roughness: .6 });
 const m = (g, mat, p = [0, 0, 0], r = [0, 0, 0]) => { const o = new THREE.Mesh(g, mat); o.position.set(...p); o.rotation.set(...r); o.castShadow = true; return o; };
-const tube = (pts, r, mat, seg = 40, closed = false) => m(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed), seg, r, 6, closed), mat);
+const tube = (pts, r, mat, seg = 40, closed = false) => noShadow(m(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), closed), seg, r, 6, closed), mat));
+// 細東西（繩子、燈籠、金幣、紅包）不投影子：細影子在 iPad 上會一閃一閃（家長 12-11 錄影）
+const noShadow = o => { o.traverse(c => { c.castShadow = false; c.receiveShadow = false; }); return o; };
 
-function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
 
-function makeCoin() { const g = new THREE.Group(); g.add(m(new THREE.CylinderGeometry(.085, .085, .014, 24), gold)); g.add(m(new THREE.BoxGeometry(.04, .02, .04), goldDark, [0, 0, 0])); return g; }
+function makeCoin() { const g = new THREE.Group(); queueMicrotask(() => noShadow(g)); g.add(m(new THREE.CylinderGeometry(.085, .085, .014, 24), gold)); g.add(m(new THREE.BoxGeometry(.04, .02, .04), goldDark, [0, 0, 0])); return g; }
 
 /* 鞭炮：紅色圓筒＋金邊＋直排金字＋頂端紙捻與引線 */
 function makeCracker(text, h = .95, r = .16) {
   const g = new THREE.Group();
   const tex = canvasTex(256, 256, (c, w, hh) => {
     c.fillStyle = '#c8281e'; c.fillRect(0, 0, w, hh);
-    c.fillStyle = '#d8392c'; for (let x = 0; x < w; x += 16) c.fillRect(x, 0, 6, hh);
+    
     c.fillStyle = '#e0b030'; c.fillRect(0, 0, w, 22); c.fillRect(0, hh - 22, w, 22);
     c.fillStyle = '#a8761c'; c.fillRect(0, 22, w, 3); c.fillRect(0, hh - 25, w, 3);
     c.fillStyle = '#f2cf5a'; c.font = 'bold 44px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -51,30 +54,37 @@ function makeLantern(s = 1) {
   const tas = m(new THREE.CylinderGeometry(.018, .05, .17, 16), red, [0, -.29, 0]); g.add(tas);
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(tube([[Math.cos(a) * .014, -.22, Math.sin(a) * .014], [Math.cos(a) * .042, -.32, Math.sin(a) * .042], [Math.cos(a) * .046, -.40, Math.sin(a) * .046]], .004, red, 8)); }
   g.add(m(new THREE.SphereGeometry(.026, 10, 8), gold, [0, -.2, 0]));
-  g.scale.setScalar(s); return g;
+  g.scale.setScalar(s); return noShadow(g);
 }
 
 export function addCnyDeco(group) {
   const root = new THREE.Group(); group.add(root);
 
-  // ── 雕塑後方：鞭炮三支靠在一起＋元寶堆＋金幣＋紅包 ──
-  const back = new THREE.Group(); back.position.set(0, Y0, -1.95); root.add(back);
-  for (const [t, x, z, h, ry, lean] of [['大吉大利', 0, 0, 1.0, 0, 0], ['恭喜發財', -.31, .06, .86, .5, .10], ['新年快樂', .31, .06, .86, -.5, -.10]]) {
-    const c = makeCracker(t, h); c.position.set(x, 0, z); c.rotation.set(0, ry, lean); back.add(c);
+  // ── 舞台（家長 12-11 14:25）：雕塑正前方一座紅色圓舞台；鞭炮＋元寶當羊的背景板，羊站在舞台前半 ──
+  const st = new THREE.Group(); st.position.set(0, Y0, STAGE.z); root.add(st);
+  const SR = STAGE.r, SH = STAGE.h;
+  st.add(m(new THREE.CylinderGeometry(SR, SR + .05, SH, 48), red, [0, SH / 2, 0]));                       // 台身
+  st.add(m(new THREE.CylinderGeometry(SR + .02, SR + .02, .03, 48), gold, [0, SH - .015, 0]));            // 上緣金邊
+  st.add(m(new THREE.CylinderGeometry(SR + .07, SR + .07, .03, 48), gold, [0, .015, 0]));                 // 下緣金邊
+  const topTex = canvasTex(512, 512, (c, w) => { c.fillStyle = '#b8231b'; c.fillRect(0, 0, w, w); c.strokeStyle = '#e0b030'; c.lineWidth = 10; c.beginPath(); c.arc(w / 2, w / 2, w * .46, 0, 7); c.stroke(); c.lineWidth = 4; c.beginPath(); c.arc(w / 2, w / 2, w * .40, 0, 7); c.stroke(); });
+  st.add(m(new THREE.CylinderGeometry(SR - .01, SR - .01, .012, 48), new THREE.MeshStandardMaterial({ map: topTex, roughness: .7 }), [0, SH + .006, 0]));   // 台面紅毯
+  st.add(m(new THREE.BoxGeometry(.8, SH * .5, .16), red, [0, SH * .25, SR + .1]));   // 前面一階（矮）
+  st.add(m(new THREE.BoxGeometry(.8, .02, .16), gold, [0, SH * .5 + .01, SR + .1]));
+  const deck = SH + .012;
+  // 背景板：三支鞭炮（放大）站在舞台最後面，元寶堆在鞭炮前
+  const back = new THREE.Group(); back.position.set(0, deck, -SR * .62); st.add(back);
+  for (const [t, x, z, h, ry, lean] of [['大吉大利', 0, 0, 1.35, 0, 0], ['恭喜發財', -.40, .06, 1.15, .45, .08], ['新年快樂', .40, .06, 1.15, -.45, -.08]]) {
+    const c = makeCracker(t, h, .2); c.position.set(x, 0, z); c.rotation.set(0, ry, lean); back.add(c);
   }
-  // 引線纏在一起
-  back.add(tube([[-.28, .98, .05], [-.1, 1.12, .02], [.1, 1.16, .02], [.28, .98, .05]], .006, goldDark, 30));
-  // 元寶金字塔（前面三個、後面兩個、上面一個）
-  const pile = [[-.42, .0, .42], [0, .0, .5], [.42, .0, .42], [-.2, .15, .46], [.2, .15, .46], [0, .3, .46]];
-  for (const [x, y, z] of pile) { const i = makeIngot(1.05); i.position.set(x, y, z); i.rotation.y = (x * 1.2); back.add(i); }
-  for (const [x, z, ry] of [[-.85, .15, .5], [.85, .15, -.5], [-.7, .5, .9], [.72, .52, -.8]]) { const i = makeIngot(.9); i.position.set(x, 0, z); i.rotation.y = ry; back.add(i); }
-  // 金幣散在地上、疊成小堆
-  for (let k = 0; k < 14; k++) { const c = makeCoin(); const a = k * 2.4, r = .5 + (k % 5) * .12; c.position.set(Math.cos(a) * r * 1.5, .007 + (k % 3 === 0 ? .016 : 0), .5 + Math.sin(a) * r * .7); c.rotation.y = a; back.add(c); }
-  for (let k = 0; k < 6; k++) back.add(m(new THREE.CylinderGeometry(.085, .085, .014, 24), gold, [-1.15, .007 + k * .015, .55]));
-  // 紅包（紅色小板子＋金色 福 圈）
-  for (const [x, z, ry] of [[-1.2, 1.0, .3], [1.15, 1.05, -.2], [.55, 1.2, .1]]) {
-    const e = new THREE.Group(); e.add(m(new THREE.BoxGeometry(.22, .012, .32), red)); e.add(m(new THREE.CylinderGeometry(.045, .045, .014, 20), gold, [0, .007, -.02]));
-    e.position.set(x, .006, z); e.rotation.y = ry; back.add(e);
+  back.add(tube([[-.36, 1.28, .05], [-.12, 1.48, .02], [.12, 1.52, .02], [.36, 1.28, .05]], .007, goldDark, 30));
+  const pile = [[-.42, 0, .36], [0, 0, .42], [.42, 0, .36], [-.21, .2, .34], [.21, .2, .34], [0, .4, .32]];
+  for (const [x, y, z] of pile) { const i = makeIngot(.85); i.position.set(x, y, z); i.rotation.y = x * .8; back.add(i); }
+  for (const [x, z, ry] of [[-.85, .15, .5], [.85, .15, -.5]]) { const i = makeIngot(.75); i.position.set(x, 0, z); i.rotation.y = ry; back.add(i); }
+  // 金幣、紅包散在舞台前緣兩側（避開羊站的位置）
+  for (let k = 0; k < 10; k++) { const c = makeCoin(); const sd = k % 2 ? 1 : -1, a = k * 1.7; c.position.set(sd * (.85 + (k % 3) * .08), deck + .008 + (k % 4 === 0 ? .015 : 0), .25 + Math.sin(a) * .35); c.rotation.y = a; st.add(c); }
+  for (const [x, z, ry] of [[-.95, .55, .3], [.95, .5, -.2]]) {
+    const e = new THREE.Group(); e.add(m(new THREE.BoxGeometry(.18, .012, .26), red)); e.add(m(new THREE.CylinderGeometry(.038, .038, .014, 20), gold, [0, .007, -.02]));
+    e.position.set(x, deck + .008, z); e.rotation.y = ry; st.add(noShadow(e));
   }
 
   // ── 燈籠串：雕塑腰上拉到六個角的小柱，每條掛 5 個燈籠 ──

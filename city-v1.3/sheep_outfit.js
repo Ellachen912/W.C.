@@ -219,8 +219,10 @@ function makeHat() {
 }
 
 export const PARTS = { makeHat, makeCloud, makeKnot, makeIngot, makeBell, makeTassel, vestGeometry, vestTexture, furMat, goldMat };
+const WITH_VEST = false;
 export function dressSheep(root) {
   const outfit = new THREE.Group(); outfit.name = '新年裝扮'; outfit.userData.outfit = 1; measureBody(root); root.add(outfit);
+  if (WITH_VEST) {   // 家長 12-11 14:25：斗篷／馬甲拿掉（程式留著，改 true 會回來）
   // 馬甲
   const vest = mesh(vestGeometry(), new THREE.MeshStandardMaterial({ map: vestTexture(), roughness: .72, side: THREE.DoubleSide })); outfit.add(vest);
   // 下擺白毛邊＋金線
@@ -249,6 +251,7 @@ export function dressSheep(root) {
   for (const sx of [-1, 1]) { const p = new THREE.Vector3(sx * .095, .215, .285); placeOn(outfit, makeCloud(), p, new THREE.Vector3(0, -.05, 1).normalize(), .9, 0); }
   // 盤扣：兩肩
   for (const sx of [-1, 1]) { const a = sx > 0 ? 1.18 : Math.PI - 1.18, z = .13; placeOn(outfit, makeKnot(), surf(a, z), normalAt(a, z), 1.15, sx > 0 ? .5 : -.5); }
+  }
   // 頸邊紅繩 ＋ 吊飾
   const cordTex = canvasTex(128, 16, (c, W, Hh) => { c.fillStyle = '#c8352f'; c.fillRect(0, 0, W, Hh); c.strokeStyle = '#8f1f1b'; c.lineWidth = 3; for (let x = -16; x < W + 16; x += 12) { c.beginPath(); c.moveTo(x, Hh); c.lineTo(x + 12, 0); c.stroke(); } }, [14, 1]);
   const cordPts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, u = 1 - (2 * t - 1) ** 2; cordPts.push([(t - .5) * .30, .352 - .045 * u, .20 + .095 * u]); }
@@ -259,6 +262,6 @@ export function dressSheep(root) {
   const bell = makeBell(.0145); bell.position.set(0, -.043, .002); pend.add(bell);
   const tas = makeTassel(.05, .009); tas.position.set(0, -.062, .002); pend.add(tas);
   // 帽
-  const hat = makeHat(); hat.position.set(.038, .728, .098); hat.rotation.set(.10, 0, -.20); outfit.add(hat);
+  const hat = makeHat(); hat.position.set(.03, .758, .10); hat.rotation.set(.08, 0, -.14); hat.scale.setScalar(1.12); outfit.add(hat);   // 家長 12-11：帽子卡在毛裡 → 抬高、放正一點
   return outfit;
 }
