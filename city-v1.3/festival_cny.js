@@ -3,11 +3,14 @@
    目前做到：大羊（會亮）。其餘一項一項加。 */
 import * as THREE from 'three';
 import { SEASONAL } from './festival.js?v=1ef';
-import { makeSheep } from './cny_sheep.js?v=s3';
+import { makeSheep } from './cny_sheep.js?v=s10';
+import { addCnyDeco, STAGE } from './festival_cny_deco.js?v=d14';
 
 SEASONAL.cny = (group, base) => {
   base.floor(group);
   base.sculpture();
-  makeSheep({ x: -.42, z: 1.75, h: 1.0, rot: .15, parent: group });   // 大羊（左）
-  makeSheep({ x: .22, z: 1.82, h: .62, rot: -.2, parent: group });    // 小羊（右，貼著大羊）
+  addCnyDeco(group);
+  const y = .064 + STAGE.h + .012;   // 羊站在舞台台面上，前半部
+  makeSheep({ x: -.28, z: STAGE.z + .30, y, h: 1.0, rot: .15, parent: group });   // 大羊（左）
+  makeSheep({ x: .34, z: STAGE.z + .40, y, h: .62, rot: -.2, parent: group });    // 小羊（右，貼著大羊）
 };
