@@ -4,7 +4,7 @@
    用法：makeSheep({ x, z, h, rot, parent })；大羊小羊用同一個模型，小羊縮小。沒有發光。 */
 import * as THREE from 'three';
 import { kit } from './s1_kit.js';
-import { dressSheep } from './sheep_outfit.js?v=o7';
+import { dressSheep } from './sheep_outfit.js?v=o8';
 export function makeSheep({ x = 0, z = 0, h = 1, rot = 0, parent } = {}) {
   const grp = new THREE.Group(); grp.name = '羊年玩偶羊'; grp.position.set(x, 0, z); (parent || null)?.add(grp);
   kit('models/festival/sheep.glb?v=s7', 0, 0, { h, rot, parent: grp, then: o => {

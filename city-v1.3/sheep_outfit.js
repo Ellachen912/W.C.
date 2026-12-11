@@ -79,11 +79,14 @@ const A0 = -.20, A1 = Math.PI + .20, Z0 = -.285, Z1 = .232, ZT = .055;   // ZT�
 const HOLES = [];   // 袖洞中心 [y, z]，半徑 .078
 const HR = .078;
 function holeAt(p) { return Math.abs(p.x) > .12 && HOLES.some(([y, z]) => (p.y - y) ** 2 + (p.z - z) ** 2 < HR * HR); }
+/* 胸前下擺往下延伸（家長畫的形狀：肩寬、往下收窄，下緣在兩隻前腳上方） */
+const hemDrop = z => { const t = Math.min(Math.max((z - .02) / (Z1 + ZT - .02), 0), 1); return .50 * t * t * (3 - 2 * t); };
 function vestGeometry() {
   const NA = 150, NZ = 84, pos = [], uv = [], idx = [];
   const ZS = Z0 - ZT, ZE = Z1 + ZT, ctr = new THREE.Vector3();
+  const a0 = A0, a1 = A1;
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NA; i++) {
-    const a = A0 + (A1 - A0) * i / NA, zr = ZS + (ZE - ZS) * j / NZ, zc = Math.min(Math.max(zr, Z0), Z1), p = surf(a, zc);
+    const zr = ZS + (ZE - ZS) * j / NZ, dp = hemDrop(zr), a = (A0 - dp) + ((A1 + dp) - (A0 - dp)) * i / NA, zc = Math.min(Math.max(zr, Z0), Z1), p = surf(a, zc);
     const n0 = p.clone().sub(ctr.set(0, CY, CZ)).normalize(), sArc = a * .27, dm = .052;
     const U = (sArc + zr) / dm, W2 = (sArc - zr) / dm, pil = Math.pow(Math.abs(Math.sin(Math.PI * U)), .45) * Math.pow(Math.abs(Math.sin(Math.PI * W2)), .45);
     p.addScaledVector(n0, .0075 * pil);   // 縫線是溝，菱格中間鼓起
@@ -220,7 +223,7 @@ export function dressSheep(root) {
   // 馬甲
   const vest = mesh(vestGeometry(), new THREE.MeshStandardMaterial({ map: vestTexture(), roughness: .72, side: THREE.DoubleSide })); outfit.add(vest);
   // 下擺白毛邊＋金線
-  const edge = (a, off, r, m) => { const pts = []; for (let j = 0; j <= 30; j++) { const z = Z0 + (Z1 - Z0) * j / 30, p = surf(a, z), n = normalAt(a, z); if (holeAt(p)) { pts.push(null); continue; } pts.push(p.addScaledVector(n, off).toArray()); } let run = []; for (const p of pts.concat([null])) { if (p) run.push(p); else { if (run.length > 3) outfit.add(tube(run, r, m)); run = []; } } };
+  const edge = (a, off, r, m) => { const pts = []; for (let j = 0; j <= 30; j++) { const z = Z0 + (Z1 - Z0) * j / 30, aa = a < 1.5 ? a - hemDrop(z) : a + hemDrop(z), p = surf(aa, z), n = normalAt(aa, z); if (holeAt(p)) { pts.push(null); continue; } pts.push(p.addScaledVector(n, off).toArray()); } let run = []; for (const p of pts.concat([null])) { if (p) run.push(p); else { if (run.length > 3) outfit.add(tube(run, r, m)); run = []; } } };
   const rollMat = new THREE.MeshStandardMaterial({ color: '#b3231c', roughness: .6 });
   for (const a of [A0, A1]) { edge(a, .002, .0125, rollMat); edge(a, .009, .0034, goldMat); }   // 捲起來的滾邊＋一條金線（照參考檔，不加白毛邊）
   // 腹側的帶子＋金扣環
