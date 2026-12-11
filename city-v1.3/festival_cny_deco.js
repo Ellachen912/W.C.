@@ -78,7 +78,7 @@ export function addCnyStage(root, z = STAGE.z) {
   for (const [t, x, z, h, ry, lean] of [['大吉大利', 0, 0, 1.35, 0, 0], ['恭喜發財', -.40, .06, 1.15, .45, .08], ['新年快樂', .40, .06, 1.15, -.45, -.08]]) {
     const c = makeCracker(t, h, .2); c.position.set(x, 0, z); c.rotation.set(0, ry, lean); back.add(c);
   }
-  back.add(tube([[-.36, 1.28, .05], [-.12, 1.48, .02], [.12, 1.52, .02], [.36, 1.28, .05]], .007, goldDark, 30));
+  // （原本三支之間還有一條連接引線，兩端沒接到鞭炮、浮在空中 → 家長 12-11 圈出，拿掉）
   const pile = [[-.42, 0, .36], [0, 0, .42], [.42, 0, .36], [-.21, .2, .34], [.21, .2, .34], [0, .4, .32]];
   for (const [x, y, z] of pile) { const i = makeIngot(.85); i.position.set(x, y, z); i.rotation.y = x * .8; back.add(i); }
   for (const [x, z, ry] of [[-.85, .15, .5], [.85, .15, -.5]]) { const i = makeIngot(.75); i.position.set(x, 0, z); i.rotation.y = ry; back.add(i); }
