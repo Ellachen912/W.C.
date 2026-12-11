@@ -252,11 +252,11 @@ export function dressSheep(root) {
   // 盤扣：兩肩
   for (const sx of [-1, 1]) { const a = sx > 0 ? 1.18 : Math.PI - 1.18, z = .13; placeOn(outfit, makeKnot(), surf(a, z), normalAt(a, z), 1.15, sx > 0 ? .5 : -.5); }
   }
-  // 頸邊紅繩 ＋ 吊飾
+  // 頸邊紅繩 ＋ 吊飾（家長 12-11：鈴鐺打到下巴 → 繩子和吊飾往下放）
   const cordTex = canvasTex(128, 16, (c, W, Hh) => { c.fillStyle = '#c8352f'; c.fillRect(0, 0, W, Hh); c.strokeStyle = '#8f1f1b'; c.lineWidth = 3; for (let x = -16; x < W + 16; x += 12) { c.beginPath(); c.moveTo(x, Hh); c.lineTo(x + 12, 0); c.stroke(); } }, [14, 1]);
-  const cordPts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, u = 1 - (2 * t - 1) ** 2; cordPts.push([(t - .5) * .30, .352 - .045 * u, .20 + .095 * u]); }
+  const cordPts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, u = 1 - (2 * t - 1) ** 2; cordPts.push([(t - .5) * .30, .340 - .075 * u, .20 + .100 * u]); }
   outfit.add(tube(cordPts, .0075, new THREE.MeshStandardMaterial({ map: cordTex, roughness: .7 })));
-  const pend = new THREE.Group(); pend.position.set(0, .31, .312); outfit.add(pend);
+  const pend = new THREE.Group(); pend.position.set(0, .262, .306); outfit.add(pend);
   { const ig = makeIngot(.15); ig.rotation.x = .25; ig.position.y = .005; pend.add(ig); }
   const rope = tube([[0, -.012, 0], [0, -.026, .002]], .0016, goldMat); pend.add(rope);
   const bell = makeBell(.0145); bell.position.set(0, -.043, .002); pend.add(bell);
