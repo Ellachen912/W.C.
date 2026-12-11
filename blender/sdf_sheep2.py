@@ -81,12 +81,10 @@ D += [tube([(0, .428, .368), (0, .410, .371)], .0033, '#8a5a4a')]   # 鼻子下�
 # 新年：紅圍巾＋金鈴鐺（圍巾套在頭毛下緣、脖子上；鈴鐺掛在前面）。SHEEP_DECO=0 可關掉
 if os.environ.get('SHEEP_DECO', '1') != '0':
     D += [uv_torus((0, .345, .13), .150, .042, RED)]
-    # 頭頂金元寶（兩頭翹起、中間凹的船形）
-    IP = [Part('i0', GOLD, ellipsoid((0, .742, .10), (.085, .030, .052)), .012),
-          Part('i1', GOLD, ellipsoid((-.066, .760, .10), (.032, .034, .046)), .014),
-          Part('i2', GOLD, ellipsoid((.066, .760, .10), (.032, .034, .046)), .014),
-          Part('i3', GOLD, ellipsoid((0, .760, .10), (.040, .020, .040)), .010)]
-    D += [build(IP, (-.14, .66, .02), (.14, .85, .18), .004, tau=.006)]
+    # 頭頂紅色圓帽（瓜皮帽式）＋金色帽結
+    CP = [Part('c0', RED, ellipsoid((0, .735, .10), (.115, .062, .105)), .012),
+          Part('c1', GOLD, ellipsoid((0, .790, .10), (.030, .030, .030)), .004)]
+    D += [build(CP, (-.16, .66, -.02), (.16, .86, .22), .004, tau=.004)]
     # 胸前紅包（紅色小方片＋金色圓印）
     RP = [Part('r', RED, rbox((0, .268, .292), (.030, .043, .005), .004), .004)]
     D += [build(RP, (-.06, .20, .26), (.06, .34, .33), .003, tau=.006)]
@@ -109,6 +107,20 @@ BS = [float(x) for x in os.environ.get('SHEEP_BODY', '.098,.08,.082').split(',')
 HS = float(os.environ.get('SHEEP_HEAD', '.138'))
 body = fit(parts[0], *BS, bottom=.025, cx=0, cz=-.03, faces=WOOLN)
 head_w = fit(parts[1], HS, HS, HS, bottom=float(os.environ.get('SHEEP_HY', '.34')), cx=0, cz=float(os.environ.get('SHEEP_HZ', '.02')), faces=WOOLN)
-M = merge((v, n, c, f), body, head_w, *D)
+
+# 紅色披背：貼在身體毛球外面的一整片平滑紅布（距離場薄殼），前緣與下緣用金邊
+def coat_parts():
+    body_d = ellipsoid((0, .237, -.03), (.262, .205, .262))
+    def shell(P):
+        d = body_d(P) - .012           # 距離身體外面 .02 的一層
+        sh = np.abs(d) - .007          # 厚 .017 的殼
+        return np.maximum(np.maximum(sh, .150 - P[..., 1]), P[..., 2] - .060)   # 只留 y>.15、z<.06 的上半
+    def trim(P):
+        sh = shell(P)
+        band = np.minimum(P[..., 1] - .182, P[..., 2] - .035) * -1 - 0
+        return np.maximum(sh, -band * 0 + np.minimum(.205 - P[..., 1], .062 - P[..., 2]) * -1 + 0.0) if False else np.maximum(sh, np.minimum(P[..., 1] - .178, P[..., 2] - .04) * -1)
+    return [Part('coat', RED, shell, .004), Part('trim', GOLD, trim, .002)]
+CT = build(coat_parts(), (-.34, .10, -.40), (.34, .50, .12), .0065, tau=.003)
+M = merge((v, n, c, f), body, head_w, CT, *D)
 write_glb(OUT, *M, name='sheep', rough=.8)
 print('sheep', len(M[3]), 'tris', os.path.getsize(OUT) // 1024, 'KB', 'height', M[0][:, 1].max())
