@@ -120,7 +120,7 @@ def coat_parts():
         band = np.minimum(P[..., 1] - .182, P[..., 2] - .035) * -1 - 0
         return np.maximum(sh, -band * 0 + np.minimum(.205 - P[..., 1], .062 - P[..., 2]) * -1 + 0.0) if False else np.maximum(sh, np.minimum(P[..., 1] - .178, P[..., 2] - .04) * -1)
     return [Part('coat', RED, shell, .004), Part('trim', GOLD, trim, .002)]
-CT = build(coat_parts(), (-.34, .10, -.40), (.34, .50, .12), .0085, tau=.003)
-M = merge((v, n, c, f), body, head_w, CT, *D)
+#CT = build(coat_parts(), (-.34, .10, -.40), (.34, .50, .12), .0085, tau=.003)
+M = merge((v, n, c, f), body, head_w, *D)
 write_glb(OUT, *M, name='sheep', rough=.8)
 print('sheep', len(M[3]), 'tris', os.path.getsize(OUT) // 1024, 'KB', 'height', M[0][:, 1].max())

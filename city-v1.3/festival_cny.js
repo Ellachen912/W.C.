@@ -3,7 +3,7 @@
    目前做到：大羊（會亮）。其餘一項一項加。 */
 import * as THREE from 'three';
 import { SEASONAL } from './festival.js?v=1ef';
-import { makeSheep } from './cny_sheep.js?v=s1';
+import { makeSheep } from './cny_sheep.js?v=s2';
 
 SEASONAL.cny = (group, base) => {
   base.floor(group);
