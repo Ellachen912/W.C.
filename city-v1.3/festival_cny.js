@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { SEASONAL } from './festival.js?v=1ef';
 import { makeSheep } from './cny_sheep.js?v=s8';
-import { addCnyDeco, STAGE } from './festival_cny_deco.js?v=d10';
+import { addCnyDeco, STAGE } from './festival_cny_deco.js?v=d11';
 
 SEASONAL.cny = (group, base) => {
   base.floor(group);

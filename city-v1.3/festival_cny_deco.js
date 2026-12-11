@@ -57,11 +57,10 @@ function makeLantern(s = 1) {
   g.scale.setScalar(s); return noShadow(g);
 }
 
-export function addCnyDeco(group) {
-  const root = new THREE.Group(); group.add(root);
-
+/* 舞台＋背景板（鞭炮、元寶、金幣、紅包）。獨立測試頁 stage-test.html 也用這個。 */
+export function addCnyStage(root, z = STAGE.z) {
   // ── 舞台（家長 12-11 14:25）：雕塑正前方一座紅色圓舞台；鞭炮＋元寶當羊的背景板，羊站在舞台前半 ──
-  const st = new THREE.Group(); st.position.set(0, Y0, STAGE.z); root.add(st);
+  const st = new THREE.Group(); st.position.set(0, Y0, z); root.add(st);
   const SR = STAGE.r, SH = STAGE.h;
   st.add(m(new THREE.CylinderGeometry(SR, SR + .05, SH, 48), red, [0, SH / 2, 0]));                       // 台身
   st.add(m(new THREE.CylinderGeometry(SR + .02, SR + .02, .03, 48), gold, [0, SH - .015, 0]));            // 上緣金邊
@@ -87,6 +86,14 @@ export function addCnyDeco(group) {
     const e = new THREE.Group(); e.add(m(new THREE.BoxGeometry(.18, .012, .26), red)); e.add(m(new THREE.CylinderGeometry(.038, .038, .014, 20), gold, [0, .007, -.02]));
     e.position.set(x, deck + .008, z); e.rotation.y = ry; st.add(noShadow(e));
   }
+
+  return st;
+}
+
+export function addCnyDeco(group) {
+  const root = new THREE.Group(); group.add(root);
+
+  addCnyStage(root);
 
   // ── 燈籠串：雕塑腰上拉到六個角的小柱，每條掛 5 個燈籠 ──
   const R = 3.5, top = new THREE.Vector3(0, 3.9, 0);

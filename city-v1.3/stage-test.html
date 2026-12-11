@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>農曆年舞台 測試頁</title>
+<style>html,body{margin:0;height:100%;background:#dfe6ee;overflow:hidden;font-family:system-ui,sans-serif}canvas{display:block;touch-action:none}
+#t{position:fixed;left:12px;top:12px;background:#fffc;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5}</style></head><body>
+<div id="t">農曆年舞台測試頁<br>一指轉動・兩指縮放<br>（只看舞台和羊，不在遊戲裡）</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { dressSheep } from './sheep_outfit.js?v=o14';
+import { addCnyStage, STAGE } from './festival_cny_deco.js?v=d11';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.SRGBColorSpace;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0xdfe6ee);
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .05, 60); cam.position.set(.6, 2.0, 6.2);
+s.add(new THREE.HemisphereLight(0xffffff, 0xb8c4d0, 1.4));
+const d = new THREE.DirectionalLight(0xffffff, 1.7); d.position.set(3, 6, 4); d.castShadow = true; d.shadow.mapSize.set(2048, 2048);
+Object.assign(d.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); d.shadow.bias = -.0004; d.shadow.normalBias = .03; s.add(d);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(4, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: 1 })); ground.receiveShadow = true; s.add(ground);
+const root = new THREE.Group(); root.position.y = -.064; s.add(root);   // 舞台程式以廣場地磚高度 .064 為底，這裡移回 0
+addCnyStage(root, 0);
+const top = STAGE.h + .012;
+const ctl = new OrbitControls(cam, r.domElement); window.__cam = cam; window.__ctl = ctl; ctl.target.set(0, .7, 0); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * .49;
+new GLTFLoader().load('models/festival/sheep.glb?v=b1', g => {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
+  g.scene.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = true; } });
+  dressSheep(g.scene);
+  const box = new THREE.Box3().setFromObject(g.scene), k = 1 / (box.max.y - box.min.y);
+  const mk = (x, z, h, ry) => { const c = g.scene.clone(true), p = new THREE.Group(); p.add(c); c.scale.setScalar(k * h); c.position.y = -box.min.y * k * h; p.position.set(x, top, z); p.rotation.y = ry; s.add(p); };
+  mk(-.28, .30, 1.0, .15);   // 大羊（跟遊戲裡同樣位置）
+  mk(.34, .40, .62, -.2);    // 小羊
+  window.__ready = 1;
+});
+addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+r.setAnimationLoop(() => { ctl.update(); r.render(s, cam); });
+</script></body></html>
