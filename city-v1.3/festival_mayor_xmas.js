@@ -8,6 +8,7 @@ import { activeFestival } from './festival.js?v=1ef';
 import { PET_XMAS as PET } from './mayor_pets.js?v=n1210b';
 import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=n1210';
 import { fillSleighGifts } from './plaza_gifts.js?v=3';
+import { addSleighSnow } from './festival_sleigh_snow.js?v=2';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
 /* 12-09：聖誕燈什麼時候亮：傍晚（d 倍）、晚上、下雨；白天全部關掉 */
 const lampK = (d = .6) => Math.max((NIGHT.dusk || 0) * d, NIGHT.k || 0, window.__wcRain ? .5 : 0);
@@ -323,6 +324,7 @@ export function addMayorChristmas(lv) {
   addReindeerTeam(rig);
   addSantaBalloon();
   addSleighSpots(rig);
+  addSleighSnow(rig);   // 12-11 家長：雪橇上方偶爾飄一陣小雪
   {
     const c = Math.cos(sr), s = Math.sin(sr);
     const ex = sx + c * .45, ez = sz - s * .45;   // 雪橇隊的中心（在雪橇和麋鹿中間）
