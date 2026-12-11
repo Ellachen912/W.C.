@@ -77,6 +77,12 @@ D += [arc(-1), arc(1)]
 D += [tube([(0, .428, .368), (0, .410, .371)], .0033, '#8a5a4a')]   # 鼻子下面那一小豎
 
 
+
+# 新年：紅圍巾＋金鈴鐺（圍巾套在頭毛下緣、脖子上；鈴鐺掛在前面）。SHEEP_DECO=0 可關掉
+if os.environ.get('SHEEP_DECO', '1') != '0':
+    D += [uv_torus((0, .345, .13), .150, .042, RED)]
+    D += [uv_ellipsoid((0, .300, .282), (.030, .030, .030), GOLD, nu=16, nv=12)]
+    D += [tube([(-.024, .300, .308), (.024, .300, .308)], .0035, '#b8862b')]
 # ===== 毛：用家長給的 Cute Sheep 模型（Newt, CC-BY 4.0）的身體毛球與頭毛球，縮成參考圖的比例、改奶油白、減面 =====
 import trimesh, fast_simplification as fs
 SRC = os.environ.get('SHEEP_SRC', '/mnt/user-data/uploads/6c579766-cute_sheep.glb')
