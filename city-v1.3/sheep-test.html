@@ -15,7 +15,7 @@ const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .05, 50); 
 s.add(new THREE.HemisphereLight(0xffffff, 0xb8c4d0, 1.5)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(2, 4, 3); s.add(d);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: 1 })); s.add(ground);
 const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, .45, 0); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * .49;
-new GLTFLoader().load('models/festival/sheep.glb?v=t2', g => {
+new GLTFLoader().load('models/festival/sheep.glb?v=t3', g => {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
   g.scene.traverse(o => { if (o.isMesh) o.material = mat; });
   const box = new THREE.Box3().setFromObject(g.scene), k = 1 / (box.max.y - box.min.y);

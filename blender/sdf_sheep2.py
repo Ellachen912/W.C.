@@ -81,15 +81,19 @@ D += [tube([(0, .428, .368), (0, .410, .371)], .0033, '#8a5a4a')]   # 鼻子下�
 # 新年：紅圍巾＋金鈴鐺（圍巾套在頭毛下緣、脖子上；鈴鐺掛在前面）。SHEEP_DECO=0 可關掉
 if os.environ.get('SHEEP_DECO', '1') != '0':
     D += [uv_torus((0, .345, .13), .150, .042, RED)]
-    # 頭頂紅色圓帽（瓜皮帽式）＋金色帽結
+    # 頭頂紅色圓帽：白絨球、金邊、金流蘇（家長 12-11 參考圖）
     CP = [Part('c0', RED, ellipsoid((0, .735, .10), (.115, .062, .105)), .012),
-          Part('c1', GOLD, ellipsoid((0, .790, .10), (.030, .030, .030)), .004)]
+          Part('c1', WOOL, ellipsoid((0, .792, .10), (.030, .030, .030)), .004)]
     D += [build(CP, (-.16, .66, -.02), (.16, .86, .22), .004, tau=.004)]
-    # 胸前紅包（紅色小方片＋金色圓印）
-    RP = [Part('r', RED, rbox((0, .268, .292), (.030, .043, .005), .004), .004)]
-    D += [build(RP, (-.06, .20, .26), (.06, .34, .33), .003, tau=.006)]
-    D += [uv_ellipsoid((0, .268, .298), (.012, .012, .003), GOLD, nu=14, nv=8)]
-    D += [tube([(0, .312, .290), (0, .335, .255)], .003, GOLD)]
+    D += [uv_torus((0, .706, .10), .108, .010, GOLD)]
+    D += [tube([(.085, .70, .15), (.098, .655, .165), (.100, .630, .168)], .006, GOLD), uv_ellipsoid((.100, .622, .168), (.012, .018, .012), GOLD, nu=10, nv=8)]
+    # 胸前金元寶吊飾＋紅流蘇
+    IP = [Part('i0', GOLD, ellipsoid((0, .300, .292), (.050, .017, .028)), .010),
+          Part('i1', GOLD, ellipsoid((-.034, .314, .292), (.020, .020, .026)), .010),
+          Part('i2', GOLD, ellipsoid((.034, .314, .292), (.020, .020, .026)), .010),
+          Part('i3', GOLD, ellipsoid((0, .312, .292), (.026, .012, .022)), .008)]
+    D += [build(IP, (-.09, .24, .24), (.09, .37, .34), .003, tau=.004)]
+    D += [tube([(0, .292, .292), (0, .250, .296)], .004, RED), uv_ellipsoid((0, .240, .297), (.009, .018, .009), RED, nu=10, nv=8)]
 # ===== 毛：用家長給的 Cute Sheep 模型（Newt, CC-BY 4.0）的身體毛球與頭毛球，縮成參考圖的比例、改奶油白、減面 =====
 import trimesh, fast_simplification as fs
 SRC = os.environ.get('SHEEP_SRC', '/mnt/user-data/uploads/6c579766-cute_sheep.glb')
@@ -108,19 +112,21 @@ HS = float(os.environ.get('SHEEP_HEAD', '.138'))
 body = fit(parts[0], *BS, bottom=.025, cx=0, cz=-.03, faces=WOOLN)
 head_w = fit(parts[1], HS, HS, HS, bottom=float(os.environ.get('SHEEP_HY', '.34')), cx=0, cz=float(os.environ.get('SHEEP_HZ', '.02')), faces=WOOLN)
 
-# 紅色披背：貼在身體毛球外面的一整片平滑紅布（距離場薄殼），前緣與下緣用金邊
-def coat_parts():
+# 紅色馬甲：包住背、兩側、胸前上半，在毛球外面；下緣一圈白毛邊、金線，毛不會從布裡穿出來
+def vest_parts():
     body_d = ellipsoid((0, .237, -.03), (.262, .205, .262))
-    def shell(P):
-        d = body_d(P) - .012           # 距離身體外面 .02 的一層
-        sh = np.abs(d) - .007          # 厚 .017 的殼
-        return np.maximum(np.maximum(sh, .150 - P[..., 1]), P[..., 2] - .060)   # 只留 y>.15、z<.06 的上半
-    def trim(P):
-        sh = shell(P)
-        band = np.minimum(P[..., 1] - .182, P[..., 2] - .035) * -1 - 0
-        return np.maximum(sh, -band * 0 + np.minimum(.205 - P[..., 1], .062 - P[..., 2]) * -1 + 0.0) if False else np.maximum(sh, np.minimum(P[..., 1] - .178, P[..., 2] - .04) * -1)
-    return [Part('coat', RED, shell, .004), Part('trim', GOLD, trim, .002)]
-#CT = build(coat_parts(), (-.34, .10, -.40), (.34, .50, .12), .0085, tau=.003)
-M = merge((v, n, c, f), body, head_w, *D)
+    def cut(P, d):
+        return np.maximum(np.maximum(d, .180 - P[..., 1]), P[..., 2] - .27)
+    def cloth(P):
+        return cut(P, np.abs(body_d(P) - .024) - .007)
+    def gold(P):
+        return np.maximum(cut(P, np.abs(body_d(P) - .0245) - .0085), np.minimum(P[..., 1] - .212, .197 - P[..., 1]) * -1)
+    def fur(P):
+        d = np.abs(body_d(P) - .028) - .020
+        n = 0
+        return np.maximum(np.maximum(d - n, P[..., 1] - .196), .150 - P[..., 1])
+    return [Part('cloth', RED, cloth, .004), Part('gold', GOLD, gold, .002), Part('fur', WOOL, fur, .006)]
+CT = build(vest_parts(), (-.34, .10, -.40), (.34, .50, .24), .0085, tau=.003)
+M = merge((v, n, c, f), body, head_w, CT, *D)
 write_glb(OUT, *M, name='sheep', rough=.8)
 print('sheep', len(M[3]), 'tris', os.path.getsize(OUT) // 1024, 'KB', 'height', M[0][:, 1].max())
