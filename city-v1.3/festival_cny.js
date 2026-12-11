@@ -4,10 +4,12 @@
 import * as THREE from 'three';
 import { SEASONAL } from './festival.js?v=1ef';
 import { makeSheep } from './cny_sheep.js?v=s3';
+import { addCnyDeco } from './festival_cny_deco.js?v=d2';
 
 SEASONAL.cny = (group, base) => {
   base.floor(group);
   base.sculpture();
+  addCnyDeco(group);
   makeSheep({ x: -.42, z: 1.75, h: 1.0, rot: .15, parent: group });   // 大羊（左）
   makeSheep({ x: .22, z: 1.82, h: .62, rot: -.2, parent: group });    // 小羊（右，貼著大羊）
 };
