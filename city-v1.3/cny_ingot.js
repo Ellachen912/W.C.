@@ -8,7 +8,7 @@ import * as THREE from 'three';
 const LEN = 1, HW = .31;
 const halfW = u => HW * Math.pow(Math.max(1 - Math.pow(Math.abs(u), 3), 0), 1 / 3);
 const topY = u => .17 + .27 * Math.pow(Math.abs(u), 2.0);       // 兩端翹起
-const botY = u => .02 + .10 * Math.pow(Math.abs(u), 2.0);
+const botY = u => -.20;                        // 底面是平的（家長畫圖：下面是實心底座，兩側往下收窄）
 function bodyGeometry() {
   const NU = 72, NP = 56, pos = [], uv = [], idx = [];
   for (let i = 0; i <= NU; i++) {
@@ -16,10 +16,11 @@ function bodyGeometry() {
     const hw = halfW(u), f = hw / HW, tp0 = topY(u), bt0 = botY(u), mid = bt0 + (tp0 - bt0) * .46, tp = mid + (tp0 - mid) * f, bt = mid - (mid - bt0) * f;   // 斷面越靠兩端越小，兩端收成圓頭
     for (let k = 0; k <= NP; k++) {
       const p = k / NP * Math.PI * 2, c = Math.cos(p), s = Math.sin(p);
-      let x, y;
+      let x, y, ux = u;
       if (s >= 0) { x = hw * c; y = mid + (tp - mid) * Math.pow(s, .62); }                   // 上半：圓弧頂
-      else { x = hw * c * (.74 + .26 * (1 - Math.pow(-s, 1.4))); y = mid - (mid - bt) * Math.pow(-s, .55); }   // 下半：往內收、底面平
-      pos.push(u * LEN / 2, y, x); uv.push(t * 3, k / NP);
+      else { const q = Math.pow(-s, .38), inset = 1 - .22 * q;   // 往下越收越窄（長度與寬度都縮），底面平
+        x = hw * c * inset; y = mid - (mid - bt) * q; ux = u * inset; }
+      pos.push(ux * LEN / 2, y, x); uv.push(t * 3, k / NP);
     }
   }
   for (let i = 0; i < NU; i++) for (let k = 0; k < NP; k++) { const a = i * (NP + 1) + k, b = a + NP + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
