@@ -30,8 +30,10 @@ function makeCracker(text, h = .95, r = .16) {
   });
   tex.wrapS = THREE.RepeatWrapping;
   g.add(m(new THREE.CylinderGeometry(r, r, h, 32), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), [0, h / 2, 0]));
-  for (const y of [.01, h - .01]) g.add(m(new THREE.CylinderGeometry(r * 1.04, r * 1.04, .02, 32), gold, [0, y, 0]));
-  g.add(m(new THREE.CylinderGeometry(r * .15, r * .6, .12, 12), red, [0, h + .06, 0]));
+  // 金邊上下各凸出一點點，不和筒身頂面疊在同一高度（同高會在 iPad 上紅金亂閃）
+  g.add(m(new THREE.CylinderGeometry(r * 1.04, r * 1.04, .024, 32), gold, [0, .010, 0]));
+  g.add(m(new THREE.CylinderGeometry(r * 1.04, r * 1.04, .024, 32), gold, [0, h - .008, 0]));
+  g.add(m(new THREE.CylinderGeometry(r * .15, r * .6, .12, 12), red, [0, h + .066, 0]));
   g.add(tube([[0, h + .1, 0], [.03, h + .2, .02], [.08, h + .26, .0], [.16, h + .24, -.03]], .008, goldDark, 20));
   g.add(m(new THREE.SphereGeometry(.022, 10, 8), gold, [.16, h + .24, -.03]));
   return g;
@@ -63,13 +65,13 @@ export function addCnyStage(root, z = STAGE.z) {
   const st = new THREE.Group(); st.position.set(0, Y0, z); root.add(st);
   const SR = STAGE.r, SH = STAGE.h;
   st.add(m(new THREE.CylinderGeometry(SR, SR + .05, SH, 48), red, [0, SH / 2, 0]));                       // 台身
-  st.add(m(new THREE.CylinderGeometry(SR + .02, SR + .02, .03, 48), gold, [0, SH - .015, 0]));            // 上緣金邊
+  st.add(m(new THREE.CylinderGeometry(SR + .02, SR + .02, .03, 48), gold, [0, SH - .011, 0]));            // 上緣金邊（頂面比台身高 .004，不疊在同一高度）
   st.add(m(new THREE.CylinderGeometry(SR + .07, SR + .07, .03, 48), gold, [0, .015, 0]));                 // 下緣金邊
   const topTex = canvasTex(512, 512, (c, w) => { c.fillStyle = '#b8231b'; c.fillRect(0, 0, w, w); c.strokeStyle = '#e0b030'; c.lineWidth = 10; c.beginPath(); c.arc(w / 2, w / 2, w * .46, 0, 7); c.stroke(); c.lineWidth = 4; c.beginPath(); c.arc(w / 2, w / 2, w * .40, 0, 7); c.stroke(); });
   st.add(m(new THREE.CylinderGeometry(SR - .01, SR - .01, .012, 48), new THREE.MeshStandardMaterial({ map: topTex, roughness: .7 }), [0, SH + .006, 0]));   // 台面紅毯
   for (const [k, d] of [[1, .26], [2, .13]]) {   // 前面兩階（家長 12-11：舞台再高一點）
-    const hh = SH * k / 3; st.add(m(new THREE.BoxGeometry(.8, hh, .14), red, [0, hh / 2, SR - .04 + d]));
-    st.add(m(new THREE.BoxGeometry(.8, .02, .14), gold, [0, hh + .01, SR - .04 + d])); }
+    const hh = SH * k / 3, sw = .84 - k * .04; st.add(m(new THREE.BoxGeometry(sw, hh, .14), red, [0, hh / 2, SR - .04 + d]));   // 兩階寬度不同，側面不疊在同一平面
+    st.add(m(new THREE.BoxGeometry(sw + .006, .02, .146), gold, [0, hh + .01, SR - .04 + d])); }
   const deck = SH + .012;
   // 背景板：三支鞭炮（放大）站在舞台最後面，元寶堆在鞭炮前
   const back = new THREE.Group(); back.position.set(0, deck, -SR * .62); st.add(back);
