@@ -6,7 +6,7 @@
    · 每件獨立材質、獨立位置。座標單位 = sheep.glb 的模型單位（羊高約 0.77，腳踩 y=0，臉朝 +z）。
    dressSheep(root)：把全套（帽、馬甲、頸繩、元寶吊飾）加到 root 底下。 */
 import * as THREE from 'three';
-import { makeIngot } from './cny_ingot.js?v=i2';
+import { makeIngot } from './cny_ingot.js?v=i3';
 
 const RED = '#c8352f', DEEP = '#a82622', GOLD = '#f2c14e';
 const goldMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: .42, roughness: .36 });

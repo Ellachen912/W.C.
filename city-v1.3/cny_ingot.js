@@ -8,17 +8,17 @@ import * as THREE from 'three';
 const LEN = 1, HW = .31;
 const halfW = u => HW * Math.pow(Math.max(1 - Math.pow(Math.abs(u), 3), 0), 1 / 3);
 const topY = u => .17 + .27 * Math.pow(Math.abs(u), 2.0);       // 兩端翹起
-const botY = u => -.20;                        // 底面是平的（家長畫圖：下面是實心底座，兩側往下收窄）
+const botY = u => -.36;                        // 底面是平的（家長畫圖：下面是實心底座，兩側往下收窄）
 function bodyGeometry() {
   const NU = 72, NP = 56, pos = [], uv = [], idx = [];
   for (let i = 0; i <= NU; i++) {
     const t = i / NU, u = Math.sign(t - .5) * Math.pow(Math.abs(t - .5) * 2, .8);   // 兩端取樣較密
-    const hw = halfW(u), f = hw / HW, tp0 = topY(u), bt0 = botY(u), mid = bt0 + (tp0 - bt0) * .46, tp = mid + (tp0 - mid) * f, bt = mid - (mid - bt0) * f;   // 斷面越靠兩端越小，兩端收成圓頭
+    const hw = halfW(u), f = hw / HW, tp0 = topY(u), bt0 = botY(u), mid = bt0 + (tp0 - bt0) * .68, tp = mid + (tp0 - mid) * f, bt = mid - (mid - bt0) * f;   // 斷面越靠兩端越小，兩端收成圓頭
     for (let k = 0; k <= NP; k++) {
       const p = k / NP * Math.PI * 2, c = Math.cos(p), s = Math.sin(p);
       let x, y, ux = u;
       if (s >= 0) { x = hw * c; y = mid + (tp - mid) * Math.pow(s, .62); }                   // 上半：圓弧頂
-      else { const q = Math.pow(-s, .38), inset = 1 - .22 * q;   // 往下越收越窄（長度與寬度都縮），底面平
+      else { const q = Math.pow(-s, .30), inset = 1 - .40 * q;   // 往下越收越窄（長度與寬度都縮），底面平
         x = hw * c * inset; y = mid - (mid - bt) * q; ux = u * inset; }
       pos.push(ux * LEN / 2, y, x); uv.push(t * 3, k / NP);
     }
@@ -56,7 +56,7 @@ export function makeIngot(s = 1) {
   const mound = new THREE.Mesh(moundGeometry(), m); mound.position.y = topY(0) - .02; mound.castShadow = true; g.add(mound);
   // 側邊一圈亮邊（沿著身體最寬的那條線，跟著兩端翹起）
   for (const sd of [-1, 1]) {
-    const pts = []; for (let i = 0; i <= 60; i++) { const u = (i / 60) * 2 - 1, b = botY(u), mid = b + (topY(u) - b) * .46; pts.push(new THREE.Vector3(u * LEN / 2 * .995, mid + .006, sd * halfW(u) * 1.0)); }
+    const pts = []; for (let i = 0; i <= 60; i++) { const u = (i / 60) * 2 - 1, b = botY(u), mid = b + (topY(u) - b) * .68; pts.push(new THREE.Vector3(u * LEN / 2 * .995, mid + .006, sd * halfW(u) * 1.0)); }
     const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .0085, 6, false), rimMat); g.add(tube);
   }
   g.scale.setScalar(k); return g;
