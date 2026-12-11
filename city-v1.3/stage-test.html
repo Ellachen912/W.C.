@@ -2,7 +2,9 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>農曆年舞台 測試頁</title>
 <style>html,body{margin:0;height:100%;background:#dfe6ee;overflow:hidden;font-family:system-ui,sans-serif}canvas{display:block;touch-action:none}
+button{font:16px system-ui;padding:10px 16px;border-radius:12px;border:0;background:#fffc}button.on{background:#c8281e;color:#fff}
 #t{position:fixed;left:12px;top:12px;background:#fffc;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5}</style></head><body>
+<div id="b" style="position:fixed;right:12px;top:12px;display:flex;gap:8px"><button data-n="0">白天</button><button data-n="1">晚上</button></div>
 <div id="t">農曆年舞台測試頁<br>一指轉動・兩指縮放<br>（只看舞台和羊，不在遊戲裡）</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -10,7 +12,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { dressSheep } from './sheep_outfit.js?v=o16';
-import { addCnyStage, STAGE } from './festival_cny_deco.js?v=d13';
+import { addCnyStage, STAGE } from './festival_cny_deco.js?v=d14';
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.SRGBColorSpace;
 r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(r.domElement);
 const s = new THREE.Scene(); s.background = new THREE.Color(0xdfe6ee);
@@ -33,6 +35,16 @@ new GLTFLoader().load('models/festival/sheep.glb?v=b1', g => {
   mk(.34, .40, .62, -.2);    // 小羊
   window.__ready = 1;
 });
+// 晚上：天變暗、太陽變弱，前面兩盞暖色投光燈照舞台（跟遊戲裡聖誕廣場晚上的做法一樣，用投光燈）
+const hemi = s.children.find(o => o.isHemisphereLight);
+const spots = [[2.2, 2.6, 3.2], [-2.4, 2.4, 2.6]].map(([x, y, z]) => { const L = new THREE.SpotLight(0xffd9a8, 0, 9, .55, .5, 1); L.position.set(x, y, z); L.target.position.set(0, .5, 0); s.add(L, L.target); return L; });
+function setNight(n) {
+  s.background = new THREE.Color(n ? 0x141a30 : 0xdfe6ee); ground.material.color.set(n ? 0x6d6a66 : 0xe9e4d8);
+  hemi.intensity = n ? .35 : 1.4; hemi.color.set(n ? 0x8898c8 : 0xffffff); d.intensity = n ? .25 : 1.7; d.color.set(n ? 0x9fb0e0 : 0xffffff);
+  spots.forEach(L => L.intensity = n ? 9 : 0);
+  document.querySelectorAll('#b button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+}
+document.querySelectorAll('#b button').forEach(b => b.onclick = () => setNight(+b.dataset.n)); setNight(0); window.__night = setNight;
 addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
 r.setAnimationLoop(() => { ctl.update(); r.render(s, cam); });
 </script></body></html>

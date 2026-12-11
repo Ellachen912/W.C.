@@ -29,7 +29,7 @@ function makeCracker(text, h = .95, r = .16) {
     for (const cx of [64, 192]) for (let i = 0; i < text.length; i++) c.fillText(text[i], cx, 52 + i * 46);
   });
   tex.wrapS = THREE.RepeatWrapping;
-  g.add(m(new THREE.CylinderGeometry(r, r, h, 32), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), [0, h / 2, 0]));
+  g.add(m(new THREE.CylinderGeometry(r, r, h, 32), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), [0, h / 2, 0], [0, -Math.PI / 2, 0]));   // 字轉到正前方（+z，面向舞台前面）
   // 金邊上下各凸出一點點，不和筒身頂面疊在同一高度（同高會在 iPad 上紅金亂閃）
   g.add(m(new THREE.CylinderGeometry(r * 1.04, r * 1.04, .024, 32), gold, [0, .010, 0]));
   g.add(m(new THREE.CylinderGeometry(r * 1.04, r * 1.04, .024, 32), gold, [0, h - .008, 0]));
