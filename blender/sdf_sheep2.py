@@ -113,20 +113,22 @@ body = fit(parts[0], *BS, bottom=.025, cx=0, cz=-.03, faces=WOOLN)
 head_w = fit(parts[1], HS, HS, HS, bottom=float(os.environ.get('SHEEP_HY', '.34')), cx=0, cz=float(os.environ.get('SHEEP_HZ', '.02')), faces=WOOLN)
 
 # 紅色馬甲：包住背、兩側、胸前上半，在毛球外面；下緣一圈白毛邊、金線，毛不會從布裡穿出來
-def vest_parts():
-    body_d = ellipsoid((0, .237, -.03), (.262, .205, .262))
+def vest_parts(OFF):
+    body_d = rbox((0, .237, -.03), (.236, .19, .245), .14)
     def cut(P, d):
-        return np.maximum(np.maximum(d, .180 - P[..., 1]), P[..., 2] - .27)
+        return np.maximum(np.maximum(d, .165 - P[..., 1]), P[..., 2] - .40)   # 下緣 y .165（腿以上），前胸全包
     def cloth(P):
-        return cut(P, np.abs(body_d(P) - .024) - .007)
+        return cut(P, np.abs(body_d(P) - OFF) - .007)
     def gold(P):
-        return np.maximum(cut(P, np.abs(body_d(P) - .0245) - .0085), np.minimum(P[..., 1] - .212, .197 - P[..., 1]) * -1)
+        return np.maximum(cut(P, np.abs(body_d(P) - OFF - .0005) - .0085), np.minimum(P[..., 1] - .196, .182 - P[..., 1]) * -1)
     def fur(P):
-        d = np.abs(body_d(P) - .028) - .020
-        n = 0
-        return np.maximum(np.maximum(d - n, P[..., 1] - .196), .150 - P[..., 1])
+        d = np.abs(body_d(P) - OFF - .004) - .018
+        return np.maximum(np.maximum(d, P[..., 1] - .182), .150 - P[..., 1])
     return [Part('cloth', RED, cloth, .004), Part('gold', GOLD, gold, .002), Part('fur', WOOL, fur, .006)]
-CT = build(vest_parts(), (-.34, .10, -.40), (.34, .50, .24), .0085, tau=.003)
-M = merge((v, n, c, f), body, head_w, CT, *D)
+# 用身體毛球的實際頂點量出「布要離身體多遠才不會被毛穿出來」
+_bd = rbox((0, .237, -.03), (.236, .19, .245), .14)
+_dv = _bd(body[0].astype(float)); OFF = float(np.percentile(_dv, 99.5)) + .010
+print('body d p50/p99.5', np.percentile(_dv, 50), np.percentile(_dv, 99.5), 'off', OFF)
+M = merge((v, n, c, f), body, head_w, *D)   # 衣服、帽子、飾品全部改在遊戲裡用 three.js 另外建（sheep_outfit.js），這裡只出裸羊
 write_glb(OUT, *M, name='sheep', rough=.8)
 print('sheep', len(M[3]), 'tris', os.path.getsize(OUT) // 1024, 'KB', 'height', M[0][:, 1].max())

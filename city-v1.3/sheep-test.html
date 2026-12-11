@@ -8,16 +8,18 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { dressSheep } from './sheep_outfit.js?v=o1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
 const s = new THREE.Scene(); s.background = new THREE.Color(0xdfe6ee);
 const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .05, 50); cam.position.set(.2, .9, 3.6);
 s.add(new THREE.HemisphereLight(0xffffff, 0xb8c4d0, 1.5)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(2, 4, 3); s.add(d);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(3, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: 1 })); s.add(ground);
-const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, .45, 0); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * .49;
-new GLTFLoader().load('models/festival/sheep.glb?v=t3', g => {
+const ctl = new OrbitControls(cam, r.domElement); window.__cam = cam; window.__ctl = ctl; ctl.target.set(0, .45, 0); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * .49;
+new GLTFLoader().load('models/festival/sheep.glb?v=b1', g => {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
   g.scene.traverse(o => { if (o.isMesh) o.material = mat; });
+  dressSheep(g.scene);
   const box = new THREE.Box3().setFromObject(g.scene), k = 1 / (box.max.y - box.min.y);
   const mk = (x, z, h, ry) => { const c = g.scene.clone(true), p = new THREE.Group(); p.add(c); c.scale.setScalar(k * h); c.position.y = -box.min.y * k * h; p.position.set(x, 0, z); p.rotation.y = ry; s.add(p); };
   mk(-.30, 0, 1.0, .25);   // 大羊
