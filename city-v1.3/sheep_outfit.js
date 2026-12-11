@@ -6,6 +6,7 @@
    · 每件獨立材質、獨立位置。座標單位 = sheep.glb 的模型單位（羊高約 0.77，腳踩 y=0，臉朝 +z）。
    dressSheep(root)：把全套（帽、馬甲、頸繩、元寶吊飾）加到 root 底下。 */
 import * as THREE from 'three';
+import { makeIngot } from './cny_ingot.js?v=i1';
 
 const RED = '#c8352f', DEEP = '#a82622', GOLD = '#f2c14e';
 const goldMat = new THREE.MeshStandardMaterial({ color: GOLD, metalness: .42, roughness: .36 });
@@ -167,7 +168,7 @@ function normalAt(a, z) {
 }
 
 /* ---------- 吊飾：金元寶、金鈴鐺、紅流蘇 ---------- */
-function makeIngot() {
+function makeIngotOld() {
   const g = new THREE.Group(), prof = new THREE.Shape();
   prof.moveTo(-.034, .008); prof.bezierCurveTo(-.040, .014, -.044, .022, -.040, .028); prof.lineTo(-.024, .014);
   prof.lineTo(.024, .014); prof.lineTo(.040, .028); prof.bezierCurveTo(.044, .022, .040, .014, .034, .008); prof.lineTo(.024, -.010); prof.lineTo(-.024, -.010); prof.closePath();
@@ -253,7 +254,7 @@ export function dressSheep(root) {
   const cordPts = []; for (let i = 0; i <= 20; i++) { const t = i / 20, u = 1 - (2 * t - 1) ** 2; cordPts.push([(t - .5) * .30, .352 - .045 * u, .20 + .095 * u]); }
   outfit.add(tube(cordPts, .0075, new THREE.MeshStandardMaterial({ map: cordTex, roughness: .7 })));
   const pend = new THREE.Group(); pend.position.set(0, .31, .312); outfit.add(pend);
-  pend.add(makeIngot());
+  { const ig = makeIngot(.15); ig.rotation.x = .25; ig.position.y = .005; pend.add(ig); }
   const rope = tube([[0, -.012, 0], [0, -.026, .002]], .0016, goldMat); pend.add(rope);
   const bell = makeBell(.0145); bell.position.set(0, -.043, .002); pend.add(bell);
   const tas = makeTassel(.05, .009); tas.position.set(0, -.062, .002); pend.add(tas);

@@ -1,6 +1,7 @@
 /* 農曆年廣場布置（家長 12-11）：燈籠串、鞭炮、元寶堆。全部用 three.js 零件組出來，沒有外部模型。
    座標：雕塑在原點，前方（羊）是 +z，鞭炮與元寶在後方 -z；地磚面高 y≈.064；六角半徑 R=3.9。 */
 import * as THREE from 'three';
+import { makeIngot } from './cny_ingot.js?v=i1';
 
 const Y0 = .064;
 const gold = new THREE.MeshStandardMaterial({ color: '#f0c43c', roughness: .4, metalness: .35, emissive: '#7a5410', emissiveIntensity: .35 });
@@ -11,18 +12,6 @@ const tube = (pts, r, mat, seg = 40, closed = false) => m(new THREE.TubeGeometry
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 
-/* 元寶：側面是船形（兩端上翹）擠出，上面一個圓丘 */
-function makeIngot(s = 1) {
-  const g = new THREE.Group(), sh = new THREE.Shape();
-  sh.moveTo(-.30, .10); sh.bezierCurveTo(-.34, .17, -.30, .20, -.25, .17); sh.lineTo(-.20, .08);
-  sh.bezierCurveTo(-.10, .02, .10, .02, .20, .08); sh.lineTo(.25, .17); sh.bezierCurveTo(.30, .20, .34, .17, .30, .10);
-  sh.lineTo(.22, -.04); sh.lineTo(-.22, -.04); sh.closePath();
-  const body = new THREE.ExtrudeGeometry(sh, { depth: .22, bevelEnabled: true, bevelSize: .02, bevelThickness: .025, bevelSegments: 3 });
-  body.translate(0, 0, -.11); g.add(m(body, gold));
-  const dome = m(new THREE.SphereGeometry(.17, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), gold, [0, .06, 0]); dome.scale.set(1.15, .55, .62); g.add(dome);
-  g.add(m(new THREE.TorusGeometry(.12, .006, 6, 24), goldDark, [0, .10, 0], [Math.PI / 2, 0, 0]));
-  g.scale.setScalar(s); return g;
-}
 function makeCoin() { const g = new THREE.Group(); g.add(m(new THREE.CylinderGeometry(.085, .085, .014, 24), gold)); g.add(m(new THREE.BoxGeometry(.04, .02, .04), goldDark, [0, 0, 0])); return g; }
 
 /* 鞭炮：紅色圓筒＋金邊＋直排金字＋頂端紙捻與引線 */

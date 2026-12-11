@@ -4,7 +4,8 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { PARTS } from './sheep_outfit.js?v=o1';
+import { PARTS } from './sheep_outfit.js?v=o9';
+import { makeIngot as makeIngot2 } from './cny_ingot.js?v=i1';
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(800, 800); r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
 const s = new THREE.Scene(); s.background = new THREE.Color(0xe9edf2); s.add(new THREE.HemisphereLight(0xffffff, 0x99a6b4, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(1, 2, 3); s.add(d);
 const cam = new THREE.PerspectiveCamera(30, 1, .01, 20);
@@ -14,6 +15,8 @@ const items = {
   hat_side: () => { const g = PARTS.makeHat(); g.rotation.y = 1.3; return [g, [0, .03, 0], .28]; },
   cloud: () => { const g = new THREE.Group(); g.add(backing(.2, .12, 0xc8352f), PARTS.makeCloud()); return [g, [0, 0, 0], .17]; },
   knot: () => { const g = new THREE.Group(); g.add(backing(.2, .12, 0xc8352f), PARTS.makeKnot()); return [g, [0, -.008, 0], .2]; },
+  ingot2: () => { const g = makeIngot2(.6); g.rotation.set(.35, -.55, 0); return [g, [0, .12, 0], 1.0]; },
+  ingot2_side: () => { const g = makeIngot2(.6); return [g, [0, .12, 0], 1.0]; },
   ingot: () => { const g = PARTS.makeIngot(); g.rotation.set(.3, -.5, 0); return [g, [0, .005, 0], .16]; },
   bell: () => { const g = PARTS.makeBell(.0145); g.rotation.y = .3; return [g, [0, 0, 0], .09]; },
   tassel: () => { const g = PARTS.makeTassel(.05, .009); return [g, [0, -.03, 0], .14]; },
