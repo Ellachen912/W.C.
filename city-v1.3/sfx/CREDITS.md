@@ -43,3 +43,5 @@
 | conv-chime.mp3 | 便利商店 | 家長提供：Taiwan FamilyMart Jingle 2022 台灣全家入店音（Piano Tutorial，Javin Tham，vd6s.net 下載），原檔第 4.7 秒到結束（約 8.7 秒）；版權未確認 |
 | zoo-elephant.mp3 | 動物園 | 家長提供：animal-elephant-trumpetblast（作者待補，原檔未帶作者名），全長 3.2 秒 |
 | water-drops.mp3 | 自來水廠 | freesound_community，drops1-87988 |
+
+| xmas-quiet.mp3 | 聖誕期間點市民廣場、市長的家、市政廳 | 家長提供的「We Wish You a Merry Christmas」（檔名 mfcc-we-wish-you-a-merry-christmas-632958），剪前面安靜的 9 秒 |
