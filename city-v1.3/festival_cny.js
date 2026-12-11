@@ -3,10 +3,11 @@
    目前做到：大羊（會亮）。其餘一項一項加。 */
 import * as THREE from 'three';
 import { SEASONAL } from './festival.js?v=1ef';
-import { makeGoatLantern } from './goat_lantern.js?v=g2';
+import { makeSheep } from './cny_sheep.js?v=s1';
 
 SEASONAL.cny = (group, base) => {
   base.floor(group);
   base.sculpture();
-  makeGoatLantern({ x: -.35, z: 1.75, h: 1.1, rot: .12, parent: group });
+  makeSheep({ x: -.42, z: 1.75, h: 1.0, rot: .15, parent: group });   // 大羊（左）
+  makeSheep({ x: .22, z: 1.82, h: .62, rot: -.2, parent: group });    // 小羊（右，貼著大羊）
 };
