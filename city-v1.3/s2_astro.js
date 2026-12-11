@@ -82,7 +82,7 @@ const METAL='#80918c', TRIM='#e5d7ba';
 const redBrick=texMat('astroBrick',brickTex,2,2);
 const limestone=texMat('astroStone',stoneTex('#d6c8ac','rgba(109,94,73,.28)'),2,2);
 function shutters(g,x,y,z,w,h){ win(g,x,y,z,w,h); for(const s of [-1,1]){ const sh=rbox(w*.48,h,.03,LAVD,x+s*(w*.74),y,z+.01,.01,g); for(let k=1;k<4;k++) rbox(w*.4,.012,.035,LAV,x+s*(w*.74),y+k*h/4,z+.012,.003,g); } }
-function win(g,x,y,z,w,h){ rbox(w+.06,h+.06,.045,limestone,x,y-.03,z,.01,g); rbox(w,h,.019,'#627e85',x,y,z+.035,.005,g); rbox(.018,h,.018,TRIM,x,y,z+.052,.003,g); rbox(w+.12,.04,.08,TRIM,x,y-.06,z+.03,.01,g); }
+function win(g,x,y,z,w,h){ rbox(w+.06,h+.06,.045,limestone,x,y-.03,z,.01,g); rbox(w,h,.019,'#627e85',x,y,z+.035,.005,g).material=glassMat; /* 12-10 家長：天文館晚上亮的窗太少 → 窗玻璃改用會亮的 glassMat */ rbox(.018,h,.018,TRIM,x,y,z+.052,.003,g); rbox(w+.12,.04,.08,TRIM,x,y-.06,z+.03,.01,g); }
 function solar(g,x,y,z,w,d,tilt=.25){ const p=new THREE.Group(); p.position.set(x,y,z); p.rotation.x=-tilt; g.add(p); rbox(w+.04,.03,d+.04,'#c8c4d4',0,0,0,.01,p); rbox(w,.02,d,'#2f4a8a',0,.03,0,.005,p).material=mat('#2f4a8a',{roughness:.3,metalness:.3});
   for(let i=1;i<4;i++) rbox(.008,.025,d,'#9fb6e8',-w/2+i*w/4,.035,0,.002,p); for(let k=1;k<3;k++) rbox(w,.025,.008,'#9fb6e8',0,.035,-d/2+k*d/3,.002,p); }
 function hut(x,z,ry,lv){ const g=grp(x,0,z,ry);
@@ -159,7 +159,7 @@ function radioDish(x,z,r=.95,spin=false){ const g=grp(x,0,z);
 /* 星象館：大圓頂、矮圓牆、前面有入口大廳和招牌 */
 function planetarium(x,z,r){ const g=grp(x,0,z);
   cyl(r+.12,r+.16,.14,LAVD,0,.09,0,48,g); cyl(r,r,.85,WALLM,0,.23,0,48,g); cornice(r,.92,g);
-  for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.6) continue; rbox(.36,.4,.04,'#a8dcf0',Math.sin(a)*(r+.01),.45,Math.cos(a)*(r+.01),.02,g).rotation.y=a;
+  for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.6) continue; { const w=rbox(.36,.4,.04,'#a8dcf0',Math.sin(a)*(r+.01),.45,Math.cos(a)*(r+.01),.02,g); w.material=glassMat; w.rotation.y=a; }
     rbox(.44,.05,.08,LAV,Math.sin(a)*(r+.02),.41,Math.cos(a)*(r+.02),.01,g).rotation.y=a; rbox(.4,.04,.06,LAV,Math.sin(a)*(r+.015),.86,Math.cos(a)*(r+.015),.01,g).rotation.y=a;   // 窗台、窗楣
     const b=a+Math.PI/12; if(Math.abs(Math.atan2(Math.sin(b),Math.cos(b)))>.75) rbox(.1,.7,.05,TRIMC,Math.sin(b)*(r+.01),.23,Math.cos(b)*(r+.01),.015,g).rotation.y=b; }   // 窗和窗中間的壁柱
   const d=add(new THREE.Mesh(new THREE.SphereGeometry(r,48,24,0,Math.PI*2,0,Math.PI/2),DOMEM),g); d.position.y=1.08; d.scale.y=.82;

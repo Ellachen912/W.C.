@@ -38,7 +38,7 @@ function cartFood(k,g,W){ const y=.62;
 function stall(k,x,z,rot){ const [nm,bg,fg]=CART[k]||CART.ball, W=1.15, D=.55, g=grp(x,.1,z,rot);
   for(const sx of [-1,1]) for(const sz of [-1,1]){ const w=cyl(.07,.07,.05,TIRE,sx*(W/2-.12),.07,sz*(D/2-.08),14,g); w.rotation.z=Math.PI/2; }   // 輪子
   rbox(W,.48,D,STEEL,0,.1,0,.015,g); rbox(W+.04,.03,D+.04,STEEL2,0,.58,0,.006,g);   // 不鏽鋼櫃子、檯面
-  plate(signTex(nm,bg,fg),W-.06,.36,0,.34,D/2+.004,g);                               // 正面大字招牌
+  plate(signTex(nm,bg,fg),W-.06,.36,0,.34,D/2+.004,g).userData.foodSign=true;      // 正面大字招牌（12-10 家長：晚上招牌淡淡地亮，看得到字）
   { const gw=W*.48, gx=W/2-gw/2-.04, gz=-.05; rbox(gw,.02,D*.8,STEEL2,gx,.61,gz,.004,g);   // 玻璃展示櫃
     const gl=new THREE.Mesh(new THREE.BoxGeometry(gw,.3,D*.8),GLASS); gl.position.set(gx,.78,gz); g.add(gl);
     for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(.01,.01,.3,STEEL2,gx+sx*(gw/2),.63,gz+sz*(D*.4),6,g);
@@ -47,7 +47,7 @@ function stall(k,x,z,rot){ const [nm,bg,fg]=CART[k]||CART.ball, W=1.15, D=.55, g
   cartFood(k,g,W);
   for(const sx of [-1,1]) cyl(.018,.018,.8,STEEL2,sx*(W/2-.03),.6,-D/2+.04,8,g);           // 遮棚柱子
   rbox(W+.12,.04,D+.1,bg,0,1.4,0,.01,g);                                                     // 遮棚
-  { const sg=plate(signTex(nm,'#fff8e8',bg,512,140),W*.8,.22,0,1.56,-D/2+.06,g); rbox(W*.82,.25,.03,bg,0,1.43,-D/2+.04,.006,g); }   // 頂上招牌
+  { const sg=plate(signTex(nm,'#fff8e8',bg,512,140),W*.8,.22,0,1.56,-D/2+.06,g); sg.userData.foodSign=true; rbox(W*.82,.25,.03,bg,0,1.43,-D/2+.04,.006,g); }   // 頂上招牌
   for(let i=0;i<4;i++) sphere(.03,mat('#fff3c4',{emissive:new THREE.Color('#ffd27a'),emissiveIntensity:.6}),-W/2+.15+i*(W-.3)/3,1.37,D/2,{},g);   // 小燈泡
   cyl(.06,.06,.22,'#d8322a',-W/2-.1,.1,-D/2+.1,12,g);                                        // 瓦斯桶
 }
@@ -114,7 +114,7 @@ function nightmarket(lv){ BULBS.length=0;
   }
   // 燈泡串、紅燈籠（入口兩排燈籠代替招牌）
   const P=[pole(-1.15,2.85),pole(1.15,2.85),pole(-1.15,-1.85),pole(1.15,-1.85)];
-  shopSign('nightmarket',0,1.6,2.9,1.4);   // 入口招牌（12-02 商標）：掛在入口兩根燈柱中間
+  shopSign('nightmarket',0,1.6,2.9,1.4).userData.foodSign=true;   // 入口招牌（12-02 商標）：掛在入口兩根燈柱中間
   lights(P[0],P[2],.3,14,2); lights(P[1],P[3],.3,14,2);
   lights(P[0],P[1],.15,8,2); lights(P[2],P[3],.15,8,2);
   if(lv>=2){ lights(P[0],P[3],.35,16,3); lights(P[1],P[2],.35,16,3); const Q=[pole(-2.6,-.3,1.7),pole(2.6,-.3,1.7)]; lights(Q[0],P[0],.25,10,2); lights(Q[1],P[1],.25,10,2); lights(Q[0],P[2],.25,10,2); lights(Q[1],P[3],.25,10,2); }

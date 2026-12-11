@@ -169,7 +169,7 @@ function rigSculpture(model){
   });
 }
 const glowMats=[];
-function nightGlow(){ const k=Math.max(0,Math.min(1,window.__wcNight||0)); for(const m of glowMats) m.emissiveIntensity=k*.85; orbitSilver.emissiveIntensity=.6+k*1.9; orbitSilver.emissive.set(k>.3?0xe8f0ff:0xc9d3e0); }
+function nightGlow(){ const k=Math.max(0,Math.min(1,window.__wcNight||0)); for(const m of glowMats) m.emissiveIntensity=k*1.35;   /* 12-10 家長：星球晚上再亮一點（.85→1.35） */ orbitSilver.emissiveIntensity=.6+k*1.9; orbitSilver.emissive.set(k>.3?0xe8f0ff:0xc9d3e0); }
 /* 12-08 家長：廣場正面（+z，朝前面的路）要正對三角柱的一個角 → 整座雕塑轉 30 度（三角柱的角原本在 0、120、240 度，轉完一個角朝正前方） */
 function installSculpture(){
   let mixer=null;

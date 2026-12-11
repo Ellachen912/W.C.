@@ -106,7 +106,8 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
   const detail=[], wp=new THREE.Vector3(), ws=new THREE.Vector3(), wq=new THREE.Quaternion();
   root.updateMatrixWorld(true);
   root.traverse(m=>{ if(!m.isMesh||m.userData.baked||!m.visible||skip.has(m)||m.userData.keep) return;
-    for(let p=m.parent;p&&p!==root;p=p.parent) if(!p.visible||skip.has(p)) return;
+    for(let p=m.parent;p&&p!==root;p=p.parent) if(!p.visible||skip.has(p)||p.userData.moving||p.userData.noBake||p.userData.person) return;   /* 12-10 家長：人物快速閃動 → 會動的東西（人、小狗）不放進「遠了就藏」的清單 */
+    if(m.userData.noBake||m.userData.moving) return;
     const g=m.geometry; if(!g) return; if(!g.boundingSphere) g.computeBoundingSphere(); if(!g.boundingSphere) return;
     m.matrixWorld.decompose(wp,wq,ws); const r=g.boundingSphere.radius*Math.max(Math.abs(ws.x),Math.abs(ws.y),Math.abs(ws.z));
     const em=m.material&&!Array.isArray(m.material)&&m.material.emissive&&m.material.emissive.getHex()>0&&m.material.emissiveIntensity>0;   /* 12-09：會發光的小零件（燈泡、燈罩）遠看也要看得到，不先隱藏（家長：靠近才亮不好看） */

@@ -6,9 +6,10 @@
    不要用 Sprite、不要用真的聚光燈（家長 12-09：投射燈不好看、也吃效能）。 */
 import * as THREE from 'three';
 import { mat, glassMat } from './lib.js';
+import { makeStreetLamp } from './street_lamp.js?v=lamp1';
 
 const DARK = new Set(['school', 'market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
-const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium']);
+const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium', 'mall', 'nightmarket']);   // 12-10 家長：學校晚上不要亮（放在 DARK）
 /* 路燈位置（建築自己的座標，大門朝 +z，六角格大約 ±4.8 × ±3.9；放在建築外圍） */
 const MASK_TYPES = new Set(['burger', 'fastfood']);
 function buildMask(mt) {
@@ -21,12 +22,32 @@ function buildMask(mt) {
 const EXTRA_LAMPS = {
   // 12-10 家長：書店的跑到路上、恐龍博物館的亂放（插在展示台、圍欄裡、軌道旁）→ 先全部拿掉，新的位置先畫平面簡圖給家長同意才放
   airport:   [[-3.8, 3.1], [3.8, 3.1], [-4.1, -.5], [4.1, -.5], [-3, -3.3], [3, -3.3]],
-  burger:    [[-3.0, 2.6], [3.0, 2.6], [-3.0, -2.2], [3.0, -2.2]],
-  fastfood:  [[-3.0, 2.6], [3.0, 2.6], [-3.0, -2.2], [3.0, -2.2]],
+  /* burger：12-11 04:31 家長：速食店（披薩店和漢堡店那一格）的燈刪除 */
+  /* fastfood：同上，12-11 家長說刪除 */
 };
 
 const POLE = mat('#4d4a63'), BULB = mat('#fff3c4', { emissive: 0xffe08a, emissiveIntensity: .35 });   // BULB 和 lib.js 的 lamp() 同一個材質 → 亮度由 life.js 的 lampMats 控制
 const poleGeo = new THREE.CylinderGeometry(.03, .04, 1.1, 10), bulbGeo = new THREE.SphereGeometry(.09, 12, 8), capGeo = new THREE.ConeGeometry(.11, .1, 12);
+/* 12-10 新路燈（street_lamp.js：復古鑄鐵燈柱＋四面玻璃燈籠、淡暖米色假光）。位置家長看過平面簡圖同意（20:50）：
+   盡量左右對稱、光平均分在整個六角形。座標：沒寫 frame 的是建築自己的座標（大門朝 +z）；有 frame 的是那個零件群組裡的座標 */
+const RETRO_LAMPS = {
+  park: [{ pts: [[3.1, 0], [-3.1, 0], [2.6, -1.63], [-2.6, -1.63], [2.3, 1.85], [-2.3, 1.85]] }],   // 公園：左右各三盞（右上、左上避開大樹，下面兩盞往外角移，家長畫的位置）
+  bookstore: [{ pts: [[-.95, 1.9], [.95, 1.9], [-2.45, -2], [2.45, -2]] }],   // 書店：前面步道兩旁、後面兩個角（窗戶調暗，用路燈補光）
+  zoo: [{ frame: '疊石入口', pts: [[-1.05, 2.2], [1.05, 2.2]] }],   // 動物園：石頭大門外左右
+  dino: [{ frame: 'Dinosaur museum hex', pts: [[3, 0], [1.5, 2.6], [-1.5, 2.6], [-3, 0]] },   // 博物館：左右兩個角＋入口前兩邊（後面兩個角被房子擋住）
+         { frame: 'Dinosaur park hex', pts: [[-2.5, 2.5], [2.5, 2.5]] }],   // 恐龍公園：前面左右兩邊（家長畫的位置）
+};
+const LAMP_SCALE = .8;   // 高約 1.0，跟舊路燈差不多
+function addRetroLamps(g, specs) {
+  for (const sp of specs) {
+    let f = g; if (sp.frame) { f = null; g.traverse(o => { if (!f && o.name === sp.frame) f = o; }); if (!f) continue; }
+    for (const [x, z] of sp.pts) {
+      const L = makeStreetLamp({ scale: LAMP_SCALE }); L.group.position.set(x, 0, z);
+      L.group.traverse(o => { o.userData.noRay = true; o.userData.noBake = true; });
+      f.add(L.group); entries.push({ g, kind: 'lamp', L, lit: true });
+    }
+  }
+}
 function addLamps(g, list) {
   for (const [x, z] of list) {
     const a = new THREE.Mesh(poleGeo, POLE); a.position.set(x, .55, z);
@@ -55,6 +76,7 @@ export function markLot(g, type) {
   g.traverse(o => {
     if (!o.isMesh || o.children.length || Array.isArray(o.material)) return;
     const mt = o.material; if (!mt || !mt.isMeshStandardMaterial || mt.map || mt.userData.night || mt === glassMat) return;
+    if (/玻璃|glass|窗|window|glazing/i.test(mt.name || '') && !/water|水|lens|鏡頭|指示燈|acrylic|pool/i.test(mt.name || '')) { mt.userData.night = true; return; }   // 12-10：模型裡名字叫玻璃／窗的（音樂廳青藍玻璃、日本料理店、百貨公司窗）
     if (mt.emissive?.getHex() === GLASS_EM) { if (!/water|水|shallow|acrylic|pool/i.test(mt.name || '')) mt.userData.night = true; return; }   // 12-10：各建築自己做的玻璃（和 glassMat 同一種淡藍、帶暗青自發光），不管多大都是窗戶
     if (mt.emissive?.getHex()) return;
     if (!mt.color) return; mt.color.getHSL(hs); const pale = mt.transparent && mt.opacity < .9;   // 淡淡的透明玻璃（披薩店、漢堡店的櫥窗）
@@ -79,12 +101,14 @@ function markSigns(g) {
     if (o.material.length === 1) o.material = o.material[0];
   });
 }
-const SIGN_K = .32;   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
+const SIGN_K = .32;
+const WIN_K = { bookstore: .5 };   // 12-10 家長：書店原本太亮、.3 又太暗 → 原本亮度的一半，玻璃保持透明看得到裡面   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
 const entries = [];   // {g, m, kind:'warm'|'win', base, op0, lit}
 export function registerLot(g, type) {
   if (!g || g.userData.ngDone) return; g.userData.ngDone = true;
   scan(g, g, type);
   if (EXTRA_LAMPS[type]) addLamps(g, EXTRA_LAMPS[type]);
+  if (RETRO_LAMPS[type]) addRetroLamps(g, RETRO_LAMPS[type]);
 }
 function scan(g, root, type) {
   const dark = DARK.has(type), seen = new Set();
@@ -97,9 +121,9 @@ function scan(g, root, type) {
       if (mt.userData.night === 'sign') { if (!dark) entries.push({ g, m: mt, kind: 'sign', lit: true }); continue; }
       if (MASK_TYPES.has(type) && mt.isMeshStandardMaterial && mt.map && !dark) { entries.push({ g, m: mt, kind: 'mask', base: 0, lit: true }); continue; }   // 披薩店、漢堡店：窗戶是畫在貼圖上的深色塊 → 用貼圖的深色部分當自發光遮罩
       if (!mt.userData.night && /lobby glazing|清玻璃/i.test(mt.name || '')) mt.userData.night = true;   // 12-10：海生館一樓大廳玻璃、書店櫥窗（模型裡的名字）
-      if (mt.userData.night && !dark) { mt.emissive = WARM.clone(); mt.emissiveIntensity = 0; entries.push({ g, m: mt, kind: mt.transparent ? 'win' : 'win2', base: 0, op0: mt.opacity, lit: true }); }   // 半透明的玻璃晚上也變得比較不透明，才看得出亮
+      if (mt.userData.night && !dark) { mt.emissive = WARM.clone(); mt.emissiveIntensity = 0; entries.push({ g, m: mt, kind: mt.transparent ? 'win' : 'win2', base: 0, op0: mt.opacity, lit: true, wk: WIN_K[type] ?? 1, keepOp: !!WIN_K[type] }); }   // 半透明的玻璃晚上也變得比較不透明，才看得出亮
       else if (mt.isMeshStandardMaterial && isWarm(mt)) entries.push({ g, m: mt, kind: 'warm', base: mt.emissiveIntensity, lit: !dark });
-      else if (!dark && WIN_TYPES.has(type) && mt.isMeshStandardMaterial && isWindowGlass(mt)) { mt.emissive = WARM.clone(); entries.push({ g, m: mt, kind: 'win', base: 0, op0: mt.opacity, lit: true }); }
+      else if (!dark && WIN_TYPES.has(type) && mt.isMeshStandardMaterial && isWindowGlass(mt)) { mt.emissive = WARM.clone(); entries.push({ g, m: mt, kind: 'win', base: 0, op0: mt.opacity, lit: true, wk: WIN_K[type] ?? 1, keepOp: !!WIN_K[type] }); }
     }
   });
 }
@@ -112,14 +136,15 @@ export function tickNightGlow(n, dk, rain) {
   for (let i = entries.length - 1; i >= 0; i--) {
     const e = entries[i]; if (!e.g.parent) { entries.splice(i, 1); continue; }
     const k = e.lit ? f : 0;
+    if (e.kind === 'lamp') { e.L.setNight(k); continue; }
     if (e.kind === 'mask') { if (!e.ready) e.ready = buildMask(e.m); if (e.ready) e.m.emissiveIntensity = .9 * k; continue; }
     if (e.kind === 'sign') { const m = e.m, o0 = SIGN0.get(m) || { em: 0, ei: 1, map: null };
       if (k > .01) { if (!e.on) { e.on = 1; m.emissive.copy(m.color); m.emissiveMap = m.map || null; m.needsUpdate = true; } m.emissiveIntensity = SIGN_K * k; }
       else if (e.on) { e.on = 0; m.emissive.setHex(o0.em); m.emissiveMap = o0.map; m.emissiveIntensity = o0.ei; m.needsUpdate = true; }
       continue; }
     if (e.kind === 'warm') e.m.emissiveIntensity = Math.max(e.base, .9) * k;
-    else if (e.kind === 'win2') e.m.emissiveIntensity = .8 * k;
-    else { e.m.emissiveIntensity = .9 * k; e.m.opacity = e.op0 + (Math.max(e.op0, .8) - e.op0) * k; }
+    else if (e.kind === 'win2') e.m.emissiveIntensity = .8 * k * (e.wk ?? 1);
+    else { e.m.emissiveIntensity = .9 * k * (e.wk ?? 1); if (!e.keepOp) e.m.opacity = e.op0 + (Math.max(e.op0, .8) - e.op0) * k; }
   }
 }
 export const _entries = entries;

@@ -1,5 +1,5 @@
 import { create2027Headband } from './vip_2027_headband.js?v=glow1';
-import { countdownHeadwear } from './vip_countdown.js?v=1';
+import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=up1210';

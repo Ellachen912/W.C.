@@ -1,4 +1,4 @@
-import { TEMPLE_OFFSET as OZ } from '../data.js?v=sb5';
+import { TEMPLE_OFFSET as OZ } from '../data.js?v=m1211';
 
 const adults=['奶奶','爺爺','菜籃'];
 const vip=['市長','Avery'];

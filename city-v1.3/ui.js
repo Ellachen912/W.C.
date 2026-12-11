@@ -3,8 +3,8 @@ import {EXPLORE,complete} from './explore.js';
    3D 場景的東西（鏡頭、畫建築、拍照）由 index.html 透過 initUI 傳進來。 */
 import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
-  movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=sb5';
-import { TEXT } from './texts.js?v=orchardPear1';
+  movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=m1211';
+import { TEXT } from './texts.js?v=plz1';
 import { duck, HAS } from './ambient.js?v=32';
 import { ZY } from './zy.js?v=dog1';
 
@@ -337,10 +337,11 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     document.body.appendChild(o); fitBox(o.querySelector('.lvbox')); tone(392,0,.25,'sine',.12); tone(330,.12,.3,'sine',.1);
     const shut=()=>o.remove(); o.querySelector('#ndOk').onclick=shut; o.onclick=e=>{ if(e.target===o) shut(); };
     o.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ shut(); goNeed(b.dataset.go); });
-    o.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{ shut(); menuItems(MENU.findIndex(m=>m[0]==='美食')); });
+    o.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>{ shut(); document.querySelector('.tree')?.remove(); menuItems(MENU.findIndex(m=>m[0]==='美食')); });
   }
   /* 「帶我去」：蓋好了→飛過去打開那一棟（看升級）；還沒蓋、可以蓋→能蓋的空地亮起來；還不能蓋→再看它要先做什麼 */
   function goNeed(t){ const ins=instances(S.b,t);
+    document.querySelector('.tree')?.remove(); closeSheet();   /* 12-10 家長：按 GO 跳到要蓋的那一棟時，建造畫面（iPad 的建造樹）沒關，兩個畫面疊在一起 → 先關掉 */
     if(ins.length){ const pid=ins.reduce((a,p)=>S.b[p].lv>S.b[a].lv?p:a); closeSheet(); setHi([]); flyTo(plotPos(pid,S.b[pid]),t); openCard(pid); return; }
     if(eligible(t).length){ pickPlot(t); return; }
     if(unmet(S.b,t,1).length){ needView(t,1); return; }

@@ -7,10 +7,10 @@
    廟新建時兩級都佔整格；舊存檔的半格 Lv1 沿用原刻度。 */
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
-import { slim } from './perf.js?v=up1210';
+import { slim } from './perf.js?v=flk1';
 import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
-import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js?v=sb5';
+import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js?v=m1211';
 
 const WHITE='#f6f3ec';
 const em=(c,i=.6)=>mat(c,{emissive:new THREE.Color(c),emissiveIntensity:i});
