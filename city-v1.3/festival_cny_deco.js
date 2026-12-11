@@ -1,7 +1,7 @@
 /* 農曆年廣場布置（家長 12-11）：燈籠串、鞭炮、元寶堆。全部用 three.js 零件組出來，沒有外部模型。
    座標：雕塑在原點，前方（羊）是 +z，鞭炮與元寶在後方 -z；地磚面高 y≈.064；六角半徑 R=3.9。 */
 import * as THREE from 'three';
-import { makeIngot } from './cny_ingot.js?v=i3';
+import { makeIngot } from './cny_ingot.js?v=i4';
 
 const Y0 = .064;
 const gold = new THREE.MeshStandardMaterial({ color: '#f0c43c', roughness: .4, metalness: .35, emissive: '#7a5410', emissiveIntensity: .35 });

@@ -59,5 +59,6 @@ export function makeIngot(s = 1) {
     const pts = []; for (let i = 0; i <= 60; i++) { const u = (i / 60) * 2 - 1, b = botY(u), mid = b + (topY(u) - b) * .68; pts.push(new THREE.Vector3(u * LEN / 2 * .995, mid + .006, sd * halfW(u) * 1.0)); }
     const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, .0085, 6, false), rimMat); g.add(tube);
   }
-  g.scale.setScalar(k); return g;
+  g.scale.setScalar(k); g.position.y = .36 * k;   // 底面放在 y=0
+  const out = new THREE.Group(); out.add(g); return out;
 }
