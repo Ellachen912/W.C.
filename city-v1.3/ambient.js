@@ -6,6 +6,8 @@
    5. 不蓋掉其他聲音：點建築、升級慶祝、船、飛機、音樂廳響的時候，環境音先降下來（duck）。
    6. 可以關：右上角喇叭按鈕（記在 localStorage）；手機第一次觸碰前不出聲；「減少動態」預設只關環境音；切到背景自動停。
    全部用 WebAudio 即時合成，不用音檔。 */
+import { activeFestival } from './festival.js';
+const XMAS_TAP=new Set(['plaza','hall','mayor']), XMAS_SMP=null;   // 12-11 家長：聖誕期間點市民廣場、市長的家、市政廳 → 聖誕音樂安靜段
 const KEY='wc_sound', KEY_AMB='wc_amb';
 let ctx=null, master=null, comp=null, noiseBuf=null, ambG=null, bgG=null;
 let muted=false, ambOn=true;
@@ -47,7 +49,7 @@ function noise(out,t,a,peak,hold,rel,type='lowpass',f=800,q=.7,f2){ const s=ctx.
 function vib(o,t,rate,depth,dur){ const l=ctx.createOscillator(), g=ctx.createGain(); l.frequency.value=rate; g.gain.value=depth; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t+dur); }
 
 /* ---- 真的錄音（家長 12-05 13:02 從 Pixabay 下載，放 sfx/；不用標註出處，感謝名單有寫） ---- */
-const SFX_V='11', bufs=new Map(), loading=new Map();
+const SFX_V='12', bufs=new Map(), loading=new Map();
 function load(name){ if(bufs.has(name)||loading.has(name)||!ctx) return; loading.set(name,1);
   fetch('./sfx/'+name+'.mp3?v='+SFX_V).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>ctx.decodeAudioData(a,ok,no))).then(b=>bufs.set(name,b)).catch(()=>{}).finally(()=>loading.delete(name)); }
 function playBuf(out,name,t,gain=1,rate=1){ const b=bufs.get(name); if(!b){ load(name); return false; }
@@ -135,10 +137,11 @@ export function tick(cam,focus,list,quiet){
 /* ---- 點建築：播一次（同時只一個、同一個聲音 30 秒內不重複） ---- */
 /* 12-06 家長：點了要馬上響；一個聲音播完後再過 1 秒才可以播下一個（不管是哪一棟） */
 let busyUntil=0;
-function preloadAll(){ for(const list of Object.values(SFX)) if(list) for(const v of list) for(const n of (v[1].names||[])) load(n); for(const n of ['boat-horn','heli','airplane-takeoff','airplane-landing']) load(n); }
+function preloadAll(){ for(const list of Object.values(SFX)) if(list) for(const v of list) for(const n of (v[1].names||[])) load(n); if(activeFestival()==='xmas') load('xmas-quiet'); for(const n of ['boat-horn','heli','airplane-takeoff','airplane-landing']) load(n); }
 const wall=()=>performance.now()/1000;   // 用真實時間算間隔（音訊時鐘在背景、切換分頁時可能停住）
 export function busyLeft(){ return Math.max(0,busyUntil-wall()); }
 export function tap(t,_retry){ if(!ctx||muted||!SFX[t]) return false; unlock();
+  if(XMAS_TAP.has(t)&&activeFestival()==='xmas') return tapXmas();
   const now=ctx.currentTime; if(wall()<busyUntil) return false;
   const v=pickVariant(t); if(!v) return false;
   ambG.gain.cancelScheduledValues(now); ambG.gain.setValueAtTime(.9,now);
@@ -160,3 +163,9 @@ export async function renderClip(t){ const list=t==='bg'?BG:SFX[t]; if(!list) re
   const save=[ctx,noiseBuf]; ctx=oc; noiseBuf=oc.createBuffer(1,sr*2,sr); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   const c=oc.createDynamicsCompressor(); c.threshold.value=-24; c.ratio.value=6; c.connect(oc.destination); const g=oc.createGain(); g.gain.value=t==='bg'?.5:.9; g.connect(c);
   list.forEach((v,i)=>v[1](g,.1+i*4.2)); const buf=await oc.startRendering(); [ctx,noiseBuf]=save; return buf.getChannelData(0); }
+
+/* 聖誕期間：點市民廣場、市長的家、市政廳 → 播聖誕歌安靜的前奏段（xmas-quiet.mp3，約 9 秒，一次點擊一次） */
+function tapXmas(){ const now=ctx.currentTime; if(wall()<busyUntil) return false;
+  const b=bufs.get('xmas-quiet'); if(!b){ load('xmas-quiet'); busyUntil=wall()+.25; let n=0; const wait=()=>{ if(bufs.has('xmas-quiet')){ busyUntil=0; tapXmas(); } else if(++n<40) setTimeout(wait,50); }; setTimeout(wait,50); return false; }
+  ambG.gain.cancelScheduledValues(now); ambG.gain.setValueAtTime(.9,now);
+  playBuf(ambG,'xmas-quiet',now+.005,.75); busyUntil=wall()+b.duration+1; return true; }
