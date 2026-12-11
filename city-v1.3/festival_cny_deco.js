@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { makeIngot } from './cny_ingot.js?v=i4';
 
 const Y0 = .064;
-export const STAGE = { z: 1.8, r: 1.2, h: .16 };   // 廣場前緣（平邊）在 z≈3.38，舞台＋台階前緣 ≈3.13，不壓到人行道   // 舞台：中心 z、半徑、高度（羊站在台面上）
+export const STAGE = { z: 1.8, r: 1.2, h: .34 };   // 廣場前緣（平邊）在 z≈3.38，舞台＋台階前緣 ≈3.13，不壓到人行道   // 舞台：中心 z、半徑、高度（羊站在台面上）
 const gold = new THREE.MeshStandardMaterial({ color: '#f0c43c', roughness: .4, metalness: .35, emissive: '#7a5410', emissiveIntensity: .35 });
 const goldDark = new THREE.MeshStandardMaterial({ color: '#a8761c', roughness: .5, metalness: .5 });
 const red = new THREE.MeshStandardMaterial({ color: '#c8281e', roughness: .6 });
@@ -68,8 +68,9 @@ export function addCnyDeco(group) {
   st.add(m(new THREE.CylinderGeometry(SR + .07, SR + .07, .03, 48), gold, [0, .015, 0]));                 // 下緣金邊
   const topTex = canvasTex(512, 512, (c, w) => { c.fillStyle = '#b8231b'; c.fillRect(0, 0, w, w); c.strokeStyle = '#e0b030'; c.lineWidth = 10; c.beginPath(); c.arc(w / 2, w / 2, w * .46, 0, 7); c.stroke(); c.lineWidth = 4; c.beginPath(); c.arc(w / 2, w / 2, w * .40, 0, 7); c.stroke(); });
   st.add(m(new THREE.CylinderGeometry(SR - .01, SR - .01, .012, 48), new THREE.MeshStandardMaterial({ map: topTex, roughness: .7 }), [0, SH + .006, 0]));   // 台面紅毯
-  st.add(m(new THREE.BoxGeometry(.8, SH * .5, .16), red, [0, SH * .25, SR + .1]));   // 前面一階（矮）
-  st.add(m(new THREE.BoxGeometry(.8, .02, .16), gold, [0, SH * .5 + .01, SR + .1]));
+  for (const [k, d] of [[1, .26], [2, .13]]) {   // 前面兩階（家長 12-11：舞台再高一點）
+    const hh = SH * k / 3; st.add(m(new THREE.BoxGeometry(.8, hh, .14), red, [0, hh / 2, SR - .04 + d]));
+    st.add(m(new THREE.BoxGeometry(.8, .02, .14), gold, [0, hh + .01, SR - .04 + d])); }
   const deck = SH + .012;
   // 背景板：三支鞭炮（放大）站在舞台最後面，元寶堆在鞭炮前
   const back = new THREE.Group(); back.position.set(0, deck, -SR * .62); st.add(back);
