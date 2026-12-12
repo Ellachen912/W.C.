@@ -1,0 +1,61 @@
+/* 聖誕飛天雪橇（12-12 家長）：聖誕老公公坐雪橇，4 隻麋鹿拉著，每隔一陣子繞市民廣場、市政廳、市長的家上方飛一圈。
+   麋鹿前腳一起動、後腳一起動（模型的腿已切開，各自繞肩／髖轉）。只在聖誕跨年期間建立。
+   模型：Santa's sleigh (WIP) by UlissesVinicios，CC-BY 4.0（https://sketchfab.com/3d-models/santa-s-sleigh-wip-83d87df1b937482ba57792bac8830d9c） */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { activeFestival } from './festival.js?v=1ef';
+
+const FORCE = new URLSearchParams(location.search).get('sleighfly') === '1';   // 測試：一直飛
+const EVERY = 60, DUR = 30, FIRST = 6, SCALE = .7;   // 每 60 秒飛一次、一圈 30 秒、載入後 6 秒第一次、縮放
+
+export function initSleighFlight({ scene, curB, plotPos }) {
+  if (activeFestival() !== 'xmas' && !FORCE) return { update() {} };
+  const root = new THREE.Group(); root.visible = false; root.name = '飛天雪橇'; scene.add(root);
+  const legs = [];   // {node, front, ph}
+  let ready = false, curve = null, lastKey = '';
+  new GLTFLoader().load('models/xmas/flying-sleigh.glb?v=1', gltf => {
+    const m = gltf.scene; m.scale.setScalar(SCALE); root.add(m);
+    m.traverse(o => {
+      if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.userData.noBake = true; }
+      const mm = /^D[AB][LR]_(front|rear)$/.exec(o.name);
+      if (mm) legs.push({ node: o, front: mm[1] === 'front', ph: o.name[1] === 'A' ? 0 : .5 });
+    });
+    ready = true;
+  }, undefined, e => console.warn('飛天雪橇載入失敗', e));
+
+  const buildCurve = () => {
+    const B = curB(), pts = [];
+    for (const pid in B) { const t = B[pid] && B[pid].t; if (t === 'plaza' || t === 'hall' || t === 'mayor') { const p = plotPos(pid, B[pid]); pts.push({ x: p.x, z: p.z, y: t === 'plaza' ? 9 : 6.2 }); } }
+    const key = pts.map(p => p.x.toFixed(1) + ',' + p.z.toFixed(1)).join(';');
+    if (key === lastKey && curve) return; lastKey = key;
+    if (!pts.length) { curve = null; return; }
+    let cx = 0, cz = 0; for (const p of pts) { cx += p.x; cz += p.z; } cx /= pts.length; cz /= pts.length;
+    let ring = pts.slice();
+    if (ring.length < 3) { const r = 5; ring = []; for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; ring.push({ x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r, y: 7 }); } }
+    ring.sort((a, b) => Math.atan2(a.z - cz, a.x - cx) - Math.atan2(b.z - cz, b.x - cx));
+    const v = [];   // 每兩個目標中間再加一個往外凸一點的點，轉彎比較圓
+    for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; v.push(new THREE.Vector3(a.x, a.y, a.z)); const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, dx = mx - cx, dz = mz - cz, d = Math.hypot(dx, dz) || 1; v.push(new THREE.Vector3(mx + dx / d * 2.5, (a.y + b.y) / 2 + 1, mz + dz / d * 2.5)); }
+    curve = new THREE.CatmullRomCurve3(v, true, 'centripetal');
+  };
+
+  const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
+  let prevYaw = 0, roll = 0;
+  return {
+    update(t, dt) {
+      if (!ready) return;
+      const k = window.__sleighU != null ? window.__sleighU : FORCE ? (t % DUR) / DUR : ((t - FIRST) % EVERY) / DUR;
+      if (!FORCE && (t < FIRST || k > 1)) { root.visible = false; return; }
+      buildCurve(); if (!curve) { root.visible = false; return; }
+      root.visible = true;
+      const u = Math.min(k, .9999);
+      curve.getPointAt(u, tmp); curve.getTangentAt(u, tan);
+      root.position.copy(tmp); root.position.y += Math.sin(t * 2.2) * .12;
+      const yaw = Math.atan2(tan.x, tan.z); let dy = yaw - prevYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+      prevYaw = yaw; roll += ((-dy / Math.max(dt, .001)) * .35 - roll) * Math.min(1, dt * 3);
+      root.rotation.set(-tan.y * .6, yaw, Math.max(-.25, Math.min(.25, roll)), 'YXZ');
+      const s = Math.min(1, u * DUR / 1.5, (1 - u) * DUR / 1.5); root.scale.setScalar(Math.max(.001, s));
+      const ph = t * 9;
+      for (const l of legs) l.node.rotation.x = Math.sin(ph + (l.front ? 0 : 1.2) + l.ph * .6) * .42 * (l.front ? 1 : -1);
+    },
+  };
+}

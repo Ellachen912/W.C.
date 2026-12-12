@@ -306,6 +306,7 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=win3';
 import './festival_xmas.js?v=cute8';
+import { initSleighFlight } from './sleigh_fly.js?v=3';
 import './festival_cny.js?v=s19';
 import { christmasLights } from './christmas_lights.js?v=19';
 import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=lamp3';
@@ -1054,6 +1055,7 @@ if(new URLSearchParams(location.search).get('nl')==='1'){
 }
 renderCity();
 let airZ=0, airF=1;
+let SLEIGH=null; try{ SLEIGH=initSleighFlight({scene,curB,plotPos}); }catch(e){ console.warn('sleigh init',e); }
 let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,lotIcon,readyLotIcon,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 
@@ -1084,6 +1086,7 @@ renderer.setAnimationLoop(()=>{
   const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;
   followTick(dt);
   flyStep(dt); cardFrameTick(dt); fitNear();
+  if(SLEIGH) try{ SLEIGH.update(t,dt); }catch(e){ SLEIGH=null; console.warn('sleigh',e); }   /* 12-12 聖誕飛天雪橇（sleigh_fly.js） */
   const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
   /* 12-05 家長：建築環境音（ambient.js）。音樂廳在響時環境音讓位 */
   if((ambTick++%30)===0){ const B=curB(); ambList.length=0; for(const pid in B){ if(!groupOf[pid]||!AMB.HAS(B[pid].t)) continue; const p=plotPos(pid,B[pid]); const two=TYPES[B[pid].t]&&TYPES[B[pid].t].size===2; ambList.push({key:pid,t:B[pid].t,x:p.x,z:p.z,r:two?8.5:4.4,thr:two?36:32}); } }
