@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCuteSanta } from './santa_cute.js?v=10';
-import { rigDeer, poseDeer, Reins, poseSantaArms } from './sleigh_anim.js?v=1';
+import { rigDeer, poseDeer, Reins, poseSantaArms } from './sleigh_anim.js?v=2';
 import { activeFestival } from './festival.js?v=1ef';
 
 const FORCE = new URLSearchParams(location.search).get('sleighfly') === '1';   // 測試：一直飛

@@ -12,9 +12,9 @@ export function rigDeer(mesh, c, xc, ph) {
   const wF = new Float32Array(n), wR = new Float32Array(n), wk = new Float32Array(n), wH = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const y = rest[i * 3 + 1], z = rest[i * 3 + 2];
-    const h = 1 - sm(.2, .36, y);
-    wF[i] = h * sm(c - .21, c - .13, z);
-    wR[i] = h * (1 - sm(c - .21, c - .13, z));
+    const h = 1 - sm(.14, .3, y);
+    wF[i] = h * (1 - sm(.16, .3, Math.abs(z - (c + .1))));   // 離前腳根越遠越不動，肚子就不會被拉出缺口
+    wR[i] = h * (1 - sm(.16, .3, Math.abs(z - (c - .38))));
     wk[i] = 1 - sm(.1, .18, y);
     wH[i] = sm(c + .22, c + .46, z) * sm(.3, .45, y);      // 頭和脖子上半
   }
@@ -42,11 +42,15 @@ export function poseDeer(d, ph) {
     let x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
     const wf = wF[i], wr = wR[i], wh = wH[i];
     let ang = 0;
-    if (wf >= .001 || wr >= .001) {
-      const front = wf >= wr, w = front ? wf : wr, pz = front ? fz : rz;
-      const ak = (front ? kF : kR) * wk[i] * w, ah = (front ? aF : aR) * w; ang = ak + ah;
-      rotYZ(y, z, ak, KNEE, pz); y = o2[0]; z = o2[1];
-      rotYZ(y, z, ah, HIP, pz); y = o2[0]; z = o2[1];
+    if (wf >= .001) {                                           // 前腳／後腳各自依權重轉，交界處兩邊都只轉一部分，不會撕開
+      const ak = kF * wk[i] * wf, ah = aF * wf; ang += ak + ah;
+      rotYZ(y, z, ak, KNEE, fz); y = o2[0]; z = o2[1];
+      rotYZ(y, z, ah, HIP, fz); y = o2[0]; z = o2[1];
+    }
+    if (wr >= .001) {
+      const ak = kR * wk[i] * wr, ah = aR * wr; ang += ak + ah;
+      rotYZ(y, z, ak, KNEE, rz); y = o2[0]; z = o2[1];
+      rotYZ(y, z, ah, HIP, rz); y = o2[0]; z = o2[1];
     }
     if (wh > .001) {                                              // 頭頸：繞脖子根點頭＋轉一點點
       rotYZ(y, z, head * wh, NECK_Y, HZ); y = o2[0]; z = o2[1];
@@ -86,7 +90,7 @@ export class Reins {
   update(t, ph, handL, handR, hook, kf, bw) {
     const ringA = {}, tmp = this._a;
     for (let i = 0; i < this.deers.length; i++) {      // 環跟著鹿動
-      const d = this.deers[i]; deerPoint(d.c, ph + d.phOff * .8, d.xc, .54, d.c + .1, tmp); this.rings[i].position.copy(tmp); d.anchor = d.anchor || new THREE.Vector3(); d.anchor.copy(tmp);
+      const d = this.deers[i]; deerPoint(d.c, ph + d.phOff * .8, d.xc, .47, d.c + .13, tmp); this.rings[i].position.copy(tmp); d.anchor = d.anchor || new THREE.Vector3(); d.anchor.copy(tmp);
     }
     for (const r of this.ropes) {
       const d = r.d, A = d.anchor, left = d.xc < 0;
