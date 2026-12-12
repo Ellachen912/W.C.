@@ -13,8 +13,9 @@ export function rigDeer(mesh, c, xc, ph) {
   for (let i = 0; i < n; i++) {
     const y = rest[i * 3 + 1], z = rest[i * 3 + 2];
     const h = 1 - sm(.14, .3, y);
-    wF[i] = h * (1 - sm(.16, .3, Math.abs(z - (c + .1))));   // 離前腳根越遠越不動，肚子就不會被拉出缺口
-    wR[i] = h * (1 - sm(.16, .3, Math.abs(z - (c - .38))));
+    const lo = 1 - sm(-.1, 0, y), fr = z > c - .07 ? 1 : 0;   // 膝蓋以下（蹄）整個一起動，不會被拉長
+    wF[i] = Math.max(h * sm(c + .0, c + .12, z), lo * fr);          // 只有前腳所在的位置會動；肚子（c-.15～c+.05）完全不動，形狀就不會被拉壞
+    wR[i] = Math.max(h * (1 - sm(c - .3, c - .16, z)), lo * (1 - fr));
     wk[i] = 1 - sm(.1, .18, y);
     wH[i] = sm(c + .22, c + .46, z) * sm(.3, .45, y);      // 頭和脖子上半
   }
