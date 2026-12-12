@@ -2,13 +2,19 @@
    圓圓的梨形身體、大頭、一整團鬍子、軟軟垂下來的帽子、圓手套。顏色沿用模型裡原本的材質（皮膚、紅、白毛、黑）。 */
 import * as THREE from 'three';
 
+// 廣場用：從廣場模型的材質建立；飛天雪橇用：buildCuteSanta(自備材質, {seated:true}) 回傳 {group, wave}（wave＝揮手的那隻手臂，外面每格轉它）
 export function addCuteSanta(model) {
   const M = {};
   model.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) M[m.name] = M[m.name] || m; });
+  const r = buildCuteSanta(M); if (!r) return;
+  r.group.position.set(-.035, 0, 1.383); model.add(r.group);
+}
+
+export function buildCuteSanta(M, { seated = false } = {}) {
   const skin = M['Santa warm skin'], red = M['Red velvet ribbons'], white = M['Fresh snow'], black = M['Coal'], gold = M['Champagne brass'];
   if (!skin || !red || !white || !black) return;
   const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf08a80, roughness: .9 });
-  const g = new THREE.Group(); g.name = '聖誕老公公'; g.position.set(-.035, 0, 1.383); model.add(g);
+  const g = new THREE.Group(); g.name = '聖誕老公公';
   const mesh = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, parent = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; parent.add(o); return o; };
   const S = (r, w = 24, h = 16) => new THREE.SphereGeometry(r, w, h);
 
@@ -24,6 +30,12 @@ export function addCuteSanta(model) {
   for (const y of [.8, .9]) mesh(S(.028, 12, 8), black, 0, y, .36 - (y - .8) * .6);
   // 小短腳（紅褲子）＋圓圓的黑靴子，從下擺下面露出來
   for (const s of [-1, 1]) {
+    if (seated) {   // 坐姿：腿往前平伸，靴子踩在前面
+      const th = mesh(new THREE.CapsuleGeometry(.1, .26, 6, 12), red, s * .17, .4, .2); th.rotation.x = Math.PI / 2;
+      mesh(S(.115, 18, 14), white, s * .17, .38, .39, 1, 1, .6);
+      mesh(S(.14, 22, 16), black, s * .17, .37, .5, 1, .8, 1.35);
+      continue;
+    }
     mesh(new THREE.CapsuleGeometry(.085, .1, 6, 12), red, s * .16, .36, .06);
     mesh(S(.14, 22, 16), black, s * .16, .26, .12, 1, .72, 1.45);
   }
@@ -59,6 +71,8 @@ export function addCuteSanta(model) {
     const sl = mesh(new THREE.CapsuleGeometry(.1, .3, 6, 14), red, 0, -.2, 0, 1, 1, 1, a);
     mesh(new THREE.TorusGeometry(.098, .04, 10, 24), white, 0, -.42, 0, 1, 1, 1, a).rotation.x = Math.PI / 2;
     mesh(S(.11, 18, 14), white, 0, -.52, 0, 1, 1, 1, a);
+    return a;
   };
-  arm(-1, false); arm(1, true);
+  arm(-1, false); const wave = arm(1, true);
+  return { group: g, wave };
 }

@@ -3,6 +3,7 @@
    模型：Santa's sleigh (WIP) by UlissesVinicios，CC-BY 4.0（https://sketchfab.com/3d-models/santa-s-sleigh-wip-83d87df1b937482ba57792bac8830d9c） */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildCuteSanta } from './santa_cute.js?v=9';
 import { activeFestival } from './festival.js?v=1ef';
 
 const FORCE = new URLSearchParams(location.search).get('sleighfly') === '1';   // 測試：一直飛
@@ -11,15 +12,19 @@ const EVERY = 60, DUR = 30, FIRST = 6, SCALE = .7;   // 每 60 秒飛一次、�
 export function initSleighFlight({ scene, curB, plotPos }) {
   if (activeFestival() !== 'xmas' && !FORCE) return { update() {} };
   const root = new THREE.Group(); root.visible = false; root.name = '飛天雪橇'; scene.add(root);
-  const deer = [];   // {mesh, pos, nor, rest, nrest, wF, wR, wk, ph}
+  const deer = []; let wave = null;   // {mesh, pos, nor, rest, nrest, wF, wR, wk, ph}
   let ready = false, curve = null, lastKey = '';
-  new GLTFLoader().load('models/xmas/flying-sleigh.glb?v=4', gltf => {
+  new GLTFLoader().load('models/xmas/flying-sleigh.glb?v=5', gltf => {
     const m = gltf.scene; m.scale.setScalar(SCALE); root.add(m);
     m.traverse(o => {
       if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.userData.noBake = true; }
       const mm = /^D([AB])([LR])_b_/.exec(o.name);
       if (mm && o.isMesh) deer.push(rigDeer(o, mm[1] === 'A' ? 1.505 : 2.86, (mm[1] === 'A' ? 0 : .5) + (mm[2] === 'L' ? 0 : .25)));
     });
+    // 聖誕老公公：用廣場那隻可愛的（同一支程式 santa_cute.js），坐在長椅上，右手揮手
+    const lin = (r, g, b, rough = .7, metal = 0) => new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace), roughness: rough, metalness: metal });
+    const sa = buildCuteSanta({ 'Santa warm skin': lin(.86, .53, .32, .6), 'Red velvet ribbons': lin(.86, .009, .018), 'Fresh snow': lin(.91, .95, 1, .85), 'Coal': lin(.012, .018, .018, .6), 'Champagne brass': lin(.85, .55, .15, .5, 0) }, { seated: true });
+    if (sa) { sa.group.scale.setScalar(.65); sa.group.position.set(0, .03, -.34); sa.group.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.noBake = true; } }); m.add(sa.group); wave = sa.wave; }
     ready = true;
   }, undefined, e => console.warn('飛天雪橇載入失敗', e));
 
@@ -96,6 +101,7 @@ export function initSleighFlight({ scene, curB, plotPos }) {
       const s = Math.min(1, u * DUR / 1.5, (1 - u) * DUR / 1.5); root.scale.setScalar(Math.max(.001, s));
       const ph = t * 6;   // 一個步伐約 1 秒（之前太快，看起來像甩腳）
       for (const d of deer) poseDeer(d, ph + d.ph * .8);
+      if (wave) { wave.rotation.z = 2.45 + Math.sin(t * 7) * .28; wave.rotation.x = Math.sin(t * 3.5) * .12; }   // 揮手
     },
   };
 }
