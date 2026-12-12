@@ -10,7 +10,7 @@ export function addCuteSanta(model) {
   r.group.position.set(-.035, 0, 1.383); model.add(r.group);
 }
 
-export function buildCuteSanta(M, { seated = false } = {}) {
+export function buildCuteSanta(M, { seated = false, face = 'cute' } = {}) {
   const skin = M['Santa warm skin'], red = M['Red velvet ribbons'], white = M['Fresh snow'], black = M['Coal'], gold = M['Champagne brass'];
   if (!skin || !red || !white || !black) return;
   const cheekMat = new THREE.MeshStandardMaterial({ color: 0xf08a80, roughness: .9 });
@@ -43,17 +43,37 @@ export function buildCuteSanta(M, { seated = false } = {}) {
   // 頭
   const head = new THREE.Group(); head.position.set(0, 1.22, .02); g.add(head);
   mesh(S(.31, 32, 22), skin, 0, 0, 0, 1, .95, .95, head);
-  for (const s of [-1, 1]) {
-    mesh(S(.04, 14, 10), black, s * .11, .03, .275, 1, 1.25, .6, head);                 // 眼睛
-    mesh(S(.012, 8, 6), white, s * .105 + .01, .05, .296, 1, 1, 1, head);                  // 眼睛亮點
-    mesh(S(.052, 14, 10), cheekMat, s * .19, -.06, .23, 1, .75, .4, head);               // 腮紅
-    mesh(new THREE.CapsuleGeometry(.025, .07, 4, 8), white, s * .125, .125, .28, .85, 1, .6, head).rotation.z = Math.PI / 2 + s * .03;   // 眉毛
+  if (face === 'real') {
+    // 參考「更像真的聖誕老公公」：小小的眼睛、白色濃眉、圓圓紅鼻子、又大又往上翹的白鬍子蓋住嘴巴、下面一大把尖尖的長鬍子、耳邊白鬢角
+    const noseM = new THREE.MeshStandardMaterial({ color: 0xe0785f, roughness: .7 });
+    for (const s of [-1, 1]) {
+      mesh(S(.03, 14, 10), black, s * .105, .05, .282, 1, 1.15, .6, head);                   // 小眼睛
+      mesh(S(.009, 8, 6), white, s * .105 + .01, .062, .298, 1, 1, 1, head);                  // 眼睛亮點
+      mesh(new THREE.CapsuleGeometry(.03, .1, 4, 8), white, s * .115, .14, .27, 1, 1, .7, head).rotation.z = Math.PI / 2 - s * .1;   // 濃眉，外側微微下垂（慈祥）
+      mesh(S(.06, 14, 10), cheekMat, s * .185, -.035, .235, 1, .7, .4, head);                // 腮紅
+      mesh(S(.075, 14, 12), skin, s * .31, -.02, .0, .6, 1, 1, head);                        // 耳朵
+      const burn = mesh(S(.1, 16, 12), white, s * .27, -.1, .08, .8, 1.5, 1, head); burn.rotation.z = s * .1;   // 鬢角
+      const mu = mesh(S(.115, 20, 14), white, s * .1, -.1, .275, 1.35, .62, .8, head); mu.rotation.z = s * .28;   // 大鬍子（兩撇，尾巴往上）
+      mesh(S(.05, 12, 10), white, s * .235, -.065, .225, 1.2, 1, .9, head);                  // 鬍子尖尖往上翹
+    }
+    mesh(S(.075, 18, 14), noseM, 0, -.025, .3, 1, .9, .95, head);                             // 圓圓的紅鼻子
+    mesh(S(.3, 32, 22), white, 0, -.3, .09, 1.0, 1.1, .92, head);                           // 下面長長的一大把鬍子
+    mesh(S(.16, 20, 14), white, 0, -.52, .14, .95, 1.25, .8, head);                          // 鬍子尖端
+    mesh(S(.028, 12, 8), cheekMat, 0, -.17, .285, 1.5, .6, .5, head);                        // 鬍子底下露出一點點嘴
+  } else {
+    for (const s of [-1, 1]) {
+      mesh(S(.04, 14, 10), black, s * .11, .03, .275, 1, 1.25, .6, head);                 // 眼睛
+      mesh(S(.012, 8, 6), white, s * .105 + .01, .05, .296, 1, 1, 1, head);                  // 眼睛亮點
+      mesh(S(.052, 14, 10), cheekMat, s * .19, -.06, .23, 1, .75, .4, head);               // 腮紅
+      mesh(new THREE.CapsuleGeometry(.025, .07, 4, 8), white, s * .125, .125, .28, .85, 1, .6, head).rotation.z = Math.PI / 2 + s * .03;   // 眉毛
+    }
+    mesh(S(.062, 16, 12), cheekMat, 0, -.03, .305, 1, .9, .9, head);                         // 紅鼻子
+    // 鬍子：一大團圓圓的，包住下巴；兩撇小鬍子
+    mesh(S(.3, 32, 22), white, 0, -.19, .1, 1.02, .8, .95, head);
+    for (const s of [-1, 1]) mesh(S(.085, 16, 12), white, s * .085, -.09, .28, 1.25, .7, .75, head);
+    mesh(S(.03, 12, 8), cheekMat, 0, -.145, .275, 1.6, .7, .5, head);                        // 小嘴巴
+
   }
-  mesh(S(.062, 16, 12), cheekMat, 0, -.03, .305, 1, .9, .9, head);                         // 紅鼻子
-  // 鬍子：一大團圓圓的，包住下巴；兩撇小鬍子
-  mesh(S(.3, 32, 22), white, 0, -.19, .1, 1.02, .8, .95, head);
-  for (const s of [-1, 1]) mesh(S(.085, 16, 12), white, s * .085, -.09, .28, 1.25, .7, .75, head);
-  mesh(S(.03, 12, 8), cheekMat, 0, -.145, .275, 1.6, .7, .5, head);                        // 小嘴巴
 
   // 帽子：圓錐往後軟軟彎下來＋白帽簷＋白毛球
   const H = .62, cone = new THREE.ConeGeometry(.31, H, 32, 12, true); cone.translate(0, H / 2, 0);

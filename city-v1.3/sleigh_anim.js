@@ -145,3 +145,46 @@ export function poseSantaArms(sa, t) {
   sa.armR.rotation.set(xr + (Math.sin(t * 3.5) * .12 - xr) * bw, 0, zr + (2.45 + Math.sin(t * 7) * .28 - zr) * bw);
   return { kf, bw };
 }
+
+// ---------- 鈴鐺：每隻鹿胸前兩邊各掛一顆金鈴鐺，晚上會發光（跟著鹿動、輕輕晃） ----------
+export class Bells {
+  constructor(parent, deers) {
+    this.deers = deers; this.items = [];
+    this.bellM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(.9, .62, .15, THREE.LinearSRGBColorSpace), roughness: .35, metalness: .3, emissive: 0xffa820, emissiveIntensity: 0 });
+    this.haloM = new THREE.MeshBasicMaterial({ color: 0xffc860, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const slitM = new THREE.MeshBasicMaterial({ color: 0x3a2008 });
+    const bg = new THREE.SphereGeometry(.034, 14, 10), hg = new THREE.SphereGeometry(.085, 12, 8), sg = new THREE.TorusGeometry(.022, .005, 6, 14);
+    for (const d of deers) for (const s of [-1, 1]) {
+      const g = new THREE.Group(); const b = new THREE.Mesh(bg, this.bellM), h = new THREE.Mesh(hg, this.haloM), sl = new THREE.Mesh(sg, slitM);
+      sl.position.y = -.012; sl.rotation.x = Math.PI / 2; h.renderOrder = 5;
+      for (const o of [b, h, sl]) o.userData.noBake = true; g.add(b, sl, h); parent.add(g); this.items.push({ g, d, s, ph: Math.random() * 6 });
+    }
+    this._v = new THREE.Vector3();
+  }
+  update(t, ph, night) {
+    this.bellM.emissiveIntensity = night * 1.9; this.haloM.opacity = night * .42;
+    for (const it of this.items) {
+      const d = it.d; deerPoint(d.c, ph + d.phOff * .8, d.xc + it.s * .125, .17, d.c + .27, this._v); it.g.position.copy(this._v);
+      it.g.rotation.z = Math.sin(t * 9 + it.ph) * .35; it.g.rotation.x = Math.sin(t * 7 + it.ph * 2) * .25;   // 叮噹晃
+    }
+  }
+}
+
+// ---------- 夜晚：雪橇燈籠發光、聖誕老公公身上有月光（偏藍的光＋上方灑下的光柱） ----------
+export class Moonlight {
+  constructor(parent, santaMats) {
+    this.mats = santaMats;
+    const geo = new THREE.CylinderGeometry(.5, .3, 2.2, 24, 1, true); const pa = geo.attributes.position, col = new Float32Array(pa.count * 3);
+    for (let i = 0; i < pa.count; i++) { const f = (pa.getY(i) + 1.1) / 2.2; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = Math.pow(f, 1.6); }   // 越上面越淡
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    this.beamM = new THREE.MeshBasicMaterial({ color: 0xb4c8ff, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    this.beam = new THREE.Mesh(geo, this.beamM); this.beam.position.set(0, 1.7, -.34); this.beam.userData.noBake = true; this.beam.renderOrder = 4; parent.add(this.beam);
+    this.lamps = [];
+  }
+  addLamp(mat) { this.lamps.push(mat); }
+  update(night) {
+    this.beamM.opacity = night * .14; this.beam.visible = night > .02;
+    for (const m of this.mats) { m.emissive.setRGB(.34, .42, .72); m.emissiveIntensity = night * .025; }
+    for (const m of this.lamps) { m.emissive.set(0xff8a20); m.emissiveIntensity = night * 2.2; }
+  }
+}
