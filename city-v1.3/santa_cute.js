@@ -13,17 +13,20 @@ export function addCuteSanta(model) {
   const S = (r, w = 24, h = 16) => new THREE.SphereGeometry(r, w, h);
 
   // 身體：一整個圓滾滾的梨形（旋轉成形，不是疊球）
-  const prof = [[0, .2], [.28, .2], [.37, .26], [.41, .42], [.41, .6], [.37, .8], [.3, .96], [.22, 1.04], [0, 1.07]].map(([r, y]) => new THREE.Vector2(r, y));
+  const prof = [[0, .4], [.28, .4], [.37, .44], [.41, .52], [.41, .6], [.37, .8], [.3, .96], [.22, 1.04], [0, 1.07]].map(([r, y]) => new THREE.Vector2(r, y));
   mesh(new THREE.LatheGeometry(prof, 36), red, 0, 0, 0);
   // 下擺白毛邊、胸前白毛條
-  mesh(new THREE.TorusGeometry(.37, .07, 14, 40), white, 0, .27, 0, 1, 1, 1).rotation.x = Math.PI / 2;
+  mesh(new THREE.TorusGeometry(.37, .07, 14, 40), white, 0, .42, 0, 1, 1, 1).rotation.x = Math.PI / 2;
   mesh(new THREE.CapsuleGeometry(.055, .5, 6, 14), white, 0, .66, .41, 1, 1, .5);
   // 皮帶＋金色扣
   mesh(new THREE.TorusGeometry(.41, .05, 10, 40), black, 0, .58, 0, 1, 1, 1).rotation.x = Math.PI / 2;
   if (gold) mesh(new THREE.BoxGeometry(.15, .13, .05), gold, 0, .58, .43);
   for (const y of [.8, .9]) mesh(S(.028, 12, 8), black, 0, y, .36 - (y - .8) * .6);
-  // 小短腳＋圓圓的靴子
-  for (const s of [-1, 1]) mesh(S(.13, 20, 14), black, s * .16, .27, .14, 1, .75, 1.35);
+  // 小短腳（紅褲子）＋圓圓的黑靴子，從下擺下面露出來
+  for (const s of [-1, 1]) {
+    mesh(new THREE.CapsuleGeometry(.085, .1, 6, 12), red, s * .16, .36, .06);
+    mesh(S(.14, 22, 16), black, s * .16, .26, .12, 1, .72, 1.45);
+  }
 
   // 頭
   const head = new THREE.Group(); head.position.set(0, 1.22, .02); g.add(head);
