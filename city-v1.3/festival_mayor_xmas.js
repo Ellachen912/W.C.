@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { PET_XMAS as PET } from './mayor_pets.js?v=n1210b';
 import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=n1210';
+import { santaSeason } from './santa_season.js';
 import { fillSleighGifts } from './plaza_gifts.js?v=3';
 import { addRoofSnow } from './festival_roof_snow.js?v=1';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';
@@ -323,7 +324,7 @@ export function addMayorChristmas(lv) {
   const rig = new THREE.Group(); rig.name = '雪橇隊'; rig.position.set(sx, .035, sz); rig.rotation.y = sr; ROOT.add(rig);
   const sleigh = buildSleigh(); sleigh.scale.setScalar(1.05); rig.add(sleigh); fillSleighGifts(sleigh, lv);   // 禮物抄市民廣場的，越高級越多，Lv5 堆滿
   addReindeerTeam(rig);
-  addSantaBalloon();
+  if (santaSeason()) addSantaBalloon();   // 老公公氣球只到 12/25
   addSleighSpots(rig);
   {
     const c = Math.cos(sr), s = Math.sin(sr);

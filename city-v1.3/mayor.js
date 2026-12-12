@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { DOG_ZONE } from './mayor_pets.js?v=n1210b';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=roof1';
+import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=roof2';
 import { yardDog } from './dog_life.js?v=m1211';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 

@@ -6,13 +6,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCuteSanta } from './santa_cute.js?v=11';
 import { rigDeer, poseDeer, Reins, Bells, Moonlight, poseSantaArms } from './sleigh_anim.js?v=5';
 import { NIGHT } from './lib.js';
+import { santaSeason } from './santa_season.js';
 import { activeFestival } from './festival.js?v=1ef';
 
 const FORCE = new URLSearchParams(location.search).get('sleighfly') === '1';   // 測試：一直飛
 const EVERY = 60, DUR = 30, FIRST = 6, SCALE = .7;   // 每 60 秒飛一次、一圈 30 秒、載入後 6 秒第一次、縮放
 
 export function initSleighFlight({ scene, curB, plotPos }) {
-  if (activeFestival() !== 'xmas' && !FORCE) return { update() {} };
+  if (!santaSeason() && !FORCE) return { update() {} };   // 只到 12/25
   const root = new THREE.Group(); root.visible = false; root.name = '飛天雪橇'; scene.add(root);
   const deer = [], deerInfo = {}; let SA = null, reins = null, bells = null, moon = null, mRoot = null; const hL = new THREE.Vector3(), hR = new THREE.Vector3(), hook = new THREE.Vector3();   // {mesh, pos, nor, rest, nrest, wF, wR, wk, ph}
   let ready = false, curve = null, lastKey = '';

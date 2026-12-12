@@ -3,6 +3,7 @@ import { SEASONAL } from './festival.js?v=1ef';
 import { kit } from './s1_kit.js';
 import { installChristmasLights } from './christmas_lights.js?v=19';
 import { addCuteSanta } from './santa_cute.js?v=11';
+import { santaSeason } from './santa_season.js';
 
 const plazaLights = new Map([
   ['Warm white lights', 2.5],
@@ -51,7 +52,7 @@ SEASONAL.xmas = (group, base) => {
       // 保留 Blender 對齊的廣場原點和高度。
       model.parent.position.set(0, 0, 0);
       lights.apply(model);
-      addCuteSanta(model);
+      if (santaSeason()) addCuteSanta(model);   // 老公公只到 12/25
     },
   });
 };
