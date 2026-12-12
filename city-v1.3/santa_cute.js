@@ -35,7 +35,7 @@ export function addCuteSanta(model) {
     mesh(S(.04, 14, 10), black, s * .11, .03, .275, 1, 1.25, .6, head);                 // 眼睛
     mesh(S(.012, 8, 6), white, s * .105 + .01, .05, .296, 1, 1, 1, head);                  // 眼睛亮點
     mesh(S(.052, 14, 10), cheekMat, s * .19, -.06, .23, 1, .75, .4, head);               // 腮紅
-    mesh(new THREE.CapsuleGeometry(.025, .07, 4, 8), white, s * .115, .13, .27, 1, 1, .6, head).rotation.z = Math.PI / 2 + s * .25;   // 眉毛
+    mesh(new THREE.CapsuleGeometry(.025, .07, 4, 8), white, s * .125, .125, .28, .85, 1, .6, head).rotation.z = Math.PI / 2 - s * .13;   // 眉毛
   }
   mesh(S(.062, 16, 12), cheekMat, 0, -.03, .305, 1, .9, .9, head);                         // 紅鼻子
   // 鬍子：一大團圓圓的，包住下巴；兩撇小鬍子
