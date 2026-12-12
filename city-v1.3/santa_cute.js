@@ -70,9 +70,9 @@ export function buildCuteSanta(M, { seated = false } = {}) {
     a.rotation.z = s * (up ? 2.45 : .8); a.rotation.x = up ? 0 : -.2;
     const sl = mesh(new THREE.CapsuleGeometry(.1, .3, 6, 14), red, 0, -.2, 0, 1, 1, 1, a);
     mesh(new THREE.TorusGeometry(.098, .04, 10, 24), white, 0, -.42, 0, 1, 1, 1, a).rotation.x = Math.PI / 2;
-    mesh(S(.11, 18, 14), white, 0, -.52, 0, 1, 1, 1, a);
+    a.userData.hand = mesh(S(.11, 18, 14), white, 0, -.52, 0, 1, 1, 1, a);
     return a;
   };
-  arm(-1, false); const wave = arm(1, true);
-  return { group: g, wave };
+  const armL = arm(-1, false), wave = arm(1, true);
+  return { group: g, wave, armL, armR: wave };
 }
