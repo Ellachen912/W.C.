@@ -3,7 +3,7 @@
    模型：Santa's sleigh (WIP) by UlissesVinicios，CC-BY 4.0（https://sketchfab.com/3d-models/santa-s-sleigh-wip-83d87df1b937482ba57792bac8830d9c） */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { buildCuteSanta } from './santa_cute.js?v=10';
+import { buildCuteSanta } from './santa_cute.js?v=11';
 import { rigDeer, poseDeer, Reins, Bells, Moonlight, poseSantaArms } from './sleigh_anim.js?v=5';
 import { NIGHT } from './lib.js';
 import { activeFestival } from './festival.js?v=1ef';

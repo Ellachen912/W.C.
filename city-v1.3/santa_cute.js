@@ -6,7 +6,7 @@ import * as THREE from 'three';
 export function addCuteSanta(model) {
   const M = {};
   model.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) M[m.name] = M[m.name] || m; });
-  const r = buildCuteSanta(M); if (!r) return;
+  const r = buildCuteSanta(M, { face: 'real' }); if (!r) return;
   r.group.position.set(-.035, 0, 1.383); model.add(r.group);
 }
 
@@ -23,7 +23,7 @@ export function buildCuteSanta(M, { seated = false, face = 'cute' } = {}) {
   mesh(new THREE.LatheGeometry(prof, 36), red, 0, 0, 0);
   // 下擺白毛邊、胸前白毛條
   mesh(new THREE.TorusGeometry(.37, .07, 14, 40), white, 0, .42, 0, 1, 1, 1).rotation.x = Math.PI / 2;
-  mesh(new THREE.CapsuleGeometry(.055, .5, 6, 14), white, 0, .66, .41, 1, 1, .5);
+  mesh(new THREE.CapsuleGeometry(.05, .3, 6, 14), white, 0, .62, .385, 1, 1, .25).rotation.x = -.1;   // 胸前白毛條：貼著肚子，不凸出來
   // 皮帶＋金色扣
   mesh(new THREE.TorusGeometry(.41, .05, 10, 40), black, 0, .58, 0, 1, 1, 1).rotation.x = Math.PI / 2;
   if (gold) mesh(new THREE.BoxGeometry(.15, .13, .05), gold, 0, .58, .43);
