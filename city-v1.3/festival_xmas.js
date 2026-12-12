@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SEASONAL } from './festival.js?v=1ef';
 import { kit } from './s1_kit.js';
 import { installChristmasLights } from './christmas_lights.js?v=19';
-import { addCuteSanta } from './santa_cute.js?v=7';
+import { addCuteSanta } from './santa_cute.js?v=8';
 
 const plazaLights = new Map([
   ['Warm white lights', 2.5],
