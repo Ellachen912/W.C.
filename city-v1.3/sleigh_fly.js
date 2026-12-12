@@ -55,7 +55,7 @@ export function initSleighFlight({ scene, curB, plotPos }) {
       root.rotation.set(-tan.y * .6, yaw, Math.max(-.25, Math.min(.25, roll)), 'YXZ');
       const s = Math.min(1, u * DUR / 1.5, (1 - u) * DUR / 1.5); root.scale.setScalar(Math.max(.001, s));
       const ph = t * 9;
-      for (const l of legs) l.node.rotation.x = Math.sin(ph + (l.front ? 0 : 1.2) + l.ph * .6) * .42 * (l.front ? 1 : -1);
+      for (const l of legs) l.node.rotation.x = l.front ? Math.sin(ph + l.ph * .4) * .85 + .08 : -Math.sin(ph + 2.3 + l.ph * .4) * .8 - .05;   // 前腳往前伸時後腳往後蹬（騰空跑），幅度約 ±45°
     },
   };
 }
