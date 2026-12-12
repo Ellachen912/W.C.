@@ -13,7 +13,7 @@ export function initSleighFlight({ scene, curB, plotPos }) {
   const root = new THREE.Group(); root.visible = false; root.name = '飛天雪橇'; scene.add(root);
   const legs = [];   // {node, front, ph}
   let ready = false, curve = null, lastKey = '';
-  new GLTFLoader().load('models/xmas/flying-sleigh.glb?v=1', gltf => {
+  new GLTFLoader().load('models/xmas/flying-sleigh.glb?v=2', gltf => {
     const m = gltf.scene; m.scale.setScalar(SCALE); root.add(m);
     m.traverse(o => {
       if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.userData.noBake = true; }
