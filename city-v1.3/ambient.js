@@ -137,7 +137,7 @@ export function tick(cam,focus,list,quiet){
 /* ---- 點建築：播一次（同時只一個、同一個聲音 30 秒內不重複） ---- */
 /* 12-06 家長：點了要馬上響；一個聲音播完後再過 1 秒才可以播下一個（不管是哪一棟） */
 let busyUntil=0;
-function preloadAll(){ for(const list of Object.values(SFX)) if(list) for(const v of list) for(const n of (v[1].names||[])) load(n); if(activeFestival()==='xmas') load('xmas-quiet'); for(const n of ['boat-horn','heli','airplane-takeoff','airplane-landing']) load(n); }
+function preloadAll(){ for(const list of Object.values(SFX)) if(list) for(const v of list) for(const n of (v[1].names||[])) load(n); if(activeFestival()==='xmas'){ load('xmas-quiet'); load('sleigh-jingle'); } for(const n of ['boat-horn','heli','airplane-takeoff','airplane-landing']) load(n); }
 const wall=()=>performance.now()/1000;   // 用真實時間算間隔（音訊時鐘在背景、切換分頁時可能停住）
 export function busyLeft(){ return Math.max(0,busyUntil-wall()); }
 export function tap(t,_retry){ if(!ctx||muted||!SFX[t]) return false; unlock();
@@ -169,3 +169,14 @@ function tapXmas(){ const now=ctx.currentTime; if(wall()<busyUntil) return false
   const b=bufs.get('xmas-quiet'); if(!b){ load('xmas-quiet'); busyUntil=wall()+.25; let n=0; const wait=()=>{ if(bufs.has('xmas-quiet')){ busyUntil=0; tapXmas(); } else if(++n<40) setTimeout(wait,50); }; setTimeout(wait,50); return false; }
   ambG.gain.cancelScheduledValues(now); ambG.gain.setValueAtTime(.9,now);
   playBuf(ambG,'xmas-quiet',now+.005,.75); busyUntil=wall()+b.duration+1; return true; }
+
+/* ---- 飛天雪橇的配樂（家長 12-12）：雪橇在飛的時候播 Jingle Bells；離鏡頭近比較清楚、拉遠比較小聲但還聽得到，整體不大聲。
+   level＝0～1（離越近越大）、flying＝雪橇現在有沒有在飛。每次起飛從頭播（約 36 秒）。 */
+let sleighG=null, sleighSrc=null;
+export function sleighMusic(level,flying){ if(!ctx) return;
+  if(!sleighG){ sleighG=ctx.createGain(); sleighG.gain.value=0; sleighG.connect(duckG); window.__sleighG=sleighG; }
+  const now=ctx.currentTime;
+  if(flying&&!muted&&!sleighSrc){ const b=bufs.get('sleigh-jingle'); if(!b){ load('sleigh-jingle'); return; }
+    const s=ctx.createBufferSource(); s.buffer=b; s.connect(sleighG); s.onended=()=>{ if(sleighSrc===s) sleighSrc=null; }; s.start(); sleighSrc=s; }
+  if((!flying||muted)&&sleighSrc){ const s=sleighSrc; sleighSrc=null; sleighG.gain.setTargetAtTime(0,now,.25); setTimeout(()=>{ try{ s.stop(); }catch(e){} },900); return; }
+  sleighG.gain.setTargetAtTime(flying&&!muted&&sleighSrc?level*.3:0,now,.3); }

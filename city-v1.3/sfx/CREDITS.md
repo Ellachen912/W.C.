@@ -45,3 +45,5 @@
 | water-drops.mp3 | 自來水廠 | freesound_community，drops1-87988 |
 
 | xmas-quiet.mp3 | 聖誕期間點市民廣場、市長的家、市政廳 | 家長提供的「We Wish You a Merry Christmas」（檔名 mfcc-we-wish-you-a-merry-christmas-632958），剪前面安靜的 9 秒 |
+
+| sleigh-jingle.mp3 | 聖誕飛天雪橇在飛的時候的配樂 | 家長提供的「Jingle Bells」（檔名 lnplusmusic-jingle-bells-445113），取前 36 秒、轉單聲道、淡入淡出；授權待家長確認 |

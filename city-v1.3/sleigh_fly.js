@@ -7,12 +7,13 @@ import { buildCuteSanta } from './santa_cute.js?v=11';
 import { rigDeer, poseDeer, Reins, Bells, Moonlight, poseSantaArms } from './sleigh_anim.js?v=5';
 import { NIGHT } from './lib.js';
 import { santaSeason } from './santa_season.js';
+import { sleighMusic } from './ambient.js?v=sl1';
 import { activeFestival } from './festival.js?v=1ef';
 
 const FORCE = new URLSearchParams(location.search).get('sleighfly') === '1';   // 測試：一直飛
 const EVERY = 60, DUR = 30, FIRST = 6, SCALE = .7;   // 每 60 秒飛一次、一圈 30 秒、載入後 6 秒第一次、縮放
 
-export function initSleighFlight({ scene, curB, plotPos }) {
+export function initSleighFlight({ scene, curB, plotPos, camera }) {
   if (!santaSeason() && !FORCE) return { update() {} };   // 只到 12/25
   const root = new THREE.Group(); root.visible = false; root.name = '飛天雪橇'; scene.add(root);
   const deer = [], deerInfo = {}; let SA = null, reins = null, bells = null, moon = null, mRoot = null; const hL = new THREE.Vector3(), hR = new THREE.Vector3(), hook = new THREE.Vector3();   // {mesh, pos, nor, rest, nrest, wF, wR, wk, ph}
@@ -68,9 +69,10 @@ export function initSleighFlight({ scene, curB, plotPos }) {
     update(t, dt) {
       if (!ready) return;
       const k = window.__sleighU != null ? window.__sleighU : FORCE ? (t % DUR) / DUR : ((t - FIRST) % EVERY) / DUR;
-      if (!FORCE && (t < FIRST || k > 1)) { root.visible = false; return; }
-      buildCurve(); if (!curve) { root.visible = false; return; }
+      if (!FORCE && (t < FIRST || k > 1)) { root.visible = false; sleighMusic(0, false); return; }
+      buildCurve(); if (!curve) { root.visible = false; sleighMusic(0, false); return; }
       root.visible = true;
+      { const d = camera ? camera.position.distanceTo(root.position) : 30, f = Math.max(0, Math.min(1, (d - 10) / 60)); sleighMusic(1 - .75 * f * f * (3 - 2 * f), true); }   // 離鏡頭近（<10）全音量、遠（>70）剩 25%，永遠聽得到
       const u = Math.min(k, .9999);
       curve.getPointAt(u, tmp); curve.getTangentAt(u, tan);
       root.position.copy(tmp); root.position.y += Math.sin(t * 2.2) * .12;
