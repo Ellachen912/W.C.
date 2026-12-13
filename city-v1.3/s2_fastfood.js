@@ -1,8 +1,8 @@
 /* Winston City 第二階段：漢堡披薩店（美食區，半格，一級，6 顆；家長 11-19 12:02 選 A：漢堡店、披薩店合成一個半格）
    底：Sketchfab「Low poly business buildings pack」（assetfactory，Sketchfab Standard 授權）的 BurgerBuilding、PizzaBuilding，
        各自抽出來放在 models/sk/ff_burger.glb、ff_pizza.glb（貼圖縮 512）。
-   加工（家長：增加細緻度、顏色不要刺眼）：貼圖降低彩度；兩棟中間加一段紅磚連接牆＋同一片遮雨棚（圓弧波浪邊）；
-       整塊半格鋪紅磚地；門口兩組小圓桌＋陽傘、盆栽、菜單立牌、路燈、腳踏車架。
+   加工（家長：增加細緻度、顏色不要刺眼）：貼圖降低彩度；兩棟中間加一段紅磚連接牆＋雙店菜單；
+       整塊半格鋪米色石板；門口兩組小圓桌＋陽傘。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree } from './lib.js';
@@ -27,61 +27,166 @@ function soften(o,sat=.62,lum=.9){ o.traverse(m=>{ if(!m.isMesh||!m.material.map
   for(let i=0;i<a.length;i+=4){ const y=.3*a[i]+.59*a[i+1]+.11*a[i+2]; for(let k=0;k<3;k++) a[i+k]=Math.min(255,(y+(a[i+k]-y)*sat)*lum); }
   g.putImageData(d,0,0); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.flipY=m.material.map.flipY; t.anisotropy=4;
   m.material=new THREE.MeshStandardMaterial({map:t,roughness:.75}); }); }
-/* 遮雨棚：同麵包店的圓弧波浪邊，這裡用磚紅＋奶油白條紋 */
-function awning(w,x,y,z,depth=.4){ const g=grp(x,y,z), n=Math.max(2,Math.round(w/.18)), sw=w/n, drop=.16, vh=.05;
-  for(let i=0;i<n;i++){ const c=i%2?CREAM:'#b5553e', x0=-w/2+i*sw, x1=x0+sw, m=mat(c,{side:THREE.DoubleSide,roughness:.8});
-    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute([x0,0,0, x1,0,0, x1,-drop,depth, x0,-drop,depth],3)); geo.setIndex([0,2,1, 0,3,2]); geo.computeVertexNormals();
-    add(new THREE.Mesh(geo,m),g).castShadow=true;
-    const sh=new THREE.Shape(); sh.moveTo(-sw/2,0); sh.lineTo(sw/2,0); sh.lineTo(sw/2,-vh); sh.absarc(0,-vh,sw/2,0,-Math.PI,true); sh.closePath();
-    const sc=new THREE.Mesh(new THREE.ShapeGeometry(sh,10),m); sc.position.set(x0+sw/2,-drop,depth); add(sc,g); }
-  rbox(w+.04,.04,.05,DARK,0,-.02,0,.006,g); rbox(w+.02,.02,.03,DARK,0,-drop-.01,depth,.004,g); }
-/* 小圓桌＋兩張椅子＋陽傘 */
-function cafeSet(x,z,c='#b5553e'){ cyl(.16,.16,.02,'#f2efe8',x,.48,z,16); cyl(.02,.02,.4,DARK,x,.09,z,6); cyl(.09,.09,.015,DARK,x,.09,z,10);
-  for(const s of [-1,1]){ const cx=x+s*.28; cyl(.09,.09,.02,'#c9a36a',cx,.33,z,12); for(const k of [-1,1]) cyl(.01,.01,.24,DARK,cx+k*.05,.09,z,4); }
-  cyl(.012,.012,.85,'#d9d5cc',x,.5,z,6); const top=add(new THREE.Mesh(new THREE.ConeGeometry(.42,.18,8,1,true),mat(c,{side:THREE.DoubleSide,roughness:.7}))); top.position.set(x,1.38,z);
-  cyl(.02,.02,.04,DARK,x,1.47,z,6);
-  cyl(.06,.045,.06,'#f2efe8',x+.06,.5,z+.02,10); cyl(.03,.026,.1,'#c9563f',x-.06,.5,z-.02,8); }
-function planter(x,z){ rbox(.34,.26,.2,'#7a4a32',x,.09,z,.02); for(let i=0;i<3;i++) sphere(.09,mat(i%2?'#4f8f4a':'#5f9e55',{flatShading:true}),x-.1+i*.1,.42,z); }
-function lampPost(x,z){ cyl(.025,.035,1.3,DARK,x,.09,z,8); rbox(.12,.16,.12,mat('#fff1c8',{emissive:new THREE.Color('#ffd98a'),emissiveIntensity:.6}),x,1.4,z,.02); rbox(.16,.03,.16,DARK,x,1.56,z,.01); }
-const iceCreamMenu=new THREE.MeshBasicMaterial({map:rectTex(384,512,(ctx,w,h)=>{
-  ctx.fillStyle='#263e37'; ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle='#c8a579'; ctx.lineWidth=5; ctx.strokeRect(14,14,w-28,h-28);
-  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff0cf';
-  ctx.font='bold 53px sans-serif'; ctx.fillText('ICE CREAM',w/2,105);
-  ctx.font='bold 29px sans-serif'; ctx.fillText('MENU',w/2,190);
-  ctx.font='40px sans-serif';
-  ['Vanilla','Chocolate','Strawberry'].forEach((flavor,i)=>ctx.fillText(flavor,w/2,269+i*66));
-})});
-function menuBoard(x,z,ry=0){ const g=grp(x,.09,z,ry);
-  for(const side of [1,-1]){
-    const panel=grp(0,.5,0,0,g);
-    panel.rotation.x=-side*.18;
-    rbox(.39,.46,.024,'#7a4a32',0,-.46,side*.02,.007,panel);
-    const label=add(new THREE.Mesh(new THREE.PlaneGeometry(.34,.40),iceCreamMenu),panel);
-    label.position.set(0,-.232,side*.042);
-    label.rotation.y=side<0?Math.PI:0;
-    label.castShadow=false;
+const red='#bb3027', gold='#ffc149', bun='#ed963b', leaf='#78a838', green='#206147';
+function panel(w,h,x,y,z,paint){
+  const map=rectTex(512,Math.round(512*h/w),(ctx,W,H)=>{
+    ctx.textAlign='center';ctx.textBaseline='middle';paint(ctx,W,H);
+  });
+  const m=add(new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,roughness:.72})));
+  m.position.set(x,y,z);
+}
+function label(x,y,z,title,color){
+  rbox(1.73,.359,.103,color,x,y-.18,z,.04);
+  panel(1.66,.302,x,y,z+.053,(c,w,h)=>{
+    c.fillStyle=color;c.fillRect(0,0,w,h);c.fillStyle=CREAM;
+    c.font='bold 69px sans-serif';c.fillText(title,w/2,h*.53);
+    for(const a of [24,w-24]){c.beginPath();c.arc(a,h/2,7,0,7);c.fill()}
+  });
+}
+// Replace the old roof props only on private copies of the two indexed meshes.
+function shop(kind,x,z,w,sy,sz){
+  const pizza=kind==='pizza',base=grp(x,.1,z);
+  base.scale.set(1,sy,sz);
+  kit('models/sk/ff_'+kind+'.glb',0,0,{parent:base,w,then:o=>{
+    soften(o);
+    o.traverse(m=>{
+      if(!m.isMesh||!m.geometry.index)return;
+      const g=m.geometry.clone(),v=g.attributes.position,idx=g.index,ids=[];
+      g.computeBoundingBox();
+      base.updateWorldMatrix(true,true);
+      const local=base.matrixWorld.clone().invert().multiply(m.matrixWorld);
+      const point=new THREE.Vector3(),ys=[],zs=[];
+      for(let j=0;j<v.count;j++){
+        point.fromBufferAttribute(v,j).applyMatrix4(local);
+        ys.push(.1+point.y*sy);zs.push(z+point.z*sz);
+      }
+      for(let i=0;i<idx.count;i+=3){
+        const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);
+        const top=Math.max(ys[a],ys[b],ys[c]);
+        if(top>(pizza?1.815:1.995))continue;
+        if(pizza&&Math.min(ys[a],ys[b],ys[c])>1.635&&Math.min(zs[a],zs[b],zs[c])>.16)continue;
+        ids.push(a,b,c);
+      }
+      g.setIndex(ids);m.geometry=g.toNonIndexed();g.dispose();
+    });
+  }});
+}
+function pizzaPie(p){
+  const mini=p.scale.x<1;
+  const disc=(r,h,z,c,x=0,y=0)=>{
+    const m=cyl(r,r,h,c,x,0,0,mini?10:24,p);m.rotation.x=Math.PI/2;m.position.set(x,y,z);
+  };
+  disc(.565,.11,0,bun);disc(.513,.017,.059,red);disc(.484,.018,.072,'#ffcb57');
+  const crust=add(new THREE.Mesh(new THREE.TorusGeometry(.526,.052,mini?4:6,mini?14:32),mat('#dc802f')),p);
+  crust.position.z=.046;
+  for(let i=0;i<7;i++){
+    const a=i*2.39996,r=.38*Math.sqrt(i/6),x=r*Math.cos(a),y=r*Math.sin(a);
+    disc(.088,.023,.087,'#ce3824',x,y);
+    if(mini)continue;
+    const ring=add(new THREE.Mesh(new THREE.TorusGeometry(.039,.014,4,10),mat('#48352c')),p);
+    ring.position.set(.31*Math.sin(a),.31*Math.cos(a),.099);
+    rbox(.09,.03,.025,leaf,.427*Math.cos(a+.4),.426*Math.sin(a+.4),.096,0,p).rotation.z=a;
+  }
+  if(mini)return;
+  for(const [x,h] of [[-.36,.15],[-.28,.225],[.31,.18]]){
+    const y=-Math.sqrt(.23-x*x);
+    cyl(.025,.018,h,'#ffcc57',x,y-h,.111,7,p);
+    sphere(.025,'#ffcc57',x,y-h,.111,{},p);
   }
 }
-function bikeRack(x,z){ for(let i=0;i<3;i++){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.12,.012,6,12,Math.PI),mat(DARK))); r.position.set(x+i*.18,.1,z); } }
-
-/* 12-10 家長：屋頂上的漢堡、披薩招牌晚上自己亮。模型是一整塊（招牌和房子同一個網格），
-   把「整個三角形都在最上面那一段」的面切出來另外成一塊，標 foodSign（night_glow.js 會讓它柔和地亮） */
-const FF_CUT={burger:.72,pizza:.72};   // 屋頂招牌從模型高度的幾成開始算（看截圖調）
-function topSign(o,frac){ o.updateMatrixWorld(true); const list=[]; o.traverse(m=>{ if(m.isMesh&&m.geometry.index) list.push(m); });
-  for(const m of list){ const g=m.geometry.clone(), pos=g.attributes.position, idx=g.index; g.computeBoundingBox(); const bb=g.boundingBox, cut=bb.min.y+(bb.max.y-bb.min.y)*frac, keep=[], rest=[];
-    for(let i=0;i<idx.count;i+=3){ const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2); (pos.getY(a)>cut&&pos.getY(b)>cut&&pos.getY(c)>cut?keep:rest).push(a,b,c); }
-    if(!keep.length) continue; const top=g.clone(); top.setIndex(keep); g.setIndex(rest); m.geometry=g;
-    const s=new THREE.Mesh(top,m.material); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); s.castShadow=m.castShadow; s.receiveShadow=m.receiveShadow; s.userData.foodSign=1; m.parent.add(s); } }
-function fastfood(){ halfPad();
-  // 左：漢堡店、右：披薩店（模型朝 +z、縮小後並排）
-  kit('models/sk/ff_pizza.glb',-1.68,-.8,{w:2.65,y0:.1,then:o=>{ soften(o); topSign(o,FF_CUT.pizza); }});   // 家長 12:16：披薩放左、漢堡放右
-  kit('models/sk/ff_burger.glb',1.6,-.7,{w:2.45,y0:.1,then:o=>{ soften(o); topSign(o,FF_CUT.burger); }});
-  // 中間的紅磚連接牆、小門、遮雨棚拿掉（家長 12:28）
-  // 門口：兩組陽傘桌、盆栽、立牌、路燈、腳踏車架
-  cafeSet(-1.15,1.2,'#b5553e'); cafeSet(1.0,1.2,'#b5553e');   // 兩把陽傘同色、紅色（家長 12:16、12:28）   // 漢堡店模型左邊自帶戶外長椅區，陽傘桌放前面一點
-  for(const x of [-.2,.17]) planter(x,-1.3);   // 兩個盆栽並排（家長 12:47）   // 盆栽在兩棟中間（家長 12:43）
-  menuBoard(-.15,-.25,-.6);   /* 斜斜朝向街道（家長 12:47） */   // 立牌在披薩店右前方、正面朝前 lampPost(-2.4,1.0); lampPost(2.55,.75); bikeRack(.35,1.95);
-  for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
+function burger(p){
+  const mini=p.scale.x<1;
+  const c=(a,b,h,y,color)=>cyl(a,b,h,color,0,y,0,mini?12:24,p);
+  c(.532,.475,.14,0,bun);
+  c(.549,.55,.143,.14,'#76351d');
+  const cheese=rbox(.865,.052,.865,gold,0,.286,0,.02,p);cheese.rotation.y=.36;
+  for(const side of [-1,1])rbox(.177,.118,.053,gold,side*.296,.213,side*.52,.02,p).rotation.z=side*.35;
+  c(.51,.51,.084,.34,red);
+  const salad=c(.562,.54,.1,.424,leaf),v=salad.geometry.attributes.position;
+  for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+.034*Math.sin(11*Math.atan2(v.getX(i),v.getZ(i))));
+  salad.geometry.computeVertexNormals();
+  const lid=add(new THREE.Mesh(new THREE.SphereGeometry(.56,mini?12:24,mini?5:10,0,Math.PI*2,0,Math.PI/2),mat(bun)),p);
+  lid.position.y=.507;lid.scale.y=.544;
+  if(mini)return;
+  for(let i=0;i<28;i++){
+    const a=i*2.4,r=.49*Math.sqrt(i/28);
+    const seed=add(new THREE.Mesh(new THREE.SphereGeometry(.018,6,4),mat('#ffebac')),p);
+    seed.position.set(r*Math.sin(a),.513+.305*Math.sqrt(1-r*r/.3136),r*Math.cos(a));
+    seed.scale.set(1,.66,2.1);seed.rotation.y=a+.8;
+  }
 }
-export const FASTFOOD_LV=[['fastfood','漢堡披薩店',fastfood,'half']], FASTFOOD_TOP=[0,2.6];
+function cafe(x,pizza){
+  const z=1.12;
+  cyl(.207,.207,.036,CREAM,x,.464,z,16);cyl(.024,.024,.37,DARK,x,.1,z,6);
+  for(const d of [-1,1]){
+    cyl(.097,.097,.032,bun,x+d*.30,.318,z,12);
+    cyl(.033,.057,.22,DARK,x+d*.30,.1,z,7);
+  }
+  const pole=x+(pizza?.12:-.12);
+  cyl(.014,.014,.78,CREAM,pole,.5,z-.08,6);
+  for(let i=0;i<10;i++){
+    const color=i%2?(pizza?CREAM:gold):red;
+    const m=add(new THREE.Mesh(new THREE.ConeGeometry(.411,.169,2,1,true,i*Math.PI/5,Math.PI/5),mat(color,{side:THREE.DoubleSide})));
+    m.position.set(pole,1.229,z-.08);
+  }
+  sphere(.028,CREAM,pole,1.324,z-.08);
+  const dish=grp(x-.042,.508,z+.032);
+  if(pizza){dish.rotation.x=-Math.PI/2;dish.scale.setScalar(.186);pizzaPie(dish)}
+  else {dish.scale.setScalar(.139);burger(dish)}
+  cyl(.039,.028,.112,red,x+.099,.502,z+.064,9);
+  cyl(.041,.041,.012,CREAM,x+.099,.614,z+.064,9);
+  cyl(.006,.006,.048,CREAM,x+.099,.626,z+.064,5);
+}
+function fastfood(){
+  halfPad();
+  shop('pizza',-1.535,-.425,2.85,1.38,1.18);
+  shop('burger',1.485,-.714,2.75,1.42,.824);
+  const brick=new THREE.MeshStandardMaterial({map:brickTex});
+  rbox(.793,1.53,1.376,brick,0,.105,-.598,0);
+  rbox(.88,.106,1.474,CREAM,0,1.631,-.58,.016);
+  rbox(.945,.065,1.52,green,0,1.73,-.567,.012);
+  for(const side of [-1,1]){
+    rbox(.068,1.514,.077,CREAM,side*.363,.114,.12,.006);
+    rbox(.077,.19,.09,DARK,side*.292,1.141,.142,.006);
+    sphere(.068,mat('#fff3bd',{emissive:0xffb052,emissiveIntensity:.62}),side*.292,1.189,.219);
+  }
+  rbox(.498,.685,.07,'#8b512e',0,.575,.146,.018);
+  panel(.443,.621,0,.916,.183,(c,w,h)=>{
+    c.fillStyle='#244638';c.fillRect(0,0,w,h);c.strokeStyle=CREAM;c.lineWidth=8;c.strokeRect(18,18,w-36,h-36);
+    c.fillStyle=gold;c.font='bold 110px sans-serif';c.fillText('MENU',256,131);
+    c.fillStyle=CREAM;c.font='bold 82px sans-serif';
+    ['PIZZA','BURGER','FRIES','SODA'].forEach((t,i)=>c.fillText(t,256,285+108*i));
+  });
+  rbox(.59,.195,.257,'#ad5d38',0,.11,.24,.015);
+  for(let i=-2;i<=2;i++){
+    sphere(.088,leaf,i*.102,.33,.23);
+    sphere(.039,i%2?red:gold,i*.102,.39,.282);
+  }
+  rbox(.58,.32,.24,DARK,-1.51,1.58,-.52,.012);
+  const pie=grp(-1.51,2.188,-.52);pie.rotation.x=-.25;pie.userData.foodSign=1;pizzaPie(pie);
+  const stack=grp(1.62,2.032,-.794);stack.userData.foodSign=1;burger(stack);
+  cyl(.35,.41,.183,DARK,1.62,1.85,-.794,20);
+  label(-1.535,1.643,.251,'PIZZERIA',green);label(1.467,1.678,.114,'BURGER',red);
+  for(const x of [-2.232,-.838,2.13]){
+    const pizza=x<0,z=pizza?.215:.047,w=pizza?.848:.704;
+    rbox(w,.065,.148,CREAM,x,.469,z,.008);
+    const tray=grp(x,pizza?.672:.551,z+.054);
+    if(pizza){tray.scale.setScalar(.293);tray.rotation.x=-.91;pizzaPie(tray)}
+    else{tray.scale.setScalar(.274);burger(tray)}
+  }
+  rbox(1.13,.334,.36,red,.934,.114,-.215,.01);
+  rbox(1.18,.058,.418,CREAM,.934,.448,-.215,.008);
+  panel(1.108,.216,.934,.281,-.029,(c,w,h)=>{
+    for(let i=0;i<20;i++)for(let j=0;j<4;j++){
+      c.fillStyle=(i+j)%2?red:CREAM;c.fillRect(i*w/20,j*h/4,w/20+1,h/4+1);
+    }
+  });
+  for(const x of [.659,1.203]){
+    const small=grp(x,.511,-.157);small.scale.setScalar(.292);burger(small);
+    rbox(.119,.136,.092,red,x+.185,.506,-.16,.009);
+    for(let j=-2;j<=2;j++)rbox(.017,.113+.028*Math.cos(j*4),.024,gold,x+.185+j*.022,.635,-.157,0).rotation.z=-j*.115;
+  }
+  cafe(-.934,true);cafe(.934,false);
+  for(const side of [-1,1])tree(side*3.167,-1.145,.46,'#76ae55');
+}
+export const FASTFOOD_LV=[['fastfood','漢堡披薩店',fastfood,'half']], FASTFOOD_TOP=[0,2.90];
