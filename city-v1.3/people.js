@@ -458,7 +458,7 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
     A['老師']=[book,shirt];}
   d.acc=A; }
 /* 家長 11-27：斗笠不再當一般居民的配件（農夫的工作服才戴）；職業服裝取自 GitHub residents-professions-v9（b55cd163）：太空人、船長、列車長、畫家、農夫、牧場主人、老師 */
-const CNY_TOPS=['#f4869c','#ee5a36','#b3262b','#7a1420'];   // 粉紅、橘紅、暗紅、深紅
+const CNY_TOPS=['#d99aa6','#c97a5e','#a14a4c','#6e2d38'];   // 粉紅、橘紅、暗紅、深紅
 function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗','氣球']:['無','菜籃','拐杖','背包','遛狗','嬰兒車','領巾','清潔隊員','警察','醫生','護士','消防員','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師','飼育員']; if(!ok.includes(k)) k='無';   // 小孩只能小黃帽＋書包，大人不行
   const vis=new Set(d.acc[k]||[]); for(const arr of Object.values(d.acc)) for(const o of arr) o.visible=vis.has(o);
   d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','飼育員'].includes(k);
