@@ -4,6 +4,7 @@
    加工（家長：增加細緻度、顏色不要刺眼）：貼圖降低彩度；兩棟中間加一段紅磚連接牆＋雙店菜單；
        整塊半格鋪米色石板；門口兩組小圓桌＋陽傘。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree } from './lib.js';
 import { kit } from './s1_kit.js';
@@ -94,9 +95,47 @@ function pizzaPie(p){
     sphere(.025,'#ffcc57',x,y-h,.111,{},p);
   }
 }
+// 屋頂近景用連續曲面，櫥窗、桌面仍使用小模型。
+function roofBurger(p){
+  function layer(color,profile,shape,n=32){
+    const pos=[],idx=[];
+    profile.forEach(([r,y],j)=>{
+      for(let i=0;i<n;i++){
+        const a=i*2*Math.PI/n,[w,h]=shape?shape(a,r,y):[r,y];
+        pos.push(w*Math.sin(a),h,w*Math.cos(a));
+        if(j){const u=j*n+i,v=j*n+(i+1)%n;idx.push(u-n,v-n,u,u,v-n,v)}
+      }
+    });
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    return add(new THREE.Mesh(geo,mat(color,{roughness:.57})),p);
+  }
+  layer('#ed973e',[[0,0],[.41,0],[.51,.026],[.55,.076],[.55,.135],[.51,.161],[0,.161]]);
+  layer('#ffe2a0',[[.48,.124],[.552,.141],[.547,.17],[.46,.18]]);
+  layer('#773723',[[0,.154],[.45,.155],[.548,.178],[.58,.229],[.566,.299],[.49,.348],[0,.35]],
+    (a,r,y)=>[r*(1+.018*Math.sin(13*a+y*11)+.016*Math.cos(7*a)),y+.012*Math.cos(9*a)]);
+  layer('#ffba18',[[0,.323],[.49,.322],[.54,.307],[.566,.318],[.56,.356],[.495,.38],[0,.377]],
+    (a,r,y)=>{const tip=Math.pow(.5+.5*Math.cos(4*a-1.35),4);return [r+.098*tip,r>.5?y-.143*tip:y]},48);
+  for(const side of [-1,1]){
+    const t=layer('#e43d23',[[0,.369],[.32,.37],[.366,.394],[.369,.45],[.336,.478],[0,.479]],null,20);
+    t.position.set(.202*side,0,.094);t.scale.z=1.28;t.rotation.z=side*.052;
+  }
+  layer('#83bb39',[[0,.46],[.43,.447],[.56,.463],[.614,.484],[.618,.51],[.563,.527],[.43,.54],[0,.534]],
+    (a,r,y)=>[r+r*.047*Math.sin(9*a),y+Math.pow(r/.62,3)*(.048*Math.sin(10*a)+.025*Math.cos(15*a))],64);
+  layer('#fff1bb',[[.4,.494],[.55,.518],[.55,.556],[.4,.57]],(a,r,y)=>[r,y+.019*Math.sin(8*a)]);
+  layer('#ee9237',[[0,.522],[.48,.522],[.563,.535],[.596,.582],[.595,.63],[.568,.704],[.49,.787],[.38,.843],[.25,.88],[.11,.898],[0,.903]]);
+  const seeds=[];
+  for(let i=0;i<32;i++){
+    const a=i*2.39996,d=.54*Math.sqrt((i+.5)/32),h=Math.sqrt(1-(d/.60)**2);
+    const m=new THREE.Object3D();
+    m.position.set(d*Math.sin(a),.602+.304*h,d*Math.cos(a));
+    m.scale.set(.017,.012,.039);m.rotation.order='YXZ';m.rotation.set(Math.atan(.5*d/(.60*h)),a,0);m.rotateY(i*1.21);
+    m.updateMatrix();seeds.push(new THREE.SphereGeometry(1,6,4).applyMatrix4(m.matrix));
+  }
+  add(new THREE.Mesh(mergeGeometries(seeds),mat('#fff0b5')),p);
+}
 function burger(p){
-  const mini=p.scale.x<1;
-  const c=(a,b,h,y,color)=>cyl(a,b,h,color,0,y,0,mini?12:24,p);
+  const c=(a,b,h,y,color)=>cyl(a,b,h,color,0,y,0,12,p);
   c(.532,.475,.14,0,bun);
   c(.549,.55,.143,.14,'#76351d');
   const cheese=rbox(.865,.052,.865,gold,0,.286,0,.02,p);cheese.rotation.y=.36;
@@ -105,15 +144,8 @@ function burger(p){
   const salad=c(.562,.54,.1,.424,leaf),v=salad.geometry.attributes.position;
   for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+.034*Math.sin(11*Math.atan2(v.getX(i),v.getZ(i))));
   salad.geometry.computeVertexNormals();
-  const lid=add(new THREE.Mesh(new THREE.SphereGeometry(.56,mini?12:24,mini?5:10,0,Math.PI*2,0,Math.PI/2),mat(bun)),p);
+  const lid=add(new THREE.Mesh(new THREE.SphereGeometry(.56,12,5,0,Math.PI*2,0,Math.PI/2),mat(bun)),p);
   lid.position.y=.507;lid.scale.y=.544;
-  if(mini)return;
-  for(let i=0;i<28;i++){
-    const a=i*2.4,r=.49*Math.sqrt(i/28);
-    const seed=add(new THREE.Mesh(new THREE.SphereGeometry(.018,6,4),mat('#ffebac')),p);
-    seed.position.set(r*Math.sin(a),.513+.305*Math.sqrt(1-r*r/.3136),r*Math.cos(a));
-    seed.scale.set(1,.66,2.1);seed.rotation.y=a+.8;
-  }
 }
 function cafe(x,pizza){
   const z=1.12;
@@ -164,8 +196,9 @@ function fastfood(){
   }
   rbox(.58,.32,.24,DARK,-1.51,1.58,-.52,.012);
   const pie=grp(-1.51,2.188,-.52);pie.rotation.x=-.25;pie.userData.foodSign=1;pizzaPie(pie);
-  const stack=grp(1.62,2.032,-.794);stack.userData.foodSign=1;burger(stack);
-  cyl(.35,.41,.183,DARK,1.62,1.85,-.794,20);
+  const stack=grp(1.56,2.016,-.794);stack.userData.foodSign=1;roofBurger(stack);
+  cyl(.37,.41,.131,red,1.56,1.85,-.794,24);
+  cyl(.54,.405,.054,CREAM,1.56,1.98,-.794,24);
   label(-1.535,1.643,.251,'PIZZERIA',green);label(1.467,1.678,.114,'BURGER',red);
   for(const x of [-2.232,-.838,2.13]){
     const pizza=x<0,z=pizza?.215:.047,w=pizza?.848:.704;
@@ -189,4 +222,4 @@ function fastfood(){
   cafe(-.934,true);cafe(.934,false);
   for(const side of [-1,1])tree(side*3.167,-1.145,.46,'#76ae55');
 }
-export const FASTFOOD_LV=[['fastfood','漢堡披薩店',fastfood,'half']], FASTFOOD_TOP=[0,2.90];
+export const FASTFOOD_LV=[['fastfood','漢堡披薩店',fastfood,'half']], FASTFOOD_TOP=[0,2.96];

@@ -6,6 +6,7 @@
          粉白條紋圓弧波浪邊遮雨棚；壁燈、窗台花箱；門口兩組小圓桌、一台冰淇淋推車（陽傘）、立牌；淺色石板地。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
 import { shopSign } from './logos.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, anims } from './lib.js';
 
@@ -62,45 +63,78 @@ function bigCone(x,y,z){
     const m=add(new THREE.Mesh(geo,c.isMaterial?c:mat(c)),g);
     m.position.set(x,y,z);return m;
   };
-  // 甜筒斜放在屋頂上，筒口包住冰球，尖端朝右。
-  const cone=grp(x+.624,y+.362,z-.049);
-  cone.userData.foodSign=1;
-  cone.rotation.z=1.08;
-  const shell=add(new THREE.Mesh(new THREE.CylinderGeometry(.565,.016,1.54,32),new THREE.MeshStandardMaterial({map:coneTex,roughness:.84})),cone);
-  const rim=add(new THREE.Mesh(new THREE.TorusGeometry(.56,.037,7,32),mat('#f4b665')),cone);
-  rim.rotation.x=Math.PI/2;rim.position.y=.766;
-  g.position.x-=.565;g.position.y+=.074;
-  // 共享一圈頂點做出長短不同、底端圓潤的滴痕
-  function melt(cx,cy,cz,r,color,cap=false){
-    const pos=[],idx=[],n=48;
-    for(let i=0;i<n;i++){
-      const a=2*Math.PI*i/n;
-      const drip=Math.pow(.5+.5*Math.cos(6*a+cx*8),6)*(.46+.26*Math.cos(3*a+.35));
-      const rings=cap?[[0,1.02],[.52,.88],[.79,.623],[.87+drip*.19,.54-drip*.75],[.76,.47-drip*.75]]:
-        [[.8,.07],[1.01,.01],[1.054,-.105-drip],[.986,-.18-drip],[.78,-.115-drip]];
-      rings.forEach(([w,h],j)=>{
-        pos.push(r*w*Math.sin(a),r*h,r*w*Math.cos(a));
-        if(j){const u=i*5+j,v=((i+1)%n)*5+j;idx.push(u-1,u,v,v,v-1,u-1)}
-      });
-    }
-    const geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
-    mesh(geo,mat(color,{roughness:.38,side:THREE.DoubleSide}),cx,cy,cz);
+  // 從後方往前倒，筒口指向屋簷。局部 +z 是店門方向。
+  const mouth=new THREE.Vector3(.23,.73,.01),tip=new THREE.Vector3(.82,1.61,-.751);
+  const axis=mouth.clone().sub(tip),length=axis.length();
+  const cone=grp(0,0,0,0,g);
+  cone.position.lerpVectors(tip,mouth,.5);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis.normalize());
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.621,.015,length,32),new THREE.MeshStandardMaterial({map:coneTex,roughness:.74})),cone);
+  for(const [r,h] of [[.62,0],[.586,-.079]]){
+    const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r,.029,6,32),mat('#f4b665')),cone);
+    rim.rotation.x=Math.PI/2;rim.position.y=length/2+h;
   }
-  const candy=['#fc506e','#ffcc46','#64cdda','#fff4da','#bf7dda'];
-  for(const [cx,cy,cz,r,c] of [[-.41,.447,.088,.397,'#ff98b1'],[.184,.423,.181,.388,'#8addbb'],[-.16,.623,-.264,.372,'#ffb0ba'],[.348,.867,-.057,.374,'#ffe5ac']]){
-    mesh(new THREE.SphereGeometry(r,16,10),c,cx,cy,cz);
-    melt(cx,cy,cz,r,c);
-    if(c==='#ffe5ac')melt(cx,cy,cz,r,'#783d31',true);
-    for(let i=0;i<11;i++){
-      const a=i*2.4,b=.32+i%4*.28;
-      const t=mesh(new THREE.BoxGeometry(.064,.019,.022),candy[i%5],cx+r*Math.cos(a)*Math.sin(b),cy+r*Math.cos(b),cz+r*Math.sin(a)*Math.sin(b));
-      t.rotation.y=-a+Math.PI/2;
+  const candy=['#f24b6a','#ffcb35','#40c5ce','#fff4da','#a565c6'];
+  const sprinkles=candy.map(()=>[]);
+  function scoopBall(x,y,z,r,color,choc=false){
+    const geo=new THREE.SphereGeometry(r,24,15),v=geo.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const a=v.getX(i)/r,b=v.getY(i)/r,d=v.getZ(i)/r;
+      const f=1+.021*Math.sin(8*a+3*b)*Math.cos(10*d-3*b)+.009*Math.sin(23*b+4*a+2*d);
+      v.setXYZ(i,r*a*f,r*b*f,r*d*f);
+    }
+    geo.computeVertexNormals();mesh(geo,color,x,y,z);
+    // 冰杓刮過的捲邊
+    const lip=new THREE.TorusGeometry(.853,.177,7,52);
+    const edge=lip.attributes.position;
+    for(let i=0;i<edge.count;i++){
+      const a=Math.atan2(edge.getY(i),edge.getX(i)),wave=.044*Math.sin(9*a)+.023*Math.sin(14*a);
+      edge.setXYZ(i,edge.getX(i)*(1+wave),edge.getY(i)*(1+wave),edge.getZ(i)+wave+.046*Math.sin(5*a));
+    }
+    lip.computeVertexNormals();
+    const skirt=mesh(lip,color,x,y-.466*r,z);
+    skirt.rotation.x=-Math.PI/2;skirt.scale.setScalar(r);
+    if(choc){
+      const cap=new THREE.SphereGeometry(r*1.04,48,10,0,Math.PI*2,0,1.05),v=cap.attributes.position;
+      for(let i=0;i<v.count;i++){
+        const a=Math.atan2(v.getX(i),v.getZ(i)),t=Math.acos(Math.min(1,v.getY(i)/(r*1.04)))/1.05;
+        const b=1.05*t+t**4*(.06*Math.sin(5*a)+(.51+.23*Math.cos(3*a))*Math.pow(.5+.5*Math.cos(7*a+1),2));
+        const w=r*(1.045-.031*t**16);
+        v.setXYZ(i,w*Math.sin(b)*Math.sin(a),w*Math.cos(b),w*Math.sin(b)*Math.cos(a));
+      }
+      cap.computeVertexNormals();mesh(cap,mat('#773326',{roughness:.33,side:THREE.DoubleSide}),x,y,z);
+    }
+    for(let i=0;i<22;i++){
+      const a=i*2.4,b=.34+i%7*.205,k=r*(choc&&b<1.1?1.055:1.012);
+      const t=new THREE.Object3D();t.position.set(x+k*Math.sin(a)*Math.sin(b),y+k*Math.cos(b),z+k*Math.cos(a)*Math.sin(b));
+      t.scale.set(.047,.014,.015);t.rotation.order='YXZ';t.rotation.set(b,a,0);t.rotateY(i*.97);
+      t.updateMatrix();sprinkles[i%5].push(new THREE.SphereGeometry(1,5,3).applyMatrix4(t.matrix));
     }
   }
-  mesh(new THREE.SphereGeometry(.122,12,8),'#dc263e',.411,1.30,-.07);
-  const stem=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.42,1.394,-.07),new THREE.Vector3(.48,1.544,-.07),new THREE.Vector3(.66,1.539,-.07));
-  mesh(new THREE.TubeGeometry(stem,6,.012,5),'#67532b',0,0,0);
+  function spill(x,c,width,drops){
+    const pool=mesh(new THREE.SphereGeometry(1,24,10),c,x,.036,.49);
+    const v=pool.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const a=Math.atan2(v.getX(i),v.getZ(i)),f=1+.062*Math.sin(6*a)+.042*Math.sin(9*a);
+      v.setXYZ(i,v.getX(i)*f,v.getY(i),v.getZ(i)*f);
+    }
+    pool.geometry.computeVertexNormals();
+    pool.scale.set(width,.137,.38);
+    for(const [dx,h,w] of drops){
+      const drip=mesh(new THREE.SphereGeometry(1,12,8),c,x+dx,.047-h/2,.731);
+      drip.scale.set(w,h/2+.047,w*1.29);
+    }
+  }
+  spill(-.61,'#ff91ab',.56,[[-.24,.18,.082],[-.07,.30,.064],[.105,.106,.098]]);
+  spill(.21,'#80dfbd',.51,[[.04,.069,.079],[.374,.187,.063]]);
+  scoopBall(-.69,.41,.411,.445,'#ff94b2');
+  scoopBall(.132,.399,.435,.431,'#84dfbb');
+  scoopBall(-.625,.774,-.148,.38,'#ffb3bc');
+  scoopBall(-.155,.974,.213,.429,'#ffe5b2',true);
+  mesh(new THREE.SphereGeometry(.129,16,10),mat('#dd1d3a',{roughness:.25}),-.22,1.49,.237);
+  sprinkles.forEach((parts,i)=>mesh(mergeGeometries(parts),candy[i],0,0,0));
+  const stem=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.22,1.59,.237),new THREE.Vector3(-.19,1.76,.24),new THREE.Vector3(.015,1.772,.22));
+  mesh(new THREE.TubeGeometry(stem,7,.012,5),'#68542c',0,0,0);
   return g;
 }
 /* 大展示櫥窗：木框＋玻璃＋裡面冰櫃一排 8 桶 */
@@ -164,4 +198,4 @@ function icecream(){ seed=5; halfPad();
   for(const [x,z] of [[-2.35,.35],[2.55,.0]]){ cyl(.13,.1,.22,'#d9cfc0',x,.09,z,12); sphere(.16,mat('#7cae6a',{flatShading:true}),x,.42,z); for(let i=0;i<4;i++) sphere(.035,'#f4c6cf',x+Math.cos(i*1.6)*.12,.48,z+Math.sin(i*1.6)*.12); }
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
-export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.69];
+export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.88];
