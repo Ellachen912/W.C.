@@ -29,7 +29,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='hall'?'hallxmas6':t==='plaza'?'xmas1':t==='mayor'?'dog1':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='hall'?'hallxmas6':t==='plaza'?'xmas1':t==='mayor'?'xgarden2':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -56,7 +56,7 @@ export function createVisits(o){
   /* ---------- 這個人是誰 ---------- */
   const role=w=>{ const d=w.P.d; return d&&d.cur&&d.cur!=='無'?d.cur:null; };
   const names=w=>{ const P=w.P, n=['*']; const r=role(w); if(r) n.push(r); if(P.kind) n.push(P.kind); n.push(P.kid?'小孩':'大人'); if(P.mayor) n.push('市長'); if(P.avery) n.push('Avery'); return n; };
-  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat']);
+  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat','gingerbread']);
   const can=(w,a)=>{ const P=w.P; if(P.mayor||P.avery) return VIP_ACTS.has(a)&&!(P.avery&&(a==='proud'||a==='handshake'))&&!(P.mayor&&a==='waitdoor'); if(P.canDo) return !!P.canDo(a); return a==='stand'||a==='look'; };   // 還沒有 A-1 的動作時：只會站、看
   function freeTypes(w){ const r=role(w), k=w.P.kind; if(r&&FREE[r]) return FREE[r]; if(k==='奶奶'||k==='爺爺') return OLD; if(w.P.kid) return KID; return ADULT; }
   function fits(G,w,rain){ const n=names(w), who=G.who;
@@ -174,6 +174,15 @@ export function createVisits(o){
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
       if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=ground+(v.seatY-drop-ground)*kY; }
       const ex={act:v.act,sit:sit&&!v.standing}; if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      if(v.st?.treat&&!v.standing&&k>.8) ex.act=v.st.treat;
+      if(v.gname==='xmasSwing'&&sit&&!v.standing){
+        const phase=v.g.getObjectByName('xmasSwingHanger')?.rotation.x||0;
+        const offset=new THREE.Vector3(0,-.85*Math.cos(phase)+.85,.85*Math.sin(phase));
+        offset.applyAxisAngle(new THREE.Vector3(0,1,0),v.g.rotation.y-.22);
+        o3.position.x=v.seatP.x+offset.x*k; o3.position.z=v.seatP.z+offset.z*k;
+        o3.position.y+=offset.y*k;
+        o3.rotation.x=phase*k;
+      } else if(v.gname==='xmasSwing') o3.rotation.x=0;
       /* 同一桌兩個人：聊天 */
       const mate=sit&&v.st&&v.st.pair&&active().find(x=>x!==w&&x.vis.pid===v.pid&&x.vis.phase==='stay'&&x.vis.st&&x.vis.st.pair===v.st.pair);
       if(mate&&!v.standing){ const both=(k>=1||!sit)&&(!mate.vis.act||mate.vis.act!=='sit'||(mate.P.sitK!=null?mate.P.sitK:1)>=1);

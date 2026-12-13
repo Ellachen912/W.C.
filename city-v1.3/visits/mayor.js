@@ -5,7 +5,21 @@ import { activeFestival } from '../festival.js?v=1';
 import { DOG_PLAY } from '../mayor_pets.js?v=n1210b';
 /* 12-10 家長：小狗只在右邊靠樹的空地活動；市長、Avery 要跟小狗玩就走到那邊站著（小狗會跑過來跳、握手、繞圈跑），比較不會跟其他人衝突。養了小狗（Lv3 起）才有這條。 */
 const dogPlay=lv=>{ const p=DOG_PLAY[lv]; return {who:['市長','Avery'],max:1,door:frontDoor,in:[],out:[],stay:[{at:p.at,act:'pat',face:p.face,go:p.go,sec:[12,18]}]}; };   // 蹲下來摸小狗的頭（vip_common.js 的 pat）
-const withDog=(lv,base)=>({ get groups(){ const g=base.groups; return window.__wcMayorDog?{...g,dogPlay:dogPlay(lv)}:g; } });
+const christmasGroups=lv=>{
+  if(activeFestival()!=='xmas')return {};
+  const common={who:['市長','Avery'],door:frontDoor,in:[],out:[],max:1};
+  return {
+    ...(lv>=3?{
+      xmasSwing:{...common,stay:[{at:[1.91,1.26],act:'sit',seat:.35,face:[1.91,2.5],stand:[1.91,1.83],go:[[.7,3.05],[1.62,2.62],[1.91,1.83]],sec:[11,16]}]},
+      xmasDeer:{...common,stay:[{at:[2.44,2.34],act:'pat',face:[2.84,2.06],go:[[.8,3.1],[2.05,2.82],[2.44,2.34]],sec:[8,12]}]}
+    }:{}),
+    ...(lv>=4?{xmasGingerbread:{...common,max:2,stay:[
+      {at:[-2.28,1.87],act:'sit',treat:'gingerbread',seat:.32,face:[-1.76,1.94],stand:[-2.28,2.23],go:[[-.8,3.07],[-1.7,2.65],[-2.28,2.23]],sec:[12,16]},
+      {at:[-1.24,1.87],act:'sit',treat:'gingerbread',seat:.32,face:[-1.76,1.94],stand:[-1.24,2.23],go:[[.5,3.09],[-.75,2.66],[-1.24,2.23]],sec:[12,16]}
+    ]}}:{})
+  };
+};
+const withDog=(lv,base)=>({ get groups(){ const g=base.groups; return {...g,...christmasGroups(lv),...(window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})}; } });
 const steps=[[0,.31],[0,.24],[0,.12],[0,-.23]];
 function home(approach,withBench=false){
   const porch=[...approach,[0,.72]];

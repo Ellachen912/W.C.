@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ROOT, anims } from './lib.js';
 const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.78});
 const add=(p,g,c,x,y,z)=>{const m=new THREE.Mesh(g,M(c));m.position.set(x,y,z);p.add(m);return m};
@@ -11,11 +12,15 @@ export function addChristmasGarden(level){
   for(let i=0;i<20;i++){const a=i*Math.PI/10;ball(wreath,i%3?green:0x478057,.15*Math.sin(a),.15*Math.cos(a),0,.042);if(i%5===0)ball(wreath,red,.15*Math.sin(a),.15*Math.cos(a),.035,.022)}
   ball(wreath,red,0,-.16,.04,.048);
   if(level>=3){
+    const deerSpot=new THREE.Group();deerSpot.position.set(2.84,.063,2.06);deerSpot.rotation.y=-.55;ROOT.add(deerSpot);
+    new GLTFLoader().loadAsync(new URL('./models/xmas/garden-deer.glb?v=1',import.meta.url).href)
+      .then(({scene})=>{scene.scale.setScalar(1.25);deerSpot.add(scene);})
+      .catch(e=>console.warn('garden deer',e));
     const swing=new THREE.Group();swing.position.set(1.91,.063,1.26);swing.rotation.y=-.22;ROOT.add(swing);
     for(const x of [-.61,.61])for(const z of [-.32,.32])rod(swing,0x976d47,[x,0,z],[x,1.16,0],.031);
     rod(swing,0x976d47,[-.72,1.16,0],[.72,1.16,0],.04);
     for(let i=0;i<23;i++){const x=(i-11)*.061;ball(swing,i%3?green:0x4b8a60,x,1.19,.012,.047)}
-    const hanger=new THREE.Group();hanger.position.y=1.13;swing.add(hanger);
+    const hanger=new THREE.Group();hanger.name='xmasSwingHanger';hanger.position.y=1.13;swing.add(hanger);
     for(const x of [-.47,.47])for(const z of [-.09,.09])rod(hanger,white,[x,0,z],[x,-.85,z],.008);
     box(hanger,0xa87a53,0,-.865,0,1,.048,.24);
     box(hanger,red,0,-.832,.008,.83,.036,.2);

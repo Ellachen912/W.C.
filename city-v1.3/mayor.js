@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { DOG_ZONE } from './mayor_pets.js?v=n1210b';
 import { waterJets } from './water-fx.js?v=w1';
-import { addChristmasGarden } from './festival_mayor_garden.js?v=1';
+import { addChristmasGarden } from './festival_mayor_garden.js?v=2';
 import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=roof4';
 import { yardDog } from './dog_life.js?v=m1211';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
@@ -183,6 +183,8 @@ function villa(lv){
   // 檸檬園（Lv4 起）、其他樹
   if(lv>=4){ lemonTree(W/2+.8,front+.7,1); lemonTree(W/2+1.15,front+1.45,.85); if(lv>=5) lemonTree(W/2+.45,front+1.95,.9); }
   if(lv>=5){ palm(W/2+.3,-1.6,.85); palm(-W/2-.85,-1.7,.95); palm(W/2+1.15,-.2,.95);
+    // 聖誕庭院改用鞦韆與茶桌，原涼亭和石椅不顯示。
+    if(!mayorChristmasActive()){
     // 涼亭
     const gx=-2.1, gz2=1.6; cyl(.58,.6,.07,'#efe0bd',gx,0,gz2,16);   /* 涼亭往內收，不超出六角格（家長 11-13）；之前註解吃掉了涼亭地板，補回 */
     for(const [dx,dz] of [[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]]) ionicCol(gx+dx,.07,gz2+dz,1.0,.05);
@@ -191,6 +193,7 @@ function villa(lv){
     /* 涼亭裡的白色羅馬風雙人石椅（移交 11-26，取自戶外互動 V2）：座面、椅背、兩側渦卷扶手。市長和 Avery 會一起坐這裡（座位 x±.17，見 life.js COURT） */
     { const bx=gx, bz=1.48, SC='#f5f0e4'; rbox(.78,.055,.24,SC,bx,.2,bz,.025); rbox(.78,.19,.045,SC,bx,.255,bz-.105,.018);   // 在 onGround(+.06) 裡：座面頂 = .315（和 V2 相同）
       for(const d of [-.29,.29]){ cyl(.055,.075,.18,SC,bx+d,.07,bz,12); rbox(.15,.035,.24,SC,bx+d,.035,bz,.012); rbox(.15,.035,.24,SC,bx+d,.165,bz,.012); } }
+    }
     // 噴水旁的花圃
     for(const s of [-1,1]){ rbox(.5,.1,.5,STONE,s*1.55,0,1.9,.03); rbox(.42,.06,.42,'#7a5a3a',s*1.55,.1,1.9,.02);
       const cols=[BOUG,YEL,BOUG2,'#ff8f5a']; for(let i=0;i<4;i++) for(let j=0;j<4;j++) bloom(.043,cols[(i+j)%4],s*1.55-.15+i*.1,.2,1.9-.15+j*.1,true); }

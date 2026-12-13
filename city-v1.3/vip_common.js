@@ -15,7 +15,7 @@ export const EXPR=['原版','微笑','驚訝','開心大笑'];
 
 const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6};
 const standing = new Set(['clap','handshake','proud','crouch','pray','waitdoor','dance','pat']);
-const seated = new Set(['chat','icecream']);
+const seated = new Set(['chat','icecream','gingerbread']);
 const smooth = x => x*x*(3-2*x);
 const clamp = THREE.MathUtils.clamp;
 
@@ -85,6 +85,16 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   cone.visible=false;
   const handAnchor=new THREE.Group();
   rigs[1].palm.add(handAnchor);
+  const ginger=new THREE.Group();
+  rigs[1].palm.add(ginger);
+  ginger.position.set(0,0,.04);
+  const biscuit=M('#b97945'), icing=M('#fff3da');
+  add(ginger,new THREE.SphereGeometry(.038,8,6),biscuit,[0,0,0]);
+  for(const x of [-.032,.032])add(ginger,new THREE.SphereGeometry(.014,6,5),biscuit,[x,-.041,0]);
+  for(const x of [-.035,.035])add(ginger,new THREE.SphereGeometry(.014,6,5),biscuit,[x,.032,0]);
+  add(ginger,new THREE.SphereGeometry(.019,8,6),biscuit,[0,.052,0]);
+  for(const x of [-.008,.008])add(ginger,new THREE.SphereGeometry(.003,5,4),icing,[x,.056,.018]);
+  ginger.visible=false;
   const balloons=new Map();
   let antlers, souvenir, souvenirLeft=0, originalHeadwear=false;
   function hideSouvenir(){
@@ -188,6 +198,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const k=smooth(amount);
     if (!active && amount===0) action=undefined;
     const time=Math.min(elapsed,duration);
+    ginger.visible=action==='gingerbread'&&k>.05;
+    if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(cycle<3.6?1:Math.max(.08,1-(cycle-3.6)/.8)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
     const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
@@ -259,6 +271,13 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         for(const knee of knees) knee.rotation.x=1.55*k;
         head.rotation.x=.26*k;
         left=point(.122,.294,.155); right=point(-.07,.25+.03*(.5+.5*Math.sin(time*6)),.27);
+        break;
+      }
+      case 'gingerbread': {
+        const phase=elapsed%5.2;
+        const bite=phase<1.2?0:phase<1.8?(phase-1.2)/.6:phase<3.3?1:phase<3.8?1-(phase-3.3)/.5:0;
+        right=point(-.13+.09*bite,.28+.18*bite,.17+.10*bite);
+        head.rotation.x=.10*k*bite;
         break;
       }
       case 'pray': {
