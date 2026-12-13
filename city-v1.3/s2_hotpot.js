@@ -156,7 +156,7 @@ function vegCrate(x,z,ry){ const g=grp(x,.09,z,ry);
 function pot(x,z,s=1){ cyl(.13*s,.1*s,.22*s,'#c98a6a',x,.09,z,12); sphere(.17*s,mat('#6fa55e',{flatShading:true}),x,.09+.33*s,z); }
 
 function hotpot(){ halfPad();
-  const Y=.1, W=2.8, D=1.4, h=1.42, cx=0, cz=-.85, fz=cz+D/2;
+  const Y=.1, W=3.12, D=1.4, h=1.42, cx=0, cz=-.85, fz=cz+D/2;
   rbox(W+.12,.14,D+.1,BASE,cx,Y,cz,.02);                                               // 牆腳
   rbox(W,h,D,wallM(W,h),cx,Y+.14,cz,.02);
   for(const x of [cx-W/2+.04,cx+W/2-.04]) rbox(.1,h,.1,RED,x,Y+.14,fz+.01,.01);            // 栗紅轉角柱
@@ -172,24 +172,24 @@ function hotpot(){ halfPad();
   // 雙坡陶瓦屋頂，屋脊與簷口木框
   const tiles=L.tileMat('#ce6344');
   for(const side of [-1,1]){
-    beam(3.22,.082,1.04,tiles,0,top+.17,cz+side*.452).rotation.x=side*.46;
-    beam(3.26,.093,.09,RED2,0,top-.055,cz+side*.91);
-    for(const x of [-1.58,1.58]){
+    beam(W+.42,.082,1.04,tiles,0,top+.17,cz+side*.452).rotation.x=side*.46;
+    beam(W+.46,.093,.09,RED2,0,top-.055,cz+side*.91);
+    for(const x of [-1,1].map(d=>d*(W/2+.18))){
       beam(.104,.14,1.09,RED,x,top+.158,cz+side*.452).rotation.x=side*.46;
     }
-    if(side===1){const end=new THREE.Mesh(new THREE.CylinderGeometry(.092,.092,3.3,10),mat('#ae4d32'));
+    if(side===1){const end=new THREE.Mesh(new THREE.CylinderGeometry(.092,.092,W+.5,10),mat('#ae4d32'));
     end.rotation.z=Math.PI/2;end.position.set(0,top+.453,cz);add(end)}
-    const x=side*1.4;
+    const x=side*W/2;
     for(let i=-5;i<=5;i++)beam(.045,.445-.074*Math.abs(i),.133,CREAM,x,top,cz+i*.131);
     for(const dz of [-.67,0,.67])beam(.102,1.48+(dz===0?.38:0),.085,RED2,x,.19,cz+dz);
     for(const y of [.2,.58,1.25,1.56])beam(.09,.07,1.48,RED,x,y,cz);
     for(let j=-3;j<=3;j++)beam(.05,.39,.026,RED2,x+side*.036,.709,cz-.05+j*.06);
-    lantern(side*1.49,1.42,cz+.4);
+    lantern(side*(W/2+.09),1.42,cz+.4);
   }
-  for(let i=0;i<21;i++)beam(.129,.058,.49,i%3===0?'#ae7147':'#bf8357',(i-10)*.134,1.406,fz+.228).rotation.x=.37;
-  beam(2.92,.064,.07,RED2,0,1.302,fz+.438);
+  for(let i=0;i<23;i++)beam(.129,.058,.49,i%3===0?'#ae7147':'#bf8357',(i-11)*.134,1.406,fz+.228).rotation.x=.37;
+  beam(W+.12,.064,.07,RED2,0,1.302,fz+.438);
   for(let i=0;i<5;i++)beam(.243,.18,.026,'#ffe4bd',-1.066+i*.258,1.123,fz+.384).rotation.x=-.1;
-  for(let i=0;i<4;i++)beam(.085,1.35,.097,RED2,[-1.35,.205,1.36,-1.25][i],.24,fz+.059);
+  for(let i=0;i<4;i++)beam(.085,1.35,.097,RED2,[-1.51,.205,1.52,-1.41][i],.24,fz+.059);
   for(const parts of timber.values()){
     const shapes=parts.map(m=>{m.updateMatrix();return m.geometry.applyMatrix4(m.matrix)});
     add(new THREE.Mesh(mergeGeometries(shapes),parts[0].material));
@@ -197,16 +197,16 @@ function hotpot(){ halfPad();
   }
   bigPot(0,top+.49,cz+.1).scale.setScalar(1.16);
   // 正面
-  latticeWindow(cx-.55,Y+.42,fz+.01,1.3,.74);
+  latticeWindow(cx-.63,Y+.42,fz+.01,1.46,.74);
   door(cx+.8,Y+.14,fz+.01);
 
-  shopSign('hotpot',cx-.55,top+.03,fz+.157,1.0);   // 招牌（12-02 商標）
-  for(const x of [-1.297,.19,1.316]) lantern(x,Y+1.08,fz+.463);
+  shopSign('hotpot',cx-.63,top+.03,fz+.157,1.0);   // 招牌（12-02 商標）
+  for(const x of [-1.457,.19,1.476]) lantern(x,Y+1.08,fz+.463);
   // 側面小窗
   for(const s of [-1,1]){ rbox(.03,.4,.46,RED,cx+s*(W/2+.005),Y+.6,cz-.05,.006); rbox(.02,.32,.38,mat('#fff0dc',{emissive:new THREE.Color('#ffd7a8'),emissiveIntensity:.25}),cx+s*(W/2+.012),Y+.64,cz-.05,.004); }
   // 門口
   waitBench(-1.05,.55,0); aBoard(1.85,.55,-.35); vegCrate(-2.05,-.05,.3);
-  pot(-1.75,.35,.9); pot(1.7,-.05,.9);
+  pot(-1.75,.35,.9); pot(1.84,-.05,.9);
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
 export const HOTPOT_LV=[['hotpot','火鍋店',hotpot,'half']], HOTPOT_TOP=[0,3.3];

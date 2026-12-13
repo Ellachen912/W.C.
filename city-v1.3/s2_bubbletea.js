@@ -45,7 +45,7 @@ const milk=L.canvasTex((c,n)=>{
 },512);
 function rooftopCup(){
   const cup=add(new THREE.Group());
-  cup.position.set(0,1.519,-.21);cup.scale.setScalar(.81);cup.rotation.z=-.047;
+  cup.position.set(0,facadeY(1.519),-.21);cup.scale.setScalar(.913);cup.rotation.z=-.047;
   cup.userData.foodSign=1;cup.userData.moving=true;
 
   cyl(.595,.414,1.14,new THREE.MeshStandardMaterial({map:milk,roughness:.37}),0,0,0,28,cup);
@@ -140,8 +140,11 @@ function sign(){
   add(new THREE.Mesh(new THREE.PlaneGeometry(1.33,.352),new THREE.MeshBasicMaterial({map,transparent:true}))).position.set(0,1.465,.573);
   for(const x of [-.699,.699])orb(x,1.46,.58,.054,pearl);
 }
+// 只調整建築立面，保留地坪、外帶檯、道具及座椅的遊戲尺度。
+const facadeY=y=>.188+(y-.188)*1.24;
 function bubbleTea(){
   paving();
+  const start=L.ROOT.children.length;
   rbox(3.94,.124,1.72,'#d09c74',0,.088,-.57,.046);
   rbox(3.68,1.22,.19,oak,0,.188,-1.263,0);
   const glow=mat('#ffda95',{emissive:0xffbd66,emissiveIntensity:.28});
@@ -191,19 +194,25 @@ function bubbleTea(){
     cyl(.019,.023,.239,oak,j*.139,1.514,z,7);
   }
   line([[-.86,1.762,.226],[0,1.762,.424],[.86,1.762,.226]],.034,oak);
-  sign();rooftopCup();
-  rbox(1.8,.427,.318,'#efbf92',0,.194,.118,.023);
-  rbox(1.88,.078,.464,vanilla,0,.61,.149,.029);
+  sign();
+  const facade=new THREE.Group();
+  facade.add(...L.ROOT.children.slice(start));
+  L.ROOT.add(facade);
+  facade.scale.set(.94,1.24,1);
+  facade.position.y=facadeY(0);
+  rooftopCup();
+  rbox(1.69,.427,.318,'#efbf92',0,.194,.118,.023);
+  rbox(1.76,.078,.464,vanilla,0,.61,.149,.029);
   for(const s of [-1,1]){
-    rbox(.087,1.158,.136,oak,s*.883,.196,.278,.015);
-    orb(s*.853,.973,.404,.07,glow);
-    cyl(.012,.012,.235,oak,s*.853,1.035,.404,6);
+    rbox(.087,1.44,.136,oak,s*.83,.196,.278,.015);
+    orb(s*.802,1.238,.404,.07,glow);
+    cyl(.012,.012,.235,oak,s*.802,1.30,.404,6);
   }
   for(let j=-2;j<=2;j++){
     const x=j*.322;
-    rbox(.275,.267,.041,[rose,vanilla,mint,'#ceadd5','#ffcc7b'][j+2],x,.888,.018,0);
-    cyl(.048,.033,.112,oak,x,.955,.052,8);
-    cyl(.007,.007,.052,oak,x,1.065,.052,5);
+    rbox(.275,.267,.041,[rose,vanilla,mint,'#ceadd5','#ffcc7b'][j+2],x,1.09,.018,0);
+    cyl(.048,.033,.112,oak,x,1.157,.052,8);
+    cyl(.007,.007,.052,oak,x,1.267,.052,5);
   }
   for(let j=0;j<3;j++){
     const x=-.657+j*.168;
@@ -216,7 +225,7 @@ function bubbleTea(){
     cyl(.029,.038,.188,brass,x,.14,.732,8);
     orb(x,.374,.732,.145,pearl,.83);
   }
-  rbox(1.65,.331,.056,'#b17854',0,.856,-.024,0);
+  rbox(1.65,.331,.056,'#b17854',0,1.058,-.024,0);
   for(let i=-6;i<=6;i++)rbox(.014,.352,.019,'#cd855d',i*.129,.217,.283,0);
   shopSign('boba',0,.404,.313,.731);
   for(const x of [.416,.585]){
@@ -253,4 +262,4 @@ function bubbleTea(){
   }
 }
 export const BUBBLETEA_LV=[['boba','珍珠奶茶店',bubbleTea,'half']];
-export const BUBBLETEA_TOP=[0,3.17];
+export const BUBBLETEA_TOP=[0,3.54];

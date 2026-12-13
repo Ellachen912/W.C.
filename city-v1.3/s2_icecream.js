@@ -142,7 +142,7 @@ function aBoard(x,z,ry=-.4){ const g=grp(x,.09,z,ry); for(const s of [1,-1]){ co
   const c=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.13,10),mat(CONE)),p); c.rotation.x=Math.PI; c.position.set(0,-.36,s*.045); sphere(.05,'#f4c6cf',0,-.27,s*.045,{},p); } }
 
 function icecream(){ seed=5; halfPad();
-  const Y=.1, W=2.7, D=1.4, h=1.45, cx=-.15, cz=-.85, fz=cz+D/2;
+  const Y=.1, W=3.04, D=1.4, h=1.45, cx=-.15, cz=-.85, fz=cz+D/2;
   rbox(W+.12,.14,D+.1,'#e7ddd0',cx,Y,cz,.02);                                                   // 淺色牆腳
   rbox(W,h,D,wallMat(W,h),cx,Y+.14,cz,.02);
   for(const x of [cx-W/2+.04,cx+W/2-.04]) rbox(.09,h,.09,TRIM,x,Y+.14,fz+.01,.01);                 // 白色轉角線腳
@@ -150,17 +150,17 @@ function icecream(){ seed=5; halfPad();
   const top=Y+.14+h; rbox(W+.16,.08,D+.16,TRIM,cx,top,cz,.01); rbox(W+.06,.22,D+.06,wallMat(W,.3),cx,top+.08,cz,.01); rbox(W+.14,.06,D+.14,TRIM,cx,top+.3,cz,.01);
   for(let i=0;i<12;i++) rbox(.06,.04,.04,TRIM,cx-W/2+.12+i*(W-.24)/11,top+.04,fz+.1,.004);         // 簷下小齒飾
   bigCone(cx,top+.36,cz+.045);
-  showcase(cx-.45,Y+.42,fz+.01,1.35,.78);
+  showcase(cx-.51,Y+.42,fz+.01,1.51,.78);
   door(cx+.85,Y+.14,fz+.01);
   awning(W-.1,cx,Y+1.42,fz+.04,.62);
   const sign=shopSign('icecream',cx,top+.04,fz+.05,1.0);   // 招牌（12-02 商標）
   sign.position.z+=.025; Object.assign(sign.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); sign.material.needsUpdate=true;
-  wallLamp(cx+.4,Y+1.0,fz+.02); wallLamp(cx+1.3,Y+1.0,fz+.02);
+  wallLamp(cx+.4,Y+1.0,fz+.02); wallLamp(cx+1.415,Y+1.0,fz+.02);
   // 側面一扇小圓窗
   { const r=add(new THREE.Mesh(new THREE.TorusGeometry(.16,.03,8,24),mat(MINT2))); r.position.set(cx+W/2+.005,Y+.85,cz); r.rotation.y=Math.PI/2;
     const gl=add(new THREE.Mesh(new THREE.CircleGeometry(.15,24),mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.25}))); gl.position.set(cx+W/2+.003,Y+.85,cz); gl.rotation.y=Math.PI/2; }
   // 門口
-  bistro(-1.4,1.1); bistro(.15,1.1); cart(1.65,.75,-.5); aBoard(-1.6,.3,.35);   // 家長 12:47：兩組座位同一條橫線；立牌移到店左前方、斜斜朝街道
+  bistro(-1.4,1.1); bistro(.15,1.1); cart(1.65,.75,-.5); aBoard(-1.82,.3,.35);   // 家長 12:47：兩組座位同一條橫線；立牌移到店左前方、斜斜朝街道
   for(const [x,z] of [[-2.35,.35],[2.55,.0]]){ cyl(.13,.1,.22,'#d9cfc0',x,.09,z,12); sphere(.16,mat('#7cae6a',{flatShading:true}),x,.42,z); for(let i=0;i<4;i++) sphere(.035,'#f4c6cf',x+Math.cos(i*1.6)*.12,.48,z+Math.sin(i*1.6)*.12); }
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
