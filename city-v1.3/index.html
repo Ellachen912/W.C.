@@ -294,7 +294,7 @@ import { FIRE_HQ_LV, FIRE_HQ_TOP, heliTap, heliCamPull } from './s2_fire_hq.js';
 import { POLICE_HQ_LV, POLICE_HQ_TOP } from './s2_police_hq.js';
 import { ICE_LV, BURGER_LV, JP_LV, FOOD2_TOP } from './s2_food.js';
 import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=cityReview1';
-import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js?v=n1210';
+import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js?v=caramel1';
 import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=n1210';
 import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=n1210';
 import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=n1210';
@@ -906,6 +906,7 @@ canvas.addEventListener('pointerup',e=>{
   stopFollow();
   const hit=ray.intersectObjects(lotGroups,true)[0];
   if(hit){ let o=hit.object; while(o&&!lotGroups.includes(o)) o=o.parent; const pid=o&&o.userData.pid;
+    if(pid && curB()[pid].t==='boba'){let part=hit.object;while(part && !part.userData.stirTea)part=part.parent;if(part){part.userData.stirTea();return;}}
     if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; window.__planeFlew=false; if(q&&airportTap()){ window.__planeFlew=true; AMB.duck(36); } }   /* 12-04 家長：點到那台飛機才起飛 */
       bounce(pid); if(!TM.on) UI.tapFx(curB()[pid].t,e.clientX,e.clientY); tapBuilding(pid); return; } }
   const ph=ray.intersectObjects(pickG.children,false)[0];
