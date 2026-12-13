@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { DOG_ZONE } from './mayor_pets.js?v=n1210b';
 import { waterJets } from './water-fx.js?v=w1';
-import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=roof3';
+import { addChristmasGarden } from './festival_mayor_garden.js?v=1';
+import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=roof4';
 import { yardDog } from './dog_life.js?v=m1211';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
@@ -197,7 +198,7 @@ function villa(lv){
   if(lv===2||lv===3){ lemonTree(W/2+.9,front+.9,1.05); }
   backHedge(3.62);
   if(lv>=3&&window.__wcMayorDog) walkDog(lv,W,front);   /* 12-10 家長：Lv3 起、小朋友「養小狗」之後才有小狗 */   /* 12-10 家長：像市政廳一樣用樹籬隔開空間，只做六角形後面三面（前面不做，院子比較寬）；離房子、側翼、塔樓都留空隙 */
-  if(mayorChristmasActive()) addMayorChristmas(lv);   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
+  if(mayorChristmasActive()){ addMayorChristmas(lv); addChristmasGarden(lv); }   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
 }
 
 /* 樹籬：和市政廳（buildings.js 的 hedge）同一種做法——一叢叢低多邊形灌木沿著邊排，深淺綠交錯，偶爾一朵小黃花 */

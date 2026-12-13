@@ -1,6 +1,6 @@
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
-import { addHallChristmasTree } from './festival_hall_xmas.js?v=6ef';
+import { addHallChristmasTree } from './festival_hall_xmas.js?v=7train';
 import { tiledHip, tiledGable, ionicCol } from './lib.js';
 import { anims, CREAM, DOOR, GOLDM, ROOF, ROOF2, ROOT, setRoot, add, archDoor, archWin, bell, bench, brickTex, bunting, bush, clock, column, creamStone, cyl, drops, flag, glassMat, grassTex, hip, jupiterTex, lamp, mat, plaza, prism, rbox, shade, sphere, texMat, textPlate, tree } from './lib.js';
 
@@ -197,9 +197,8 @@ export function H4(){
   civicDome(0,-.65,top,.78,{drumH:.5,ribs:12,colRing:true,goldRibs:true,top:'flag'});
   smallFountain(0,1.8,.42);
   lamp(1.0,1.35);
-  if (addHallChristmasTree(ROOT, 4)) lamp(-1.60,2.67);
+  if (!addHallChristmasTree(ROOT, 4)) lamp(-1.0,1.35);
   else {
-    lamp(-1.0,1.35);
     flowerBed(-1.55,1.85,.6,.4);
   }
   flowerBed(1.55,1.85,.6,.4);
@@ -244,7 +243,7 @@ export function H5(){
   grandFountain(0,1.72,.68);
   lamp(1.25,1.2);
   if (addHallChristmasTree(ROOT)) {
-    lamp(-1.57,2.52);
+    // 樹前原有路燈已移除。
   } else {
     lamp(-1.25,1.2);
     bench(-1.55,2.2,.35); bench(1.55,2.2,-.35);
@@ -356,7 +355,7 @@ export function S3(){
   flag(-1.95,2.45,2.0,'city');
 }
 
-import { MAYOR } from './mayor.js?v=roof3';
+import { MAYOR } from './mayor.js?v=roof4';
 import { waterJets } from './water-fx.js?v=w1';
 export const BUILDINGS={
   hall:{name:'市政廳', theme:'米白石牆、青綠圓頂和山牆、白色柱廊', levels:[

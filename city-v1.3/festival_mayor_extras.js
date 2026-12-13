@@ -17,8 +17,8 @@ const goldMat = () => mat(GOLD, { roughness: .35, metalness: .45 });
 /* ---------- 麋鹿 ---------- */
 let stagPromise = null;
 const loadStag = () => stagPromise || (stagPromise = new GLTFLoader()
-  .loadAsync(new URL('../zoo-test/models/stag.glb', import.meta.url).href)
-  .then(({ scene }) => { scene.updateMatrixWorld(true); colorAnimal(scene, 'stag'); return scene; }));
+  .loadAsync(new URL('./models/xmas/flying-elk.glb', import.meta.url).href)
+  .then(({ scene }) => { scene.updateMatrixWorld(true); return scene; }));
 
 const STAG_FORWARD = [.40, .92];   // zoo-test/motion.js profiles.stag.forward（鹿面向的方向，x,z）
 let plaidTex = null;
@@ -95,27 +95,19 @@ const P_ANT = [[.153, .613, .1], [.135, .608, -.099], [.194, .557, .077], [.182,
 /* 拉雪橇的麋鹿隊：兩隻並排，前面是魯道夫；用紅色挽繩接到雪橇前面的滑板上。
    parent 是雪橇隊的群組（車頭朝 +x）；frontX 是麋鹿中心離雪橇原點的距離。 */
 export async function addReindeerTeam(parent, { frontX = 1.2, length = .55 } = {}) {
-  const source = await loadStag();
-  source.traverse(m => { if (m.isMesh && m.material && !m.material.userData.tinted) { m.material.userData.tinted = true; m.material.color.multiply(new THREE.Color('#f0c9a4')); } });
-  const team = new THREE.Group(); team.name = '聖誕麋鹿隊'; team.position.set(frontX, 0, 0); parent.add(team);
-  const defs = [{ z: .17, rudolph: true, yaw: .05, len: length }, { z: -.17, rudolph: false, yaw: -.06, len: length * .94 }];
-  const rope = mat('#8a2a2a', { roughness: .7 });
-  for (const d of defs) {
-    const r = makeReindeer(source, d.len, { rudolph: d.rudolph });
-    r.group.position.set(0, 0, d.z); r.group.rotation.y += d.yaw; team.add(r.group);
-    // 挽繩：從鹿身體兩側到雪橇滑板前端（在雪橇隊座標，不在 team 座標）
-    const u = r.u, sideZ = d.z * .8;
-    parent.add(tube([frontX - .09 * u, .27, d.z], [.6, .16, Math.sign(d.z) * .235], .008, rope));
-    parent.add(tube([frontX - .09 * u, .24, d.z - Math.sign(d.z) * .03], [.6, .12, Math.sign(d.z) * .235], .006, rope));
+  const {scene}=await new GLTFLoader().loadAsync(new URL('./models/xmas/garden-deer.glb?v=1',import.meta.url).href);
+  const team=new THREE.Group();team.name='聖誕麋鹿隊';team.position.x=frontX;parent.add(team);
+  for(const [i,z] of [.17,-.17].entries()){
+    const deer=scene.clone(true);deer.scale.setScalar(length/.5*(i?.94:1));deer.rotation.y=Math.PI/2+(i?.06:-.05);
+    deer.position.z=z;team.add(deer);
+    const rope=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.66,6),mat('#a63b37'));
+    rope.rotation.z=Math.PI/2;rope.position.set(-.32,.23,z);parent.add(rope);
+    const anchor=new THREE.Group();deer.add(anchor);anchor.position.set(0,.31,0);
+    anims.push(t=>{anchor.rotation.x=.04*Math.sin(t*1.1+i);deer.rotation.y=Math.PI/2+(i?.06:-.05)+.045*Math.sin(t*.9+i)});
   }
-  // 兩隻鹿之間的牽繩（同一條，掛一排小鈴鐺）
-  parent.add(tube([frontX - .08, .30, .17], [frontX - .08, .30, -.17], .006, rope));
   return team;
 }
 
-
-/* ---------- 聖誕老公公大氣球：像恐龍博物館的氣球，用繩子拴在地上、慢慢飄 ----------
-   模型是用 Blender 做的（blender/santa_balloon.py → models/santa-balloon.glb?v=6）：圓滾滾的充氣造型，面向 +z。 */
 let balloonPromise = null;
 const loadBalloon = () => balloonPromise || (balloonPromise = new GLTFLoader().loadAsync(new URL('./models/santa-balloon.glb?v=6', import.meta.url).href).then(({ scene }) => {
   scene.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });

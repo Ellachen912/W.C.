@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { PET_XMAS as PET } from './mayor_pets.js?v=n1210b';
-import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=n1210';
+import { addReindeerTeam, addSantaBalloon, softGlowTex } from './festival_mayor_extras.js?v=n1211';
 import { fillSleighGifts } from './plaza_gifts.js?v=3';
 import { addRoofSnow } from './festival_roof_snow.js?v=1';
 import { ROOT, rbox, cyl, sphere, mat, anims, canvasTex, NIGHT } from './lib.js';

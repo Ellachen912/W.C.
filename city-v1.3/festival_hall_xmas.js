@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addChristmasTrain } from './festival_hall_train.js?v=1';
 import { activeFestival } from './festival.js?v=1ef';
 import { kit } from './s1_kit.js';
 import { installChristmasLights } from './christmas_lights.js?v=19';
@@ -148,6 +149,7 @@ export function addHallChristmasTree(parent, level = 5) {
     parent, h: height, y0: .05, rot: Math.PI / 6, then: lights.apply,
   });
   tree.name = '市政廳聖誕樹';
+  addChristmasTrain(parent,x,z,level);
   // 投射範圍隨樹高調整，把暖光收在樹身與樹腳。
   lights.addProjector(parent, {
     position: [x + .38, .12, z + .90],

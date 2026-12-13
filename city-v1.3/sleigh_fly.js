@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCuteSanta } from './santa_cute.js?v=11';
-import { rigDeer, poseDeer, Reins, Bells, Moonlight, poseSantaArms } from './sleigh_anim.js?v=5';
+import { rigDeer, poseDeer, Reins, Bells, Moonlight, poseSantaArms } from './sleigh_anim.js?v=6';
 import { NIGHT } from './lib.js';
 import { santaSeason } from './santa_season.js';
 import { sleighMusic } from './ambient.js?v=sl1';
@@ -18,16 +18,18 @@ export function initSleighFlight({ scene, curB, plotPos, camera }) {
   const root = new THREE.Group(); root.visible = false; root.name = '飛天雪橇'; scene.add(root);
   const deer = [], deerInfo = {}; let SA = null, reins = null, bells = null, moon = null, mRoot = null; const hL = new THREE.Vector3(), hR = new THREE.Vector3(), hook = new THREE.Vector3();   // {mesh, pos, nor, rest, nrest, wF, wR, wk, ph}
   let ready = false, curve = null, lastKey = '';
-  new GLTFLoader().load('models/xmas/flying-sleigh.glb?v=5', gltf => {
+  Promise.all([new GLTFLoader().loadAsync('models/xmas/flying-sleigh.glb?v=5'),new GLTFLoader().loadAsync('models/xmas/flying-elk.glb?v=1')]).then(([gltf, elkModel]) => {
     const m = gltf.scene; m.scale.setScalar(SCALE); root.add(m);
-    m.traverse(o => {
-      if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.userData.noBake = true; }
-      const mm = /^D([AB])([LR])_b_/.exec(o.name);
-      if (mm && o.isMesh) {
-        const c = mm[1] === 'A' ? 1.505 : 2.86, xc = mm[2] === 'L' ? -.37 : .37, po = (mm[1] === 'A' ? 0 : .5) + (mm[2] === 'L' ? 0 : .25);
-        deer.push(rigDeer(o, c, xc, po)); deerInfo[mm[1] + mm[2]] = { c, xc, row: mm[1], phOff: po };
-      }
-    });
+    m.traverse(o=>{if(/^D[AB][LR]_/.test(o.name))o.visible=false})
+    for(let row of ['A','B'])for(let side of ['L','R']){
+      const c=row==='A'?1.505:2.86, xc=side==='L'?-.37:.37,po=(row==='A'?0:.5)+(side==='L'?0:.25)
+      deerInfo[row+side]={c,xc,row,phOff:po}
+      elkModel.scene.traverse(piece=>{
+        if(!piece.isMesh)return
+        const o=piece.clone();o.geometry=piece.geometry.clone().translate(xc,0,c)
+        o.frustumCulled=false;m.add(o);deer.push(rigDeer(o,c,xc,po))
+      })
+    }
     // 聖誕老公公：用廣場那隻可愛的（同一支程式 santa_cute.js），坐在長椅上，右手揮手
     const lin = (r, g, b, rough = .7, metal = 0) => new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace), roughness: rough, metalness: metal });
     const SM = { 'Santa warm skin': lin(.86, .53, .32, .6), 'Red velvet ribbons': lin(.86, .009, .018), 'Fresh snow': lin(.91, .95, 1, .85), 'Coal': lin(.012, .018, .018, .6), 'Champagne brass': lin(.85, .55, .15, .5, 0) };
@@ -39,7 +41,7 @@ export function initSleighFlight({ scene, curB, plotPos, camera }) {
       poseSantaArms(SA, 0); handPos(); hook.copy(hR).add(new THREE.Vector3(0, -.06, .02));
     }
     ready = true;
-  }, undefined, e => console.warn('飛天雪橇載入失敗', e));
+  }).catch(e => console.warn('飛天雪橇載入失敗', e));
 
   // 手在雪橇座標的位置（缰繩接手用）
   const tv = new THREE.Vector3();
@@ -80,7 +82,7 @@ export function initSleighFlight({ scene, curB, plotPos, camera }) {
       prevYaw = yaw; roll += ((-dy / Math.max(dt, .001)) * .35 - roll) * Math.min(1, dt * 3);
       root.rotation.set(-tan.y * .6, yaw, Math.max(-.25, Math.min(.25, roll)), 'YXZ');
       const s = Math.min(1, u * DUR / 1.5, (1 - u) * DUR / 1.5); root.scale.setScalar(Math.max(.001, s));
-      const ph = t * 6;   // 一個步伐約 1 秒（之前太快，看起來像甩腳）
+      const ph = t * 4.15;   // 一個步伐約 1 秒（之前太快，看起來像甩腳）
       for (const d of deer) poseDeer(d, ph + d.ph * .8);
       if (SA && reins) { const { kf, bw } = poseSantaArms(SA, t); handPos(); reins.update(t, ph, hL, hR, hook, kf, bw); bells.update(t, ph, NIGHT.k); moon.update(NIGHT.k); }   // 握缰繩甩一甩、偶爾揮手
     },

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 export const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const HIP = .27, KNEE = .14, NECK_Y = .55;
+const NECK_Y = .55;
 
 // ---------- 麋鹿：每個頂點依位置給權重（前腳／後腳／膝蓋／頭頸），像骨架蒙皮，接縫不會斷 ----------
 export function rigDeer(mesh, c, xc, ph) {
@@ -12,11 +12,11 @@ export function rigDeer(mesh, c, xc, ph) {
   const wF = new Float32Array(n), wR = new Float32Array(n), wk = new Float32Array(n), wH = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const y = rest[i * 3 + 1], z = rest[i * 3 + 2];
-    const h = 1 - sm(.14, .3, y);
-    const lo = 1 - sm(-.1, 0, y), fr = z > c - .07 ? 1 : 0;   // 膝蓋以下（蹄）整個一起動，不會被拉長
-    wF[i] = Math.max(h * sm(c + .0, c + .12, z), lo * fr);          // 只有前腳所在的位置會動；肚子（c-.15～c+.05）完全不動，形狀就不會被拉壞
-    wR[i] = Math.max(h * (1 - sm(c - .3, c - .16, z)), lo * (1 - fr));
-    wk[i] = 1 - sm(.1, .18, y);
+    // Blend the root into the chest/rump. Below the elbow the whole limb follows.
+    const limb = 1 - sm(.126,.354,y)
+    wF[i]=limb*sm(c-.047,c+.047,z)
+    wR[i]=limb*(1-sm(c-.27,c-.145,z))
+    wk[i]=1-sm(.009,.109,y)
     wH[i] = sm(c + .22, c + .46, z) * sm(.3, .45, y);      // 頭和脖子上半
   }
   return { mesh, pos, nor, rest, nrest, wF, wR, wk, wH, ph, c, xc };
@@ -32,33 +32,49 @@ const o2 = [0, 0];
 const rotYZ = (y, z, ang, py, pz) => { const cs = Math.cos(ang), sn = Math.sin(ang), a = y - py, b = z - pz; o2[0] = py + a * cs - b * sn; o2[1] = pz + a * sn + b * cs; };
 
 export function poseDeer(d, ph) {
-  const A = .62, AR = .56, K = .85;
-  const aF = Math.sin(ph) * A - .1, aR = -Math.sin(ph + 2.3) * AR + .12;                       // 正＝腳往後；平均往前／往後，像騰空躍起
-  const kF = .15 + K * Math.max(0, -Math.cos(ph)), kR = .15 + K * Math.max(0, Math.cos(ph + 2.3));   // 腳往前擺時膝蓋收起
+  // A suspended stride. Flexion peaks on the recovery stroke.
+  // Each joint is applied in its parent's rest space, from hoof back to shoulder.
+  const lift=.5+.5*Math.cos(ph+.42)
+  const reach=.5+.5*Math.cos(ph-1.20)
+  const aF=-.34-.46*Math.cos(ph-.67)
+  const kF=.09+.77*lift*lift
+  const aR=.14+.39*Math.cos(ph-.28)
+  const kR=.24+.42*(1-reach)
+  const hock=-.27-.52*(1-reach)
+  const fetlock=.05+.19*lift
   const st = deerState(ph);
   const head = .1 * Math.sin(ph + .4) + .03, yaw = .07 * Math.sin(ph * .5 + d.ph * 3);          // 點頭＋頭輕輕左右擺
   const { pos, nor, rest, nrest, wF, wR, wk, wH, c, xc } = d, a = pos.array, na = nor ? nor.array : null;
-  const fz = c + .1, rz = c - .38, HZ = c + .28, cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const HZ = c + .28, cy = Math.cos(yaw), sy = Math.sin(yaw);
   for (let i = 0, n = pos.count; i < n; i++) {
     let x = rest[i * 3], y = rest[i * 3 + 1], z = rest[i * 3 + 2];
     const wf = wF[i], wr = wR[i], wh = wH[i];
     let ang = 0;
-    if (wf >= .001) {                                           // 前腳／後腳各自依權重轉，交界處兩邊都只轉一部分，不會撕開
-      const ak = kF * wk[i] * wf, ah = aF * wf; ang += ak + ah;
-      rotYZ(y, z, ak, KNEE, fz); y = o2[0]; z = o2[1];
-      rotYZ(y, z, ah, HIP, fz); y = o2[0]; z = o2[1];
-    }
-    if (wr >= .001) {
-      const ak = kR * wk[i] * wr, ah = aR * wr; ang += ak + ah;
-      rotYZ(y, z, ak, KNEE, rz); y = o2[0]; z = o2[1];
-      rotYZ(y, z, ah, HIP, rz); y = o2[0]; z = o2[1];
+    if(wf>.0001 || wr>.0001){
+      const front=wf>wr, w=front?wf:wr
+      const distal=wk[i]*w
+      const hoof=(1-sm(-.126,-.055,y))*w
+      if(front){
+        rotYZ(y,z,fetlock*hoof,-.106,c+.122);y=o2[0];z=o2[1]
+        rotYZ(y,z,kF*distal,.064,c+.075);y=o2[0];z=o2[1]
+        rotYZ(y,z,aF*w,.285,c+.11);y=o2[0];z=o2[1]
+        ang=fetlock*hoof+kF*distal+aF*w
+      }else{
+        const thigh=kR*w*(1-sm(.117,.196,y))
+        rotYZ(y,z,hock*distal,.061,c-.324);y=o2[0];z=o2[1]
+        rotYZ(y,z,thigh,.158,c-.345);y=o2[0];z=o2[1]
+        rotYZ(y,z,aR*w,.302,c-.36);y=o2[0];z=o2[1]
+        ang=hock*distal+thigh+aR*w
+      }
+      // Small change in shoulder and haunch volume at the soft attachment only.
+      x+=(x-xc)*w*(1-w)*.13*(front?lift:reach)
     }
     if (wh > .001) {                                              // 頭頸：繞脖子根點頭＋轉一點點
       rotYZ(y, z, head * wh, NECK_Y, HZ); y = o2[0]; z = o2[1];
       const dx = x - xc, dz = z - HZ, yw = yaw * wh, cs = Math.cos(yw), sn = Math.sin(yw);
       x = xc + dx * cs + dz * sn; z = HZ - dx * sn + dz * cs;
     }
-    y += .016 * Math.sin(ph * 1 - (z - c) * 3) * (1 - Math.max(wf, wr));          // 背脊像波浪一樣起伏（肌肉的韻律）
+    ang+=st.pitch;y += .005 * Math.sin(ph * 1 - (z - c) * 3) * (1 - Math.max(wf, wr));          // 背脊像波浪一樣起伏（肌肉的韻律）
     rotYZ(y, z, st.pitch, .3, c); y = o2[0] + st.bob; z = o2[1];                   // 整隻鹿前後俯仰＋上下
     a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z;
     if (na) { const ny = nrest[i * 3 + 1], nz = nrest[i * 3 + 2], cs = Math.cos(ang), sn = Math.sin(ang); na[i * 3 + 1] = ny * cs - nz * sn; na[i * 3 + 2] = ny * sn + nz * cs; }
