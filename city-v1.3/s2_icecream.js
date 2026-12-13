@@ -1,7 +1,7 @@
 /* Winston City 第二階段：冰淇淋店（美食區，半格，一級，6 顆；家長 11-19 12:40「好，注意細節」）
    自己畫（素材包的 cake shop 減面後破圖、偏暗，不用）。
    配色：淡粉灰泥牆（淡淡斑駁紋）＋薄荷綠門窗木框＋奶油白線腳；不刺眼的低彩度。
-   造型：單層小店＋白色女兒牆平屋頂（屋頂上一大杯冰淇淋：格紋餅乾杯、四球三種口味、滴下來的奶油、彩色糖粒、紅櫻桃）；
+   造型：單層小店＋白色女兒牆平屋頂（屋頂斜放一支大型冰淇淋：格紋尖底甜筒、四球三種口味、滴下來的奶油、彩色糖粒、紅櫻桃）；
          左邊大展示櫥窗（裡面冰櫃一排 8 桶不同顏色的冰淇淋＋價格小牌）、右邊薄荷綠木門（上半玻璃）；
          粉白條紋圓弧波浪邊遮雨棚；壁燈、窗台花箱；門口兩組小圓桌、一台冰淇淋推車（陽傘）、立牌；淺色石板地。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
@@ -21,9 +21,21 @@ const wallMat=(w,h)=>{ const t=wallTex.clone(); t.needsUpdate=true; t.repeat.set
 const paveTex=rectTex(256,256,(g,W,H)=>{ g.fillStyle='#c9c0b2'; g.fillRect(0,0,W,H); const C=['#e6e0d6','#ded7cb','#ebe6dd','#d8d0c3'];
   for(let j=0;j<4;j++) for(let i=0;i<4;i++){ g.fillStyle=C[(i*3+j)%4]; g.fillRect(i*64+1.5,j*64+1.5,61,61); }
   g.fillStyle='rgba(233,195,196,.55)'; for(let j=0;j<4;j++) for(let i=0;i<4;i++) if((i+j)%2===0){ g.beginPath(); g.moveTo(i*64+32,j*64+22); g.lineTo(i*64+42,j*64+32); g.lineTo(i*64+32,j*64+42); g.lineTo(i*64+22,j*64+32); g.fill(); } });   // 淡粉色小菱形
-const coneTex=rectTex(128,128,(g,W,H)=>{ g.fillStyle=CONE; g.fillRect(0,0,W,H); g.strokeStyle=CONE2; g.lineWidth=5;
-  for(let i=-W;i<2*W;i+=22){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+W,H); g.stroke(); g.beginPath(); g.moveTo(i,H); g.lineTo(i+W,0); g.stroke(); }
-  g.fillStyle='rgba(255,230,180,.35)'; for(let i=-W;i<2*W;i+=22) for(let j=0;j<H;j+=22){} });
+// 展開錐面後繪製雙向壓紋，靠近尖端逐漸收攏。
+const coneTex=rectTex(512,256,(g,W,H)=>{
+  g.fillStyle='#d68a3c';g.fillRect(0,0,W,H);
+  for(const [width,color,offset] of [[8,'#ac5b26',2],[6,'#efab56',0],[2,'#ffe1a1',-2]]){
+    g.strokeStyle=color;g.lineWidth=width;
+    for(let i=-8;i<24;i++)for(const dir of [-1,1]){
+      g.beginPath();
+      for(let y=0;y<=H;y+=2){
+        const u=i*W/16+dir*68*Math.log(1+y/85)+offset;
+        g.lineTo(u,y);
+      }
+      g.stroke();
+    }
+  }
+});
 function halfPad(inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s=new THREE.Shape(); const hw=z=>R-(z-oz)/(Hh/2)*(R/2);
   const z0=oz+inset, z1=oz+Hh/2-inset; [[-(hw(z0)-inset),z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-(hw(z1)-inset),z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
   const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); g.rotateX(-Math.PI/2);
@@ -43,16 +55,21 @@ const SCOOP=['#f4c6cf','#c9e3c8','#f1e3b8','#d9c2e6','#8a5a44','#f6efe2','#f2b8a
 function scoop(x,y,z,r,c,parent){ const s=sphere(r,mat(c,{roughness:.55}),x,y,z,{},parent); s.scale.set(1,.88,1);
   for(let i=0;i<9;i++){ const a=i/9*Math.PI*2+rnd()*.3, d=add(new THREE.Mesh(new THREE.CapsuleGeometry(r*.13,r*(.15+rnd()*.25),3,6),mat(c,{roughness:.55})),parent); d.position.set(x+Math.cos(a)*r*.9,y-r*.45,z+Math.sin(a)*r*.9); }
   const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r*.9,r*.16,8,24),mat(c,{roughness:.55})),parent); rim.rotation.x=Math.PI/2; rim.position.set(x,y-r*.38,z); }
-// 格紋餅乾杯、草莓、薄荷及巧克力淋醬香草球
+// 格紋尖底甜筒、草莓、薄荷及巧克力淋醬香草球
 function bigCone(x,y,z){
   const g=grp(x,y,z); g.userData.foodSign=1;
   const mesh=(geo,c,x,y,z)=>{
     const m=add(new THREE.Mesh(geo,c.isMaterial?c:mat(c)),g);
     m.position.set(x,y,z);return m;
   };
-  const waffle=new THREE.MeshStandardMaterial({map:coneTex});
-  mesh(new THREE.CylinderGeometry(.68,.49,.34,24),waffle,0,.17,0);
-  mesh(new THREE.TorusGeometry(.666,.037,5,24),CONE,0,.326,0).rotation.x=Math.PI/2;
+  // 甜筒斜放在屋頂上，筒口包住冰球，尖端朝右。
+  const cone=grp(x+.624,y+.362,z-.049);
+  cone.userData.foodSign=1;
+  cone.rotation.z=1.08;
+  const shell=add(new THREE.Mesh(new THREE.CylinderGeometry(.565,.016,1.54,32),new THREE.MeshStandardMaterial({map:coneTex,roughness:.84})),cone);
+  const rim=add(new THREE.Mesh(new THREE.TorusGeometry(.56,.037,7,32),mat('#f4b665')),cone);
+  rim.rotation.x=Math.PI/2;rim.position.y=.766;
+  g.position.x-=.565;g.position.y+=.074;
   // 共享一圈頂點做出長短不同、底端圓潤的滴痕
   function melt(cx,cy,cz,r,color,cap=false){
     const pos=[],idx=[],n=48;
@@ -71,7 +88,7 @@ function bigCone(x,y,z){
     mesh(geo,mat(color,{roughness:.38,side:THREE.DoubleSide}),cx,cy,cz);
   }
   const candy=['#fc506e','#ffcc46','#64cdda','#fff4da','#bf7dda'];
-  for(const [cx,cy,cz,r,c] of [[-.41,.447,.088,.397,'#ff98b1'],[.251,.442,.135,.388,'#8addbb'],[-.16,.623,-.264,.372,'#ffb0ba'],[.348,.793,-.057,.374,'#ffe5ac']]){
+  for(const [cx,cy,cz,r,c] of [[-.41,.447,.088,.397,'#ff98b1'],[.184,.423,.181,.388,'#8addbb'],[-.16,.623,-.264,.372,'#ffb0ba'],[.348,.867,-.057,.374,'#ffe5ac']]){
     mesh(new THREE.SphereGeometry(r,16,10),c,cx,cy,cz);
     melt(cx,cy,cz,r,c);
     if(c==='#ffe5ac')melt(cx,cy,cz,r,'#783d31',true);
@@ -81,8 +98,8 @@ function bigCone(x,y,z){
       t.rotation.y=-a+Math.PI/2;
     }
   }
-  mesh(new THREE.SphereGeometry(.122,12,8),'#dc263e',.411,1.226,-.07);
-  const stem=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.42,1.32,-.07),new THREE.Vector3(.48,1.47,-.07),new THREE.Vector3(.66,1.465,-.07));
+  mesh(new THREE.SphereGeometry(.122,12,8),'#dc263e',.411,1.30,-.07);
+  const stem=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.42,1.394,-.07),new THREE.Vector3(.48,1.544,-.07),new THREE.Vector3(.66,1.539,-.07));
   mesh(new THREE.TubeGeometry(stem,6,.012,5),'#67532b',0,0,0);
   return g;
 }
@@ -132,7 +149,7 @@ function icecream(){ seed=5; halfPad();
   // 平屋頂：奶油白女兒牆＋一圈線腳＋屋頂上的大甜筒
   const top=Y+.14+h; rbox(W+.16,.08,D+.16,TRIM,cx,top,cz,.01); rbox(W+.06,.22,D+.06,wallMat(W,.3),cx,top+.08,cz,.01); rbox(W+.14,.06,D+.14,TRIM,cx,top+.3,cz,.01);
   for(let i=0;i<12;i++) rbox(.06,.04,.04,TRIM,cx-W/2+.12+i*(W-.24)/11,top+.04,fz+.1,.004);         // 簷下小齒飾
-  bigCone(cx,top+.36,cz+.045).scale.x=1.22;
+  bigCone(cx,top+.36,cz+.045);
   showcase(cx-.45,Y+.42,fz+.01,1.35,.78);
   door(cx+.85,Y+.14,fz+.01);
   awning(W-.1,cx,Y+1.42,fz+.04,.62);
@@ -147,4 +164,4 @@ function icecream(){ seed=5; halfPad();
   for(const [x,z] of [[-2.35,.35],[2.55,.0]]){ cyl(.13,.1,.22,'#d9cfc0',x,.09,z,12); sphere(.16,mat('#7cae6a',{flatShading:true}),x,.42,z); for(let i=0;i<4;i++) sphere(.035,'#f4c6cf',x+Math.cos(i*1.6)*.12,.48,z+Math.sin(i*1.6)*.12); }
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
-export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.54];
+export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.69];
