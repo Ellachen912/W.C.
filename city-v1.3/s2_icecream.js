@@ -1,7 +1,7 @@
 /* Winston City 第二階段：冰淇淋店（美食區，半格，一級，6 顆；家長 11-19 12:40「好，注意細節」）
    自己畫（素材包的 cake shop 減面後破圖、偏暗，不用）。
    配色：淡粉灰泥牆（淡淡斑駁紋）＋薄荷綠門窗木框＋奶油白線腳；不刺眼的低彩度。
-   造型：單層小店＋白色女兒牆平屋頂（屋頂上一支大甜筒：格紋餅乾杯、三球不同口味、滴下來的奶油、彩色糖粒、紅櫻桃）；
+   造型：單層小店＋白色女兒牆平屋頂（屋頂上一大杯冰淇淋：格紋餅乾杯、四球三種口味、滴下來的奶油、彩色糖粒、紅櫻桃）；
          左邊大展示櫥窗（裡面冰櫃一排 8 桶不同顏色的冰淇淋＋價格小牌）、右邊薄荷綠木門（上半玻璃）；
          粉白條紋圓弧波浪邊遮雨棚；壁燈、窗台花箱；門口兩組小圓桌、一台冰淇淋推車（陽傘）、立牌；淺色石板地。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
@@ -43,17 +43,49 @@ const SCOOP=['#f4c6cf','#c9e3c8','#f1e3b8','#d9c2e6','#8a5a44','#f6efe2','#f2b8a
 function scoop(x,y,z,r,c,parent){ const s=sphere(r,mat(c,{roughness:.55}),x,y,z,{},parent); s.scale.set(1,.88,1);
   for(let i=0;i<9;i++){ const a=i/9*Math.PI*2+rnd()*.3, d=add(new THREE.Mesh(new THREE.CapsuleGeometry(r*.13,r*(.15+rnd()*.25),3,6),mat(c,{roughness:.55})),parent); d.position.set(x+Math.cos(a)*r*.9,y-r*.45,z+Math.sin(a)*r*.9); }
   const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r*.9,r*.16,8,24),mat(c,{roughness:.55})),parent); rim.rotation.x=Math.PI/2; rim.position.set(x,y-r*.38,z); }
-/* 屋頂上的大甜筒：格紋餅乾杯＋三球＋糖粒＋櫻桃 */
-function bigCone(x,y,z){ const g=grp(x,y,z); g.userData.foodSign=1;   /* 12-10 家長：食物招牌晚上自己亮（night_glow.js） */ 
-  rbox(.22,.06,.22,TRIM,0,0,0,.01,g); rbox(.06,.18,.06,DARK,0,.06,0,.004,g);   // 底座＋支柱
-  const c=add(new THREE.Mesh(new THREE.ConeGeometry(.3,.95,24,1,true),new THREE.MeshStandardMaterial({map:coneTex,roughness:.75,side:THREE.DoubleSide})),g); c.rotation.x=Math.PI; c.position.y=.18+.475;
-  const lip=add(new THREE.Mesh(new THREE.TorusGeometry(.3,.04,8,28),mat(CONE2)),g); lip.rotation.x=Math.PI/2; lip.position.y=1.13;
-  scoop(-.12,1.27,.04,.24,'#f4c6cf',g); scoop(.14,1.26,-.04,.23,'#c9e3c8',g); scoop(.01,1.56,.0,.23,'#f1e3b8',g);
-  const SC=['#e5484d','#5b8fe0','#ffd23a','#5bbf6a','#ffffff','#9b6ad1'];
-  for(let i=0;i<40;i++){ const th=rnd()*Math.PI*2, ph=rnd()*1.1, r=.23, cx=0, cy=1.56, cz=0; const sp=add(new THREE.Mesh(new THREE.CapsuleGeometry(.008,.025,2,4),mat(SC[i%6])),g);
-    sp.position.set(cx+Math.cos(th)*Math.sin(ph)*r,cy+Math.cos(ph)*r*.88,cz+Math.sin(th)*Math.sin(ph)*r); sp.rotation.set(rnd()*3,rnd()*3,rnd()*3); }
-  sphere(.06,mat('#c8242c',{roughness:.3}),0,1.82,0,{},g); const st=cyl(.006,.006,.12,'#5a7a3a',.02,1.86,0,4,g); st.rotation.z=-.4;
-  return g; }
+// 格紋餅乾杯、草莓、薄荷及巧克力淋醬香草球
+function bigCone(x,y,z){
+  const g=grp(x,y,z); g.userData.foodSign=1;
+  const mesh=(geo,c,x,y,z)=>{
+    const m=add(new THREE.Mesh(geo,c.isMaterial?c:mat(c)),g);
+    m.position.set(x,y,z);return m;
+  };
+  const waffle=new THREE.MeshStandardMaterial({map:coneTex});
+  mesh(new THREE.CylinderGeometry(.68,.49,.34,24),waffle,0,.17,0);
+  mesh(new THREE.TorusGeometry(.666,.037,5,24),CONE,0,.326,0).rotation.x=Math.PI/2;
+  // 共享一圈頂點做出長短不同、底端圓潤的滴痕
+  function melt(cx,cy,cz,r,color,cap=false){
+    const pos=[],idx=[],n=48;
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n;
+      const drip=Math.pow(.5+.5*Math.cos(6*a+cx*8),6)*(.46+.26*Math.cos(3*a+.35));
+      const rings=cap?[[0,1.02],[.52,.88],[.79,.623],[.87+drip*.19,.54-drip*.75],[.76,.47-drip*.75]]:
+        [[.8,.07],[1.01,.01],[1.054,-.105-drip],[.986,-.18-drip],[.78,-.115-drip]];
+      rings.forEach(([w,h],j)=>{
+        pos.push(r*w*Math.sin(a),r*h,r*w*Math.cos(a));
+        if(j){const u=i*5+j,v=((i+1)%n)*5+j;idx.push(u-1,u,v,v,v-1,u-1)}
+      });
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    mesh(geo,mat(color,{roughness:.38,side:THREE.DoubleSide}),cx,cy,cz);
+  }
+  const candy=['#fc506e','#ffcc46','#64cdda','#fff4da','#bf7dda'];
+  for(const [cx,cy,cz,r,c] of [[-.41,.447,.088,.397,'#ff98b1'],[.251,.442,.135,.388,'#8addbb'],[-.16,.623,-.264,.372,'#ffb0ba'],[.348,.793,-.057,.374,'#ffe5ac']]){
+    mesh(new THREE.SphereGeometry(r,16,10),c,cx,cy,cz);
+    melt(cx,cy,cz,r,c);
+    if(c==='#ffe5ac')melt(cx,cy,cz,r,'#783d31',true);
+    for(let i=0;i<11;i++){
+      const a=i*2.4,b=.32+i%4*.28;
+      const t=mesh(new THREE.BoxGeometry(.064,.019,.022),candy[i%5],cx+r*Math.cos(a)*Math.sin(b),cy+r*Math.cos(b),cz+r*Math.sin(a)*Math.sin(b));
+      t.rotation.y=-a+Math.PI/2;
+    }
+  }
+  mesh(new THREE.SphereGeometry(.122,12,8),'#dc263e',.411,1.226,-.07);
+  const stem=new THREE.QuadraticBezierCurve3(new THREE.Vector3(.42,1.32,-.07),new THREE.Vector3(.48,1.47,-.07),new THREE.Vector3(.66,1.465,-.07));
+  mesh(new THREE.TubeGeometry(stem,6,.012,5),'#67532b',0,0,0);
+  return g;
+}
 /* 大展示櫥窗：木框＋玻璃＋裡面冰櫃一排 8 桶 */
 function showcase(x,y,z,w,h){ const g=grp(x,y,z);   // 往外凸出的展示窗：後面暖光、中間冰櫃、前面透明玻璃、四邊薄荷綠木框
   const D=.3; rbox(w,h,.02,mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.35}),0,.05,.01,.004,g);
@@ -100,7 +132,7 @@ function icecream(){ seed=5; halfPad();
   // 平屋頂：奶油白女兒牆＋一圈線腳＋屋頂上的大甜筒
   const top=Y+.14+h; rbox(W+.16,.08,D+.16,TRIM,cx,top,cz,.01); rbox(W+.06,.22,D+.06,wallMat(W,.3),cx,top+.08,cz,.01); rbox(W+.14,.06,D+.14,TRIM,cx,top+.3,cz,.01);
   for(let i=0;i<12;i++) rbox(.06,.04,.04,TRIM,cx-W/2+.12+i*(W-.24)/11,top+.04,fz+.1,.004);         // 簷下小齒飾
-  bigCone(cx+.35,top+.36,cz+.05).scale.setScalar(.62);
+  bigCone(cx,top+.36,cz+.045).scale.x=1.22;
   showcase(cx-.45,Y+.42,fz+.01,1.35,.78);
   door(cx+.85,Y+.14,fz+.01);
   awning(W-.1,cx,Y+1.42,fz+.04,.62);
@@ -115,4 +147,4 @@ function icecream(){ seed=5; halfPad();
   for(const [x,z] of [[-2.35,.35],[2.55,.0]]){ cyl(.13,.1,.22,'#d9cfc0',x,.09,z,12); sphere(.16,mat('#7cae6a',{flatShading:true}),x,.42,z); for(let i=0;i<4;i++) sphere(.035,'#f4c6cf',x+Math.cos(i*1.6)*.12,.48,z+Math.sin(i*1.6)*.12); }
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
-export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.2];
+export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.54];
