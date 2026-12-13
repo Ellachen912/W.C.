@@ -2,13 +2,13 @@ import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import * as L from './lib.js';
 
-export const TEA_COLORS={wall:'#ffe7bd',frame:'#874526',cream:'#f5ead6',tea:'#c79f7c',pearl:'#321919'};
+export const TEA_COLORS={wall:'#ffe7bd',frame:'#ae643b',cream:'#fff5dc',tea:'#c79f7c',pearl:'#321919'};
 const {wall,frame,cream,tea,pearl}=TEA_COLORS;
 const {rbox,cyl,mat,add}=L;
 const glass=mat('#c5e4ed',{transparent:true,opacity:.44,depthWrite:false,roughness:.42});
 
 const wallTiles=L.canvasTex((ctx,size)=>{
-  ctx.fillStyle='#dfb987';
+  ctx.fillStyle='#f2d18f';
   ctx.fillRect(0,0,size,size);
   const shades=[wall,'#ffe2b3','#fff1cf','#ffe8c8'];
   const w=size/4,h=size/6;
@@ -88,7 +88,7 @@ function rooftopCup(){
   cyl(.565,.57,.035,'#bd7038',0,1.175,0,24,cup);
   for(let i=0;i<6;i++)rbox(.201,.14,.211,mat('#fffbe9',{transparent:true,opacity:.71}),.37*Math.sin(i*1.047),1.19,.37*Math.cos(i*1.047),0,cup).rotation.set(.12,i,.18);
   const pivot=new THREE.Group();cup.add(pivot);pivot.position.y=1.18;
-  const straw=cyl(.077,.077,.67,'#a5512d',0,0,0,12,pivot);
+  const straw=cyl(.077,.077,.67,'#f55f65',0,0,0,12,pivot);
   cyl(.056,.056,.006,pearl,0,.67,0,12,pivot);
   pivot.rotation.z=-.21;
   let elapsed=3;
@@ -124,32 +124,36 @@ function bubbleTea(){
   for(const side of [-1,1]) rbox(.14,1.15,1.40,sideTiles,side*1.32,.16,-.45,.048);
   rbox(2.78,.24,.15,tileWall(2.78,.24),0,1.07,.225,0);
   rbox(2.86,.065,1.53,cream,0,1.305,-.45,.030);
-  rbox(2.96,.064,1.59,frame,0,1.365,-.45,0);
-  rbox(2.79,.018,1.39,'#f4cd91',0,1.429,-.45,0);
-  for(const x of [-1.08,-.43,.94,1.30]) rbox(.086,.91,.083,frame,x,.18,.25,0);
+  rbox(2.96,.064,1.59,"#3fa993",0,1.365,-.45,0);
+  rbox(2.79,.018,1.39,'#94dfc7',0,1.429,-.45,0);
+  for(const x of [-1.08,-.43,.94,1.30]) rbox(.086,.91,.083,"#49bba6",x,.18,.25,0);
   rbox(.57,.83,.075,glass,-.76,.20,.25,0);
+  rbox(.55,.425,.025,"#87dac7",-.76,.221,.296,0);
   rbox(.49,.035,.025,frame,-.76,.66,.297,.008);
   rbox(.026,.13,.028,cream,-.56,.49,.311,.008);
   rbox(.58,.044,.19,cream,-.76,.105,.34,.022);
   rbox(1.39,.053,.23,cream,.255,.621,.33,.024);
   for(const x of [-.24,.73]) rbox(.095,.12,.14,frame,x,.513,.27,.017);
-  rbox(1.33,.38,.27,'#b77143',.245,.17,-.77,0);
+  rbox(1.33,.38,.27,'#61c6ae',.245,.17,-.77,0);
   rbox(1.39,.043,.30,cream,.245,.54,-.77,.018);
   for(const x of [-.07,.26,.59]){
     rbox(.15,.04,.15,'#a0afb3',x,.58,-.74,.013);
     cyl(.064,.060,.14,glass,x,.62,-.74,12);
     cyl(.069,.069,.022,cream,x,.76,-.74,12);
   }
+  rbox(1.353,.426,.088,'#70d8c1',.255,.192,.216,0);
+  rbox(1.356,.052,.093,'#ffba49',.255,.222,.223,0);
   shopSign('boba',-.08,1.2,.32,1.2);   // 招牌（12-02 商標）
+  const stripe=i=>[cream,'#ff8274',cream,'#ffca48',cream,'#54cbb5',cream,'#ff8274',cream][i];
   for(let i=0;i<9;i++){
-    const piece=rbox(.318,.045,.45,i%2===0?cream:'#d99049',-1.27+i*.318,.986,.50,0);
+    const piece=rbox(.318,.045,.45,stripe(i),-1.27+i*.318,.986,.50,0);
     piece.rotation.x=.09;
   }
-  rbox(2.88,.071,.041,frame,0,.956,.72,.014);
+  rbox(2.88,.071,.041,"#ffd263",0,.956,.72,.014);
   for(const x of [-1.18,1.18]) cyl(.025,.025,.84,frame,x,.109,.70,8);
   // 奶油波浪簷、黑糖滴紋
   for(let i=-4;i<=4;i++){
-    const scallop=cyl(.157,.157,.052,i%2===0?cream:'#d99049',i*.318,.867,.719,12);
+    const scallop=cyl(.157,.157,.052,stripe(i+4),i*.318,.867,.719,12);
     scallop.rotation.x=Math.PI/2;scallop.scale.z=.57;
   }
   for(const side of [-1,1]){
@@ -159,7 +163,7 @@ function bubbleTea(){
     const bulb=add(new THREE.Mesh(new THREE.SphereGeometry(.089,10,7),mat('#ffdf90',{emissive:0xffaa39,emissiveIntensity:.47})));
     bulb.position.set(side*1.18,.664,.69);
     const x=side*1.58;
-    cyl(.105,.154,.191,frame,x,.103,1.041,10);
+    cyl(.105,.154,.191,"#ffab54",x,.103,1.041,10);
     const stool=add(new THREE.Mesh(new THREE.SphereGeometry(.169,12,8),mat(pearl,{roughness:.25})));
     stool.position.set(x,.305,1.041);stool.scale.y=.68;
   }
@@ -180,7 +184,7 @@ function bubbleTea(){
   add(new THREE.Mesh(new THREE.TubeGeometry(path,16,.033,6),mat(frame)));
   menu();
   for(const x of [-1.87,1.79]){
-    cyl(.17,.135,.18,'#b97447',x,.10,.26,10);
+    cyl(.17,.135,.18,'#ff8467',x,.10,.26,10);
     const previous=L.ROOT;
     const leaves=new THREE.Group();
     leaves.position.y=.20;
