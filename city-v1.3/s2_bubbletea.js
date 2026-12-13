@@ -5,29 +5,6 @@ import * as L from './lib.js';
 export const TEA_COLORS={wall:'#ffe7bd',frame:'#ae643b',cream:'#fff5dc',tea:'#c79f7c',pearl:'#321919'};
 const {wall,frame,cream,tea,pearl}=TEA_COLORS;
 const {rbox,cyl,mat,add}=L;
-const glass=mat('#c5e4ed',{transparent:true,opacity:.44,depthWrite:false,roughness:.42});
-
-const wallTiles=L.canvasTex((ctx,size)=>{
-  ctx.fillStyle='#f2d18f';
-  ctx.fillRect(0,0,size,size);
-  const shades=[wall,'#ffe2b3','#fff1cf','#ffe8c8'];
-  const w=size/4,h=size/6;
-  for(let row=0;row<6;row++) for(let col=-1;col<4;col++){
-    const x=col*w+(row%2)*w/2;
-    const y=row*h;
-    ctx.fillStyle=shades[(row*3+col+4)%4];
-    ctx.fillRect(x+2,y+2,w-4,h-4);
-    ctx.fillStyle='#fff7dc';
-    ctx.fillRect(x+3,y+3,w-6,2);
-  }
-},256);
-function tileWall(width,height){
-  const map=wallTiles.clone();
-  map.repeat.set(width*1.12,height*1.36);
-  map.needsUpdate=true;
-  return new THREE.MeshStandardMaterial({map,roughness:.9});
-}
-
 function paving(){
   const radius=4.2,h=Math.sqrt(3)*radius,offset=-h*.24,inset=.18;
   const back=offset+inset,front=offset+h/2-inset;
@@ -68,9 +45,9 @@ const milk=L.canvasTex((c,n)=>{
 },512);
 function rooftopCup(){
   const cup=add(new THREE.Group());
-  cup.position.set(.22,1.48,-.46);cup.rotation.z=-.115;
+  cup.position.set(0,1.519,-.21);cup.scale.setScalar(.81);cup.rotation.z=-.047;
   cup.userData.foodSign=1;cup.userData.moving=true;
-  cyl(.44,.48,.09,frame,0,1.445,-.46,20);
+
   cyl(.595,.414,1.14,new THREE.MeshStandardMaterial({map:milk,roughness:.37}),0,0,0,28,cup);
   const beads=new THREE.InstancedMesh(new THREE.SphereGeometry(.079,7,5),mat(pearl,{roughness:.26}),34);
   cup.add(beads);
@@ -86,11 +63,24 @@ function rooftopCup(){
   stir(0);
   cyl(.619,.62,.06,cream,0,1.115,0,28,cup);
   cyl(.565,.57,.035,'#bd7038',0,1.175,0,24,cup);
-  for(let i=0;i<6;i++)rbox(.201,.14,.211,mat('#fffbe9',{transparent:true,opacity:.71}),.37*Math.sin(i*1.047),1.19,.37*Math.cos(i*1.047),0,cup).rotation.set(.12,i,.18);
+  const curl=[];
+  for(let i=0;i<=64;i++){
+    const u=i/64,a=u*17;
+    curl.push(new THREE.Vector3(.49*(1-u)*Math.cos(a),1.2+.47*u+.09*u**8,.49*(1-u)*Math.sin(a)));
+  }
+  const swirl=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curl),68,.134,8);
+  const pos=swirl.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const u=Math.floor(i/9)/68,v=new THREE.Vector3().fromBufferAttribute(pos,i).lerp(swirl.parameters.path.getPointAt(u),u**8);
+    pos.setXYZ(i,v.x,v.y,v.z);
+  }
+  add(new THREE.Mesh(swirl,mat('#fff3dc')),cup);
+  cyl(.47,.56,.18,'#fff1db',0,1.17,0,24,cup);
   const pivot=new THREE.Group();cup.add(pivot);pivot.position.y=1.18;
-  const straw=cyl(.077,.077,.67,'#f55f65',0,0,0,12,pivot);
+  const straw=cyl(.077,.077,.67,'#e6a18a',0,0,0,12,pivot);
   cyl(.056,.056,.006,pearl,0,.67,0,12,pivot);
-  pivot.rotation.z=-.21;
+  pivot.position.x=.265;pivot.rotation.z=-.27;
+  for(let j=0;j<4;j++)cyl(.078,.078,.082,cream,0,.08+j*.16,0,12,pivot);
   let elapsed=3;
   cup.userData.stirTea=()=>{elapsed=0};
   L.anims.push((t,dt)=>{
@@ -116,84 +106,151 @@ function menu(){
   board.position.set(-1.27,.388,1.11);
 }
 
+
+const vanilla='#fff1d5', oak='#a56848', mint='#87bba7', rose='#ebaa9c', brass='#d99b56';
+function orb(x,y,z,r,c,sy=1){
+  const m=add(new THREE.Mesh(new THREE.SphereGeometry(r,10,7),c.isMaterial?c:mat(c)));
+  m.position.set(x,y,z);m.scale.y=sy;return m;
+}
+function line(pts,r,c){
+  add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),pts.length*2,r,6),mat(c)));
+}
+function icing(x,y,z,w){
+  const shape=new THREE.Shape();shape.moveTo(-w/2,.08);shape.lineTo(w/2,.08);
+  const n=Math.round(w/.18),d=w/n;
+  shape.lineTo(w/2,0);
+  for(let j=0;j<n;j++){
+    const a=w/2-j*d,h=j%4===1?.163:.05+.03*Math.sin(j*7);
+    shape.bezierCurveTo(a-d*.38,.008,a-d*.19,-h,a-d*.5,-h);
+    shape.bezierCurveTo(a-d*.81,-h,a-d*.62,.008,a-d,0);
+  }
+  shape.closePath();
+  const m=add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.047,curveSegments:3,bevelSize:.009,bevelThickness:.012,bevelSegments:1}),mat('#fff7e5')));
+  m.position.set(x,y,z);
+}
+function sign(){
+  const cv=document.createElement('canvas');cv.width=768;cv.height=192;
+  const c=cv.getContext('2d');c.textAlign='center';c.lineJoin='round';
+  for(const [word,font,y] of [['BOBA TEA','900 103px sans-serif',96],['珍 珠 奶 茶','bold 62px sans-serif',171]]){
+    c.font=font;c.strokeStyle='#77432c';c.lineWidth=14;c.strokeText(word,384,y);c.fillStyle='#fff5d7';c.fillText(word,384,y);
+  }
+  const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;
+  rbox(1.62,.405,.108,oak,0,1.258,.484,.049);
+  rbox(1.57,.364,.102,'#f4c792',0,1.279,.514,.048);
+  add(new THREE.Mesh(new THREE.PlaneGeometry(1.33,.352),new THREE.MeshBasicMaterial({map,transparent:true}))).position.set(0,1.465,.573);
+  for(const x of [-.699,.699])orb(x,1.46,.58,.054,pearl);
+}
 function bubbleTea(){
   paving();
-  rbox(2.87,.10,1.53,'#bd895c',0,.084,-.45,0);
-  const backTiles=tileWall(2.78,1.15), sideTiles=tileWall(1.40,1.15);
-  rbox(2.78,1.15,.13,backTiles,0,.16,-1.14,0);
-  for(const side of [-1,1]) rbox(.14,1.15,1.40,sideTiles,side*1.32,.16,-.45,.048);
-  rbox(2.78,.24,.15,tileWall(2.78,.24),0,1.07,.225,0);
-  rbox(2.86,.065,1.53,cream,0,1.305,-.45,.030);
-  rbox(2.96,.064,1.59,"#3fa993",0,1.365,-.45,0);
-  rbox(2.79,.018,1.39,'#94dfc7',0,1.429,-.45,0);
-  for(const x of [-1.08,-.43,.94,1.30]) rbox(.086,.91,.083,"#49bba6",x,.18,.25,0);
-  rbox(.57,.83,.075,glass,-.76,.20,.25,0);
-  rbox(.55,.425,.025,"#87dac7",-.76,.221,.296,0);
-  rbox(.49,.035,.025,frame,-.76,.66,.297,.008);
-  rbox(.026,.13,.028,cream,-.56,.49,.311,.008);
-  rbox(.58,.044,.19,cream,-.76,.105,.34,.022);
-  rbox(1.39,.053,.23,cream,.255,.621,.33,.024);
-  for(const x of [-.24,.73]) rbox(.095,.12,.14,frame,x,.513,.27,.017);
-  rbox(1.33,.38,.27,'#61c6ae',.245,.17,-.77,0);
-  rbox(1.39,.043,.30,cream,.245,.54,-.77,.018);
-  for(const x of [-.07,.26,.59]){
-    rbox(.15,.04,.15,'#a0afb3',x,.58,-.74,.013);
-    cyl(.064,.060,.14,glass,x,.62,-.74,12);
-    cyl(.069,.069,.022,cream,x,.76,-.74,12);
-  }
-  rbox(1.353,.426,.088,'#70d8c1',.255,.192,.216,0);
-  rbox(1.356,.052,.093,'#ffba49',.255,.222,.223,0);
-  shopSign('boba',-.08,1.2,.32,1.2);   // 招牌（12-02 商標）
-  const stripe=i=>[cream,'#ff8274',cream,'#ffca48',cream,'#54cbb5',cream,'#ff8274',cream][i];
-  for(let i=0;i<9;i++){
-    const piece=rbox(.318,.045,.45,stripe(i),-1.27+i*.318,.986,.50,0);
-    piece.rotation.x=.09;
-  }
-  rbox(2.88,.071,.041,"#ffd263",0,.956,.72,.014);
-  for(const x of [-1.18,1.18]) cyl(.025,.025,.84,frame,x,.109,.70,8);
-  // 奶油波浪簷、黑糖滴紋
-  for(let i=-4;i<=4;i++){
-    const scallop=cyl(.157,.157,.052,stripe(i+4),i*.318,.867,.719,12);
-    scallop.rotation.x=Math.PI/2;scallop.scale.z=.57;
-  }
+  rbox(3.94,.124,1.72,'#d09c74',0,.088,-.57,.046);
+  rbox(3.68,1.22,.19,oak,0,.188,-1.263,0);
+  const glow=mat('#ffda95',{emissive:0xffbd66,emissiveIntensity:.28});
+  rbox(1.82,.93,.066,glow,0,.329,-.828,0);
   for(const side of [-1,1]){
-    rbox(.63,.061,.046,'#754025',side*1.12,1.36,.358,0);
-    for(let i=0;i<3;i++)rbox(.08,[.106,.19,.13][i],.053,'#754025',side*(.902+i*.19),[1.277,1.193,1.253][i],.357,.034);
-    cyl(.023,.023,.206,frame,side*1.18,.698,.69,6);
-    const bulb=add(new THREE.Mesh(new THREE.SphereGeometry(.089,10,7),mat('#ffdf90',{emissive:0xffaa39,emissiveIntensity:.47})));
-    bulb.position.set(side*1.18,.664,.69);
-    const x=side*1.58;
-    cyl(.105,.154,.191,"#ffab54",x,.103,1.041,10);
-    const stool=add(new THREE.Mesh(new THREE.SphereGeometry(.169,12,8),mat(pearl,{roughness:.25})));
-    stool.position.set(x,.305,1.041);stool.scale.y=.68;
+    const x=side*1.393;
+    rbox(1.004,2.077,1.573,'#ffe2bf',x,.188,-.557,.065);
+    for(const y of [.21,1.26,2.217])rbox(1.072,.087,1.656,oak,x,y,-.557,.032);
+    rbox(1.091,.085,1.695,vanilla,x,2.295,-.557,.036);
+    icing(x,2.31,.332,1.079);
+    for(const dx of [-.225,.225]){
+      const u=x+dx;
+      rbox(.364,.397,.068,oak,u,1.581,.242,.019);
+      rbox(.307,.374,.052,glow,u,1.607,.277,0);
+      for(const [r,col,z] of [[.182,oak,.274],[.154,glow,.306]]){
+        const m=add(new THREE.Mesh(new THREE.CircleGeometry(r,14,0,Math.PI),col.isMaterial?col:mat(col)));m.position.set(u,1.978,z);
+      }
+      rbox(.024,.508,.027,vanilla,u,1.61,.313,0);rbox(.32,.023,.027,vanilla,u,1.933,.315,0);
+      rbox(.397,.105,.157,'#ca805f',u,1.544,.331,.019);
+      for(let j=-1;j<=1;j++){orb(u+j*.101,1.66,.36,.074,'#789654',.74);orb(u+j*.101,1.701,.397,.034,j?rose:vanilla)}
+    }
+    rbox(.72,.882,.074,side<0?mint:oak,x,.214,.239,.036);
+    rbox(.57,.579,.034,glow,x,.466,.289,.016);
+    rbox(.031,.595,.034,vanilla,x,.461,.313,0);
+    rbox(.582,.03,.034,vanilla,x,.79,.313,0);
+    for(let j=-3;j<=3;j++){
+      const col=j%2?vanilla:mint;
+      rbox(.151,.045,.51,col,x+j*.15,1.153,.453,0).rotation.x=.32;
+      cyl(.075,.075,.048,col,x+j*.15,1.065,.69,10).rotation.x=Math.PI/2;
+    }
+    const pane=side*1.906;
+    rbox(.04,.985,1.045,oak,pane,.391,-.555,0);
+    for(let j=-1;j<=1;j++)rbox(.043,.859,.301,glow,pane+side*.012,.45,-.555+j*.335,0);
+    rbox(.075,.053,1.07,vanilla,pane,.992,-.555,0);
+    const wire=[];
+    for(let j=0;j<=6;j++){
+      const pt=[x+(j-3)*.16,2.288-.094*Math.sin(j*Math.PI/6),.37];
+      wire.push(pt);if(j%2)orb(pt[0],pt[1]-.037,.37,.035,glow);
+    }
+    line(wire,.006,oak);
   }
-  for(const [i,c] of ['#c27d42','#8eaf73','#c89bbb'].entries()){
-    const x=-.255+i*.163;
-    cyl(.062,.045,.153,c,x,.674,.368,10);
-    cyl(.067,.067,.015,cream,x,.827,.368,10);
-    cyl(.009,.009,.057,frame,x,.842,.368,5);
+  rbox(1.83,1.02,.65,wall,0,1.268,-1.008,.032);
+  rbox(1.97,.16,1.944,brass,0,1.346,-.488,.044);
+  icing(0,1.466,.495,1.91);
+  for(let j=-6;j<=6;j++){
+    const z=.424-.187*(j/6)**2;
+    cyl(.019,.023,.239,oak,j*.139,1.514,z,7);
   }
-  rbox(.184,.199,.15,frame,.783,.674,.308,.01);
-  rbox(.199,.056,.214,cream,.783,.854,.357,.01);
-  cyl(.078,.078,.162,glass,.48,.674,.365,12);
-  cyl(.07,.07,.102,pearl,.48,.676,.365,10);
-  cyl(.082,.082,.023,frame,.48,.836,.365,10);
-  // 外帶窗上緣圓拱
-  const arch=new THREE.EllipseCurve(.255,.77,.676,.27,0,Math.PI);
-  const path=new THREE.CatmullRomCurve3(arch.getPoints(16).map(v=>new THREE.Vector3(v.x,v.y,.305)));
-  add(new THREE.Mesh(new THREE.TubeGeometry(path,16,.033,6),mat(frame)));
+  line([[-.86,1.762,.226],[0,1.762,.424],[.86,1.762,.226]],.034,oak);
+  sign();rooftopCup();
+  rbox(1.8,.427,.318,'#efbf92',0,.194,.118,.023);
+  rbox(1.88,.078,.464,vanilla,0,.61,.149,.029);
+  for(const s of [-1,1]){
+    rbox(.087,1.158,.136,oak,s*.883,.196,.278,.015);
+    orb(s*.853,.973,.404,.07,glow);
+    cyl(.012,.012,.235,oak,s*.853,1.035,.404,6);
+  }
+  for(let j=-2;j<=2;j++){
+    const x=j*.322;
+    rbox(.275,.267,.041,[rose,vanilla,mint,'#ceadd5','#ffcc7b'][j+2],x,.888,.018,0);
+    cyl(.048,.033,.112,oak,x,.955,.052,8);
+    cyl(.007,.007,.052,oak,x,1.065,.052,5);
+  }
+  for(let j=0;j<3;j++){
+    const x=-.657+j*.168;
+    cyl(.059,.047,.155,[rose,mint,'#d39d64'][j],x,.689,.209,12);
+    cyl(.066,.066,.017,cream,x,.841,.209,12);
+    cyl(.008,.008,.055,oak,x,.858,.209,5);
+  }
+  for(const x of [-.644,.923]){
+    cyl(.098,.129,.036,oak,x,.104,.732,10);
+    cyl(.029,.038,.188,brass,x,.14,.732,8);
+    orb(x,.374,.732,.145,pearl,.83);
+  }
+  rbox(1.65,.331,.056,'#b17854',0,.856,-.024,0);
+  for(let i=-6;i<=6;i++)rbox(.014,.352,.019,'#cd855d',i*.129,.217,.283,0);
+  shopSign('boba',0,.404,.313,.731);
+  for(const x of [.416,.585]){
+    cyl(.073,.072,.145,x>.5?pearl:'#f29c53',x,.689,.165,12);
+    cyl(.078,.077,.023,brass,x,.834,.165,12);
+  }
+  rbox(.186,.214,.124,mint,.197,.689,.066,.02);
+  rbox(.192,.046,.191,vanilla,.197,.884,.113,.012);
+  for(const side of [-1,1]){
+    const x=side*1.398;
+    rbox(.929,.036,1.491,'#efbd87',x,2.38,-.552,.015);
+    rbox(.834,.022,1.394,'#ffdfb4',x,2.417,-.552,.009);
+    for(const dz of [-1.218,.114])rbox(.058,1.915,.071,'#cf946a',side*1.897,.299,dz,0);
+    rbox(.056,.063,1.58,oak,side*1.901,1.495,-.55,0);
+    for(let j=-2;j<=2;j++)rbox(.09,.13,.108,'#cd9067',side*1.914,2.088,-.55+j*.298,.012);
+  }
   menu();
-  for(const x of [-1.87,1.79]){
-    cyl(.17,.135,.18,'#ff8467',x,.10,.26,10);
-    const previous=L.ROOT;
-    const leaves=new THREE.Group();
-    leaves.position.y=.20;
-    previous.add(leaves);
-    L.setRoot(leaves);
-    try{L.bush(x,.26,.60,null);}finally{L.setRoot(previous);}
+  for(const s of [-1,1]){
+    const x=s*2.417;
+    cyl(.29,.29,.049,vanilla,x,.469,-.315,20);
+    cyl(.049,.083,.395,oak,x,.095,-.315,8);
+    cyl(.017,.017,1.037,oak,x,.517,-.315,7);
+    for(let j=0;j<10;j++){
+      const m=add(new THREE.Mesh(new THREE.ConeGeometry(.507,.209,3,1,true,j*Math.PI/5,Math.PI/5),mat(j%2?vanilla:rose,{side:THREE.DoubleSide})));
+      m.position.set(x,1.507,-.315);
+    }
+    orb(x,1.621,-.315,.038,brass);
+    for(const dz of [-.448,.448]){
+      cyl(.151,.131,.06,mint,x,.313,-.315+dz,14);
+      cyl(.044,.1,.22,oak,x,.096,-.315+dz,8);
+    }
+    rbox(.536,.204,.295,vanilla,x,.096,.565,.026);
+    for(let j=-2;j<=2;j++){orb(x+j*.103,.342,.564,.106,'#7a995c');orb(x+j*.103,.418,.608,.046,j%2?rose:'#ffdc84')}
   }
-  rooftopCup();
 }
-
 export const BUBBLETEA_LV=[['boba','珍珠奶茶店',bubbleTea,'half']];
-export const BUBBLETEA_TOP=[0,3.39];
+export const BUBBLETEA_TOP=[0,3.17];
