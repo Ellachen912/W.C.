@@ -458,6 +458,7 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
     A['老師']=[book,shirt];}
   d.acc=A; }
 /* 家長 11-27：斗笠不再當一般居民的配件（農夫的工作服才戴）；職業服裝取自 GitHub residents-professions-v9（b55cd163）：太空人、船長、列車長、畫家、農夫、牧場主人、老師 */
+const CNY_TOPS=['#f4869c','#ee5a36','#b3262b','#7a1420'];   // 粉紅、橘紅、暗紅、深紅
 function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗','氣球']:['無','菜籃','拐杖','背包','遛狗','嬰兒車','領巾','清潔隊員','警察','醫生','護士','消防員','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師','飼育員']; if(!ok.includes(k)) k='無';   // 小孩只能小黃帽＋書包，大人不行
   const vis=new Set(d.acc[k]||[]); for(const arr of Object.values(d.acc)) for(const o of arr) o.visible=vis.has(o);
   d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','飼育員'].includes(k);
@@ -469,8 +470,12 @@ function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗'
   d.legL=P[0]; d.legR=P[1];
   // 制服：整套換顏色，脫掉時換回原本的顏色
   const U=UNI[k];
+  if(d.cnyOrig!=null){ d.mats.mTop.color.setHex(d.cnyOrig); d.cnyOrig=null; }   // 先還原新年上衣色，下面制服／還原的邏輯才不會存到紅色
   if(U){ if(!d.saved) d.saved=[d.mats.mTop.color.getHex(),d.mats.mBot.color.getHex()]; d.mats.mTop.color.set(U.top); d.mats.mBot.color.set(U.bot); }
-  else if(d.saved){ d.mats.mTop.color.setHex(d.saved[0]); d.mats.mBot.color.setHex(d.saved[1]); d.saved=null; } setHair(d,d.hairNow||'原本'); }
+  else if(d.saved){ d.mats.mTop.color.setHex(d.saved[0]); d.mats.mBot.color.setHex(d.saved[1]); d.saved=null; }
+  /* 家長 12-13：農曆新年期間（2/1～2/20），沒穿制服的居民上衣換成粉紅／橘紅／暗紅／深紅其中一種；期間一過，下次換造型時還原（只有節慶那一天載入遊戲才會生效） */
+  if(!U&&activeFestival()==='cny'){ if(d.cnyCol==null) d.cnyCol=CNY_TOPS[Math.floor(Math.random()*CNY_TOPS.length)]; d.cnyOrig=d.mats.mTop.color.getHex(); d.mats.mTop.color.set(d.cnyCol); }
+  setHair(d,d.hairNow||'原本'); }
 function setHair(d,h){ if(d.man&&['長髮','鮑伯頭','丸子頭','馬尾','三顆丸子'].includes(h)) h='原本'; if(!d.man&&d.kind!=='小孩'&&h==='平頭') h='原本';   // 平頭只有男生   // 男生不留長髮、鮑伯頭，不綁馬尾、丸子
   d.hairNow=h; for(const m of d.orig) m.visible=(h==='原本'); for(const b of d.buns) b.visible=(h==='原本')&&!d.hat;
   for(const [n,arr] of Object.entries(d.hairs)) for(const o of arr) o.visible=(n===h)&&!(o.userData.top&&d.hat)&&!(o.userData.low&&!d.hat); }
