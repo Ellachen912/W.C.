@@ -593,7 +593,7 @@ function dropLot(id){ const o=lots[id]; if(!o) return; scene.remove(o.g); o.g.us
   const i=lotGroups.indexOf(o.g); if(i>=0) lotGroups.splice(i,1); if(groupOf[id]===o.g) delete groupOf[id]; delete lots[id]; }
 function clearLots(){ for(const id of Object.keys(lots)) dropLot(id); for(const t of lotTags){ t.remove(); const i=tags.findIndex(x=>x.el===t); if(i>=0) tags.splice(i,1); } lotTags.length=0; }
 /* 畫一塊地：記下畫之前各清單有多長，畫完多出來的就是這塊地的；最後把不會動的零件合併（perf.js） */
-function buildLot(id,sig,draw,cx,cz){ const lens=LISTS().map(a=>a.length), pl=pendingLen(), g=draw(), ps=pendingFrom(pl);
+function buildLot(id,sig,draw,cx,cz){ const lens=LISTS().map(a=>a.length), pl=pendingLen(), g=draw(), ps=pendingFrom(pl);if(g.userData.springReady)ps.push(g.userData.springReady);
   const own=LISTS().map((a,i)=>[a,a.slice(lens[i])]), mine=own[1][1];
   for(const f of mine) f.__lot=id; for(const fl of own[0][1]) fl.__lot=id;
   const known=[...own[0][1].map(x=>x.m),...own[2][1].map(x=>x.g),...own[3][1].map(x=>x.d),...own[4][1],...own[5][1].map(x=>x.m),...own[6][1],...own[7][1],...own[11][1]];
@@ -638,14 +638,40 @@ const tryUnlockMusic=()=>{ if(musicPid) unlockMusic(); };
 document.addEventListener('pointerup',tryUnlockMusic);
 document.addEventListener('keydown',tryUnlockMusic);
 document.addEventListener('visibilitychange',muteHiddenMusic);
+import { lanternPhase as springLantern } from './festival_lantern.js?v=spring13';
+let seasonalKit=null, springModal, springPending=false;
+function springNow(){return ['cny','lantern'].includes(activeFestival())}
+function springPhase(){return springNow()&&springLantern()}
+function ensureSpring(){
+ if(!springNow()||springPending||seasonalKit)return
+ springPending=true
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v=13'))).then(([p,h,m,v])=>{
+ seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
+ if(springNow())renderCity()
+ }).catch(e=>console.error('新春場景載入失敗',e))
+}
+const festivalEntry=document.createElement('button')
+festivalEntry.style.cssText='position:fixed;top:max(68px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:10px 17px;border-radius:24px;background:#963e32;color:#fff9de;border:2px solid #ebcc8e;font:bold 15px system-ui;z-index:999;white-space:nowrap;cursor:pointer'
+festivalEntry.hidden=true;document.body.append(festivalEntry)
+let springPid=null
+function showSpring(pid){
+ const rec=pid&&curB()[pid],ok=!!(rec&&springNow()&&seasonalKit&&['hall','mayor','plaza'].includes(rec.t))
+ if(!ok){springPid=null;festivalEntry.hidden=true;return}
+ if(springPid===pid)return
+ springPid=pid;festivalEntry.hidden=false
+ festivalEntry.textContent=rec.t==='hall'?'新春拜年與賀卡':rec.t==='plaza'?(springPhase()?'元宵放天燈':'新春花燈'):(springPhase()&&rec.lv>=4?'元宵庭院・吃湯圓':'新春庭院')
+ festivalEntry.onclick=()=>{if(springNow())springModal=seasonalKit.visit(seasonalKit[rec.t],{level:rec.lv,yuan:springPhase(),dog:rec.dog||TM.on})}
+}
+
 function renderCity(){
+  ensureSpring();showSpring(null);
   const B=curB(); cityVer++;
   musicPid=Object.keys(B).find(pid=>B[pid].t==='music')??null;
   if(musicPid&&navigator.userActivation?.isActive) unlockMusic();
   for(const t of lotTags){ t.remove(); const i=tags.findIndex(x=>x.el===t); if(i>=0) tags.splice(i,1); } lotTags.length=0;
   /* 碼頭和火車站會互相影響（鐵路、平交道），其中一個變了兩個都重畫 */
   const tp=Object.keys(B).filter(p=>B[p].t==='train'||B[p].t==='pier').map(p=>p+B[p].t+B[p].lv).sort().join();
-  const sigOf=pid=>{ const r=B[pid]; return r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:'')+(r.t==='plaza'?'|'+(activeFestival()||''):(r.t==='hall'||r.t==='mayor')&&activeFestival()==='xmas'?'|xmas':'')+(r.t==='mayor'&&r.dog?'|dog:'+r.dog:''); };   /* 12-10：養了小狗（或改名字）要重畫市長的家 */
+  const sigOf=pid=>{ const r=B[pid]; return (seasonalKit&&springNow()&&['hall','mayor','plaza'].includes(r.t)?(springPhase()?'yuan|':'spring|'):'')+r.t+'|'+r.lv+'|'+(r.occ||[]).join(',')+(r.t==='train'||r.t==='pier'?'|'+tp:'')+(r.t==='plaza'?'|'+(activeFestival()||''):(r.t==='hall'||r.t==='mayor')&&activeFestival()==='xmas'?'|xmas':'')+(r.t==='mayor'&&r.dog?'|dog:'+r.dog:''); };   /* 12-10：養了小狗（或改名字）要重畫市長的家 */
   for(const id of Object.keys(lots)) if(id!=='__rail'&&(!B[id]||lots[id].sig!==sigOf(id))) dropLot(id);
   for(const pid in B){ const rec=B[pid], pos=plotPos(pid,rec), sig=sigOf(pid); if(rec.t==='mayor') window.__wcMayorDog=rec.dog||(TM.on&&rec.lv>=3&&new URLSearchParams(location.search).get('dog')!=='0'?'小黃':null);   /* 12-10：市長家的小狗（養了才有；測試模式 Lv3 起直接有） */
     if(rec.t==='train') STN.dz=RAIL.z1-pos.z;
@@ -709,6 +735,13 @@ function renderCity(){
           g.userData.dinosaurPark='error';
           console.error('Dinosaur exhibit failed to load',error);
         });
+      }
+      else if(seasonalKit&&springNow()&&['hall','mayor','plaza'].includes(rec.t)){
+        const island=new THREE.Group();g.add(island)
+        const begin=L.anims.length
+        try{
+          g.userData.springReady=seasonalKit[rec.t]({map:true,level:rec.lv,yuan:springPhase(),dog:rec.dog||TM.on,root:island,update:f=>L.anims.push(f)}).catch(err=>console.warn('新春模型',err))
+        }catch(e){console.error(e);g.remove(island);L.anims.length=begin;L.setRoot(g);drawType(rec.t,rec.lv)}
       }
       else drawType(rec.t,rec.lv);
       if(PLOTS[pid]&&PLOTS[pid].half&&(TYPES[rec.t]?.size!=='full'||legacyTempleHalf(pid,rec))) backHedge();   // 半格背面和另一半之間：一排矮樹籬＋兩盆小盆栽（家長 11-19 15:05）
@@ -937,7 +970,7 @@ function cardFitPose(box,dir,fr){ box.getCenter(fitC); fitD.copy(dir).normalize(
   const t=fitC.clone().addScaledVector(fitR,-dx*d*th*probe.aspect).addScaledVector(fitU,-dy*d*th);
   return {t,p:t.clone().addScaledVector(fitD,d)}; }
 function cardFrameTick(dt){ const sh=document.getElementById('sheet'); const pid=sh.classList.contains('on')&&sh.dataset.pid;
-  if(!pid||!groupOf[pid]){ cf=null; return; }
+  showSpring(pid);if(!pid||!groupOf[pid]){ cf=null; return; }
   if(camera.view&&camera.view.enabled){ camera.clearViewOffset(); camera.updateProjectionMatrix(); }   // 建築卡片不用偏軸（會變形）
   if(cf&&cf.pid===pid&&cf.done) return;   // 對準過了：之後鏡頭完全交給小朋友
   if(cf&&cf.pid!==pid) cf=null;
@@ -1080,6 +1113,7 @@ function adaptPR(){ const now=performance.now(), f=now-prLast; prLast=now; if(f>
   if(next!==prNow){ prNow=next; renderer.setPixelRatio(prNow); } }
 window.__prNow=()=>prNow;
 renderer.setAnimationLoop(()=>{
+  if(springModal?.open)return;
   adaptPR();
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
