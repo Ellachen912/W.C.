@@ -51,7 +51,7 @@ function paddy(x,z,w,d){                    // 稻田：水汪汪的田＋一排
     for(const a of [-.3,0,.3]){ const s=rbox(.015,.13,.015,'#6cc04f',px,.1,pz,.005); s.rotation.z=a; } }
 }
 function egret(x,z,rot=0){                  // 白鷺鷥
-  const g=new THREE.Group(); g.position.set(x,.12,z); g.rotation.y=rot; ROOT.add(g); animals.push({g,kind:'egret',x0:x,z0:z,r:.25,ph:Math.random()*9});
+  const g=new THREE.Group(); g.position.set(x,.12,z); g.rotation.y=rot; ROOT.add(g); g.userData.rigid=true; animals.push({g,kind:'egret',x0:x,z0:z,r:.25,ph:Math.random()*9});
   const b=sphere(.08,'#ffffff',0,.28,0,{},g); b.scale.set(1.5,.9,.9);
   const nk=add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.2,6),mat('#ffffff')),g); nk.position.set(.1,.4,0); nk.rotation.z=-.4;
   sphere(.04,'#ffffff',.15,.5,0,{},g); const bk=add(new THREE.Mesh(new THREE.ConeGeometry(.015,.1,6),mat('#f2c230')),g); bk.rotation.z=-Math.PI/2; bk.position.set(.22,.5,0);

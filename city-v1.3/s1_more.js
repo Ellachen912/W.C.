@@ -506,7 +506,7 @@ function squirrel(x,z,rot=0,y=0,r=.5){
   ROOT.add(g);
   animals.push({g,plume,kind:'squirrel',x0:x,z0:z,y0:y,r,ph:Math.random()*9});
 }
-export function bird(x,z,rot=0,y=0,c='#7a6a5a',perch=false,r=.7){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; ROOT.add(g); animals.push({g,kind:'bird',x0:x,z0:z,y0:y,r,perch,ph:Math.random()*9});
+export function bird(x,z,rot=0,y=0,c='#7a6a5a',perch=false,r=.7){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; ROOT.add(g); g.userData.rigid=true; animals.push({g,kind:'bird',x0:x,z0:z,y0:y,r,perch,ph:Math.random()*9});
   const b=sphere(.045,c,0,.05,0,{},g); b.scale.set(1.3,.9,.9); sphere(.03,c,.05,.09,0,{},g); sphere(.02,'#f3e3c8',.02,.035,0,{},g);
   const k=add(new THREE.Mesh(new THREE.ConeGeometry(.012,.035,6),mat('#f2b43a')),g); k.rotation.z=-Math.PI/2; k.position.set(.09,.09,0);
   rbox(.05,.012,.03,c,-.06,.06,0,.004,g); for(const sz of [-1,1]) cyl(.004,.004,.03,'#e09a3a',0,0,sz*.015,4,g); }
@@ -569,7 +569,7 @@ function swings(x,z,rot){ const g=new THREE.Group(); g.position.set(x,0,z); g.ro
   stick([-W-.04,Y,0],[W+.04,Y,0],.026,C,g);
   for(const [x0,c] of [[-.18,'#f2c230'],[.18,'#4a8fd8']]){ const pv=new THREE.Group(); pv.position.set(x0,Y,0); g.add(pv);   /* 鞦韆前後盪（家長 11-13） */
     for(const dx of [-.07,.07]) stick([dx,0,0],[dx,.26-Y,0],.005,'#6f7680',pv); rbox(.19,.025,.09,c,0,.25-Y,0,.01,pv);
-    anims.push(t=>{ pv.rotation.x=Math.sin(t*1.9+x0*9)*.38; }); } }
+    pv.userData.rigid=true; anims.push(t=>{ pv.rotation.x=Math.sin(t*1.9+x0*9)*.38; }); } }
 function park(lv){
   hexPad('#ddd6c8',.3,.06); hexPad('#9fd27a',.48,.09);                                              // 石邊＋草地底盤（貼合六角格）
   scaled(1.3,()=>onY(.085,()=>{

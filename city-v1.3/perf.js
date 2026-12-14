@@ -49,6 +49,41 @@ function packAtlas(texs){ const out=new Map(), groups=new Map();
     for(const it of placed) out.set(it.t,{tex,r:[(it.x+.5)/W,(it.y+.5)/H,(it.w-1)/W,(it.h-1)/H]}); }
   return out; }
 
+// Reuse one vertex buffer when a batch repeats exactly the same small primitive.
+function identicalPrimitive(a,b){
+  if(a===b)return true;
+  if(a.type!==b.type||!a.parameters||!b.parameters)return false;
+  if(JSON.stringify(a.parameters)!==JSON.stringify(b.parameters)||sig(a)!==sig(b))return false;
+  return [...Object.keys(a.attributes), 'index'].every(key=>{
+    const x=key==='index'?a.index:a.attributes[key],y=key==='index'?b.index:b.attributes[key];
+    if(!x||!y)return !x&&!y;
+    return x.array&&y.array&&x.normalized===y.normalized&&x.array.length===y.array.length&&
+      x.array.every((v,i)=>v===y.array[i]);
+  });
+}
+function instanceBatch(parent,list,materialState){
+  if(list.length<8)return false;
+  const first=list[0][0], geometry=first.geometry, material=first.material;
+  const tint=list.every(([, , ,color])=>color);
+  if(!material.isMeshStandardMaterial||material.transparent||materialState.has(material)||material.userData.night||
+     list.some(([mesh, , , , ,rect])=>rect||(!tint&&mesh.material!==material)||!identicalPrimitive(geometry,mesh.geometry)))return false;
+  const use=tint?list[0][2].clone():material;
+  if(tint){use.vertexColors=false;use.color.set(0xffffff);}
+  const batch=new THREE.InstancedMesh(geometry.clone(),use,list.length);
+  list.forEach(([mesh,matrix, ,color],i)=>{
+    batch.setMatrixAt(i,matrix);
+    if(tint)batch.setColorAt(i,color);
+    mesh.removeFromParent();
+    mesh.geometry.dispose();
+  });
+  batch.castShadow=first.castShadow;
+  batch.receiveShadow=first.receiveShadow;
+  batch.renderOrder=first.renderOrder;
+  batch.frustumCulled=first.frustumCulled;
+  batch.userData.baked=list.length;
+  parent.add(batch);
+  return true;
+}
 export function bakeLot(root,{anims=[],known=[],flat=true}={}){
   const moving=findMoving(root,anims,known);
   /* 會動的東西連同它底下的零件都不碰 */
@@ -83,6 +118,7 @@ export function bakeLot(root,{anims=[],known=[],flat=true}={}){
     for(const [A,m,M,mt] of cand){ const sl=slots.get(mt.map); if(sl){ const v=vcMat(mt,sl.tex); put(A,m,M,v,mt.color,true,sl.r); } else put(A,m,M,vcMat(mt),mt.color,true,null); } }
   for(const {A,list} of buckets.values()){
     before+=list.length; if(list.length<2){ after+=list.length; continue; }   // 只有一個的維持原樣
+    if(instanceBatch(A,list,moving.blink)){ after++; continue; }
     const geos=list.map(([m,M,,col,uv,rect])=>{ let c=m.geometry.clone(); if(Object.values(c.attributes).some(a=>a.isInterleavedBufferAttribute)) deinterleaveGeometry(c);
       if(col){ const n=c.attributes.position.count, f32=a=>{ const o=new Float32Array(a.count*3); for(let i=0;i<a.count;i++){ o[i*3]=a.getX(i); o[i*3+1]=a.getY(i); o[i*3+2]=a.getZ(i); } return new THREE.BufferAttribute(o,3); };
         const ouv=c.attributes.uv, pos=f32(c.attributes.position), nor=c.attributes.normal?f32(c.attributes.normal):null, idx=c.index;

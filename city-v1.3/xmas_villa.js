@@ -1524,7 +1524,7 @@ cyl(.152,.126,.093,'#ae3d31',0,.112,0,20);cyl(.132,.152,.086,'#bb4334',0,.205,0,
 for(let y of [.116,.268]){cyl(.139,.139,.018,gold,0,y,0);for(let k=0;k<18;k++)sphere(.009,gold,.143*Math.cos(.349*k),y===.116?.147:.252,.143*Math.sin(.349*k))}
 cyl(.134,.134,.016,'#ffe1af',0,.285,0,32);setRoot(scene)
 let player=Cast.makeMayor({newYear:festive,christmas:true,countdown:false});scene.add(player.obj);player.obj.position.set(-1.601,.063,2.795);player.obj.rotation.y=1.9
-route.visible=false;player.obj.visible=false;Object.assign(parts,{tea,swing,seat,player,cup,bite,hanger})
+route.visible=false;player.obj.visible=false;Object.assign(parts,{tea,swing,seat,player,cup,bite,hanger,handles,sideRails,sets})
 let sticks=[-1,1].map(()=>rod(V(0,0,0),V(0,.179,0),.009,.01,'#a36637'))
 drum.visible=festive
 sticks.forEach(o=>o.visible=festive)

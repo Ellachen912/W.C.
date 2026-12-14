@@ -172,6 +172,7 @@ function pterosaur(lot) {
     const pivot=group(statue,'Wing hinge');
     pivot.position.set(side*.12,1.34,.14);
     pivot.userData.moving=true;
+    pivot.userData.rigid=true;
     pivots.push({pivot,side});
     const root=[0,0,0], elbow=[side*.45,.17,.09];
     const wrist=[side*.80,.27,-.08], tip=[side*1.10,.36,-.60];

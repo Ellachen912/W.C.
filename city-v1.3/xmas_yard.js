@@ -1,5 +1,6 @@
 import * as T from 'three'
-import create from './xmas_villa.js?v=garden14'
+import create from './xmas_villa.js?v=batch1'
+import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 export async function garden(g,lv,dog,api){
@@ -47,8 +48,19 @@ box(sle,c,x,.29+h/2,z,.156,h,.152);box(sle,white,x,.29+h/2,z,.025,h+.004,.155);b
 function sized(a,h,x,y,z){let b=new T.Box3().setFromObject(a),scale=h/b.getSize(v()).y;a.scale.multiplyScalar(scale);a.position.set(x,y-b.min.y*scale,z)}
 const balloon=(await asset('santa-balloon')).scene;g.add(balloon);sized(balloon,1.28,-1.42,3.15,-2.21)
 let tether=cord(g,0xce9e68,[[-1.2,.065,-2.44],[-1.33,1.4,-2.32],[-1.42,3.33,-2.21]],.009)
-const bulbs=[]
-function light(o){bulbs.push(o.material);o.material.emissive.copy(o.material.color)}
+const bulbs=[];const bulbMaterials=new Map()
+function light(o){
+ const key=o.material.color.getHex();
+ if(!bulbMaterials.has(key)){
+   o.material.emissive.copy(o.material.color);
+   bulbMaterials.set(key,o.material);
+   bulbs.push(o.material);
+ }else{
+   o.material.dispose();
+   o.material=bulbMaterials.get(key);
+ }
+ o.material.userData.keep=true;
+}
 function lamps(p,x,y,z,n,w){for(let i=0;i<=n;i++)light(ball(p,[0xffc658,0xff5645,0xffeab5,0x63d1a6][i%4],x+w*(i/n-.5),y-.062*Math.sin(Math.PI*i/n),z,.022))}
 lamps(g,0,lv>=3?2.15:1.25,.03,24,lv===5?2.75:2.39)
 lamps(swing,0,1.15,.072,12,1.21)
@@ -66,6 +78,14 @@ for(let side of [-1,1]){
  for(let i=0;i<5;i++){let a=ball(g,0xf3f7fb,side*(.21+i*.148),roofY+.54-.105*i,-.9+.175*i,.235,.037,.153);a.rotation.x=.535}
 }
  await ready
+ // Each batch stays in its own local space and keeps its click target.
+ const teaProps=[parts.cup,parts.bite,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];
+ const swingProps=[parts.hanger,...parts.sideRails];
+ for(const [group,known] of [[tea,teaProps],[swing,swingProps],[seat,[parts.handles]],[sle,[]],...animals.flatMap(animal=>[[animal,[animal.neck]],[animal.neck,[]]])]){
+   if(group.visible)bakeLot(group,{known});
+ }
+ // These lights share a single intensity curve. Batch by colour.
+
  for(const [part,name] of [[tea,'tea'],[swing,'swing'],[sle,'pet'],...animals.map(a=>[a,'pet'])]){
    if(!part.visible)continue
    part.userData.gardenAction=name

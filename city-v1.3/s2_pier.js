@@ -396,7 +396,7 @@ export function sailPose(curve,mode,e,ry0,dx,dz){   // e＝出發後幾秒；回
 function setupSail(boat,L,dx,dz,ry0,funnel,mode){
   const curve=sailCurve(mode,dx,dz), total=curve.getLength();
   const sail={active:false,started:0,heading:ry0}; sails.set(ROOT,sail);
-  boat.userData.moving=1;   // 告訴 perf.js 這艘船會動，不要把船身零件烤進靜態合併網格（不然船開走了零件還留在原地；Lv1 小漁船原本就因此只剩藍色船殼）
+  boat.userData.moving=1; boat.userData.rigid=1;   // 告訴 perf.js 這艘船會動，不要把船身零件烤進靜態合併網格（不然船開走了零件還留在原地；Lv1 小漁船原本就因此只剩藍色船殼）
   const wake=new THREE.Group(); boat.add(wake); const fm=[];   // 白浪：船尾拖一串慢慢散開的泡沫
   for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.CircleGeometry(.09,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); m.rotation.x=-Math.PI/2; wake.add(m); fm.push(m); }
   const pm=[], puffs=new THREE.Group(); boat.add(puffs);
