@@ -133,15 +133,17 @@ function lv2(){ halfPad(); const Y=.1, D=1.5, cz=-.9, fz=cz+D/2;
     items.slice().reverse().forEach((n,i)=>food((n),gx-.5+i*.2,fz+.065,{h:.08,y0:Y+.55,rot:i+1}));
     for(const i of [-1,1]){ const f=rbox(.06,.34,.06,TEAL,gx+i*(gw/2+.1),Y+.2,fz+.04,.01); } }
   shopSign('bakery2',c1,Y+1.22,fz+.05,1.25);   // 招牌（12-02 商標）
-  awning(W1-.05,c1,Y+1.18,fz+.03); awning(W2-.05,c2,Y+1.0,fz+.03,.5);
+  awning(W1-.05,c1,Y+1.18,fz+.03); // 右棚底樑跨過展示窗頂，避開玻璃與窗格前緣。
+  rbox(W2-.03,.064,.109,WOOD,c2,Y+1.044,fz+.012,.004);
+  awning(W2-.05,c2,Y+1.092,fz+.083,.447);
   const ry1=Y+.12+h1, ry2=Y+.12+h2;
   roof(c1,cz,ry1,W1+.3,D+.35,.75); roof(c2,cz-.04,ry2,W2+.3,D+.15,.62,{window:false});   /* 家長 11-26：右邊屋頂原本和左邊屋頂前後面只差 2 毫米（還會閃）→ 右邊屋頂深度縮短、整個往後退，兩片不再貼在一起 */
-  plinth(c1-.05,ry1+.75,cz); bigCroissant(c1-.05,ry1+.75+.24,cz+.12,1);                                  // 左屋頂：大可頌
-  plinth(c2,ry2+.62,cz+.02); bigCup(c2,ry2+.62+.24+.13*.85,cz+.02,.85);                                              // 右屋頂：大咖啡杯                                           // 右屋頂：大麵包
+  plinth(c1-.05,ry1+.75,cz); bigCroissant(c1-.05,ry1+.75+.24,cz+.12,1.2);                                  // 左屋頂：大可頌
+  plinth(c2,ry2+.62,cz+.02); bigCup(c2,ry2+.62+.24,cz+.02,1.02);                                              // 右屋頂：大咖啡杯                                           // 右屋頂：大麵包
   rbox(.24,.75,.24,'#a5523a',c1-.6,ry1+.1,cz-.3,.01); rbox(.3,.06,.3,'#7a3a28',c1-.6,ry1+.85,cz-.3,.01);
   bistro(c1+.05,fz+.95); bistro(c2+.15,fz+.95); board(c1+1.15,fz+.5,-.2);
   pot(c1-W1/2-.15,fz+.3,Y); pot(c2+W2/2+.2,fz+.3,Y); lamp(c1-W1/2-.1,Y,fz); lamp(c2+W2/2+.1,Y,fz);
   for(const [x,z,k,c] of [[-2.85,-1.15,.55],[2.85,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
 
-export const BAKERY_LV=[['bakery','麵包店 Lv1 小麵包坊',lv1,'half'],['bakery2','麵包店 Lv2 麵包咖啡館',lv2,'half']], BAKERY_TOP=[0,2.6,2.9];
+export const BAKERY_LV=[['bakery','麵包店 Lv1 小麵包坊',lv1,'half'],['bakery2','麵包店 Lv2 麵包咖啡館',lv2,'half']], BAKERY_TOP=[0,2.6,3.19];

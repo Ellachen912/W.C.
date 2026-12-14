@@ -264,7 +264,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=roof4';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=cny3';
+import { initUI } from './ui.js?v=shop1214';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=rain1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=soft2';
+import { initLife } from './life.js?v=shop1214';
 import { bakeLot, countMeshes } from './perf.js?v=flk1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
 if(new URLSearchParams(location.search).get('fps')==='1'){ FPSBOX=document.createElement('div'); FPSBOX.style.cssText='position:fixed;left:8px;bottom:70px;z-index:99999;background:rgba(0,0,0,.65);color:#fff;font:600 13px/1.3 monospace;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(FPSBOX); }
@@ -293,14 +293,14 @@ import { BOOKSTORE_LV, BOOKSTORE_TOP } from './s2_bookstore.js';
 import { FIRE_HQ_LV, FIRE_HQ_TOP, heliTap, heliCamPull } from './s2_fire_hq.js';
 import { POLICE_HQ_LV, POLICE_HQ_TOP } from './s2_police_hq.js';
 import { ICE_LV, BURGER_LV, JP_LV, FOOD2_TOP } from './s2_food.js';
-import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=cityReview1';
-import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js?v=n1210';
-import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=n1210';
+import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=shop1214';
+import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js?v=shop1214';
+import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=shop1214';
 import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=n1210';
-import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=n1210';
-import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=n1210';
+import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=shop1214';
+import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=shop1214';
 import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=win3';
-import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=n1210';
+import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=shop1214';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
@@ -906,6 +906,7 @@ canvas.addEventListener('pointerup',e=>{
   stopFollow();
   const hit=ray.intersectObjects(lotGroups,true)[0];
   if(hit){ let o=hit.object; while(o&&!lotGroups.includes(o)) o=o.parent; const pid=o&&o.userData.pid;
+    if(pid && curB()[pid].t==='boba'){let part=hit.object;while(part && !part.userData.stirTea)part=part.parent;if(part){part.userData.stirTea();return;}}
     if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; window.__planeFlew=false; if(q&&airportTap()){ window.__planeFlew=true; AMB.duck(36); } }   /* 12-04 家長：點到那台飛機才起飛 */
       bounce(pid); if(!TM.on) UI.tapFx(curB()[pid].t,e.clientX,e.clientY); tapBuilding(pid); return; } }
   const ph=ray.intersectObjects(pickG.children,false)[0];

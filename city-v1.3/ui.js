@@ -9,7 +9,7 @@ import { duck, HAS } from './ambient.js?v=sl1';
 import { ZY } from './zy.js?v=cny3';
 
 /* 建造選單的分類（同一類可能在好幾區） */
-const THUMB_V='1207a';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
+const THUMB_V='shop1214';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home','plaza']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
   ['商業與生活',['market','mall','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
@@ -104,11 +104,50 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     const r=S.b[pid], stage=r.t==='hall'?STAGES[lv]:'';
     duck(5); chime(); setTimeout(()=>chime(),420); confetti(70);
     const o=document.createElement('div'); o.className='lvup';
-    o.innerHTML=`<div class="lvsc" style="width:min(380px,100%)"><div class="lvbox"><div class="lvt">${S.b[pid].name?esc(S.b[pid].name):zt(nameOfT(r.t))}${zt(lv>1?' 升到 Lv'+lv:' 蓋好了')}！</div>${stage?`<div class="lvc">${zt('城市變成「'+stage+'」')}</div>`:''}<div class="ba"><figure><img alt="" src="${before}"><figcaption>${zt(lv>1?'升級前':'空地')}</figcaption></figure><span aria-hidden="true">➜</span><figure><img data-after alt="" src="thumbs/${r.t}.png?v=${THUMB_V}"><figcaption>Lv${lv}</figcaption></figure></div><div class="lvd">${ruby(textOf(r.t,'lv',lv))}</div><button class="go" type="button">${zt('太棒了')}</button></div></div>`;
+    o.innerHTML=`<div class="lvsc" style="width:min(380px,100%)"><div class="lvbox"><div class="lvt">${S.b[pid].name?esc(S.b[pid].name):zt(nameOfT(r.t))}${zt(lv>1?' 升到 Lv'+lv:' 蓋好了')}！</div>${stage?`<div class="lvc">${zt('城市變成「'+stage+'」')}</div>`:''}<div class="ba"><figure><img alt="" src="${before}"><figcaption>${zt(lv>1?'升級前':'空地')}</figcaption></figure><span aria-hidden="true">➜</span><figure><img data-after alt="" src="${levelImage(r.t,lv)}"><figcaption>Lv${lv}</figcaption></figure></div><div class="lvd">${ruby(textOf(r.t,'lv',lv))}</div><button class="go" type="button">${zt('太棒了')}</button></div></div>`;
     document.body.appendChild(o); fitBox(o.querySelector('.lvbox')); o.querySelector('button').onclick=()=>{ o.remove(); done(); };
     readyLotIcon(pid).then(src=>{ if(src&&o.isConnected) o.querySelector('[data-after]').src=src; }).catch(()=>{});
   }
   /* 真的升級：扣木星、存檔、重畫城市、慶祝 */
+  function levelImage(t,lv){
+    return 'thumbs/'+t+(lv>1?'-lv'+lv:'')+'.png?v='+THUMB_V;
+  }
+  function askLot(pid,t,back,upgrade=false){
+    if(document.querySelector('.lvup'))return;
+    const current=S.b[pid], lv=upgrade?current.lv:0, next=lv+1;
+    const before=upgrade?(lotIcon(pid)||levelImage(t,lv)):'thumbs/empty-plot.svg';
+    const dialog=document.createElement('div');
+    dialog.className='lvup';
+    dialog.setAttribute('role','dialog');
+    dialog.setAttribute('aria-modal','true');
+    dialog.setAttribute('aria-labelledby','lotTitle');
+    dialog.innerHTML=`<div class="lvsc" style="width:min(380px,100%)"><div class="lvbox">
+      <div class="lvt" id="lotTitle">${zt(nameOfT(t))}</div>
+      <div class="ba"><figure><img alt="" src="${before}"><figcaption>${upgrade?zt('升級前')+' Lv'+lv:zt('空地')}</figcaption></figure>
+      <span aria-hidden="true">➜</span><figure><img alt="" src="${levelImage(t,next)}"><figcaption>${zt(upgrade?'升級後':'建造後')} Lv${next}</figcaption></figure></div>
+      <div>${zt('需要 '+TYPES[t].cost[next]+' 顆木星')}</div>
+      <button class="go" type="button" id="lotYes" disabled>${zt(upgrade?'確認升級':'確認建造')}</button>
+      <button class="go" type="button" id="lotNo" style="background:#f1eef7;color:var(--ink)">${zt('取消')}</button>
+    </div></div>`;
+    const sheetWasInert=sheet.inert;
+    sheet.inert=true;
+    document.body.appendChild(dialog);
+    fitBox(dialog.querySelector('.lvbox'));
+    const yes=$('lotYes'),no=$('lotNo');
+    // 防止連點原按鈕時意外確認
+    setTimeout(()=>{yes.disabled=false},400);
+    function dismiss(){
+      dialog.remove();sheet.inert=sheetWasInert;
+    }
+    no.onclick=dismiss;
+    yes.onclick=()=>{
+      if(!dialog.isConnected||yes.disabled)return;
+      dismiss();
+      if(S.b[pid]!==current||upgrade&&(current.lv!==lv||current.t!==t))return;
+      if(upgrade)doUp(pid,back);
+      else doBuild(pid,t);
+    };
+  }
   function doUp(pid,back){
     const r=S.b[pid], ty=TYPES[r.t], nl=r.lv+1, c=ty.cost[nl];
     if(whyNoUp(S.b,pid)||S.stars<c) return;
@@ -144,7 +183,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
       if(land&&ty.size===2){ const A=document.createElement('div'), Bc=document.createElement('div'); for(const el of [...sheet.children]){ if(el.matches('.x,.back')) continue; (el.matches('h2,.sub,.lvs,.why')||(el.matches('.go')&&!el.matches('.alt'))?A:Bc).appendChild(el); } sheet.append(A,Bc); }   // 橫的卡片：左欄名字和升級，右欄介紹
       fitSheet(); }   /* 12-08 家長：卡片不擋建築——橫螢幕靠左；佔兩格的在下面、橫的 */
     if($('exploreBtn')) $('exploreBtn').onclick=()=>exploreView(r.t,()=>openCard(pid,back)); $('exploreLog').onclick=()=>exploreLog(()=>openCard(pid,back));
-    const gb=$('goBtn'); if(gb) gb.onclick=()=>lv>=max?toast('已經升到最高級了'):why?needView(r.t,lv+1,pid):doUp(pid,back);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
+    const gb=$('goBtn'); if(gb) gb.onclick=()=>lv>=max?toast('已經升到最高級了'):why?needView(r.t,lv+1,pid):askLot(pid,r.t,back,true);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
     $('pen').onclick=()=>renameView(pid,()=>openCard(pid,back));
     if($('dogAdopt')) $('dogAdopt').onclick=()=>adoptView(pid,()=>openCard(pid,back));
     if($('dogRename')) $('dogRename').onclick=()=>dogNameView(pid,()=>openCard(pid,back),true);
@@ -192,7 +231,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     types.sort((a,b)=>(a===pending?-1:0)-(b===pending?-1:0)||(canPlace(S.b,a,pid).why?1:0)-(canPlace(S.b,b,pid).why?1:0));
     const one=pend&&!canPlace(S.b,pend,pid).why;   /* 家長 11-14：從「建造」選好建築、點發亮的土地 → 只問這一棟 */
     openSheet(`<h2>${zt(one?'在這裡蓋'+TYPES[pend].name+'？':'空地')}</h2><div class="sub">${zt(ZONES[p.zone].name+(p.half?'・半格':'')+'・土地')} ${pid}</div>`+(one?typeRow(pend,pid):types.length?types.map(t=>typeRow(t,pid)).join(''):`<p class="sub">${zt('這一區沒有別的建築可以蓋')}</p>`));
-    sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>doBuild(pid,b.dataset.t));
+    sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>askLot(pid,b.dataset.t));
     sheet.querySelectorAll('[data-need]').forEach(b=>b.onclick=()=>needView(b.dataset.need,1));
   }
   /* 建造：先選類型 → 看這一類的建築（蓋好的、可以蓋的、還不能蓋的和原因）→ 可以蓋的按「選地點」，能蓋的空地會亮起來 */

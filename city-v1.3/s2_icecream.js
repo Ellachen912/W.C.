@@ -1,11 +1,12 @@
 /* Winston City 第二階段：冰淇淋店（美食區，半格，一級，6 顆；家長 11-19 12:40「好，注意細節」）
    自己畫（素材包的 cake shop 減面後破圖、偏暗，不用）。
    配色：淡粉灰泥牆（淡淡斑駁紋）＋薄荷綠門窗木框＋奶油白線腳；不刺眼的低彩度。
-   造型：單層小店＋白色女兒牆平屋頂（屋頂上一支大甜筒：格紋餅乾杯、三球不同口味、滴下來的奶油、彩色糖粒、紅櫻桃）；
+   造型：單層小店＋白色女兒牆平屋頂（屋頂斜放一支大型冰淇淋：格紋尖底甜筒、四球三種口味、滴下來的奶油、彩色糖粒、紅櫻桃）；
          左邊大展示櫥窗（裡面冰櫃一排 8 桶不同顏色的冰淇淋＋價格小牌）、右邊薄荷綠木門（上半玻璃）；
          粉白條紋圓弧波浪邊遮雨棚；壁燈、窗台花箱；門口兩組小圓桌、一台冰淇淋推車（陽傘）、立牌；淺色石板地。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
 import { shopSign } from './logos.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, anims } from './lib.js';
 
@@ -21,9 +22,21 @@ const wallMat=(w,h)=>{ const t=wallTex.clone(); t.needsUpdate=true; t.repeat.set
 const paveTex=rectTex(256,256,(g,W,H)=>{ g.fillStyle='#c9c0b2'; g.fillRect(0,0,W,H); const C=['#e6e0d6','#ded7cb','#ebe6dd','#d8d0c3'];
   for(let j=0;j<4;j++) for(let i=0;i<4;i++){ g.fillStyle=C[(i*3+j)%4]; g.fillRect(i*64+1.5,j*64+1.5,61,61); }
   g.fillStyle='rgba(233,195,196,.55)'; for(let j=0;j<4;j++) for(let i=0;i<4;i++) if((i+j)%2===0){ g.beginPath(); g.moveTo(i*64+32,j*64+22); g.lineTo(i*64+42,j*64+32); g.lineTo(i*64+32,j*64+42); g.lineTo(i*64+22,j*64+32); g.fill(); } });   // 淡粉色小菱形
-const coneTex=rectTex(128,128,(g,W,H)=>{ g.fillStyle=CONE; g.fillRect(0,0,W,H); g.strokeStyle=CONE2; g.lineWidth=5;
-  for(let i=-W;i<2*W;i+=22){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+W,H); g.stroke(); g.beginPath(); g.moveTo(i,H); g.lineTo(i+W,0); g.stroke(); }
-  g.fillStyle='rgba(255,230,180,.35)'; for(let i=-W;i<2*W;i+=22) for(let j=0;j<H;j+=22){} });
+// 展開錐面後繪製雙向壓紋，靠近尖端逐漸收攏。
+const coneTex=rectTex(512,256,(g,W,H)=>{
+  g.fillStyle='#d68a3c';g.fillRect(0,0,W,H);
+  for(const [width,color,offset] of [[8,'#ac5b26',2],[6,'#efab56',0],[2,'#ffe1a1',-2]]){
+    g.strokeStyle=color;g.lineWidth=width;
+    for(let i=-8;i<24;i++)for(const dir of [-1,1]){
+      g.beginPath();
+      for(let y=0;y<=H;y+=2){
+        const u=i*W/16+dir*68*Math.log(1+y/85)+offset;
+        g.lineTo(u,y);
+      }
+      g.stroke();
+    }
+  }
+});
 function halfPad(inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s=new THREE.Shape(); const hw=z=>R-(z-oz)/(Hh/2)*(R/2);
   const z0=oz+inset, z1=oz+Hh/2-inset; [[-(hw(z0)-inset),z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-(hw(z1)-inset),z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
   const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); g.rotateX(-Math.PI/2);
@@ -43,17 +56,87 @@ const SCOOP=['#f4c6cf','#c9e3c8','#f1e3b8','#d9c2e6','#8a5a44','#f6efe2','#f2b8a
 function scoop(x,y,z,r,c,parent){ const s=sphere(r,mat(c,{roughness:.55}),x,y,z,{},parent); s.scale.set(1,.88,1);
   for(let i=0;i<9;i++){ const a=i/9*Math.PI*2+rnd()*.3, d=add(new THREE.Mesh(new THREE.CapsuleGeometry(r*.13,r*(.15+rnd()*.25),3,6),mat(c,{roughness:.55})),parent); d.position.set(x+Math.cos(a)*r*.9,y-r*.45,z+Math.sin(a)*r*.9); }
   const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r*.9,r*.16,8,24),mat(c,{roughness:.55})),parent); rim.rotation.x=Math.PI/2; rim.position.set(x,y-r*.38,z); }
-/* 屋頂上的大甜筒：格紋餅乾杯＋三球＋糖粒＋櫻桃 */
-function bigCone(x,y,z){ const g=grp(x,y,z); g.userData.foodSign=1;   /* 12-10 家長：食物招牌晚上自己亮（night_glow.js） */ 
-  rbox(.22,.06,.22,TRIM,0,0,0,.01,g); rbox(.06,.18,.06,DARK,0,.06,0,.004,g);   // 底座＋支柱
-  const c=add(new THREE.Mesh(new THREE.ConeGeometry(.3,.95,24,1,true),new THREE.MeshStandardMaterial({map:coneTex,roughness:.75,side:THREE.DoubleSide})),g); c.rotation.x=Math.PI; c.position.y=.18+.475;
-  const lip=add(new THREE.Mesh(new THREE.TorusGeometry(.3,.04,8,28),mat(CONE2)),g); lip.rotation.x=Math.PI/2; lip.position.y=1.13;
-  scoop(-.12,1.27,.04,.24,'#f4c6cf',g); scoop(.14,1.26,-.04,.23,'#c9e3c8',g); scoop(.01,1.56,.0,.23,'#f1e3b8',g);
-  const SC=['#e5484d','#5b8fe0','#ffd23a','#5bbf6a','#ffffff','#9b6ad1'];
-  for(let i=0;i<40;i++){ const th=rnd()*Math.PI*2, ph=rnd()*1.1, r=.23, cx=0, cy=1.56, cz=0; const sp=add(new THREE.Mesh(new THREE.CapsuleGeometry(.008,.025,2,4),mat(SC[i%6])),g);
-    sp.position.set(cx+Math.cos(th)*Math.sin(ph)*r,cy+Math.cos(ph)*r*.88,cz+Math.sin(th)*Math.sin(ph)*r); sp.rotation.set(rnd()*3,rnd()*3,rnd()*3); }
-  sphere(.06,mat('#c8242c',{roughness:.3}),0,1.82,0,{},g); const st=cyl(.006,.006,.12,'#5a7a3a',.02,1.86,0,4,g); st.rotation.z=-.4;
-  return g; }
+// 格紋尖底甜筒、草莓、薄荷及巧克力淋醬香草球
+function bigCone(x,y,z){
+  const g=grp(x,y,z); g.userData.foodSign=1;
+  const mesh=(geo,c,x,y,z)=>{
+    const m=add(new THREE.Mesh(geo,c.isMaterial?c:mat(c)),g);
+    m.position.set(x,y,z);return m;
+  };
+  // 從後方往前倒，筒口指向屋簷。局部 +z 是店門方向。
+  const mouth=new THREE.Vector3(.23,.73,.01),tip=new THREE.Vector3(.82,1.61,-.751);
+  const axis=mouth.clone().sub(tip),length=axis.length();
+  const cone=grp(0,0,0,0,g);
+  cone.position.lerpVectors(tip,mouth,.5);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis.normalize());
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.621,.015,length,32),new THREE.MeshStandardMaterial({map:coneTex,roughness:.74})),cone);
+  for(const [r,h] of [[.62,0],[.586,-.079]]){
+    const rim=add(new THREE.Mesh(new THREE.TorusGeometry(r,.029,6,32),mat('#f4b665')),cone);
+    rim.rotation.x=Math.PI/2;rim.position.y=length/2+h;
+  }
+  const candy=['#f24b6a','#ffcb35','#40c5ce','#fff4da','#a565c6'];
+  const sprinkles=candy.map(()=>[]);
+  function scoopBall(x,y,z,r,color,choc=false){
+    const geo=new THREE.SphereGeometry(r,24,15),v=geo.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const a=v.getX(i)/r,b=v.getY(i)/r,d=v.getZ(i)/r;
+      const f=1+.021*Math.sin(8*a+3*b)*Math.cos(10*d-3*b)+.009*Math.sin(23*b+4*a+2*d);
+      v.setXYZ(i,r*a*f,r*b*f,r*d*f);
+    }
+    geo.computeVertexNormals();mesh(geo,color,x,y,z);
+    // 冰杓刮過的捲邊
+    const lip=new THREE.TorusGeometry(.853,.177,7,52);
+    const edge=lip.attributes.position;
+    for(let i=0;i<edge.count;i++){
+      const a=Math.atan2(edge.getY(i),edge.getX(i)),wave=.044*Math.sin(9*a)+.023*Math.sin(14*a);
+      edge.setXYZ(i,edge.getX(i)*(1+wave),edge.getY(i)*(1+wave),edge.getZ(i)+wave+.046*Math.sin(5*a));
+    }
+    lip.computeVertexNormals();
+    const skirt=mesh(lip,color,x,y-.466*r,z);
+    skirt.rotation.x=-Math.PI/2;skirt.scale.setScalar(r);
+    if(choc){
+      const cap=new THREE.SphereGeometry(r*1.04,48,10,0,Math.PI*2,0,1.05),v=cap.attributes.position;
+      for(let i=0;i<v.count;i++){
+        const a=Math.atan2(v.getX(i),v.getZ(i)),t=Math.acos(Math.min(1,v.getY(i)/(r*1.04)))/1.05;
+        const b=1.05*t+t**4*(.06*Math.sin(5*a)+(.51+.23*Math.cos(3*a))*Math.pow(.5+.5*Math.cos(7*a+1),2));
+        const w=r*(1.045-.031*t**16);
+        v.setXYZ(i,w*Math.sin(b)*Math.sin(a),w*Math.cos(b),w*Math.sin(b)*Math.cos(a));
+      }
+      cap.computeVertexNormals();mesh(cap,mat('#773326',{roughness:.33,side:THREE.DoubleSide}),x,y,z);
+    }
+    for(let i=0;i<22;i++){
+      const a=i*2.4,b=.34+i%7*.205,k=r*(choc&&b<1.1?1.055:1.012);
+      const t=new THREE.Object3D();t.position.set(x+k*Math.sin(a)*Math.sin(b),y+k*Math.cos(b),z+k*Math.cos(a)*Math.sin(b));
+      t.scale.set(.047,.014,.015);t.rotation.order='YXZ';t.rotation.set(b,a,0);t.rotateY(i*.97);
+      t.updateMatrix();sprinkles[i%5].push(new THREE.SphereGeometry(1,5,3).applyMatrix4(t.matrix));
+    }
+  }
+  function spill(x,c,width,drops){
+    const pool=mesh(new THREE.SphereGeometry(1,24,10),c,x,.036,.49);
+    const v=pool.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const a=Math.atan2(v.getX(i),v.getZ(i)),f=1+.062*Math.sin(6*a)+.042*Math.sin(9*a);
+      v.setXYZ(i,v.getX(i)*f,v.getY(i),v.getZ(i)*f);
+    }
+    pool.geometry.computeVertexNormals();
+    pool.scale.set(width,.137,.38);
+    for(const [dx,h,w] of drops){
+      const drip=mesh(new THREE.SphereGeometry(1,12,8),c,x+dx,.047-h/2,.731);
+      drip.scale.set(w,h/2+.047,w*1.29);
+    }
+  }
+  spill(-.61,'#ff91ab',.56,[[-.24,.18,.082],[-.07,.30,.064],[.105,.106,.098]]);
+  spill(.21,'#80dfbd',.51,[[.04,.069,.079],[.374,.187,.063]]);
+  scoopBall(-.69,.41,.411,.445,'#ff94b2');
+  scoopBall(.132,.399,.435,.431,'#84dfbb');
+  scoopBall(-.625,.774,-.148,.38,'#ffb3bc');
+  scoopBall(-.155,.974,.213,.429,'#ffe5b2',true);
+  mesh(new THREE.SphereGeometry(.129,16,10),mat('#dd1d3a',{roughness:.25}),-.22,1.49,.237);
+  sprinkles.forEach((parts,i)=>mesh(mergeGeometries(parts),candy[i],0,0,0));
+  const stem=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.22,1.59,.237),new THREE.Vector3(-.19,1.76,.24),new THREE.Vector3(.015,1.772,.22));
+  mesh(new THREE.TubeGeometry(stem,7,.012,5),'#68542c',0,0,0);
+  return g;
+}
 /* 大展示櫥窗：木框＋玻璃＋裡面冰櫃一排 8 桶 */
 function showcase(x,y,z,w,h){ const g=grp(x,y,z);   // 往外凸出的展示窗：後面暖光、中間冰櫃、前面透明玻璃、四邊薄荷綠木框
   const D=.3; rbox(w,h,.02,mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.35}),0,.05,.01,.004,g);
@@ -93,26 +176,26 @@ function aBoard(x,z,ry=-.4){ const g=grp(x,.09,z,ry); for(const s of [1,-1]){ co
   const c=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.13,10),mat(CONE)),p); c.rotation.x=Math.PI; c.position.set(0,-.36,s*.045); sphere(.05,'#f4c6cf',0,-.27,s*.045,{},p); } }
 
 function icecream(){ seed=5; halfPad();
-  const Y=.1, W=2.7, D=1.4, h=1.45, cx=-.15, cz=-.85, fz=cz+D/2;
+  const Y=.1, W=3.04, D=1.4, h=1.45, cx=-.15, cz=-.85, fz=cz+D/2;
   rbox(W+.12,.14,D+.1,'#e7ddd0',cx,Y,cz,.02);                                                   // 淺色牆腳
   rbox(W,h,D,wallMat(W,h),cx,Y+.14,cz,.02);
   for(const x of [cx-W/2+.04,cx+W/2-.04]) rbox(.09,h,.09,TRIM,x,Y+.14,fz+.01,.01);                 // 白色轉角線腳
   // 平屋頂：奶油白女兒牆＋一圈線腳＋屋頂上的大甜筒
   const top=Y+.14+h; rbox(W+.16,.08,D+.16,TRIM,cx,top,cz,.01); rbox(W+.06,.22,D+.06,wallMat(W,.3),cx,top+.08,cz,.01); rbox(W+.14,.06,D+.14,TRIM,cx,top+.3,cz,.01);
   for(let i=0;i<12;i++) rbox(.06,.04,.04,TRIM,cx-W/2+.12+i*(W-.24)/11,top+.04,fz+.1,.004);         // 簷下小齒飾
-  bigCone(cx+.35,top+.36,cz+.05).scale.setScalar(.62);
-  showcase(cx-.45,Y+.42,fz+.01,1.35,.78);
+  bigCone(cx,top+.36,cz+.045);
+  showcase(cx-.51,Y+.42,fz+.01,1.51,.78);
   door(cx+.85,Y+.14,fz+.01);
   awning(W-.1,cx,Y+1.42,fz+.04,.62);
   const sign=shopSign('icecream',cx,top+.04,fz+.05,1.0);   // 招牌（12-02 商標）
   sign.position.z+=.025; Object.assign(sign.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); sign.material.needsUpdate=true;
-  wallLamp(cx+.4,Y+1.0,fz+.02); wallLamp(cx+1.3,Y+1.0,fz+.02);
+  wallLamp(cx+.4,Y+1.0,fz+.02); wallLamp(cx+1.415,Y+1.0,fz+.02);
   // 側面一扇小圓窗
   { const r=add(new THREE.Mesh(new THREE.TorusGeometry(.16,.03,8,24),mat(MINT2))); r.position.set(cx+W/2+.005,Y+.85,cz); r.rotation.y=Math.PI/2;
     const gl=add(new THREE.Mesh(new THREE.CircleGeometry(.15,24),mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.25}))); gl.position.set(cx+W/2+.003,Y+.85,cz); gl.rotation.y=Math.PI/2; }
   // 門口
-  bistro(-1.4,1.1); bistro(.15,1.1); cart(1.65,.75,-.5); aBoard(-1.6,.3,.35);   // 家長 12:47：兩組座位同一條橫線；立牌移到店左前方、斜斜朝街道
+  bistro(-1.4,1.1); bistro(.15,1.1); cart(1.65,.75,-.5); aBoard(-1.82,.3,.35);   // 家長 12:47：兩組座位同一條橫線；立牌移到店左前方、斜斜朝街道
   for(const [x,z] of [[-2.35,.35],[2.55,.0]]){ cyl(.13,.1,.22,'#d9cfc0',x,.09,z,12); sphere(.16,mat('#7cae6a',{flatShading:true}),x,.42,z); for(let i=0;i<4;i++) sphere(.035,'#f4c6cf',x+Math.cos(i*1.6)*.12,.48,z+Math.sin(i*1.6)*.12); }
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
-export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.2];
+export const ICECREAM_LV=[['icecream','冰淇淋店',icecream,'half']], ICECREAM_TOP=[0,3.88];
