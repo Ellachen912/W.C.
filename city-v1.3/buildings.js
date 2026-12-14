@@ -198,10 +198,8 @@ export function H4(){
   smallFountain(0,1.8,.42);
   lamp(1.0,1.35);
   if (!addHallChristmasTree(ROOT, 4)) lamp(-1.0,1.35);
-  else {
-    flowerBed(-1.55,1.85,.6,.4);
-  }
-  flowerBed(1.55,1.85,.6,.4);
+  // 兩版共用翼樓前花圃，避開聖誕樹及環形軌道。
+  for(const side of [-1,1]) flowerBed(side*1.49,.72,.6,.4);
   flag(-1.95,1.25,1.9,'city'); flag(1.95,1.25,1.9,'city');
   tree(-1.95,-1.9,.75); tree(1.95,-1.9,.75,'#6fc463');
   hexHedge(3.45,.95); const gz=3.45*Math.sin(Math.PI/3); gatePost(-.85,gz); gatePost(.85,gz);
