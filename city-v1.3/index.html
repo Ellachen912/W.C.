@@ -688,6 +688,8 @@ function renderCity(){
         L.setRoot(g); }
       else if(rec.t==='mayor'&&activeFestival()==='xmas'){
         const island=new THREE.Group(),api={};
+        // 地塊含倒角的頂面與庭院雪面原本同高（.060），整組抬高避免深度衝突。
+        island.position.y=.014;
         g.add(island);g.userData.yard=api;
         const dog=!!window.__wcMayorDog;
         L.anims.push((_,dt)=>api.tick?.(Math.min(dt,.08),window.__life?.()?.walkers));
