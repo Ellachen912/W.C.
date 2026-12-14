@@ -155,13 +155,15 @@ export function H3(){
   civicDome(0,-.6,top,.75,{drumH:.45,ribs:8,top:'flag'});
   const P=[[-1.95,1.25],[-1.95,2.05],[1.95,1.25],[1.95,2.05]];
   P.forEach(([x,z],i)=>i%2?cyl(.025,.03,1.75,'#8c8aa0',x,0,z,10):flag(x,z,1.75,'city'));
-  const H=1.7;
-  bunting([-1.95,H,1.25],[-1.95,H,2.05],5,.2); bunting([1.95,H,1.25],[1.95,H,2.05],5,.2);
-  if (!addHallChristmasTree(ROOT, 3)) {
-    bunting([-1.95,H,2.05],[1.95,H,2.05],14,.45);
+  const christmas=addHallChristmasTree(ROOT,3);
+  if(christmas){
+    const H=1.7;
+    bunting([-1.95,H,1.25],[-1.95,H,2.05],5,.2);
+    bunting([1.95,H,1.25],[1.95,H,2.05],5,.2);
+    bunting([-1.95,H,1.25],[1.95,H,1.25],14,.5);
+  }else{
     bench(-1.1,1.75);
   }
-  bunting([-1.95,H,1.25],[1.95,H,1.25],14,.5);
   bench(1.1,1.75);
   bush(-.5,1.95,.75,'#ffd166'); bush(.5,1.95,.75);
   tree(-1.9,-1.85,.8); tree(1.9,-1.85,.8,'#6fc463');

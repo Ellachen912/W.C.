@@ -261,7 +261,7 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=beds14';
+import { BUILDINGS } from './buildings.js?v=dayhall1';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=xt1';
@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=exact1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=yardpos1';
+import { initLife } from './life.js?v=dayyard1';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -605,7 +605,7 @@ function buildLot(id,sig,draw,cx,cz){ const lens=LISTS().map(a=>a.length), pl=pe
 /* 合併零件放到之後慢慢做（每一格畫面做一點），一打開遊戲不會因此多等；只蓋一兩棟時馬上做完 */
 const bakeQ=[];
 function bakeSome(ms){ const t0=performance.now(); while(bakeQ.length&&performance.now()-t0<ms){ const id=bakeQ.shift(), o=lots[id]; if(!o||o.baked) continue; o.baked=1;
-  try{ const B=curB(); try{ markLot(o.g,B[id]&&B[id].t); }catch(e3){} const r=bakeLot(o.g,{anims:o.mine,known:o.known,flat:!(B[id]&&B[id].t==='observatory')}); if(springNow()&&['hall','mayor','plaza'].includes(B[id]?.t)){
+  try{ const B=curB(); try{ markLot(o.g,B[id]&&B[id].t); }catch(e3){} const r=bakeLot(o.g,{anims:o.mine,known:o.known,flat:!(B[id]&&B[id].t==='observatory')}); if((springNow()&&['hall','mayor','plaza'].includes(B[id]?.t))||o.g.children.some(island=>island.userData.batchSpring)){
       for(const island of o.g.children) island.userData.batchSpring?.();
       compactBakedVertices(o.g);
     } PERF.before+=r.before; PERF.after+=r.after; o.detail=r.detail?.filter(([mesh])=>mesh.parent)||[]; shadowDirty=true; try{ registerLot(o.g,B[id]&&B[id].t); }catch(e2){ console.warn('night glow',id,e2); } }catch(e){ console.warn('bake',id,e); } } }   /* 12-09：窗戶燈、路燈（night_glow.js） */
@@ -649,7 +649,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='mayor'?'exact1':'13')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='mayor'?'dayyard1':'13')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -705,6 +705,24 @@ function renderCity(){
           g.remove(island);delete g.userData.yard;
           const prev=L.ROOT;L.setRoot(g);
           try{drawType(rec.t,rec.lv)}finally{L.setRoot(prev)}
+        });
+      }
+      else if(rec.t==='mayor'&&!springNow()){
+        const island=new THREE.Group(),yard={};
+        island.position.y=.014;
+        g.add(island);
+        g.userData.yard=yard;
+        let advance;
+        L.anims.push((t,dt)=>advance?.(t,dt));
+        const dog=!!window.__wcMayorDog;
+        g.userData.springReady=import('./spring/mayor.js?v=dayyard1').then(({default:create})=>
+          g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
+        ).catch(err=>{
+          console.error('日常庭院',err);
+          if(!g.parent)return;
+          g.remove(island);delete g.userData.yard;
+          const previous=L.ROOT;L.setRoot(g);
+          try{drawType(rec.t,rec.lv)}finally{L.setRoot(previous)}
         });
       }
       else if(rec.t==='zoo'){

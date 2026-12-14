@@ -14,7 +14,7 @@ import { makeMayor, makeAvery } from './people_vip.js?v=cd2';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { createVisits } from './visit.js?v=yardpos1';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=dayyard1';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -326,7 +326,7 @@ export function initLife(ctx){
      市政廳 Lv2、3、5：坐廣場長椅 10 秒 → 在廣場走一走（Lv5 繞噴水池）→ 回人行道。不進室內。
      下面的座標都是建築自己的座標（大門朝 +z），用那棟建築的群組換算成世界座標；路線已用障礙物圖檢查過，避開柱子、花圃、水池、樹。 */
   const COURT={
-    mayor:{ ok:lv=>lv>=5&&!(activeFestival()==='xmas'),   /* 12-09：聖誕期間雪橇擋住路線，不去涼亭 */ seatTop:()=>.315,
+    mayor:{ ok:()=>false,   /* 12-09：聖誕期間雪橇擋住路線，不去涼亭 */ seatTop:()=>.315,
       ground:(x,z)=>Math.hypot(x+2.1,z-1.6)<.62?.13:Math.abs(x)<.32&&z>-.1&&z<2.85?.1:.02,   // 院子地面 .02、涼亭地板 .13、大門前步道 .1（實測）
       seats:()=>[[-2.27,1.48],[-1.93,1.48]], yaw:0,
       /* 西邊座位走外側、東邊座位走內側，兩人並排不交叉 */

@@ -2,7 +2,7 @@ import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE
-export default function create({level,yuan,dog,map,root,update}){
+export default function create({level,yuan,dog,map,root,update,day=false,yard}){
 const kind='house',window={},location={search:'?lv='+level,hash:''}
 let onresize,cb
 const requestAnimationFrame=f=>cb=f
@@ -786,7 +786,7 @@ let w=new T.Group(),o=gl.scene.clone(true);w.add(o);w.rotation.y=rot;let b=new T
 const spot=(x,y,z,p)=>{let l=new T.PointLight(0xffcd8f,0,3.65);l.position.set(x,y,z);scene.add(l);spotlights.push([l,p])}
 setRoot(scene)
 const sky=new T.HemisphereLight(0xfffafa,0xffe1bb,1.83),sun=new T.DirectionalLight(0xffedcd,2.05);sun.position.set(-4,7,5);if(!map)scene.add(sky,sun)
-const festive=opts.get("season")!=="day",activeFestival=()=>festive?"cny":null
+const festive=!day&&opts.get("season")!=="day",activeFestival=()=>festive?"cny":null
 const views=build()
 let btns=document.querySelectorAll('button')
 function view(i){
@@ -1678,7 +1678,7 @@ place(player,scene,1.51,3.066,-1.725,-2.07)
 player.anim(player.sitK>0?.92:dt,{ph:0,face:'smile'})
 player.bowBody.rotation.x=-.114+u
 for(let s of [-1,1])player.holdHand(s,V(1.374+s*.036,3.46+u,-1.83-s*.063),1)
-}else if(!map&&swing.visible)swingTime(time,dt)
+}else if((!map||day&&activity==='swing')&&swing.visible)swingTime(time,dt)
 if(festive){
 for(let i=0;i<2;i++){let side=i*2-1,beat=(1+Math.sin(a*8+i*Math.PI))*.5
 let stick=sticks[i],rest=V(drum.position.x,.378,drum.position.z+side*.043)
@@ -1693,6 +1693,26 @@ let d=V(Math.sqrt(1-dy*dy),dy,0)
 stick.position.copy(start).addScaledVector(d,.0655);stick.quaternion.setFromUnitVectors(V(0,1,0),d)}
 lion.rotation.y=k*.29*Math.sin(a*3.7);lion.rotation.x=-k*.21*(.5+.5*Math.cos(a*4));lion.position.y=.064+.113*jump+k*(.05+.049*Math.cos(a*4))}
 }
+if(map&&day&&yard){
+ let end=0,last=0;
+ for(const [group,action] of [[tea,'tea'],[swing,'swing']]){
+   if(!group.visible)continue;
+   group.userData.gardenAction=action;
+   group.userData.moving=true;
+ }
+ for(const actor of [player.obj,girl.obj])actor.userData.moving=true;
+ yard.play=action=>{
+   if(action==='tea'&&!tea.visible||action==='swing'&&!swing.visible)return;
+   activity=action;
+   began=last;
+   end=last+(action==='tea'?23:15);
+   yard.busy=true;
+ };
+ yard.advance=t=>{
+   last=t;
+   if(yard.busy&&t>end){activity='idle';yard.busy=false;}
+ };
+}
 if(map) root.userData.batchSpring=()=>{
   mergeDecorations(tea,[cup,bite,box,...sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])]);
   mergeDecorations(swing,[hanger,...sideRails]);
@@ -1706,6 +1726,7 @@ if(map){
  root.add(scene);scene.traverse(m=>{if(m.isMesh)m.castShadow=false})
  update((t,dt)=>{
  night=(globalThis.__wcNight||0)>.4
+ yard?.advance?.(t);
  tick(t,dt);anims.forEach(f=>f(t,dt))
  })
  return Promise.all(waiting)
