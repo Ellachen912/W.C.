@@ -1,0 +1,93 @@
+import * as T from 'three'
+import create from './xmas_villa.js?v=garden14'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+export async function garden(g,lv,dog,api){
+ const parts={},updates=[],animals=[],v=(...args)=>new T.Vector3(...args)
+ const ready=create({level:lv,map:true,dog,root:g,parts,update:f=>updates.push(f)})
+ const asset=n=>new GLTFLoader().loadAsync(new URL('./models/'+n+'.glb',import.meta.url).href)
+const {tea,swing,seat}=parts,red=0xb32130,gold=0xf2bc52,green=0x125643,white=0xfff9e9
+function obj(p,geo,c,x,y,z){let a=new T.Mesh(geo,new T.MeshStandardMaterial({color:c}));a.position.set(x,y,z);p.add(a);return a}
+function ball(p,c,x,y,z,w,h=w,d=w){let a=obj(p,new T.SphereGeometry(1,12,9),c,x,y,z);a.scale.set(w,h,d);return a}
+function box(p,c,x,y,z,w,h,d){return obj(p,new RoundedBoxGeometry(w,h,d,2,.015),c,x,y,z)}
+function cord(p,c,pts,w){obj(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),20,w,6),c,0,0,0)}
+function bow(p,x,y,z,k){for(let i of [-1,1]){ball(p,red,x+i*.09*k,y,z,.095*k,.069*k,.045*k).rotation.z=i*.39;box(p,red,x+i*.056*k,y-.09*k,z,.057*k,.184*k,.02*k).rotation.z=i*.4}ball(p,gold,x,y,z+.035*k,.046*k)}
+function pine(p,x,y,z,w,h){for(let j=0;j<=w/.045;j++){let u=j*.045,X=x+u-w/2,Y=y-h*Math.sin(u*Math.PI/w);ball(p,j%2?green:0x327456,X,Y,z,.062,.07,.063);if(j%3===0)ball(p,j%2?gold:red,X,Y-.02,z+.057,.03);if(j%2===0)ball(p,white,X,Y+.052,z,.064,.034,.061)}bow(p,x,y-h,z+.093,.83)}
+pine(swing,0,1.16,0,1.41,0);if(lv>2)pine(g,0,1.55,.33,1.16,.085)
+for(let i of [-1,1])for(let j=1;j<10;j++)ball(swing,gold,i*.61,j*.112,.35-j*.033,.021)
+const cloth=document.createElement('canvas');cloth.width=512;cloth.height=128
+const ctx=cloth.getContext('2d');ctx.fillStyle='#b92336';ctx.fillRect(0,0,512,128)
+for(let i=0;i<512;i+=64){ctx.fillStyle='#155342cc';ctx.fillRect(i,0,23,128);ctx.fillRect(0,i,512,23);ctx.fillStyle='#ffd489';ctx.fillRect(i+37,0,3,128);ctx.fillRect(0,i+37,512,3)}
+const pad=box(seat,0xffffff,0,.039,.015,.843,.044,.206)
+pad.material.map=new T.CanvasTexture(cloth);pad.material.map.colorSpace=T.SRGBColorSpace;pad.material.map.anisotropy=4
+for(let j=0;j<24;j++){let a=j*Math.PI/12;ball(g,j%2?green:0x337651,.16*Math.cos(a),.68+.16*Math.sin(a),.005,.047)}
+bow(g,0,.815,.05,.57)
+const deer=(await asset('xmas/garden-deer')).scene
+function shade(x,z,w,d){let o=ball(g,0x587186,x,.065,z,w,.006,d);o.material.transparent=true;o.material.opacity=.17}
+for(let [x,z,y] of [[-1.217,3.077,1.17],[-.972,2.63,1.10]]){
+let a=deer.clone();a.scale.setScalar(x< -1?.81:.95);animals.push(a);a.position.set(x,.065,z);a.rotation.y=y;a.userData.yaw=y;g.add(a);shade(x,z,.162,.21)
+const neck=new T.Group();neck.position.set(0,.241,.08)
+for(const piece of [...a.children])if(piece.position.y>.29||piece.name.startsWith('branch')){
+ piece.position.sub(neck.position);neck.add(piece)
+}
+a.add(neck);a.neck=neck
+if(x> -1)a.traverse(o=>{if(o.material?.name==='c71726'){o.material=o.material.clone();o.material.color.set(0x52261d)}})
+cord(g,0x803322,[[-1.47,.24,2.77],[x-.16,.18,z-.12],[x-.075,.29,z]],.012)
+}
+parts.herd=animals;let sle=new T.Group();g.add(sle);sle.position.set(-1.79,.066,2.75);sle.rotation.y=-.34;shade(-1.79,2.75,.37,.225)
+box(sle,red,0,.194,0,.64,.20,.38)
+for(let i of [-1,1]){
+cord(sle,gold,[[-.36,.027,i*.173],[.22,.027,i*.173],[.41,.067,i*.173],[.4,.146,i*.173],[.35,.147,i*.173]],.021)
+for(let j of [-1,1])box(sle,gold,j*.2,.081,i*.166,.043,.11,.029)
+cord(sle,gold,[[-.32,.39,i*.19],[-.12,.3,i*.19],[.32,.3,i*.19]],.017)
+}
+box(sle,red,-.29,.342,0,.063,.193,.38)
+for(let [x,z,h,c] of [[-.17,-.07,.246,green],[.035,-.075,.19,gold],[.19,.061,.15,green],[-.091,.087,.145,0xf18a77]]){
+box(sle,c,x,.29+h/2,z,.156,h,.152);box(sle,white,x,.29+h/2,z,.025,h+.004,.155);box(sle,white,x,.29+h,z,.156,.005,.023);bow(sle,x,.314+h,z,.27)}
+function sized(a,h,x,y,z){let b=new T.Box3().setFromObject(a),scale=h/b.getSize(v()).y;a.scale.multiplyScalar(scale);a.position.set(x,y-b.min.y*scale,z)}
+const balloon=(await asset('santa-balloon')).scene;g.add(balloon);sized(balloon,1.28,-1.42,3.15,-2.21)
+let tether=cord(g,0xce9e68,[[-1.2,.065,-2.44],[-1.33,1.4,-2.32],[-1.42,3.33,-2.21]],.009)
+const bulbs=[]
+function light(o){bulbs.push(o.material);o.material.emissive.copy(o.material.color)}
+function lamps(p,x,y,z,n,w){for(let i=0;i<=n;i++)light(ball(p,[0xffc658,0xff5645,0xffeab5,0x63d1a6][i%4],x+w*(i/n-.5),y-.062*Math.sin(Math.PI*i/n),z,.022))}
+lamps(g,0,lv>=3?2.15:1.25,.03,24,lv===5?2.75:2.39)
+lamps(swing,0,1.15,.072,12,1.21)
+for(let j of [-1,1]){
+ let x=j*.44;box(g,0x28453e,x,.125,.38,.108,.105,.108);light(box(g,0xffd688,x,.243,.38,.085,.145,.085));box(g,green,x,.33,.38,.11,.037,.11)
+ let sock=box(g,red,j*.77,.43,.061,.095,.163,.062);sock.rotation.z=.12;ball(g,red,j*.77+.034,.353,.061,.081,.04,.04);box(g,white,j*.77,.516,.061,.11,.044,.075)
+}
+for(let i=-4;i<=4;i++){let w=lv==5?2.78:2.38;ball(g,0xf9fbff,i*w/9,lv>=3?2.236:1.34,.015,.21,.063+.015*Math.cos(i),.121)}
+for(let j=0;j<3;j++)ball(parts.cup,white,.016*Math.cos(2*j),.053,.013*Math.sin(2*j),.009)
+for(let j of [-1,1])bow(tea,j*.64,.36,-.065,.49)
+let roofY=lv>=3?2.16:1.26
+for(let i=-1;i<=1;i++)ball(g,white,i*.3,roofY+.555,-.9,.27,.042,.084)
+
+for(let side of [-1,1]){
+ for(let i=0;i<5;i++){let a=ball(g,0xf3f7fb,side*(.21+i*.148),roofY+.54-.105*i,-.9+.175*i,.235,.037,.153);a.rotation.x=.535}
+}
+ await ready
+ for(const [part,name] of [[tea,'tea'],[swing,'swing'],[sle,'pet'],...animals.map(a=>[a,'pet'])]){
+   if(!part.visible)continue
+   part.userData.gardenAction=name
+   part.userData.moving=true
+ }
+ for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.cup])part.userData.moving=true
+ let elapsed=0,active='',lastVisit=null
+ api.play=name=>{
+   if(name==='tea'&&lv<4||name==='swing'&&lv<3)return
+   elapsed=0;active=name;parts.act(name,0)
+ }
+ api.tick=(dt,walkers)=>{
+   const visit=walkers?.find(w=>w.vis?.phase==='stay'&&w.vis.g===g.parent&&w.vis.gname?.startsWith('xmas'))?.vis
+   if(visit&&visit!==lastVisit&&!active){
+     api.play(({xmasGingerbread:'tea',xmasSwing:'swing',xmasDeer:'pet'})[visit.gname])
+     lastVisit=visit
+   }
+   elapsed+=dt
+   if(active&&elapsed>({tea:25.4,swing:16,pet:12})[active]&&!visit)api.play('')
+   api.busy=!!active
+   const t=elapsed
+   for(const b of bulbs)b.emissiveIntensity=.12+.86*(globalThis.__wcNight||0)
+   balloon.position.y=3.15+.04*Math.sin(t);animals.forEach((a,j)=>{a.rotation.y=a.userData.yaw+(parts.pet?.05:.135)*Math.sin(1.5*t+j*3);a.neck.rotation.x=parts.pet?.49+.097*Math.sin(t*2.1+j*2):.048*Math.sin(t*1.6+j*3)});updates.forEach(f=>f(t,dt))
+ }
+}
