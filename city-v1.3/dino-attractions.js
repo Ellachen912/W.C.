@@ -1,3 +1,4 @@
+import { mergeDecorations } from './exact-batches.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as T from 'three';
 import * as L from './lib.js';
@@ -81,6 +82,7 @@ export function addDinoTrain(park){
       L.rbox(.31,.082,.08,c,0,.273,-.25,.022,car);
     }
   }
+  for(const car of cars)mergeDecorations(car);
   const station=group('Dinosaur train stop',park);
   L.rbox(.80,.050,.30,'#e4bc78',-.86,.066,2.31,.023,station);
   for(const x of [-1.13,-.59])L.cyl(.025,.027,.47,palette.teal,x,.089,2.29,8,station);

@@ -1,3 +1,4 @@
+import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE
@@ -1692,6 +1693,11 @@ let d=V(Math.sqrt(1-dy*dy),dy,0)
 stick.position.copy(start).addScaledVector(d,.0655);stick.quaternion.setFromUnitVectors(V(0,1,0),d)}
 lion.rotation.y=k*.29*Math.sin(a*3.7);lion.rotation.x=-k*.21*(.5+.5*Math.cos(a*4));lion.position.y=.064+.113*jump+k*(.05+.049*Math.cos(a*4))}
 }
+if(map) root.userData.batchSpring=()=>{
+  mergeDecorations(tea,[cup,bite,box,...sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])]);
+  mergeDecorations(swing,[hanger,...sideRails]);
+  mergeDecorations(seat,[handles]);
+};
 return [[0,1.17,.15,-1.1,8,14.2],festive&&lv>=3?[0,1.085,.12,0,.46,5.62]:[0,.626,.24,0,.32,3.76],festive?[-.514+stageX,.374,2.938+stageZ,.072,1.05,3.91]:lv===5?[1.03,3.42,-2.01,-1.54,.66,3.04]:[.1,.55,1.55,1.1,4.65,8.91],[0,0,.16,0,18,.1],[tea.position.x,.416,tea.position.z,...(yuan?[0,.86,2.61]:[-1.41,1.57,2.73])],lv===1?[1.96,.51,1.065,3.5,1.08,.97]:[1.91,.66,1.26,-.75,.73,3.64]]
 
 }

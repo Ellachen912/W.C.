@@ -5,10 +5,11 @@
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
 import * as THREE from 'three';
+import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
 import { animals, ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, prism, canvasTex, textPlate, anims, butterfly } from './lib.js';
 import { GARDEN, FARM, scarecrow, chicken, beam, rotors, awning } from './stage1.js';
-import { kit, FARMB, FOOD, ANIMAL } from './s1_kit.js';
+import { kit, FARMB, FOOD, ANIMAL, pendingLen, pendingFrom } from './s1_kit.js';
 const FT=n=>`models/ft/${n}.glb`;
 // ---------- 共用 ----------
 function bed(x,z,w,items,s=.26,soil=GARDEN.soil){        // 一畦菜：一排只種一種；兩種就左半排一種、右半排一種（家長 20:12：不要交錯）
@@ -57,9 +58,30 @@ function egret(x,z,rot=0){                  // 白鷺鷥
   sphere(.04,'#ffffff',.15,.5,0,{},g); const bk=add(new THREE.Mesh(new THREE.ConeGeometry(.015,.1,6),mat('#f2c230')),g); bk.rotation.z=-Math.PI/2; bk.position.set(.22,.5,0);
   for(const s of [-1,1]) cyl(.006,.006,.22,'#3b3550',0,0,s*.03,4,g);
 }
-function wheat(x,z,w,d){                    // 小麥田：用農場包的麥子模型（家長 11-12 22:44：麥田用在菜園）
+function wheat(x,z,w,d,plants){
   rbox(w+.1,.1,d+.1,'#b58a5c',x,0,z,.03);
-  const nx=5, nz=3; for(let i=0;i<nx;i++) for(let j=0;j<nz;j++) { const g=kit('models/farmx/wheat.glb',x-w/2+(i+.5)*w/nx+(j%2)*.06,z-d/2+(j+.5)*d/nz,{w:.62,y0:.09,rot:(i*3+j)*.9}); const ph=g.position.x*1.3+g.position.z*.7; anims.push(t=>{ g.rotation.x=Math.sin(t*1.3+ph)*.045; g.rotation.z=Math.sin(t*1.1+ph)*.03; }); }   /* 麥穗隨風擺 */
+  const nx=5,nz=3;
+  for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){
+    const mesh=kit('models/farmx/wheat.glb',x-w/2+(i+.5)*w/nx+(j%2)*.06,
+      z-d/2+(j+.5)*d/nz,{w:.62,y0:.09,rot:(i*3+j)*.9});
+    plants.push({ mesh, phase:mesh.position.x*1.3+mesh.position.z*.7 });
+  }
+}
+function wheatFields(){
+  const parent=ROOT, plants=[], start=pendingLen();
+  wheat(-1,2.15,1.4,.65,plants);
+  wheat(1,2.15,1.4,.65,plants);
+  let sync;
+  Promise.all(pendingFrom(start)).then(()=>{
+    if(parent.parent)sync=instanceWheat(parent,plants.map(plant=>plant.mesh));
+  }).catch(error=>console.warn('Wheat instances',error));
+  anims.push(t=>{
+    for(const {mesh,phase} of plants){
+      mesh.rotation.x=Math.sin(t*1.3+phase)*.045;
+      mesh.rotation.z=Math.sin(t*1.1+phase)*.03;
+    }
+    sync?.();
+  });
 }
 function trellis(x,z){                      // 竹棚瓜架：高高的竹架，上面爬滿葉子，吊著南瓜和絲瓜
   const W=1.2, D=.9, H=1.5;
@@ -88,7 +110,7 @@ export function garden(lv){
     T(2.35,2.0,.55); bush(-1.4,1.7,.55,'#ff8fa3'); bush(1.4,1.6,.55,'#c99be8'); }
   if(lv>=2){
     bed(.75,1.2,2.6,['Pumpkin','Eggplant']); bed(-.95,1.2,.9,['Pepper_Green']);
-    wheat(-1.0,2.15,1.4,.65); wheat(1.0,2.15,1.4,.65);   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
+    wheatFields();   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
     kit(FARMB('TowerWindmill'),2.45,-.35,{h:3.4,rot:-.5,spin:'Blades',rotors});      // 荷蘭風車：把小麥磨成麵粉
     T(-2.7,-.35,.65,'#6fc463'); bush(-2.2,.2,.55,'#ff8fa3');                // 家長 18:56：不要藤架，改種樹和花
   }
