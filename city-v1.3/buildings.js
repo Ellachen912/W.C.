@@ -36,9 +36,14 @@ export function clockTower(x,z,s,h,clockR=.3){
   const ty=.2+h+.12;
   tiledHip(s+.3,s+.3,1.0,ROOF2,x,ty,z); sphere(.08,GOLDM(),x,ty+1.05,z); return ty+1.1;
 }
+function lowPetals(x,y,z,r,c,phase=0,tilt=.87){
+ const g=new THREE.Group();ROOT.add(g);g.position.set(x,y,z);g.rotation.x=tilt
+ for(let i=0;i<5;i++){let a=phase+i*Math.PI*.4;const m=sphere(r,c,.88*r*Math.sin(a),0,.88*r*Math.cos(a),{},g);m.scale.set(.71,.43,1);m.rotation.y=a}
+ sphere(r*.49,'#ffbc4e',0,r*.34,0,{},g)
+}
 export function flowerBed(x,z,w,d){ rbox(w,.12,d,'#d8cfbf',x,0,z,.03); rbox(w-.08,.06,d-.08,'#7a5a3a',x,.12,z,.02);
-  const cols=['#ff8fa3','#ffd166','#c77dff','#ff6b6b'];
-  for(let i=0;i<Math.round(w/.14);i++) for(let j=0;j<Math.round(d/.14);j++) sphere(.045,cols[(i+j)%4],x-w/2+.1+i*.14,.21,z-d/2+.1+j*.14); }
+  const cols=['#ff91a3','#ffe9c7','#c7a2ea','#fff6ed'];
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++)lowPetals(x+(i-1.5)*.124,.203,z+(j-.5)*.146,.031,cols[(i+j)%4],i*.56+j); }
 // 市政廳的水面靠環境光，保留水滴與水花。
 /* 12-10 家長：市政廳噴水池水底看起來白白亮亮的，不要 → 改成跟市長的家一樣的藍色水池（同一種材質，霧面、不反白光） */
 const hallFountainWater = () => mat('#7fd0ea', { roughness: .1, metalness: .1, emissive: 0x2a8fb0, emissiveIntensity: .25 });
