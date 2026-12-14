@@ -1,3 +1,4 @@
+import { deerSites } from './xmas-layout.js';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE
@@ -1731,8 +1732,10 @@ else if(activity==='tea')teaTime(snackTime(time),dt)
 else if(activity==='pet'){
  for(const [p,j] of [[player,1],[girl,0]]){
  const deer=parts.herd[j],u=time*2.1+j*2
- const x=deer.position.x+(j?.39:.335),z=deer.position.z+(j?.082:.057)
- place(p,scene,x,.064,z,-1.51)
+ const site=deerSites[j],x=deer.position.x+site.reachX,z=deer.position.z+site.reachZ
+ const neckTarget=scene.worldToLocal(deer.neck.localToWorld(V(-.044,.08,.178)))
+ const facing=Math.atan2(neckTarget.x-x,neckTarget.z-z)
+ place(p,scene,x,.064,z,facing)
  p.anim(dt,{ph:t,face:'smile'});p.bowBody.rotation.x=j?.08:.025
  let target=deer.neck.localToWorld(V(-.044,.08+.018*Math.cos(u),.178+.006*Math.sin(u)))
  p.holdHand(1,target,1)

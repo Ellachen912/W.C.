@@ -1,5 +1,6 @@
+import { deerSites, sleighDepthOffset, teaSite } from './xmas-layout.js';
 import * as T from 'three'
-import create from './xmas_villa.js?v=batch1'
+import create from './xmas_villa.js?v=yardpos1'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -24,18 +25,21 @@ pad.material.map=new T.CanvasTexture(cloth);pad.material.map.colorSpace=T.SRGBCo
 for(let j=0;j<24;j++){let a=j*Math.PI/12;ball(g,j%2?green:0x337651,.16*Math.cos(a),.68+.16*Math.sin(a),.005,.047)}
 bow(g,0,.815,.05,.57)
 const deer=(await asset('xmas/garden-deer')).scene
-function shade(x,z,w,d){let o=ball(g,0x587186,x,.065,z,w,.006,d);o.material.transparent=true;o.material.opacity=.17}
-for(let [x,z,y] of [[-1.217,3.077,1.17],[-.972,2.63,1.10]]){
-let a=deer.clone();a.scale.setScalar(x< -1?.81:.95);animals.push(a);a.position.set(x,.065,z);a.rotation.y=y;a.userData.yaw=y;g.add(a);shade(x,z,.162,.21)
+const sleighOffset=sleighDepthOffset(lv);
+if(tea.visible)tea.position.set(teaSite.x,tea.position.y,teaSite.z);
+for(const {x,z:originalZ,yaw:y} of deerSites){
+const z=originalZ+sleighOffset;
+
+let a=deer.clone();a.scale.setScalar(x< -1?.81:.95);animals.push(a);a.position.set(x,.065,z);a.rotation.y=y;a.userData.yaw=y;g.add(a)
 const neck=new T.Group();neck.position.set(0,.241,.08)
 for(const piece of [...a.children])if(piece.position.y>.29||piece.name.startsWith('branch')){
  piece.position.sub(neck.position);neck.add(piece)
 }
 a.add(neck);a.neck=neck
 if(x> -1)a.traverse(o=>{if(o.material?.name==='c71726'){o.material=o.material.clone();o.material.color.set(0x52261d)}})
-cord(g,0x803322,[[-1.47,.24,2.77],[x-.16,.18,z-.12],[x-.075,.29,z]],.012)
+cord(g,0x803322,[[-1.47,.24,2.77+sleighOffset],[x-.16,.18,z-.12],[x-.075,.29,z]],.012)
 }
-parts.herd=animals;let sle=new T.Group();g.add(sle);sle.position.set(-1.79,.066,2.75);sle.rotation.y=-.34;shade(-1.79,2.75,.37,.225)
+parts.herd=animals;let sle=new T.Group();g.add(sle);sle.position.set(-1.79,.066,2.75+sleighOffset);sle.rotation.y=-.34
 box(sle,red,0,.194,0,.64,.20,.38)
 for(let i of [-1,1]){
 cord(sle,gold,[[-.36,.027,i*.173],[.22,.027,i*.173],[.41,.067,i*.173],[.4,.146,i*.173],[.35,.147,i*.173]],.021)

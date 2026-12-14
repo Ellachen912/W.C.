@@ -1,3 +1,4 @@
+import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js';
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
@@ -7,16 +8,20 @@ import { DOG_PLAY } from '../mayor_pets.js?v=n1210b';
 const dogPlay=lv=>{ const p=DOG_PLAY[lv]; return {who:['市長','Avery'],max:1,door:frontDoor,in:[],out:[],stay:[{at:p.at,act:'pat',face:p.face,go:p.go,sec:[12,18]}]}; };   // 蹲下來摸小狗的頭（vip_common.js 的 pat）
 const christmasGroups=lv=>{
   if(activeFestival()!=='xmas')return {};
+  const deer=deerSites[1], deerZ=deer.z+sleighDepthOffset(lv);
+  const pet=[deer.x+deer.reachX,deerZ+deer.reachZ];
+  const teaSeats=[-.52,.52].map(dx=>{
+    const x=teaSite.x+dx, stand=[x,teaSite.z+.295];
+    return {at:[x,teaSite.z-.065],act:'sit',treat:'gingerbread',seat:.32,face:[teaSite.x,teaSite.z],
+      stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
+  });
   const common={who:['市長','Avery'],door:frontDoor,in:[],out:[],max:1};
   return {
     ...(lv>=3?{
       xmasSwing:{...common,stay:[{at:[1.91,1.26],act:'sit',seat:.35,face:[1.91,2.5],stand:[1.91,1.83],go:[[.7,3.05],[1.62,2.62],[1.91,1.83]],sec:[11,16]}]},
-      xmasDeer:{...common,stay:[{at:[2.44,2.34],act:'pat',face:[2.84,2.06],go:[[.8,3.1],[2.05,2.82],[2.44,2.34]],sec:[8,12]}]}
+      xmasDeer:{...common,stay:[{at:pet,act:'pat',face:[deer.x,deerZ],go:[[.34,3.1],[-.27,2.61],pet],sec:[8,12]}]}
     }:{}),
-    ...(lv>=4?{xmasGingerbread:{...common,max:2,stay:[
-      {at:[-2.28,1.87],act:'sit',treat:'gingerbread',seat:.32,face:[-1.76,1.94],stand:[-2.28,2.23],go:[[-.8,3.07],[-1.7,2.65],[-2.28,2.23]],sec:[12,16]},
-      {at:[-1.24,1.87],act:'sit',treat:'gingerbread',seat:.32,face:[-1.76,1.94],stand:[-1.24,2.23],go:[[.5,3.09],[-.75,2.66],[-1.24,2.23]],sec:[12,16]}
-    ]}}:{})
+    ...(lv>=4?{xmasGingerbread:{...common,max:2,stay:teaSeats}}:{})
   };
 };
 const withDog=(lv,base)=>({ get groups(){ const g=base.groups; return {...g,...christmasGroups(lv),...(window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})}; } });

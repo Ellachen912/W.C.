@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=exact1';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=xt1';
+import { initLife } from './life.js?v=yardpos1';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -697,7 +697,7 @@ function renderCity(){
         g.add(island);g.userData.yard=api;
         const dog=!!window.__wcMayorDog;
         L.anims.push((_,dt)=>api.tick?.(Math.min(dt,.08),window.__life?.()?.walkers));
-        g.userData.springReady=import('./xmas_yard.js?v=batch1').then(({garden})=>
+        g.userData.springReady=import('./xmas_yard.js?v=yardpos1').then(({garden})=>
           garden(island,rec.lv,dog,api)
         ).catch(err=>{
           console.error('聖誕庭院',err);
@@ -758,7 +758,8 @@ function renderCity(){
         });
       }
       else if(seasonalKit&&springNow()&&['hall','mayor','plaza'].includes(rec.t)){
-        const island=new THREE.Group();g.add(island)
+        const island=new THREE.Group();
+        g.add(island);
         const begin=L.anims.length
         try{
           g.userData.springReady=seasonalKit[rec.t]({map:true,level:rec.lv,yuan:springPhase(),dog:rec.dog||TM.on,root:island,update:f=>L.anims.push(f)}).catch(err=>console.warn('新春模型',err))
