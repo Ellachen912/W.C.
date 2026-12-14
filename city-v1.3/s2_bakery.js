@@ -133,7 +133,9 @@ function lv2(){ halfPad(); const Y=.1, D=1.5, cz=-.9, fz=cz+D/2;
     items.slice().reverse().forEach((n,i)=>food((n),gx-.5+i*.2,fz+.065,{h:.08,y0:Y+.55,rot:i+1}));
     for(const i of [-1,1]){ const f=rbox(.06,.34,.06,TEAL,gx+i*(gw/2+.1),Y+.2,fz+.04,.01); } }
   shopSign('bakery2',c1,Y+1.22,fz+.05,1.25);   // 招牌（12-02 商標）
-  awning(W1-.05,c1,Y+1.18,fz+.03); awning(W2-.05,c2,Y+1.0,fz+.03,.5);
+  awning(W1-.05,c1,Y+1.18,fz+.03); // 右棚底樑跨過展示窗頂，避開玻璃與窗格前緣。
+  rbox(W2-.03,.064,.109,WOOD,c2,Y+1.044,fz+.012,.004);
+  awning(W2-.05,c2,Y+1.092,fz+.083,.447);
   const ry1=Y+.12+h1, ry2=Y+.12+h2;
   roof(c1,cz,ry1,W1+.3,D+.35,.75); roof(c2,cz-.04,ry2,W2+.3,D+.15,.62,{window:false});   /* 家長 11-26：右邊屋頂原本和左邊屋頂前後面只差 2 毫米（還會閃）→ 右邊屋頂深度縮短、整個往後退，兩片不再貼在一起 */
   plinth(c1-.05,ry1+.75,cz); bigCroissant(c1-.05,ry1+.75+.24,cz+.12,1.2);                                  // 左屋頂：大可頌

@@ -78,20 +78,59 @@ function pizzaPie(p){
     const m=cyl(r,r,h,c,x,0,0,mini?10:24,p);m.rotation.x=Math.PI/2;m.position.set(x,y,z);
   };
   disc(.565,.11,0,bun);disc(.513,.017,.059,red);disc(.484,.018,.072,'#ffcb57');
-  const crust=add(new THREE.Mesh(new THREE.TorusGeometry(.526,.052,mini?4:6,mini?14:32),mat('#dc802f')),p);
+  const crust=add(new THREE.Mesh(new THREE.TorusGeometry(.526,.052,mini?4:6,mini?14:48),mat('#dc802f')),p);
   crust.position.z=.046;
-  for(let i=0;i<7;i++){
+  if(!mini){
+    // 把烤斑和香腸油花畫在同一張貼圖上。
+    const tex=rectTex(512,512,c=>{
+      let seed=18;
+      const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+      function dot(x,y,r,col){
+        c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+      }
+      dot(256,256,256,'#ffcd60');
+      for(let i=0;i<470;i++){
+        const x=rnd()*512,y=rnd()*512;
+        dot(x,y,2+15*rnd(),i%4?'#fff1a04d':'#d96a224a');
+      }
+      for(let i=0;i<7;i++){
+        const a=i*Math.PI/3+.25,d=i===6?0:168;
+        const x=256+d*Math.cos(a),y=256+d*Math.sin(a);
+        dot(x,y,49,'#ad361e');dot(x,y,44,'#da4522');
+        for(let k=0;k<26;k++){
+          const t=rnd()*6.28,b=rnd()*39;
+          dot(x+b*Math.cos(t),y+b*Math.sin(t),1+3*rnd(),k%2?'#ffab65aa':'#982c1eb0');
+        }
+      }
+    });
+    const face=add(new THREE.Mesh(new THREE.CircleGeometry(.487,40),new THREE.MeshStandardMaterial({map:tex})),p);
+    face.position.z=.087;
+    const v=crust.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const a=Math.atan2(v.getY(i),v.getX(i));
+      v.setZ(i,v.getZ(i)*1.28+.011*Math.sin(9*a)+.006*Math.cos(13*a));
+    }
+    crust.geometry.computeVertexNormals();
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3-.25+Math.PI/6,x=.275*Math.cos(a),y=.275*Math.sin(a);
+      const ring=add(new THREE.Mesh(new THREE.TorusGeometry(.041,.014,5,12),mat('#45312b')),p);
+      ring.position.set(x,y,.101);
+      for(const side of [-1,1]){
+        const t=a+side*.10;
+        const m=add(new THREE.Mesh(new THREE.SphereGeometry(1,8,4),mat(side>0?'#599530':'#85b735')),p);
+        m.scale.set(.056,.026,.014);m.position.set(.391*Math.cos(t),.391*Math.sin(t),.104);
+        m.rotation.z=a+side*.61;
+      }
+    }
+  }
+  else for(let i=0;i<7;i++){
     const a=i*2.39996,r=.38*Math.sqrt(i/6),x=r*Math.cos(a),y=r*Math.sin(a);
     disc(.088,.023,.087,'#ce3824',x,y);
-    if(mini)continue;
-    const ring=add(new THREE.Mesh(new THREE.TorusGeometry(.039,.014,4,10),mat('#48352c')),p);
-    ring.position.set(.31*Math.sin(a),.31*Math.cos(a),.099);
-    rbox(.09,.03,.025,leaf,.427*Math.cos(a+.4),.426*Math.sin(a+.4),.096,0,p).rotation.z=a;
   }
   if(mini)return;
   for(const [x,h] of [[-.36,.15],[-.28,.225],[.31,.18]]){
     const y=-Math.sqrt(.23-x*x);
-    cyl(.025,.018,h,'#ffcc57',x,y-h,.111,7,p);
+    cyl(.046,.017,h,'#ffcc57',x,y-h,.111,7,p);
     sphere(.025,'#ffcc57',x,y-h,.111,{},p);
   }
 }
