@@ -462,7 +462,8 @@ const CNY_TOPS=['#d99aa6','#c97a5e','#a14a4c','#6e2d38'];   // 粉紅、橘紅�
 function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗','氣球']:['無','菜籃','拐杖','背包','遛狗','嬰兒車','領巾','清潔隊員','警察','醫生','護士','消防員','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師','飼育員']; if(!ok.includes(k)) k='無';   // 小孩只能小黃帽＋書包，大人不行
   const vis=new Set(d.acc[k]||[]); for(const arr of Object.values(d.acc)) for(const o of arr) o.visible=vis.has(o);
   d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','飼育員'].includes(k);
-  if(activeFestival()==='xmas'&&!d.hat){ for(const o of d.acc['聖誕帽']) o.visible=true; d.hat=true; } d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
+  /* 家長 12-15：聖誕跨年期間「所有」居民都戴聖誕帽。原本戴職業帽（警察帽、廚師帽、工程帽、小黃帽…）的，把頭上那頂換成聖誕帽，制服、背心、書包照舊；期間一過重新載入就換回原本的帽子 */
+  if(activeFestival()==='xmas'){ if(d.hat) for(const o of d.acc[k]||[]) if(o.parent===d.head) o.visible=false; for(const o of d.acc['聖誕帽']) o.visible=true; d.hat=true; } d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
   for(const m of d.sleeves) m.material=k==='醫生'?mCoat:d.mats.mTop;
   // 制服一律穿褲子（男女都一樣）
   const uni=!!UNI[k], P=uni||!d.pantsTop?d.legsP:d.legsN;

@@ -11,7 +11,8 @@ import { sleighMusic } from './ambient.js?v=sl1';
 import { activeFestival } from './festival.js?v=1ef';
 
 const FORCE = new URLSearchParams(location.search).get('sleighfly') === '1';   // 測試：一直飛
-const EVERY = 60, DUR = 30, FIRST = 6, SCALE = .7;   // 每 60 秒飛一次、一圈 30 秒、載入後 6 秒第一次、縮放
+const EVERY = 90, DUR = 50, FIRST = 6, SCALE = .7;   // 每 90 秒飛一次、一圈 50 秒（家長 12-15：飛久一點）、載入後 6 秒第一次、模型縮放
+const RING_SCALE = 1.7, RING_MIN = 12, FADE = 2.5;   // 家長 12-15：飛大圈一點（路線從中心往外放大 1.7 倍、半徑至少 12）；出現／消失用淡入淡出 2.5 秒，不再縮放
 
 export function initSleighFlight({ scene, curB, plotPos, camera }) {
   if (!santaSeason() && !FORCE) return { update() {} };   // 只到 12/25
@@ -52,19 +53,35 @@ export function initSleighFlight({ scene, curB, plotPos, camera }) {
   }
   const buildCurve = () => {
     const B = curB(), pts = [];
-    for (const pid in B) { const t = B[pid] && B[pid].t; if (t === 'plaza' || t === 'hall' || t === 'mayor') { const p = plotPos(pid, B[pid]); pts.push({ x: p.x, z: p.z, y: t === 'plaza' ? 9 : 6.2 }); } }
+    for (const pid in B) { const t = B[pid] && B[pid].t; if (t === 'plaza' || t === 'hall' || t === 'mayor') { const p = plotPos(pid, B[pid]); pts.push({ x: p.x, z: p.z, y: t === 'plaza' ? 11 : 9.5 }); } }
     const key = pts.map(p => p.x.toFixed(1) + ',' + p.z.toFixed(1)).join(';');
     if (key === lastKey && curve) return; lastKey = key;
     if (!pts.length) { curve = null; return; }
     let cx = 0, cz = 0; for (const p of pts) { cx += p.x; cz += p.z; } cx /= pts.length; cz /= pts.length;
     let ring = pts.slice();
-    if (ring.length < 3) { const r = 5; ring = []; for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; ring.push({ x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r, y: 7 }); } }
+    if (ring.length < 3) { const r = RING_MIN; ring = []; for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; ring.push({ x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r, y: 7 }); } }
+    { let avg = 0; for (const p of ring) avg += Math.hypot(p.x - cx, p.z - cz); avg /= ring.length;   // 圈子放大：從中心往外推，最小半徑 RING_MIN
+      const f = Math.max(RING_SCALE, avg > 0.01 ? RING_MIN / avg : 1); ring = ring.map(p => ({ x: cx + (p.x - cx) * f, z: cz + (p.z - cz) * f, y: p.y })); }
     ring.sort((a, b) => Math.atan2(a.z - cz, a.x - cx) - Math.atan2(b.z - cz, b.x - cx));
     const v = [];   // 每兩個目標中間再加一個往外凸一點的點，轉彎比較圓
-    for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; v.push(new THREE.Vector3(a.x, a.y, a.z)); const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, dx = mx - cx, dz = mz - cz, d = Math.hypot(dx, dz) || 1; v.push(new THREE.Vector3(mx + dx / d * 2.5, (a.y + b.y) / 2 + 1, mz + dz / d * 2.5)); }
+    for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; v.push(new THREE.Vector3(a.x, a.y, a.z)); const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, dx = mx - cx, dz = mz - cz, d = Math.hypot(dx, dz) || 1; v.push(new THREE.Vector3(mx + dx / d * 5, (a.y + b.y) / 2 + 1, mz + dz / d * 5)); }
     curve = new THREE.CatmullRomCurve3(v, true, 'centripetal');
   };
 
+  // 淡出：整台雪橇（麋鹿、雪橇、老公公、缰繩、鈴鐺）的材質一起調透明度；飛行中維持不透明（不影響效能和排序）
+  let lastA = 1;
+  function setAlpha(a) {
+    if (Math.abs(a - lastA) < .003 && !(a >= 1 && lastA < 1)) return; lastA = a;
+    root.traverse(o => {
+      const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; if (!o.isMesh && !o.isSprite && !o.isLine && !o.isPoints) return;
+      for (const m of ms) {
+        if (m.userData._fo === undefined) { m.userData._fo = m.opacity; m.userData._ft = m.transparent; }
+        const need = m.userData._ft || a < 1;
+        if (m.transparent !== need) { m.transparent = need; m.needsUpdate = true; }
+        m.opacity = m.userData._fo * a;
+      }
+    });
+  }
   const tmp = new THREE.Vector3(), tan = new THREE.Vector3();
   let prevYaw = 0, roll = 0;
   return {
@@ -74,14 +91,14 @@ export function initSleighFlight({ scene, curB, plotPos, camera }) {
       if (!FORCE && (t < FIRST || k > 1)) { root.visible = false; sleighMusic(0, false); return; }
       buildCurve(); if (!curve) { root.visible = false; sleighMusic(0, false); return; }
       root.visible = true;
-      { const d = camera ? camera.position.distanceTo(root.position) : 30, f = Math.max(0, Math.min(1, (d - 10) / 60)); sleighMusic(1 - .75 * f * f * (3 - 2 * f), true); }   // 離鏡頭近（<10）全音量、遠（>70）剩 25%，永遠聽得到
-      const u = Math.min(k, .9999);
+      const u = Math.min(k, .9999), alpha = Math.max(0, Math.min(1, u * DUR / FADE, (1 - u) * DUR / FADE));   // 淡入淡出
+      setAlpha(alpha);
+      { const d = camera ? camera.position.distanceTo(root.position) : 30, f = Math.max(0, Math.min(1, (d - 10) / 60)); sleighMusic((1 - .75 * f * f * (3 - 2 * f)) * alpha, true); }   // 離鏡頭近（<10）全音量、遠（>70）剩 25%，永遠聽得到
       curve.getPointAt(u, tmp); curve.getTangentAt(u, tan);
       root.position.copy(tmp); root.position.y += Math.sin(t * 2.2) * .12;
       const yaw = Math.atan2(tan.x, tan.z); let dy = yaw - prevYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
       prevYaw = yaw; roll += ((-dy / Math.max(dt, .001)) * .35 - roll) * Math.min(1, dt * 3);
       root.rotation.set(-tan.y * .6, yaw, Math.max(-.25, Math.min(.25, roll)), 'YXZ');
-      const s = Math.min(1, u * DUR / 1.5, (1 - u) * DUR / 1.5); root.scale.setScalar(Math.max(.001, s));
       const ph = t * 4.15;   // 一個步伐約 1 秒（之前太快，看起來像甩腳）
       for (const d of deer) poseDeer(d, ph + d.ph * .8);
       if (SA && reins) { const { kf, bw } = poseSantaArms(SA, t); handPos(); reins.update(t, ph, hL, hR, hook, kf, bw); bells.update(t, ph, NIGHT.k); moon.update(NIGHT.k); }   // 握缰繩甩一甩、偶爾揮手
