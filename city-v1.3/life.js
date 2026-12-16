@@ -703,10 +703,9 @@ export function initLife(ctx){
     if((night()>.5&&pidOf('mayor'))||VISIT||duo||mayor.vis||avery.vis||lanternRequest){ startState=2; return; }
     if(!Object.keys(curB()).length) return;
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
-    const tg=ctx.target&&ctx.target(), cx=tg?tg.x:0, cz=tg?tg.z:0, score=q=>Math.hypot(q.x-cx,q.z-cz)-(q.pool==='festival'?6:0);
-    sp.sort((p,q)=>score(p)-score(q));
-    for(const pick of sp.slice(0,4)){ const h=hexOf(pick.p), nd=h.walk&&WALK.nodes[h.walk[4]], x=nd?nd.x:h.x, z=nd?nd.z:h.z;
-      mayor.place(x,z); avery.place(x,z); joinMayor(); if(startTrip(pick.p)){ startState=1; return; } }
+    /* 12-17 家長：隨機出現在某個有特殊動作的建築附近，但不馬上做動作；先站一下，幾秒後才出門去下一個地方 */
+    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=h.walk&&WALK.nodes[h.walk[4]], x=nd?nd.x:h.x, z=nd?nd.z:h.z;
+    mayor.place(x,z); avery.place(x,z); joinMayor(); tripT=5+Math.random()*4; startState=1; return;
     if(++startFail>15) startState=2; }
   /* ---------- 測試統計：網址加 ?dev=1，左下角顯示市長各種狀態佔幾 %（在 iPad 上看真實比例） ---------- */
   const STATS={on:new URLSearchParams(location.search).get('dev')==='1',sec:{},tot:0,box:null,acc:0};
