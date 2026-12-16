@@ -703,9 +703,12 @@ export function initLife(ctx){
     if((night()>.5&&pidOf('mayor'))||VISIT||duo||mayor.vis||avery.vis||lanternRequest){ startState=2; return; }
     if(!Object.keys(curB()).length) return;
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
-    /* 12-17 家長：隨機出現在某個有特殊動作的建築附近，但不馬上做動作；先站一下，幾秒後才出門去下一個地方 */
-    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=h.walk&&WALK.nodes[h.walk[4]], x=nd?nd.x:h.x, z=nd?nd.z:h.z;
-    mayor.place(x,z); avery.place(x,z); joinMayor(); tripT=5+Math.random()*4; startState=1; return;
+    /* 12-17 家長：隨機出現在某個特殊動作建築「附近」（隔一兩棟的路上），然後走過去做特殊動作 */
+    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p);
+    const near=hexes.filter(o=>o!==h&&o.walk&&WALK.nodes[o.walk[4]]&&Math.hypot(o.x-h.x,o.z-h.z)>3&&Math.hypot(o.x-h.x,o.z-h.z)<9);
+    const o2=near.length?near[Math.floor(Math.random()*near.length)]:h, nd=o2.walk&&WALK.nodes[o2.walk[4]], x=nd?nd.x:o2.x, z=nd?nd.z:o2.z;
+    mayor.place(x,z); avery.place(x,z); joinMayor();
+    if(startTrip(pick.p)||startTrip()){ startState=1; return; }
     if(++startFail>15) startState=2; }
   /* ---------- 測試統計：網址加 ?dev=1，左下角顯示市長各種狀態佔幾 %（在 iPad 上看真實比例） ---------- */
   const STATS={on:new URLSearchParams(location.search).get('dev')==='1',sec:{},tot:0,box:null,acc:0};
