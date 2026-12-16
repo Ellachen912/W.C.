@@ -1,3 +1,4 @@
+import { recessedEntryWall, visitorArchDoor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -1072,9 +1073,9 @@ const waterMat=()=>mat('#7fd0ea',{roughness:.1,metalness:.1,emissive:0x2a8fb0,em
 
 /* 牆：底座＋蜂蜜黃石牆身＋白色飾帶，回傳牆頂高度 */
 let WALLN=0;
-function wall(cx,cz,w,d,h,y0=0){ const e=(WALLN++%4)*.006;   // 每面牆的牆腳、飾帶高度錯開一點點，疊在一起的地方才不會閃（家長 11-18 23:45）
+function wall(cx,cz,w,d,h,y0=0,entry=null){ const e=(WALLN++%4)*.006;   // 每面牆的牆腳、飾帶高度錯開一點點，疊在一起的地方才不會閃（家長 11-18 23:45）
   rbox(w+.14+e,.16+e,d+.14+e,PLINTH,cx,y0,cz,.04);
-  rbox(w,h,d,hMat(w,h,LOW),cx,y0+.16,cz,.04);
+  recessedEntryWall(rbox,cx,y0+.16,cz,w,h,d,hMat(w,h,LOW),entry);
   rbox(w+.14+e,.1+e,d+.14+e,TRIM,cx,y0+.16+h-e/2,cz,.03);
   return y0+.26+h;
 }
@@ -1169,7 +1170,7 @@ function villa(lv){
   if(!festive){potLemon(-.62,front+.27,.86);potLemon(.62,front+.27,.86)}
   /* 12-10 家長：放棄原本的貓和狗，只留自己做的小狗（dog_life.js：自己玩、迎接市長和 Avery、跟著走、握手、繞圈跑） */
   // 主樓
-  const top1=wall(0,cz,W,D,1.0);
+  const top1=wall(0,cz,W,D,1.0,0,{width:.46,height:.78});
   let topM=top1;
   if(lv>=3){ // 二樓
     const w2=W-.3, d2=1.5; rbox(w2,.8,d2,hMat(w2,.8),0,top1,cz,.04); rbox(w2+.14,.1,d2+.14,TRIM,0,top1+.8,cz,.03); topM=top1+.9;
@@ -1183,7 +1184,7 @@ function villa(lv){
   roof(0,cz,lv>=3?W-.3:W,lv>=3?1.5:D,topM,.55);
   rbox(.2,.5,.2,PLINTH,W/2-.5,topM+.12,cz-.2,.02); rbox(.26,.06,.26,TRIM,W/2-.5,topM+.62,cz-.2,.02);
   // 大門＋窗＋彩磚
-  archDoor(.46,.78,BLUE,null,0,.16,front+.005);
+  visitorArchDoor(ROOT,rbox,mat,sphere,GOLDM,{y:.16,z:front+.005,width:.46,height:.78,color:BLUE,frame:CREAM});
   for(const sx of [-1,1]) { sWin(sx*.78,.4,front+.005,0); if(lv>=5) sWin(sx*1.12,.4,front+.005,0); }
   tileBand(0,.23,front+.015,W-.1,.34);
   sWin(-W/2-.005,.4,cz,-Math.PI/2); sWin(W/2+.005,.4,cz,Math.PI/2);

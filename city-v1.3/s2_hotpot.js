@@ -1,6 +1,6 @@
 /* Winston City 第三階段：火鍋店（美食區，半格，一級；12-02 家長：咖啡廳改成火鍋店）
    主題色：暖白灰泥牆＋栗紅木格窗門＋金色點綴；招牌特徵是屋頂上的大鴛鴦鍋（一半紅湯、一半白湯，會冒熱氣）。
-   造型：單層小店、雙坡陶瓦屋頂；正面左邊木格大窗（裡面看得到兩桌小火鍋）、右邊栗紅雙開玻璃門；
+   造型：兩層木造店面、雙坡陶瓦屋頂；一樓正面左邊木格大窗（裡面看得到兩桌小火鍋）、右邊栗紅雙開玻璃門；
          門窗上方一條斜斜的筒瓦小雨遮＋「火鍋」招牌；門口兩盞小燈籠、候位長椅、菜單立牌；側面一箱新鮮青菜（菜園送來的）。
    座標同冰淇淋店的半格：建地中心為原點、正門朝 +z。 */
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -160,7 +160,9 @@ function hotpot(){ halfPad();
   rbox(W+.12,.14,D+.1,BASE,cx,Y,cz,.02);                                               // 牆腳
   rbox(W,h,D,wallM(W,h),cx,Y+.14,cz,.02);
   for(const x of [cx-W/2+.04,cx+W/2-.04]) rbox(.1,h,.1,RED,x,Y+.14,fz+.01,.01);            // 栗紅轉角柱
-  const top=Y+.14+h;
+  const firstTop=Y+.14+h, upperH=.9, upperW=W-.16, upperD=D-.10;
+  const upperFront=cz+upperD/2, top=firstTop+upperH;
+  rbox(upperW,upperH,upperD,wallM(upperW,upperH),cx,firstTop,cz,.02);
   const timber=new Map();
   function beam(w,h,d,c,x,y,z){
     const part=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:mat(c));
@@ -168,6 +170,35 @@ function hotpot(){ halfPad();
     if(!timber.has(c))timber.set(c,[]);
     timber.get(c).push(part);
     return part;
+  }
+  // 一、二樓交界的木梁，以及二樓獨立的用餐窗。
+  beam(W+.09,.087,D+.1,RED2,cx,firstTop-.054,cz);
+  beam(W+.055,.042,D+.065,RED,cx,firstTop+.033,cz);
+  const diningGlass=mat('#ead4b1',{roughness:.31,userData:{night:true,nightStrength:.46}});
+  const sillY=firstTop+.198, windowH=.50, windowW=.64, panelZ=upperFront+.043;
+  for(const x of [-.98,0,.98]){
+    beam(windowW+.07,windowH+.055,.038,RED2,x,sillY-.024,panelZ-.022);
+    beam(windowW,windowH,.024,diningGlass,x,sillY,panelZ);
+    for(const u of [-.32,-.107,.107,.32]){
+      beam(.026,windowH,.032,RED,x+u,sillY,panelZ+.021);
+    }
+    beam(windowW+.018,.026,.032,RED,x,sillY+windowH*.64,panelZ+.021);
+    beam(windowW+.14,.047,.105,RED2,x,sillY-.049,panelZ+.016);
+    beam(windowW+.12,.045,.085,RED,x,sillY+windowH,panelZ+.003);
+  }
+  for(const x of [-1.44,-.49,.49,1.44]){
+    beam(.080,upperH,.072,RED,x,firstTop,upperFront+.012);
+  }
+  for(const side of [-1,1]){
+    const wallX=side*upperW/2;
+    for(const dz of [-.61,.61]) beam(.072,upperH,.085,RED,wallX,firstTop,cz+dz);
+    const windowX=wallX+side*.046;
+    beam(.035,windowH+.055,.65,RED2,windowX,sillY-.024,cz);
+    beam(.024,windowH,.57,diningGlass,windowX+side*.018,sillY,cz);
+    for(const dz of [-.285,0,.285]) beam(.03,windowH,.027,RED,windowX+side*.03,sillY,cz+dz);
+    beam(.03,.026,.57,RED,windowX+side*.03,sillY+windowH*.64,cz);
+    beam(.09,.047,.69,RED2,windowX,sillY-.049,cz);
+    beam(.07,.045,.68,RED,windowX,sillY+windowH,cz);
   }
   // 雙坡陶瓦屋頂，屋脊與簷口木框
   const tiles=L.tileMat('#ce6344');
@@ -180,7 +211,7 @@ function hotpot(){ halfPad();
     if(side===1){const end=new THREE.Mesh(new THREE.CylinderGeometry(.092,.092,W+.5,10),mat('#ae4d32'));
     end.rotation.z=Math.PI/2;end.position.set(0,top+.453,cz);add(end)}
     const x=side*W/2;
-    for(let i=-5;i<=5;i++)beam(.045,.445-.074*Math.abs(i),.133,CREAM,x,top,cz+i*.131);
+    for(let i=-5;i<=5;i++)beam(.045,.445-.074*Math.abs(i),.133,CREAM,side*upperW/2,top,cz+i*.131);
     for(const dz of [-.67,0,.67])beam(.102,1.48+(dz===0?.38:0),.085,RED2,x,.19,cz+dz);
     for(const y of [.2,.58,1.25,1.56])beam(.09,.07,1.48,RED,x,y,cz);
     for(let j=-3;j<=3;j++)beam(.05,.39,.026,RED2,x+side*.036,.709,cz-.05+j*.06);
@@ -200,7 +231,7 @@ function hotpot(){ halfPad();
   latticeWindow(cx-.63,Y+.42,fz+.01,1.46,.74);
   door(cx+.8,Y+.14,fz+.01);
 
-  shopSign('hotpot',cx-.63,top+.03,fz+.157,1.0);   // 招牌（12-02 商標）
+  shopSign('hotpot',cx-.63,firstTop-.125,fz+.26,1.0);   // 招牌（12-02 商標）
   for(const x of [-1.457,.19,1.476]) lantern(x,Y+1.08,fz+.463);
   // 側面小窗
   for(const s of [-1,1]){ rbox(.03,.4,.46,RED,cx+s*(W/2+.005),Y+.6,cz-.05,.006); rbox(.02,.32,.38,mat('#fff0dc',{emissive:new THREE.Color('#ffd7a8'),emissiveIntensity:.25}),cx+s*(W/2+.012),Y+.64,cz-.05,.004); }
@@ -209,4 +240,4 @@ function hotpot(){ halfPad();
   pot(-1.75,.35,.9); pot(1.84,-.05,.9);
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
-export const HOTPOT_LV=[['hotpot','火鍋店',hotpot,'half']], HOTPOT_TOP=[0,3.3];
+export const HOTPOT_LV=[['hotpot','火鍋店',hotpot,'half']], HOTPOT_TOP=[0,4.2];

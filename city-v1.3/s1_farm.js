@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
 import { animals, ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, prism, canvasTex, textPlate, anims, butterfly } from './lib.js';
-import { GARDEN, FARM, scarecrow, chicken, beam, rotors, awning } from './stage1.js';
+import { GARDEN, FARM, scarecrow, chicken, beam, awning } from './stage1.js?v=matte1';
+import { rotors } from './s1_power_all.js';
 import { kit, FARMB, FOOD, ANIMAL, pendingLen, pendingFrom } from './s1_kit.js';
 const FT=n=>`models/ft/${n}.glb`;
 // ---------- 共用 ----------
@@ -101,7 +102,8 @@ export function garden(lv){
   kit(FT('cart'),CX,CZ,{w:.85,rot:.5});                                       // 蔬菜推車：堆滿一車（家長 20:12）
   { const cr=Math.cos(.5), sr=Math.sin(.5); [[-.2,-.1,'Pumpkin',.2],[0,-.1,'Lettuce_Whole',.2],[.2,-.1,'Pumpkin',.2],[-.2,.1,'Lettuce_Whole',.2],[0,.1,'Tomato',.15],[.2,.1,'Lettuce_Whole',.2],
       [-.1,0,'Carrot',.2,.1],[.1,0,'Tomato',.15,.1],[0,.02,'Eggplant',.17,.18]].forEach(([dx,dz,n,w,dy=0])=>kit(FOOD(n),CX+dx*.8*cr+dz*.8*sr,CZ-dx*.8*sr+dz*.8*cr,{w:w*.8,y0:.3+dy*.7,rot:dx*7})); }   // 一之一：菜放低、貼在推車板子上
-  cyl(.12,.1,.22,'#4a8fd8',2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,'#4a8fd8',6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
+  const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
+  cyl(.12,.1,.22,bucket,2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');
   // 家長 18:45：照牧場的風格，樹多一點、木頭柵欄（11-28：樹不壓到柵欄，靠近的往內或往外挪一點）
   const T=(x,z,s,c)=>{ const [a,b]=clearOf(x,z); tree(a,b,s,c); };

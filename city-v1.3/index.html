@@ -261,20 +261,20 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=hallpetals1';
+import { BUILDINGS } from './buildings.js?v=visitorDoors2';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=xt1';
+import { initUI } from './ui.js?v=hotpot2';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=clip1';
 import { TRASH_LV, trashBlink } from './s1_trash.js?v=clip1';
 import { HOME_LV } from './s1_home.js?v=lamp1';
-import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=exact1';
+import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=xmashat1';
+import { initLife } from './life.js?v=visitFloors1';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -296,12 +296,12 @@ import { POLICE_HQ_LV, POLICE_HQ_TOP } from './s2_police_hq.js';
 import { ICE_LV, BURGER_LV, JP_LV, FOOD2_TOP } from './s2_food.js';
 import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=shop1214';
 import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js?v=shop1214';
-import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=shop1214';
+import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=twofloors1';
 import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=n1210';
 import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=shop1214';
 import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=shop1214';
 import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=win3';
-import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=shop1214';
+import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=shoprear1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
@@ -310,12 +310,12 @@ import './festival_xmas.js?v=cute13';
 import { initSleighFlight } from './sleigh_fly.js?v=18';
 import './festival_cny.js?v=s19';
 import { christmasLights } from './christmas_lights.js?v=19';
-import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=lamp3';
+import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=erentry2';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1ef';
-import { ART_LV, ART_TOP } from './s2_art.js?v=trim2';   // 11-19 美術館改成現代風格
+import { ART_LV, ART_TOP } from './s2_art.js?v=jets3';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=win3';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=flk1';
-import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=batch1';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=visitorDoors2';
+import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=erentry2';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
 THREE.DefaultLoadingManager.setURLModifier(u=>u.replace('/Textures/','/textures/'));
@@ -649,7 +649,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='mayor'?'dayyard1':'13')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(['mayor','hall'].includes(n)?'visitorDoors2':'13')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -697,7 +697,7 @@ function renderCity(){
         g.add(island);g.userData.yard=api;
         const dog=!!window.__wcMayorDog;
         L.anims.push((_,dt)=>api.tick?.(Math.min(dt,.08),window.__life?.()?.walkers));
-        g.userData.springReady=import('./xmas_yard.js?v=yardpos1').then(({garden})=>
+        g.userData.springReady=import('./xmas_yard.js?v=visitorDoors2').then(({garden})=>
           garden(island,rec.lv,dog,api)
         ).catch(err=>{
           console.error('聖誕庭院',err);
@@ -715,7 +715,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=dayyard1').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=visitorDoors2').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -777,6 +777,8 @@ function renderCity(){
       }
       else if(seasonalKit&&springNow()&&['hall','mayor','plaza'].includes(rec.t)){
         const island=new THREE.Group();
+        // The spring mayor lot's base and the city terrain both top out at .060.
+        if(rec.t==='mayor')island.position.y=.014;
         g.add(island);
         const begin=L.anims.length
         try{

@@ -8,7 +8,7 @@
    座標：格子中心為原點、正門朝 +z；平頂六角形，|x| ≤ 3.78 − |z|/√3。 */
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, hexPad, canvasTex, anims } from './lib.js';
-import { waterColumn } from './water-fx.js?v=w1';
+import { waterColumn } from './water-fx.js?v=art1';
 import { kit } from './s1_kit.js';
 
 const CONC='#efeee9', STONE='#d4d1c9', STONE2='#bcb8ae', WOOD='#b98a5a', STEEL='#26282d', GOLD='#c8a96a', HEDGE='#4f8f4a';
@@ -95,7 +95,7 @@ function pool(x,z,w,d){ rbox(w+.16,.08,d+.16,STONE2,x,.1,z,.01); const wm=new TH
   for(let i=0;i<5;i++) rbox(.09,.012,.05,mat('#fff3d0',{emissive:new THREE.Color('#ffd98a'),emissiveIntensity:.6}),x-w/2+.2+i*(w-.4)/4,.18,z+d/2+.04,.004);   // 家長 11-28 15:30 燈會閃：原本燈埋在石邊裡、只露出前面一條細縫 → 整個放到石邊的上面   // 池邊地燈：放在石邊上，不要埋在水面裡（11-19 18:58 家長說燈會閃）
   // 一排簡單的直立噴泉（家長 11-19 10:51）：細水柱上下起伏，頂端一點水花
   for(let i=0;i<5;i++){ const jx=x-w/2+.2+i*(w-.4)/4, jz=z-.05;   /* 12-07 家長：水改成水滴串＋水花＋漣漪（water-fx.js） */
-    cyl(.025,.025,.02,'#9aa0aa',jx,.18,jz,10); waterColumn(jx,.19,jz,.4); } }
+    cyl(.019,.019,.02,'#9aa0aa',jx,.18,jz,10); waterColumn(jx,.19,jz,.4,{size:.025,speed:.36,spraySpeed:.75}); } }
 /* 古根漢式螺旋圓樓：白色環帶一圈比一圈寬，中間夾玻璃窗帶，頂上玻璃天窗 */
 function rotunda(x,z){ const g=grp(x,.1,z,0); let y=.06; rbox(2.3,.06,2.3,STONE2,0,0,0,.02,g);
   for(let i=0;i<4;i++){ const r=.7+i*.1, h=.34; const band=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r-.06,h,40,1,false),concM(2,.4)),g); band.position.y=y+h/2; band.castShadow=true;

@@ -5,7 +5,6 @@
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { addFruitInstances } from './ipad_assets.js?v=n1210';
-import { makeParkSquirrel } from './park_squirrel.js';
 import { waterJets } from './water-fx.js?v=w1';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, flag, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
@@ -95,23 +94,118 @@ function canopy(x,z,w,d,c){ rbox(w,.07,d,'#ffffff',x,.86,z,.02); rbox(w+.02,.05,
 function lightBox(x,y,z,w,txtC='#ffffff',bg=HOSP.main){ rbox(w,.22,.06,bg,x,y,z,.03); rbox(w*.6,.06,.02,txtC,x,y+.08,z+.035,.005); }
 /* 玻璃帶大樓：照 Lv3 高樓（skyscraper-b）的樣子畫，四角淺灰框、每層一條藍玻璃（家長 23:29：Lv1、Lv2、急診大樓都要這種窗戶） */
 const GL={frame:'#e3e7ee', glass:'#7ea6dd', line:'#5b7fb8', top:'#cfd5de'};
-function glassBlock(x,z,w,d,floors,fh=.62){ const MUL=[];
+function glassBlock(x,z,w,d,floors,fh=.62,nightStrength=1,entry=null){ const MUL=[], litPanes=[];
   rbox(w+.12,.14,d+.12,'#d9d6ce',x,0,z,.03); const H=.14+floors*fh;
-  rbox(w,H-.14,d,GL.frame,x,.14,z,.03);
-  const gm=mat(GL.glass,{roughness:.2,metalness:.15,emissive:0x1d3f66,emissiveIntensity:.15});
-  gm.userData.night=true;   // 12-10 家長：窗戶燈優先——醫院的玻璃帶晚上亮（night_glow.js）
+  if(entry){
+    const flank=(w-entry.width)/2;
+    for(const side of [-1,1]){
+      rbox(flank,H-.14,d,GL.frame,x+side*(entry.width+flank)/2,.14,z,.03);
+    }
+    // 門洞中間留出玄關深度，後面與門楣仍是實牆。
+    rbox(entry.width+.02,H-.14,d-entry.depth,GL.frame,x,.14,z-entry.depth/2,.008);
+    rbox(entry.width+.02,H-.14-entry.height,entry.depth+.015,GL.frame,
+      x,.14+entry.height,z+d/2-entry.depth/2,.008);
+  }else rbox(w,H-.14,d,GL.frame,x,.14,z,.03);
+  const glassOptions={roughness:.2,metalness:.15};
+  const darkGlass=mat(GL.glass,{...glassOptions,userData:{noNightGlow:true}});
+  const litGlass=mat(GL.glass,{...glassOptions,userData:{night:true,nightStrength}});
+  const paneEdges=span=>{
+    const edges=[-span/2+.08];
+    for(let edge=-span/2+.2;edge<span/2-.1;edge+=.2) edges.push(edge);
+    edges.push(span/2-.08);
+    return edges;
+  };
+  const frontEdges=paneEdges(w), sideEdges=paneEdges(d);
   for(let f=0;f<floors;f++){ const y=.14+f*fh+.08, hh=fh-.16;
-    rbox(w-.16,hh,d+.02,gm,x,y,z,.01); rbox(w+.02,hh,d-.16,gm,x,y,z,.01);              // 四面的玻璃帶（角落留淺灰框）
+    const opening=f===0&&entry?entry.width/2:0;
+    const frontStrips=(width,draw)=>{
+      if(!opening){ draw(0,width); return; }
+      const flank=width/2-opening;
+      for(const side of [-1,1]) draw(side*(opening+flank/2),flank);
+    };
+    const front=z+d/2, rear=z-d/2;
+    rbox(w-.16,hh,.02,darkGlass,x,y,rear,.004);
+    frontStrips(w-.16,(dx,width)=>rbox(width,hh,.02,darkGlass,x+dx,y,front,.004));
+    for(const side of [-1,1]) rbox(.02,hh,d-.16,darkGlass,x+side*w/2,y,z,.004);
     rbox(w-.14,.035,d+.04,GL.line,x,y+hh-.02,z,.005); rbox(w+.04,.035,d-.14,GL.line,x,y+hh-.02,z,.005);
     rbox(w+.1,.03,d+.1,'#f4f5f7',x,y+hh+.02,z,.006);                                   // 每層窗上一條白色遮陽板
-    rbox(w+.05,.02,d+.05,'#c9ced6',x,y-.02,z,.004);                                    // 窗台
-    for(let k=1;k<4;k++) MUL.push([x,y+hh*k/4,z,w+.025,.012,d+.025]);                // 橫的細窗框（一格一格的窗）
-    for(let xx=-w/2+.2;xx<w/2-.1;xx+=.2) for(const s of [-1,1]) MUL.push([x+xx,y+hh/2,z+s*(d/2+.012),.022,hh,.02]);   // 正面、背面直的窗框
-    for(let zz=-d/2+.2;zz<d/2-.1;zz+=.2) for(const s of [-1,1]) MUL.push([x+s*(w/2+.012),y+hh/2,z+zz,.02,hh,.022]); }  // 兩側直的窗框
+    rbox(w+.05,.02,.05,'#c9ced6',x,y-.02,rear,.004);
+    frontStrips(w+.05,(dx,width)=>rbox(width,.02,.05,'#c9ced6',x+dx,y-.02,front,.004));
+    for(let k=1;k<4;k++){
+      const lineY=y+hh*k/4;
+      MUL.push([x,lineY,rear,w+.025,.012,.025]);
+      frontStrips(w+.025,(dx,width)=>MUL.push([x+dx,lineY,front,width,.012,.025]));
+      for(const side of [-1,1]) MUL.push([x+side*w/2,lineY,z,.025,.012,d]);
+    }
+    for(const xx of frontEdges.slice(1,-1)){
+      MUL.push([x+xx,y+hh/2,rear-.012,.022,hh,.02]);
+      if(!opening||Math.abs(xx)>opening) MUL.push([x+xx,y+hh/2,front+.012,.022,hh,.02]);
+    }
+    for(const zz of sideEdges.slice(1,-1)) for(const side of [-1,1]){
+      MUL.push([x+side*(w/2+.012),y+hh/2,z+zz,.02,hh,.022]);
+    }
+    for(const [face,edges,depth,angle] of [
+      [0,frontEdges,d,0],[1,sideEdges,w,Math.PI/2],
+      [2,frontEdges,d,Math.PI],[3,sideEdges,w,-Math.PI/2],
+    ]){
+      for(let col=0;col<edges.length-1;col++){
+        let left=edges[col], right=edges[col+1];
+        if(face===0&&opening){
+          if(left>=0) left=Math.max(left,opening);
+          else right=Math.min(right,-opening);
+          if(right-left<=.012) continue;
+        }
+        const offset=(left+right)/2*(face===1||face===2?-1:1);
+        for(let row=0;row<4;row++){
+          // 相鄰窗格可共用室內燈，樓層與立面使用不同的固定排列。
+          const pattern=(col*3+f*2+face*2+Math.floor(row/2))%7;
+          if(pattern<3) continue;
+          litPanes.push({offset, y:y+hh*(row+.5)/4, depth:depth/2+.012,
+            width:right-left-.012, height:hh/4-.012, angle});
+        }
+      }
+    }
+  }
+  const panes=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),litGlass,litPanes.length);
+  const pane=new THREE.Object3D();
+  litPanes.forEach(({offset,y,depth,width,height,angle},i)=>{
+    pane.position.set(x+offset*Math.cos(angle)+depth*Math.sin(angle),y,z-offset*Math.sin(angle)+depth*Math.cos(angle));
+    pane.rotation.y=angle;
+    pane.scale.set(width,height,1);
+    pane.updateMatrix();
+    panes.setMatrixAt(i,pane.matrix);
+  });
+  ROOT.add(panes);
   { const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat('#e9ecf1',{roughness:.5}),MUL.length), o=new THREE.Object3D();   // 窗框一次畫（家長 11-18 23:38：玻璃太大、沒細節）
     MUL.forEach(([a,b,c,sx,sy,sz],i)=>{ o.position.set(a,b,c); o.scale.set(sx,sy,sz); o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); ROOT.add(im); }
   rbox(w+.1,.12,d+.1,GL.top,x,H,z,.03); rbox(w-.1,.04,d-.1,'#eef0f3',x,H+.06,z,.01);   // 樓頂邊框
   return H+.12;
+}
+const ER_ENTRY={width:.66,height:.55,depth:.54};
+const MAIN_ENTRY={...ER_ENTRY,width:.74};
+function hospitalEntry(x,z,{width,height,depth}){
+  const frame=mat('#8b96a5',{userData:{noNightGlow:true}});
+  const glass=new THREE.MeshStandardMaterial({color:'#b6d8e7',transparent:true,opacity:.28,
+    depthWrite:false,roughness:.2,userData:{night:true,nightStrength:1.35,nightOpacity:.65}});
+  if(depth){
+    const insideLight=mat('#fff1cf',{userData:{night:true,nightStrength:.42}});
+    rbox(width,.016,depth,'#ded8c8',x,.143,z-depth/2,.003);
+    for(const stride of [.18,.36]){
+      rbox(width-.02,.002,.008,'#bfb9ad',x,.16,z-stride,.001);
+    }
+    const innerDoor=mat('#acb4ae',{userData:{noNightGlow:true}});
+    rbox(.49,.44,.017,'#a0a9a7',x,.16,z-depth+.014,.005);
+    rbox(.45,.413,.014,innerDoor,x,.16,z-depth+.025,.005);
+    rbox(.017,.07,.013,frame,x+.15,.33,z-depth+.034,.003);
+    rbox(width*.72,.02,.08,insideLight,x,.14+height-.038,z-depth*.55,.004);
+  }
+  for(const side of [-1,1]){
+    rbox(.026,height+.02,.056,frame,x+side*width/2,.14,z+.023,.005);
+    rbox(width/2-.023,height-.048,.012,glass,x+side*width/4,.164,z+.019,.003);
+    rbox(.019,height-.034,.026,frame,x+side*.014,.155,z+.032,.003);
+  }
+  rbox(width+.026,.031,.055,frame,x,.14+height-.02,z+.027,.006);
+  rbox(width+.02,.021,.11,frame,x,.139,z+.011,.004);
 }
 /* 急診側面懸掛招牌：從牆面伸出來，兩面都是紅底白字「急」（家長 09:22） */
 let ER_TEX=null;
@@ -128,19 +222,20 @@ function scooterRow(x,z0,n,dz=.3){ rbox(.62,.09,n*dz+.1,'#d6d2c8',x,0,z0+(n-1)*d
 let ERW_TEX=null;
 function erwTex(){ return ERW_TEX||(ERW_TEX=rectTex(512,160,(g,W,H)=>{ g.fillStyle='#f4f2ee'; g.fillRect(0,0,W,H); g.fillStyle='#d8343a'; g.font=`bold ${H*.66}px "Noto Sans CJK TC",sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('急診室',W/2,H*.54); })); }
 function porte(x,zd,w,zr){ erwTex();
+  const metal=color=>mat(color,{userData:{keep:true,noNightGlow:true}});
   const L=zr-zd;                                                                                  // zd 急診門口、zr 前面的路
-  rbox(.62,.085,L,'#7b808a',x,0,zd+L/2,.01); for(let z=zd+.2;z<zr-.1;z+=.3) rbox(.04,.09,.15,'#ffffff',x,0,z,.004);   // 一條車道（家長 09:47），中間白虛線
+  rbox(.62,.085,L,metal('#7b808a'),x,0,zd+L/2,.01); for(let z=zd+.2;z<zr-.1;z+=.3) rbox(.04,.09,.15,'#ffffff',x,0,z,.004);   // 一條車道（家長 09:47），中間白虛線
   rbox(.62,.09,.04,'#f2c230',x,0,zd+.62,.004);                                                    // 停車黃線
   for(const sx of [-1,1]) for(const dz of [.2,.95]) cyl(.05,.05,1.05,'#d5d8de',x+sx*(w/2+.05),.08,zd+dz,10);   // 柱子在車道外側
-  rbox(w+.3,.1,1.0,'#eceae5',x,1.13,zd+.62,.02); rbox(w+.34,.04,1.04,'#cfd3da',x,1.1,zd+.62,.01);   // 雨庇從牆面前 .1 開始，不插進大樓（家長 09:57 破圖）   // 平頂雨庇
+  rbox(w+.3,.1,1.0,metal('#eceae5'),x,1.13,zd+.62,.02); rbox(w+.34,.04,1.04,metal('#cfd3da'),x,1.1,zd+.62,.01);   // 雨庇從牆面前 .1 開始，不插進大樓（家長 09:57 破圖）   // 平頂雨庇
   const sm=mat('#eceae5'), f=new THREE.MeshStandardMaterial({map:ERW_TEX,roughness:.6}); const m=add(new THREE.Mesh(new THREE.BoxGeometry(Math.min(w+.3,1.25),.36,.05),[sm,sm,sm,sm,f,sm])); m.position.set(x,1.40,zd+1.14); }
 function hospital(lv){ hexPad('#e3e1da'); scaled(1.3,()=>{
   const P=HOSP;
   let H, M;
-  if(lv<3){ M={x:-.55,z:-.7,w:lv===1?1.6:1.55,d:1.35}; H=glassBlock(M.x,M.z,M.w,M.d,lv===1?3:5); }
+  if(lv<3){ M={x:-.55,z:-.7,w:lv===1?1.6:1.55,d:1.35}; H=glassBlock(M.x,M.z,M.w,M.d,lv===1?3:5,.62,1,MAIN_ENTRY); }
   else { M={x:-.8,z:-.65,w:1.45,d:1.45}; kit(COM('building-skyscraper-b'),M.x,M.z,{w:M.w,map:HMAP}); H=M.w*4.48/1.36; }
   const fz=M.z+M.d/2;
-  rbox(.7,.55,.04,mat('#cfeaf5',{transparent:true,opacity:.5}),M.x,.14,fz+.02,.01); rbox(.03,.55,.05,GL.frame,M.x,.14,fz+.03,.005);   // 正門玻璃自動門
+  hospitalEntry(M.x,fz,lv<3?MAIN_ENTRY:{...MAIN_ENTRY,depth:0});   // 第三級沿用既有高樓外殼
   if(lv===1) canopy(M.x,fz+.3,1.0,.6,P.main);                                          // 正門紅雨棚（Lv2、Lv3 不要，家長 23:29）
   if(lv<3){ cross(M.x,H+.75,M.z+.2,1.0,P.main); for(const sx of [-1,1]){ rbox(.05,.52,.05,'#9aa0ab',M.x+sx*.18,H,M.z+.15,.01); rbox(.14,.04,.14,'#9aa0ab',M.x+sx*.18,H,M.z+.15,.01); }   // 十字招牌用兩支腳撐在屋頂上（家長 09:57：不要懸空）
     for(const dx of [-.5,.5]) kit(CITY,M.x+dx,M.z-.42,{node:'1286_Air_Conditioner005',w:.3,y0:H}); }
@@ -154,8 +249,8 @@ function hospital(lv){ hexPad('#e3e1da'); scaled(1.3,()=>{
       anims.push(t=>{ ws.rotation.y=Math.sin(t*.7)*.45; ws.rotation.z=-.08+Math.sin(t*2.3)*.06; }); }
   }
   flag(-1.75,.55,1.6,'city');
-  { const ex=1.15, ez=-.45, ew=1.5, ed=.95, et=glassBlock(ex,ez,ew,ed,lv===1?1:2), efz=ez+ed/2;   // 急診大樓：Lv1 一層、Lv2 起兩層（家長 09:47：Lv1 只有後面的建築）
-    rbox(.6,.55,.03,mat('#cfeaf5',{transparent:true,opacity:.5}),ex,.14,efz+.02,.005);            // 急診自動門
+  { const ex=1.15, ez=-.45, ew=1.5, ed=.95, et=glassBlock(ex,ez,ew,ed,lv===1?1:2,.62,lv<3?.52:.64,ER_ENTRY), efz=ez+ed/2;   // 急診大樓：Lv1 一層、Lv2 起兩層（家長 09:47：Lv1 只有後面的建築）
+    hospitalEntry(ex,efz,ER_ENTRY);
     erSign(ex+ew/2+.04,lv===1?.6:1.1,efz-.12);
     for(const dx of [-.45,.45]) kit(CITY,ex+dx,ez-.1,{node:'1286_Air_Conditioner005',w:.3,y0:et});
     if(lv>=2) porte(ex,efz+.05,1.4,1.7);                                                          // Lv2 起才有迴車廊
@@ -204,9 +299,9 @@ function hangScale(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); ROO
   cyl(.005,.005,.25,'#9aa0ab',0,-.25,0,4,g); cyl(.07,.05,.02,'#cfd3da',0,-.28,0,12,g); rbox(.05,.08,.03,'#e9e9e6',0,-.12,0,.01,g);
   const ph=x*3+z; anims.push(t=>{ g.rotation.z=Math.sin(t*1.7+ph)*.12; g.rotation.x=Math.sin(t*1.3+ph)*.06; }); }
 let SCN=0; const SCB=['#5b8fd0','#2f5f9e','#8fb6e6'];   // 機車都是藍色系、深淺不同（家長 09:02、09:17）
-function scooter(x,z,rot,c){ c=(c&&c[0]==='!')?c.slice(1):SCB[SCN++%3]; const g=new THREE.Group(); g.position.set(x,.11,z); g.rotation.y=rot; ROOT.add(g);
-  rbox(.5,.12,.16,c,0,.12,0,.04,g); rbox(.22,.07,.15,'#3b3550',-.08,.3,0,.03,g); rbox(.1,.32,.12,c,.2,.12,0,.03,g); rbox(.04,.03,.3,'#3b3550',.24,.46,0,.01,g);
-  for(const wx of [-.2,.22]){ const w=add(new THREE.Mesh(new THREE.TorusGeometry(.08,.03,6,14),mat('#3b3550')),g); w.position.set(wx,.1,0); } rbox(.08,.06,.12,'#ffffff',.3,.36,0,.02,g); }
+function scooter(x,z,rot,c){ c=(c&&c[0]==='!')?c.slice(1):SCB[SCN++%3]; const finish=color=>mat(color,{userData:{keep:true,noNightGlow:true}}); const g=new THREE.Group(); g.position.set(x,.11,z); g.rotation.y=rot; g.name='Parked scooter'; ROOT.add(g);
+  rbox(.5,.12,.16,finish(c),0,.12,0,.04,g); rbox(.22,.07,.15,finish('#3b3550'),-.08,.3,0,.03,g); rbox(.1,.32,.12,finish(c),.2,.12,0,.03,g); rbox(.04,.03,.3,finish('#3b3550'),.24,.46,0,.01,g);
+  for(const wx of [-.2,.22]){ const w=add(new THREE.Mesh(new THREE.TorusGeometry(.08,.03,6,14),finish('#3b3550')),g); w.position.set(wx,.1,0); } rbox(.08,.06,.12,finish('#ffffff'),.3,.36,0,.02,g); }
 /* ground：沒有桌子，只有棚子，菜籃放地上（家長 09:19、09:23 全部都這樣） */
 function flatStall(x,z,w,c1,c2,items,ground=true){ for(const sx of [-1,1]) for(const sz of [-1,1]){ cyl(.04,.04,1.05,'#8a8f98',x+sx*(w/2-.05),.08,z+sz*.33,8); cyl(.07,.07,.04,'#6f7680',x+sx*(w/2-.05),.08,z+sz*.33,8); }   // 平頂帆布棚：四支粗一點的桿子＋底座（棚子不能懸空）
   const n=Math.round(w/.2); for(let i=0;i<n;i++) rbox(w/n+.002,.03,.78,i%2?c2:c1,x-w/2+(i+.5)*w/n,1.13,z,.005);
@@ -323,7 +418,12 @@ function breakfast(lv){
   const top=block(cx,cz,W,D,1.0,BF.wall,{base:'#d9bf8c',trim:BF.trim});
   { const tm=texMat('bfterr',terrazzoTex,3,.5); rbox(W+.02,.3,D+.02,tm,cx,.16,cz,.01); rbox(W+.05,.03,D+.05,'#a49d90',cx,.45,cz,.006); }   // 下半段一圈磨石子腰牆（11-19 15:05）
   rbox(W,.08,D,'#e8d3a2',cx,top,cz,.02); for(const sz of [-1,1]) rbox(W+.1,.14,.06,BF.trim,cx,top,cz+sz*(D/2+.02),.01); for(const sx of [-1,1]) rbox(.06,.14,D+.1,BF.trim,cx+sx*(W/2+.02),top,cz,.01);   // 女兒牆
-  const dx=cx-W/2+.42, ow=W-.95; rbox(ow,.62,.03,'#3b3550',cx+W/2-.15-ow/2,.16,fz+.01,.01);  // 右邊是開放的店面（裡面暗，前面是煎台）
+  const dx=cx-W/2+.42, ow=W-.95, windowX=cx+W/2-.15-ow/2;
+  const brightGlass=mat('#ffe6ae',{emissive:0xffbf68,emissiveIntensity:.21,roughness:.38,userData:{keep:true,noNightGlow:true}});
+  rbox(ow,.62,.026,BF.wood,windowX,.16,fz+.023,.009);
+  rbox(ow-.075,.535,.012,brightGlass,windowX,.202,fz+.043,.004);
+  rbox(ow-.105,.028,.009,'#fff1cb',windowX,.672,fz+.051,.003);
+  rbox(ow+.014,.038,.064,BF.trim,windowX,.158,fz+.039,.006);
   rbox(.5,.7,.03,BF.orange,dx,.16,fz+.015,.01); rbox(.44,.62,.02,mat('#cfeaf5',{transparent:true,opacity:.55,roughness:.1}),dx,.2,fz+.03,.004);   // 左邊玻璃門（家長 08:39：要有門）
   rbox(.02,.62,.025,'#8a5a32',dx,.2,fz+.035,.004); for(const sx of [-1,1]) rbox(.02,.16,.03,'#c9ced6',dx+sx*.05,.4,fz+.05,.004);
   rbox(.6,.06,.05,BF.orange,dx,.86,fz+.03,.01); rbox(.5,.04,.06,'#d9bf8c',dx,.13,fz+.1,.01);   // 門楣、門口台階
@@ -331,9 +431,18 @@ function breakfast(lv){
   { const mx=cx+W/2+.03, mz=cz+.05; rbox(.05,.5,.62,'#8a5a32',mx,.4,mz,.01);              // 菜單板：掛在店的右側牆上（家長 08:30：立牌很奇怪）
     const f=new THREE.Mesh(new THREE.PlaneGeometry(.54,.42),new THREE.MeshStandardMaterial({map:menuTex,roughness:.8})); f.position.set(mx+.03,.65,mz); f.rotation.y=Math.PI/2; add(f); }
   // 平頂遮雨棚：橘色＋奶油黃條紋，水平的
-  const aw=W+.2, n=Math.round(aw/.22); for(let i=0;i<n;i++) rbox(aw/n+.002,.035,.75,i%2?BF.cream:BF.orange,cx-aw/2+(i+.5)*aw/n,1.18,fz+.36,.005);
+  const aw=W+.2,n=Math.round(aw/.22);
+  const stripes=canvasTex((c,size)=>{
+    for(let i=0;i<n;i++){
+      const left=Math.round(i*size/n),right=Math.round((i+1)*size/n);
+      c.fillStyle=i%2?BF.cream:BF.orange;
+      c.fillRect(left,0,right-left,size);
+    }
+  },256);
+  add(new THREE.Mesh(new THREE.BoxGeometry(aw,.035,.75),
+    new THREE.MeshStandardMaterial({map:stripes,roughness:.88}))).position.set(cx,1.1975,fz+.36);
   rbox(aw,.08,.05,BF.orange,cx,1.12,fz+.74,.01); for(const sx of [-1,1]) cyl(.025,.025,1.1,'#9aa0ab',cx+sx*(aw/2-.05),.08,fz+.7,6);
-  griddle(cx+(lv>=2?.55:.2),fz+.25,.85);
+  griddle(cx+(lv>=2?.55:.2),fz+.27,.85);
   rbox(.08,.4,.08,'#d9c79a',cx+W/2-.35,top+.08,cz,.01); { const n0=ROOT.children.length; friedEgg(cx+W/2-.35,top+.68,cz+.05,.8,1.15); for(const o of ROOT.children.slice(n0)) o.userData.foodSign=1; }   // 屋頂大荷包蛋（12-10：晚上自己亮）
   shopSign('breakfast',cx-.15,top+.1,fz+.04,lv>=2?1.6:1.2);   // 招牌（12-02 商標）
   kit(CITY,cx-W/2+.4,cz-.1,{node:'1286_Air_Conditioner005',w:.3,y0:top+.08});
@@ -375,7 +484,10 @@ function clinic(){
   // 二樓陽台＋盆栽；三樓鐵窗；牆上冷氣機
   const y2=y0+.05, y3=y0+.05+fh;
   rbox(W-.2,.05,.3,CL.trim,cx,y2+.38,fz+.14,.01); for(let i=0;i<=10;i++) rbox(.02,.24,.02,CL.iron,cx-(W-.2)/2+i*(W-.2)/10,y2+.43,fz+.28,.003); rbox(W-.2,.03,.03,CL.iron,cx,y2+.67,fz+.28,.003);
-  win(cx-.45,y2+.43,fz+.005,.5,.42,0,'#e9e1cf'); rbox(.4,.55,.02,'#8a5a32',cx+.4,y2+.43,fz+.005,.005);   // 二樓窗和陽台門
+  const balconyWindow=win(cx-.45,y2+.43,fz+.005,.5,.42,0,'#e9e1cf');
+  balconyWindow.children.find(mesh=>mesh.material===glassMat).material=
+    mat('#a8d4ed',{roughness:.22,userData:{night:true,nightStrength:.78}});
+  rbox(.4,.55,.02,'#8a5a32',cx+.4,y2+.43,fz+.005,.005);   // 二樓窗和陽台門
   for(const x of [cx-.75,cx+.05,cx+.75]){ cyl(.07,.06,.12,'#b5533c',x,y2+.43,fz+.18,10); onY(y2+.5,()=>bush(x,fz+.18,.25,'#8fd36a')); }
   /* 家長 11-13 12:35：三樓窗戶不要、牆上冷氣機拿掉 */
   // 牆邊直立燈箱＋綠十字
@@ -389,8 +501,9 @@ function clinic(){
     anims.push(t=>{ gm.emissiveIntensity=.1+.9*Math.max(0,Math.sin(t*2.2)); }); }   /* 綠十字燈一閃一閃（家長 11-13） */
   // 屋頂：女兒牆、水塔、鐵皮小屋
   for(const sz of [-1,1]) rbox(W+.08,.18,.06,CL.trim,cx,top,cz+sz*(D/2+.01),.01); for(const sx of [-1,1]) rbox(.06,.18,D+.08,CL.trim,cx+sx*(W/2+.01),top,cz,.01);
-  rbox(.8,.42,.6,'#b9c3cc',cx-.45,top,cz-.15,.01); const r=rbox(.92,.04,.72,'#8fa3b5',cx-.45,top+.47,cz-.15,.01); r.rotation.x=.12;
-  for(let i=0;i<6;i++) rbox(.02,.43,.61,'#a7b3bf',cx-.8+i*.14,top,cz-.15,.002);
+  const roofMetal=color=>mat(color,{userData:{keep:true,noNightGlow:true}});
+  rbox(.8,.42,.6,roofMetal('#b9c3cc'),cx-.45,top,cz-.15,.01); const r=rbox(.92,.04,.72,roofMetal('#8fa3b5'),cx-.45,top+.47,cz-.15,.01); r.rotation.x=.12;
+  for(let i=0;i<6;i++) rbox(.02,.43,.61,roofMetal('#a7b3bf'),cx-.8+i*.14,top,cz-.15,.002);
   for(const [dx,dz] of [[-.12,-.12],[.12,-.12],[-.12,.12],[.12,.12]]) cyl(.015,.015,.25,CL.iron,cx+.55+dx,top,cz-.1+dz,5);
   cyl(.2,.2,.38,'#d7dce2',cx+.55,top+.25,cz-.1,16); cyl(.21,.21,.03,'#b9c0c8',cx+.55,top+.63,cz-.1,16);
   // 騎樓下停機車、門口長椅和花
@@ -498,14 +611,6 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
 /* ---------- 社區公園（家長 11-13 10:21～10:33：改一整格、2 級；松鼠和小鳥會動；不要垃圾桶、不要長輩健身器材、要沙坑；補充包的花不要用）
    Lv1 草地底盤＋石邊、前面橫向石板步道、大榕樹＋樹下長椅、圓形花圃、後面矮樹籬、兩盞燈、長椅、松鼠和小鳥
    Lv2 右邊遊戲區（橘色軟墊、溜滑梯、盪鞦韆、沙坑）、中間花圃換小噴水池、多兩棵樹和一張長椅、更多松鼠小鳥 ---------- */
-function squirrel(x,z,rot=0,y=0,r=.5){
-  const {group:g,plume}=makeParkSquirrel();
-  g.position.set(x,y,z);
-  g.rotation.y=rot;
-  g.scale.setScalar(.75);
-  ROOT.add(g);
-  animals.push({g,plume,kind:'squirrel',x0:x,z0:z,y0:y,r,ph:Math.random()*9});
-}
 export function bird(x,z,rot=0,y=0,c='#7a6a5a',perch=false,r=.7){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; ROOT.add(g); g.userData.rigid=true; animals.push({g,kind:'bird',x0:x,z0:z,y0:y,r,perch,ph:Math.random()*9});
   const b=sphere(.045,c,0,.05,0,{},g); b.scale.set(1.3,.9,.9); sphere(.03,c,.05,.09,0,{},g); sphere(.02,'#f3e3c8',.02,.035,0,{},g);
   const k=add(new THREE.Mesh(new THREE.ConeGeometry(.012,.035,6),mat('#f2b43a')),g); k.rotation.z=-Math.PI/2; k.position.set(.09,.09,0);
@@ -581,7 +686,7 @@ function park(lv){
     cyl(.48,.48,.03,mat('#62c6e8',{roughness:.08,metalness:.1}),px,.09,pz,36); for(const [dx,dz] of [[.22,-.1],[-.1,.2]]){ const l=cyl(.06,.06,.01,'#5fb35a',px+dx,.125,pz+dz,12); }
     sandbox(1.05,-.8,1.05,.75,false);
     playMat(1.05,.85,1.0,.8); springRider(.8,.85,.3,'duck','#f2c230','#e5484d',0.80); springRider(1.3,.9,-.2,'horse','#e5484d','#f2c230',0.77);
-    bench(-1.45,-.6,.7); bench(-.95,-1.45,.35);
+    bench(-1.45,-.6,.7); // visits/park.js 的居民座位
     bush(-1.9,-.2,1.1,''); bush(.65,1.85,1,''); bush(1.75,-.1,1,''); bush(-.6,1.6,.9,'');
     ptree('12',-1.4,-1.3,1.35); ptree('13',.5,-1.95,1.15); ptree('04',-2.05,1.05,1.0); }
   else { // Lv2：中間噴水池廣場、後面大沙坑、右邊遊戲區（溜滑梯、盪鞦韆、搖搖樂）
@@ -598,14 +703,14 @@ function park(lv){
     const mx=1.07, mz=.36; playMat(mx,mz,1.5,1.36);
     slideTower(mx-.46,mz-.4,-Math.PI/2); swings(mx+.5,mz-.05,Math.PI/2);
     springRider(mx-.04,mz-.12,.5,'horse','#4a8fd8','#f2c230',0.63); springRider(mx-.02,mz+.43,.2,'duck','#f2c230','#e5484d',0.66);
-    bench(-1.55,-.75,.85); bench(-1.0,-1.05,.45);   /* 家長 11-13：長椅不要壓在沙坑框上 */
+    bench(-1.0,-1.05,.45); // visits/park.js 的居民座位
     bush(-1.9,-.05,1.1,''); bush(.55,1.9,1,''); bush(-.75,1.75,.9,'');
     ptree('12',-1.4,-1.3,1.35); ptree('13',-.55,-2.0,1.2); ptree('06',1.5,-1.35,1.1); ptree('04',-2.05,1.05,1.0); }
   /* 12-10 家長：入口兩盞舊燈籠拿掉，改用新路燈（night_glow.js 的 RETRO_LAMPS，六角形左右對稱六盞） */
   butterfly(-1.0,.55,.9,{c:'#f6a8c9',r:.45}); butterfly(.4,.6,-1.2,{c:'#f2c230',r:.5});   // 蝴蝶（家長 11-13）
-  // 松鼠、小鳥（遊戲裡會動）
-  squirrel(-1.15,-1.1,0,0,.45); squirrel(.2,-1.55,1,0,.4); bird(.15,.95,2,0,'#7a6a5a'); bird(-.45,1.15,-2,0,'#6b8fb5'); onY(.97,()=>bird(-.75,1.8,1.2,0,'#8a6a4a',true));
-  if(lv>=2){ squirrel(-1.75,.35,2,0,.4); bird(.35,-.35,.5,0,'#7a6a5a'); }
+  // 公園居民會觀察小鳥
+  bird(.15,.95,2,0,'#7a6a5a'); bird(-.45,1.15,-2,0,'#6b8fb5'); onY(.97,()=>bird(-.75,1.8,1.2,0,'#8a6a4a',true));
+  if(lv>=2) bird(.35,-.35,.5,0,'#7a6a5a');
 })); }
 
 const LV=(id,name,fn,n,half)=>Array.from({length:n},(_,i)=>[id+(i?i+1:''),name+' Lv'+(i+1),()=>fn(i+1),half?'half':'whole']);

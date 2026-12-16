@@ -1,3 +1,4 @@
+import { registerVisitDoor } from './visit-doors.js?v=foyer1';
 /* Winston City 第二階段：其他區的小建築（家長 2026-11-18 15:44「先繼續做其他」）
    派出所（半格、1 級、最多 3 間）：紅磚、白色平屋簷與分格窗，藍底白字「木星派出所」，屋頂紅藍警示燈輪流閃，門口停 Kenney 警車，市旗，巡邏箱
    台灣傳統廟（最多 2 間）：Lv1 半格小廟（紅柱、橘黃屋頂、燕尾翹脊、龍珠、匾額「木星宮」、香爐冒煙、紅燈籠、石獅）；
@@ -26,7 +27,7 @@ function halfPad(color,inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=
   const z0=oz+inset, z1=oz+Hh/2-inset; [[-(hw(z0)-inset),z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-(hw(z1)-inset),z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
   const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); g.rotateX(-Math.PI/2);
   const m=add(new THREE.Mesh(g,mat(color))); m.position.y=y; m.receiveShadow=true; return m; }
-function win(x,y,z,w,h,frame=WHITE,parent){ rbox(w+.08,h+.08,.04,frame,x,y-.04,z,.01,parent); rbox(w,h,.03,glass,x,y,z+.015,.008,parent); rbox(.025,h,.04,frame,x,y,z+.03,.004,parent); }
+function win(x,y,z,w,h,frame=WHITE,parent,windowGlass=glass){ rbox(w+.08,h+.08,.04,frame,x,y-.04,z,.01,parent); rbox(w,h,.03,windowGlass,x,y,z+.015,.008,parent); rbox(.025,h,.04,frame,x,y,z+.03,.004,parent); }
 
 /* ======================= 派出所 ======================= */
 const PB={brick:'#b87362', trim:'#eee6d6', base:'#b7a994', blue:'#365a70'};
@@ -321,27 +322,58 @@ function pencil(x,y,z,len,rz,parent){ const g=grp(x,y,z,0,parent); g.rotation.z=
   cyl(.115,.115,.1,'#c9ced6',0,len,0,12,g); cyl(.11,.11,.16,'#f38fb0',0,len+.1,0,12,g);   // 金屬圈、粉紅橡皮擦
   const tip=add(new THREE.Mesh(new THREE.ConeGeometry(.11,.3,6),mat('#e9c99a',{flatShading:true})),g); tip.position.y=-.15; tip.rotation.x=Math.PI;
   const lead=add(new THREE.Mesh(new THREE.ConeGeometry(.035,.1,6),mat('#3b3550')),g); lead.position.y=-.27; lead.rotation.x=Math.PI; return g; }
-function gacha(x,z,c,parent){ const g=grp(x,0,z,0,parent); rbox(.34,.42,.3,c,0,.1,0,.03,g); rbox(.1,.06,.04,'#ffffff',0,.3,.16,.01,g); sphere(.03,'#c9ced6',.08,.33,.17,{},g);
-  const dome=rbox(.32,.36,.28,mat('#e8f6ff',{transparent:true,opacity:.45,roughness:.1}),0,.52,0,.06,g);
-  ['#ff6b6b','#ffd166','#6fd3ff','#9be38a','#c79bff','#ff9ed2'].forEach((cc,i)=>sphere(.055,cc,-.08+(i%3)*.08,.6+Math.floor(i/3)*.09,(i%2?.04:-.04),{},g));
-  rbox(.36,.05,.32,c,0,.88,0,.02,g); }
+const shelfMat=(color,options={})=>mat(color,{...options,userData:{keep:true,noNightGlow:true}});
+function gacha(x,z,c,parent){ const g=grp(x,0,z,0,parent); rbox(.34,.42,.3,shelfMat(c),0,.1,0,.03,g); rbox(.1,.06,.04,'#ffffff',0,.3,.16,.01,g); sphere(.03,'#c9ced6',.08,.33,.17,{},g);
+  const dome=rbox(.32,.36,.28,shelfMat('#e8f6ff',{transparent:true,opacity:.45,roughness:.1}),0,.52,0,.06,g);
+  ['#ff6b6b','#ffd166','#6fd3ff','#9be38a','#c79bff','#ff9ed2'].forEach((cc,i)=>sphere(.055,shelfMat(cc),-.08+(i%3)*.08,.6+Math.floor(i/3)*.09,(i%2?.04:-.04),{},g));
+  rbox(.36,.05,.32,shelfMat(c),0,.88,0,.02,g); }
 function stationery(){
   halfPad(ST.pad); const Y=.1, W=2.6, D=1.5, cx=-.2, cz=-.6, fz=cz+D/2, gf=1.05, arc=.45, ff=.8;
-  // 一樓：退後的店面（騎樓），裡面彩色貨架
-  rbox(W,.05,D,'#d9cdb3',cx,Y,cz,.01); rbox(W-.04,gf,D-arc,wallMat(ST.wall,W,gf),cx,Y,cz-arc/2,.02);   /* 11-19 19:03：牆面加紋路 */
-  const sf=fz-arc; rbox(W-.3,.82,.02,'#f8f4ea',cx,Y+.05,sf+.005,.004);
-  for(let r=0;r<3;r++) for(let i=0;i<9;i++) rbox(.2,.18,.06,['#ff6b6b','#ffd166','#6fd3ff','#9be38a','#c79bff','#ff9ed2','#ffa94d','#4dabf7','#69db7c'][(i+r*2)%9],cx-1.0+i*.25,Y+.1+r*.24,sf+.04,.02);   // 貨架上一格一格的文具
+  // 門洞對齊學生走進店裡的路線，兩旁保留展示架。
+  const sf=fz-arc, doorX=.172, doorW=.55, doorH=.82, doorDepth=.39, floor=Y+.05;
+  const left=doorX-doorW/2, right=doorX+doorW/2;
+  rbox(W,.05,D,'#d9cdb3',cx,Y,cz,.01);
+  for(const [from,to] of [[cx-W/2+.02,left],[right,cx+W/2-.02]]){
+    const width=to-from, middle=(from+to)/2;
+    rbox(width,gf,D-arc,wallMat(ST.wall,width,gf),middle,Y,cz-arc/2,.015);
+    rbox(width,.82,.02,'#f8f4ea',middle,floor,sf+.005,.004);
+  }
+  rbox(doorW+.012,gf,D-arc-doorDepth,ST.wall,doorX,Y,cz-arc/2-doorDepth/2,.008);
+  rbox(doorW+.012,gf-.05-doorH,doorDepth+.012,ST.wall,doorX,floor+doorH,sf-doorDepth/2,.006);
+  rbox(doorW,.025,doorDepth,'#e4ddcd',doorX,floor-.01,sf-doorDepth/2,.004);
+  const jamb=mat('#315981',{userData:{noNightGlow:true}});
+  for(const edge of [left,right]) rbox(.034,doorH,.045,jamb,edge,floor,sf+.016,.005);
+  rbox(doorW+.036,.037,.046,jamb,doorX,floor+doorH-.006,sf+.016,.005);
+  const entrance=grp(doorX,floor,sf);
+  entrance.name='Visitor entrance';
+  const leaf=grp(right-doorX,0,.019,0,entrance);
+  leaf.name='Stationery entrance door';
+  leaf.userData.moving=true;
+  const leafW=doorW-.035, leafH=doorH-.048;
+  const doorGlass=mat('#aed7e8',{transparent:true,opacity:.48,depthWrite:false,roughness:.2,userData:{noNightGlow:true}});
+  rbox(leafW-.045,leafH-.052,.012,doorGlass,-leafW/2,.026,0,.004,leaf);
+  for(const x of [-leafW,0]) rbox(.025,leafH,.027,jamb,x,0,0,.004,leaf);
+  for(const y of [0,leafH-.025]) rbox(leafW,.025,.027,jamb,-leafW/2,y,0,.004,leaf);
+  rbox(.057,.018,.026,'#d3bc7c',-leafW+.065,.40,.019,.005,leaf);
+  registerVisitDoor(entrance, progress=>{ leaf.rotation.y=-Math.PI*.41*progress; });
+  const stockColors=['#ff6b6b','#ffd166','#6fd3ff','#9be38a','#c79bff','#ff9ed2','#ffa94d','#4dabf7','#69db7c'];
+  for(let i=0;i<9;i++){
+    const x=cx-1+i*.25;
+    if(x+.1>left&&x-.1<right) continue;
+    for(let row=0;row<3;row++) rbox(.2,.18,.06,shelfMat(stockColors[(i+row*2)%9]),x,Y+.1+row*.24,sf+.04,.02);
+  }
   for(const sx of [-1,1]) rbox(.14,gf,.14,ST.wall2,cx+sx*(W/2-.07),Y,fz-.07,.01);           // 騎樓柱
   // 騎樓下：展示台（筆記本、蠟筆）＋扭蛋機
-  { const tx=cx-.45, tz=fz-.2; rbox(1.0,.4,.36,'#a8703f',tx,Y,tz,.02);
-    ['#ff6b6b','#4dabf7','#69db7c','#ffd166','#c79bff'].forEach((c,i)=>{ const m=rbox(.15,.03+i*.008,.22,c,tx-.38+i*.19,Y+.4,tz,.01); m.rotation.y=(i%2?.12:-.1); });
-    for(let i=0;i<6;i++) cyl(.02,.02,.14,['#ff6b6b','#ffd166','#6fd3ff','#9be38a','#c79bff','#ffa94d'][i],tx+.25+(i%3)*.06,Y+.4,tz+.1-(i>2?.08:0),6); }
-  gacha(cx+.65,fz-.2,ST.red); gacha(cx+1.05,fz-.2,ST.blue);
+  { const tx=cx-.51, tz=fz-.2; rbox(1.0,.4,.36,'#a8703f',tx,Y,tz,.02);
+    ['#ff6b6b','#4dabf7','#69db7c','#ffd166','#c79bff'].forEach((c,i)=>{ const m=rbox(.15,.03+i*.008,.22,shelfMat(c),tx-.38+i*.19,Y+.4,tz,.01); m.rotation.y=(i%2?.12:-.1); });
+    for(let i=0;i<6;i++) cyl(.02,.02,.14,shelfMat(['#ff6b6b','#ffd166','#6fd3ff','#9be38a','#c79bff','#ffa94d'][i]),tx+.25+(i%3)*.06,Y+.4,tz+.1-(i>2?.08:0),6); }
+  gacha(.64,fz-.24,ST.red); gacha(.99,fz-.24,ST.blue);
   // 騎樓上方招牌＋二樓
   const y2=Y+gf; rbox(W+.04,.08,D+.04,ST.wall2,cx,y2-.04,cz,.01);
-  rbox(W,ff,D,wallMat(ST.wall,W,ff),cx,y2+.04,cz,.03); const sign=shopSign('stationery',cx,y2+.18,fz+.03,1.45);   // 招牌（12-02 商標）
+  rbox(W,ff,D,wallMat(ST.wall,W,ff),cx,y2+.04,cz,.03); const sign=shopSign('stationery',cx,y2+.02,fz+.052,1.45);   // 招牌（12-02 商標）
   sign.position.z+=.025; Object.assign(sign.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); sign.material.needsUpdate=true;
-  for(const x of [cx-.75,cx+.05,cx+.85]) win(x,y2+.47,fz+.005,.42,.28,'#ffffff');
+  const upperGlass=mat('#a8dcf0',{roughness:.15,metalness:.1,userData:{night:true,nightStrength:.78}});
+  for(const x of [cx-.75,cx+.05,cx+.85]) win(x,y2+.47,fz+.005,.42,.28,'#ffffff',undefined,upperGlass);
   // 二樓陽台小花盆、屋頂女兒牆＋大鉛筆
   const top=y2+.04+ff; rbox(W+.08,.06,D+.08,'#ffffff',cx,top,cz,.01);
   for(const sz of [-1,1]) rbox(W+.08,.14,.07,ST.blue,cx,top+.06,cz+sz*(D/2),.01); for(const sx of [-1,1]) rbox(.07,.14,D,ST.blue,cx+sx*(W/2),top+.06,cz,.01);

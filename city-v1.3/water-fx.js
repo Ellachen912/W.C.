@@ -26,7 +26,7 @@ function ring(){
 }
 
 // 一個噴泉：curves 是每一道水的路線（QuadraticBezierCurve3），opt.size 是水滴大小
-export function waterJets(curves,{size=.042,per=30,speed=.8,spray=5,ripple=true,core=true,width=.009}={}){
+export function waterJets(curves,{size=.042,per=30,speed=.8,spraySpeed=1.6,spray=5,ripple=true,core=true,width=.009}={}){
   const coreMat=new THREE.MeshBasicMaterial({color:'#e9f9ff',transparent:true,opacity:.38,depthWrite:false});
   if(core) for(const c of curves){ const m=add(new THREE.Mesh(new THREE.TubeGeometry(c,16,width,6),coreMat)); m.userData.noBake=1; m.castShadow=false; }
   const NJ=curves.length, ND=NJ*per, NS=NJ*spray, N=ND+NS;
@@ -57,7 +57,7 @@ export function waterJets(curves,{size=.042,per=30,speed=.8,spray=5,ripple=true,
         pos[i*3]=tmp.x; pos[i*3+1]=tmp.y; pos[i*3+2]=tmp.z;
         alpha[i]=.9*(1-.45*u)*Math.min(1,u*12); sz[i]=size*(1-.35*u)*(.75+.5*s[3]); } }
     // 水花：從落點往上、往外彈一下
-    for(let j=0;j<NJ;j++) for(let k=0;k<spray;k++,i++){ const s=seed[i]; const u=(t*1.6+k/spray+s[0])%1, e=ends[j];
+    for(let j=0;j<NJ;j++) for(let k=0;k<spray;k++,i++){ const s=seed[i]; const u=(t*spraySpeed+k/spray+s[0])%1, e=ends[j];
       const h=.07*(.6+.6*s[3]); pos[i*3]=e.x+s[1]*.07*u; pos[i*3+2]=e.z+s[2]*.07*u; pos[i*3+1]=e.y+.01+h*4*u*(1-u);
       alpha[i]=.75*(1-u); sz[i]=size*.55; }
     geo.attributes.position.needsUpdate=true; geo.attributes.alpha.needsUpdate=true; geo.attributes.sz.needsUpdate=true;
@@ -67,7 +67,7 @@ export function waterJets(curves,{size=.042,per=30,speed=.8,spray=5,ripple=true,
 }
 
 // 直直往上噴、再落回原地的水柱（美術館那排）
-export function waterColumn(x,y,z,h,{size=.05,n=30}={}){
+export function waterColumn(x,y,z,h,{size=.05,n=30,speed=.7,spraySpeed=1.6}={}){
   const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(x,y,z),new THREE.Vector3(x,y+h*2,z),new THREE.Vector3(x+.001,y,z+.001));
-  return waterJets([c],{size,per:n,speed:.7,spray:3,core:false});
+  return waterJets([c],{size,per:n,speed,spraySpeed,spray:3,core:false});
 }

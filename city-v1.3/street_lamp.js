@@ -34,8 +34,10 @@ export function makeStreetLamp(opt = {}) {
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(.2, .04, .2), ironHi); plinth.position.y = .02; g.add(plinth);
   g.add(lathe([[0, .04], [.085, .04], [.088, .055], [.075, .065], [.072, .09], [.058, .13], [.045, .17], [.05, .18], [.05, .195], [.034, .205], [0, .205]], iron));
   // 燈柱：微微收細的圓柱，上下兩道金環、中間一個小鼓起的柱節
-  g.add(lathe([[0, .2], [.03, .2], [.026, .5], [.034, .52], [.034, .545], [.025, .565], [.021, .93], [0, .93]], iron, 20));
-  for (const y of [.215, .92]) { const r = new THREE.Mesh(new THREE.TorusGeometry(y < .5 ? .036 : .026, .007, 8, 24), gold); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r); }
+  const poleRise = .24;
+  g.add(lathe([[0, .2], [.03, .2], [.026, .5], [.034, .52], [.034, .545], [.025, .565], [.021, .93], [0, .93]].map(([r,y])=>[r,y+Math.max(0,y-.2)*poleRise/.73]), iron, 20));
+  for (const y of [.215, .92]) { const r = new THREE.Mesh(new THREE.TorusGeometry(y < .5 ? .036 : .026, .007, 8, 24), gold); r.rotation.x = Math.PI / 2; r.position.y = y + (y>.5 ? poleRise : 0); g.add(r); }
+  const headStart=g.children.length;
   // 燈籠托：往上張開的小杯子＋四根捲起來的小支架
   g.add(lathe([[0, .93], [.024, .93], [.05, .975], [.068, .985], [.068, .995], [0, .995]], iron));
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4;
@@ -61,6 +63,7 @@ export function makeStreetLamp(opt = {}) {
   // 假光：光暈（面向鏡頭的漸層）＋地上的光池
   const glowMat = new THREE.SpriteMaterial({ map: glowTex(), color: WARM_GLOW, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   const glow = new THREE.Sprite(glowMat); glow.scale.setScalar(.62); glow.position.y = y0 + h * .5; g.add(glow);
+  for(const node of g.children.slice(headStart))node.position.y+=poleRise;
   const poolMat = new THREE.MeshBasicMaterial({ map: poolTex(), color: WARM_GLOW, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   const pool = new THREE.Mesh(new THREE.CircleGeometry(.85, 40), poolMat); pool.rotation.x = -Math.PI / 2; pool.position.y = .012; pool.renderOrder = 2; g.add(pool);
   for (const o of [glow, pool]) { o.userData.noBake = true; o.userData.noRay = true; }

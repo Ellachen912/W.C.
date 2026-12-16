@@ -9,7 +9,7 @@ const WHITE='#fbfaf6', DARK='#4d4a63', WOOD='#c98d55', SOIL='#7a5a3a';
 // 兩點之間的圓柱（電線、斜撐、桿子）
 export function beam(a,b,r,c,seg=8){
   const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A), len=d.length();
-  const m=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),mat(c)));
+  const m=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),c.isMaterial?c:mat(c)));
   m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return m;
 }
 // 牆：底座＋牆身＋飾帶，回傳牆頂高度
@@ -377,7 +377,8 @@ function carrot(x,z){ for(const a of [-.4,0,.4]){ const l=rbox(.03,.14,.03,'#4fa
 function tomato(x,z){ cyl(.012,.012,.42,'#9b7650',x,.18,z,5); const b=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.1,1),mat('#4f9f4a',{flatShading:true}))); b.position.set(x,.42,z); for(const [dx,dy] of [[.07,.36],[-.06,.46],[.02,.5]]) sphere(.04,'#ef4f43',x+dx,dy,z+.06); }
 export function scarecrow(x,z,s=1){
   cyl(.025*s,.025*s,1.1*s,'#9b7650',x,0,z,6); rbox(.7*s,.035*s,.035*s,'#9b7650',x,.8*s,z,.01);
-  rbox(.36*s,.4*s,.16*s,'#5b8fd0',x,.48*s,z,.04); rbox(.7*s,.1*s,.1*s,'#5b8fd0',x,.78*s,z,.03);
+  const shirt=mat('#5b8fd0',{userData:{keep:true,noNightGlow:true}});
+  rbox(.36*s,.4*s,.16*s,shirt,x,.48*s,z,.04); rbox(.7*s,.1*s,.1*s,shirt,x,.78*s,z,.03);
   for(const sd of [-1,1]) sphere(.05*s,'#f2d36b',x+sd*.38*s,.83*s,z);
   sphere(.13*s,'#efd9a8',x,1.0*s,z); sphere(.02*s,'#3b3550',x-.05*s,1.02*s,z+.12*s); sphere(.02*s,'#3b3550',x+.05*s,1.02*s,z+.12*s);
   cyl(.24*s,.24*s,.025*s,'#e8c66a',x,1.08*s,z,20); cyl(.09*s,.13*s,.14*s,'#e8c66a',x,1.1*s,z,16); cyl(.135*s,.135*s,.03*s,'#e5484d',x,1.11*s,z,16);

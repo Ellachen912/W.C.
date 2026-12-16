@@ -10,6 +10,7 @@ import { ZY } from './zy.js?v=xt1';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='shop1214';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
+const thumbVersion=t=>t==='hotpot'?'hotpot2':THUMB_V;
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home','plaza']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
   ['商業與生活',['market','mall','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
@@ -110,7 +111,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   }
   /* 真的升級：扣木星、存檔、重畫城市、慶祝 */
   function levelImage(t,lv){
-    return 'thumbs/'+t+(lv>1?'-lv'+lv:'')+'.png?v='+THUMB_V;
+    return 'thumbs/'+t+(lv>1?'-lv'+lv:'')+'.png?v='+thumbVersion(t);
   }
   function askLot(pid,t,back,upgrade=false){
     if(document.querySelector('.lvup'))return;
@@ -153,7 +154,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     if(whyNoUp(S.b,pid)||S.stars<c) return;
     const pos=plotPos(pid,r);
     closeSheet(); flyTo(pos,r.t);
-    const before=lotIcon(pid)||`thumbs/${r.t}.png?v=${THUMB_V}`;
+    const before=lotIcon(pid)||`thumbs/${r.t}.png?v=${thumbVersion(r.t)}`;
     S.stars-=c; r.lv=nl; if(ty.grow&&nl===2){ const o=otherHalf(pid); if(o) r.occ=[o]; } save(); renderCity();   // 廟長大：佔滿整格
     window.dispatchEvent(new CustomEvent('wc-cheer'));   /* 移交 11-26：蓋好、升級時，市長和 Avery 原地開心慶祝 */ levelUp(pid,nl,before,()=>{ bounce(pid); if(r.t==='mayor'&&nl===3&&!r.dog) adoptView(pid,()=>openCard(pid,back)); else openCard(pid,back); });   /* 12-10 家長：市長的家升到 Lv3 → 來了一隻小黃狗，問要不要養 */
   }
@@ -354,7 +355,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     const occ=occupied(S.b)[pid]; if(occ) return moveTap(occ);
     return true; }
   /* ---- 條件還沒做到的提醒（家長 11-18 14:08、11-19 15:10）：要先完成什麼、現在幾級、「帶我去」；木星不夠也寫還差幾顆。文字全部有注音，iPad 上放大 ---- */
-  function thumb(t,cls='th'){ return `<img class="${cls}" src="thumbs/${t}.png?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.${cls==='ndbig'?'display=\'none\'':'visibility=\'hidden\''}">`; }
+  function thumb(t,cls='th'){ return `<img class="${cls}" src="thumbs/${t}.png?v=${thumbVersion(t)}" alt="" loading="lazy" onerror="this.style.${cls==='ndbig'?'display=\'none\'':'visibility=\'hidden\''}">`; }
   const reqTextUI=st=>st.kind==='some'?'要有 '+st.need+' 個升到 Lv'+st.lv+'：'+st.ts.map(nameOfT).join('、'):st.kind==='any'?'要先蓋好'+st.ts.map(nameOfT).join('或'):st.kind==='food'?'要先蓋好 '+st.need+' 家美食店':st.need>1?'要先把'+nameOfT(st.t)+'升到 Lv'+st.need:'要先蓋好'+nameOfT(st.t);
   function needView(t,lv,pid){
     const ty=TYPES[t], cost=ty.cost[lv]||0, sts=reqList(t,lv).map(it=>reqState(S.b,it)), rows=[];

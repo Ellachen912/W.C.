@@ -7,6 +7,7 @@
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
+import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { LIST } from './visits/index.js?v=plaza1';
 
@@ -29,7 +30,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shop1214':t==='hall'?'hallxmas6':t==='plaza'?'xmas1':t==='mayor'?'dayyard1':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallxmas6':t==='plaza'?'xmas1':t==='mayor'?'dayyard1':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -37,11 +38,31 @@ export function createVisits(o){
   const lvOf=(file,lv)=>{ let best=null; for(const k of Object.keys(file.lv).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=file.lv[k]; return best; };
   const toW=(g,x,z)=>{ const f=g.userData.fit; return g.localToWorld(V(x*(f?.[2]??1),0,f?f[0]+f[1]*z:z)); };
   /* 從上一點高度＋0.3 往下量（最多量到 0.6 深）；沒碰到就是人行道高度 */
-  function probe(g,p,prevY,climb=.3){ const top=prevY+climb; ray.set(V(p.x,top,p.z),DOWN); ray.far=top+.3;   /* climb：往上最多爬多高（坐的位置只量椅子下面的地板） */
-    const h=ray.intersectObject(g,true).find(i=>i.object.isMesh&&visible(i.object)&&!i.object.userData.noRay);
-    return h?Math.max(h.point.y+.01,SW_Y):SW_Y; }
+  function probe(surfaces,p,prevY,climb=.3){
+    const top=prevY+climb;
+    ray.set(V(p.x,top,p.z),DOWN);
+    ray.far=top+.3;
+    const [hit]=ray.intersectObjects(surfaces,false);
+    return hit?Math.max(hit.point.y+.01,SW_Y):SW_Y;
+  }
   /* known：走進來時量過的點（同一個座標出去時用一樣的高度，下台階不會一下掉很多） */
-  function chain(g,locals,y0,low,known){ let y=y0; return locals.map(([x,z],i)=>{ const w=toW(g,x,z), k=x+','+z; y=known&&known.has(k)?known.get(k):probe(g,w,y,low&&i===locals.length-1?.05:.3); w.y=y; return w; }); }
+  function routeMeshes(g){
+    const meshes=[];
+    g.traverse(o=>{
+      if(o.isMesh&&!o.userData.noRay&&visible(o)) meshes.push(o);
+    });
+    return meshes;
+  }
+  function chain(g,locals,y0,low,known){
+    const surfaces=routeMeshes(g);
+    let y=y0;
+    return locals.map(([x,z],i)=>{
+      const w=toW(g,x,z), key=x+','+z;
+      y=known?.has(key)?known.get(key):probe(surfaces,w,y,low&&i===locals.length-1?.05:.3);
+      w.y=y;
+      return w;
+    });
+  }
   const knownOf=(locals,pts)=>new Map(locals.map(([x,z],i)=>[x+','+z,pts[i].y]));
   /* 門口最近的人行道點 */
   function nodeNear(p,pid){ const N=WALK.nodes, r=pid&&curB()[pid], hs=pid?[pid,...((r&&r.occ)||[])].map(hexOf).filter(Boolean):[];   /* 佔 2 格的建築：兩格的人行道都算 */
@@ -88,7 +109,8 @@ export function createVisits(o){
     const node=nodeNear(inW[0],pid); if(node<0) return null; const N=WALK.nodes[node], nodeP=V(N.x,SW_Y,N.z), curb=curbPoint(node,inW[0]);
     const path=walkPath(w.P.obj.position,node); if(!path){ w._why='nopath'; return null; }
     const pos=w.P.obj.position.clone();
-    return { pid, g, gname, G, st, si, act, lv:curB()[pid].lv,
+    const entry=G.inside?visitDoorFor(g):null;
+    return { pid, g, gname, G, st, si, act, entry, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
       faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatY:st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null, standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
@@ -153,6 +175,7 @@ export function createVisits(o){
     v.t+=dt; const sp=w.speed*.9;
     const anim=(walk,extra={})=>{ if(walk) w.ph+=dt*w.speed*25/w.scale; P.anim(dt,{walk,ph:w.ph,wave:w.wave>0,rain,...extra}); };
     if(v.phase==='go'){
+      approachVisitDoor(v.entry,o3.position);
       /* 排隊：同一棟、比我早出發、正在走的人就在我前面 0.35 以內，先等一下 */
       const busy=v.i>v.bi&&active().some(x=>x!==w&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
       const x0=o3.position.x, z0=o3.position.z, moved=busy?0:moveOn(o3,v,sp*dt);
@@ -205,6 +228,7 @@ export function createVisits(o){
       return; }
     if(v.phase==='out'){
       if(v.delay>0){ v.delay-=dt; anim(false); return; }   /* Avery 晚一點跟著出來，不要跟市長疊在一起 */
+      approachVisitDoor(v.entry,o3.position);
       const pickup=v.pickup;
       if(pickup&&!pickup.done&&v.i===pickup.stop){
         pickup.time=(pickup.time||0)+dt;
@@ -233,7 +257,7 @@ export function createVisits(o){
 
   /* ---------- 每一格：誰要出門去哪裡 ---------- */
   let tick=0;
-  function update(dt){ tick-=dt;
+  function update(dt){ updateVisitDoors(dt); tick-=dt;
     for(const w of walkers) if(w.vis&&(w.gone||!w.P.obj.parent)){ w.vis=null; }   // 人被移走了（城市變小）
     if(tick>0) return; tick=.5;
     for(const w of walkers){ if(w.vis||isVip(w)||w.gone) continue; w.vT=(w.vT==null?rnd(5,30):w.vT)-.5;
@@ -295,14 +319,14 @@ export function createVisits(o){
       a.face=b.P.obj.position; b.face=a.P.obj.position; startChat(a,b,a.P.kid&&b.P.kid?'whisper':'chat'); n++; } return n; }
   /* 覆核用：每棟每組的路線點（世界座標＋量到的高度），以及離格子中心的距離 */
   function audit(){ const B=curB(), out=[];
-    for(const pid in B){ const file=FILES[B[pid].t], g=lotGroup(pid); if(!file||!g) continue; g.updateMatrixWorld(true); const L=lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) continue; const h=hexOf(pid);
+    for(const pid in B){ const file=FILES[B[pid].t], g=lotGroup(pid); if(!file||!g) continue; g.updateMatrixWorld(true); const L=lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) continue; const h=hexOf(pid), surfaces=routeMeshes(g);
       for(const [gn,G] of Object.entries(L.groups)){ const lines=[]; const inW=chain(g,[G.door,...(G.in||[])],SW_Y); lines.push(['in',inW]);
         for(const [i,st] of (G.stay||[]).entries()){ lines.push(['stay'+i,chain(g,[...(st.go||[]),st.at],inW[inW.length-1].y,st.act==='sit')]); if(st.stand) lines.push(['stand'+i,chain(g,[st.stand],inW[inW.length-1].y)]); }
         lines.push(['out',chain(g,[...(G.out||[]),G.door],inW[inW.length-1].y,false,knownOf([G.door,...(G.in||[])],inW))]);
         const node=nodeNear(inW[0],pid), N=node>=0?WALK.nodes[node]:null, c=node>=0?curbPoint(node,inW[0]):null;
         /* 穿東西檢查：每一段在腳踝、腰的高度水平射一條線，碰到建築的東西就記下來（進門的最後一段不算） */
         const hits=[]; for(const [k,pts] of lines){ for(let j=1;j<pts.length;j++){ if(k==='in'&&G.inside&&j===pts.length-1) continue; const a=pts[j-1], bb=pts[j], d=Math.hypot(bb.x-a.x,bb.z-a.z); if(d<.02) continue;
-            for(const hh of [.12,.3]){ const o=V(a.x,Math.max(a.y,bb.y)+hh,a.z), dir=V(bb.x-a.x,0,bb.z-a.z).normalize(); ray.set(o,dir); ray.far=d; const hit=ray.intersectObject(g,true).find(i=>i.object.isMesh&&visible(i.object));
+            for(const hh of [.12,.3]){ const o=V(a.x,Math.max(a.y,bb.y)+hh,a.z), dir=V(bb.x-a.x,0,bb.z-a.z).normalize(); ray.set(o,dir); ray.far=d; const [hit]=ray.intersectObjects(surfaces,false);
               if(hit){ hits.push(k+'#'+j+'@'+hh+':'+(hit.object.name||hit.object.geometry.type)+':'+hit.distance.toFixed(2)+'/'+d.toFixed(2)); break; } } } }
         out.push({pid,t:B[pid].t,lv:B[pid].lv,g:gn,hits,doorToWalk:N?+Math.hypot((c||N).x-inW[0].x,(c||N).z-inW[0].z).toFixed(2):-1,
           lines:lines.map(([k,pts])=>[k,pts.map(p=>[+p.x.toFixed(2),+p.y.toFixed(3),+p.z.toFixed(2),h?+Math.hypot(p.x-h.x,p.z-h.z).toFixed(2):0])])}); } }

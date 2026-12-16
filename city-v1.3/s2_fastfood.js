@@ -45,8 +45,8 @@ function label(x,y,z,title,color){
   });
 }
 // Replace the old roof props only on private copies of the two indexed meshes.
-function shop(kind,x,z,w,sy,sz){
-  const pizza=kind==='pizza',base=grp(x,.1,z);
+function shop(kind,x,z,w,sy,sz,offset=0){
+  const pizza=kind==='pizza',base=grp(x,.1,z+offset);
   base.scale.set(1,sy,sz);
   kit('models/sk/ff_'+kind+'.glb',0,0,{parent:base,w,then:o=>{
     soften(o);
@@ -209,8 +209,10 @@ function cafe(x,pizza){
   cyl(.006,.006,.048,CREAM,x+.099,.626,z+.064,5);
 }
 function fastfood(){
+  // Align the original rear edges without changing either building depth.
+  const pizzaShift=-.3233590045;
   halfPad();
-  shop('pizza',-1.535,-.425,2.85,1.38,1.18);
+  shop('pizza',-1.535,-.425,2.85,1.38,1.18,pizzaShift);
   shop('burger',1.485,-.714,2.75,1.42,.824);
   const brick=new THREE.MeshStandardMaterial({map:brickTex});
   rbox(.793,1.53,1.376,brick,0,.105,-.598,0);
@@ -233,14 +235,14 @@ function fastfood(){
     sphere(.088,leaf,i*.102,.33,.23);
     sphere(.039,i%2?red:gold,i*.102,.39,.282);
   }
-  rbox(.58,.32,.24,DARK,-1.51,1.58,-.52,.012);
-  const pie=grp(-1.51,2.188,-.52);pie.rotation.x=-.25;pie.userData.foodSign=1;pizzaPie(pie);
+  rbox(.58,.32,.24,DARK,-1.51,1.58,-.52+pizzaShift,.012);
+  const pie=grp(-1.51,2.188,-.52+pizzaShift);pie.rotation.x=-.25;pie.userData.foodSign=1;pizzaPie(pie);
   const stack=grp(1.56,2.016,-.794);stack.userData.foodSign=1;roofBurger(stack);
   cyl(.37,.41,.131,red,1.56,1.85,-.794,24);
   cyl(.54,.405,.054,CREAM,1.56,1.98,-.794,24);
-  label(-1.535,1.643,.251,'PIZZERIA',green);label(1.467,1.678,.114,'BURGER',red);
+  label(-1.535,1.643,.251+pizzaShift,'PIZZERIA',green);label(1.467,1.678,.114,'BURGER',red);
   for(const x of [-2.232,-.838,2.13]){
-    const pizza=x<0,z=pizza?.215:.047,w=pizza?.848:.704;
+    const pizza=x<0,z=pizza?.215+pizzaShift:.047,w=pizza?.848:.704;
     rbox(w,.065,.148,CREAM,x,.469,z,.008);
     const tray=grp(x,pizza?.672:.551,z+.054);
     if(pizza){tray.scale.setScalar(.293);tray.rotation.x=-.91;pizzaPie(tray)}

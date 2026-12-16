@@ -1,3 +1,4 @@
+import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=foyer1';
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
 import { addHallChristmasTree } from './festival_hall_xmas.js?v=7train';
@@ -60,10 +61,10 @@ export function smallFountain(x,z,r=.42){
 
 /* ===== 市政廳：米白石牆＋青綠圓頂和山牆＋白柱門廊（高等級加金邊）；升級＝柱子變多、圓頂變大、加翼樓和樓層 ===== */
 export const STONE_TRIM='#fff6e6', TEAL='#3fb0a3';
-export function stoneHall(cx,cz,w,d,h,{floors=1,skip=0,sideWins=true,gold=false}={}){
+export function stoneHall(cx,cz,w,d,h,{floors=1,skip=0,sideWins=true,gold=false,entry=null}={}){
   const stone=texMat('cream',creamStone,Math.max(1,Math.round(w*1.4)),Math.max(1,Math.round(h*1.4)));
   rbox(w+.2,.2,d+.2,'#d9d0bf',cx,0,cz,.04);
-  rbox(w,h,d,stone,cx,.2,cz,.04);
+  recessedEntryWall(rbox,cx,.2,cz,w,h,d,stone,entry);
   rbox(w+.16,.14,d+.16,STONE_TRIM,cx,.2+h,cz,.04);
   let top=.34+h;
   /* 12-07 家長：收邊原則（建築風格文件「二之一」）：簷口下面加一層往外凸的線腳＋一排齒飾，牆腳台基上加一條腰線 */
@@ -71,7 +72,12 @@ export function stoneHall(cx,cz,w,d,h,{floors=1,skip=0,sideWins=true,gold=false}
   { const dm=mat(STONE_TRIM), nF=Math.max(4,Math.round(w/.13)), nS=Math.max(3,Math.round(d/.13));
     for(let i=0;i<nF;i++){ const x=cx-w/2+.06+i*(w-.12)/(nF-1); rbox(.05,.05,.04,dm,x,.2+h-.1,cz+d/2+.02,.006); rbox(.05,.05,.04,dm,x,.2+h-.1,cz-d/2-.02,.006); }
     for(let j=0;j<nS;j++){ const z=cz-d/2+.06+j*(d-.12)/(nS-1); for(const sx of [-1,1]) rbox(.04,.05,.05,dm,cx+sx*(w/2+.02),.2+h-.1,z,.006); } }
-  rbox(w+.04,.05,d+.04,'#e7dcc7',cx,.2,cz,.015);
+  if(entry){
+    const opening=entry.width+.48, flank=(w+.04-opening)/2;
+    for(const side of [-1,1]){
+      rbox(flank,.05,d+.04,'#e7dcc7',cx+side*(opening+flank)/2,.2,cz,.012);
+    }
+  }else rbox(w+.04,.05,d+.04,'#e7dcc7',cx,.2,cz,.015);
   if(gold) rbox(w+.05,.07,d+.05,GOLDM(),cx,.2+h-.17,cz,.02);   // 金邊藏在屋簷下方，屋頂不會變金色
   const fh=h/floors;
   for(let f=0;f<floors;f++){
@@ -128,9 +134,9 @@ export function civicDome(x,z,y,r,{drumH=.4,ribs=0,colRing=false,top='flag',gold
 
 export function H1(){
   for(let i=0;i<4;i++) for(const s of [-1,1]) rbox(.36,.05,.32,(i+(s>0?1:0))%2?'#f0eadc':'#e4dccc',s*.19,0,1.0+i*.34,.03);
-  const top=stoneHall(0,-.45,2.2,1.4,1.15,{skip:.55});
+  const top=stoneHall(0,-.45,2.2,1.4,1.15,{skip:.55,entry:{width:.4,height:.72}});
   portico(1.2,.25,4,.95,{depth:.5});
-  archDoor(.4,.72,'#3f8f86',null,0,.2,.255,0,STONE_TRIM);
+  visitorArchDoor(ROOT,rbox,mat,sphere,GOLDM,{y:.2,z:.255,width:.4,height:.72,color:'#3f8f86',frame:STONE_TRIM});
   civicDome(0,-.45,top,.42,{drumH:.25,top:'finial'});
   flag(-1.35,1.25,2.0,'city');
   lamp(.75,1.35);
@@ -140,9 +146,9 @@ export function H1(){
 }
 export function H2(){
   plaza('#f3ede1','#e8dfcf',10,3,-1.7,1.15);
-  const top=stoneHall(0,-.5,2.7,1.5,1.35,{skip:.75});
+  const top=stoneHall(0,-.5,2.7,1.5,1.35,{skip:.75,entry:{width:.44,height:.8}});
   portico(1.7,.25,4,1.12,{depth:.58});
-  archDoor(.44,.8,'#3f8f86',null,0,.2,.255,0,STONE_TRIM);
+  visitorArchDoor(ROOT,rbox,mat,sphere,GOLDM,{y:.2,z:.255,width:.44,height:.8,color:'#3f8f86',frame:STONE_TRIM});
   civicDome(0,-.5,top,.6,{drumH:.35,top:'flag'});
   lamp(-1.1,1.3); lamp(1.1,1.3);
   if (!addHallChristmasTree(ROOT, 2)) bench(-1.2,1.95);
@@ -153,10 +159,10 @@ export function H2(){
 }
 export function H3(){
   plaza('#f3ede1','#e8dfcf',10,3,-1.7,1.15);
-  const top=stoneHall(0,-.55,3.0,1.6,1.4,{skip:1.0});
+  const top=stoneHall(0,-.55,3.0,1.6,1.4,{skip:1.0,entry:{width:.48,height:.85}});
   for(const s of [-1,1]){ stoneHall(s*1.8,-.45,.7,1.3,1.05,{sideWins:false,skip:9}); archWin(.22,.42,null,s*1.8,.5,.205,0,STONE_TRIM); }
   portico(2.1,.25,5,1.2,{depth:.62});
-  archDoor(.48,.85,'#3f8f86',null,0,.2,.255,0,STONE_TRIM);
+  visitorArchDoor(ROOT,rbox,mat,sphere,GOLDM,{y:.2,z:.255,width:.48,height:.85,color:'#3f8f86',frame:STONE_TRIM});
   civicDome(0,-.6,top,.75,{drumH:.45,ribs:8,top:'flag'});
   const P=[[-1.95,1.25],[-1.95,2.05],[1.95,1.25],[1.95,2.05]];
   P.forEach(([x,z],i)=>i%2?cyl(.025,.03,1.75,'#8c8aa0',x,0,z,10):flag(x,z,1.75,'city'));
@@ -197,10 +203,10 @@ function hexHedge(Rh,gate,o={}){ const h=o.h||.34, t=o.t||.28;
 function gatePost(x,z,tall=.55,gold=false){ rbox(.22,tall,.22,STONE_TRIM,x,0,z,.04); rbox(.28,.06,.28,'#ebe5d8',x,tall,z,.02); sphere(.07,gold?GOLDM():'#fff3c4',x,tall+.12,z,gold?{}:{emissive:0xffe08a,emissiveIntensity:.35}); }
 export function H4(){
   plaza('#f5f0e6','#e9e1d2',12,3,-2.04,1.15);
-  const top=stoneHall(0,-.6,3.0,1.6,2.0,{floors:2,skip:1.05,gold:true});
+  const top=stoneHall(0,-.6,3.0,1.6,2.0,{floors:2,skip:1.05,gold:true,entry:{width:.5,height:.95}});
   for(const s of [-1,1]){ stoneHall(s*1.8,-.5,.7,1.4,1.6,{floors:2,sideWins:false,skip:9,gold:true}); for(const wy of [.45,1.25]) archWin(.22,.36,null,s*1.8,wy,.205,0,STONE_TRIM); }
   portico(2.2,.2,6,1.75,{depth:.64,gold:true});
-  archDoor(.5,.95,'#3f8f86',null,0,.2,.205,0,STONE_TRIM);
+  visitorArchDoor(ROOT,rbox,mat,sphere,GOLDM,{y:.2,z:.205,width:.5,height:.95,color:'#3f8f86',frame:STONE_TRIM});
   civicDome(0,-.65,top,.78,{drumH:.5,ribs:12,colRing:true,goldRibs:true,top:'flag'});
   smallFountain(0,1.8,.42);
   lamp(1.0,1.35);
@@ -233,16 +239,25 @@ export function grandFountain(x,z,r=.68){
 export function lawn(x,z,w,d){                         // 市政廳前面的小草皮：石邊框＋草地＋矮樹籬
   rbox(w,.08,d,'#e5e0d6',x,0,z,.03);
   rbox(w-.1,.1,d-.1,new THREE.MeshStandardMaterial({map:grassTex,roughness:.95}),x,.02,z,.03);
-  for(const [dx,dz] of [[-w/2+.2,-d/2+.18],[w/2-.2,-d/2+.18]]) bush(x+dx,z+dz,.6,'#ffd166');
-  for(let i=0;i<Math.round(w/.18);i++) sphere(.035,['#ff8fa3','#c77dff','#ffffff'][i%3],x-w/2+.14+i*.18,.15,z+d/2-.12);
+  for(const dx of [-.28,.28]){
+    const shrubX=x+dx, shrubZ=z-d/2+.18;
+    bush(shrubX,shrubZ,.6,null);
+    for(const [u,v] of [[-.086,.061],[.062,.09],[.039,-.059]]){
+      lowPetals(shrubX+u,.192,shrubZ+v,.018,'#ffe08b',u*10,v>0?.92:.38);
+    }
+  }
+  const colors=['#ff8fa3','#c89ae9','#fff6ee'];
+  for(let i=0;i<6;i++){
+    lowPetals(x+(i-2.5)*(w-.286)/5,.141,z+d/2-.143,.033,colors[i%3],i*.67);
+  }
 }
 export function H5(){
   // 地基加大到 5.2（其他等級 4.4），前面放得下雙層噴水池和草皮
   plaza('#f7f3ea','#ebe4d6',14,4,-2.38,1.0);
-  const top=stoneHall(0,-.9,3.1,1.7,2.2,{floors:2,skip:1.1,gold:true});
+  const top=stoneHall(0,-.9,3.1,1.7,2.2,{floors:2,skip:1.1,gold:true,entry:{width:.56,height:1.05}});
   for(const s of [-1,1]){ const wt=stoneHall(s*1.8,-.8,.72,1.45,1.8,{floors:2,sideWins:false,skip:9,gold:true}); for(const wy of [.5,1.4]) archWin(.22,.4,null,s*1.8,wy,-.07,0,STONE_TRIM); flag(s*1.8,-.8,.9,'city',wt); }
   portico(2.3,-.05,6,1.95,{depth:.66,gold:true});
-  archDoor(.56,1.05,'#c99a3a',null,0,.2,-.045,0,STONE_TRIM);
+  visitorArchDoor(ROOT,rbox,mat,sphere,GOLDM,{y:.2,z:-.045,width:.56,height:1.05,color:'#c99a3a',frame:STONE_TRIM});
   civicDome(0,-.95,top,.8,{drumH:.55,ribs:12,colRing:true,goldRibs:true,top:'jupiter'});
   lawn(-1.75,.48,1.0,.72); lawn(1.75,.48,1.0,.72);
   grandFountain(0,1.72,.68);
@@ -355,7 +370,7 @@ export function S3(){
   clockTower(0,1.85,.9,3.0);
   track(0,SZ);
   courtOnGrass(0,SZ);
-  for(let i=0;i<3;i++){ rbox(2.2,.1+i*.1,.2,'#5b8fd0',0,0,-.66+i*.2,.02); } rbox(2.3,.09,.7,'#e9e4d8',0,0,-.45,.02); for(const x of [-1.1,1.1]) rbox(.06,.4,.64,'#ffffff',x,0,-.45,.01);   // 看台
+  for(let i=0;i<3;i++){ rbox(2.2,.1+i*.1,.2,mat('#5b8fd0',{userData:{keep:true,noNightGlow:true}}),0,0,-.66+i*.2,.02); } rbox(2.3,.09,.7,'#e9e4d8',0,0,-.45,.02); for(const x of [-1.1,1.1]) rbox(.06,.4,.64,'#ffffff',x,0,-.45,.01);   // 看台
   tree(-1.75,-2.75,.7); tree(1.75,-2.75,.7,'#6fc463'); tree(-2.3,2.0,.8); tree(2.3,2.0,.8,'#5aaf50');
   flag(-1.95,2.45,2.0,'city');
 }
