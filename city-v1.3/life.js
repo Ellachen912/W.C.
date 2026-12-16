@@ -14,7 +14,7 @@ import { makeMayor, makeAvery } from './people_vip.js?v=yardWalk1';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { createVisits } from './visit.js?v=vipmore1';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=vipmore2';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -394,9 +394,9 @@ export function initLife(ctx){
   }
   /* Avery 不在身邊時：市長偶爾自己去市政廳辦公、在門口跟居民握手 */
   function soloTick(dt){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||duo||mayor.vis||avery.mode==='follow'||avery.mode==='trip'||avery.mode==='wait') return; soloT-=dt; if(soloT>0) return; soloT=(50+Math.random()*30)*(activeFestival()?3:1); VIS.startSolo(mayor); }   /* 節慶期間市長少自己進市政廳辦公（看不到） */
-  function tripTick(dt){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||duo||mayor.vis||avery.vis||avery.mode!=='follow') return; tripT-=dt; if(tripT>0) return; tripT=(activeFestival()?18+Math.random()*12:30+Math.random()*20); startTrip(); }   /* 家長 12-16：節慶期間走路空檔縮短，小朋友比較容易看到互動 */   /* 12-07 家長：市長和 Avery 活動多一點 */
+  function tripTick(dt){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||duo||mayor.vis||avery.vis||avery.mode!=='follow') return; tripT-=dt; if(tripT>0) return; tripT=(activeFestival()?18+Math.random()*12:22+Math.random()*12); startTrip(); }   /* 家長 12-16：節慶期間走路空檔縮短，小朋友比較容易看到互動 */   /* 12-07 家長：市長和 Avery 活動多一點 */
   function duoTick(dt,rain){
-    if(!duo){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow'||rain||mayor.wave>0||(mayor.edge&&mayor.edge.cross)) return; duoT-=dt; if(duoT>0) return; duoT=14+Math.random()*10;
+    if(!duo){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow'||rain||mayor.wave>0||(mayor.edge&&mayor.edge.cross)) return; duoT-=dt; if(duoT>0) return; duoT=(activeFestival()?22+Math.random()*10:28+Math.random()*12);
       if(avery.P.obj.position.distanceTo(mayor.P.obj.position)>1.3) return;
       const mp=mayor.P.obj.position, h=WALK.nodes[mayor.a]&&WALK.nodes[mayor.a].hex; let dx=0, dz=1; if(h){ dx=mp.x-h.x; dz=mp.z-h.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l; }
       duo={kind:duoForce||'chat', t:0, dur:6+Math.random()*4, spot:new THREE.Vector3(mp.x+dx*.45,mp.y,mp.z+dz*.45), laugh:Math.random()<.5?mayor:avery}; mayor.hold=duo.dur+.3; return; }

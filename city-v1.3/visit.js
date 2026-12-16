@@ -204,11 +204,14 @@ export function createVisits(o){
   function startPair(m,a,pid,action){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
     if(action==='lantern'&&!lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
     /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元 → 不管居民多少人都可以出門、去的範圍放大 */
-    let pids=pid?[pid]:Object.keys(B).filter(p=>FILES[B[p].t]&&(night()<=.5||NIGHT_OK.includes(B[p].t))&&(h=>h&&Math.hypot(h.x-mp.x,h.z-mp.z)<10)(hexOf(p)));   /* 市長走得慢：只去附近的 */
+    let pids=pid?[pid]:Object.keys(B).filter(p=>FILES[B[p].t]&&(night()<=.5||NIGHT_OK.includes(B[p].t))&&(h=>h&&Math.hypot(h.x-mp.x,h.z-mp.z)<(activeFestival()?10:8))(hexOf(p)));   /* 市長走得慢：只去附近的（一般時間 8 格，節慶時間 10 格；12-16 縮短，走路少一點） */
     const lastP=m._lastPair; pids.sort((x,y)=>(x===lastP)-(y===lastP)||Math.random()-.5);   /* 剛去過的放最後，每次去不一樣的地方 */
-    /* 家長 12-16：聖誕期間市長的家（Lv3 起有鞦韆、麋鹿、薑餅人）優先去：60% 的出門直接排第一，放寬到 20 格內 */
-    if(!pid&&activeFestival()==='xmas'){ const home=Object.keys(B).find(p=>B[p].t==='mayor'&&(B[p].lv||1)>=3&&FILES[B[p].t]); const hh=home&&hexOf(home);
-      if(hh&&Math.hypot(hh.x-mp.x,hh.z-mp.z)<20){ if(!pids.includes(home)) pids.push(home); if(m._lastPair!==home||Math.random()<.3) if(Math.random()<.6) pids=[home,...pids.filter(p=>p!==home)]; } }
+    /* 家長 12-16：節慶時間（聖誕、農曆新年、元宵都算同一種）：60% 的出門直接去有節慶布置的地方（市民廣場、市政廳、市長的家；
+       聖誕期間市長的家 Lv3 起有鞦韆、麋鹿、薑餅人，權重加倍），範圍放寬到 20 格內。一般時間不動。 */
+    if(!pid&&activeFestival()){ const xmas=activeFestival()==='xmas', FEST=xmas?['plaza','hall','mayor']:['plaza','hall'];   /* 農曆新年、元宵的市長家目前沒有院子互動，只會進屋裡看不到，所以不列入 */
+      const pool=[]; for(const p of Object.keys(B)){ if(!FEST.includes(B[p].t)||!FILES[B[p].t]) continue; const hh=hexOf(p); if(!hh||Math.hypot(hh.x-mp.x,hh.z-mp.z)>=20) continue;
+        pool.push(p); if(xmas&&B[p].t==='mayor'&&(B[p].lv||1)>=3) pool.push(p); }
+      if(pool.length&&Math.random()<.6){ const f=pool[Math.floor(Math.random()*pool.length)]; if(m._lastPair!==f||Math.random()<.3){ if(!pids.includes(f)) pids.push(f); pids=[f,...pids.filter(p=>p!==f)]; } } }
     for(const p of pids){ for(const [gn,G] of pairGroups(p,m,a,rain).filter(([,G])=>action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)){
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
       a.vis=va; const sec=rnd(...vm.sec); vm.sec=va.sec=[sec,sec]; va.t=-.6;   /* 一樣久；Avery 跟在市長後面 */
