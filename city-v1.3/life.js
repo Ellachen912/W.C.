@@ -14,8 +14,8 @@ import { makeMayor, makeAvery } from './people_vip.js?v=yardWalk1';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { seenKeys } from './vip_plan.js?v=plan1';
-import { createVisits } from './visit.js?v=plan1';   /* 11-27 A-0：人物進建築 */
+import { seenKeys } from './vip_plan.js?v=plan2';
+import { createVisits } from './visit.js?v=plan2';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -697,19 +697,19 @@ export function initLife(ctx){
     }
   }
   /* ---------- 12-16 家長：剛開遊戲，市長和 Avery 直接出現在「離畫面中央最近、有特殊（節慶時間為節慶）動作」的地方，不從市政廳走出來 ---------- */
-  let startState=0, startTry=0, startFail=0;
-  function startPlace(dt){ if(startState||!mayor||!avery||!ready) return;
+  let startState=0, startTry=0, startFail=0, startPid=null, startWait=0;
+  function startPlace(dt){ if(startState===3) return startChatThenGo(dt); if(startState||!mayor||!avery||!ready) return;
     startTry-=dt; if(startTry>0) return; startTry=1;
     if((night()>.5&&pidOf('mayor'))||VISIT||duo||mayor.vis||avery.vis||lanternRequest){ startState=2; return; }
     if(!Object.keys(curB()).length) return;
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
-    /* 12-17 家長：隨機出現在某個特殊動作建築「附近」（隔一兩棟的路上），然後走過去做特殊動作 */
-    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p);
-    const near=hexes.filter(o=>o!==h&&o.walk&&WALK.nodes[o.walk[4]]&&Math.hypot(o.x-h.x,o.z-h.z)>3&&Math.hypot(o.x-h.x,o.z-h.z)<9);
-    const o2=near.length?near[Math.floor(Math.random()*near.length)]:h, nd=o2.walk&&WALK.nodes[o2.walk[4]], x=nd?nd.x:o2.x, z=nd?nd.z:o2.z;
-    mayor.place(x,z); avery.place(x,z); joinMayor();
-    if(startTrip(pick.p)||startTrip()){ startState=1; return; }
-    if(++startFail>15) startState=2; }
+    /* 12-17 家長：隨機出現在某個特殊動作的地方（建築門口），先跟 Avery 聊一下，再去做那裡的特殊動作 */
+    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=h.walk&&WALK.nodes[h.walk[4]], x=nd?nd.x:h.x, z=nd?nd.z:h.z;
+    mayor.place(x,z); avery.place(x,z); joinMayor(); duoT=1.2; tripT=1e9; startState=3; startPid=pick.p; startWait=0; return; }
+  function startChatThenGo(dt){ startWait+=dt;
+    if(duo&&startWait<30) return;
+    if(!duo&&startWait<2.5) return;
+    VIS.firstLong(); if(startTrip(startPid)||startTrip()){ startState=1; tripT=1.5; } else if(startWait>40){ startState=2; tripT=1; } }
   /* ---------- 測試統計：網址加 ?dev=1，左下角顯示市長各種狀態佔幾 %（在 iPad 上看真實比例） ---------- */
   const STATS={on:new URLSearchParams(location.search).get('dev')==='1',sec:{},tot:0,box:null,acc:0};
   function vipStats(dt){ if(!STATS.on||!mayor||dt>1) return;

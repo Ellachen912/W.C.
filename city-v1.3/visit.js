@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan1';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan2';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -218,7 +218,7 @@ export function createVisits(o){
       order=chooseOrder(cands,{fest,lastKey:m._lastKey}); }
     for(const c of order){ const {p,gn,G}=c;
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
-      a.vis=va; const sec=rnd(...vm.sec)*STAY_SCALE[c.pool]; vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
+      a.vis=va; const sec=rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1); vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
       for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; noteSeen(c.key); return gn; }
     return false; }
 
@@ -470,10 +470,11 @@ export function createVisits(o){
     for(const w of list){ const vv=build(w,v.pid,'handshake',G2); if(vv){ w.vis=vv; w.hold=0; w.wave=0; w.st=null; vv.meet=m; v.guest=w; return; } }
     v.recT=2; }
   /* 12-16：有特殊／節慶動作的建築清單（life.js 剛開遊戲時用：讓市長和 Avery 直接出現在離畫面中央最近的特殊動作地點） */
+  let longOnce=false;   /* 剛開遊戲後的第一個特殊動作停久一點（家長 12-17） */
   function spots(m,a){ const B=curB(), rain=o.rain(), fest=!!activeFestival(), out=[];
     for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue; const h=hexOf(p); if(!h) continue;
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { startSolo, startPair, startHome, spots, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, spots, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }
