@@ -39,7 +39,9 @@ const courtyardGroups=lv=>{
   return groups;
 };
 const withYard=(lv,base)=>({ get groups(){
-  return {...base.groups,...courtyardGroups(lv),...(window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
+  const out={...base.groups,...courtyardGroups(lv),...(window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
+  if(activeFestival()==='xmas'&&lv>=3) delete out.vipHome;   /* 家長 12-16：聖誕期間市長、Avery 來這裡就玩鞦韆／麋鹿／薑餅人，不進屋裡（看不到） */
+  return out;
 } });
 const steps=[[0,.31],[0,.24],[0,.12],[0,-.23]];
 function home(approach,withBench=false){

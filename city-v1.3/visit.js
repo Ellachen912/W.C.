@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
+import { activeFestival } from './festival.js?v=1ef';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -30,7 +31,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallxmas6':t==='plaza'?'lanternByFirecrackers':t==='mayor'?'yardWalk1':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallxmas6':t==='plaza'?'lanternByFirecrackers':t==='mayor'?'yardWalk2':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -205,6 +206,9 @@ export function createVisits(o){
     /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元 → 不管居民多少人都可以出門、去的範圍放大 */
     let pids=pid?[pid]:Object.keys(B).filter(p=>FILES[B[p].t]&&(night()<=.5||NIGHT_OK.includes(B[p].t))&&(h=>h&&Math.hypot(h.x-mp.x,h.z-mp.z)<10)(hexOf(p)));   /* 市長走得慢：只去附近的 */
     const lastP=m._lastPair; pids.sort((x,y)=>(x===lastP)-(y===lastP)||Math.random()-.5);   /* 剛去過的放最後，每次去不一樣的地方 */
+    /* 家長 12-16：聖誕期間市長的家（Lv3 起有鞦韆、麋鹿、薑餅人）優先去：60% 的出門直接排第一，放寬到 20 格內 */
+    if(!pid&&activeFestival()==='xmas'){ const home=Object.keys(B).find(p=>B[p].t==='mayor'&&(B[p].lv||1)>=3&&FILES[B[p].t]); const hh=home&&hexOf(home);
+      if(hh&&Math.hypot(hh.x-mp.x,hh.z-mp.z)<20){ if(!pids.includes(home)) pids.push(home); if(m._lastPair!==home||Math.random()<.3) if(Math.random()<.6) pids=[home,...pids.filter(p=>p!==home)]; } }
     for(const p of pids){ for(const [gn,G] of pairGroups(p,m,a,rain).filter(([,G])=>action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)){
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
       a.vis=va; const sec=rnd(...vm.sec); vm.sec=va.sec=[sec,sec]; va.t=-.6;   /* 一樣久；Avery 跟在市長後面 */
