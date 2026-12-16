@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -203,19 +204,22 @@ export function createVisits(o){
     return Object.entries(L.groups).filter(([gn,G])=>Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   function startPair(m,a,pid,action){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
     if(action==='lantern'&&!lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
-    /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元 → 不管居民多少人都可以出門、去的範圍放大 */
-    let pids=pid?[pid]:Object.keys(B).filter(p=>FILES[B[p].t]&&(night()<=.5||NIGHT_OK.includes(B[p].t))&&(h=>h&&Math.hypot(h.x-mp.x,h.z-mp.z)<(activeFestival()?10:8))(hexOf(p)));   /* 市長走得慢：只去附近的（一般時間 8 格，節慶時間 10 格；12-16 縮短，走路少一點） */
-    const lastP=m._lastPair; pids.sort((x,y)=>(x===lastP)-(y===lastP)||Math.random()-.5);   /* 剛去過的放最後，每次去不一樣的地方 */
-    /* 家長 12-16：節慶時間（聖誕、農曆新年、元宵都算同一種）：60% 的出門直接去有節慶布置的地方（市民廣場、市政廳、市長的家；
-       聖誕期間市長的家 Lv3 起有鞦韆、麋鹿、薑餅人，權重加倍），範圍放寬到 20 格內。一般時間不動。 */
-    if(!pid&&activeFestival()){ const xmas=activeFestival()==='xmas', FEST=xmas?['plaza','hall','mayor']:['plaza','hall'];   /* 農曆新年、元宵的市長家目前沒有院子互動，只會進屋裡看不到，所以不列入 */
-      const pool=[]; for(const p of Object.keys(B)){ if(!FEST.includes(B[p].t)||!FILES[B[p].t]) continue; const hh=hexOf(p); if(!hh||Math.hypot(hh.x-mp.x,hh.z-mp.z)>=20) continue;
-        pool.push(p); if(xmas&&B[p].t==='mayor'&&(B[p].lv||1)>=3) pool.push(p); }
-      if(pool.length&&Math.random()<.6){ const f=pool[Math.floor(Math.random()*pool.length)]; if(m._lastPair!==f||Math.random()<.3){ if(!pids.includes(f)) pids.push(f); pids=[f,...pids.filter(p=>p!==f)]; } } }
-    for(const p of pids){ for(const [gn,G] of pairGroups(p,m,a,rain).filter(([,G])=>action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)){
+    /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元。
+       12-16 家長：小朋友一天只玩十分鐘，要讓他最快看到最特殊的 → 不再「先挑建築、再挑動作」，
+       把附近所有（建築＋動作組）依 vip_plan.js 分成一般／特殊／節慶三區，先抽分區再抽組（看過的降權重、剛去過的降權重）。 */
+    const fest=!!activeFestival(); let order;
+    if(pid){ order=pairGroups(pid,m,a,rain).filter(([,G])=>action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
+        .map(([gn,G])=>({p:pid,gn,G,pool:poolOf(B[pid].t,gn,G,fest),key:B[pid].t+':'+gn})); }
+    else { const cands=[];
+      for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
+        const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>20) continue;
+        for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly) continue; const pool=poolOf(B[p].t,gn,G,fest);
+          if(d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,key:B[p].t+':'+gn}); } }
+      order=chooseOrder(cands,{fest,lastKey:m._lastKey}); }
+    for(const c of order){ const {p,gn,G}=c;
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
-      a.vis=va; const sec=rnd(...vm.sec); vm.sec=va.sec=[sec,sec]; va.t=-.6;   /* 一樣久；Avery 跟在市長後面 */
-      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; return gn; } }
+      a.vis=va; const sec=rnd(...vm.sec)*STAY_SCALE[c.pool]; vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
+      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; noteSeen(c.key); return gn; }
     return false; }
 
   function retreat(w){
@@ -465,5 +469,11 @@ export function createVisits(o){
       .sort((a,b)=>a.P.obj.position.distanceTo(mp)-b.P.obj.position.distanceTo(mp));
     for(const w of list){ const vv=build(w,v.pid,'handshake',G2); if(vv){ w.vis=vv; w.hold=0; w.wave=0; w.st=null; vv.meet=m; v.guest=w; return; } }
     v.recT=2; }
-  return { startSolo, startPair, startHome, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  /* 12-16：有特殊／節慶動作的建築清單（life.js 剛開遊戲時用：讓市長和 Avery 直接出現在離畫面中央最近的特殊動作地點） */
+  function spots(m,a){ const B=curB(), rain=o.rain(), fest=!!activeFestival(), out=[];
+    for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue; const h=hexOf(p); if(!h) continue;
+      const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
+      const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
+    return out; }
+  return { startSolo, startPair, startHome, spots, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

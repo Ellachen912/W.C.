@@ -1,0 +1,54 @@
+/* 市長與 Avery 的「下一個要做什麼」（家長 12-16）。
+   目標：小朋友一天只玩十分鐘左右，要讓他在最短的時間看到最特殊的東西。
+   三種分區：
+     'general'  一般動作（站著看、坐長椅、進建築裡面…）
+     'special'  特殊動作（吃冰淇淋、拜拜、拿紀念氣球、盪鞦韆、茶桌、摸小狗、握手、叉腰…）
+     'festival' 節慶動作（節慶時間：聖誕、農曆新年、元宵都算；廣場、市政廳的活動，以及市長家院子的互動）
+   以後新增動作：在路線檔的組（group）加 pool:'special' 或 pool:'festival'，就共用下面這組機率；沒標就看 SPECIAL_ACTS。
+   規劃文件：專案《Winston City 市長與 Avery 動作系統規劃（12-16）》。 */
+
+/* 挑分區的機率（共用）；數字是起始值，用遊戲內統計（?dev=1）看真實比例再調 */
+export const POOL_P={ normal:{special:.75,general:.25,festival:0}, festival:{festival:.55,special:.35,general:.10} };
+/* 出門範圍（格）：一般動作近一點，特殊、節慶可以走遠一點（市長走路加快了） */
+export const RANGE={ general:{normal:8,festival:10}, special:{normal:14,festival:14}, festival:{normal:14,festival:20} };
+/* 特殊動作停留變長（原本 8～16 秒太短，剛看到就走了） */
+export const STAY_SCALE={ general:1, special:1.6, festival:1.6 };
+
+/* 這些動作算特殊（路線檔 stay 裡的 act） */
+export const SPECIAL_ACTS=new Set(['icecream','pray','crouch','pat','gingerbread','handshake','proud']);
+/* 節慶時間，這些建築裡的活動都算節慶動作（廣場、市政廳有節慶布置） */
+export const FEST_TYPES=new Set(['plaza','hall','mayor']);
+
+export function poolOf(type,gn,G,fest){
+  if(G.pool) return G.pool;
+  if(G.inside) return 'general';                      // 進建築裡面：小朋友看不到
+  const stay=G.stay||[], ga=G.gardenAction;
+  const special=!!ga||!!G.childPickup||stay.some(s=>SPECIAL_ACTS.has(s.act)||s.treat);
+  if(fest&&FEST_TYPES.has(type)){ if(type!=='mayor') return 'festival'; return ga?'festival':(special?'special':'general'); }
+  return special?'special':'general';
+}
+
+/* 看過的記錄：同一種動作剛看過就降低權重，十分鐘內盡量看到不一樣的 */
+const seen=new Map();
+const nowS=()=>performance.now()/1000;
+export function noteSeen(key){ const e=seen.get(key); seen.set(key,{n:(e?e.n:0)+1,t:nowS()}); }
+export function seenWeight(key){ const e=seen.get(key); if(!e) return 1; const age=nowS()-e.t; const n=e.n*(age<480?1:.4); return 1/(1+1.6*n); }
+
+/* cands: [{p,gn,G,pool,key}]；回傳排好順序的陣列（第一個最想去，後面是備案） */
+export function chooseOrder(cands,{fest,lastKey}={}){
+  const P=fest?POOL_P.festival:POOL_P.normal, by={special:[],general:[],festival:[]};
+  for(const c of cands) by[c.pool].push(c);
+  const out=[];
+  for(;;){
+    const left=Object.keys(by).filter(k=>by[k].length);
+    if(!left.length) break;
+    const tot=left.reduce((s,k)=>s+Math.max(P[k],.001),0); let r=Math.random()*tot, pool=left[0];
+    for(const k of left){ r-=Math.max(P[k],.001); if(r<=0){ pool=k; break; } }
+    const arr=by[pool], w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)), sum=w.reduce((a,b)=>a+b,0);
+    let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; }
+    out.push(arr.splice(i,1)[0]);
+  }
+  return out;
+}
+
+export const seenKeys=()=>[...seen.entries()].map(([k,e])=>k+'×'+e.n);   // 測試統計面板用
