@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=visitFloors1';
+import { initLife } from './life.js?v=visitWeather1';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -594,7 +594,10 @@ function dropLot(id){ const o=lots[id]; if(!o) return; scene.remove(o.g); o.g.us
   const i=lotGroups.indexOf(o.g); if(i>=0) lotGroups.splice(i,1); if(groupOf[id]===o.g) delete groupOf[id]; delete lots[id]; }
 function clearLots(){ for(const id of Object.keys(lots)) dropLot(id); for(const t of lotTags){ t.remove(); const i=tags.findIndex(x=>x.el===t); if(i>=0) tags.splice(i,1); } lotTags.length=0; }
 /* 畫一塊地：記下畫之前各清單有多長，畫完多出來的就是這塊地的；最後把不會動的零件合併（perf.js） */
-function buildLot(id,sig,draw,cx,cz){ const lens=LISTS().map(a=>a.length), pl=pendingLen(), g=draw(), ps=pendingFrom(pl);if(g.userData.springReady)ps.push(g.userData.springReady);
+function buildLot(id,sig,draw,cx,cz){ const lens=LISTS().map(a=>a.length), pl=pendingLen(), g=draw(), ps=pendingFrom(pl);if(g.userData.springReady){
+    g.userData.visitLoading=true;
+    ps.push(g.userData.springReady.then(()=>{g.userData.visitLoading=false},()=>{g.userData.visitLoading=false}));
+  }
   const own=LISTS().map((a,i)=>[a,a.slice(lens[i])]), mine=own[1][1];
   for(const f of mine) f.__lot=id; for(const fl of own[0][1]) fl.__lot=id;
   const known=[...own[0][1].map(x=>x.m),...own[2][1].map(x=>x.g),...own[3][1].map(x=>x.d),...own[4][1],...own[5][1].map(x=>x.m),...own[6][1],...own[7][1],...own[11][1]];
@@ -649,7 +652,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(['mayor','hall'].includes(n)?'visitorDoors2':'13')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'seasonRain1':'vipContinuity1')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -664,7 +667,7 @@ function showSpring(pid){
  if(springPid===pid)return
  springPid=pid;festivalEntry.hidden=false
  festivalEntry.textContent=rec.t==='hall'?'新春拜年與賀卡':rec.t==='plaza'?(springPhase()?'元宵放天燈':'新春花燈'):(springPhase()&&rec.lv>=4?'元宵庭院・吃湯圓':'新春庭院')
- festivalEntry.onclick=()=>{if(springNow())springModal=seasonalKit.visit(seasonalKit[rec.t],{level:rec.lv,yuan:springPhase(),dog:rec.dog||TM.on})}
+ festivalEntry.onclick=()=>{if(springNow())springModal=seasonalKit.visit(seasonalKit[rec.t],{level:rec.lv,yuan:springPhase(),dog:rec.dog||TM.on,isRaining:()=>LIFE?.weather==='rain'})}
 }
 
 function renderCity(){
@@ -697,7 +700,7 @@ function renderCity(){
         g.add(island);g.userData.yard=api;
         const dog=!!window.__wcMayorDog;
         L.anims.push((_,dt)=>api.tick?.(Math.min(dt,.08),window.__life?.()?.walkers));
-        g.userData.springReady=import('./xmas_yard.js?v=visitorDoors2').then(({garden})=>
+        g.userData.springReady=import('./xmas_yard.js?v=yardWalk1').then(({garden})=>
           garden(island,rec.lv,dog,api)
         ).catch(err=>{
           console.error('聖誕庭院',err);
@@ -715,7 +718,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=visitorDoors2').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=seasonRain1').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -948,10 +951,16 @@ canvas.addEventListener('pointerup',e=>{
   stopFollow();
   const hit=ray.intersectObjects(lotGroups,true)[0];
   if(hit){ let o=hit.object; while(o&&!lotGroups.includes(o)) o=o.parent; const pid=o&&o.userData.pid;
-    if(o?.userData.yard?.play){
+    if(o?.userData.yard){
       let part=hit.object;
       while(part&&part!==o&&!part.userData.gardenAction)part=part.parent;
-      if(part?.visible&&part.userData.gardenAction){o.userData.yard.play(part.userData.gardenAction);return}
+      if(part?.visible&&part.userData.gardenAction){
+        const action=part.userData.gardenAction;
+        if(action==='lantern'){
+          if(!LIFE?.requestLantern(pid))UI.toast?.('等市長和 Avery 有空再一起放天燈');
+        }else LIFE?.trip(pid,action);
+        return;
+      }
     }
     if(pid && curB()[pid].t==='boba'){let part=hit.object;while(part && !part.userData.stirTea)part=part.parent;if(part){part.userData.stirTea();return;}}
     if(pid){ if(curB()[pid].t==='airport'){ let q=hit.object; while(q&&!q.userData.tapPlane) q=q.parent; window.__planeFlew=false; if(q&&airportTap()){ window.__planeFlew=true; AMB.duck(36); } }   /* 12-04 家長：點到那台飛機才起飛 */
@@ -1209,12 +1218,7 @@ renderer.setAnimationLoop(()=>{
   const heliZoom=1/(1+(reduce||follow?0:Math.max(.45*heliCamPull(groupOf[selPid]),1.0*pierCamPull(groupOf[selPid]),1.1*(curB()[selPid]&&curB()[selPid].t==='airport'?airportCamPull():0))));   /* 12-04：船出港繞圈時鏡頭拉遠（碼頭拉得比直升機多，因為船會開到外海） */
   const wantZoom=heliZoom;   /* 12-10：卡片不再用 zoom 縮小（會變形），改成鏡頭退後 */
   if(camera.zoom!==wantZoom){ camera.zoom=wantZoom; camera.updateProjectionMatrix(); }
-  // 庭院雙人演出期間只顯示演出角色，保留原本的行走和拜訪狀態。
-  const cast=[];
-  if(LIFE&&lotGroups.some(g=>g.userData.yard?.busy&&lotSeen[g.userData.pid]!==false)){
-    for(const {P} of LIFE.walkers)if((P.mayor||P.avery)&&P.obj.visible){cast.push(P.obj);P.obj.visible=false}
-  }
-  try{renderer.render(scene,camera)}finally{for(const actor of cast)actor.visible=true}
+  renderer.render(scene,camera);
 
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;

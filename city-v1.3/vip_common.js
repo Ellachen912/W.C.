@@ -15,7 +15,7 @@ export const EXPR=['原版','微笑','驚訝','開心大笑'];
 
 const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6};
 const standing = new Set(['clap','handshake','proud','crouch','pray','waitdoor','dance','pat']);
-const seated = new Set(['chat','icecream','gingerbread']);
+const seated = new Set(['chat','icecream','gingerbread','tea']);
 const smooth = x => x*x*(3-2*x);
 const clamp = THREE.MathUtils.clamp;
 
@@ -95,6 +95,11 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   add(ginger,new THREE.SphereGeometry(.019,8,6),biscuit,[0,.052,0]);
   for(const x of [-.008,.008])add(ginger,new THREE.SphereGeometry(.003,5,4),icing,[x,.056,.018]);
   ginger.visible=false;
+  const teaCup=new THREE.Group();
+  rigs[1].palm.add(teaCup);
+  add(teaCup,new THREE.CylinderGeometry(.028,.021,.038,12),M('#fff0da'),[0,.014,.037]);
+  add(teaCup,new THREE.CylinderGeometry(.024,.024,.004,12),M('#967346'),[0,.034,.037]);
+  teaCup.visible=false;
   const balloons=new Map();
   let antlers, souvenir, souvenirLeft=0, originalHeadwear=false;
   function hideSouvenir(){
@@ -199,6 +204,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if (!active && amount===0) action=undefined;
     const time=Math.min(elapsed,duration);
     ginger.visible=action==='gingerbread'&&k>.05;
+    teaCup.visible=action==='tea'&&k>.05;
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(cycle<3.6?1:Math.max(.08,1-(cycle-3.6)/.8)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
@@ -271,6 +277,13 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         for(const knee of knees) knee.rotation.x=1.55*k;
         head.rotation.x=.26*k;
         left=point(.122,.294,.155); right=point(-.07,.25+.03*(.5+.5*Math.sin(time*6)),.27);
+        break;
+      }
+      case 'tea': {
+        const sip=THREE.MathUtils.smoothstep(time%5.4,1.0,1.8)-THREE.MathUtils.smoothstep(time%5.4,2.9,3.7);
+        right=point(-.13+.09*sip,.28+.17*sip,.17+.085*sip);
+        head.rotation.x=.09*k*sip;
+        teaCup.rotation.x=.19*sip;
         break;
       }
       case 'gingerbread': {

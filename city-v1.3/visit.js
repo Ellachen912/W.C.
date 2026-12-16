@@ -3,13 +3,13 @@
    2. 走去 → 門口 → 照路線走進去 → 室內型在門裡淡掉、待 8～20 秒（上班的人 30～60 秒）／戶外型在停留點做動作 → 走出來 → 接回人行道。
    3. 高度：從門口開始，每一點從「上一點高度＋0.3」往下量那棟建築的地板（台階一階一階上去，不會跳到遮雨棚上面）。
    4. 人數：每組 max、每棟最多 3 人（半格 2 人）、全城同時最多 6 人。
-   5. 建築拆掉、升級、重畫：人立刻從門口出來接回人行道。
+   5. 建築拆掉、升級、重畫：市長和 Avery 走回人行道；同一棟升級時，已進屋的人留在屋內並改用新路線。
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
-import { LIST } from './visits/index.js?v=plaza1';
+import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -30,7 +30,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallxmas6':t==='plaza'?'xmas1':t==='mayor'?'dayyard1':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallxmas6':t==='plaza'?'lanternByFirecrackers':t==='mayor'?'yardWalk1':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -95,9 +95,9 @@ export function createVisits(o){
   const capB=pid=>String(pid).length>7?2:3;
 
   /* ---------- 排一趟 ---------- */
-  function build(w,pid,gname,G){ const g=lotGroup(pid); if(!g) return null; g.updateMatrixWorld(true);
+  function build(w,pid,gname,G,alreadyInside=false){ const g=lotGroup(pid); if(!g||g.userData.visitLoading) return null; g.updateMatrixWorld(true);
     let si=-1, st=null;
-    if(!G.inside&&G.stay&&G.stay.length){ const free=G.stay.map((s,i)=>i).filter(i=>!stayTaken(pid,gname,i)); if(!free.length) return null; si=pickA(free); st=G.stay[si]; }
+    if(!G.inside&&G.stay&&G.stay.length){ const free=G.stay.map((s,i)=>i).filter(i=>!stayTaken(pid,gname,i)); if(!free.length) return null; si=G.gardenAction==='lantern'?(w.P.avery?1:0):pickA(free); if(!free.includes(si))return null; st=G.stay[si]; }
     let act=st?st.act||'stand':null, at=st?st.at:null;
     if(st&&!can(w,act)){ if(act==='sit'&&st.stand){ act='stand'; at=st.stand; } else if(act==='look'||act==='stand'){ act=can(w,'look')?act:'stand'; } else return null; }
     const loc=[G.door,...(G.in||[]),...(st?(st.go||[]):[]),...(at?[at]:[])];   /* 12-06：改站著的人也照 go 繞路走（原本直直穿過公園的東西） */
@@ -107,10 +107,12 @@ export function createVisits(o){
     if(pickup) out.splice(pickup.after,0,...pickup.via,...pickup.leave);
     const outW=chain(g,[...out,G.door],last.y,false,knownOf(loc,inW));
     const node=nodeNear(inW[0],pid); if(node<0) return null; const N=WALK.nodes[node], nodeP=V(N.x,SW_Y,N.z), curb=curbPoint(node,inW[0]);
-    const path=walkPath(w.P.obj.position,node); if(!path){ w._why='nopath'; return null; }
-    const pos=w.P.obj.position.clone();
+    const path=alreadyInside?[]:walkPath(w.P.obj.position,node); if(!path){ w._why='nopath'; return null; }
+    const pos=alreadyInside?last.clone():w.P.obj.position.clone();
     const entry=G.inside?visitDoorFor(g):null;
-    return { pid, g, gname, G, st, si, act, entry, lv:curB()[pid].lv,
+    if(entry)entry.normal=V(0,0,1).transformDirection(entry.door.entrance.matrixWorld);
+    const swing=G.gardenAction==='swing'?g.getObjectByName('yardSwingHanger'):null;
+    return { pid, g, gname, G, st, si, act, entry, swing, kind:curB()[pid].t, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
       faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatY:st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null, standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
@@ -136,7 +138,7 @@ export function createVisits(o){
 
   /* ---------- 淡入淡出：換成這個人自己的透明材質，淡完換回共用的 ---------- */
   function setFade(P,a){
-    if(a>=1){ if(P._fm){ for(const [m,mat] of P._fm) m.material=mat; P._fm=null; } P.obj.visible=true; return; }
+    if(a>=1){ if(P._fm){ for(const [m,mat] of P._fm){ for(const copy of [].concat(m.material))copy.dispose(); m.material=mat; } P._fm=null; } P.obj.visible=true; return; }
     if(a<=0){ P.obj.visible=false; return; }
     P.obj.visible=true;
     if(!P._fm){ P._fm=[]; P.obj.traverse(m=>{ if(!m.isMesh||!m.material||m===P.hit) return; const mat=m.material; P._fm.push([m,mat]);
@@ -151,45 +153,137 @@ export function createVisits(o){
     return moved; }
   const restLen=(r,p)=>{ let s=0, a=p; for(let k=r.i;k<r.pts.length;k++){ const b=r.pts[k]; if(a) s+=Math.hypot(b.x-a.x,b.z-a.z); a=b; } return s; };
   function turnTo(o3,yaw,dt){ const d=Math.atan2(Math.sin(yaw-o3.rotation.y),Math.cos(yaw-o3.rotation.y)); o3.rotation.y+=d*(1-Math.exp(-dt*8)); }
-  const FADE=.35;   /* 從門前 .35 開始淡（門在 in 最後一點前面約 .17），走到門裡剛好看不見 */
+  const FADE=.35;
+  function doorDepth(entry,position){
+    const {x,z,normal}=entry;
+    return -((position.x-x)*normal.x+(position.z-z)*normal.z);
+  }
+  function thresholdAlpha(v,position,fallback){
+    return v.entry?THREE.MathUtils.clamp(1-doorDepth(v.entry,position)/.18,0,1):fallback;
+  }
+  const crossings=new WeakMap();
+  function clearCrossing(w){
+    const door=w.vis?.entry?.door;
+    if(door&&crossings.get(door)===w)crossings.delete(door);
+  }
+  function waitForDoor(w){
+    const {vis:v,P}=w;
+    const p=P.obj.position, entry=v.entry;
+    if(!entry||!isVip(w))return false;
+    const {door,x,z}=entry, depth=doorDepth(entry,p);
+    const goingIn=v.phase==='go';
+    const close=Math.hypot(p.x-x,p.z-z)<.29;
+    const clear=goingIn?depth>=.18:depth<=-.28;
+    if(clear){clearCrossing(w);return false;}
+    if(!close)return false;
+    const user=crossings.get(door);
+    if(user&&user!==w&&user.vis?.entry?.door===door&&['go','out'].includes(user.vis.phase))return true;
+    crossings.set(door,w);
+    return door.progress<.85;
+  }
 
-  function finish(w){ const v=w.vis; if(!v) return; setFade(w.P,1); w.vis=null; w.place(v.nodeP.x,v.nodeP.z); w.vT=rnd(20,40); if(isVip(w)&&o.vipDone) o.vipDone(w); }
+  function startHome(w,pid){
+    const rec=curB()[pid], file=FILES[rec?.t];
+    const G=file&&lvOf(file,artLv(rec.t,rec.lv)).groups.vipHome;
+    if(!G)return false;
+    const v=build(w,pid,'vipHome',G);
+    if(!v)return false;
+    w.vis=v; v.bedtime=true;
+    if(w.P.avery)v.t=-1.4;
+    w.wave=0; w.hold=0; w.st=null;
+    return true;
+  }
+
+  function finish(w){ const v=w.vis; if(!v) return; clearCrossing(w); setFade(w.P,1); w.vis=null; w.place(v.nodeP.x,v.nodeP.z,isVip(w)); w.vT=rnd(20,40); if(isVip(w)&&o.vipDone) o.vipDone(w); }
   function abort(w){ const v=w.vis; if(!v) return; setFade(w.P,1); w.P.obj.position.copy(v.nodeP); w.vis=null; w.place(v.nodeP.x,v.nodeP.z); w.vT=rnd(10,20); if(isVip(w)&&o.vipDone) o.vipDone(w); }
 
   /* ---------- 市長和 Avery 一起去（路線檔裡 who 同時有市長和 Avery、可以 2 人的組） ---------- */
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
-  function startPair(m,a,pid){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
+  function startPair(m,a,pid,action){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
+    if(action==='lantern'&&!lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
     /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元 → 不管居民多少人都可以出門、去的範圍放大 */
     let pids=pid?[pid]:Object.keys(B).filter(p=>FILES[B[p].t]&&(night()<=.5||NIGHT_OK.includes(B[p].t))&&(h=>h&&Math.hypot(h.x-mp.x,h.z-mp.z)<10)(hexOf(p)));   /* 市長走得慢：只去附近的 */
     const lastP=m._lastPair; pids.sort((x,y)=>(x===lastP)-(y===lastP)||Math.random()-.5);   /* 剛去過的放最後，每次去不一樣的地方 */
-    for(const p of pids){ for(const [gn,G] of pairGroups(p,m,a,rain).sort(()=>Math.random()-.5)){
+    for(const p of pids){ for(const [gn,G] of pairGroups(p,m,a,rain).filter(([,G])=>action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)){
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
       a.vis=va; const sec=rnd(...vm.sec); vm.sec=va.sec=[sec,sec]; va.t=-.6;   /* 一樣久；Avery 跟在市長後面 */
       for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; return gn; } }
     return false; }
 
+  function retreat(w){
+    const v=w.vis, obj=w.P.obj;
+    clearCrossing(w);
+    let exit=v.outW;
+    if(v.phase==='go'&&v.i<=v.bi){
+      // Leave from the last street waypoint instead of completing the approach.
+      const previous=v.pts[v.i-1];
+      if(v.i>1)exit=[previous];
+      else if(v.pts[v.i])exit=[v.pts[v.i]];
+      if(exit.length===1)v.nodeP=exit[0];
+    }else if(v.phase==='go'||v.phase==='stay'){
+      exit=[...v.pts.slice(v.bi,v.i)].reverse().concat(v.nodeP);
+    }else if(v.phase==='out')exit=v.pts.slice(v.i);
+    v.pts=[obj.position.clone(),...exit];
+    v.i=1;
+    v.phase='out';
+    v.walked=0;
+    v.exitAlpha=v.opacity??1;
+    v.pickup=null;
+    if(v.swing)obj.rotation.x=0;
+    v.entry=null;
+  }
+
+  function transferIndoorVisit(w,replacement,rec){
+    const v=w.vis;
+    if(!replacement||rec?.t!==v.kind||!v.G.inside||
+       !(v.phase==='inside'||v.phase==='out'&&v.opacity===0))return false;
+    if(replacement.userData.visitLoading)return true;
+    const file=FILES[rec.t], G=file&&lvOf(file,artLv(rec.t,rec.lv))?.groups[v.gname];
+    const next=G?.inside&&build(w,v.pid,v.gname,G,true);
+    if(!next)return false;
+    clearCrossing(w);
+    // The actor stays hidden while the interior position and doorway are renewed.
+    w.P.obj.position.copy(next.pts[0]);
+    w.vis=Object.assign(next,{phase:'inside',opacity:0,left:v.left,t:v.t,bedtime:v.bedtime,waking:v.waking});
+    if(v.phase==='out')goOut(w);
+    return true;
+  }
+
   /* ---------- 每一格：一個人的這一趟 ---------- */
   function step(w,dt,rain){ const v=w.vis, P=w.P, o3=P.obj, B=curB();
-    if(!B[v.pid]||lotGroup(v.pid)!==v.g||B[v.pid].lv!==v.lv){ abort(w); return; }   // 建築拆掉、升級、重畫
+    if(!v.leavingChangedLot){
+      const replacement=lotGroup(v.pid), rec=B[v.pid];
+      if(!rec||replacement!==v.g||rec.lv!==v.lv){
+        if(!isVip(w)){ abort(w); return; }
+        if(transferIndoorVisit(w,replacement,rec))return;
+        retreat(w);
+        v.leavingChangedLot=true;
+      }
+    }
+    if(rain&&v.phase==='go'&&!v.G.inside&&isVip(w))retreat(w);
     v.t+=dt; const sp=w.speed*.9;
+    if(v.bedtime&&v.phase==='go'&&v.t<0)return;
     const anim=(walk,extra={})=>{ if(walk) w.ph+=dt*w.speed*25/w.scale; P.anim(dt,{walk,ph:w.ph,wave:w.wave>0,rain,...extra}); };
     if(v.phase==='go'){
       approachVisitDoor(v.entry,o3.position);
       /* 排隊：同一棟、比我早出發、正在走的人就在我前面 0.35 以內，先等一下 */
       const busy=v.i>v.bi&&active().some(x=>x!==w&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
-      const x0=o3.position.x, z0=o3.position.z, moved=busy?0:moveOn(o3,v,sp*dt);
+      const x0=o3.position.x, z0=o3.position.z, moved=busy||waitForDoor(w)?0:moveOn(o3,v,sp*dt);
       if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
-      if(v.G.inside){ const rem=restLen(v,o3.position); setFade(P,Math.min(1,rem/FADE)); }
+      if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
       anim(moved>dt*.02);
-      if(v.i>=v.pts.length){ if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); } }
+      if(v.i>=v.pts.length){ clearCrossing(w); if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); v.opacity=0; setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); } }
       return; }
     /* 市長和 Avery 一起來：兩個人都到了才開始算時間，一起出來 */
     const mate2=isVip(w)&&walkers.find(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid&&x.vis.gname===v.gname), waitMate=mate2&&mate2.vis.phase==='go';
-    if(v.phase==='inside'){ if(!waitMate) v.left-=dt; if(v.left<=0) goOut(w); return; }
+    if(v.phase==='inside'){ if(v.bedtime){if(night()>.5&&!v.waking)return; goOut(w); return;} if(!waitMate) v.left-=dt; if(v.left<=0) goOut(w); return; }
     if(v.phase==='stay'){
       const sit=v.act==='sit', k=sit?(P.sitK!=null?P.sitK:(v.standing?0:1)):0;
-      if(v.faceW) turnTo(o3,Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z),dt);
+      if(v.faceW&&(v.G.gardenAction!=='lantern'||waitMate)) turnTo(o3,Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z),dt);
+      const lantern=v.G.gardenAction==='lantern'?v.g.userData.yard?.lanternPose(v.si):null;
+      const weatherExit=rain&&(!lantern||lantern.canLeave);
+      if(sit&&(v.left<=0||weatherExit)&&!v.standing)v.standing=true;
       const ground=v.pts[v.pts.length-1].y;
       /* 12-10 家長：從椅子站起來時腳會插進椅子 → 先在椅面高度往前（往要站的地方）挪一點，再下來；坐下去不變 */
       let kY=k; if(sit&&!v.standing&&!v.seatP) v.seatP={x:o3.position.x,z:o3.position.z};
@@ -197,21 +291,28 @@ export function createVisits(o){
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
       if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=ground+(v.seatY-drop-ground)*kY; }
       const ex={act:v.act,sit:sit&&!v.standing}; if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
-      if(v.st?.treat&&!v.standing&&k>.8) ex.act=v.st.treat;
-      if(v.gname==='xmasSwing'&&sit&&!v.standing){
-        const phase=v.g.getObjectByName('xmasSwingHanger')?.rotation.x||0;
-        const offset=new THREE.Vector3(0,-.85*Math.cos(phase)+.85,.85*Math.sin(phase));
+      if(v.st?.treat&&!v.standing&&!waitMate&&k>.8) ex.act=v.st.treat;
+      if(v.swing&&sit){
+        if(v.standing)v.unmountAngle??=v.swing.rotation.x;
+        const phase=v.unmountAngle??v.swing.rotation.x;
+        const offset=new THREE.Vector3(0,-.876*Math.cos(phase)+.876,-.876*Math.sin(phase));
         offset.applyAxisAngle(new THREE.Vector3(0,1,0),v.g.rotation.y-.22);
-        o3.position.x=v.seatP.x+offset.x*k; o3.position.z=v.seatP.z+offset.z*k;
+        if(!v.standing){o3.position.x=v.seatP.x; o3.position.z=v.seatP.z;}
+        o3.position.x+=offset.x*k; o3.position.z+=offset.z*k;
         o3.position.y+=offset.y*k;
         o3.rotation.x=phase*k;
-      } else if(v.gname==='xmasSwing') o3.rotation.x=0;
+      } else if(v.swing) o3.rotation.x=0;
       /* 同一桌兩個人：聊天 */
       const mate=sit&&v.st&&v.st.pair&&active().find(x=>x!==w&&x.vis.pid===v.pid&&x.vis.phase==='stay'&&x.vis.st&&x.vis.st.pair===v.st.pair);
-      if(mate&&!v.standing){ const both=(k>=1||!sit)&&(!mate.vis.act||mate.vis.act!=='sit'||(mate.P.sitK!=null?mate.P.sitK:1)>=1);
+      if(mate&&!v.standing&&!v.st?.treat&&!mate.vis.st?.treat){ const both=(k>=1||!sit)&&(!mate.vis.act||mate.vis.act!=='sit'||(mate.P.sitK!=null?mate.P.sitK:1)>=1);
         if(both){ const t=Math.min(v.t,mate.vis.t), me=walkers.indexOf(w)<walkers.indexOf(mate)?0:1, spk=Math.floor(t/3.5)%2;
           Object.assign(ex,{act:'chat',talk:spk===me,look:{x:mate.P.obj.position.x,z:mate.P.obj.position.z},face:'smile'});
           if(t%11>9.5&&me===0){ ex.face='laugh'; ex.cover=true; } } }
+      if(lantern){
+        o3.position.x=lantern.point.x; o3.position.z=lantern.point.z;
+        turnTo(o3,lantern.yaw,dt);
+        ex.face=lantern.away>.15?'laugh':'smile';
+      }
       if(w.faceForce) ex.face=w.faceForce;
       if(v.meet){ v.inStay=(v.inStay||0)+dt; if(v.inStay<.8){ ex.act='stand'; v.left=Math.max(v.left,2.4); } }   /* 握手的居民：先轉身面向市長，再伸手 */
       let waitGuest=false;
@@ -221,14 +322,23 @@ export function createVisits(o){
         if(gv){ const gp=gw.P.obj.position; ex.look={x:gp.x,z:gp.z};
           if(gv.phase==='go'){ waitGuest=true; ex.act=restLen(gv,gp)<.6?'stand':'proud'; }
           else if(gv.phase==='stay'){ waitGuest=true; ex.act=(gv.inStay||0)<1.05?'stand':'handshake'; ex.face='smile'; } } }
-      anim(false,ex);
+      anim(lantern?.step??false,ex);
+      if(v.G.gardenAction==='pet'&&!waitMate){
+        const target=v.g.userData.yard?.petTarget?.(v.st.deer);
+        if(target) P.holdHand?.(-1,target,1);
+      }
+      if(lantern&&!waitMate){
+        if(P.bowBody)P.bowBody.rotation.x=lantern.pitch;
+        if(lantern.hold)for(const hand of [-1,1])P.holdHand?.(hand,lantern.grip(hand),lantern.hold);
+      }
       if(!waitMate&&!waitGuest) v.left-=dt;
-      if(v.left<=0||rain&&!v.G.inside){ if(sit&&!v.standing){ v.standing=true; } }
-      if(v.standing||(!sit&&(v.left<=0||rain))){ if(!sit||k<=0) goOut(w); }
+      if(sit&&!v.standing&&v.left<=0)v.standing=true;
+      if(v.standing&&k<=0||!sit&&(v.left<=0||weatherExit))goOut(w);
       return; }
     if(v.phase==='out'){
       if(v.delay>0){ v.delay-=dt; anim(false); return; }   /* Avery 晚一點跟著出來，不要跟市長疊在一起 */
       approachVisitDoor(v.entry,o3.position);
+      if(waitForDoor(w)){anim(false);return;}
       const pickup=v.pickup;
       if(pickup&&!pickup.done&&v.i===pickup.stop){
         pickup.time=(pickup.time||0)+dt;
@@ -244,7 +354,7 @@ export function createVisits(o){
       }
       const x0=o3.position.x, z0=o3.position.z, moved=moveOn(o3,v,sp*dt,pickup&&!pickup.done?pickup.stop:v.pts.length);
       if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
-      if(v.G.inside){ v.walked=(v.walked||0)+moved; setFade(P,Math.min(1,v.walked/FADE)); }
+      if(v.G.inside){ v.walked=(v.walked||0)+moved; const alpha=Math.min(1,(v.exitAlpha??0)+v.walked/FADE); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,alpha):alpha; setFade(P,v.opacity); }
       anim(moved>dt*.02);
       if(v.i>=v.pts.length) finish(w); }
   }
@@ -348,5 +458,5 @@ export function createVisits(o){
       .sort((a,b)=>a.P.obj.position.distanceTo(mp)-b.P.obj.position.distanceTo(mp));
     for(const w of list){ const vv=build(w,v.pid,'handshake',G2); if(vv){ w.vis=vv; w.hold=0; w.wave=0; w.st=null; vv.meet=m; v.guest=w; return; } }
     v.recT=2; }
-  return { startSolo, startPair, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

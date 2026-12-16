@@ -16,6 +16,41 @@ const RESIDENT_LAUGH=new THREE.MeshBasicMaterial({color:'#77382e',side:THREE.Dou
 const mInk=M('#22202a',{roughness:.3}), mBlush=M('#f7a0a0',{transparent:true,opacity:.35}), mLip=M('#b5533f'), mShoe=mm('#3b3036',.5);
 const lathe=(pts,seg=18)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg);
 const sstep=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+const residentSantaHatShape=(()=>{
+  const spine=new THREE.SplineCurve([
+    new THREE.Vector2(0,0),new THREE.Vector2(0,.30),new THREE.Vector2(.05,.61),
+    new THREE.Vector2(.17,.88),new THREE.Vector2(.39,1.10),new THREE.Vector2(.65,1.13),
+    new THREE.Vector2(.81,1.04),
+  ]);
+  const radius=[1.02,.84,.66,.48,.29,.15,.065];
+  const steps=12, sides=18, positions=[], indices=[];
+  for(let i=0;i<=steps;i++){
+    const t=i/steps, center=spine.getPoint(t), tangent=spine.getTangent(t);
+    const k=t*(radius.length-1), j=Math.min(Math.floor(k),radius.length-2);
+    const r=THREE.MathUtils.lerp(radius[j],radius[j+1],k-j);
+    for(let side=0;side<sides;side++){
+      const angle=side/sides*Math.PI*2, across=r*Math.cos(angle);
+      positions.push(center.x+tangent.y*across,center.y-tangent.x*across,r*Math.sin(angle));
+      if(i<steps){
+        const a=i*sides+side, b=i*sides+(side+1)%sides;
+        indices.push(a,a+sides,b,b,a+sides,b+sides);
+      }
+    }
+  }
+  const bottom=(steps+1)*sides, top=bottom+1;
+  const tip=spine.getPoint(1);
+  positions.push(0,0,0,tip.x,tip.y,0);
+  for(let side=0;side<sides;side++){
+    const next=(side+1)%sides;
+    indices.push(bottom,side,next,top,steps*sides+next,steps*sides+side);
+  }
+  const cloth=new THREE.BufferGeometry();
+  cloth.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  cloth.setIndex(indices);
+  cloth.computeVertexNormals();
+  return {cloth,tip};
+})();
+
 // 頭髮：一整塊蓋在頭上。front 前面停在哪（pitch）、side 兩側和後面到哪、faceW 臉前面空出多寬
 function hairMesh(HR,mat,{front=.32,side=-.62,faceW=1.25,puff=1.08,ear=0,ys=1.1,tilt=0}={}){
   const R1=HR*puff, NY=48, NP=12, pos=[], idx=[];
@@ -160,14 +195,13 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
     add(g,new THREE.SphereGeometry(HR*.62,9,7),mChef,[0,HR*.62,0],[0,0,0],[1,.85,1]);
     for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(g,new THREE.SphereGeometry(HR*.42,8,6),mChef,[Math.cos(a)*HR*.52,HR*.5,Math.sin(a)*HR*.52],[0,0,0],[1,.9,1]); }
     A['廚師帽']=[g]; }
-  // 聖誕帽（家長 12-11）：只在聖誕跨年期間，沒戴職業帽的居民會戴；紅色軟帽、白色一圈帽簷、尖端彎下來有白色毛球
-  { const g=new THREE.Group(); g.position.y=HR*.52; g.rotation.x=-.12; head.add(g);
+  // 聖誕帽：同一片布從帽簷接到彎曲的帽尖，毛球蓋住收口。
+  { const g=new THREE.Group(); g.name='Resident Santa hat'; g.position.y=HR*.52; g.rotation.x=-.12; head.add(g);
     const red=M('#c4262e',{roughness:.85}), wh=M('#f6f1e6',{roughness:.9});
-    add(g,new THREE.TorusGeometry(HR*1.0,HR*.24,10,26),wh,[0,0,0],[Math.PI/2,0,0],[1,.92,1]);
-    add(g,new THREE.CylinderGeometry(HR*.55,HR*.95,HR*.8,18),red,[0,HR*.4,0]);
-    const tip=new THREE.Group(); tip.position.set(0,HR*.78,0); tip.rotation.z=-.75; g.add(tip);
-    add(tip,new THREE.CylinderGeometry(HR*.1,HR*.55,HR*.8,16),red,[0,HR*.32,0]);
-    add(tip,new THREE.SphereGeometry(HR*.2,10,8),wh,[0,HR*.76,0]);
+    const {cloth,tip}=residentSantaHatShape;
+    add(g,new THREE.TorusGeometry(HR,HR*.24,10,26),wh,[0,0,0],[Math.PI/2,0,0],[1,.92,1]);
+    add(g,cloth,red,[0,0,0],[0,0,0],[HR,HR,HR]);
+    add(g,new THREE.SphereGeometry(HR*.21,10,8),wh,[tip.x*HR,tip.y*HR,0]);
     A['聖誕帽']=[g]; }
   // 白袍：白色長外套，從肩膀蓋到大腿，前面一條開襟、兩顆扣子、一個口袋；袖子也變白
   { const g=new THREE.Group(); body.add(g);

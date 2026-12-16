@@ -1,9 +1,9 @@
-import { recessedEntryWall, visitorArchDoor } from '../visit-doors.js?v=foyer1';
+import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE
-export default function create({level,yuan,dog,map,root,update,day=false,yard}){
+export default function create({level,yuan,dog,map,root,update,day=false,yard,isRaining=()=>false}){
 const kind='house',window={},location={search:'?lv='+level,hash:''}
 let onresize,cb
 const requestAnimationFrame=f=>cb=f
@@ -804,6 +804,12 @@ function frame(ms){let t=ms*.001,dt=Math.min(.07,t-last);last=t;tick(t,dt);anims
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);view(mode)}
 onresize()
 btns.forEach((b,i)=>b.onclick=()=>{view(i);if(i<views.length)press(i)})
+if(!map&&lv===5){
+ const observe=document.createElement('button');
+ observe.textContent='望遠鏡';
+ observe.onclick=()=>{view(0);press('scope')};
+ document.querySelector('footer').append(observe);
+}
 let tapAt;cv.addEventListener("pointerdown",e=>tapAt=[e.clientX,e.clientY]);cv.onclick=e=>{if(tapAt&&Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])>6)return;let r=new T.Raycaster();r.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);press(-1,r)}
 if(!map)window.ready=Promise.all(waiting).then(()=>{document.querySelector('img').hidden=true;document.body.dataset.ready='ok';if(location.hash==='#tea'&&level>=4){view(4);press(4)}frame(performance.now())}).catch(e=>{console.error(e);cv.hidden=true;usePhotos()})
 
@@ -1148,8 +1154,9 @@ function fountain(lv,x,z){
 function path(z0,z1,w=.7){ rbox(w,.04,z1-z0,'#efe0bd',0,0,(z0+z1)/2,.015); for(let z=z0+.15;z<z1-.1;z+=.3) rbox(w-.08,.045,.02,'#e2cf9f',0,0,z,.005); }
 
 /* 望遠鏡：白色鏡筒、深色鏡頭和遮光罩、黑色目鏡、旁邊的小尋星鏡，三腳架 */
+let scopeModel;
 function telescope(x,y,z){
-  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=-.5; ROOT.add(g);{window.scope=g;g.scale.set(1.19,1.05,1.19)}
+  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=-.5; ROOT.add(g);scopeModel=g;g.name="Mayor telescope";g.scale.set(1.19,1.05,1.19);
   const dark=mat('#3a3d4a',{roughness:.6}), white=mat('#f4f4f2',{roughness:.35}), lens=mat('#243a5e',{roughness:.1,metalness:.3});
   const part=(geo,m,px,py,pz,parent)=>{ const o=new THREE.Mesh(geo,m); o.position.set(px,py,pz); o.castShadow=true; o.receiveShadow=true; (parent||g).add(o); return o; };
   for(let k=0;k<3;k++){ const a=k/3*Math.PI*2+.4; const leg=part(new THREE.CylinderGeometry(.014,.018,.5,6),dark,Math.cos(a)*.1,.22,Math.sin(a)*.1); leg.rotation.z=Math.cos(a)*.38; leg.rotation.x=-Math.sin(a)*.38; }
@@ -1228,6 +1235,10 @@ function villa(lv){
     for(let i=0;i<5;i++){ const s=rbox(.14,.04,.4,i%2?'#ffffff':BLUE,tx-.28+i*.14,1.55,tz+ts/2+.2,.01); s.rotation.x=.35; }
     if(lv>=5){ railRect(tx,tz,ts+.1,ts+.1,.26+th,.28); const topY=.26+th;
       telescope(tx-.15,topY+.008,tz);
+      if(festive&&!map){
+        rbox(.30,.025,.27,TRIM,1.59,topY,-2.19,.02);
+        rbox(.242,.004,.21,'#745648',1.59,topY+.025,-2.19,.012);
+      }
     } else { tiledHip(ts+.3,ts+.3,.75,TERRA,tx,.26+th,tz); sphere(.06,GOLDM(),tx,.26+th+.78,tz); }
   }
   if(lv>=5){palm(-1.98,-2.35,.7);palm(2.81,-1.06,.78)}
@@ -1515,84 +1526,223 @@ let sticks=[-1,1].map(()=>rod(V(0,0,0),V(0,.179,0),.009,.01,'#a36637'))
 drum.visible=festive
 sticks.forEach(o=>o.visible=festive)
 let girl=Cast.makeAvery({newYear:festive,christmas:false,countdown:false,newYearHeadwear:'clip'})
-let activity=map?'idle':'swing',began=0,playStart=-30,together=lv>=2
+let activity='idle',together=lv>=2, nextActivity=null, performanceStart=0;
+const stageDoor=map?null:visitDoorFor(scene);
+const cast=[player,girl], yardSpots=[V(-.34,.063,3.26),V(.34,.063,3.26)];
+const roofSpot=V(1.59,3.066,-2.19), scopeSpot=V(1.51,3.066,-1.725);
+const duration={swing:12,tea:yuan?12.8:23,lion:13.7,scope:11.3};
+let phase='idle', moves=[], clock=0, moveStart=0, rainPoses=[], rainProps=[], rainSwing=0;
+function walkStage(person,points,elapsed,dt,turn){
+ let distance=elapsed*.55;
+ for(let i=1;i<points.length;i++){
+   const from=points[i-1],to=points[i],len=from.distanceTo(to);
+   if(distance>=len){distance-=len;continue}
+   const pos=from.clone().lerp(to,distance/len);
+   const facing=Math.atan2(to.x-from.x,to.z-from.z);
+   let yaw=person.obj.rotation.y;
+   yaw+=Math.atan2(Math.sin(facing-yaw),Math.cos(facing-yaw))*Math.min(1,dt*10);
+   place(person,scene,pos.x,pos.y,pos.z,yaw);
+   person.anim(dt,{walk:true,ph:elapsed*11,face:'smile'});
+   return false;
+ }
+ const pos=points.at(-1);
+ place(person,scene,pos.x,pos.y,pos.z,turn??person.obj.rotation.y);
+ person.anim(dt,{ph:0,face:'smile'});
+ return true;
+}
+function groundStops(action){
+ if(action==='lion')return [V(1.51,.063,1.71),V(1.89,.063,1.74)];
+ if(action==='swing')return cast.map((_,i)=>{
+   const offset=together?(i?.16:-.16):0;
+   return swing.localToWorld(V(offset,0,together||i?.48:-.642));
+ });
+ if(action==='tea')return cast.map((_,i)=>tea.localToWorld(V(i?.52:-.52,0,.49)));
+ return yardSpots;
+}
+function moveCast(stops,waypoints){
+ moves=cast.map((p,i)=>[p.obj.getWorldPosition(V()),...(waypoints?.(i)||[]),stops[i]]);
+ moveStart=clock;
+}
+function startDeparture(){
+ phase='depart';
+ if(activity==='scope'){
+   place(player,scene,0,.09,-.15,0);
+   view(0);
+ }
+ moveCast(yardSpots,i=>{
+   if(activity==='tea')return [V(-1.45+.31*i,.066,2.58),V(-.67+.26*i,.066,2.91)];
+   if(activity==='swing')return [V(1.45+.43*i,.063,2.28),V(1.13+.46*i,.063,2.93)];
+   if(activity==='lion')return [V(-.45+.32*i,.063,3.22)];
+   if(activity==='scope'&&i===0)return [V(0,.09,.19),V(.48,.066,.69),V(.9,.065,1.85),V(.59,.065,2.53)];
+   return [];
+ });
+}
+function retreatOnArrival(){
+ const approach=moves;
+ const elapsed=(clock-moveStart)*.55;
+ phase='depart';
+ moveCast(yardSpots,i=>{
+   const path=approach[i];
+   let distance=elapsed, passed=0;
+   for(let j=1;j<path.length;j++){
+     const length=path[j-1].distanceTo(path[j]);
+     if(distance<length)break;
+     distance-=length;
+     passed=j;
+   }
+   return path.slice(1,passed+1).reverse();
+ });
+}
+function startRainStop(){
+ const seated=activity==='tea'||activity==='swing';
+ rainPoses=cast.map(p=>{
+   const from=p.obj.getWorldPosition(V());
+   const seatBlend=seated?(p.sitK||0):0;
+   const end=from.clone();
+   end.y=.066;
+   if(seatBlend>.01){
+     if(activity==='tea')end.z=Math.max(end.z,tea.position.z+.34);
+     else {
+       const local=swing.worldToLocal(from.clone());
+       local.y=0;
+       local.z=Math.max(local.z,.46);
+       end.copy(swing.localToWorld(local));
+     }
+   }
+   const yaw=new T.Euler().setFromQuaternion(p.obj.getWorldQuaternion(new T.Quaternion()),'YXZ').y;
+   return {from,end,seatBlend,yaw};
+ });
+ const props=[];
+ if(activity==='tea'){
+   if(yuan)sets.forEach(({bowl,spoon,ball,toast},i)=>{
+     const x=i?.208:-.211,y=i?.395:.408;
+     props.push([bowl,V(x,.329,.016)], [spoon,V(x,y,.016)], [toast,V(x-.038,y,.016)]);
+     ball.scale.setScalar(0);
+   });
+   else props.push([cup,V(-.231,.328,.013)],[bite,V(.219,.349,.059)]);
+ }
+ rainProps=props.map(([prop,end])=>({prop,end,from:prop.position.clone()}));
+ rainSwing=hanger.rotation.x;
+ phase='rainStop';
+ moveStart=clock;
+ label();
+}
+function finishRainStop(t,dt){
+ const u=T.MathUtils.smoothstep(t-moveStart,0,.9);
+ rainPoses.forEach(({from,end,seatBlend,yaw},i)=>{
+   const pos=from.clone().lerp(end,u);
+   const p=cast[i];
+   place(p,scene,pos.x,pos.y,pos.z,yaw);
+   p.anim(dt,{seatBlend:seatBlend*(1-u),ph:0,face:'smile'});
+ });
+ for(const {prop,end,from} of rainProps)prop.position.lerpVectors(from,end,u);
+ if(activity==='swing')hanger.rotation.x=rainSwing*(1-u);
+ if(u>=1)startDeparture();
+}
+function startActivity(action){
+ activity=action;
+ if(action==='swing')together=nextTogether;
+ phase='arrive';
+ const stops=groundStops(action);
+ moveCast(stops,i=>{
+   if(action==='tea')return [V(i?-.27:-.61,.066,2.84),V(stops[i].x,.066,2.56)];
+   if(action==='swing'||action==='lion')return [V(i?1.68:1.24,.063,2.78),V(i?2.15:1.38,.063,2.17)];
+   if(action==='scope'&&i===0)return [V(.78,.065,2.55),V(.89,.065,1.55),V(.45,.065,.56),V(0,.09,.19)];
+   return [];
+ });
+ if(action==='scope')moves[0][moves[0].length-1]=V(0,.09,-.15);
+}
+let nextTogether=together;
+if(!map)cast.forEach((p,i)=>place(p,scene,...yardSpots[i].toArray(),0));
+
 function place(p,parent,x,y,z,yaw,sit){
 if(p.obj.parent!==parent)parent.add(p.obj)
 p.obj.position.set(x,y,z);p.obj.rotation.set(0,yaw,0);p.obj.visible=true
 }
 function label(){
+if(isRaining()){info.textContent=phase==='idle'?'下雨了，等雨停再玩':'下雨了，先回庭院步道';return}
 if(!festive&&mode!==3&&mode!==4&&mode!==5){info.textContent=mode===2&&lv===5?'市長觀星 · 拖曳旋轉視角':lv<3?'拖曳旋轉 · 雙指縮放':lv===3?'點鞦韆看互動':'點茶座或鞦韆看互動';return}
 info.textContent=mode===3?'青色 進屋　紫色 休憩　金色 小狗':mode===4?(yuan?'市長與 Avery 各自端碗吃湯圓':box.visible?'再點茶座看分享桃花糕':'點茶座看兩人一起分享點心'):mode===5?(lv===1?'單人鞦韆 · 市長輕推 Avery':together?'再點鞦韆，換市長推 Avery':'再點鞦韆，兩人一起坐'):mode===2&&festive?'點舞獅重播拜年':lv===5?'點屋頂望遠鏡觀星 · 點舞獅拜年':'點舞獅看拜年'
 }
 press=(i,ray)=>{
+if(!map&&isRaining()){label();return}
 const hit=o=>ray&&ray.intersectObject(o,true).length
+if(i==='scope'){if(scopeModel&&!map)nextActivity='scope';return}
 if(i===-1){
 
-if(window.scope&&hit(window.scope)){if(festive){activity='scope';view(0);ctrl.target.set(1.03,3.42,-2.01);cam.position.copy(ctrl.target).addScaledVector(V(-1.54,.66,3.04),Math.max(1,.87/cam.aspect));ctrl.update();info.textContent='市長觀星';return}view(2);i=2}else if(swing.visible&&hit(swing)){if(mode!==5)view(5);i=5}
+if(scopeModel&&hit(scopeModel)){
+ if(!map) nextActivity='scope';
+ return;
+}
+if(swing.visible&&hit(swing)){if(mode!==5)view(5);i=5}
 else if(tea.visible&&hit(tea)){if(mode!==4)view(4);i=4}
 else if(festive&&(hit(lion)||hit(drum))){view(2);i=2}else return}
-if(i===5){if(activity==='swing'&&lv>=2&&began&&lastActivity===5)together=!together;activity='swing';views[5]=together?[1.91,.66,1.26,-.75,.73,3.64]:[1.96,.51,1.065,3.5,1.08,.97];view(5)}
-if(i===4){if(yuan)began=0;else if(activity==='tea'&&began){let now=performance.now()*.001;if(now-began>2.3&&now-began<8.93)began=now-8.93;}else began=0;activity='tea'}
-if(i===2&&festive){playStart=performance.now()*.001-(activity==='lion'?4.6:0);activity='lion'}
-if(i===0||i===1||i===3||i===2&&!festive)activity='swing'
-if(i!==4||!began)began=performance.now()*.001
+if(map)return;
+if(i===5&&swing.visible){
+ if(lastActivity===5)nextTogether=!nextTogether;
+ nextActivity='swing';
+}
+if(i===4&&tea.visible)nextActivity='tea';
+if(i===2&&festive)nextActivity='lion';
+if(i===2&&!festive&&lv===5)nextActivity='scope';
 lastActivity=i;label()
 }
-let lastActivity=-1,previousMode=-1
+let lastActivity=-1,previousMode=-1,previousRain=false;
 function handPos(p,side){return p.obj.getObjectByName('VIP palm '+(side>0?'+':'-')+'X').getWorldPosition(V(0,0,0))}
 function carry(item,p,side,pos,k){let w=handPos(p,side);tea.worldToLocal(w);item.position.copy(pos).lerp(w,k);item.position.y+=.017*k}
 function lean(p,side,x,y,z,k){
 let target=p.obj.localToWorld(V(x,y,z));p.holdHand(side,target,k)
 }
-function swingTime(t,dt){
+function swingTime(t,dt,mount){
 let dual=together&&lv>=2,phase=t*2.45
-hanger.rotation.x=Math.sin(phase)*(dual?.25:.31)
+hanger.rotation.x=Math.sin(phase)*(dual?.25:.31)*mount
 let cushion=lv>=2&&(festive||lv>=4)?.05:0
 for(let [p,x,k] of [[girl,dual?.15:0,.8],[player,-.15,1]]){
 if(!dual&&p===player)continue
-place(p,seat,x,(festive||lv>=4?.04:0)-.116*k,0,dual?-Math.sign(x)*(.09+.32*Math.max(0,Math.sin(t*1.17))):0,true)
-p.anim(p.sitK>=.999?dt:.92,{sit:true,ph:phase,face:p===girl&&Math.cos(phase)>.1?'laugh':'smile'})
-for(let side of [-1,1])lean(p,side,side*.091*k,.184*k,.104*k,.8)
-p.bowBody.rotation.x=.063*Math.sin(phase+.3);p.bowBody.children.filter(o=>o.isGroup&&o.position.y>.17&&o.position.y<.30).forEach(o=>o.rotation.x=-1.39-.11*Math.sin(phase))}
+const sitY=(festive||lv>=4?.04:0)-.116*k;
+place(p,seat,x,T.MathUtils.lerp(-.36,sitY,mount),.48*(1-mount),dual?-Math.sign(x)*(.09+.32*Math.max(0,Math.sin(t*1.17))):0,true)
+p.anim(dt,{sit:mount>.5,seatBlend:mount,ph:phase,face:p===girl&&Math.cos(phase)>.1?'laugh':'smile'})
+for(let side of [-1,1])lean(p,side,side*.091*k,.184*k,.104*k,.8*mount)
+p.bowBody.rotation.x=.063*Math.sin(phase+.3);p.bowBody.children.filter(o=>o.isGroup&&o.position.y>.17&&o.position.y<.30).forEach(o=>o.rotation.x=T.MathUtils.lerp(o.rotation.x,-1.39-.11*Math.sin(phase),mount))}
 if(!dual){
 place(player,swing,0,0,-.642,0);player.anim(player.sitK>0?.92:dt,{ph:0,face:'smile'})
-let k=Math.pow(Math.max(0,Math.sin(phase)),6)
+let k=Math.pow(Math.max(0,Math.sin(phase)),6)*mount
 player.bowBody.rotation.x=.17*k
 for(let side of [-1,1])player.holdHand(side,seat.localToWorld(V(side*.088,.16,-.12)),k)
 }}
-function eatSoup(t,dt){
+function eatSoup(t,dt,mount){
  for(const [i,p] of [player,girl].entries()){
   const side=i?1:-1,h=i?.8:1,seat=.239-.128*h
   const phase=(t+(i?2.1:0))%5.8,step=(a,b)=>T.MathUtils.smoothstep(phase,a,b)
   const dip=step(.36,1.18)-step(1.36,2.09),lift=step(1.69,2.92)-step(3.43,4.68)
   const {bowl,spoon,ball,toast}=sets[i]
-  place(p,tea,side*.513,seat,-.065,-side*1.34)
-  p.anim(dt,{sit:true,seatBlend:1,ph:t*4,face:phase>3.56&&phase<4.64?'laugh':'smile'})
+  place(p,tea,side*.513,seat*mount,T.MathUtils.lerp(.49,-.065,mount),-side*1.34)
+  p.anim(dt,{sit:mount>.5,seatBlend:mount,ph:t*4,face:phase>3.56&&phase<4.64?'laugh':'smile'})
   p.bowBody.rotation.x=.025+.052*dip+.036*lift
   const local=(x,y,z)=>tea.worldToLocal(p.obj.localToWorld(V(x*h,y*h,z*h)))
   const c=local(.041,.248+.017*lift,.151)
-  bowl.position.copy(c)
-  p.holdHand(1,tea.localToWorld(local(.071,.235+.017*lift,.147)),1)
+  bowl.position.copy(V(side*.208,.329,.016)).lerp(c,mount)
+  p.holdHand(1,tea.localToWorld(local(.071,.235+.017*lift,.147)),mount)
    
   const tip=local(-.018+.045*dip+.018*lift,.343-.034*dip+.07*lift,.172-.018*dip-.005*lift)
   const grip=tip.clone().add(local(-.081,-.015+.047*dip,.012).sub(local(0,0,0)))
-  p.holdHand(-1,tea.localToWorld(grip),1)
+  p.holdHand(-1,tea.localToWorld(grip),mount)
   const actual=tea.worldToLocal(handPos(p,-1))
-  spoon.position.copy(tip)
+  spoon.position.copy(bowl.position).add(V(0,.066,0)).lerp(tip,mount)
   const v=actual.sub(tip)
   toast.position.copy(v).multiplyScalar(.56)
   toast.scale.y=v.length()/(.08*h)*1.12
   toast.quaternion.setFromUnitVectors(V(0,1,0),v.normalize())
-  ball.scale.setScalar(step(1.19,1.52)-step(3,3.34))
+  ball.scale.setScalar(mount*(step(1.19,1.52)-step(3,3.34)))
  }
 }
 function teaTime(t,dt){
-if(yuan)return eatSoup(t,dt)
-const u=t<23?t:2.35+(t-23)%20.65,up=(x,d)=>T.MathUtils.smoothstep(u,x,x+d),sip=up(2.42,1.06)-up(4.73,1.1),eat=up(5.99,1.14)-up(7.68,.82)
+if(yuan)return eatSoup(t-1.2,dt,T.MathUtils.smoothstep(t,0,1.2)*(1-T.MathUtils.smoothstep(t,11.6,12.8)));
+const u=Math.min(t,23),up=(x,d)=>T.MathUtils.smoothstep(u,x,x+d),sip=up(2.42,1.06)-up(4.73,1.1),eat=up(5.99,1.14)-up(7.68,.82)
 const rise=up(9.53,.63)-up(20.27,.72),out=up(10.18,3.3)-up(16.79,3.42),pass=up(13.67,.98)-up(15.17,.82),take=up(14.67,.46)
 const approachK=1-up(0,1.4),enter=up(1.4,.72)
 for(let [person,side] of [[player,-1],[girl,1]]){
-const child=side===1,down=up(1.22,.98)-(child?up(9.6,.96)-up(20.15,1.05):0)
+const child=side===1,down=up(1.22,.98)*(1-up(21.8,1.2))-(child?up(9.6,.96)-up(20.15,1.05):0)
 const leave=child?up(10.54,3.02)-up(16.95,3.18):0
 const walkIn=1-up(0,1.21),walkBack=up(16.36,.95),turn=up(12.6,.94)-up(16.36,.95)
 const step=1-down
@@ -1629,10 +1779,40 @@ bite.position.lerpVectors(a,b,take);bite.position.y+=.019}
 bite.scale.setScalar(Math.max(0,1-(up(7.21,.33)-up(8.7,.33))-(up(16.17,.28)-up(21.25,.23))))
 }
 tick=(t,dt)=>{
-if(previousMode!==mode){previousMode=mode;label()}
+const raining=!map&&isRaining();
+if(previousMode!==mode||previousRain!==raining){previousMode=mode;previousRain=raining;label()}
 route.visible=mode===3;porchWater.forEach(m=>m.visible=mode!==1)
-let time=t-began
-let age=Math.max(0,t-playStart),a=age-4.6,show=activity==='lion',playing=show&&a>=0&&a<7.6
+clock=t;
+if(raining){
+ nextActivity=null;
+ if(phase==='arrive')retreatOnArrival();
+ else if(phase==='perform'&&activity!=='scope')startRainStop();
+ else if(phase==='perform')performanceStart-=dt*2;
+}
+if(!map&&phase==='idle'&&nextActivity){
+ const next=nextActivity;
+ nextActivity=null;
+ startActivity(next);
+}
+if(!map&&activity==='scope'){
+ approachVisitDoor(stageDoor,player.obj.getWorldPosition(V()));
+ updateVisitDoors(dt);
+}
+if(!map&&phase==='arrive'){
+ const arrived=moves.map((path,i)=>walkStage(cast[i],path,t-moveStart,dt));
+ if(arrived.every(Boolean)){
+   phase='perform';
+   performanceStart=t;
+   if(activity==='scope'){
+     ctrl.target.set(1.42,3.25,-1.95);
+     cam.position.copy(ctrl.target).addScaledVector(V(.75,.62,1.78),Math.max(1,.87/cam.aspect));
+     ctrl.update();
+     info.textContent='市長觀星';
+   }
+ }
+}
+let time=t-performanceStart;
+let age=Math.max(0,time),a=age-4.6,show=phase==='perform'&&activity==='lion';
 let smooth=(start,d)=>T.MathUtils.smoothstep(a,start,start+d),k=show?smooth(0,.38)*(1-smooth(7.1,.5)):0
 let jump=show?Math.max(0,1-((a-3.86)/.32)**2):0
 if(yuan)sets.forEach(({bowl,spoon,ball,toast},i)=>{
@@ -1643,7 +1823,7 @@ if(yuan)sets.forEach(({bowl,spoon,ball,toast},i)=>{
 })
 steam.forEach((m,i)=>{let u=(t*.68+i/3)%1;m.visible=festive&&!yuan;m.position.set(.013*Math.sin(5*u+i),.057+u*.101,0);m.scale.setScalar(.36+.46*Math.sin(u*3.14))})
 drift.forEach((m,i)=>{let u=(t*.14+i/12)%1;m.position.set(1.46+.22*Math.sin(i*27)+u*.8,.068+Math.max(0,1-u*1.37)*1.13,1.31+.43*Math.cos(i*4.5)+.21*u);m.rotation.x=u<.73?u*9:0})
-girl.obj.visible=player.obj.visible=false
+if(map)girl.obj.visible=player.obj.visible=false;
 for(const rail of sideRails){let fade=false;rail.material.opacity=fade?.18:1;rail.material.depthWrite=!fade}
 if(activity!=='tea'){cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.set(.219,.349,.059);bite.scale.setScalar(1)}
 handles.visible=false;if(activity!=='swing')hanger.rotation.x=.04*Math.sin(t*2.45)
@@ -1654,7 +1834,8 @@ let dog=window.__yardDog
 window.__dogPose=limit>0?(limit>.998?{sit:1,gait:0}:{gait:1,sit:0}):null
 dog.pet.userData.patio=true;dog.pet.userData.visit=limit;dog.pet.userData.returning=a>=14
 }
-if(show){
+if(phase==='rainStop')finishRainStop(t,dt);
+else if(show){
 const walk=(p,points,duration,look,y)=>{
 let u=Math.min(1,age/duration),curve=new T.CatmullRomCurve3(points.map(([x,z])=>V(x,.063,z))),v=curve.getPointAt(u),dir=curve.getTangentAt(u)
 let angle=Math.atan2(dir.x,dir.z),turn=T.MathUtils.smoothstep(u,.87,1)
@@ -1672,14 +1853,27 @@ let clap=smooth(-.53,.51)*(1-smooth(8.18,.58))
 for(let side of [-1,1])lean(girl,side,side*(.016+.055*(1-Math.cos(a*16))*.5),.223+.018*jump,.103,clap)
 girl.bowBody.rotation.x=-.07*jump
 }
-else if(activity==='tea')teaTime(time,dt)
-else if(activity==="scope"||!festive&&mode===2&&lv===5){
-let u=.012*Math.sin(t*1.3)
-place(player,scene,1.51,3.066,-1.725,-2.07)
-player.anim(player.sitK>0?.92:dt,{ph:0,face:'smile'})
-player.bowBody.rotation.x=-.114+u
-for(let s of [-1,1])player.holdHand(s,V(1.374+s*.036,3.46+u,-1.83-s*.063),1)
-}else if((!map||day&&activity==='swing')&&swing.visible)swingTime(time,dt)
+else if(phase==='perform'&&activity==='tea')teaTime(time,dt)
+else if(phase==='perform'&&activity==='scope'){
+ const emerge=T.MathUtils.smoothstep(time,0,1.4)*(1-T.MathUtils.smoothstep(time,9.9,11.3));
+ const approach=T.MathUtils.smoothstep(time,1.5,2.9)*(1-T.MathUtils.smoothstep(time,8.1,9.8));
+ const pos=roofSpot.clone().lerp(scopeSpot,approach);
+ let u=.012*Math.sin(t*1.3),look=T.MathUtils.smoothstep(time,3,3.85)*(1-T.MathUtils.smoothstep(time,7.3,8.1));
+ place(player,scene,pos.x,pos.y-.76*(1-emerge),pos.z,-2.07);
+ player.obj.visible=emerge>0;
+ player.anim(dt,{walk:approach>0&&approach<1,ph:t*11,face:'smile'});
+ player.bowBody.rotation.x=(-.114+u)*look;
+ for(let s of [-1,1])if(look)player.holdHand(s,V(1.374+s*.036,3.46+u,-1.83-s*.063),look);
+}else if(phase==='perform'&&activity==='swing'){
+ const mount=T.MathUtils.smoothstep(time,0,1.2)*(1-T.MathUtils.smoothstep(time,10.3,12));
+ swingTime(time,dt,mount);
+}
+if(phase==='perform'&&time>=duration[activity])startDeparture();
+if(phase==='depart'&&moves.map((path,i)=>walkStage(cast[i],path,t-moveStart,dt,0)).every(Boolean)){
+ phase='idle';
+ activity='idle';
+ label();
+}
 if(festive){
 for(let i=0;i<2;i++){let side=i*2-1,beat=(1+Math.sin(a*8+i*Math.PI))*.5
 let stick=sticks[i],rest=V(drum.position.x,.378,drum.position.z+side*.043)
@@ -1695,23 +1889,17 @@ stick.position.copy(start).addScaledVector(d,.0655);stick.quaternion.setFromUnit
 lion.rotation.y=k*.29*Math.sin(a*3.7);lion.rotation.x=-k*.21*(.5+.5*Math.cos(a*4));lion.position.y=.064+.113*jump+k*(.05+.049*Math.cos(a*4))}
 }
 if(map&&day&&yard){
- let end=0,last=0;
+ let swingWeight=0;
+ hanger.name='yardSwingHanger';
  for(const [group,action] of [[tea,'tea'],[swing,'swing']]){
    if(!group.visible)continue;
    group.userData.gardenAction=action;
    group.userData.moving=true;
  }
- for(const actor of [player.obj,girl.obj])actor.userData.moving=true;
- yard.play=action=>{
-   if(action==='tea'&&!tea.visible||action==='swing'&&!swing.visible)return;
-   activity=action;
-   began=last;
-   end=last+(action==='tea'?23:15);
-   yard.busy=true;
- };
- yard.advance=t=>{
-   last=t;
-   if(yard.busy&&t>end){activity='idle';yard.busy=false;}
+ yard.advance=(t,dt)=>{
+   const active=globalThis.__life?.()?.walkers.some(({vis})=>vis?.phase==='stay'&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&!vis.standing);
+   swingWeight=T.MathUtils.damp(swingWeight,active?1:0,5,dt);
+   hanger.rotation.x=(.04+.21*swingWeight)*Math.sin(t*2.45);
  };
 }
 if(map) root.userData.batchSpring=()=>{
@@ -1719,7 +1907,7 @@ if(map) root.userData.batchSpring=()=>{
   mergeDecorations(swing,[hanger,...sideRails]);
   mergeDecorations(seat,[handles]);
 };
-return [[0,1.17,.15,-1.1,8,14.2],festive&&lv>=3?[0,1.085,.12,0,.46,5.62]:[0,.626,.24,0,.32,3.76],festive?[-.514+stageX,.374,2.938+stageZ,.072,1.05,3.91]:lv===5?[1.03,3.42,-2.01,-1.54,.66,3.04]:[.1,.55,1.55,1.1,4.65,8.91],[0,0,.16,0,18,.1],[tea.position.x,.416,tea.position.z,...(yuan?[0,.86,2.61]:[-1.41,1.57,2.73])],lv===1?[1.96,.51,1.065,3.5,1.08,.97]:[1.91,.66,1.26,-.75,.73,3.64]]
+return [[0,1.17,.15,-1.1,8,14.2],festive&&lv>=3?[0,1.085,.12,0,.46,5.62]:[0,.626,.24,0,.32,3.76],festive?[-.514+stageX,.374,2.938+stageZ,.072,1.05,3.91]:lv===5?[1.03,3.42,-2.01,-1.54,.66,3.04]:[.1,.55,1.55,1.1,4.65,8.91],[0,0,.16,0,18,.1],[tea.position.x,.416,tea.position.z,...(yuan?[.52,1.6,4.02]:[-1.1,1.85,4.15])],lv===1?[1.96,.51,1.065,3.5,1.08,.97]:[1.48,.62,1.76,-.9,1.46,4.6]]
 
 }
 scene.children.slice().forEach(m=>{if(map&&m.isLight)scene.remove(m)})
@@ -1727,8 +1915,8 @@ if(map){
  root.add(scene);scene.traverse(m=>{if(m.isMesh)m.castShadow=false})
  update((t,dt)=>{
  night=(globalThis.__wcNight||0)>.4
- yard?.advance?.(t);
- tick(t,dt);anims.forEach(f=>f(t,dt))
+ tick(t,dt);anims.forEach(f=>f(t,dt));
+ yard?.advance?.(t,dt);
  })
  return Promise.all(waiting)
 }

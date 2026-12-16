@@ -2,7 +2,8 @@
    座標：格子中心為原點、正門朝 +z。地面六角半徑 3.9，每一邊中間的花台之間有入口（花台在邊的 ±1.25，寬 1.02）。
    中間的行星雕塑底座半徑約 0.6，上面的軌道環很高（4 以上），人站在半徑 1.1～1.3 的地方抬頭看。
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
-import { activeFestival, SEASONAL } from '../festival.js?v=1';
+import { activeFestival, SEASONAL } from '../festival.js?v=1ef';
+import { lanternPhase } from '../festival_lantern.js?v=spring13';
 
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];
 const door=[0,3.38], walkIn=[[0,2.6],[0,1.7]], back=walkIn.slice().reverse();
@@ -34,6 +35,16 @@ const christmas = {
   vip: christmasGroup(regular.vip, [christmasLook(-.48, 2.2), christmasLook(.48, 2.2)]),
 };
 
+export const lanternSite={x:0,y:.065,z:-1.91};
+export const lanternSpots=[.342,-.311];
+const festivalLantern = {
+  who:vip, max:2, door:[0,-3.38], in:[], out:[], gardenAction:'lantern', actionOnly:true,
+  stay:lanternSpots.map(x=>({
+    at:[lanternSite.x+x,lanternSite.z-.028],act:'stand',face:[lanternSite.x,lanternSite.z],
+    go:[[x,-2.72]],sec:[22.4,22.4],
+  })),
+};
 export default {t:'plaza',lv:{1:{
-  get groups() { return activeFestival() === 'xmas' && SEASONAL.xmas ? christmas : regular; },
+  get groups() { if(lanternPhase())return {...regular,festivalLantern};
+    return activeFestival() === 'xmas' && SEASONAL.xmas ? christmas : regular; },
 }}};

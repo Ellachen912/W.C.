@@ -96,22 +96,22 @@ for(let side of [-1,1]){
    part.userData.moving=true
  }
  for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.cup])part.userData.moving=true
- let elapsed=0,active='',lastVisit=null
- api.play=name=>{
-   if(name==='tea'&&lv<4||name==='swing'&&lv<3)return
-   elapsed=0;active=name;parts.act(name,0)
- }
+ parts.hanger.name='yardSwingHanger';
+ let elapsed=0, swingWeight=0;
+ api.petTarget=i=>animals[i]?.neck.localToWorld(v(-.044,.08,.178));
  api.tick=(dt,walkers)=>{
-   const visit=walkers?.find(w=>w.vis?.phase==='stay'&&w.vis.g===g.parent&&w.vis.gname?.startsWith('xmas'))?.vis
-   if(visit&&visit!==lastVisit&&!active){
-     api.play(({xmasGingerbread:'tea',xmasSwing:'swing',xmasDeer:'pet'})[visit.gname])
-     lastVisit=visit
-   }
-   elapsed+=dt
-   if(active&&elapsed>({tea:25.4,swing:16,pet:12})[active]&&!visit)api.play('')
-   api.busy=!!active
-   const t=elapsed
+   const present=action=>walkers?.some(({vis})=>vis?.phase==='stay'&&vis.g===g.parent&&vis.G.gardenAction===action&&!vis.standing);
+   elapsed+=dt;
+   const petting=present('pet'), swinging=present('swing');
+   swingWeight=T.MathUtils.damp(swingWeight,swinging?1:0,5,dt);
    for(const b of bulbs)b.emissiveIntensity=.12+.86*(globalThis.__wcNight||0)
-   balloon.position.y=3.15+.04*Math.sin(t);animals.forEach((a,j)=>{a.rotation.y=a.userData.yaw+(parts.pet?.05:.135)*Math.sin(1.5*t+j*3);a.neck.rotation.x=parts.pet?.49+.097*Math.sin(t*2.1+j*2):.048*Math.sin(t*1.6+j*3)});updates.forEach(f=>f(t,dt))
- }
+   balloon.position.y=3.15+.04*Math.sin(elapsed);
+   animals.forEach((animal,i)=>{
+     animal.rotation.y=animal.userData.yaw+(petting?.05:.135)*Math.sin(1.5*elapsed+i*3);
+     animal.neck.rotation.x=petting?.49+.097*Math.sin(elapsed*2.1+i*2):.048*Math.sin(elapsed*1.6+i*3);
+   });
+   updates.forEach(f=>f(elapsed,dt));
+   parts.hanger.rotation.x=(.04+.21*swingWeight)*Math.sin(elapsed*2.45);
+ };
+
 }

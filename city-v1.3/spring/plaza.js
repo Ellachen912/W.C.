@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { lanternSite, lanternSpots } from '../visits/plaza.js?v=lanternByFirecrackers';
+import { lanternPhase } from '../festival_lantern.js?v=spring13';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE
 export default function create({level,yuan,dog,map,root,update}){
@@ -1127,9 +1129,9 @@ setRoot(back)
 treasure(.37,-.054,1.03,-.16);treasure(.486,.119,.53,.54);treasure(.207,.119,.44,-.46);treasure(-.456,.144,.59,.25);treasure(-.278,.125,.43,-.58)
 const lightUp=()=>{bulb.emissiveIntensity=night?1.78:.34;silk.emissiveIntensity=night?.92:.23;silkRed.emissiveIntensity=night?.51:.12}
 setRoot(scene)
-let sendAt=null,fly=()=>{},follow=0
-if(yuan&&!map){
-const air=new T.Group();scene.add(air);air.rotation.y=Math.PI
+let sendAt=null,fly=()=>{},follow=0,lanternFinished=false,lanternHome=()=>{}
+if(yuan){
+const air=new T.Group();scene.add(air);air.rotation.y=Math.PI;air.visible=false
 const craft=new T.Group();air.add(craft);setRoot(craft)
 const glyphs={"平": "M169 681 158 677C194 600 229 500 231 411C342 305 460 540 169 681ZM726 685C697 576 655 453 621 378L633 371C707 430 781 516 842 609C864 607 878 616 882 627ZM76 765 84 737H436V319H31L40 290H436V-89H458C520 -89 557 -63 557 -55V290H942C957 290 969 295 971 306C923 347 844 406 844 406L773 319H557V737H902C916 737 927 742 930 753C881 793 802 850 802 850L732 765Z", "安": "M841 488 777 409H725C730 433 734 457 737 482C758 482 772 491 776 506L602 538C600 494 597 451 590 409H413L480 554C511 553 520 563 524 574L361 622C348 575 318 493 283 409H48L56 380H271C239 302 204 225 177 176C265 151 346 123 418 94C337 25 221 -33 55 -77L60 -90C263 -61 406 -12 506 55C600 11 674 -34 725 -75C832 -133 984 22 592 127C659 198 697 283 719 380H930C945 380 955 385 958 396C913 434 841 488 841 488ZM478 154C425 164 366 173 298 182C331 239 367 311 399 380H584C567 298 535 221 478 154ZM149 743H135C142 690 109 636 79 614C48 597 28 566 41 531C57 491 109 484 139 509C169 534 187 585 176 655H805C798 614 785 562 775 527L783 521C832 548 894 595 931 631C951 632 962 635 969 643L861 746L798 684H549C611 716 617 835 404 848L398 842C433 809 458 751 456 699C464 693 472 688 480 684H170C165 703 158 722 149 743Z", "幸": "M264 524 255 519C278 476 299 416 298 360C310 349 322 342 334 338H121L129 310H437V153H65L73 125H437V-91H460C523 -91 560 -70 561 -64V125H915C929 125 940 130 943 141C896 181 820 237 820 237L752 153H561V310H866C880 310 891 315 894 326C848 364 774 420 774 420L708 338H601C654 381 709 434 742 474C766 475 776 484 780 496L631 527H942C957 527 968 532 971 543C923 583 846 640 846 640L778 556H561V687H845C860 687 870 692 873 703C827 743 751 799 751 799L685 716H561V811C584 814 591 823 593 836L437 849V716H136L144 687H437V556H30L39 527H616C606 472 589 395 570 338H373C437 358 459 474 264 524Z", "福": "M858 847 797 767H396L404 739H941C955 739 966 744 969 755C927 792 858 846 858 847ZM139 849 131 844C157 805 185 747 190 695C287 613 401 799 139 849ZM621 321V185H516V321ZM717 321H817V185H717ZM516 -53V-19H817V-81H835C871 -81 926 -59 927 -53V303C947 307 962 315 968 323L859 407L806 350H522L410 395V-88H426C471 -88 516 -64 516 -53ZM516 9V156H621V9ZM774 618V483H566V618ZM566 436V454H774V418H793C828 418 885 437 886 443V599C906 603 921 612 927 620L816 703L764 646H570L459 690V404H474C518 404 566 427 566 436ZM717 9V156H817V9ZM274 -50V379C294 340 313 295 318 254C392 189 476 334 274 415C320 469 357 526 384 581C408 583 420 585 429 595L326 694L263 634H38L47 605H266C224 475 127 320 15 215L24 206C73 233 120 267 164 304V-86H183C238 -86 274 -59 274 -50Z", "團": "M212 339 262 252C271 254 281 260 287 273C452 291 573 306 660 319C669 310 676 301 681 292C689 283 699 278 708 277L670 227H636V255C658 258 667 265 670 279L540 291V227H199L207 199H293C316 176 339 136 342 101C412 47 487 165 353 199H540V133C540 123 537 119 525 119C509 119 438 123 438 123V109C475 104 491 94 502 83C513 70 516 51 518 26C622 35 636 67 636 133V199H774C787 199 796 204 799 215C777 237 743 263 726 276C774 283 806 353 662 376C689 380 721 392 722 399V542C736 544 747 551 752 557L663 622L621 579H543V631H756C770 631 780 636 783 647C750 677 697 718 697 718L650 659H543V697C564 701 570 709 572 721L447 733V659H213L221 631H447V579H368L271 618V356H284C322 356 363 376 363 384V389H447V339C347 338 263 338 212 339ZM629 551V499H543V551ZM629 471V418H543V471ZM586 382 580 367C601 360 618 351 633 341L543 340V389H629V379ZM363 471H447V418H363ZM363 499V551H447V499ZM79 782V-90H98C146 -90 189 -63 189 -48V-24H808V-78H825C866 -78 918 -51 920 -42V735C940 740 954 748 961 757L853 843L798 782H198L79 832ZM808 4H189V754H808Z", "圓": "M399 195C363 148 286 83 212 47L218 34C312 49 408 84 463 119C491 114 508 117 515 128ZM523 170 519 156C595 128 643 89 668 54C747 -23 922 155 523 170ZM590 563V531H607C619 531 635 534 649 538L614 500H378L331 519C368 522 407 540 407 548V563ZM590 591H407V657H590ZM275 500V152H289C330 152 373 174 373 183V197H623V163H640C672 163 721 182 722 189V461C738 463 750 470 755 477L668 543C679 547 688 552 688 554V646C704 649 715 656 720 663L626 733L581 686H412L310 726V528L275 543ZM623 382V318H373V382ZM623 410H373V472H623ZM623 290V226H373V290ZM79 781V-90H97C144 -90 188 -62 188 -48V-19H808V-81H825C867 -81 918 -53 920 -44V734C940 739 954 747 961 756L852 842L798 781H197L79 831ZM808 10H188V753H808Z", "如": "M20 562 52 440C64 441 75 449 82 462L120 469C103 393 86 322 71 273C126 241 187 197 242 148C195 61 129 -16 34 -79L44 -89C156 -41 238 21 297 95C331 61 359 26 378 -8C461 -60 572 55 356 183C413 289 438 411 449 540L521 558L520 573L452 571L455 616C478 618 491 626 494 643L340 669C341 635 340 601 339 567L248 565C269 656 286 740 296 798C327 801 333 812 336 824L186 844C180 783 162 674 139 563ZM337 514C330 414 312 315 276 224C246 238 211 251 171 265C191 331 212 412 231 492ZM793 666V107H648V666ZM648 -7V79H793V-21H812C856 -21 910 10 912 20V646C932 651 947 659 954 668L840 758L782 695H652L534 745V-48H553C604 -48 648 -21 648 -7Z", "意": "M411 176 272 188V25C272 -48 295 -65 404 -65H533C728 -65 773 -48 773 -1C773 18 764 31 732 42L729 147H718C699 96 685 60 674 45C667 35 661 32 645 31C629 30 589 30 545 30H422C384 30 381 34 381 46V152C400 154 409 163 411 176ZM188 188H174C172 130 126 82 86 64C55 51 34 24 43 -10C55 -46 99 -55 134 -37C186 -12 228 69 188 188ZM763 188 754 181C800 134 844 59 851 -6C952 -83 1041 125 763 188ZM448 216 439 210C473 178 508 123 515 73C607 9 689 189 448 216ZM786 820 724 743H548C587 781 565 874 390 856L383 848C416 825 454 784 469 743H112L120 715H608C599 674 585 619 572 579H385C448 593 470 701 286 713L278 708C300 681 324 634 326 594C336 586 347 581 357 579H45L54 551H934C949 551 960 556 963 567C919 604 849 656 849 656L787 579H603C646 605 692 638 723 663C744 662 757 670 761 682L642 715H872C886 715 897 720 900 731C856 768 786 820 786 820ZM687 460V375H309V460ZM309 221V234H687V197H707C745 197 802 221 803 229V440C823 445 837 454 844 462L730 547L677 488H316L195 536V186H212C259 186 309 211 309 221ZM309 262V347H687V262Z", "春": "M372 7V138H622V7ZM753 664 694 589H473C485 622 496 656 505 690H897C912 690 923 695 926 706C882 745 809 799 809 799L746 719H513C519 745 524 771 529 797C553 798 565 807 568 822L397 852C393 808 386 764 377 719H82L91 690H371C364 656 355 622 344 589H124L132 561H334C321 525 306 490 288 456H40L48 427H273C216 327 136 235 23 161L31 152C118 186 190 228 250 276V-88H273C335 -88 372 -61 372 -52V-22H622V-84H645C687 -84 747 -60 748 -51V278H750C791 233 841 195 896 171C902 216 933 251 981 280L983 294C876 307 749 347 683 427H938C953 427 964 432 966 443C921 482 845 538 845 538L779 456H408C429 490 446 525 461 561H835C849 561 860 566 863 577C821 613 753 664 753 664ZM372 289H622V167H372ZM385 318 321 342C346 369 369 397 389 427H655C665 403 677 380 691 357L669 374L615 318Z", "吉": "M705 261V18H305V261ZM182 289V-87H200C251 -87 305 -60 305 -49V-11H705V-77H725C765 -77 828 -55 829 -49V239C850 244 864 253 871 261L751 353L694 289H313L182 341ZM435 851V671H41L49 642H435V451H93L102 423H896C911 423 921 428 924 439C878 479 801 537 801 537L733 451H556V642H936C950 642 961 647 964 658C918 698 841 756 841 756L774 671H556V808C586 812 594 823 596 838Z"},skins=[]
 for(let side=0;side<4;side++){
@@ -1155,6 +1157,76 @@ for(let side=0;side<4;side++){
 let hoop=add(new T.Mesh(new T.TorusGeometry(.155,.008,6,24),mat(walnut)));hoop.rotation.x=Math.PI/2
 cyl(.154,.154,.008,lightMat,0,.002,0,24)
 const glow=new T.PointLight(0xffa34a,0,1.25);craft.add(glow);glow.position.y=-.03
+air.position.set(lanternSite.x,lanternSite.y,lanternSite.z);
+const beat=(age,start,duration)=>T.MathUtils.smoothstep(age,start,start+duration);
+function lanternMotion(age,t){
+ const lift=beat(age,1.2,1.58),free=Math.max(0,age-2.78),drift=beat(age,2.78,5);
+ const raw=.305+.092*lift+free*.105+.65*free*free/(free+2.5);
+ const height=raw<5?raw:5+3.17*(1-Math.exp(-(raw-5)/3.17));
+ craft.position.set(.22*drift*Math.sin(free*.88),height,.22*drift+2.58*beat(age,4,7));
+ craft.rotation.set(.022*Math.sin(t*1.7),.07+drift*.67,-.087*(1-lift)+.028*Math.sin(t*1.54));
+ return {height,lift,opacity:1-beat(age,16.2,4.6)};
+}
+const lanternGrip=(side,hand)=>craft.localToWorld(V(side*.132,.008,side*hand*.073));
+function lanternPose(age,i,lift){
+ const side=i?1:-1, away=beat(age,3.03,.92);
+ return {
+   side, away, x:-lanternSpots[i]+side*.102*away, z:.028+.073*away,
+   yaw:-side*(1.18-.68*away), pitch:.081*(1-lift)-.29*beat(age,2.6,2.25),
+   hold:1-beat(age,2.78,.66), step:age>3.1&&age<3.86,
+ };
+}
+if(map){
+  air.visible=true;
+  air.userData.moving=true;
+  craft.name='元宵天燈';
+  craft.userData.gardenAction='lantern';
+  craft.remove(glow);
+  setRoot(scene);
+  const lot=root.parent;
+  let age=-1,dateCheck=0;
+  const sections=craft.children.filter(m=>m.isMesh);
+  for(const m of sections)m.material=m.material.clone();
+  function paint(t,dt){
+    if(t>=dateCheck){air.visible=lanternPhase();dateCheck=t+1}
+    if(!air.visible)return;
+    const ready=globalThis.__life?.()?.walkers.filter(w=>w.vis?.g===lot&&w.vis.G.gardenAction==='lantern'&&w.vis.phase==='stay');
+    if(age<0&&ready?.length===2)age=0;
+    if(age<0){
+      lanternMotion(0,t);
+      return;
+    }
+    age+=Math.min(dt,.07);
+    let {opacity}=lanternMotion(age,t);
+    if(age>=22.4){
+      lanternMotion(0,t);
+      opacity=beat(age,22.4,.8);
+    }
+    for(const m of sections){
+      m.material.transparent=opacity<1;
+      m.material.opacity=opacity;
+      m.material.depthWrite=opacity>=1;
+    }
+    craft.visible=opacity>0;
+    if(age>=23.2&&ready?.length!==2)age=-1;
+  }
+  lot.userData.yard={
+    lanternAvailable:()=>age<0&&lanternPhase(),
+    lanternPose:i=>{
+      if(age<0)return null;
+      const pose=lanternPose(age,i,beat(age,1.2,1.58));
+      return {...pose,
+        canLeave:age>=4,
+        point:air.localToWorld(V(pose.x,0,pose.z)),
+        yaw:lot.rotation.y+air.rotation.y+pose.yaw,
+        hold:pose.hold*beat(age,0,.4),
+        grip:hand=>lanternGrip(pose.side,hand),
+      };
+    },
+  };
+  lanternMotion(0,0);
+  fly=paint;
+}else{
 const soft=new T.PointLight(0xffd8af,1.17,2.4);soft.position.set(.25,1.08,.96);air.add(soft)
 const pair=[Cast.makeMayor({newYear:true,christmas:false}),Cast.makeAvery({newYear:true,christmas:false,newYearHeadwear:'clip'})]
 pair.forEach(p=>air.add(p.obj));setRoot(scene)
@@ -1173,27 +1245,25 @@ let tracked=0
 const baseCam=V(-.47,.61,-3.61)
 
 fly=(t,dt)=>{
- if(sendAt!==null&&t-sendAt>22&&mode===5){view(5);sendAt=null;follow=0;info.textContent="再點放天燈，一起許願"}
- let a=sendAt===null?0:Math.max(0,t-sendAt),s=(x,d)=>T.MathUtils.smoothstep(a,x,x+d),lift=s(1.2,1.58),free=Math.max(0,a-2.78),drift=s(2.78,5)
- let raw=.305+.092*lift+free*.105+.65*free*free/(free+2.5)
- let height=raw<5?raw:5+3.17*(1-Math.exp(-(raw-5)/3.17))
- air.position.set(0,.065,-1.91)
- craft.position.set(.22*drift*Math.sin(free*.88),height,.22*drift+2.58*s(4,7))
- craft.rotation.set(.022*Math.sin(t*1.7),.07+drift*.67,-.087*(1-lift)+.028*Math.sin(t*1.54))
- let opacity=1-s(16.2,4.6)
+ if(sendAt===null)return;
+ const elapsed=Math.max(0,t-sendAt), a=Math.max(0,elapsed-2.4);
+ const enter=T.MathUtils.smoothstep(elapsed,0,2.4);
+ const s=(x,d)=>beat(a,x,d);
+ const leave=s(22,3.3);
+ const {height,lift,opacity}=lanternMotion(a,t);
  craft.visible=opacity>0
  craft.traverse(m=>{if(m.isMesh)m.material.opacity=opacity})
  glow.intensity=(.049+.095*s(.25,1.3))*(night?1:.4)
  skins.forEach(m=>m.emissiveIntensity=(night?.79:.25)+.29*s(.1,1.4)+.025*Math.sin(t*6))
  for(let i=0;i<2;i++){
- let side=i?1:-1,p=pair[i],away=s(3.03,.92)
- p.obj.position.set(side*((i?.311:.342)+.102*away),0,.028+.073*away)
- p.obj.rotation.y=-side*(1.18-.68*away)
- p.anim(dt,{ph:t*8,walk:a>3.1&&a<3.86,face:away>.15?'laugh':'smile'})
- p.bowBody.rotation.x=.081*(1-lift)-.29*s(2.6,2.25)
- for(let hand of [-1,1])p.holdHand(hand,craft.localToWorld(V(side*.132,.008,side*hand*.073)),1-s(2.78,.66))
+ const p=pair[i],pose=lanternPose(a,i,lift),{side,away}=pose;
+ p.obj.position.set(pose.x+side*(.56*(1-enter)+.458*leave),0,pose.z-.62*(1-enter)-.693*leave)
+ p.obj.rotation.y=pose.yaw+side*2.05*leave
+ p.anim(dt,{ph:t*8,walk:enter<1||pose.step||leave>0&&leave<1,face:away>.15?'laugh':'smile'})
+ p.bowBody.rotation.x=pose.pitch
+ for(let hand of [-1,1])p.holdHand(hand,lanternGrip(side,hand),enter*pose.hold)
  }
- const tracking=mode===5&&sendAt!==null
+ const tracking=mode===5&&!lanternFinished
  heavens.visible=tracking&&night
  if(!tracking){scene.background=null;tracked=0;return}
  if(lastSky!==night){
@@ -1210,13 +1280,23 @@ fly=(t,dt)=>{
  const park=s(5,8),tilt=s(12,6),eye=focus.clone().add(offset)
  eye.lerp(V(-1.65,4.55,-13.15),park)
  focus.lerp(V(-.24,6.35+.92*tilt,-4.61),park)
+ const returning=s(18,4.2);
+ eye.lerp(V(-.47,1.22,-5.47),returning);
+ focus.lerp(V(0,.61,-1.86),returning);
  if(a>3.32){cam.position.copy(eye);ctrl.target.copy(focus);ctrl.maxPolarAngle=2.35;ctrl.update();tracked=1}
+ if(leave>=1){
+   lanternFinished=true;
+   info.textContent="天燈飛走了";
+ }
+}
+lanternHome=()=>{air.visible=true;lanternFinished=false;
+}
 }
 }
 press=(i,ray)=>{
  if(i>=0&&i!==5){ctrl.maxPolarAngle=1.51;scene.background=null}
- if(i===-1&&yuan&&mode===5){view(5);i=5}
- if(i===5&&yuan){ctrl.maxPolarAngle=2.35;sendAt=performance.now()/1000;follow=0;info.textContent='市長與 Avery 放天燈 · 再點重播'}
+ if(i===-1&&yuan&&mode===5)i=5;
+ if(i===5&&yuan&&(sendAt===null||lanternFinished)){lanternHome();ctrl.maxPolarAngle=2.35;sendAt=performance.now()/1000;follow=0;info.textContent='市長與 Avery 放天燈';}
  else if(i>=0)info.textContent='拖曳旋轉 · 雙指縮放'
 }
 

@@ -1007,7 +1007,7 @@ const host=Cast.makeMayor({newYear:true,countdown:false,christmas:false}),kid=Ca
 const show=new T.Group();scene.add(show);show.add(host.obj,kid.obj);show.visible=false;show.traverse(m=>m.castShadow=false)
 host.obj.rotation.y=1.52;kid.obj.rotation.y=-1.25
 const gift=new T.Group();show.add(gift);setRoot(gift);rbox(.069,.103,.012,'#cc3023',0,-.052,0,.005);sphere(.018,gold,0,.008,.008).scale.z=.2;rbox(.06,.005,.004,gold,0,.033,.008,0);setRoot(scene)
-let start=0,prior=0
+let start=0,prior=0, greeting=null, queuedGreeting=null
 const gz=g.vipPlaza.stay[0].at[1]+(lv>=4?.19:.10)
 const avery=Cast.makeAvery({newYear:true,newYearHeadwear:'clip'}),pair=[Cast.spawnDoll({kind:'阿姨'}),Cast.spawnDoll({kind:'叔叔'})]
 show.add(avery.obj,...pair.map(p=>p.obj));show.traverse(m=>m.castShadow=false)
@@ -1023,25 +1023,38 @@ let y=rig.arm.position.y,sign=Math.sign(rig.arm.position.x)
 Cast.aimResidentHand(rig,V(.018*sign,y-.05+.018*sign,.145),k)}
 }
 function give(t){
-if(!show.visible)return
+if(!greeting)return
 let dt=Math.min(.065,Math.max(0,t-prior));prior=t
-let a=(t-start)%(mode===8?6:10.8),s=(x,d)=>T.MathUtils.smoothstep(a,x,x+d),pulse=(x,d)=>Math.sin(Math.PI*s(x,d))
-let friend=mode===7?avery:kid
-for(let p of [host,kid,avery,...pair])p.obj.visible=mode===8?pair.includes(p):p===host||p===friend
+const kind=greeting, end=kind===8?8.8:14;
+let a=Math.max(0,t-start-1.6),s=(x,d)=>T.MathUtils.smoothstep(a,x,x+d),pulse=(x,d)=>Math.sin(Math.PI*s(x,d))
+const arrival=T.MathUtils.smoothstep(t-start,0,1.6), exit=s(kind===8?5.5:10.4,2.2);
+const friend=kind===7?avery:kid;
+for(let p of [host,kid,avery,...pair])p.obj.visible=kind===8?pair.includes(p):p===host||p===friend
 gift.visible=false
-if(mode===8){
-pair.forEach((p,i)=>{let k=s(.4+.16*i,.55)-s(3.07+.15*i,.45);p.obj.position.set(g.vipPlaza.stay[i].at[0],0,g.vipPlaza.stay[i].at[1]);p.obj.rotation.y=i?-1.16:1.16;p.anim(dt,{ph:0,act:k?'stand':'chat'});salute(p,k,pulse(1+i*.14,.78)+pulse(1.99+.14*i,.78))});return}
-host.obj.traverse(o=>{if(o.userData.ball)o.visible=mode!==7})
-if(mode===7){
+if(a>=end){
+ if(queuedGreeting){
+   greeting=queuedGreeting;
+   queuedGreeting=null;
+   start=t;
+ }else if(![5,7,8].includes(mode)){
+   greeting=null;
+   show.visible=false;
+ }
+ return;
+}
+if(kind===8){
+pair.forEach((p,i)=>{let k=s(.4+.16*i,.55)-s(3.07+.15*i,.45);p.obj.position.set(g.vipPlaza.stay[i].at[0]+(i?1:-1)*.82*(1-arrival+exit),0,g.vipPlaza.stay[i].at[1]+.30*(1-arrival+exit));p.obj.rotation.y=(i?-1:1)*(1.16-3.1*exit);p.anim(dt,{ph:t*10,walk:arrival<1||exit>0&&exit<1,act:k?'stand':'chat'});salute(p,k,pulse(1+i*.14,.78)+pulse(1.99+.14*i,.78))});return}
+host.obj.traverse(o=>{if(o.userData.ball)o.visible=kind!==7})
+if(kind===7){
  const enter=s(.1,1.28),close=s(4.02,.77)-s(6.57,.65),leave=s(8.68,1.15)
  const wave=s(7.84,.5)-s(8.6,.4),turn=s(8.19,.94)
- host.obj.position.set(-.21+.055*close,0,gz)
- host.obj.rotation.y=1.29+.16*close
- avery.obj.position.set(.59-.37*enter-.064*close+.37*leave,0,gz)
- avery.obj.rotation.y=-1.35+.12*enter-.21*close+2.61*(turn-s(9.79,.99))
+ host.obj.position.set(-.21+.055*close-.78*(1-arrival+exit),0,gz+.37*(1-arrival+exit))
+ host.obj.rotation.y=1.29+.16*close-2.44*exit
+ avery.obj.position.set(.59-.37*enter-.064*close+.37*leave+.72*(1-arrival+exit),0,gz+.35*(1-arrival+exit))
+ avery.obj.rotation.y=-1.35+.12*enter-.21*close+2.61*turn
  const moving=close>0&&close<1
- host.anim(dt,{ph:a*9,walk:moving,stride:.32,wave:wave>.35,face:'smile'})
- avery.anim(dt,{ph:a*10,walk:moving||enter<1||leave>0,stride:moving?.34:.8,face:a>5.83?'laugh':'smile'})
+ host.anim(dt,{ph:a*9,walk:moving||arrival<1||exit>0&&exit<1,stride:moving?.32:.8,wave:wave>.35,face:'smile'})
+ avery.anim(dt,{ph:a*10,walk:moving||arrival<1||enter>0&&enter<1||leave>0&&leave<1||exit>0&&exit<1,stride:moving?.34:.8,face:a>5.83?'laugh':'smile'})
  const thanks=pulse(7.23,.77)
  function clasp(p,h,k,n){
  p.bowBody.rotation.x=.19*n
@@ -1066,10 +1079,10 @@ if(mode===7){
  return
 }
 let near=s(.18,1)-s(8.45,1.45),closer=s(3.64,.8)-s(7.38,.86),step=(near>0&&near<1)||(closer>0&&closer<1)
-host.obj.position.set(-.18+.061*closer,0,gz);host.obj.rotation.y=1.37+.15*closer
-friend.obj.position.set(.50-.285*near-.098*closer,mode===7?.065*pulse(7.42,.50):0,gz);friend.obj.rotation.y=-1.28+1.14*s(8.10,.52)
-host.anim(dt,{ph:t*10,walk:closer>0&&closer<1,wave:a>8.45&&a<10.3})
-friend.anim(dt,{ph:t*11,walk:step,wave:mode===7&&a>8.25&&a<10})
+host.obj.position.set(-.18+.061*closer-.77*(1-arrival+exit),0,gz+.37*(1-arrival+exit));host.obj.rotation.y=1.37+.15*closer-2.43*exit
+friend.obj.position.set(.50-.285*near-.098*closer+.72*(1-arrival+exit),0,gz+.34*(1-arrival+exit));friend.obj.rotation.y=-1.28+2.6*s(8.10,.52)
+host.anim(dt,{ph:t*10,walk:closer>0&&closer<1||arrival<1||exit>0&&exit<1,wave:a>8.45&&a<10.3})
+friend.anim(dt,{ph:t*11,walk:step||arrival<1||exit>0&&exit<1})
 salute(friend,s(1,.4)-s(2.46,.48),pulse(1.45,.91)+pulse(6.44,.78))
 salute(host,s(2.05,.47)-s(3.37,.48),pulse(2.47,.82))
 if(a<3.9||a>8.27)return
@@ -1342,17 +1355,21 @@ setRoot(scene);changeVerse(0)
 }
 
 let mode=0,night=false,buttons=document.querySelectorAll('button')
-function view(i){
+function view(i,play=false){
+if(play&&[5,7,8].includes(i)){
+ if(greeting&&performance.now()/1000-start<15.6)queuedGreeting=i;
+ else{greeting=i;start=performance.now()/1000;show.visible=true}
+}
 if(i===4){night=!night;document.body.classList.toggle('dark',night);sky.intensity=night?.75:1.8;sun.intensity=night?.35:2;sky.color.set(night?0x97b7ff:0xfffaff);lights.emissiveIntensity=night?3:.2;paper.emissiveIntensity=night?1.9:.12;wash.intensity=night?2.2:0;pink.intensity=night?1.1:0;milk.emissiveIntensity=night?1.6:.1;lamps.forEach(l=>l.intensity=night?1:0);buttons[4].textContent=night?'白天':'夜景';i=mode}
 if(i===9){if(!villaView)createHome();villaView.userData.lights[0].intensity=night?.84:1.9;villaView.userData.lights[1].intensity=night?.49:2}
 document.querySelector('h2').textContent=i===9?'市長家・星光迎春':'市政廳・桃花迎春'
-scene.children.forEach(m=>{if(m.userData.fountain)m.visible=i!==2});show.visible=[5,7,8].includes(i);if(i!==6&&mode===6)stamp=-20;if(show.visible)start=performance.now()/1000;mode=i;routes.visible=i===3;buttons.forEach((b,k)=>b.classList.toggle('on',k===i||k===4&&night))
-let [x,y,z,dx,dy,dz]=[[0,[1,1.36,1.49,1.65,1.85][lv-1],0,-2.8,7,lv===5?18.8:15.6],[tx,sc*1.28,tz,-2.1*sc,1.7*sc,6.3*sc],[0,ey*.69,ez,0,.48,ex*5.5+1.5],[0,0,.35,0,19,.25],null,[0,.238,gz,.08,.53,1.92],[mx,.445,mz,0,.33,2.54],[0,.26,gz,.08,.5,1.98],[0,.25,g.vipPlaza.stay[0].at[1],0,.49,2.61],[-.18,.60,.05,0,.26,3.82],[kx,ks*.53,kz,(lv===3?-.33:.85)*ks,.85*ks,ks*2.5]][i]
+scene.children.forEach(m=>{if(m.userData.fountain)m.visible=i!==2});if(i!==6&&mode===6)stamp=-20;mode=i;routes.visible=i===3;buttons.forEach((b,k)=>b.classList.toggle('on',k===i||k===4&&night))
+let [x,y,z,dx,dy,dz]=[[0,[1,1.36,1.49,1.65,1.85][lv-1],0,-2.8,7,lv===5?18.8:15.6],[tx,sc*1.28,tz,-2.1*sc,1.7*sc,6.3*sc],[0,ey*.69,ez,0,.48,ex*5.5+1.5],[0,0,.35,0,19,.25],null,[0,.28,gz+.15,.08,.96,2.65],[mx,.445,mz,0,.33,2.54],[0,.30,gz+.15,.08,.94,2.65],[0,.25,g.vipPlaza.stay[0].at[1],0,.49,2.61],[-.18,.60,.05,0,.26,3.82],[kx,ks*.53,kz,(lv===3?-.33:.85)*ks,.85*ks,ks*2.5]][i]
 ctrl.target.set(x,y,z);cam.position.copy(ctrl.target).addScaledVector(V(dx,dy,dz),Math.max(1,.81/cam.aspect));ctrl.update()
 info.textContent=i===9?""+verses[verseIndex].join("／"):i===6?"點郵筒收賀卡 · 再點換一句祝福":i===7?"Avery 拜年領紅包":i===8?"居民相互拜年":i===5?'市長發紅包 · 小朋友鞠躬拜年':i===3?'青色 ‧ 進出市政廳　紫色 ‧ 長椅、會面與散步':'拖曳旋轉　雙指縮放　點桃花樹落花'
 }
-buttons.forEach((b,i)=>b.onclick=()=>{view(i);if(i===6)openMail(performance.now()/1000)})
-onresize=()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();view(mode)};onresize();if(location.hash==="#avery")view(7)
+buttons.forEach((b,i)=>b.onclick=()=>{view(i,true);if(i===6)openMail(performance.now()/1000)})
+onresize=()=>{renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();view(mode)};onresize();if(location.hash==="#avery")view(7,true)
 let drop=-9,down,fall=Array.from({length:45},()=>{let m=sphere(.037,'#ffb4bc',0,0,0);m.scale.y=.22;return m})
 cv.onpointerdown=e=>down=[e.clientX,e.clientY]
 cv.onpointerup=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);if(mode===9){changeVerse(0);info.textContent=""+verses[verseIndex].join("／");return}if(ray.intersectObject(post,true).length){view(6);openMail(performance.now()/1000);return}if(ray.intersectObject(peach,true).length)drop=performance.now()/1000}
