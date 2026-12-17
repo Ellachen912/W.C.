@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan30';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan31';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -206,7 +206,7 @@ export function createVisits(o){
   /* 12-17 家長 17:53：進建築裡面（看不到）的動作，除了市長辦公（startSolo）和市長的家，全部取消（pairGroups 裡的 G.inside 判斷）。 */
   const VIP_OFF=new Set(['boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
-    return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
+    return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor'&&B[pid].t!=='hall')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   /* ---------- 12-17 家長：區域連續互動 ----------
      附近（同一棟＋隔壁一圈）優先、附近的特殊優先、附近只剩一般就做一般（vip_plan.js 的 chooseNear）。
      同一棟最多連做 3 個、同一區（data.js 的 zone）最多 4 個或約 90 秒，之後換地方；最近 3 個做過的不算。 */
