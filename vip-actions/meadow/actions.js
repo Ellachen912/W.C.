@@ -1,5 +1,5 @@
 import {Texture,$,main,scene,cam,gl,ctl,sin,cos,PI,V,ease,group,oval,flower,A,M,box,cyl,ring} from './runtime.js'
-const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳喝飲料','草地野餐','木星旅行'],ids=['mayor','avery','paint','read','drink','picnic','jupiter'],dur=[14,14,26,16,14,46.5,21]
+const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳點心','草地野餐','木星旅行'],ids=['mayor','avery','paint','read','drink','picnic','jupiter'],dur=[14,14,26,16,20,46.5,21]
 const border=scene.children.filter(o=>!o.isLight&&Math.hypot(o.position.x,o.position.z)>.94)
 function clearView(){for(let o of border)o.visible=o.position.y<.25&&o.position.dot(cam.position)<.54}
 ctl.addEventListener('change',clearView)
@@ -151,6 +151,7 @@ function visitor(t){
  berry.scale.setScalar(Math.max(0,1-.3*F(36.17,36.32)-.32*F(37.14,37.3)-.38*F(38,38.14)))
 }
 
+const benchBiscuits=[biscuit(snack),biscuit(snack)]
 const cookies=[biscuit(picnic),biscuit(picnic)]
 for(let p of [M,A]){p.hips=p.r.legs.map(l=>l.position.clone());scene.add(p.obj);p.sh=oval(scene,0x92b76d,0,.002,0,.12,.002,.067);p.s=p===A?.448:.56}
 let mode=0,t=0,paused=false,slow=false,view=0
@@ -298,7 +299,7 @@ if(mode===6){
  if(ground){phase('一起跳起來',.64,'鋪好野餐墊',1.56,'走到墊子上',4.6,'坐下',6.4,'一起吃餅乾',13.94,'好吃嗎？',15.5,'拿三明治',17,'一起吃三明治',22.6,'相視微笑',24,'拿起飲料',25.7,'一起舉杯',27.4,'喝飲料',30.8,'放下杯子',32,'點頭微笑',33.6,'小鳥飛來了',35.9,'偷吃一顆草莓',38.36,'市長笑了',39.4,'小鳥飛走了',42.35,'起身',44.4,'跳起收拾',45.9,'完成')
  visitor(t);mat.scale.setScalar(W(.55,.98,44.94,45.36))}
  else if(read)phase('坐上長凳',2.5,'打開書',4,'一起閱讀',7,'翻一頁',10,'闔上書',11.45,'相視而笑',13.82,'一起起身')
- else phase('坐上長凳',2.25,'拿起飲料',3.5,'喝一口',6,'互看微笑',7.3,'再喝一口',9.55,'點頭微笑',11.6,'一起起身')
+ else phase('坐上長凳',2.25,'拿起飲料和餅乾',3.4,'喝一口',5.48,'咬一口',7.6,'再喝一口',9.68,'再咬一口',11.8,'喝最後一口',13.88,'吃完餅乾',15.95,'相視微笑',16.56,'好吃，點點頭',17.8,'一起起身')
  for(let [j,p] of [M,A].entries()){
  let d=j?-1:1,s=ground?W(4.52,6.18,42.35,44.23):W(.28,2.2,D-2.28,D-.28)
  p.obj.rotation.y=ground?d*.32*s:0;p.obj.position.z=.2-.174*s
@@ -342,11 +343,22 @@ if(mode===6){
   food.rotation.set(-.63*lift,-d*.52*(1-pick),.17*d*(1-pick))
   food.scale.setScalar(1-.18*pick-.19*F(18,18.24)-.23*F(20,20.26)-.4*F(21.72,21.96))
  }
- let cup=ground?cups[j]:benchCups[j],grip=ground?L(24.25,25.26,30.48,31.59):L(2.25,3.24,10.63,11.43)
- let sip=ground?L(27.13,28.02,29.68,30.48):L(3.38,4.24,5.24,5.99)+L(7.12,7.99,8.89,9.53)
+ let cup=ground?cups[j]:benchCups[j],grip=ground?L(24.25,25.26,30.48,31.59):L(2.25,3.24,16.33,17.48)
+ let sip=ground?L(27.13,28.02,29.68,30.48):L(3.38,4.1,4.81,5.42)+L(7.58,8.3,9.01,9.62)+L(11.78,12.5,13.21,13.82)
  const toast=ground?L(25.23,25.98,26.62,27.18):0
- if(!ground)head.rotation.y=d*.81*L(5.74,6.18,6.83,7.26)
- head.rotation.x+=.132*sip+nod(ground?32:9.57)
+ if(!ground){
+   const cookie=benchBiscuits[j],bite=L(5.48,6.18,6.65,7.36)+L(9.68,10.38,10.85,11.56)+L(13.88,14.58,15.05,15.76)
+   const chew=L(6.5,6.72,7.25,7.52)+L(10.7,10.92,11.45,11.72)+L(14.9,15.12,15.75,16.05)
+   head.rotation.y=d*.81*L(15.81,16.38,17.1,17.69)
+   head.rotation.x+=.24*bite+.035*sin(15*u)*chew
+   hand(p,j,d*(.152-.111*bite),.363+.166*bite,.142+.046*bite,L(2.25,3.24,15.26,16.03))
+   const lip=head.localToWorld(V(.014*d,j?-.067:-.094,.243))
+   cookie.position.copy(palm(p,j)).add(V(-d*.011,.021,.009)).lerp(lip,.38*bite)
+   cookie.rotation.z=-d*1.32
+   cookie.scale.setScalar((j?.84:1)*F(2.36,3.08))
+   cookie.children.forEach((o,n)=>o.visible=u<6.44+Math.floor(n/3)*4.2)
+ }
+ head.rotation.x+=.132*sip+nod(ground?32:16.36)
  let reach=ground?L(23.84,24.45,30.97,31.97):grip
  if(reach>0){
    hand(p,1-j,-d*(.15-.061*sip-.123*toast),.323+.078*sip+.146*toast,.153+.031*sip,reach)
