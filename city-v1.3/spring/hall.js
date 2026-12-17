@@ -1378,8 +1378,12 @@ function frame(ms){let t=ms/1000;mailTick(t);give(t);anims.forEach(f=>f(t));fall
 scene.children.slice().forEach(m=>{if(map&&m.isLight)scene.remove(m)})
 if(map){
  root.add(scene);scene.traverse(m=>{if(m.isMesh)m.castShadow=false})
+ /* 12-17 家長：郵筒收賀卡搬進城裡：市長和 Avery 走到郵筒前時，城裡呼叫 mail.open()，郵筒打開、賀卡跳出（照新春場景 openMail／mailTick） */
+ let mailT=0;stamp=-20;
+ if(root.parent)root.parent.userData.mail={open:()=>openMail(mailT)};
  update((t,dt)=>{
  night=(globalThis.__wcNight||0)>.4
+ mailT=t;mailTick(t)
  anims.forEach(f=>f(t))
  })
  return Promise.all([])

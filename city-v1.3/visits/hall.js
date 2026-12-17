@@ -38,13 +38,20 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
      動作、時間、座標都照新春場景 spring/hall.js 的「Avery 拜年領紅包」搬過來：站位 x -.155／.156、z＝meeting[0] z＋(Lv4 以上 .19，否則 .10) */
   const gz=a[1]+(lv>=4?.19:.10);
   const cny={
-    vipRedEnvelope:{...plaza,pool:'festival',sync:true,fixed:true,who:['市長','Avery'],max:2,sec:[15,16],
+    vipRedEnvelope:{...plaza,pool:'festival',sync:true,fixed:true,byRole:true,who:['市長','Avery'],max:2,sec:[15,16],
       stay:[{at:[-.155,gz],act:'nyGive',face:[.156,gz]},{at:[.156,gz],act:'nyGet',face:[-.155,gz]}]},
   };
   /* 12-17 家長：新春場景「市長發紅包 · 小朋友鞠躬拜年」搬進城裡：市長站 x -.18，叫附近一位居民小朋友走到 x .215（同一條 z），兩人互相拜年、市長遞紅包、小朋友雙手接；時間照新春場景 give() 的 kind 5。
      城裡市長和 Avery 一起出門，所以 Avery 站在市長後面看（新春場景裡這段沒有 Avery）。附近沒有小朋友就不會選這組。 */
-  cny.vipRedKid={...plaza,pool:'festival',fixed:true,kidGift:true,who:['市長','Avery'],max:2,sec:[18,20],
+  cny.vipRedKid={...plaza,pool:'festival',fixed:true,kidGift:true,byRole:true,who:['市長','Avery'],max:2,sec:[18,20],
     stay:[{at:[-.18,gz],act:'stand',face:[.215,gz]},{at:[-.36,gz+.26],act:'look',face:[.02,gz]}]};
+  /* 12-17 家長：郵筒收賀卡（新春場景按鈕「郵筒」）：市長和 Avery 走到郵筒前，郵筒打開、賀卡跳出來（郵筒的動畫在 spring/hall.js 的 mail.open） */
+  { const [mx,mz]=[[1.23,2.25],[1.62,2.38],[1.52,2.39],[1.33,2.46],[1.51,2.72]][lv-1], r=-.34, fx=Math.sin(r), fz=Math.cos(r), px=Math.cos(r), pz=-Math.sin(r), cx=mx+fx*.5, cz=mz+fz*.5;
+    cny.vipMail={...plaza,pool:'festival',sync:true,fixed:true,mail:true,who:['市長','Avery'],max:2,sec:[12,12],
+      stay:[{at:[cx-px*.13,cz-pz*.13],act:'look',face:[mx,mz]},{at:[cx+px*.13,cz+pz*.13],act:'look',face:[mx,mz]}]}; }
+  /* 12-17 家長：居民相互拜年（新春場景按鈕「居民拜年」）：兩位居民在市政廳門口面對面，雙手抱拳鞠躬拜年，再聊天（時間照新春場景 kind 8） */
+  cny.nyResidents={...plaza,nyBow:true,who:'*',no:['市長','Avery','郵差','公車司機'],max:2,sec:[12,16],
+    stay:[{at:a,act:'chat',face:b},{at:b,act:'chat',face:a}]};
   const withCny=g=>activeFestival()==='cny'?{...g,...cny}:g;
   if (!bench) return { get groups() { return withCny(groups); } };
   const { vipBench, ...outdoor } = groups;

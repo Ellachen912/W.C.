@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan13';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan15';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -33,7 +33,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny5':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny4':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny8':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny7':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -100,7 +100,7 @@ export function createVisits(o){
   /* ---------- 排一趟 ---------- */
   function build(w,pid,gname,G,alreadyInside=false){ const g=lotGroup(pid); if(!g||g.userData.visitLoading) return null; g.updateMatrixWorld(true);
     let si=-1, st=null;
-    if(!G.inside&&G.stay&&G.stay.length){ const free=G.stay.map((s,i)=>i).filter(i=>!stayTaken(pid,gname,i)); if(!free.length) return null; si=G.gardenAction==='lantern'?(w.P.avery?1:0):pickA(free); if(!free.includes(si))return null; st=G.stay[si]; }
+    if(!G.inside&&G.stay&&G.stay.length){ const free=G.stay.map((s,i)=>i).filter(i=>!stayTaken(pid,gname,i)); if(!free.length) return null; si=(G.byRole||G.gardenAction==='lantern')?(w.P.avery?1:0):pickA(free.filter(i=>!G.stay[i].act||can(w,G.stay[i].act)).length?free.filter(i=>!G.stay[i].act||can(w,G.stay[i].act)):free);   /* 12-17：市長、Avery 各站自己的位置（第 0 個市長、第 1 個 Avery），不會站到對方的動作位置 */ if(!free.includes(si))return null; st=G.stay[si]; }
     let act=st?st.act||'stand':null, at=st?st.at:null;
     if(st&&!can(w,act)){ if(act==='sit'&&st.stand){ act='stand'; at=st.stand; } else if(act==='look'||act==='stand'){ act=can(w,'look')?act:'stand'; } else return null; }
     const loc=[G.door,...(G.in||[]),...(st?(st.go||[]):[]),...(at?[at]:[])];   /* 12-06：改站著的人也照 go 繞路走（原本直直穿過公園的東西） */
@@ -291,6 +291,9 @@ export function createVisits(o){
     /* 市長和 Avery 一起來：兩個人都到了才開始算時間，一起出來 */
     const mate2=isVip(w)&&walkers.find(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid&&x.vis.gname===v.gname), waitMate=mate2&&mate2.vis.phase==='go';
     if(v.phase==='inside'){ if(v.bedtime){if(night()>.5&&!v.waking)return; goOut(w); return;} if(!waitMate) v.left-=dt; if(v.left<=0) goOut(w); return; }
+    if(v.phase==='stay'&&v.G.script&&!waitMate){   /* 12-17：照新春場景原樣演的段落（新春茶座、望遠鏡）：位置和動作交給那棟建築的 script */
+      const fn=v.g.userData.yard?.script?.[v.G.script];
+      if(fn){ const r=fn(w,dt); if(r==='end'){ if(v.scriptHome){ o3.position.copy(v.scriptHome); P.obj.visible=true; } goOut(w); } else if(!v.scriptHome) v.scriptHome=v.pts[v.pts.length-1].clone(); return; } }
     if(v.phase==='stay'){
       const sit=v.act==='sit', k=sit?(P.sitK!=null?P.sitK:(v.standing?0:1)):0;
       if(v.faceW&&(v.G.gardenAction!=='lantern'||waitMate)) turnTo(o3,Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)+(w.P.nyYaw||0),dt);
@@ -329,6 +332,11 @@ export function createVisits(o){
       if(w.faceForce) ex.face=w.faceForce;
       if(v.meet){ v.inStay=(v.inStay||0)+dt; if(v.inStay<.8){ ex.act='stand'; v.left=Math.max(v.left,2.4); } }   /* 握手的居民：先轉身面向市長，再伸手 */
       let waitGuest=false;
+      if(v.G.mail&&P.mayor&&!waitMate&&!v.mailed){ v.mailed=1; v.g.userData.mail?.open?.(); }
+      if(v.G.nyBow){ const mate=active().find(x=>x!==w&&x.vis.pid===v.pid&&x.vis.gname===v.gname&&x.vis.phase==='stay');
+        if(mate){ v.nyA=(v.nyA||0)+dt; if(v.nyA<8.8){ v.left=Math.max(v.left,1); const i=v.si||0, s=(x,d)=>THREE.MathUtils.smoothstep(v.nyA,x,x+d), pulse=(x,d)=>Math.sin(Math.PI*s(x,d));
+            const kk=s(.4+.16*i,.55)-s(3.07+.15*i,.45); ex.act=kk?'stand':'chat'; AFTER_BOW.push({w,k:kk,nod:pulse(1+i*.14,.78)+pulse(1.99+.14*i,.78)}); } }
+        else ex.act='stand'; }
       if(v.G.kidGift&&P.mayor&&!waitMate){ const gw=v.guest, gv=gw&&gw.vis&&gw.vis.meet===w?gw.vis:null;
         if(!gw&&!o.rain()&&(v.recT=(v.recT||0)-dt)<=0){ recruitKid(w); v.tries=(v.tries||0)+1; if(!v.guest&&v.tries>3) v.left=Math.min(v.left,.5); }
         if(gv){ const gp=gw.P.obj.position; ex.look={x:gp.x,z:gp.z};
@@ -438,6 +446,9 @@ export function createVisits(o){
   function showRoutes(on){ routesOn=on==null?!routesOn:!!on; dbgVer=''; drawRoutes(routesOn); return routesOn; }
   function refresh(ver){ if(routesOn&&ver!==dbgVer){ dbgVer=ver; drawRoutes(true); } }
   /* 叫人去這棟：找最近、符合的人，馬上出發（不管機率、晚上） */
+  /* 測試用（12-17）：叫最近的居民去做指定的組（例如 nyResidents） */
+  function sendGroup(pid,gn,n=1){ const B=curB(), file=FILES[B[pid]?.t], L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)), G=L&&L.groups[gn]; if(!G) return 'no group'; const c=lotGroup(pid).position; let k=0;
+    for(const w of walkers.filter(w=>!w.vis&&!isVip(w)&&!w.gone&&fits(G,w,false)).sort((a,b)=>a.P.obj.position.distanceTo(c)-b.P.obj.position.distanceTo(c))){ const vv=build(w,pid,gn,G); if(vv){ w.vis=vv; w.hold=0; w.st=null; if(++k>=n) break; } } return k; }
   function sendTo(pid,pref){ const B=curB(); if(!B[pid]||!FILES[B[pid].t]) return '這棟還沒有路線';
     const g=lotGroup(pid); if(!g) return ''; const c=g.position;
     const list=walkers.filter(w=>!w.vis&&!isVip(w)&&!w.gone).sort((a,b)=>a.P.obj.position.distanceTo(c)-b.P.obj.position.distanceTo(c));
@@ -482,7 +493,11 @@ export function createVisits(o){
   /* 照新春場景 give() kind 5 的時間（a＝演出時間，0 開始）：互相拜年 → 市長抬手拿出紅包 → 遞給小朋友 → 小朋友雙手接 → 小朋友轉身走、市長揮手 */
   const AFTER=[]; let envelope=null;
   function afterReset(){ AFTER.length=0; }
-  function afterWalkers(){ if(!AFTER.length){ if(envelope) envelope.visible=false; return; }
+  const AFTER_BOW=[];
+  function afterBows(){ for(const {w,k,nod} of AFTER_BOW){ const K=w.P; if(!K.d) continue; K.d.body.rotation.x=.24*nod;
+      if(k>0&&K.aimHand) for(const [i,rig] of K.d.armRigs.entries()){ const y=rig.arm.position.y, sign=Math.sign(rig.arm.position.x); K.aimHand(i,new THREE.Vector3(.018*sign,y-.05+.018*sign,.145),k); } }
+    AFTER_BOW.length=0; }
+  function afterWalkers(){ afterBows(); if(!AFTER.length){ if(envelope) envelope.visible=false; return; }
     for(const {host,kid,a} of AFTER){ const H=host.P, K=kid.P, s=(x,d)=>THREE.MathUtils.smoothstep(a,x,x+d), pulse=(x,d)=>Math.sin(Math.PI*s(x,d)), V=(x,y,z)=>new THREE.Vector3(x,y,z);
       /* 靠近一步（市長 .061、小朋友 .098，沿兩人連線）；小朋友最後轉身 */
       const near=s(.18,1)-s(8.45,1.45), closer=s(3.64,.8)-s(7.38,.86);
@@ -541,5 +556,5 @@ export function createVisits(o){
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { startSolo, startPair, startHome, spots, findGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, spots, findGroup, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

@@ -34,18 +34,24 @@ const courtyardGroups=lv=>{
     const march=lv<4?[[1.51,1.71],[1.06,2.31],[.42,2.78],[-.71,2.82],[-1.65,2.59],[-2.15,2.39],[-2.43,2.18]]:[[1.51,1.71],[1.06,2.31],[.55,2.86],[-.14,3.2],[-.91,3.18],[-1.31,3.04]];
     const watch=lv<4?[[1.89,1.74],[1.15,1.95],[.71,2.34],[-.04,2.47],[-.76,2.38]]:[[1.89,1.74],[1.13,1.94],[.78,2.47],[.51,2.86]];
     const lead=[[.7,3.05],[1.62,2.62]], lion=[-.362+sx,2.945+sz];
-    groups.yardLion={...common,pool:'festival',sync:true,fixed:true,gardenAction:'lion',sec:[10,11],stay:[
+    groups.yardLion={...common,pool:'festival',sync:true,fixed:true,byRole:true,gardenAction:'lion',sec:[10,11],stay:[
       {at:[endX,endZ],act:'stand',face:[-.932+sx,2.837+sz],go:[...lead,...march]},
       {at:[.165+sx,3.144+sz],act:'stand',face:lion,go:[...lead,...watch]}]};
   }
   if(lv>=4){
     const z=christmas?teaSite.z:1.935;
-    groups.yardTea={...common,gardenAction:'tea',pool:christmas?'festival':'special',stay:[-.52,.52].map(dx=>{
+    groups.yardTea={...common,gardenAction:'tea',pool:(christmas||festival==='lantern')?'festival':'special',   /* 元宵吃湯圓是元宵專屬 */stay:[-.52,.52].map(dx=>{
       const x=teaSite.x+dx, stand=[x,z+.295];
       return {at:[x,z-.065],act:'sit',...(festival==='lantern'?{}:{treat:christmas?'gingerbread':'tea'}),
         seat:.32,face:[teaSite.x,z],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
     })};
   }
+  /* 12-17 家長：春節（不是元宵）的茶座照新春場景 teaTime 原樣演 23 秒（喝茶、吃桃花糕、Avery 起身拿點心遞給市長、再回座），由 spring/mayor.js 的 yard.script.teaCny 接手位置和動作 */
+  if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};
+  /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */
+  if(lv>=5&&!christmas) groups.yardScope={who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],pool:'special',script:'scope',sync:true,byRole:true,fixed:true,sec:[16,16],
+    stay:[{at:[0,.80],act:'stand',face:[0,.2],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[0,.8]]},
+          {at:[-.24,.76],act:'waitdoor',face:[-.24,2.76],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[-.24,.76]]}]};
   return groups;
 };
 const withYard=(lv,base)=>({ get groups(){

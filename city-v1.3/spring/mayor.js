@@ -1896,6 +1896,61 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
    group.userData.gardenAction=action;
    group.userData.moving=true;
  }
+ /* 12-17 家長：新春茶座（春節）、Lv5 望遠鏡照新春場景原樣演，演員換成城裡的市長和 Avery（visit.js 在他們到齊後每格呼叫，回傳 'end' 就出門）。
+    位置、角度、手、道具全部照 teaTime／scope 段落的數字；道具位置放進 cityPend（tick 之後才套用）。 */
+ const wq=new T.Quaternion(),we=new T.Euler();
+ const cplace=(P,par,x,y,z,yaw)=>{par.updateWorldMatrix(true,false);const p=par.localToWorld(V(x,y,z));P.obj.parent.worldToLocal(p);P.obj.position.copy(p);par.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');P.obj.rotation.set(0,yaw+we.y,0);P.obj.updateMatrixWorld(true)};
+ const clk={teaCny:0,scope:0};
+ yard.script={
+  teaCny:(w,dt)=>{
+   const P=w.P,child=!!P.avery;
+   if(!child)clk.teaCny+=dt;
+   const u=Math.min(clk.teaCny+1.21,23),up=(x,d)=>T.MathUtils.smoothstep(u,x,x+d);
+   if(clk.teaCny+1.21>=23.6){ if(!child)setTimeout(()=>clk.teaCny=0); return 'end'; }
+   const sip=up(2.42,1.06)-up(4.73,1.1),eat=up(5.99,1.14)-up(7.68,.82);
+   const pass=up(13.67,.98)-up(15.17,.82),take=up(14.67,.46);
+   const side=child?1:-1,walkIn=1-up(0,1.21);
+   const down=up(1.22,.98)*(1-up(21.8,1.2))-(child?up(9.6,.96)-up(20.15,1.05):0);
+   const leave=child?up(10.54,3.02)-up(16.95,3.18):0;
+   const walkBack=up(16.36,.95),turn=up(12.6,.94)-up(16.36,.95),step=1-down;
+   let px=side*(.513-.038*step),pz=-.065+.209*step+.335*walkIn,angle=-side*(1.34+1.62*walkIn);
+   if(child){px-=.872*leave;pz+=.112*leave+.268*Math.sin(Math.PI*leave);angle-=.2*up(10.5,.56)+1.17*turn;angle+=3.02*walkBack-2.82*up(19.42,.82)}
+   else angle-=.94*(up(11,2.45)-up(17.15,1.95));
+   const walking=walkIn>.001||leave>.001&&leave<.999,h=child?.8:1,nibbleMood=u>15.55&&u<17.22;
+   cplace(P,tea,px,.028+(.211-.128*h)*down+.031*Math.sin(Math.PI*down),pz,angle);
+   P.anim(dt,{sit:down>.5,walk:walking,ph:u*10,face:pass>.3||nibbleMood?'laugh':'smile'});
+   if(P.bowBody)P.bowBody.rotation.x=.16*Math.sin(Math.PI*down)+.08*pass+(child?0:.086*(up(15.35,.24)-up(15.59,.32)));
+   const tray=up(9.12,.45)*(1-take),nibble=up(15.34,.86)-up(16.31,.61),meet=up(13.55,.95)-up(15.15,.69);
+   if(child){ lean(P,1,.043,.245,.103,eat); lean(P,1,.035,.174,.118,tray); }
+   else { lean(P,-1,-.055,.302,.124,sip); lean(P,-1,-.109,.195,.087,pass); lean(P,-1,-.059,.301,.112,nibble); }
+   P.holdHand(side,tea.localToWorld(V(-.484,.294,.081)),meet);
+   const hp=tea.worldToLocal(handPos(P,side));
+   if(child){
+    const mw=globalThis.__life?.()?.walkers.find(x=>x.P.mayor),mp=mw?tea.worldToLocal(handPos(mw.P,-1)):null,k=Math.max(eat,tray);
+    const bs=Math.max(0,1-(up(7.21,.33)-up(8.7,.33))-(up(16.17,.28)-up(21.25,.23)));
+    cityPend.push(()=>{bite.position.copy(V(.219,.349,.059)).lerp(hp,k);bite.position.y+=.017*k;
+     if(mp&&u>=14.67&&u<17.05){bite.position.lerpVectors(hp,mp,take);bite.position.y+=.019}
+     bite.scale.setScalar(bs)});
+   }else cityPend.push(()=>{cup.position.copy(V(-.231,.328,.013)).lerp(hp,sip);cup.position.y+=.017*sip;cup.rotation.z=.35*sip});
+   return true;
+  },
+  scope:(w,dt)=>{
+   const P=w.P;
+   if(P.avery){ P.anim(dt,{act:'waitdoor',walk:false}); return clk.scope>=11.6?'end':true; }
+   clk.scope+=dt;const time=clk.scope;
+   if(time>=11.6){ setTimeout(()=>clk.scope=0); return 'end'; }
+   const emerge=T.MathUtils.smoothstep(time,0,1.4)*(1-T.MathUtils.smoothstep(time,9.9,11.3));
+   const approach=T.MathUtils.smoothstep(time,1.5,2.9)*(1-T.MathUtils.smoothstep(time,8.1,9.8));
+   const pos=roofSpot.clone().lerp(scopeSpot,approach);
+   const u=.012*Math.sin(time*1.3),look=T.MathUtils.smoothstep(time,3,3.85)*(1-T.MathUtils.smoothstep(time,7.3,8.1));
+   cplace(P,scene,pos.x,pos.y-.76*(1-emerge),pos.z,-2.07);
+   P.obj.visible=emerge>0;
+   P.anim(dt,{walk:approach>0&&approach<1,ph:time*11,face:'smile'});
+   if(P.bowBody)P.bowBody.rotation.x=(-.114+u)*look;
+   if(look)for(const s of [-1,1])P.holdHand(s,scene.localToWorld(V(1.374+s*.036,3.46+u,-1.83-s*.063)),look);
+   return true;
+  },
+ };
  yard.advance=(t,dt)=>{
    const active=globalThis.__life?.()?.walkers.some(({vis})=>vis?.phase==='stay'&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&!vis.standing);
    swingWeight=T.MathUtils.damp(swingWeight,active?1:0,5,dt);

@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=plan13';
+import { initLife } from './life.js?v=plan15';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -652,7 +652,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'springYard1':'vipContinuity1')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'springAll1':'mailCity1')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -662,6 +662,8 @@ festivalEntry.style.cssText='position:fixed;top:max(68px,env(safe-area-inset-top
 festivalEntry.hidden=true;document.body.append(festivalEntry)
 let springPid=null
 function showSpring(pid){
+ /* 12-17 家長：新春按鈕全部拿掉，春節元宵的動作都在城裡自己發生 */
+ festivalEntry.hidden=true;springPid=null;return
  const rec=pid&&curB()[pid],ok=!!(rec&&springNow()&&seasonalKit&&['hall','mayor','plaza'].includes(rec.t))
  if(!ok){springPid=null;festivalEntry.hidden=true;return}
  if(springPid===pid)return
@@ -718,7 +720,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=springYard1').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=springAll1').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
