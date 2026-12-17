@@ -5,7 +5,7 @@
      vipFeed 餵鳥（一般，每個站點都有）：Avery 餵鳥，市長站著拍手看 Avery。
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    以後新增一般動作（吹泡泡、噴泉許願…）就加在 ACTS，站點共用。 */
-import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair2';
+import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair3';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={

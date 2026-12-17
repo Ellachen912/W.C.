@@ -83,10 +83,12 @@ export function installPair(out,ctx){
     if(stageAct===old&&props&&mate?.pairCur!==old){ props.st.visible=false; stageAct=null; }
   }
 
-  /* 長椅點心（家長 12-18 00:28：改用另一個 AI 的新版，分支 vip-meadow-six de3c7a2 的 vip-actions/meadow/actions.js「長凳點心」）：
+  /* 長椅點心（家長 12-18：改用另一個 AI 的新版，分支 vip-meadow-six 8503b06 的 vip-actions/meadow/actions.js「長凳點心」，含錯開節奏、上身輕擺）：
      一手拿飲料、一手拿餅乾，交替喝一口、咬一口三次，吃完互看、點頭微笑。每個人自己做（Avery 晚 0.19 秒），坐下、起身用遊戲原本的坐法。 */
   function snack(t,k){
-    const j=avery?1:0, d=j?-1:1, u=t-j*.19, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
+    const j=avery?1:0, d=j?-1:1, Wt=(a,b,c,e)=>ease(a,b,t)-ease(c,e,t);
+    const delay=.48*Wt(2,3.45,5.1,7.55)+.69*Wt(6.55,8.85,10.46,12.95)+.37*Wt(12.12,13.9,15.15,17.7);   // 8503b06：兩人喝、咬的時間錯開
+    const u=t-(j?.19:0)-(j?1:-.66)*delay, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
     const nod=a=>.25*sin(PI*F(a,a+.68))+.125*sin(PI*F(a+.67,a+1.22));
     const root=out.obj.parent, yaw=out.obj.rotation.y, R=v=>v.applyAxisAngle(V(0,1,0),yaw);
     const toRoot=w=>root.worldToLocal(w), pw=i=>toRoot(rigs[i].palm.getWorldPosition(V()));
@@ -104,7 +106,9 @@ export function installPair(out,ctx){
     const sip=L(3.38,4.1,4.81,5.42)+L(7.58,8.3,9.01,9.62)+L(11.78,12.5,13.21,13.82);
     const bite=L(5.48,6.18,6.65,7.36)+L(9.68,10.38,10.85,11.56)+L(13.88,14.58,15.05,15.76);
     const chew=L(6.5,6.72,7.25,7.52)+L(10.7,10.92,11.45,11.72)+L(14.9,15.12,15.75,16.05);
-    head.rotation.y=d*.81*L(15.81,16.38,17.1,17.69);
+    const sway=L(2.1,3.48,16.7,17.7)*((j?.054:.042)*sin((j?2.17:1.83)*t+j*1.9)+.016*sin(3.26*t+j))*(1-.6*sip);   // 8503b06：上身輕擺
+    body.rotation.z=sway; body.position.x=.26*sin(sway);
+    head.rotation.y=d*.81*L(15.81,16.38,17.1,17.69); head.rotation.z=-.32*sway;
     head.rotation.x+=.24*bite+.035*sin(15*u)*chew;
     poseHand(rigs[j],V(d*(.152-.111*bite),.363+.166*bite,.142+.046*bite),L(2.25,3.24,15.26,16.03),true);
     head.updateMatrixWorld(true); rigs[j].palm.updateMatrixWorld(true);

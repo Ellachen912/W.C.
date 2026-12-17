@@ -11,8 +11,8 @@ import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF } from './vip_plan.js?v=plan45';
-import { makeRedEnvelope } from './vip_common.js?v=pair2';
-import { withStations } from './visits/stations.js?v=st4';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
+import { makeRedEnvelope } from './vip_common.js?v=pair3';
+import { withStations } from './visits/stations.js?v=st5';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
