@@ -58,8 +58,13 @@ export function chooseOrder(cands,{fest,lastKey}={}){
 export const NEAR=8;   // 一格六角形半徑 4.2，相鄰兩棟中心約 7.3：同一棟＋隔壁一圈
 export function chooseNear(cands,{fest,lastKey,recent=[],cur=null}={}){
   const rank=c=>fest?(c.pool==='festival'?0:1):(c.pool==='special'?0:1);
-  const near=cands.filter(c=>c.d<=NEAR&&!recent.includes(c.key)), far=cands.filter(c=>!near.includes(c));
+  /* 12-17 家長 17:54：節慶時間，市長的家、市政廳、市民廣場的動作最優先（節慶動作先），其次才照附近優先 */
   const out=[];
+  if(fest){ const top=cands.filter(c=>FEST_TYPES.has(c.type)&&!recent.includes(c.key));
+    for(const r of [0,1]){ const arr=top.filter(c=>rank(c)===r); while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)*(c.p===cur?2:1)), sum=w.reduce((a,b)=>a+b,0);
+      let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; } out.push(arr.splice(i,1)[0]); } }
+    cands=cands.filter(c=>!out.includes(c)); }
+  const near=cands.filter(c=>c.d<=NEAR&&!recent.includes(c.key)), far=cands.filter(c=>!near.includes(c));
   for(const r of [0,1]) for(const same of [true,false]){ const arr=near.filter(c=>rank(c)===r&&(c.p===cur)===same);   // 同一棟先（家長 12-17：同一棟優先接 2～3 個不同動作）
     while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)), sum=w.reduce((a,b)=>a+b,0);
       let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; } out.push(arr.splice(i,1)[0]); } }

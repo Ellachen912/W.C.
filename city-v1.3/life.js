@@ -14,8 +14,8 @@ import { makeMayor, makeAvery } from './people_vip.js?v=nykid1';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { seenKeys } from './vip_plan.js?v=plan28';
-import { createVisits } from './visit.js?v=plan28';   /* 11-27 A-0：人物進建築 */
+import { seenKeys } from './vip_plan.js?v=plan30';
+import { createVisits } from './visit.js?v=plan30';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -708,6 +708,8 @@ export function initLife(ctx){
       if(startTrip(pid,null,only)){ startState=1; return; } if(++startFail>15) startState=2; return; }
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
     /* 12-17 家長：隨機出現在某個特殊動作的地方（建築門口），先跟 Avery 聊一下，再去做那裡的特殊動作 */
+    /* 12-17 家長：節慶時間一開場就放在市長的家或市政廳附近 */
+    if(activeFestival()){ const fs=sp.filter(q=>['mayor','hall'].includes(curB()[q.p]?.t)); if(fs.length) sp.splice(0,sp.length,...fs); }
     const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=VIS.doorNode(pick.p)||(h.walk&&WALK.nodes[h.walk[4]]), x=nd?nd.x:h.x, z=nd?nd.z:h.z;
     mayor.place(x,z); avery.place(x,z); joinMayor(); duoT=1.2; tripT=1e9; startState=3; startPid=pick.p; startWait=0; return; }
   function startChatThenGo(dt){ startWait+=dt;

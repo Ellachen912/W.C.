@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan28';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan30';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -203,9 +203,10 @@ export function createVisits(o){
   /* ---------- 市長和 Avery 一起去（路線檔裡 who 同時有市長和 Avery、可以 2 人的組） ---------- */
   /* 12-17 家長：市長和 Avery 暫停的動作（在 iPad 上看起來像發呆，或還沒做好）：吃喝店外站著、冰淇淋、站著看建築／看城市、叉腰握手、蹲下餵鳥。
      要恢復就從這裡拿掉。見專案文件《市長與 Avery 新增動作規則》的提醒項目。 */
+  /* 12-17 家長 17:53：進建築裡面（看不到）的動作，除了市長辦公（startSolo）和市長的家，全部取消（pairGroups 裡的 G.inside 判斷）。 */
   const VIP_OFF=new Set(['boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
-    return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
+    return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   /* ---------- 12-17 家長：區域連續互動 ----------
      附近（同一棟＋隔壁一圈）優先、附近的特殊優先、附近只剩一般就做一般（vip_plan.js 的 chooseNear）。
      同一棟最多連做 3 個、同一區（data.js 的 zone）最多 4 個或約 90 秒，之後換地方；最近 3 個做過的不算。 */
@@ -218,7 +219,7 @@ export function createVisits(o){
     for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
       const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>(wide?45:20)) continue;
       for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly||skip(p,gn,G)) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
-        if(!wide&&d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,d,key:B[p].t+':'+gn}); } }
+        if(!wide&&d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,d,type:B[p].t,key:B[p].t+':'+gn}); } }
     return cands; }
   function chainBlocked(m,p){ const c=m._chain; if(!c) return false;
     if(c.pid===p&&c.nB>=3) return true;
@@ -599,7 +600,7 @@ export function createVisits(o){
     return rows; }
   /* 12-17 家長：同一類的動作（例如小狗互動有很多種，之後還會加）整組算「一個選項」，新增再多也不會讓那一類變多。路線檔的組寫 family:'dog' 即可。 */
   function groupFamilies(cands){ const fam=new Map(), out=[];
-    for(const c of cands){ const f=c.G.family; if(!f){ out.push(c); continue; } const k=c.p+':family:'+f; let e=fam.get(k); if(!e){ e={p:c.p,gn:c.gn,G:c.G,pool:c.pool,d:c.d,key:k,members:[]}; fam.set(k,e); out.push(e); } e.members.push(c); }
+    for(const c of cands){ const f=c.G.family; if(!f){ out.push(c); continue; } const k=c.p+':family:'+f; let e=fam.get(k); if(!e){ e={p:c.p,gn:c.gn,G:c.G,pool:c.pool,d:c.d,type:c.type,key:k,members:[]}; fam.set(k,e); out.push(e); } e.members.push(c); }
     return out; }
   /* 測試用：網址 ?vipgo=組名（例如 yardLion、vipRedEnvelope、yardTea），開遊戲就讓市長和 Avery 直接去做那一組 */
   function findGroup(m,a,gn){ const B=curB(); for(const p of Object.keys(B)){ if(!FILES[B[p].t]) continue; if(pairGroups(p,m,a,false).some(([n])=>n===gn)) return p; } return null; }
