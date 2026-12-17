@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan15';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan16';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -201,8 +201,11 @@ export function createVisits(o){
   function abort(w){ const v=w.vis; if(!v) return; setFade(w.P,1); w.P.obj.position.copy(v.nodeP); w.vis=null; w.place(v.nodeP.x,v.nodeP.z); w.vT=rnd(10,20); if(isVip(w)&&o.vipDone) o.vipDone(w); }
 
   /* ---------- 市長和 Avery 一起去（路線檔裡 who 同時有市長和 Avery、可以 2 人的組） ---------- */
+  /* 12-17 家長：市長和 Avery 暫停的動作（在 iPad 上看起來像發呆，或還沒做好）：吃喝店外站著、冰淇淋、站著看建築／看城市、叉腰握手、蹲下餵鳥。
+     要恢復就從這裡拿掉。見專案文件《市長與 Avery 新增動作規則》的提醒項目。 */
+  const VIP_OFF=new Set(['boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
-    return Object.entries(L.groups).filter(([gn,G])=>Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
+    return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   function startPair(m,a,pid,action,only){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
     if(action==='lantern'&&!lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
     /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元。
@@ -480,7 +483,7 @@ export function createVisits(o){
   function startSolo(m,want){ const B=curB(), mp=m.P.obj.position, rain=o.rain(); if(night()>.5) return false;   /* 12-07：市長不受居民人數上限影響 */
     const pid=Object.keys(B).find(p=>B[p].t==='hall'&&FILES.hall); if(!pid) return false; const h=hexOf(pid); if(!h||Math.hypot(h.x-mp.x,h.z-mp.z)>9) return false;
     const L=lvOf(FILES.hall,B[pid].lv); if(!L) return false;
-    const names=(want?[want]:rain?['mayorOffice']:Math.random()<.5?['mayorGreeting','mayorOffice']:['mayorOffice','mayorGreeting']).filter(n=>L.groups[n]&&countG(pid,n)===0);
+    const names=(want?[want]:rain?['mayorOffice']:Math.random()<.5?['mayorGreeting','mayorOffice']:['mayorOffice','mayorGreeting']).filter(n=>L.groups[n]&&!VIP_OFF.has('hall:'+n)&&countG(pid,n)===0);
     for(const gn of names){ const v=build(m,pid,gn,L.groups[gn]); if(v){ m.vis=v; v.recR=want?12:4; m.hold=0; m.wave=0; m.st=null; return gn; } }
     return false; }
   /* 握手：市長站好以後找附近一個大人走過來，站在市長正前方 .23、往市長右手邊偏一點 */
@@ -542,7 +545,7 @@ export function createVisits(o){
     for(const [t,file] of Object.entries(FILES)){ for(const lv of Object.keys(file.lv)){ let groups; try{ groups=file.lv[lv].groups; }catch(e){ continue; }
       for(const [gn,G] of Object.entries(groups||{})){ if(!G||!Array.isArray(G.who)) continue; const m=G.who.includes('市長'), a=G.who.includes('Avery'); if(!m&&!a) continue;
         const acts=[...new Set((G.stay||[]).map(x=>(x.act||'站')+(x.treat?'+'+x.treat:'')))].join('/');
-        rows.push({t,lv:+lv,gn,who:(m?'市長':'')+(m&&a?'+':'')+(a?'Avery':''),max:G.max||'',inside:!!G.inside,acts,ga:G.gardenAction||'',cp:!!G.childPickup,ao:!!G.actionOnly,no:(G.no||[]).join(','),pool:poolOf(t,gn,G,!!fest)}); } } }
+        rows.push({off:VIP_OFF.has(t+':'+gn),t,lv:+lv,gn,who:(m?'市長':'')+(m&&a?'+':'')+(a?'Avery':''),max:G.max||'',inside:!!G.inside,acts,ga:G.gardenAction||'',cp:!!G.childPickup,ao:!!G.actionOnly,no:(G.no||[]).join(','),pool:poolOf(t,gn,G,!!fest)}); } } }
     return rows; }
   /* 12-17 家長：同一類的動作（例如小狗互動有很多種，之後還會加）整組算「一個選項」，新增再多也不會讓那一類變多。路線檔的組寫 family:'dog' 即可。 */
   function groupFamilies(cands){ const fam=new Map(), out=[];
