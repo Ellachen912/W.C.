@@ -55,7 +55,7 @@ export function chooseOrder(cands,{fest,lastKey}={}){
 
 /* 12-17 家長：動作連貫性。做完一個動作，先選附近（NEAR 以內，含同一棟）的動作，附近的以特殊優先（節慶時間以節慶・特殊優先）；
    附近只剩一般就做附近的一般；附近都沒有（或最近 3 次都做過）才去遠的地方（照 chooseOrder 的機率）。 */
-export const NEAR=8;   // 一格六角形半徑 4.2，相鄰兩棟中心約 7.3：同一棟＋隔壁一圈
+export const NEAR=12;   // 12-17：改成實際走路長（沿人行道）12 以內算附近，約走 50 秒；原本是直線 8   // 一格六角形半徑 4.2，相鄰兩棟中心約 7.3：同一棟＋隔壁一圈
 export function chooseNear(cands,{fest,lastKey,recent=[],cur=null}={}){
   const rank=c=>fest?(c.pool==='festival'?0:1):(c.pool==='special'?0:1);
   /* 12-17 家長 17:54：節慶時間，市長的家、市政廳、市民廣場的動作最優先（節慶動作先），其次才照附近優先 */

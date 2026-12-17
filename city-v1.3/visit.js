@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan31';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan33';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -204,7 +204,7 @@ export function createVisits(o){
   /* 12-17 家長：市長和 Avery 暫停的動作（在 iPad 上看起來像發呆，或還沒做好）：吃喝店外站著、冰淇淋、站著看建築／看城市、叉腰握手、蹲下餵鳥。
      要恢復就從這裡拿掉。見專案文件《市長與 Avery 新增動作規則》的提醒項目。 */
   /* 12-17 家長 17:53：進建築裡面（看不到）的動作，除了市長辦公（startSolo）和市長的家，全部取消（pairGroups 裡的 G.inside 判斷）。 */
-  const VIP_OFF=new Set(['boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
+  const VIP_OFF=new Set(['temple:vipPrayer','zoo:gate','boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor'&&B[pid].t!=='hall')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   /* ---------- 12-17 家長：區域連續互動 ----------
@@ -213,13 +213,22 @@ export function createVisits(o){
   /* 12-17：那棟建築門口正前方的人行道點（剛開遊戲時放市長和 Avery 用） */
   function doorNode(pid){ const g=lotGroup(pid), B=curB(), file=FILES[B[pid]?.t], L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!g||!L) return null;
     const G=Object.values(L.groups).find(G=>G.door); if(!G) return null; g.updateMatrixWorld(true); const n=nodeNear(toW(g,G.door[0],G.door[1]),pid); return n>=0?WALK.nodes[n]:null; }
+  /* 12-17 家長：「附近」用實際要走的路長（沿人行道），不是直線距離。從市長現在的位置算一次到所有人行道點的距離（只在要選下一個動作時算） */
+  function pathDist(from){ const N=WALK.nodes, n=N.length, dist=new Float64Array(n).fill(1e9), done=new Uint8Array(n);
+    for(let i=0;i<n;i++){ const d=Math.hypot(N[i].x-from.x,N[i].z-from.z); if(d<=2.6) dist[i]=d; }
+    for(;;){ let u=-1, m=1e9; for(let i=0;i<n;i++) if(!done[i]&&dist[i]<m){ m=dist[i]; u=i; } if(u<0) break; done[u]=1;
+      for(const e of N[u].nb){ const w2=e.to, d=m+Math.hypot(N[u].x-N[w2].x,N[u].z-N[w2].z); if(d<dist[w2]) dist[w2]=d; } }
+    return dist; }
+  function doorIdx(pid){ const g=lotGroup(pid), B=curB(), file=FILES[B[pid]?.t], L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!g||!L) return -1;
+    const G=Object.values(L.groups).find(G=>G.door); if(!G) return -1; g.updateMatrixWorld(true); return nodeNear(toW(g,G.door[0],G.door[1]),pid); }
   let clock=0;
   const areaOf=p=>PLOTS[p]?.zone||p;
   function gatherCands(m,a,rain,fest,skip=()=>false,wide=false){ const B=curB(), mp=m.P.obj.position, cands=[];
+    const PD=pathDist(mp), here=m.vis?.pid??null;
     for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
-      const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>(wide?45:20)) continue;
+      const h=hexOf(p); if(!h) continue; const dl=Math.hypot(h.x-mp.x,h.z-mp.z); if(dl>(wide?45:20)) continue; const di=p===here?-1:doorIdx(p), d=p===here?0:(di>=0&&PD[di]<1e9?PD[di]:dl*2);   // d＝實際走路長
       for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly||skip(p,gn,G)) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
-        if(!wide&&d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,d,type:B[p].t,key:B[p].t+':'+gn}); } }
+        /* 範圍也改用走路長（約直線的 1.6 倍） */ if(!wide&&d>RANGE[pool][fest?'festival':'normal']*1.6) continue; cands.push({p,gn,G,pool,d,type:B[p].t,key:B[p].t+':'+gn}); } }
     return cands; }
   function chainBlocked(m,p){ const c=m._chain; if(!c) return false;
     if(c.pid===p&&c.nB>=3) return true;
