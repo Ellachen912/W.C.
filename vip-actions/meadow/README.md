@@ -1,1 +1,1 @@
-草地音樂會獨立動作預覽。直接開啟 index.html（內嵌全部素材）。編輯版為 actions.js 和 runtime.js，需保留相鄰 garden/dist 的貼圖。網址片段 #mayor、#avery、#paint、#read、#drink、#picnic。長凳喝飲料 14 秒，野餐 38 秒，依次吃餅乾、三明治、舉杯、喝飲料、點頭微笑及收拾。此分支不改正式排程與音效。
+草地音樂會獨立動作預覽。直接開啟 index.html（內嵌全部素材）。編輯版為 actions.js 和 runtime.js，需保留相鄰 garden/dist 的貼圖。網址片段 #mayor、#avery、#paint、#read、#drink、#picnic。長凳喝飲料 14 秒，野餐 38 秒，依次吃餅乾、三明治、舉杯、喝飲料、點頭微笑及收拾。此分支不改正式排程與音效。\n第七組 #jupiter 木星旅行 21 秒。沿用市長的木星與光尾，掌上 3.6–7.6 秒兩圈，繞 Avery 9–15 秒兩圈，回掌點頭後在 18.7 秒銜接原軌道。正式整合時將起始相位接到當前市長木星角度，並在結束同步角度。

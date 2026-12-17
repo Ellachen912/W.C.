@@ -1,5 +1,5 @@
 import {Texture,$,main,scene,cam,gl,ctl,sin,cos,PI,V,ease,group,oval,flower,A,M,box,cyl,ring} from './runtime.js'
-const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳喝飲料','草地野餐'],ids=['mayor','avery','paint','read','drink','picnic'],dur=[14,14,26,16,14,38]
+const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳喝飲料','草地野餐','木星旅行'],ids=['mayor','avery','paint','read','drink','picnic','jupiter'],dur=[14,14,26,16,14,38,21]
 const border=scene.children.filter(o=>!o.isLight&&Math.hypot(o.position.x,o.position.z)>.94)
 function clearView(){for(let o of border)o.visible=o.position.y<.25&&o.position.dot(cam.position)<.54}
 ctl.addEventListener('change',clearView)
@@ -129,13 +129,47 @@ for(let p of [M,A]){p.hips=p.r.legs.map(l=>l.position.clone());scene.add(p.obj);
 let mode=0,t=0,paused=false,slow=false,view=0
 const range=$('input'),world=o=>o.getWorldPosition(V()),palm=(p,i)=>world(p.r.rigs[i].palm)
 function hand(p,i,x,y,z,k){p.r.poseHand(p.r.rigs[i],V(x,y,z),k,true)}
+// All segments share the same clock, including the original ribbon and sparks.
+let jupiter
+M.obj.traverse(o=>{if(o.userData.ball?.isMesh&&o.userData.flightTrail)jupiter=o})
+function flight(time,center){
+ const tau=2*PI
+ const normal=(u,angle)=>V(-.274+.2464*cos(angle),.2184+.014*sin(1.8*u)+.0112*sin(2*angle+.5),.2464*sin(angle))
+ const start=u=>normal(u,-1.36+2.1*(u-2.1))
+ const finish=u=>normal(u,PI/2+2.1*(u-18.7))
+ const palmLoop=u=>{
+  let a=-PI/2+tau*(u-3.6)/2
+  return center.clone().add(V(.042*cos(a),.009*sin(a*2),.039*sin(a)))
+ }
+ const around=u=>{
+  let a=PI+tau*(u-9)/3
+  return V(.26+.206*cos(a),.288+.044*sin(a+.34)+.013*sin(2*a),.194*sin(a))
+ }
+ const rest=u=>center.clone().add(V(0,-.012+.003*cos((u-16.6)*3.7),0))
+ // Cubic Hermite connectors take the actual velocities of each adjacent orbit.
+ function join(a,b,f,g){
+  let x=(time-a)/(b-a),y=1-x
+  const velocity=(curve,u)=>curve(u+.001).sub(curve(u-.001)).multiplyScalar((b-a)*500)
+  return f(a).multiplyScalar(y*y*(1+2*x)).addScaledVector(g(b),x*x*(3-2*x))
+   .addScaledVector(velocity(f,a),x*y*y).addScaledVector(velocity(g,b),-x*x*y)
+ }
+ if(time<2.1)return start(time)
+ if(time<3.6)return join(2.1,3.6,start,palmLoop)
+ if(time<7.6)return palmLoop(time)
+ if(time<9)return join(7.6,9,palmLoop,around)
+ if(time<15)return around(time)
+ if(time<16.6)return join(15,16.6,around,rest)
+ if(time<17.65)return rest(time)
+ if(time<18.7)return join(17.65,18.7,rest,finish)
+ return finish(time)
+}
 function frame(dt){
 const E=(a,b)=>ease(a,b,t),W=(a,b,c,d)=>E(a,b)-E(c,d),D=dur[mode],k=W(0,.55,D-.55,D),w=sin(t*PI*2),phase=(...a)=>{$('b').textContent=a.filter((_,i)=>i%2===0)[a.filter((v,i)=>i%2&&t>v).length]}
 for(let [j,p] of [M,A].entries()){
  let {head,body,legs,knees,ankles,dress}=p.r
  p.obj.position.set(j?.188:-.188,0,0);p.obj.rotation.y=(j?-1:1)*.25
  p.r.legs.forEach((leg,i)=>leg.position.copy(p.hips[i]))
- p.anim(dt,{walk:false,ph:t,face:mode<2&&mode===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===3&&t<11?'normal':k>.3?'smile':'normal'})
+ p.anim(dt,{walk:false,ph:t,face:mode===6&&j&&t>8.6&&t<15.65?"laugh":mode<2&&mode===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===3&&t<11?'normal':k>.3?'smile':'normal'})
  head.rotation.set(0,0,0);body.position.set(0,.004*sin(3*t+j),0);body.rotation.set(0,0,0)
  legs.forEach((l,i)=>{l.rotation.set(0,0,0);knees[i].rotation.set(0,0,0);ankles[i].rotation.set(0,0,0)})
  if(dress){dress.scale.z=1;dress.morphTargetInfluences[0]=0}
@@ -166,7 +200,31 @@ function eat(p,j,u,c){
  c.scale.setScalar(F(.36,.86));c.rotation.z=-.45*lift
  c.children.forEach((o,i)=>o.visible=u<1.96+i*2.2)
 }
-if(mode<2){
+if(mode===6){
+ phase('市長伸出手',2.1,'木星飛向掌心',3.6,'掌上第一圈',5.6,'掌上第二圈',7.6,'飛向 Avery',9,'繞 Avery 第一圈',12,'繞 Avery 第二圈',15,'飛回掌心',16.6,'市長點點頭',17.65,'回到原來的軌道',18.7,'繼續繞著市長轉')
+ M.obj.position.x=-.274;A.obj.position.x=.26
+ M.r.body.position.y=0
+ const up=W(.72,2.94,18.26,19.62)
+ hand(M,0,.314,.553,.082,up)
+ const center=palm(M,0).add(V(.007,.079,.008))
+ const pt=flight(t,center),root=jupiter.parent
+ root.updateWorldMatrix(true,false)
+ const inv=root.matrixWorld.clone().invert()
+ jupiter.position.copy(pt).applyMatrix4(inv)
+ jupiter.userData.ball.rotation.y=2.2*t
+ jupiter.userData.flightTrail.tick(2.1*t,t,(a,u)=>flight(t+(a-2.1*t)/2.1,center).applyMatrix4(inv).toArray())
+ const watch=W(.5,2.6,18.1,19.78)
+ M.r.head.rotation.y=watch*(.75+.36*W(7.65,9.1,14.9,16.4))
+ M.r.head.rotation.x=watch*(.084-(pt.y-.32)*.96)+.29*sin(PI*E(16.69,17.54))
+ const joy=W(8.15,8.97,15.23,16.12)
+ A.r.head.rotation.y=-.65*watch*(1-joy)+.79*joy*cos(PI+(t-9)*PI*2/3)
+ A.r.head.rotation.x=watch*(-.21+.14*joy+.12*joy*sin((t-9)*PI*2/3))
+ for(let at of [9.15,11.19,13.27])if(t>=at&&t<at+1.4)jump(A,at)
+ const angle=(t-9.83)*PI*2/.69
+ const lift=A.obj.position.y/.103
+ for(let i of [0,1])hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy)
+}else if(mode<2){
+
  const singer=mode?A:M,partner=mode?M:A,{mic,notes}=songs[mode]
  phase('拿起麥克風',1.4,'唱一段，跟著拍',6.4,'換一段旋律',12,'最後一拍',13,'放下麥克風')
  let play=W(1,1.55,11.82,12.55),f=(t-1.4)*PI*3.4,hold=W(.32,1.39,12.11,13.45)
@@ -273,12 +331,12 @@ if(mode<2){
 }
 for(let p of [M,A])p.sh.position.set(p.obj.position.x,.002,p.obj.position.z)
 range.value=t;$('time').textContent=t.toFixed(1)+' / '+D+' s';ctl.update();clearView();gl.render(scene,cam)}
-function resize(){let w=main.clientWidth,h=main.clientHeight,v=Math.max(mode===5?.62:.46,(mode===5?.76:mode===2?.59:.52)*h/w)/(view===2?1.18:1);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix();gl.setSize(w,h);gl.render(scene,cam)}
+function resize(){let w=main.clientWidth,h=main.clientHeight,v=Math.max(mode===6?.46:mode===5?.62:.46,(mode===6?.63:mode===5?.76:mode===2?.59:.52)*h/w)/(view===2?1.18:1);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix();gl.setSize(w,h);gl.render(scene,cam)}
 ctl.addEventListener('change',()=>{if(paused)gl.render(scene,cam)})
 function camera(i){view=i;cam.zoom=1;ctl.target.set(0,.26,0);cam.position.set(mode===5&&i!==1?.84:0,i===1?2.6:mode===5?2.25:1.12,3);resize();ctl.update();clearView();gl.render(scene,cam)}
 function pause(v){paused=v;$('#play').textContent=v?'繼續':'暫停'}
 function select(i){mode=i;t=0;range.max=dur[i];props.forEach((g,j)=>g.visible=j===i);document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));camera(view);pause(false)}
-names.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>select(i);document.querySelectorAll('nav')[i<3?0:1].append(b)})
+names.forEach((s,i)=>{let b=document.createElement('button');if(i===6)b.style.gridColumn='1/-1';b.textContent=s;b.onclick=()=>select(i);document.querySelectorAll('nav')[i<3?0:1].append(b)})
 ;['front','topview','near'].forEach((s,i)=>$('#'+s).onclick=()=>camera(i))
 $('#play').onclick=()=>t>=dur[mode]?select(mode):pause(!paused);$('#again').onclick=()=>select(mode);$('#slow').onclick=e=>e.target.classList.toggle('on',slow=!slow)
 range.oninput=()=>{pause(true);t=+range.value;frame(0)}
