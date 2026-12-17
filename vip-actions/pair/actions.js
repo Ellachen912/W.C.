@@ -26,7 +26,7 @@ const props=names.map(()=>group(scene)),[bub,bench,well,bloom,tiles]=props
 function box(g,c,x,y,z,w,h,d){return oval(g,c,x,y,z,1,1,1,new T.BoxGeometry(w,h,d))}
 function cyl(g,c,x,y,z,r,h){return oval(g,c,x,y,z,1,1,1,new T.CylinderGeometry(r,r,h,28))}
 function ring(g,c,x,y,z,r,w){return oval(g,c,x,y,z,1,1,1,new T.TorusGeometry(r,w,8,32))}
-const wand=group(bub);cyl(wand,0xff9354,0,.027,0,.005,.06);ring(wand,0xf89b47,0,.078,0,.023,.004)
+const wand=group(bub);cyl(wand,0xff9354,0,.027,0,.005,.06);const hoop=ring(wand,0xf89b47,0,.078,0,.023,.004)
 const bubbles=Array.from({length:9},(_,i)=>{let g=group(bub);oval(g,new T.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xbcbfff][i%3],transparent:true,opacity:.42,depthWrite:false}),0,0,0,.038);oval(g,0xffffff,-.014,.019,.027,.008,.004,.004);return g})
 for(let i=0;i<4;i++)box(bench,0xb76b38,0,.093,-.069+.046*i,.77,.019,.041)
 for(let i=0;i<3;i++)box(bench,0xd7954e,0,.15+.05*i,-.104,.77,.044,.02)
@@ -58,12 +58,12 @@ function clap(p,f){for(let i of [0,1])hand(p,i,(i?-1:1)*(.03+.082*(1+cos(f))),.4
 switch(mode){
 case 0:{
 phase('拿起泡泡棒',1.8,'Avery 吹泡泡',6,'市長伸手碰泡泡',11,'收好泡泡棒')
-let h=W(.5,2,10,12);hand(A,1,-.072,.469,.19,h);A.r.head.rotation.x=.19*h
-wand.position.copy(palm(A,1));wand.scale.setScalar(W(.3,1,11.6,12.5));wand.rotation.z=-.05
+let h=W(.5,2,10,12);hand(A,1,-.091,.472,.205,h);A.r.head.rotation.set(.16*h,-.39*h,0)
+wand.position.copy(palm(A,1));wand.scale.setScalar(W(.3,1,11.6,12.5));wand.rotation.set(.57,-.64,0,"YXZ")
 let poke=W(5,6.5,7,8);hand(M,0,.273,.57,.112,poke);M.r.head.rotation.set(-.23*h,.48*h,0)
 bubbles.forEach((o,i)=>{let age=t-2-i*.86,u=age/3.1;o.visible=u>0&&u<1
-let a=V(.128,.288,.104),end=i===2?V(-.024,.316,.028):V(-.37+.15*cos(i),.61+.11*sin(i),.15+.1*cos(i))
-o.position.copy(a.lerp(end,u));o.position.y+=.045*sin(PI*u);o.scale.setScalar((.8+.23*sin(i))*ease(0,.17,u)*(1-ease(.93,1,u)))})
+let a=world(hoop).add(V(-.006,0,.009)),end=i===2?V(-.024,.316,.028):V(-.37+.15*cos(i),.61+.11*sin(i),.24+.037*cos(i))
+o.position.copy(a.lerp(end,u));o.position.y+=.045*sin(PI*u);o.position.z+=.065*sin(PI*u);o.scale.setScalar((.8+.23*sin(i))*ease(0,.17,u)*(1-ease(.93,1,u)))})
 break}
 case 1:{
 phase('轉身坐下',3,'拿出餅乾',5,'咬一口，慢慢嚼',10,'拿起飲料',12,'喝一口',16,'放下杯子',18,'一起起身')
