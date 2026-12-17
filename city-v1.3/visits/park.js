@@ -21,7 +21,7 @@ function level(path,bench,benchPath,lookStops,sweepStop){
       stay:[{at:lookStops[0],act:'crouch',face:lookStops[2]}]},
     sweep:{...entry,who:['清潔隊員'],max:1,stay:[{at:sweepStop,act:'sweep',face:lookStops[2]}]},
     vipBench:{...entry,who:vip,max:2,stay:seats},
-    vipBirds:{...entry,who:vip,max:2,stay:lookStops.slice(0,2).map(at=>({
+    vipBirds:{...entry,pool:'general',who:vip,max:2,   /* 12-17 家長：餵鳥是一般動作（實際動作沒有蹲下），還在暫停中，要先給家長看測試頁 */stay:lookStops.slice(0,2).map(at=>({
       at,act:'crouch',face:lookStops[2],sec:[7,12],
     }))},
   }};

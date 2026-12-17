@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan37';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan38';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -204,6 +204,7 @@ export function createVisits(o){
   /* 12-17 家長：市長和 Avery 暫停的動作（在 iPad 上看起來像發呆，或還沒做好）：吃喝店外站著、冰淇淋、站著看建築／看城市、叉腰握手、蹲下餵鳥。
      要恢復就從這裡拿掉。見專案文件《市長與 Avery 新增動作規則》的提醒項目。 */
   /* 12-17 家長 17:53：進建築裡面（看不到）的動作，除了市長辦公（startSolo）和市長的家，全部取消（pairGroups 裡的 G.inside 判斷）。 */
+  /* hall:mayorGreeting＝市長叉腰看城市＋握手：家長 12-17 19:57 取消，不再恢復 */
   const VIP_OFF=new Set(['temple:vipPrayer','zoo:gate','boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor'&&B[pid].t!=='hall')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };

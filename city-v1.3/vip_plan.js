@@ -15,7 +15,7 @@ export const RANGE={ general:{normal:8,festival:10}, special:{normal:14,festival
 export const STAY_SCALE={ general:1, special:1.6, festival:1.6 };
 
 /* 這些動作算特殊（路線檔 stay 裡的 act） */
-export const SPECIAL_ACTS=new Set(['icecream','pray','crouch','pat','gingerbread','handshake','proud']);
+export const SPECIAL_ACTS=new Set(['icecream','pray','pat','gingerbread']);   // 12-17 家長：特殊＝要搭配場地特有物件；餵鳥（crouch）改一般，叉腰（proud）、握手取消
 /* 節慶時間，這些建築裡的活動都算節慶動作（廣場、市政廳有節慶布置） */
 export const FEST_TYPES=new Set(['plaza','hall','mayor']);
 
