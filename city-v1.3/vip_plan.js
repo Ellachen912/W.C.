@@ -23,7 +23,18 @@ export const FEST_TYPES=new Set(['plaza','hall','mayor']);
 /* 家族（family）：路線檔的組寫 family:'dog'，同一建築裡同家族的組整組算一個選項（visit.js 的 groupFamilies）。小狗互動以後不管加幾種，都只佔一個選項。 */
 export const FAMILIES=['dog'];
 
+/* ★ 動作分類表（家長 12-18 07:03）：每個動作是一般、特殊還是接續，只寫在這裡一次。
+   動作放到哪裡（visits/stations.js 等路線檔）都不用再寫分類，排程自動查這張表；要改分類就改這裡，動作庫 README 的清單照抄這張表。
+   新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
+export const ACT_POOL={
+  feedBird:'general', bubbles:'general', flower:'general',
+  hula:'special', batSwing:'special', benchSnack:'special', wish:'special', hop:'special',
+  smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
+};
+/* 一組裡有表上的動作：有特殊就是特殊，否則照表（接續動作的測試組當一般） */
+export function poolOfActs(stay){ let p=null; for(const s of stay||[]){ const q=ACT_POOL[s.treat]||ACT_POOL[s.act]; if(q==='special') return 'special'; if(q) p=p||q; } return p==='bridge'?'general':p; }
 export function poolOf(type,gn,G,fest){
+  const t=poolOfActs(G.stay); if(t) return t;          // 分類表上有的動作，一律照表
   if(G.pool) return G.pool;                           // 路線檔明確標了就用標的（新動作一律這樣）
   if(G.childPickup) return 'special';                 // 動物園、恐龍館、水族館的紀念氣球：特殊（家長 12-17）
   if(G.inside) return 'general';                      // 進建築裡面：小朋友看不到

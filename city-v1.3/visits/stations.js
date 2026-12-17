@@ -4,7 +4,8 @@
    動作：
      vipFeed 餵鳥（一般，每個站點都有）：Avery 餵鳥，市長站著拍手看 Avery。
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
-   以後新增一般動作（吹泡泡、噴泉許願…）就加在 ACTS，站點共用。 */
+   分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
+   動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
 import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair3';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
@@ -40,14 +41,14 @@ function pick(st){
 const one=(at,act,face,go)=>({at,act,face,go,sec:SEC});
 function groupsFor(t,lv){
   const st=station(t,lv); if(!st) return {};
-  const base=(pool)=>({pool,who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[]});
+  const base=()=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[]});
   const g={};
   /* 每次讀 groups 都重新抽 A／B（同一次排程裡市長和 Avery 拿到的是同一個物件，所以會站同一個站點） */
   { const p=pick(st), front=[p.m[0]+.2,p.m[1]+1];
-    g.vipFeed={...base('general'),door:p.door,stay:[one(p.m,'clapWatch',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+    g.vipFeed={...base(),door:p.door,stay:[one(p.m,'clapWatch',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   if(SPECIAL_HERE.has(t)){
-    { const p=pick(st); g.vipHula={...base('special'),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
-    { const p=pick(st); g.vipBat={...base('special'),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+    { const p=pick(st); g.vipHula={...base(),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+    { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   }
   Object.assign(g,pairTests(t,lv,st));
   return g;
@@ -56,7 +57,7 @@ function groupsFor(t,lv){
    之後再照區塊決定哪裡可以用哪些。 */
 const FOUNTAIN={ mayor:{2:[0,2.0,.5,.245],3:[0,2.0,.62,.245],4:[0,2.0,.7,.245],5:[0,2.0,.8,.245]}, hall:{5:[0,1.72,.68,.262]} };   // 噴泉中心 x,z、半徑、水面高（mayor.js fountain、buildings.js grandFountain）
 function pairTests(t,lv,st){
-  const out={}, test=(pool,stay,sec)=>({pool,who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,in:[],out:[],sec:[sec,sec],stay});
+  const out={}, test=(_,stay,sec)=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,in:[],out:[],sec:[sec,sec],stay});
   if(t==='plaza'||t==='mayor'||t==='hall'){
     const C=[st.A[0]+D/2,st.A[1]];
     for(const act of ['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand']){
@@ -75,7 +76,7 @@ function pairTests(t,lv,st){
 /* 長椅點心：用場景本來的長椅（原本的 vipBench 坐位），坐下後吃餅乾、喝飲料（vip_pair.js 的 benchSnack） */
 function snackTest(groups){
   const B=groups.vipBench; if(!B) return {};
-  return {t_benchSnack:{...B,pool:'special',actionOnly:true,fixed:true,sec:[16.5,16.5],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[16.5,16.5]}))}};   // 12-18 新版長凳點心：坐好後 15.5 秒才起身
+  return {t_benchSnack:{...B,pool:undefined,actionOnly:true,fixed:true,sec:[16.5,16.5],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[16.5,16.5]}))}};   // 12-18 新版長凳點心：坐好後 15.5 秒才起身
 }
 /* 包一層：每一級的 groups 多出站點的動作組，其餘（含原本的 getter）都不動 */
 export function withStations(file,type){
