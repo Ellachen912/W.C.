@@ -14,8 +14,8 @@ import { makeMayor, makeAvery } from './people_vip.js?v=nykid1';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { seenKeys } from './vip_plan.js?v=plan34';
-import { createVisits } from './visit.js?v=plan34';   /* 11-27 A-0：人物進建築 */
+import { seenKeys } from './vip_plan.js?v=plan35';
+import { createVisits } from './visit.js?v=plan35';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -395,7 +395,7 @@ export function initLife(ctx){
     startTrip(pid,'lantern');
   }
   /* Avery 不在身邊時：市長偶爾自己去市政廳辦公、在門口跟居民握手 */
-  function soloTick(dt){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||duo||mayor.vis||avery.mode==='follow'||avery.mode==='trip'||avery.mode==='wait') return; soloT-=dt; if(soloT>0) return; soloT=(80+Math.random()*50)*(activeFestival()?3:1); VIS.startSolo(mayor); }   /* 節慶期間市長少自己進市政廳辦公（看不到） */
+  function soloTick(dt){ return;   /* 12-17 家長：市長不再自己去辦公，改成和 Avery 一起進市政廳（visits/hall.js 的 vipOffice） */ if(night()>.5&&pidOf('mayor'))return; if(VISIT||duo||mayor.vis||avery.mode==='follow'||avery.mode==='trip'||avery.mode==='wait') return; soloT-=dt; if(soloT>0) return; soloT=(80+Math.random()*50)*(activeFestival()?3:1); VIS.startSolo(mayor); }   /* 節慶期間市長少自己進市政廳辦公（看不到） */
   function tripTick(dt){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||duo||mayor.vis||avery.vis||avery.mode!=='follow') return; tripT-=dt; if(tripT>0) return; tripT=.6+Math.random()*1.2; startTrip(); }   /* 家長 12-16：節慶期間走路空檔縮短，小朋友比較容易看到互動 */   /* 12-07 家長：市長和 Avery 活動多一點 */
   function duoTick(dt,rain){
     if(!duo){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow'||rain||mayor.wave>0||(mayor.edge&&mayor.edge.cross)) return; duoT-=dt; if(duoT>0) return; duoT=1e9;

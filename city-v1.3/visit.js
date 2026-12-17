@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan34';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan35';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -33,7 +33,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny8':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny8':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny9':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny8':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
