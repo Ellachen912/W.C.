@@ -32,7 +32,7 @@ const courtyardGroups=lv=>{
     const z=christmas?teaSite.z:1.935;
     groups.yardTea={...common,gardenAction:'tea',pool:christmas?'festival':'special',stay:[-.52,.52].map(dx=>{
       const x=teaSite.x+dx, stand=[x,z+.295];
-      return {at:[x,z-.065],act:'sit',treat:christmas?'gingerbread':'tea',
+      return {at:[x,z-.065],act:'sit',...(festival==='lantern'?{}:{treat:christmas?'gingerbread':'tea'}),
         seat:.32,face:[teaSite.x,z],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
     })};
   }
