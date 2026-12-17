@@ -28,6 +28,16 @@ const courtyardGroups=lv=>{
       return {at:pet,act:'pat',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[8,12],deer:i};
     })};
   }
+  if(festival==='cny'&&lv>=3){
+    /* 12-17 春節：舞獅看拜年。路線、站位、座標照新春場景 spring/mayor.js 的 lion 演出（march 市長走去打鼓、watch Avery 走去看）；打鼓、獅子、拍手由 spring/mayor.js 的 __wcAfterWalkers 擺。 */
+    const sx=lv<4?-1.28:-.136, sz=lv<4?-.963:-.134, endX=-1.247+sx, endZ=2.87+sz;
+    const march=lv<4?[[1.51,1.71],[1.06,2.31],[.42,2.78],[-.71,2.82],[-1.65,2.59],[-2.15,2.39],[-2.43,2.18]]:[[1.51,1.71],[1.06,2.31],[.55,2.86],[-.14,3.2],[-.91,3.18],[-1.31,3.04]];
+    const watch=lv<4?[[1.89,1.74],[1.15,1.95],[.71,2.34],[-.04,2.47],[-.76,2.38]]:[[1.89,1.74],[1.13,1.94],[.78,2.47],[.51,2.86]];
+    const lead=[[.7,3.05],[1.62,2.62]], lion=[-.362+sx,2.945+sz];
+    groups.yardLion={...common,pool:'festival',gardenAction:'lion',sec:[10,11],stay:[
+      {at:[endX,endZ],act:'stand',face:[-.932+sx,2.837+sz],go:[...lead,...march]},
+      {at:[.165+sx,3.144+sz],act:'stand',face:lion,go:[...lead,...watch]}]};
+  }
   if(lv>=4){
     const z=christmas?teaSite.z:1.935;
     groups.yardTea={...common,gardenAction:'tea',pool:christmas?'festival':'special',stay:[-.52,.52].map(dx=>{
