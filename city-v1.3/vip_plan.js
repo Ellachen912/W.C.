@@ -19,13 +19,15 @@ export const SPECIAL_ACTS=new Set(['icecream','pray','crouch','pat','gingerbread
 /* 節慶時間，這些建築裡的活動都算節慶動作（廣場、市政廳有節慶布置） */
 export const FEST_TYPES=new Set(['plaza','hall','mayor']);
 
+/* 家族（family）：路線檔的組寫 family:'dog'，同一建築裡同家族的組整組算一個選項（visit.js 的 groupFamilies）。小狗互動以後不管加幾種，都只佔一個選項。 */
+export const FAMILIES=['dog'];
+
 export function poolOf(type,gn,G,fest){
-  if(G.pool) return G.pool;
+  if(G.pool) return G.pool;                           // 路線檔明確標了就用標的（新動作一律這樣）
+  if(G.childPickup) return 'special';                 // 動物園、恐龍館、水族館的紀念氣球：特殊（家長 12-17）
   if(G.inside) return 'general';                      // 進建築裡面：小朋友看不到
-  const stay=G.stay||[], ga=G.gardenAction;
-  const special=!!ga||!!G.childPickup||stay.some(s=>SPECIAL_ACTS.has(s.act)||s.treat);
-  if(fest&&FEST_TYPES.has(type)){ if(type!=='mayor') return 'festival'; return ga?'festival':(special?'special':'general'); }
-  return special?'special':'general';
+  const stay=G.stay||[];
+  return (G.gardenAction||stay.some(s=>SPECIAL_ACTS.has(s.act)||s.treat))?'special':'general';
 }
 
 /* 看過的記錄：同一種動作剛看過就降低權重，十分鐘內盡量看到不一樣的 */

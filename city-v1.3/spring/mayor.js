@@ -832,7 +832,7 @@ const DOG_ZONE={3:[1.18,1.94,2.17,2.83],4:[1.18,1.94,2.17,2.83],5:[1.18,1.94,2.1
 
 
 /* 12-10 家長：小狗只在右邊靠樹的空地活動；市長、Avery 要跟小狗玩就走到那邊站著（小狗會跑過來跳、握手、繞圈跑），比較不會跟其他人衝突。養了小狗（Lv3 起）才有這條。 */
-const dogPlay=lv=>{ const p=DOG_PLAY[lv]; return {who:['市長','Avery'],max:1,door:frontDoor,in:[],out:[],stay:[{at:p.at,act:'pat',face:p.face,go:p.go,sec:[12,18]}]}; };   // 蹲下來摸小狗的頭（vip_common.js 的 pat）
+const dogPlay=lv=>{ const p=DOG_PLAY[lv]; return {family:'dog',pool:'special',who:['市長','Avery'],max:1,door:frontDoor,in:[],out:[],stay:[{at:p.at,act:'pat',face:p.face,go:p.go,sec:[12,18]}]}; };   // 蹲下來摸小狗的頭（vip_common.js 的 pat）
 const withDog=(lv,base)=>({ get groups(){ const g=base.groups; return window.__wcMayorDog?{...g,dogPlay:dogPlay(lv)}:g; } });
 const steps=[[0,.31],[0,.24],[0,.12],[0,-.23]];
 function home(approach,withBench=false){
