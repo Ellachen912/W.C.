@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=plan11';
+import { initLife } from './life.js?v=plan12';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -652,7 +652,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'lionYuan1':'vipContinuity1')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'springYard1':'vipContinuity1')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -718,7 +718,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=lionYuan1').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=springYard1').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -783,9 +783,10 @@ function renderCity(){
         // The spring mayor lot's base and the city terrain both top out at .060.
         if(rec.t==='mayor')island.position.y=.014;
         g.add(island);
+        const springYard=rec.t==='mayor'?(g.userData.yard={}):undefined;   /* 12-17：春節元宵也要讓城裡的市長和 Avery 能坐鞦韆、茶座（和平常版一樣的接口） */
         const begin=L.anims.length
         try{
-          g.userData.springReady=seasonalKit[rec.t]({map:true,level:rec.lv,yuan:springPhase(),dog:rec.dog||TM.on,root:island,update:f=>L.anims.push(f)}).catch(err=>console.warn('新春模型',err))
+          g.userData.springReady=seasonalKit[rec.t]({map:true,level:rec.lv,yuan:springPhase(),dog:rec.dog||TM.on,root:island,yard:springYard,update:f=>L.anims.push(f)}).catch(err=>console.warn('新春模型',err))
         }catch(e){console.error(e);g.remove(island);L.anims.length=begin;L.setRoot(g);drawType(rec.t,rec.lv)}
       }
       else drawType(rec.t,rec.lv);

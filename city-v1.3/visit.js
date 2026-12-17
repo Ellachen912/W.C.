@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan11';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan12';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -32,7 +32,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny3':t==='plaza'?'lanternPool1':t==='mayor'?'yardCny3':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny4':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny4':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -213,13 +213,13 @@ export function createVisits(o){
     else { const cands=[];
       for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
         const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>20) continue;
-        for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly) continue; const pool=poolOf(B[p].t,gn,G,fest);
+        for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; const pool=poolOf(B[p].t,gn,G,fest);
           if(d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,key:B[p].t+':'+gn}); } }
       order=chooseOrder(groupFamilies(cands),{fest,lastKey:m._lastKey}); }
     order=order.flatMap(c=>c.members?[...c.members].sort(()=>Math.random()-.5).map(x=>({...x,key:c.key})):[c]);   /* 同一家族（例如小狗互動）：整組算一個選項，再從裡面隨機挑一個動作 */
     for(const c of order){ const {p,gn,G}=c;
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
-      a.vis=va; const sec=rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1); vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
+      a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
       for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; noteSeen(c.key); return gn; }
     return false; }
 
@@ -302,7 +302,7 @@ export function createVisits(o){
       if(sit&&v.standing&&v.seatP&&v.standW){ const u=1-k, dx=v.standW.x-v.seatP.x, dz=v.standW.z-v.seatP.z, d=Math.hypot(dx,dz)||1, s=Math.min(.16,d)*Math.min(1,u*2);
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
       if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=ground+(v.seatY-drop-ground)*kY; }
-      const ex={act:v.act,sit:sit&&!v.standing}; if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing};   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
       if(v.st?.treat&&!v.standing&&!waitMate&&k>.8) ex.act=v.st.treat;
       if(v.swing&&sit){
         if(v.standing)v.unmountAngle??=v.swing.rotation.x;

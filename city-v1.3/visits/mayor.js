@@ -34,7 +34,7 @@ const courtyardGroups=lv=>{
     const march=lv<4?[[1.51,1.71],[1.06,2.31],[.42,2.78],[-.71,2.82],[-1.65,2.59],[-2.15,2.39],[-2.43,2.18]]:[[1.51,1.71],[1.06,2.31],[.55,2.86],[-.14,3.2],[-.91,3.18],[-1.31,3.04]];
     const watch=lv<4?[[1.89,1.74],[1.15,1.95],[.71,2.34],[-.04,2.47],[-.76,2.38]]:[[1.89,1.74],[1.13,1.94],[.78,2.47],[.51,2.86]];
     const lead=[[.7,3.05],[1.62,2.62]], lion=[-.362+sx,2.945+sz];
-    groups.yardLion={...common,pool:'festival',gardenAction:'lion',sec:[10,11],stay:[
+    groups.yardLion={...common,pool:'festival',sync:true,fixed:true,gardenAction:'lion',sec:[10,11],stay:[
       {at:[endX,endZ],act:'stand',face:[-.932+sx,2.837+sz],go:[...lead,...march]},
       {at:[.165+sx,3.144+sz],act:'stand',face:lion,go:[...lead,...watch]}]};
   }

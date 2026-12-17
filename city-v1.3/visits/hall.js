@@ -38,7 +38,7 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
      動作、時間、座標都照新春場景 spring/hall.js 的「Avery 拜年領紅包」搬過來：站位 x -.155／.156、z＝meeting[0] z＋(Lv4 以上 .19，否則 .10) */
   const gz=a[1]+(lv>=4?.19:.10);
   const cny={
-    vipRedEnvelope:{...plaza,pool:'festival',who:['市長','Avery'],max:2,sec:[15,16],
+    vipRedEnvelope:{...plaza,pool:'festival',sync:true,fixed:true,who:['市長','Avery'],max:2,sec:[15,16],
       stay:[{at:[-.155,gz],act:'nyGive',face:[.156,gz]},{at:[.156,gz],act:'nyGet',face:[-.155,gz]}]},
   };
   const withCny=g=>activeFestival()==='cny'?{...g,...cny}:g;

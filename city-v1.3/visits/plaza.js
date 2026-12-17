@@ -38,7 +38,7 @@ const christmas = {
 export const lanternSite={x:0,y:.065,z:-1.91};
 export const lanternSpots=[.342,-.311];
 const festivalLantern = { pool:"festival",
-  who:vip, max:2, door:[0,-3.38], in:[], out:[], gardenAction:'lantern', actionOnly:true,
+  who:vip, max:2, door:[0,-3.38], in:[], out:[], gardenAction:'lantern', fixed:true,   /* 12-17 家長：不用點，市長和 Avery 自己會去放天燈（點天燈仍可叫他們馬上去） */
   stay:lanternSpots.map(x=>({
     at:[lanternSite.x+x,lanternSite.z-.028],act:'stand',face:[lanternSite.x,lanternSite.z],
     go:[[x,-2.72]],sec:[22.4,22.4],

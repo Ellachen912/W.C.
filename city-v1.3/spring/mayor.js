@@ -1888,7 +1888,7 @@ let d=V(Math.sqrt(1-dy*dy),dy,0)
 stick.position.copy(start).addScaledVector(d,.0655);stick.quaternion.setFromUnitVectors(V(0,1,0),d)}
 lion.rotation.y=k*.29*Math.sin(a*3.7);lion.rotation.x=-k*.21*(.5+.5*Math.cos(a*4));lion.position.y=.064+.113*jump+k*(.05+.049*Math.cos(a*4))}
 }
-if(map&&day&&yard){
+if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
  let swingWeight=0;
  hanger.name='yardSwingHanger';
  for(const [group,action] of [[tea,'tea'],[swing,'swing']]){
