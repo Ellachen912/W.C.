@@ -8,7 +8,7 @@
    規劃文件：專案《Winston City 市長與 Avery 動作系統規劃（12-16）》。 */
 
 /* 挑分區的機率（共用）；數字是起始值，用遊戲內統計（?dev=1）看真實比例再調 */
-export const POOL_P={ normal:{special:.75,general:.25,festival:0}, festival:{festival:.55,special:.35,general:.10} };
+export const POOL_P={ normal:{special:.75,general:.25,festival:0}, festival:{festival:.60,special:0,general:.40} }   // 節慶時間：節慶專屬 60%，其餘（平常的特殊＋一般）都算「節慶時間的一般」40%（家長 12-17）;
 /* 出門範圍（格）：一般動作近一點，特殊、節慶可以走遠一點（市長走路加快了） */
 export const RANGE={ general:{normal:8,festival:10}, special:{normal:14,festival:14}, festival:{normal:14,festival:20} };
 /* 特殊動作停留變長（原本 8～16 秒太短，剛看到就走了） */
@@ -39,7 +39,7 @@ export function seenWeight(key){ const e=seen.get(key); if(!e) return 1; const a
 /* cands: [{p,gn,G,pool,key}]；回傳排好順序的陣列（第一個最想去，後面是備案） */
 export function chooseOrder(cands,{fest,lastKey}={}){
   const P=fest?POOL_P.festival:POOL_P.normal, by={special:[],general:[],festival:[]};
-  for(const c of cands) by[c.pool].push(c);
+  for(const c of cands) by[fest&&c.pool==='special'?'general':c.pool].push(c);   // 節慶時間：平常的特殊併入一般
   const out=[];
   for(;;){
     const left=Object.keys(by).filter(k=>by[k].length);
