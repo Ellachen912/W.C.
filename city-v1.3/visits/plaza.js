@@ -37,7 +37,7 @@ const christmas = {
 
 export const lanternSite={x:0,y:.065,z:-1.91};
 export const lanternSpots=[.342,-.311];
-const festivalLantern = {
+const festivalLantern = { pool:"festival",
   who:vip, max:2, door:[0,-3.38], in:[], out:[], gardenAction:'lantern', actionOnly:true,
   stay:lanternSpots.map(x=>({
     at:[lanternSite.x+x,lanternSite.z-.028],act:'stand',face:[lanternSite.x,lanternSite.z],
