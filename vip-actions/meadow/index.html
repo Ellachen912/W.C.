@@ -3700,7 +3700,7 @@ three/build/three.module.js:
 
 ;(()=>{const $=Zn,main=ca,scene=nn,cam=Jn,gl=mi,ctl=gi,sin=zt,cos=_n,PI=gn,V=Ln,ease=aa,group=os,oval=jt,flower=Df,A=vt,M=tn,box=Lr,cyl=Kn,ring=Bf,Texture=xn;
 
-const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳喝飲料','草地野餐','木星旅行'],ids=['mayor','avery','paint','read','drink','picnic','jupiter'],dur=[14,14,26,16,14,38,21]
+const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳喝飲料','草地野餐','木星旅行'],ids=['mayor','avery','paint','read','drink','picnic','jupiter'],dur=[14,14,26,16,14,46.5,21]
 const border=scene.children.filter(o=>!o.isLight&&Math.hypot(o.position.x,o.position.z)>.94)
 function clearView(){for(let o of border)o.visible=o.position.y<.25&&o.position.dot(cam.position)<.54}
 ctl.addEventListener('change',clearView)
@@ -3825,6 +3825,33 @@ for(let i=0;i<7;i++){
  oval(g,i%2?0xec3b35:0xd42627,0,0,0,.028,.034,.028)
  for(let j=0;j<5;j++){let b=j*1.257;oval(g,0x53823b,.011*sin(b),.031,.011*cos(b),.009,.004,.01);oval(g,cream,.026*sin(b),.006*cos(2*b),.026*cos(b),.002,.003,.002)}
 }
+const bird=group(picnic),chest=group(bird,0,.04,0),head=group(chest,0,.022,.025),wings=[]
+oval(chest,0x478bbe,0,0,0,.034,.033,.052);oval(chest,0xffe6a3,0,-.006,.014,.031,.029,.04)
+oval(head,0x539dcc,0,0,0,.034,.033,.034);oval(head,0xffeed0,0,-.009,.012,.032,.023,.026)
+oval(head,0xf79c30,0,-.005,.041,.009,.022,.009).rotation.x=PI/2
+for(let s of [-1,1]){
+oval(head,0x202c42,.022*s,.003,.025,.006);oval(head,0xffffff,.024*s,.005,.029,.002)
+oval(chest,0x255985,s*.009,.006,-.052,.012,.008,.044).rotation.x=.24
+let wing=group(chest,.027*s,.009,-.006);wings.push(wing);oval(wing,0x276e9e,.033*s,0,0,.045,.009,.025)
+for(let i=0;i<3;i++)oval(wing,0x529dce,.061*s,0,-.02+i*.015,.03,.006,.009)
+oval(bird,0xe99838,s*.012,.012,0,.003,.013,.003);oval(bird,0xe99838,s*.012,.003,.003,.004,.003,.012)}
+bird.scale.setScalar(.92)
+const berry=bowl.children[7]
+function visitor(t){
+ const F=(a,b)=>ease(a,b,t),land=F(33.6,35.55),out=F(39.4,41.87),air=1-land+out
+ const peck=a=>F(a,a+.28)-F(a+.34,a+.68)
+ const bite=peck(35.91)+peck(36.84)+peck(37.72)
+ bird.visible=t>=33.6&&t<41.87
+ bird.position.set(.105-.99*(1-land)+1.03*out,.077+.424*air+.065*sin(PI*air),.429+.18*air)
+ bird.rotation.y=1.62+.49*F(35,35.8)-1.56*F(38.72,39.51)
+ chest.rotation.x=.43*bite-.16*air
+ head.rotation.x=.32*bite-.14*F(38.35,38.78)
+ head.rotation.z=.23*(F(38.36,38.66)-F(39,39.32))
+ const flap=1-F(35.34,35.75)+F(39.13,39.6)
+ wings.forEach((w,i)=>w.rotation.set(0,(i?1:-1)*1.48*(1-flap),(i?1:-1)*(-.17*(1-flap)+flap*sin(t*34)*.97),'YXZ'))
+ berry.scale.setScalar(Math.max(0,1-.3*F(36.17,36.32)-.32*F(37.14,37.3)-.38*F(38,38.14)))
+}
+
 const cookies=[biscuit(picnic),biscuit(picnic)]
 for(let p of [M,A]){p.hips=p.r.legs.map(l=>l.position.clone());scene.add(p.obj);p.sh=oval(scene,0x92b76d,0,.002,0,.12,.002,.067);p.s=p===A?.448:.56}
 let mode=0,t=0,paused=false,slow=false,view=0
@@ -3839,7 +3866,7 @@ function flight(time,center){
  const start=u=>normal(u,-1.36+2.1*(u-2.1))
  const finish=u=>normal(u,PI/2+2.1*(u-18.7))
  const palmLoop=u=>{
-  let a=-PI/2+tau*(u-3.6)/2
+  const f=(u-3.6)/2.6;let a=-PI/2+tau*(f+f*f-f*f*f)
   return center.clone().add(V(.042*cos(a),.009*sin(a*2),.039*sin(a)))
  }
  const around=u=>{
@@ -3856,8 +3883,9 @@ function flight(time,center){
  }
  if(time<2.1)return start(time)
  if(time<3.6)return join(2.1,3.6,start,palmLoop)
- if(time<7.6)return palmLoop(time)
- if(time<9)return join(7.6,9,palmLoop,around)
+ if(time<6.2)return palmLoop(time)
+ if(time<7.6)return palmLoop(6.2)
+ if(time<9)return join(7.6,9,()=>palmLoop(6.2),around)
  if(time<15)return around(time)
  if(time<16.6)return join(15,16.6,around,rest)
  if(time<17.65)return rest(time)
@@ -3870,7 +3898,7 @@ for(let [j,p] of [M,A].entries()){
  let {head,body,legs,knees,ankles,dress}=p.r
  p.obj.position.set(j?.188:-.188,0,0);p.obj.rotation.y=(j?-1:1)*.25
  p.r.legs.forEach((leg,i)=>leg.position.copy(p.hips[i]))
- p.anim(dt,{walk:false,ph:t,face:mode===6&&j&&t>8.6&&t<15.65?"laugh":mode<2&&mode===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===3&&t<11?'normal':k>.3?'smile':'normal'})
+ p.anim(dt,{walk:false,ph:t,face:mode===5&&!j&&t>38.38&&t<39.86?"laugh":mode===6&&j&&t>8.6&&t<15.65?"laugh":mode<2&&mode===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===3&&t<11?'normal':k>.3?'smile':'normal'})
  head.rotation.set(0,0,0);body.position.set(0,.004*sin(3*t+j),0);body.rotation.set(0,0,0)
  legs.forEach((l,i)=>{l.rotation.set(0,0,0);knees[i].rotation.set(0,0,0);ankles[i].rotation.set(0,0,0)})
  if(dress){dress.scale.z=1;dress.morphTargetInfluences[0]=0}
@@ -3902,12 +3930,12 @@ function eat(p,j,u,c){
  c.children.forEach((o,i)=>o.visible=u<1.96+i*2.2)
 }
 if(mode===6){
- phase('市長伸出手',2.1,'木星飛向掌心',3.6,'掌上第一圈',5.6,'掌上第二圈',7.6,'飛向 Avery',9,'繞 Avery 第一圈',12,'繞 Avery 第二圈',15,'飛回掌心',16.6,'市長點點頭',17.65,'回到原來的軌道',18.7,'繼續繞著市長轉')
+ phase('市長伸出手',2.1,'木星飛向掌心',3.6,'掌上繞一圈',6.2,'市長點頭',7.6,'飛向 Avery',9,'繞 Avery 第一圈',12,'繞 Avery 第二圈',15,'飛回掌心',16.6,'回到掌心',17.65,'回到原來的軌道',18.7,'繼續繞著市長轉')
  M.obj.position.x=-.274;A.obj.position.x=.26
  M.r.body.position.y=0
  const up=W(.72,2.94,18.26,19.62)
- hand(M,0,.314,.553,.082,up)
- const center=palm(M,0).add(V(.007,.079,.008))
+ hand(M,0,.236,.538,.112,up)
+ const center=palm(M,0).add(V(.018,.069,.022))
  const pt=flight(t,center),root=jupiter.parent
  root.updateWorldMatrix(true,false)
  const inv=root.matrixWorld.clone().invert()
@@ -3916,7 +3944,7 @@ if(mode===6){
  jupiter.userData.flightTrail.tick(2.1*t,t,(a,u)=>flight(t+(a-2.1*t)/2.1,center).applyMatrix4(inv).toArray())
  const watch=W(.5,2.6,18.1,19.78)
  M.r.head.rotation.y=watch*(.75+.36*W(7.65,9.1,14.9,16.4))
- M.r.head.rotation.x=watch*(.084-(pt.y-.32)*.96)+.29*sin(PI*E(16.69,17.54))
+ M.r.head.rotation.x=watch*(.084-(pt.y-.32)*.96)+.29*sin(PI*E(6.37,7.44))
  const joy=W(8.15,8.97,15.23,16.12)
  A.r.head.rotation.y=-.65*watch*(1-joy)+.79*joy*cos(PI+(t-9)*PI*2/3)
  A.r.head.rotation.x=watch*(-.21+.14*joy+.12*joy*sin((t-9)*PI*2/3))
@@ -3939,9 +3967,9 @@ if(mode===6){
 }else if(mode===2){
  const labels=['水星','金星','地球','火星','木星','土星','天王星','海王星']
  let q=Math.max(0,Math.min(8,(t-2.4)/2)),i=Math.min(7,Math.floor(q)),u=q-i
- phase('一起跳起來',.68,'架好畫板',2.4,'畫'+labels[i],18.4,'欣賞八大行星',19,'Avery 拍手',21.6,'市長點頭',23,'跳起收畫架',24.5,'完成')
+ phase('一起跳起來',.68,'架好畫板',2.4,'畫'+labels[i],18.4,'退後看一看',19.63,'欣賞八大行星',20.38,'市長點點頭',23,'跳起收畫架',24.5,'完成')
  stand.scale.setScalar(W(.57,.92,23.55,23.95))
- let work=W(1.48,2.39,18.47,19.36),applause=W(18.84,19.3,21.16,21.62)
+ let work=W(1.48,2.39,18.47,19.86),applause=W(19.48,19.93,21.53,21.96)
  paint(q)
  const [x,y,r]=planets[i],next=planets[Math.min(7,i+1)],shift=ease(.84,1,u),radius=r*.78*ease(0,.85,u)
  const px=(x+radius*cos(4*PI*u))*(1-shift)+shift*next[0],py=(y+radius*sin(4*PI*u))*(1-shift)+shift*next[1]
@@ -3949,9 +3977,13 @@ if(mode===6){
  const travel=(x+(next[0]-x)*ease(.6,1,u)-118)*.354/900,stride=.36*sin(travel*PI*18)*work
  M.obj.position.set(-.35+work*(.041+travel),.006*Math.abs(stride),.084);A.obj.position.x=.354
  M.obj.rotation.y=1.11+work*.1;A.obj.rotation.y=-.92
- M.r.legs[0].rotation.x=stride;M.r.legs[1].rotation.x=-stride
- M.r.head.rotation.y=.74*work;A.r.head.rotation.y=-.43*k
- M.r.head.rotation.x=(.29-tip.y)*2*work+.28*sin(PI*E(21.63,22.64))
+ const back=E(18.47,19.86),step=.37*sin(4*PI*back)
+ M.obj.position.y+=.012*Math.abs(step)
+ M.r.legs[0].rotation.x=stride+step;M.r.legs[1].rotation.x=-stride-step
+ const admire=W(19.05,19.8,22.35,22.98)
+ M.r.head.rotation.z=-.119*W(19.45,20.14,20.6,21.22)
+ M.r.head.rotation.y=.74*work+admire*(.57+.18*sin(3.22*(t-19.76)));A.r.head.rotation.y=-.43*k
+ M.r.head.rotation.x=(.29-tip.y)*2*work+.31*sin(PI*E(20.43,21.36))+.19*sin(PI*E(21.47,22.32))-.046*admire
  const shoulder=world(M.r.rigs[0].arm),axis=tip.clone().sub(shoulder),dist=axis.length()
  axis.normalize()
  const offset=V(0,-1,0).addScaledVector(axis,axis.y).normalize()
@@ -3964,18 +3996,18 @@ if(mode===6){
  if(t<1.4||t>=23)for(let p of [M,A])jump(p,t<1.4?0:23)
 }else{
  const ground=mode===5,read=mode===3
- if(ground){phase('一起跳起來',.64,'鋪好野餐墊',1.56,'走到墊子上',4.6,'坐下',6.4,'一起吃餅乾',13.94,'好吃嗎？',15.5,'拿三明治',17,'一起吃三明治',22.6,'相視微笑',24,'拿起飲料',25.7,'一起舉杯',27.4,'喝飲料',30.8,'放下杯子',32,'點頭微笑',33.85,'起身',35.9,'跳起收拾',37.4,'完成')
- mat.scale.setScalar(W(.55,.98,36.44,36.86))}
+ if(ground){phase('一起跳起來',.64,'鋪好野餐墊',1.56,'走到墊子上',4.6,'坐下',6.4,'一起吃餅乾',13.94,'好吃嗎？',15.5,'拿三明治',17,'一起吃三明治',22.6,'相視微笑',24,'拿起飲料',25.7,'一起舉杯',27.4,'喝飲料',30.8,'放下杯子',32,'點頭微笑',33.6,'小鳥飛來了',35.9,'偷吃一顆草莓',38.36,'市長笑了',39.4,'小鳥飛走了',42.35,'起身',44.4,'跳起收拾',45.9,'完成')
+ visitor(t);mat.scale.setScalar(W(.55,.98,44.94,45.36))}
  else if(read)phase('坐上長凳',2.5,'打開書',4,'一起閱讀',7,'翻一頁',10,'闔上書',11.45,'相視而笑',13.82,'一起起身')
  else phase('坐上長凳',2.25,'拿起飲料',3.5,'喝一口',6,'互看微笑',7.3,'再喝一口',9.55,'點頭微笑',11.6,'一起起身')
  for(let [j,p] of [M,A].entries()){
- let d=j?-1:1,s=ground?W(4.52,6.18,33.85,35.73):W(.28,2.2,D-2.28,D-.28)
+ let d=j?-1:1,s=ground?W(4.52,6.18,42.35,44.23):W(.28,2.2,D-2.28,D-.28)
  p.obj.rotation.y=ground?d*.32*s:0;p.obj.position.z=.2-.174*s
  if(ground){
  let go=E(1.5,4.5),stride=sin(go*6*PI)
  p.obj.position.set(-d*(.229-.032*go),.016*go+.014*Math.abs(stride),-.635+.657*go)
  p.r.legs.forEach((l,i)=>{l.rotation.x=(i?-1:1)*stride*.44;p.r.rigs[i].arm.rotation.x=(i?1:-1)*stride*.34})
- if(t<1.4||t>=35.9)jump(p,t<1.4?0:35.9)
+ if(t<1.4||t>=44.4)jump(p,t<1.4?0:44.4)
  }
  if(s>0)sit(p,s,ground)
  if(read){
@@ -3993,6 +4025,12 @@ if(mode===6){
   let sway=.066*sin(2.75*t+j*.48)*s
   body.rotation.z=sway;body.position.x=.26*sin(sway)
   head.rotation.y=d*.84*(L(13.52,14.12,15.05,15.56)+L(22.21,22.79,23.61,24.28)+L(25,25.76,26.75,27.31)+L(31.59,32.24,33.22,33.79))
+  const follow=W(33.65,35.4,41.46,42.25)
+  head.rotation.y+=follow*((j?.09:.42)-.86*(1-E(33.78,35.4))+.76*E(39.4,41.48))
+  head.rotation.x+=follow*(.34*W(34.21,35.53,39.4,41.36)-.12)
+  if(!j){let laugh=W(38.28,38.59,39.51,39.94)
+    head.rotation.z+=.12*laugh;head.rotation.x-=.37*laugh;head.rotation.y-=.26*laugh
+    body.position.y+=.015*laugh*(1-cos(12*(t-38.28)))}
   if(t>5&&t<15.52)eat(p,j,u-6.68,cookies[j])
   else cookies[j].scale.setScalar(0)
   let food=sandwiches[j],pick=F(15.92,16.86),lift=L(17,17.82,18.27,18.94)+L(19.1,19.85,20.25,20.88)+L(20.97,21.58,21.94,22.52)
@@ -4041,7 +4079,7 @@ names.forEach((s,i)=>{let b=document.createElement('button');if(i===6)b.style.gr
 ;['front','topview','near'].forEach((s,i)=>$('#'+s).onclick=()=>camera(i))
 $('#play').onclick=()=>t>=dur[mode]?select(mode):pause(!paused);$('#again').onclick=()=>select(mode);$('#slow').onclick=e=>e.target.classList.toggle('on',slow=!slow)
 range.oninput=()=>{pause(true);t=+range.value;frame(0)}
-new ResizeObserver(resize).observe(main);select(Math.max(0,ids.indexOf(location.hash==='#cookie'?'drink':location.hash.slice(1))))
+new ResizeObserver(resize).observe(main);select(Math.max(0,ids.indexOf(location.hash==='#bird'?'picnic':location.hash==='#cookie'?'drink':location.hash.slice(1))));if(location.hash==='#bird')t=32.8
 let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1));frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
 
 
