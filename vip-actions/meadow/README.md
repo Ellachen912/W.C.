@@ -1,3 +1,1 @@
-# Winston City 草地音樂會
-直接開啟 index.html 即可，內嵌角色、貼圖及 Three.js。只含動畫，不含音效。以 #mayor、#avery、#paint、#read、#cookie、#picnic 指定動作。
-可編輯版為 actions.js，使用前一版測試的 runtime.js 共用角色與場景。開發時可將 index.html 的 module script 換成外部 actions.js，以 HTTP 預覽，保留相鄰的 garden/dist 貼圖。正式版請依 docs 交接規則整合，避免直接覆蓋人物模組或排程。
+草地音樂會獨立動作預覽。直接開啟 index.html（內嵌全部素材）。編輯版為 actions.js 和 runtime.js，需保留相鄰 garden/dist 的貼圖。網址片段 #mayor、#avery、#paint、#read、#drink、#picnic。長凳喝飲料 14 秒，野餐 38 秒，依次吃餅乾、三明治、舉杯、喝飲料、點頭微笑及收拾。此分支不改正式排程與音效。
