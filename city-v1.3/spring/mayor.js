@@ -1902,6 +1902,43 @@ if(map&&day&&yard){
    hanger.rotation.x=(.04+.21*swingWeight)*Math.sin(t*2.45);
  };
 }
+/* 12-17 家長：元宵「拿湯匙吃湯圓」搬進城裡。演出、數字照上面 eatSoup（新春場景）原樣：碗端到胸前、左手拿湯匙舀、湯圓冒出、偶爾笑。
+   差別只有：人是城裡的市長、Avery 自己坐在茶座（路線檔 yardTea 的位置跟新春場景的 side*.513、z -.065 一樣），這裡只負責手、碗、湯匙、身體前傾。
+   每一格畫面在居民和 VIP 動作更新「之後」才跑（life.js 結尾呼叫 __wcAfterWalkers），不然手會被動作系統蓋回去。 */
+if(map&&yuan&&lv>=4){
+ const mnt=[0,0];let yt=0;
+ globalThis.__wcAfterWalkers=dt=>{
+  if(!scene.parent||!root.parent)return;
+  const wk=globalThis.__life?.()?.walkers;if(!wk)return;
+  const who=[wk.find(w=>w.P.mayor),wk.find(w=>w.P.avery)];
+  const on=who.map(w=>!!w&&w.vis?.phase==='stay'&&w.vis.G.gardenAction==='tea'&&w.vis.g===root.parent&&!w.vis.standing&&(w.P.sitK||0)>.9);
+  if(on.some(Boolean))yt+=dt;else yt=0;
+  tea.updateWorldMatrix(true,false);
+  for(const i of [0,1]){
+   mnt[i]=T.MathUtils.damp(mnt[i],on[i]?1:0,on[i]?2.5:6,dt);
+   const mount=mnt[i];if(mount<.004||!who[i])continue;
+   const p=who[i].P,t=yt-1.2,side=i?1:-1,h=i?.8:1;
+   const phase=((t+(i?2.1:0))%5.8+5.8)%5.8,step=(x,d)=>T.MathUtils.smoothstep(phase,x,d);
+   const dip=step(.36,1.18)-step(1.36,2.09),lift=step(1.69,2.92)-step(3.43,4.68);
+   const {bowl,spoon,ball,toast}=sets[i];
+   if(p.bowBody)p.bowBody.rotation.x+=.025+.052*dip+.036*lift;
+   const local=(x,y,z)=>tea.worldToLocal(p.obj.localToWorld(V(x*h,y*h,z*h)));
+   const c=local(.041,.248+.017*lift,.151);
+   bowl.position.copy(V(side*.208,.329,.016)).lerp(c,mount);
+   p.holdHand(1,tea.localToWorld(local(.071,.235+.017*lift,.147)),mount);
+   const tip=local(-.018+.045*dip+.018*lift,.343-.034*dip+.07*lift,.172-.018*dip-.005*lift);
+   const grip=tip.clone().add(local(-.081,-.015+.047*dip,.012).sub(local(0,0,0)));
+   p.holdHand(-1,tea.localToWorld(grip),mount);
+   const actual=tea.worldToLocal(handPos(p,-1));
+   spoon.position.copy(bowl.position).add(V(0,.066,0)).lerp(tip,mount);
+   const vv=actual.sub(tip);
+   toast.position.copy(vv).multiplyScalar(.56);
+   toast.scale.y=vv.length()/(.08*h)*1.12;
+   toast.quaternion.setFromUnitVectors(V(0,1,0),vv.normalize());
+   ball.scale.setScalar(mount*(step(1.19,1.52)-step(3,3.34)));
+  }
+ };
+}
 if(map) root.userData.batchSpring=()=>{
   mergeDecorations(tea,[cup,bite,box,...sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])]);
   mergeDecorations(swing,[hanger,...sideRails]);

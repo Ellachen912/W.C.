@@ -45,6 +45,7 @@ const VIPS={};   // 12-17 春節：兩人要互相對位置（發紅包／領紅
 const sstep=(a,x,d)=>THREE.MathUtils.smoothstep(a,x,x+d);
 export function installVipActions(out, {body,head,arms,legs,skin,avery,expressions,face,radius,dress,headwear}) {
   VIPS[avery?'avery':'mayor']=out;
+  out.bowBody=body;
   let nyHolds=[];
   const nyA=()=>(avery&&VIPS.mayor&&VIPS.mayor.nyTime!=null)?VIPS.mayor.nyTime:(out.nyTime||0);
   let nyGift=null;
