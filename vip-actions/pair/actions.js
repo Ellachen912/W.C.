@@ -39,7 +39,7 @@ const drops=Array.from({length:32},()=>oval(well,water,0,0,0,.009,.015,.009))
 const coins=[M,A].map(()=>cyl(well,0xffb900,0,0,0,.019,.006))
 const stem=group(bloom);cyl(stem,0x468449,0,.008,0,.004,.104);flower(stem,0,.064,0,.023,0xff765c);oval(stem,0x79b649,.012,.02,0,.02,.008,.006).rotation.z=.5
 const squares=Array.from({length:6},(_,i)=>{let x=.17+(i%2?.034:-.034),z=-.45+i*.18;let tile=box(tiles,[0xffae76,0xfde49a,0x8cd2cd][i%3],x,.004,z,.168,.007,.168);for(let j=0;j<=i;j++)oval(tiles,0xfff7e2,x+(j%3-1)*.036,.009,z+(Math.floor(j/3)-.5)*.044,.011,.002,.011);return tile})
-for(let p of [M,A]){scene.add(p.obj);p.sh=oval(scene,0x92b76d,0,.002,0,.12,.002,.067);p.s=p===A?.448:.56}
+for(let p of [M,A]){p.hips=p.r.legs.map(l=>l.position.clone());scene.add(p.obj);p.sh=oval(scene,0x92b76d,0,.002,0,.12,.002,.067);p.s=p===A?.448:.56}
 let mode=0,t=0,paused=false,slow=false,view=0
 const range=$('input'),world=o=>o.getWorldPosition(V()),palm=(p,i)=>world(p.r.rigs[i].palm)
 function hand(p,i,x,y,z,k){p.r.poseHand(p.r.rigs[i],V(x,y,z),k,true)}
@@ -48,7 +48,8 @@ const E=(a,b)=>ease(a,b,t),W=(a,b,c,d)=>E(a,b)-E(c,d),D=dur[mode],k=W(0,.55,D-.5
 for(let [j,p] of [M,A].entries()){
  let {head,body,legs,knees,ankles,dress}=p.r
  p.obj.position.set(j?.188:-.188,0,0);p.obj.rotation.y=(j?-1:1)*.25
- p.anim(dt,{walk:false,ph:t,face:mode===2&&t>6&&t<9?'calm':k>.3?'smile':'normal'})
+ p.r.legs.forEach((leg,i)=>leg.position.copy(p.hips[i]))
+ p.anim(dt,{walk:false,ph:t,face:mode===9?(t>3.14+j*.1?'smile':'normal'):mode===2&&t>6&&t<9?'calm':k>.3?'smile':'normal'})
  head.rotation.set(0,0,0);body.position.set(0,.004*sin(3*t+j),0);body.rotation.set(0,0,0)
  legs.forEach((l,i)=>{l.rotation.set(0,0,0);knees[i].rotation.set(0,0,0);ankles[i].rotation.set(0,0,0)})
  if(dress){dress.scale.z=1;dress.morphTargetInfluences[0]=0}
@@ -113,9 +114,29 @@ $('b').textContent=names[mode]
 for(let [j,p] of [M,A].entries()){
 let sign=j?-1:1,h=p.r.head
 if(mode<=6){h.rotation.y=sign*.76*k;h.rotation.x=(j?-.18:.18)*k+(mode===6?.27*k*(1-cos(4*PI*E(.55,2.4)))/2:0);h.rotation.z=sign*.09*k}
-if(mode===7){let a=.16*sin(4*PI*t/D)*k;p.r.body.rotation.z=a;p.r.body.position.x=.23*sin(a);h.rotation.z=-a*.35}
+if(mode===7){
+  const {body,legs}=p.r, waist=.315
+  const wave=4*PI*(t-.09*j)/D
+  const a=(j?.122:.106)*sin(wave)*k
+  body.rotation.z=a
+  body.position.set(waist*sin(a),waist*(1-cos(a)),0)
+  // Keep both hips and feet at their rest transforms as the torso leans.
+  legs.forEach((leg,i)=>{
+    leg.position.copy(p.hips[i]).sub(body.position).applyAxisAngle(V(0,0,1),-a)
+    leg.rotation.z=-a
+  })
+  h.rotation.z=.038*k*sin(wave-.43)-.52*a
+}
 if(mode===8)clap(p,6*PI*t/D)
-if(mode===9){p.obj.rotation.y=sign*.09;p.obj.position.x=-sign*(.183-.036*E(.1,1));h.rotation.y=sign*.48*W(0,.65,2.3,3.6);p.holdHand(sign,V(0,.184,.054),E(.47,1.85))}
+if(mode===9){
+  phase('牽起手',1.15,'輕輕前後擺手',2.65,'轉頭看對方',3.22,'相視而笑')
+  const joined=E(.18,1.1),swing=sin(2*PI*(t-1.08)/1.32)*W(1.05,1.41,2.39,2.88)
+  const look=E(2.52+.12*j,3.21+.12*j)
+  p.obj.rotation.y=sign*.09
+  p.obj.position.x=-sign*(.164-.027*E(0,.85))
+  h.rotation.set((j?-.19:.19)*look,sign*1.04*look,sign*.068*E(3.13,3.65))
+  p.holdHand(sign,V(0,.186+.014*swing*swing,.024+.055*swing),joined)
+}
 }}
 for(let p of [M,A])p.sh.position.set(p.obj.position.x,.002,p.obj.position.z)
 range.value=t;$('time').textContent=t.toFixed(1)+' / '+D+' s';ctl.update();gl.render(scene,cam)}
