@@ -60,13 +60,13 @@ async function build(key){
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===key));
   $('#title').textContent=cur.label;
 }
-const TOTAL=()=>cur.kind==='snack'?19:13;
+const TOTAL=()=>cur.kind==='snack'?18.5:13;
 /* 照 visit.js：sitK 坐下、坐穩（k>.8）才開始吃點心；16 秒後站起來，站的時候先往前挪一點 */
 function place(p,i,dt){
   const s=cur.pos[i], o=p.obj;
   o.rotation.y=Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z);
   if(cur.kind==='wish'){ o.position.set(s.at.x,ground,s.at.z); p.anim(dt,{walk:false,ph:t,act:'wish',coin:s.coin}); return; }
-  const sitting=t<16.2, k=p.sitK??0;
+  const sitting=t<16.4, k=p.sitK??0;
   const act=sitting&&k>.8?'benchSnack':undefined;
   p.anim(dt,{walk:false,ph:t,sit:sitting,act});
   const kk=p.sitK??0; let x=s.at.x, z=s.at.z, kY=kk;
@@ -84,7 +84,7 @@ function frame(reset){ const c=cur.kind==='snack'?cur.pos[0].at.clone().lerp(cur
 function size(){ const w=main.clientWidth,h=main.clientHeight; gl.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(main);
 const label=()=>{ if(cur.kind==='wish'){ const p=t; return p<.5?'走到噴泉前':p<3?'拿出幸運硬幣':p<5?'把硬幣拋進水池':p<6?'雙手合十':p<9?'閉眼許願':'睜開眼睛，笑一笑'; }
-  const a=2.8+Math.max(0,t-1.0); return t<1?'坐下':t>16.2?'一起起身':a<5?'拿出餅乾':a<10?'咬一口，慢慢嚼':a<12?'拿起飲料':a<16?'喝一口':'放下杯子'; };
+  const a=2.2+Math.max(0,t-.65); return t>16.4?'一起起身':a<2.25?'坐上長凳':a<3.4?'拿起飲料和餅乾':a<5.48?'喝一口':a<7.6?'咬一口':a<9.68?'再喝一口':a<11.8?'再咬一口':a<13.88?'喝最後一口':a<15.95?'吃完餅乾':a<16.56?'相視微笑':'好吃，點點頭'; };
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ build(b.dataset.s); paused=false; $('#play').textContent='暫停'; });
 $('#reset').onclick=()=>frame(true); $('#again').onclick=()=>{ seek(0); paused=false; $('#play').textContent='暫停'; };
 $('#play').onclick=()=>{ paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };

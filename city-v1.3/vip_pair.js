@@ -83,21 +83,52 @@ export function installPair(out,ctx){
     if(stageAct===old&&props&&mate?.pairCur!==old){ props.st.visible=false; stageAct=null; }
   }
 
-  /* 長椅點心：每個人自己（照測試頁 case 1 的手、頭、餅乾、飲料） */
+  /* 長椅點心（家長 12-18 00:28：改用另一個 AI 的新版，分支 vip-meadow-six de3c7a2 的 vip-actions/meadow/actions.js「長凳點心」）：
+     一手拿飲料、一手拿餅乾，交替喝一口、咬一口三次，吃完互看、點頭微笑。每個人自己做（Avery 晚 0.19 秒），坐下、起身用遊戲原本的坐法。 */
   function snack(t,k){
-    const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), w=sin(t*PI*2);
-    if(!cookie){ const root=out.obj.parent; cookie=group(root); cup=group(root);
-      oval(cookie,0xf1ad56,0,0,0,.032,.032,.011); for(let i=0;i<5;i++) oval(cookie,0x814227,.018*cos(i*2.51),.018*sin(i*2.51),.01,.004);
-      cyl(cup,0x4fae99,0,0,0,.025,.066); cyl(cup,0xfff6dc,0,.034,0,.028,.008); cyl(cup,0xed8055,0,.054,0,.003,.036); keepAll(cookie); keepAll(cup); }
-    const bite=W(4,5,5.5,6.2)+W(7,8,8.5,9), sip=W(11,12,14.5,16);
-    poseHand(rigs[0],V(.125-.058*bite,.34+.15*bite,.15+.03*bite),W(2.7,4,9,10),true);
-    poseHand(rigs[1],V(-.127+.055*sip,.332+.103*sip,.15+.046*sip),W(10,11,16,17),true);
-    head.rotation.x=.21*bite+.12*sip+.045*w*W(5,5.3,9,9.4);
-    const root=out.obj.parent, yaw=out.obj.rotation.y, off=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),yaw);
-    const pw=i=>root.worldToLocal(rigs[i].palm.getWorldPosition(V()));
-    cookie.position.copy(pw(0)).add(off(-.014,.021+.039*bite,.006)); cookie.scale.setScalar(Math.max(0,W(3,3.5,8.24,8.5)-.34*W(5.23,5.45,8.24,8.5))); cookie.visible=cookie.scale.x>.001;
-    cup.position.copy(pw(1)).add(off(.018,.036*sip,.01)); cup.scale.setScalar(W(10,10.7,16,16.8)); cup.rotation.set(-.29*sip,yaw,0,'YXZ'); cup.visible=cup.scale.x>.001;
-    cookie.rotation.y=yaw;
+    const j=avery?1:0, d=j?-1:1, u=t-j*.19, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
+    const nod=a=>.25*sin(PI*F(a,a+.68))+.125*sin(PI*F(a+.67,a+1.22));
+    const root=out.obj.parent, yaw=out.obj.rotation.y, R=v=>v.applyAxisAngle(V(0,1,0),yaw);
+    const toRoot=w=>root.worldToLocal(w), pw=i=>toRoot(rigs[i].palm.getWorldPosition(V()));
+    if(!cookie){
+      cookie=group(root); for(let n=0;n<3;n++){ const x=(n-1)*.016; oval(cookie,0xeaa44d,x,0,0,.013,n===1?.031:.025,.009); for(const q of [-1,1]) oval(cookie,0x753b2b,x,.012*q,.008,.004); }
+      const dd=avery?1:-1;   // 測試頁 benchCups[0]（市長）是 d=-1 那個、[1]（Avery）是 d=1
+      cup=group(root);
+      const bar=(c,a,b,r)=>{ const v=b.clone().sub(a), o=cyl(cup,c,0,0,0,r,v.length()); o.position.copy(a).lerp(b,.5); o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize()); };
+      cyl(cup,dd>0?0xef8b82:0xf4ad4f,0,.057,0,.042,.112); cyl(cup,0xfff9e6,0,.114,0,.047,.011); cyl(cup,0xffedbd,0,.02,0,.0425,.006);
+      bar(0x247e90,V(0,.117,0),V(.012*dd,.177,0),.005); bar(0x247e90,V(.012*dd,.177,0),V(.038*dd,.187,0),.005);
+      keepAll(cookie); keepAll(cup);
+    }
+    head.rotation.set(0,0,0);
+    const grip=L(2.25,3.24,16.33,17.48);
+    const sip=L(3.38,4.1,4.81,5.42)+L(7.58,8.3,9.01,9.62)+L(11.78,12.5,13.21,13.82);
+    const bite=L(5.48,6.18,6.65,7.36)+L(9.68,10.38,10.85,11.56)+L(13.88,14.58,15.05,15.76);
+    const chew=L(6.5,6.72,7.25,7.52)+L(10.7,10.92,11.45,11.72)+L(14.9,15.12,15.75,16.05);
+    head.rotation.y=d*.81*L(15.81,16.38,17.1,17.69);
+    head.rotation.x+=.24*bite+.035*sin(15*u)*chew;
+    poseHand(rigs[j],V(d*(.152-.111*bite),.363+.166*bite,.142+.046*bite),L(2.25,3.24,15.26,16.03),true);
+    head.updateMatrixWorld(true); rigs[j].palm.updateMatrixWorld(true);
+    const lip=toRoot(head.localToWorld(V(.014*d,j?-.067:-.094,.243)));
+    cookie.position.copy(pw(j)).add(R(V(-d*.011,.021,.009))).lerp(lip,.38*bite);
+    cookie.rotation.set(0,yaw,-d*1.32,'YXZ');
+    cookie.scale.setScalar((j?.84:1)*F(2.36,3.08)); cookie.visible=cookie.scale.x>.001;
+    cookie.children.forEach((o,n)=>o.visible=u<6.44+Math.floor(n/3)*4.2);
+    head.rotation.x+=.132*sip+nod(16.36);
+    const reach=grip;
+    if(reach>0){
+      poseHand(rigs[1-j],V(-d*(.15-.061*sip),.323+.078*sip,.153+.031*sip),reach,true);
+      cup.position.copy(pw(1-j)).add(R(V(d*.026,-.042,.018)));
+    }
+    cup.rotation.set(-.19*sip,PI+yaw,0,'YXZ');
+    cup.scale.setScalar(Math.max(.001,(j?.69:.81)*grip)); cup.visible=grip>.001; cup.updateMatrixWorld(true);
+    if(sip>0){
+      head.updateMatrixWorld(true);
+      const mouth=toRoot(head.localToWorld(V(0,j?-.067:-.094,.228)));
+      const tipOffset=V(-d*.038,.187,0).multiplyScalar(cup.scale.x).applyQuaternion(cup.quaternion);
+      const atLip=mouth.sub(tipOffset), hold=atLip.clone().add(R(V(-d*.027,.049,-.018)));
+      poseHand(rigs[-d>0?0:1],body.worldToLocal(root.localToWorld(hold.clone())),sip,true);
+      cup.position.lerp(atLip,sip);
+    }
   }
   /* 噴泉許願：每個人自己（照測試頁 case 2；硬幣丟到路線檔給的落點） */
   function wish(t,k,target){
@@ -118,7 +149,7 @@ export function installPair(out,ctx){
     if(!act){ base(dt,st); return; }
     el+=dt;
     const D=PAIR_DUR[act], mode=MODE[act];
-    if(act==='benchSnack'){ const t=Math.min(17.4,2.8+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:k>.3?'smile':'normal'}); snack(t,k); return; }
+    if(act==='benchSnack'){ const t=Math.min(17.72,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:k>.3?'smile':'normal'}); snack(t,k); return; }   // 新版：測試頁 2.2 秒坐好，17.72 秒開始起身
     if(act==='wish'){ const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t>6&&t<9?'calm':k>.3?'smile':'normal'}); wish(t,k,st.coin); return; }
     /* 舞台動作：時間跟市長走（兩人同步） */
     const M=P.mayor?.pairProxy, A=P.avery?.pairProxy, mate=avery?P.mayor:P.avery;
