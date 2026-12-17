@@ -3698,9 +3698,12 @@ three/build/three.module.js:
    *)
 */
 
-;(()=>{const $=Zn,main=ca,scene=nn,cam=Jn,gl=mi,ctl=gi,sin=zt,cos=_n,PI=gn,V=Ln,ease=aa,group=os,oval=jt,flower=Df,A=vt,M=tn,box=Lr,cyl=Kn,ring=Bf;
+;(()=>{const $=Zn,main=ca,scene=nn,cam=Jn,gl=mi,ctl=gi,sin=zt,cos=_n,PI=gn,V=Ln,ease=aa,group=os,oval=jt,flower=Df,A=vt,M=tn,box=Lr,cyl=Kn,ring=Bf,Texture=xn;
 
 const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳吃餅乾','草地野餐'],ids=['mayor','avery','paint','read','cookie','picnic'],dur=[14,14,26,16,14,23]
+const border=scene.children.filter(o=>!o.isLight&&Math.hypot(o.position.x,o.position.z)>.94)
+function clearView(){for(let o of border)o.visible=o.position.y<.25&&o.position.dot(cam.position)<.54}
+ctl.addEventListener('change',clearView)
 const props=names.map(()=>group(scene)),[solo,duet,art,library,snack,picnic]=props
 const cream=0xffedbd,red=0xe9624a,blue=0x247e90,wood=0xad653b,gold=0xffc24a,ink=0x283959
 const bar=(g,c,a,b,r)=>{let d=b.clone().sub(a),o=cyl(g,c,0,0,0,r,d.length());o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o}
@@ -3714,19 +3717,41 @@ const stand=group(art,0,0,-.09),brush=group(art)
 for(let d of [-1,1])bar(stand,wood,V(d*.14,0,0),V(d*.035,.56,0),.011)
 bar(stand,wood,V(0,0,-.18),V(0,.49,0),.012)
 box(stand,wood,0,.347,0,.38,.283,.026)
-box(stand,ink,0,.347,.016,.354,.26,.009)
+const surface=box(stand,0xffffff,0,.347,.016,.354,.26,.009)
 box(stand,0xe59e51,0,.208,.018,.4,.022,.05)
 box(stand,gold,0,.482,.026,.066,.025,.012)
-for(let i=0;i<25;i++)oval(stand,cream,.16*sin(32*i),.345+.115*cos(i*5),.021,.0019)
-const planets=[0xb8a39a,0xeeb562,0x429bff,0xd7643b,0xd99362,0xe4be80,0x79dcd7,0x6169f8].map((c,i)=>{
- let r=[.014,.022,.024,.018,.035,.029,.025,.024][i],g=group(stand,(i%4-1.5)*.084,i<4?.403:.291,.023)
- oval(g,c,0,0,0,r,r,.003)
- if(i===2)for(let a of [-1,1])oval(g,0x80ce70,.009*a,.006*a,.003,.01,.007,.001)
- if(i===4){for(let a of [-1,0,1])oval(g,cream,0,a*.015,.0033,a?.03:.034,.004,.001);oval(g,red,.013,-.01,.004,.008,.004,.001)}
- if(i===5){let q=ring(g,cream,0,0,.005,.038,.003);q.scale.y=.34;q.rotation.z=.32}
- return g
-})
-cyl(brush,red,0,.064,0,.006,.178);cyl(brush,gold,0,.151,0,.007,.022);oval(brush,cream,0,.169,0,.007,.014,.007)
+function canvas(w,h){const el=document.createElement('canvas');el.width=w;el.height=h;return el.getContext('2d')}
+function printOn(o,c){let map=new Texture(c.canvas);map.colorSpace='srgb';map.anisotropy=4;map.needsUpdate=true;o.material=o.material.clone();o.material.map=map;return map}
+let sky=canvas(900,660),skyMap=printOn(surface,sky),lastQ=-1
+const planets=[[118,408,13,'#bdb7bb'],[175,360,23,'#ffd278'],[237,426,27,'#479dfb'],[299,312,18,'#f77746'],[418,367,77,'#ffcb91'],[594,237,56,'#ffe29b'],[713,352,39,'#7ae6e8'],[819,207,37,'#4266ff']]
+function paint(q){
+ if(lastQ===q)return;lastQ=q
+ const c=sky
+ function disk(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
+ let bg=c.createLinearGradient(0,0,350,660);bg.addColorStop(0,'#0b1436');bg.addColorStop(.6,'#213871');bg.addColorStop(1,'#552d67')
+ c.fillStyle=bg;c.fillRect(0,0,900,660)
+ for(let i=1;i<270;i++)disk((i*419.3)%900,(i*i*29.736)%660,i%8?.92:2.4,'#f3edff')
+ let sun=c.createRadialGradient(-43,525,38,-43,525,230)
+ ;['#fffbc4','#ffad2b','#f97424','#ff67353b','#ff763000'].forEach((v,i)=>sun.addColorStop([0,.48,.5,.67,1][i],v));disk(-43,525,230,sun)
+ for(let [x,y] of planets){c.beginPath();c.ellipse(-43,525,Math.hypot(x+43,(525-y)*1.83),Math.hypot((x+43)/1.83,525-y),0,0,2*PI);c.strokeStyle='#9dbde863';c.lineWidth=2;c.stroke()}
+ planets.forEach(([x,y,r,color],i)=>{
+ if(i>=q)return
+ c.save();c.translate(x,y);c.rotate(i===5?-.41:.16)
+ c.beginPath();c.arc(0,0,r*(i===5?1.92:1.04)*ease(0,.88,q-i),0,2*PI);c.clip()
+ function rings(a,b){for(let j=0;j<3;j++){c.beginPath();c.ellipse(0,0,r*(1.29+j*.23),r*(.31+j*.065),0,a,b);c.strokeStyle=['#e9b578','#ffeab9','#ddb49d'][j];c.lineWidth=[5,10,3][j];c.stroke()}}
+ if(i===5)rings(PI,2*PI)
+ disk(0,0,r,color);c.save();c.clip()
+ if(i===4||i===5||i===1)for(let n=-7;n<8;n++){c.fillStyle=['#fff3d185','#b7563590','#fae1bd70','#9d46244a'][(n+8)%4];c.fillRect(-r,n*r/7,2*r,r*(n%2?.13:.07))}
+ if(i===4){c.fillStyle='#b4563e';c.beginPath();c.ellipse(-23,23,19,9,0,0,PI*2);c.fill()}
+ if(i===2){for(let j=0;j<10;j++)disk(sin(j*.74)*16,cos(j*1.2)*19,6+j%4,'#83cc83');disk(0,-28,9,'white')}
+ if(i===0||i===3)for(let j=0;j<7;j++)disk(.72*r*sin(j*9),.65*r*cos(j*7),.19*r,'#5a253c55')
+ let grad=c.createRadialGradient(-r*.57,r*.35,0,-r*.48,r*.3,1.55*r);grad.addColorStop(0,'#ffffff66');grad.addColorStop(.43,'#ffffff00');grad.addColorStop(1,'#02072bd9');disk(0,0,r,grad)
+ c.restore();if(i===5)rings(0,PI);c.restore()
+ });skyMap.needsUpdate=true
+}
+cyl(brush,0x245c68,0,.013,0,.007,.108);oval(brush,0x245c68,0,-.04,0,.007)
+cyl(brush,0xd99739,0,.07,0,.009,.03);cyl(brush,cream,0,.078,0,.0095,.004)
+oval(brush,0x84432a,0,.098,0,.011,.021,.008);oval(brush,0xffc563,0,.112,0,.006,.009,.005)
 for(let bench of [library,snack]){
 for(let i=0;i<4;i++)box(bench,0xb76b38,0,.093,-.069+.046*i,.77,.019,.041)
 for(let i=0;i<3;i++)box(bench,0xd7954e,0,.15+.05*i,-.104,.77,.044,.02)
@@ -3737,6 +3762,11 @@ const books=[0,1].map(i=>{
  for(let d of [-1,1]){
  let leaf=group(g);leaf.rotation.z=.19*d
  box(leaf,i?red:blue,d*.044,0,0,.089,.009,.114)
+ if(d===1){
+ oval(leaf,gold,.045,-.006,0,.024,.001,.024)
+ ring(leaf,cream,.045,-.008,0,.031,.002).rotation.x=PI/2
+ for(let j=0;j<3;j++)oval(leaf,cream,.023+.019*j,-.007,.039,.003)
+ }
  box(leaf,cream,d*.044,.007,0,.081,.008,.105)
  oval(leaf,d===1?gold:0x8bcda9,d*.043,.012,.019,.019,.001,.019)
  for(let n=0;n<3;n++)box(leaf,wood,d*.044,.012,-.01-n*.012,.051,.001,.003)
@@ -3751,20 +3781,46 @@ function biscuit(parent){
  for(let i of [-1,1])oval(g,0x753b2b,x,.012*i,.008,.004)}
  return g
 }
-const mat=group(picnic,0,0,.125)
-box(mat,cream,0,.006,0,.86,.01,.5)
-for(let i=-4;i<=4;i++)box(mat,0xffb28b,i*.093,.0115,0,.042,.002,.494)
-for(let j=-2;j<=2;j++){box(mat,0xffccb0,0,.013,j*.094,.858,.002,.043)
- for(let i=-4;i<=4;i++)box(mat,0xed8266,i*.093,.0145,j*.094,.042,.001,.043)}
-const basket=group(mat,-.313,.018,.103)
-box(basket,0xc38038,0,.046,0,.169,.094,.119)
-for(let i=0;i<5;i++)box(basket,0xe9ae5b,0,.012+.02*i,0,.173,.009,.123)
-ring(basket,wood,0,.09,0,.074,.007)
-for(let d of [-1,1]){oval(basket,d>0?red:0x9cc55f,.038*d,.101,0,.033);oval(basket,0x528660,.038*d,.135,0,.016,.007,.009)}
-for(let i=0;i<2;i++){let g=group(mat,.239+i*.082,.017,.146-i*.035);box(g,i?blue:0xfda934,0,.052,0,.065,.104,.052);box(g,cream,0,.102,0,.066,.007,.054);oval(g,cream,0,.054,.027,.021,.02,.002);oval(g,i?0xff8771:gold,0,.054,.029,.013,.013,.002);cyl(g,0xffffff,.012,.122,0,.003,.043);bar(g,red,V(.012,.142,0),V(.034,.156,0),.003)}
-cyl(mat,0xfff7e7,0,.022,.161,.114,.011)
-for(let i=0;i<3;i++){let b=biscuit(mat);b.rotation.x=-PI/2;b.position.set(.056*(i-1),.038,.173)}
-for(let i of [-1,1]){let q=group(mat,.047*i,.049,.109);for(let j=0;j<3;j++)box(q,[cream,0x83b154,cream][j],0,j*.012,0,.069,.012,.041)}
+const mat=group(picnic,0,0,.047)
+function checks(n){let c=canvas(512,512);for(let y=0;y<n;y++)for(let x=0;x<n;x++){c.fillStyle=['#fff4dc','#f59887','#df5c54'][x%2+y%2];c.fillRect(x*512/n,y*512/n,512/n,512/n)}return c}
+printOn(box(mat,0xffffff,0,.006,0,1.06,.012,1.06),checks(16))
+const basket=group(mat,0,.015,-.254);basket.rotation.y=-.27
+const weave=canvas(512,256)
+weave.fillStyle='#87461f';weave.fillRect(0,0,512,256)
+for(let i=0;i<11;i++)for(let j=-1;j<12;j++){
+ let y=i*24,x=j*48+24*(i%2),c=weave.createLinearGradient(x,y,x,y+23)
+ c.addColorStop(0,'#ae612c');c.addColorStop(.3,'#f7c47a');c.addColorStop(.65,'#dc9147');c.addColorStop(1,'#8e4921')
+ weave.fillStyle=c;weave.beginPath();weave.roundRect(x,y,47,23,8);weave.fill()
+}
+let basketBody=cyl(basket,0xffffff,0,.065,0,.135,.123);basketBody.scale.z=.68;printOn(basketBody,weave)
+for(let y of [.012,.12,.136]){let rim=ring(basket,0xb96a30,0,y,0,.132,.007);rim.rotation.x=PI/2;rim.scale.y=.685}
+let lid=cyl(basket,0xffffff,0,.134,0,.13,.009);lid.scale.z=.68;printOn(lid,weave)
+for(let i=0;i<20;i++){let point=a=>V(.119*cos(a),.13+.154*sin(a),0);bar(basket,i%2?0xbd7437:0xd7914e,point(i*PI/20),point((i+1)*PI/20),.01)}
+let cloth=checks(6);printOn(box(basket,0xffffff,-.009,.144,.047,.108,.006,.114),cloth)
+let fold=box(basket,0xffffff,-.009,.105,.098,.108,.09,.006);fold.rotation.x=-.14;printOn(fold,cloth)
+for(let d of [-1,1]){
+ let g=group(mat,d*.37,.018,d>0?.037:.108)
+ cyl(g,d>0?0xef8b82:0xf4ad4f,0,.057,0,.042,.112)
+ cyl(g,0xfff9e6,0,.114,0,.047,.011)
+ cyl(g,cream,0,.02,0,.0425,.006)
+ bar(g,blue,V(0,.117,0),V(.012*d,.177,0),.005);bar(g,blue,V(.012*d,.177,0),V(.038*d,.187,0),.005)
+}
+const dish=group(mat,-.102,.021,.303)
+cyl(dish,0xb57136,0,0,0,.133,.017);ring(dish,0xe6a255,0,.01,0,.131,.007).rotation.x=PI/2
+function wedge(g,col,y,h){
+ let o=box(g,col,0,y,0,.113,h,.102),p=o.geometry.attributes.position
+ for(let i=0;i<p.count;i++)if(p.getZ(i)<0)p.setX(i,p.getX(i)*.03)
+ p.needsUpdate=true;o.geometry.computeVertexNormals()
+}
+for(let j of [-1,1]){let g=group(dish,.054*j,.012,0);g.rotation.y=j*.52;g.rotation.z=-j*.17
+ ;[0xdb934e,cream,0x7ab546,red,0xffcd55,cream,0xd79146].forEach((c,i)=>wedge(g,c,.007+i*.012,.013))}
+const bowl=group(mat,.178,.019,.267)
+oval(bowl,0xc78343,0,.032,0,.092,.045,.092);ring(bowl,0xeab278,0,.054,0,.088,.007).rotation.x=PI/2
+for(let i=0;i<7;i++){
+ let a=i*1.047,g=group(bowl,i===6?0:.052*sin(a),i===6?.095:.072,i===6?0:.052*cos(a));g.rotation.z=.55*cos(a)
+ oval(g,i%2?0xec3b35:0xd42627,0,0,0,.028,.034,.028)
+ for(let j=0;j<5;j++){let b=j*1.257;oval(g,0x53823b,.011*sin(b),.031,.011*cos(b),.009,.004,.01);oval(g,cream,.026*sin(b),.006*cos(2*b),.026*cos(b),.002,.003,.002)}
+}
 const cookies=[snack,picnic].map(g=>[biscuit(g),biscuit(g)])
 for(let p of [M,A]){p.hips=p.r.legs.map(l=>l.position.clone());scene.add(p.obj);p.sh=oval(scene,0x92b76d,0,.002,0,.12,.002,.067);p.s=p===A?.448:.56}
 let mode=0,t=0,paused=false,slow=false,view=0
@@ -3805,7 +3861,7 @@ function eat(p,j,u,c){
  p.r.head.rotation.x+=.17*lift+.025*sin(14*u)*grip+.245*sin(PI*F(7.14,7.94))+.135*sin(PI*F(7.94,8.62))
  c.position.copy(palm(p,0)).add(V(-.019,.022+.028*lift,.012))
  c.scale.setScalar(F(.36,.86));c.rotation.z=-.45*lift
- c.children.forEach((o,i)=>o.scale.setScalar(1-F(1.85+i*2.2,2.03+i*2.2)))
+ c.children.forEach((o,i)=>o.visible=u<1.96+i*2.2)
 }
 if(mode<2){
  const singer=mode?A:M,partner=mode?M:A,{mic,notes}=songs[mode]
@@ -3824,18 +3880,24 @@ if(mode<2){
  phase('一起跳起來',.68,'架好畫板',2.4,'畫'+labels[i],18.4,'欣賞八大行星',19,'Avery 拍手',21.6,'市長點頭',23,'跳起收畫架',24.5,'完成')
  stand.scale.setScalar(W(.57,.92,23.55,23.95))
  let work=W(1.48,2.39,18.47,19.36),applause=W(18.84,19.3,21.16,21.62)
- planets.forEach((o,n)=>o.scale.setScalar(ease(n+.08,n+.86,q)))
- let tip=planets[i].position.clone().lerp(planets[Math.min(i+1,7)].position,ease(.85,1,u)).add(V(.02*cos(u*4*PI),.016*sin(u*4*PI),-.077))
- let move=work*(.018+.086*(ease(0,3,q)-ease(3.75,4,q)+ease(4,7,q)))
- M.obj.position.set(-.31+move,0,.107);A.obj.position.x=.328;M.obj.rotation.y=1.33;
- let stride=.23*sin(4*PI*move/.104)
- M.r.legs[0].rotation.x=stride;M.r.legs[1].rotation.x=-stride;A.obj.rotation.y=-.92
- M.r.head.rotation.y=.31*work;A.r.head.rotation.y=-.43*k
- M.r.head.rotation.x=(.16-.11*tip.y)*work+.28*sin(PI*E(21.63,22.64))
- hand(M,0,.081,.47+(tip.y-.31)*.63,.186,work)
- brush.position.copy(palm(M,0));brush.scale.setScalar(W(1.62,2.2,18.63,19.2))
- let line=tip.sub(brush.position)
- brush.quaternion.setFromUnitVectors(V(0,1,0),line.clone().normalize());brush.scale.y*=line.length()/.182
+ paint(q)
+ const [x,y,r]=planets[i],next=planets[Math.min(7,i+1)],shift=ease(.84,1,u),radius=r*.78*ease(0,.85,u)
+ const px=(x+radius*cos(4*PI*u))*(1-shift)+shift*next[0],py=(y+radius*sin(4*PI*u))*(1-shift)+shift*next[1]
+ let tip=V((px-450)*.354/900,.347+(.5-py/660)*.26,-.069)
+ const travel=(x+(next[0]-x)*ease(.6,1,u)-118)*.354/900,stride=.36*sin(travel*PI*18)*work
+ M.obj.position.set(-.35+work*(.041+travel),.006*Math.abs(stride),.084);A.obj.position.x=.354
+ M.obj.rotation.y=1.11+work*.1;A.obj.rotation.y=-.92
+ M.r.legs[0].rotation.x=stride;M.r.legs[1].rotation.x=-stride
+ M.r.head.rotation.y=.74*work;A.r.head.rotation.y=-.43*k
+ M.r.head.rotation.x=(.29-tip.y)*2*work+.28*sin(PI*E(21.63,22.64))
+ const shoulder=world(M.r.rigs[0].arm),axis=tip.clone().sub(shoulder),dist=axis.length()
+ axis.normalize()
+ const offset=V(0,-1,0).addScaledVector(axis,axis.y).normalize()
+ const along=(dist*dist+.121**2-.119**2)/(2*dist)
+ const grip=tip.clone().addScaledVector(axis,-along).addScaledVector(offset,Math.sqrt(Math.max(0,.121**2-along**2)))
+ M.holdHand(1,grip,work)
+ brush.position.copy(palm(M,0));brush.visible=t>1.63&&t<19.19
+ brush.quaternion.setFromUnitVectors(V(0,1,0),tip.clone().sub(brush.position).normalize())
  beat(A,applause,PI*4*(t-19))
  if(t<1.4||t>=23)for(let p of [M,A])jump(p,t<1.4?0:23)
 }else{
@@ -3846,10 +3908,10 @@ if(mode<2){
  else phase('坐上長凳',2.25,'拿出餅乾',3.4,'慢慢吃',9.55,'好好吃，點點頭',11.6,'一起起身')
  for(let [j,p] of [M,A].entries()){
  let d=j?-1:1,s=ground?W(4.52,6.18,18,19.85):W(.28,2.2,D-2.28,D-.28)
- p.obj.rotation.y=0;p.obj.position.z=.2-.174*s
+ p.obj.rotation.y=ground?d*.32*s:0;p.obj.position.z=.2-.174*s
  if(ground){
  let go=E(1.5,4.5),stride=sin(go*6*PI)
- p.obj.position.set(-d*(.227-.068*go),.016*go+.014*Math.abs(stride),-.386+.422*go)
+ p.obj.position.set(-d*(.229-.032*go),.016*go+.014*Math.abs(stride),-.635+.657*go)
  p.r.legs.forEach((l,i)=>{l.rotation.x=(i?-1:1)*stride*.44;p.r.rigs[i].arm.rotation.x=(i?1:-1)*stride*.34})
  if(t<1.4||t>=20.5)jump(p,t<1.4?0:20.5)
  }
@@ -3857,8 +3919,8 @@ if(mode<2){
  if(read){
  let {g,page}=books[j],held=W(2.2,3.35,10.13,11.25),look=W(11.23,12.04,13.31,13.92)
  p.r.head.rotation.set(.387*held+d*.13*look,d*.94*look+.12*held*sin(t*2.1),.05*d*look)
- for(let r of [0,1])hand(p,r,r?-.152:.152,.395,.186,held)
- g.position.copy(palm(p,0)).lerp(palm(p,1),.5).add(V(0,.018,.008));g.rotation.x=.72;g.scale.setScalar(held)
+ for(let r of [0,1])hand(p,r,r?-.152:.152,.383,.166,held)
+ g.position.copy(palm(p,0)).lerp(palm(p,1),.5).add(V(0,.019,.012));g.rotation.x=-.81;g.scale.setScalar(held)
  page.rotation.z=.19+2.76*E(6.89+j*.3,8.19+j*.3)
  g.children.slice(1).forEach((o,i)=>o.rotation.z=(i?1:-1)*(.19+1.27*(1-held)))
  }else{
@@ -3869,10 +3931,10 @@ if(mode<2){
  }
 }
 for(let p of [M,A])p.sh.position.set(p.obj.position.x,.002,p.obj.position.z)
-range.value=t;$('time').textContent=t.toFixed(1)+' / '+D+' s';ctl.update();gl.render(scene,cam)}
-function resize(){let w=main.clientWidth,h=main.clientHeight,v=Math.max(mode===5?.54:.46,(mode===5?.64:mode===2?.59:.52)*h/w)/(view===2?1.18:1);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix();gl.setSize(w,h);gl.render(scene,cam)}
+range.value=t;$('time').textContent=t.toFixed(1)+' / '+D+' s';ctl.update();clearView();gl.render(scene,cam)}
+function resize(){let w=main.clientWidth,h=main.clientHeight,v=Math.max(mode===5?.62:.46,(mode===5?.76:mode===2?.59:.52)*h/w)/(view===2?1.18:1);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix();gl.setSize(w,h);gl.render(scene,cam)}
 ctl.addEventListener('change',()=>{if(paused)gl.render(scene,cam)})
-function camera(i){view=i;cam.zoom=1;ctl.target.set(0,.26,0);cam.position.set(0,i===1?2.6:mode===5?1.85:1.12,3);resize();ctl.update();gl.render(scene,cam)}
+function camera(i){view=i;cam.zoom=1;ctl.target.set(0,.26,0);cam.position.set(mode===5&&i!==1?.84:0,i===1?2.6:mode===5?2.25:1.12,3);resize();ctl.update();clearView();gl.render(scene,cam)}
 function pause(v){paused=v;$('#play').textContent=v?'繼續':'暫停'}
 function select(i){mode=i;t=0;range.max=dur[i];props.forEach((g,j)=>g.visible=j===i);document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));camera(view);pause(false)}
 names.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>select(i);document.querySelectorAll('nav')[i<3?0:1].append(b)})
@@ -3881,5 +3943,6 @@ $('#play').onclick=()=>t>=dur[mode]?select(mode):pause(!paused);$('#again').oncl
 range.oninput=()=>{pause(true);t=+range.value;frame(0)}
 new ResizeObserver(resize).observe(main);select(Math.max(0,ids.indexOf(location.hash.slice(1))))
 let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1));frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
+
 
 })();</script></html>
