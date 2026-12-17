@@ -3779,7 +3779,7 @@ for(let i=0;i<3;i++)box(bench,0xd7954e,0,.15+.05*i,-.104,.77,.044,.02)
 for(let d of [-1,1]){for(let z of [-.065,.065])box(bench,0x306155,d*.32,.046,z,.034,.092,.032);box(bench,0x306155,d*.32,.17,-.119,.025,.2,.025)}
 }
 const books=[0,1].map(i=>{
- let g=group(library),page=group(g,0,.006,0)
+ let g=group(library),page=group(g,0,.015,0)
  for(let d of [-1,1]){
  let leaf=group(g);leaf.rotation.z=.19*d
  box(leaf,i?red:blue,d*.044,0,0,.089,.009,.114)
@@ -3792,7 +3792,11 @@ const books=[0,1].map(i=>{
  oval(leaf,d===1?gold:0x8bcda9,d*.043,.012,.019,.019,.001,.019)
  for(let n=0;n<3;n++)box(leaf,wood,d*.044,.012,-.01-n*.012,.051,.001,.003)
  }
- box(page,0xfff6db,.043,.008,0,.081,.003,.105)
+ box(page,0xfff6db,.043,0,0,.081,.003,.105)
+ for(const side of [-1,1]){
+  oval(page,side>0?gold:0x8bcda9,.043,side*.002,.019,.019,.001,.019)
+  for(let n=0;n<3;n++)box(page,wood,.043,side*.002,-.01-n*.012,.051,.0008,.003)
+ }
  return {g,page}
 })
 function biscuit(parent){
@@ -4037,10 +4041,14 @@ if(mode===6){
  p.r.head.rotation.set(.387*held+d*.13*look,d*.94*look+.12*held*sin(t*2.1),.05*d*look)
  for(let r of [0,1])hand(p,r,r?-.152:.152,.383,.166,held)
  g.position.copy(palm(p,0)).lerp(palm(p,1),.5).add(V(0,.019,.012));g.rotation.x=-.81;g.scale.setScalar(held)
- page.rotation.z=.19+2.76*E(6.89+j*.3,8.19+j*.3)
+ const flip=E(6.89+j*.3,8.19+j*.3)
+ page.visible=flip>0&&flip<1
+ page.rotation.z=.19+(PI-.38)*flip
  g.children.slice(1).forEach((o,i)=>o.rotation.z=(i?1:-1)*(.19+1.27*(1-held)))
  }else{
- const u=t-j*.19,F=(a,b)=>ease(a,b,u),L=(a,b,c,d)=>F(a,b)-F(c,d)
+ // Vary the pauses between bites while keeping each prop on its own actor's clock.
+ const delay=.48*W(2,3.45,5.1,7.55)+.69*W(6.55,8.85,10.46,12.95)+.37*W(12.12,13.9,15.15,17.7)
+ const u=ground?t-j*.19:t-(j?.19:0)-(j?1:-.66)*delay,F=(a,b)=>ease(a,b,u),L=(a,b,c,d)=>F(a,b)-F(c,d)
  const nod=a=>.25*sin(PI*F(a,a+.68))+.125*sin(PI*F(a+.67,a+1.22))
  const head=p.r.head,body=p.r.body
  if(ground){
@@ -4069,6 +4077,10 @@ if(mode===6){
  let sip=ground?L(27.13,28.02,29.68,30.48):L(3.38,4.1,4.81,5.42)+L(7.58,8.3,9.01,9.62)+L(11.78,12.5,13.21,13.82)
  const toast=ground?L(25.23,25.98,26.62,27.18):0
  if(!ground){
+   const sway=L(2.1,3.48,16.7,17.7)*((j?.054:.042)*sin((j?2.17:1.83)*t+j*1.9)+.016*sin(3.26*t+j))*(1-.6*sip)
+   body.rotation.z=sway
+   body.position.x=.26*sin(sway)
+   head.rotation.z=-.32*sway
    const cookie=benchBiscuits[j],bite=L(5.48,6.18,6.65,7.36)+L(9.68,10.38,10.85,11.56)+L(13.88,14.58,15.05,15.76)
    const chew=L(6.5,6.72,7.25,7.52)+L(10.7,10.92,11.45,11.72)+L(14.9,15.12,15.75,16.05)
    head.rotation.y=d*.81*L(15.81,16.38,17.1,17.69)
