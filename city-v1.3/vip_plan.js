@@ -53,4 +53,17 @@ export function chooseOrder(cands,{fest,lastKey}={}){
   return out;
 }
 
+/* 12-17 家長：動作連貫性。做完一個動作，先選附近（NEAR 以內，含同一棟）的動作，附近的以特殊優先（節慶時間以節慶・特殊優先）；
+   附近只剩一般就做附近的一般；附近都沒有（或最近 3 次都做過）才去遠的地方（照 chooseOrder 的機率）。 */
+export const NEAR=8;   // 一格六角形半徑 4.2，相鄰兩棟中心約 7.3：同一棟＋隔壁一圈
+export function chooseNear(cands,{fest,lastKey,recent=[]}={}){
+  const rank=c=>fest?(c.pool==='festival'?0:1):(c.pool==='special'?0:1);
+  const near=cands.filter(c=>c.d<=NEAR&&!recent.includes(c.key)), far=cands.filter(c=>!near.includes(c));
+  const out=[];
+  for(const r of [0,1]){ const arr=near.filter(c=>rank(c)===r);
+    while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)), sum=w.reduce((a,b)=>a+b,0);
+      let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; } out.push(arr.splice(i,1)[0]); } }
+  return out.concat(chooseOrder(far,{fest,lastKey}));
+}
+
 export const seenKeys=()=>[...seen.entries()].map(([k,e])=>k+'×'+e.n);   // 測試統計面板用

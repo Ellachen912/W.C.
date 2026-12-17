@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan16';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan18';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -218,13 +218,13 @@ export function createVisits(o){
       for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
         const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>20) continue;
         for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
-          if(d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,key:B[p].t+':'+gn}); } }
-      order=chooseOrder(groupFamilies(cands),{fest,lastKey:m._lastKey}); }
+          if(d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,d,key:B[p].t+':'+gn}); } }
+      order=chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:m._recent||[]}); }   /* 12-17：附近優先、附近的特殊優先 */
     order=order.flatMap(c=>c.members?[...c.members].sort(()=>Math.random()-.5).map(x=>({...x,key:c.key})):[c]);   /* 同一家族（例如小狗互動）：整組算一個選項，再從裡面隨機挑一個動作 */
     for(const c of order){ const {p,gn,G}=c;
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
       a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
-      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; noteSeen(c.key); return gn; }
+      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; m._recent=[c.key,...(m._recent||[])].slice(0,3); noteSeen(c.key); return gn; }
     return false; }
 
   function retreat(w){
@@ -549,7 +549,7 @@ export function createVisits(o){
     return rows; }
   /* 12-17 家長：同一類的動作（例如小狗互動有很多種，之後還會加）整組算「一個選項」，新增再多也不會讓那一類變多。路線檔的組寫 family:'dog' 即可。 */
   function groupFamilies(cands){ const fam=new Map(), out=[];
-    for(const c of cands){ const f=c.G.family; if(!f){ out.push(c); continue; } const k=c.p+':family:'+f; let e=fam.get(k); if(!e){ e={p:c.p,gn:c.gn,G:c.G,pool:c.pool,key:k,members:[]}; fam.set(k,e); out.push(e); } e.members.push(c); }
+    for(const c of cands){ const f=c.G.family; if(!f){ out.push(c); continue; } const k=c.p+':family:'+f; let e=fam.get(k); if(!e){ e={p:c.p,gn:c.gn,G:c.G,pool:c.pool,d:c.d,key:k,members:[]}; fam.set(k,e); out.push(e); } e.members.push(c); }
     return out; }
   /* 測試用：網址 ?vipgo=組名（例如 yardLion、vipRedEnvelope、yardTea），開遊戲就讓市長和 Avery 直接去做那一組 */
   function findGroup(m,a,gn){ const B=curB(); for(const p of Object.keys(B)){ if(!FILES[B[p].t]) continue; if(pairGroups(p,m,a,false).some(([n])=>n===gn)) return p; } return null; }
