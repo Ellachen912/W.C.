@@ -471,10 +471,11 @@ export function createVisits(o){
     v.recT=2; }
   /* 12-16：有特殊／節慶動作的建築清單（life.js 剛開遊戲時用：讓市長和 Avery 直接出現在離畫面中央最近的特殊動作地點） */
   /* 12-17 清單：市長＋Avery 一起能做的全部動作組，各算在哪一池（測試／交接用，?dev=1 在 console 呼叫 __life().visits.catalog()） */
-  function catalog(){ const rows=[];
+  function catalog(fest){ const rows=[];
     for(const [t,file] of Object.entries(FILES)){ for(const lv of Object.keys(file.lv)){ let groups; try{ groups=file.lv[lv].groups; }catch(e){ continue; }
-      for(const [gn,G] of Object.entries(groups||{})){ if(!G||!Array.isArray(G.who)||!G.who.includes('市長')||!G.who.includes('Avery')||(G.max||2)<2||G.actionOnly&&0) continue;
-        const acts=[...new Set((G.stay||[]).map(x=>x.act||'站'))].join('/'); rows.push([t,'Lv'+lv,gn,G.inside?'裡面':'',acts,G.gardenAction||'',G.childPickup?'接小孩':'',poolOf(t,gn,G,false),poolOf(t,gn,G,true)].join('|')); } } }
+      for(const [gn,G] of Object.entries(groups||{})){ if(!G||!Array.isArray(G.who)) continue; const m=G.who.includes('市長'), a=G.who.includes('Avery'); if(!m&&!a) continue;
+        const acts=[...new Set((G.stay||[]).map(x=>(x.act||'站')+(x.treat?'+'+x.treat:'')))].join('/');
+        rows.push({t,lv:+lv,gn,who:(m?'市長':'')+(m&&a?'+':'')+(a?'Avery':''),max:G.max||'',inside:!!G.inside,acts,ga:G.gardenAction||'',cp:!!G.childPickup,ao:!!G.actionOnly,no:(G.no||[]).join(','),pool:poolOf(t,gn,G,!!fest)}); } } }
     return rows; }
   let longOnce=false;   /* 剛開遊戲後的第一個特殊動作停久一點（家長 12-17） */
   function spots(m,a){ const B=curB(), rain=o.rain(), fest=!!activeFestival(), out=[];
