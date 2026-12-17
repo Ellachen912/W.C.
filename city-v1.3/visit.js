@@ -11,7 +11,7 @@ import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan15';
-import { makeRedEnvelope } from './vip_common.js?v=nykid1';
+import { makeRedEnvelope } from './vip_common.js?v=yardDog1217';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -33,7 +33,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny8':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny7':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny8':t==='plaza'?'lanternPool2':t==='mayor'?'yardDog1217':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -203,6 +203,9 @@ export function createVisits(o){
   /* ---------- 市長和 Avery 一起去（路線檔裡 who 同時有市長和 Avery、可以 2 人的組） ---------- */
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
+  // Rotate only after both routes have been reserved.
+  const dogTurns=['fetch','pat','feed','feed','pat','greet'];
+  let dogRound=0;
   function startPair(m,a,pid,action,only){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
     if(action==='lantern'&&!lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
     /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元。
@@ -219,7 +222,14 @@ export function createVisits(o){
       order=chooseOrder(groupFamilies(cands),{fest,lastKey:m._lastKey}); }
     order=order.flatMap(c=>c.members?[...c.members].sort(()=>Math.random()-.5).map(x=>({...x,key:c.key})):[c]);   /* 同一家族（例如小狗互動）：整組算一個選項，再從裡面隨機挑一個動作 */
     for(const c of order){ const {p,gn,G}=c;
-      const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
+      const turn=dogRound%dogTurns.length;
+      const route=gn==='dogPlay' && turn%2 ? {...G,stay:[...G.stay].reverse()} : G;
+      const vm=build(m,p,gn,route); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,route); if(!va){ m.vis=null; continue; }
+      if(gn==='dogPlay'){
+        const host=vm.act==='pat'?vm:va;
+        host.dogAction=dogTurns[turn];host.greetOnly=host.dogAction==='greet';
+        host.patDog=host.dogAction==='pat';dogRound++;
+      }
       a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
       for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; noteSeen(c.key); return gn; }
     return false; }
@@ -307,6 +317,15 @@ export function createVisits(o){
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
       if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=ground+(v.seatY-drop-ground)*kY; }
       const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing};   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      if(v.gname==='dogPlay'){
+        v.dogReady=!waitMate;
+        ex.dogPlay=v.dogReady;
+        if(!v.dogReady) ex.act='look';
+        if(v.patDog){
+          ex.patDog=true;ex.patAge=v.patAge||0;
+          if(ex.patAge<.86||ex.patAge>3.96)ex.act='look';
+        }else if(v.greetOnly || !P.dogGesture)ex.act='look';
+      }
       if(v.st?.treat&&!v.standing&&!waitMate&&k>.8) ex.act=v.st.treat;
       if(v.swing&&sit){
         if(v.standing)v.unmountAngle??=v.swing.rotation.x;

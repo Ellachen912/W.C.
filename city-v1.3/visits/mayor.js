@@ -4,8 +4,14 @@ const frontDoor=[0,3.43];
    the fountain; Lv5 also keeps the original white gazebo bench. */
 import { activeFestival } from '../festival.js?v=1ef';
 import { DOG_PLAY } from '../mayor_pets.js?v=n1210b';
-/* 12-10 家長：小狗只在右邊靠樹的空地活動；市長、Avery 要跟小狗玩就走到那邊站著（小狗會跑過來跳、握手、繞圈跑），比較不會跟其他人衝突。養了小狗（Lv3 起）才有這條。 */
-const dogPlay=lv=>{ const p=DOG_PLAY[lv]; return {family:'dog',pool:'special',who:['市長','Avery'],max:1,door:frontDoor,in:[],out:[],stay:[{at:p.at,act:'pat',face:p.face,go:p.go,sec:[12,18]}]}; };   // 蹲下來摸小狗的頭（vip_common.js 的 pat）
+// The two walkers reserve different spots. Only the pat slot handles the toy.
+const dogPlay=lv=>{
+  const p={at:[.91,2.74],face:[1.36,2.74],go:[[.44,3.03]]};
+  return {family:'dog',pool:activeFestival()?'festival':'special',fixed:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[
+    {at:p.at,act:'pat',face:p.face,go:p.go,sec:[13,15]},
+    {at:[.52,2.96],act:'look',face:p.face,go:[[.47,3.04]],sec:[13,15]}
+  ]};
+};
 const courtyardGroups=lv=>{
   const festival=activeFestival(), christmas=festival==='xmas';
   /* 12-17 家長：春節、元宵的庭院鞦韆、茶座也要接進城裡（新春場景的鞦韆、茶座座標和一般版相同：鞦韆 1.91,1.26；茶座 -1.76,1.935）。舞獅在城裡沒有動畫，先不接。 */
@@ -55,7 +61,7 @@ const courtyardGroups=lv=>{
   return groups;
 };
 const withYard=(lv,base)=>({ get groups(){
-  const out={...base.groups,...courtyardGroups(lv),...(window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
+  const out={...base.groups,...courtyardGroups(lv),...(lv>=3&&window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
   if(activeFestival()==='xmas'&&lv>=3) delete out.vipHome;   /* 家長 12-16：聖誕期間市長、Avery 來這裡就玩鞦韆／麋鹿／薑餅人，不進屋裡（看不到） */
   return out;
 } });

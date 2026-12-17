@@ -144,7 +144,8 @@ export function addMayorWinterLeg(leg,pants,lathe){
   }
   let lastAngle=0;
   return function fitKnee(){
-    const knee=bootSole.parent;
+    // The sole can sit under an ankle pivot. Denim follows the knee.
+    const knee=bootSole.parent.parent===leg ? bootSole.parent : bootSole.parent.parent;
     const angle=knee.rotation.x;
     if(angle===lastAngle) return;
     lastAngle=angle;

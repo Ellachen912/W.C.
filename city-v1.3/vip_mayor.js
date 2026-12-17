@@ -2,10 +2,10 @@ import { create2027Headband } from './vip_2027_headband.js?v=glow1';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
-import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=nykid1';
+import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=yardDog1217';
 import { buildExpressions, expressionController } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
-import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=2';
+import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=yardDog1217';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=3';
 
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
@@ -194,9 +194,9 @@ if(newYear) glow.visible=false;
 function setJupiterStyle(style){
   if(lantern)lantern.visible=style==='lantern';
 }
-let jupA=0, jupBoost=0;
+let jupA=0, jupBoost=0, dogSpace=0;
 const JR=.44, JY=.39;
-const jupAt=(a,t)=>[Math.cos(a)*JR, JY+Math.sin(t*1.8)*.025+Math.sin(a*2)*.02, Math.sin(a)*JR];
+const jupAt=(a,t)=>[Math.cos(a)*JR, JY+Math.sin(t*1.8)*.025+Math.sin(a*2)*.02, Math.sin(a)*(JR-.15*dogSpace)-.20*dogSpace];
 function jupTick(dt,t,waving){
   jupBoost=waving?Math.min(1,jupBoost+dt*2):Math.max(0,jupBoost-dt);
   jupA+=dt*(2.1+jupBoost*4.2);
@@ -287,7 +287,7 @@ const shades=new THREE.Group(); face.add(shades);
   OUT.react=expressions.react;
   OUT.setJupiterStyle=setJupiterStyle;
   setJupiterStyle(newYear?'lantern':'classic');
-  OUT.anim=(dt,st)=>{ T+=dt; glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; jupTick(dt,T,wave);
+  OUT.anim=(dt,st)=>{ T+=dt; glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; dogSpace=THREE.MathUtils.damp(dogSpace,st.dogPlay?1:0,10,dt); jupTick(dt,T,wave);
     headwear.userData.animate?.(T,walk);
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?(1-Math.cos(st.ph*2))*.007:Math.sin(T*2)*.003; body.rotation.z=walk?Math.sin(st.ph)*.022:Math.sin(T*1.2)*.004;
