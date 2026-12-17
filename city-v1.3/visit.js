@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan33';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan34';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -234,12 +234,23 @@ export function createVisits(o){
     if(c.pid===p&&c.nB>=3) return true;
     if(areaOf(p)===c.area&&(c.nA>=4||c.perf>90)) return true;   // 同一區做了 4 個，或動作時間（不含走路）合計超過約 90 秒
     return false; }
+  /* 12-17 家長 18:35：改成「以地區為主」：在哪一棟就做那一棟的動作（特殊先，特殊不夠就用一般補），不再去附近的別棟。
+     同一棟做滿 5 個、或只剩剛做過的那一個，才換到另一棟（節慶時間先選市長的家、市政廳、廣場；換過去的那一棟照特殊優先的機率選）。 */
+  const AREA_MAX=5;
   function planOrder(m,a,rain,fest,onlyPid){
+    const cur=m.vis?.pid??m._lastPair, c=m._chain;
     let cands=gatherCands(m,a,rain,fest,(p)=>onlyPid&&p!==onlyPid);
-    let open=cands.filter(c=>!chainBlocked(m,c.p));
-    if(!open.length&&!onlyPid&&m._chain) open=gatherCands(m,a,rain,fest,()=>false,true).filter(c=>!chainBlocked(m,c.p));   // 這一處做夠了、附近又沒有別的：放寬距離去別的地方
-    if(open.length||onlyPid) cands=open;   // 同一處做夠了就換地方；整城都沒有別的才回頭用
-    return chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:m._recent||[],cur:m.vis?.pid??m._lastPair}); }
+    if(onlyPid) return chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:[],cur:onlyPid});
+    const here=cur&&!(c&&c.pid===cur&&c.nB>=AREA_MAX)?cands.filter(x=>x.p===cur&&x.key!==m._lastKey):[];
+    if(here.length) return chooseNear(groupFamilies(here),{fest,lastKey:m._lastKey,recent:[],cur});   // 同一棟：特殊先、一般補
+    let away=cands.filter(x=>x.p!==cur);
+    if(!away.length) away=gatherCands(m,a,rain,fest,()=>false,true).filter(x=>x.p!==cur);   // 附近沒有別棟：放寬距離
+    if(!away.length) return chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:[],cur});
+    return pickArea(groupFamilies(away),fest,m); }
+  /* 換到哪一棟：節慶時間市長的家、市政廳、廣場先；再照分區機率（一般時間特殊 75%）抽一個動作，那棟就是下一個地區 */
+  function pickArea(cands,fest,m){
+    const top=fest?cands.filter(c=>FEST_TYPES.has(c.type)):[];
+    return chooseOrder(top.length?top:cands,{fest,lastKey:m._lastKey}).concat(top.length?chooseOrder(cands.filter(c=>!top.includes(c)),{fest}):[]); }
   function noteChain(m,p){ const c=m._chain, ar=areaOf(p);
     if(c&&c.area===ar) m._chain={pid:p,nB:c.pid===p?c.nB+1:1,area:ar,nA:c.nA+1,perf:c.perf};
     else m._chain={pid:p,nB:1,area:ar,nA:1,perf:0}; }
