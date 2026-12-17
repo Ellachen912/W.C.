@@ -1,0 +1,64 @@
+/* Winston City 市長與 Avery：一般動作站點（家長 12-17 22:37）。
+   只有市長、Avery 會去的區塊有站點：市民廣場、市政廳、市長的家、音樂廳＋美術館＋海生館、動物園＋恐龍館、公園、美食區八間店。
+   每棟兩個站點 A、B，每次隨機擇一，兩人站在同一個站點（第 0 個位置市長、第 1 個 Avery）。座標照平面圖 artifact「市長與 Avery 一般動作站點平面圖（待確認）」。
+   動作：
+     vipFeed 餵鳥（一般，每個站點都有）：Avery 餵鳥，市長站著拍手看 Avery。
+     vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
+   以後新增一般動作（吹泡泡、噴泉許願…）就加在 ACTS，站點共用。 */
+const D=.45;   // 市長和 Avery 左右相距
+/* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
+const S={
+  plaza:{1:{door:[0,3.38],A:[-.8,2.2],B:[-.22,-1.6],goA:[[0,2.6]],goB:[[0,2.6],[-1.6,1.6],[-1.95,0],[-1.25,-1.45]]}},
+  hall:Object.fromEntries([1,2,3,4,5].map(l=>[l,{door:[0,3.42],A:[-1.0,2.5],B:[.55,2.5],goA:[[-.6,3.0]],goB:[[.6,3.0]]}])),
+  mayor:Object.fromEntries([1,2,3,4,5].map(l=>[l,{door:[0,3.43],A:[-2.2,2.85],B:[-1.25,2.35],goA:[[-.9,3.2],[-1.9,3.1]],goB:[[-.7,3.05]]}])),
+  music:{1:{door:[0,3.43],A:[-1.3,2.85],B:[1.0,2.7],goA:[[-.8,3.2]],goB:[[.8,3.2]]}},
+  art:{1:{door:[.1,3.42],A:[-1.4,2.5],B:[.95,2.5],goA:[[-1.2,2.97]],goB:[[1.3,2.96]]}},
+  aquarium:{1:{door:[-.65,3.43],A:[-1.5,2.55],B:[1.3,2.85],goA:[[-.95,3.0]],goB:[[.6,3.2],[1.5,3.15]]}},
+  zoo:{1:{door:[0,3.35],A:[-1.1,3.1],B:[.65,3.1],goA:[[-.5,3.3]],goB:[[.4,3.3]]}},
+  dino:{1:{door:[-5.28,3.47],A:[-6.2,2.2],B:[1.45,2.8],goA:[[-5.04,3.06],[-5.7,2.6]],goB:null,doorB:[2.72,2.97],goB2:[[2.3,3.15]]}},
+  park:{1:{door:[0,3.38],A:[-1.0,2.3],B:[1.0,2.3],goA:[[-.3,3.0]],goB:[[.3,3.0]]},2:{door:[0,3.38],A:[-1.0,2.3],B:[1.0,2.3],goA:[[-.3,3.0]],goB:[[.3,3.0]]}},
+  breakfast:{1:{door:[-1.31,1.6],A:[-1.95,1.35],B:[-.75,1.35]}},
+  bakery:{1:{door:[-.1,1.45],A:[-1.45,1.3],B:[.5,1.3]}},
+  icecream:{1:{door:[.15,1.53],A:[-.8,1.35],B:[.75,1.3]}},
+  burger:{1:{door:[0,1.6],A:[-.45,1.4],B:[1.1,1.45]}},
+  japanese:{1:{door:[.1,1.52],A:[-.9,1.35],B:[.6,1.35]}},
+  donut:{1:{door:[-.4,1.55],A:[-1.75,1.4],B:[1.1,1.35]}},
+  boba:{1:{door:[.26,1.58],A:[-.75,1.25],B:[.95,1.25]}},
+  hotpot:{1:{door:[.25,1.53],A:[-.55,1.2],B:[1.15,1.2]}},
+};
+const SPECIAL_HERE=new Set(['plaza','park','mayor']);   // 草裙舞、揮棒只在這三個地方
+const SEC=[12,12];
+
+function station(t,lv){ const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
+/* 隨機選 A 或 B；回傳 {door,in,out,m,a} */
+function pick(st){
+  const b=Math.random()<.5, m=b?st.B:st.A, a=[+(m[0]+D).toFixed(2),m[1]];
+  const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
+  return {door,go,m,a};
+}
+const one=(at,act,face,go)=>({at,act,face,go,sec:SEC});
+function groupsFor(t,lv){
+  const st=station(t,lv); if(!st) return {};
+  const base=(pool)=>({pool,who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[]});
+  const g={};
+  /* 每次讀 groups 都重新抽 A／B（同一次排程裡市長和 Avery 拿到的是同一個物件，所以會站同一個站點） */
+  { const p=pick(st), front=[p.m[0]+.2,p.m[1]+1];
+    g.vipFeed={...base('general'),door:p.door,stay:[one(p.m,'clapWatch',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+  if(SPECIAL_HERE.has(t)){
+    { const p=pick(st); g.vipHula={...base('special'),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+    { const p=pick(st); g.vipBat={...base('special'),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+  }
+  return g;
+}
+/* 包一層：每一級的 groups 多出站點的動作組，其餘（含原本的 getter）都不動 */
+export function withStations(file,type){
+  if(!S[type]) return file;
+  const lv={};
+  for(const k of Object.keys(file.lv)){
+    const L=file.lv[k], W=Object.create(L);
+    Object.defineProperty(W,'groups',{get(){ return {...L.groups,...groupsFor(type,+k)}; },enumerable:true,configurable:true});
+    lv[k]=W;
+  }
+  return {...file,lv};
+}
+export const STATIONS=S;

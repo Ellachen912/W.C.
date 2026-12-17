@@ -8,6 +8,7 @@
    規劃文件：專案《Winston City 市長與 Avery 動作系統規劃（12-16）》。 */
 
 /* 挑分區的機率（共用）；數字是起始值，用遊戲內統計（?dev=1）看真實比例再調 */
+/* 12-17 23:00 家長：不再用機率選動作（照優先順序，見 chooseOrder）；下面數字只留給 ?dev=1 統計對照，選動作不用 */
 export const POOL_P={ normal:{special:.75,general:.25,festival:0}, festival:{festival:.80,special:0,general:.20} }   // 節慶時間：節慶專屬 80%，其餘（平常的特殊＋一般）都算「節慶時間的一般」20%（家長 12-17）;
 /* 出門範圍（格）：一般動作近一點，特殊、節慶可以走遠一點（市長走路加快了） */
 export const RANGE={ general:{normal:8,festival:10}, special:{normal:14,festival:14}, festival:{normal:14,festival:20} };
@@ -39,17 +40,12 @@ export function seenWeight(key){ const e=seen.get(key); if(!e) return 1; const a
 /* cands: [{p,gn,G,pool,key}]；回傳排好順序的陣列（第一個最想去，後面是備案） */
 export function chooseOrder(cands,{fest,lastKey}={}){
   const P=fest?POOL_P.festival:POOL_P.normal, by={special:[],general:[],festival:[]};
-  for(const c of cands) by[fest&&c.pool==='special'?'general':c.pool].push(c);   // 節慶時間：平常的特殊併入一般
+  for(const c of cands) by[c.pool].push(c);   // 12-17 22:37 家長：節慶時間不再把平常的特殊併入一般
+  /* 12-17 23:00 家長：不算機率，照優先順序：節慶 ＞ 特殊 ＞ 一般；同一類裡隨機（看過的降權重） */
   const out=[];
-  for(;;){
-    const left=Object.keys(by).filter(k=>by[k].length);
-    if(!left.length) break;
-    const tot=left.reduce((s,k)=>s+Math.max(P[k],.001),0); let r=Math.random()*tot, pool=left[0];
-    for(const k of left){ r-=Math.max(P[k],.001); if(r<=0){ pool=k; break; } }
-    const arr=by[pool], w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)), sum=w.reduce((a,b)=>a+b,0);
-    let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; }
-    out.push(arr.splice(i,1)[0]);
-  }
+  for(const pool of ['festival','special','general']){ const arr=by[pool];
+    while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)), sum=w.reduce((a,b)=>a+b,0);
+      let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; } out.push(arr.splice(i,1)[0]); } }
   return out;
 }
 
@@ -57,18 +53,32 @@ export function chooseOrder(cands,{fest,lastKey}={}){
    附近只剩一般就做附近的一般；附近都沒有（或最近 3 次都做過）才去遠的地方（照 chooseOrder 的機率）。 */
 export const NEAR=12;   // 12-17：改成實際走路長（沿人行道）12 以內算附近，約走 50 秒；原本是直線 8   // 一格六角形半徑 4.2，相鄰兩棟中心約 7.3：同一棟＋隔壁一圈
 export function chooseNear(cands,{fest,lastKey,recent=[],cur=null}={}){
-  const rank=c=>fest?(c.pool==='festival'?0:1):(c.pool==='special'?0:1);
+  const rank=c=>c.pool==='festival'?0:c.pool==='special'?1:2;   // 12-17 23:00 家長：節慶 ＞ 特殊 ＞ 一般
   /* 12-17 家長 17:54：節慶時間，市長的家、市政廳、市民廣場的動作最優先（節慶動作先），其次才照附近優先 */
   const out=[];
   if(fest){ const top=cands.filter(c=>FEST_TYPES.has(c.type)&&!recent.includes(c.key));
-    for(const r of [0,1]){ const arr=top.filter(c=>rank(c)===r); while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)*(c.p===cur?2:1)), sum=w.reduce((a,b)=>a+b,0);
+    for(const r of [0,1,2]){ const arr=top.filter(c=>rank(c)===r); while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)*(c.p===cur?2:1)), sum=w.reduce((a,b)=>a+b,0);
       let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; } out.push(arr.splice(i,1)[0]); } }
     cands=cands.filter(c=>!out.includes(c)); }
   const near=cands.filter(c=>c.d<=NEAR&&!recent.includes(c.key)), far=cands.filter(c=>!near.includes(c));
-  for(const r of [0,1]) for(const same of [true,false]){ const arr=near.filter(c=>rank(c)===r&&(c.p===cur)===same);   // 同一棟先（家長 12-17：同一棟優先接 2～3 個不同動作）
+  for(const r of [0,1,2]) for(const same of [true,false]){ const arr=near.filter(c=>rank(c)===r&&(c.p===cur)===same);   // 同一棟先（家長 12-17：同一棟優先接 2～3 個不同動作）
     while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)), sum=w.reduce((a,b)=>a+b,0);
       let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; } out.push(arr.splice(i,1)[0]); } }
   return out.concat(chooseOrder(far,{fest,lastKey}));
 }
 
 export const seenKeys=()=>[...seen.entries()].map(([k,e])=>k+'×'+e.n);   // 測試統計面板用
+
+/* 12-17 22:37 家長：市長、Avery 會去的區塊（只有這些地方）。同一組的建築：這一棟做完才走去同一組的下一棟；整組做完就在附近牽手散步，散步完回到同一棟再做一輪。不同組之間不走路（只有剛開遊戲、或這一棟完全沒有動作可做時才換）。 */
+export const BLOCKS={ plaza:['plaza'], hall:['hall'], mayor:['mayor'], culture:['music','art','aquarium'], animal:['zoo','dino'], park:['park'],
+  food:['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot'] };
+export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).flatMap(([k,ts])=>ts.map(t=>[t,k])));
+/* 12-17 23:00 家長接受：動作做完要不要接「接續動作」（接續動作的姿勢由另一個 AI 做，還沒進遊戲；進來後 visit.js 在動作結束時播）。
+   原則：結束時換場景或換姿勢（進出建築、上下屋頂、從椅子／鞦韆起身、散步）＝不接；結束時兩人站在原地＝要接。 */
+export function needsBridge(G,acts){
+  if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
+  if((acts||[]).some(a=>a==='sit')) return false;
+  return true;
+}
+/* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */
+export const CLAPPED=new Set(['feedBird','batSwing','clapWatch','clap']);

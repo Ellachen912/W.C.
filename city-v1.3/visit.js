@@ -10,9 +10,9 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan42';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF } from './vip_plan.js?v=plan43';
 import { makeRedEnvelope } from './vip_common.js?v=v6a';
-import { withV6 } from './visits/v6.js?v=v6a';   // 12-17 V6 四個動作的路線（每棟自動加三組）
+import { withStations } from './visits/stations.js?v=st1';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -34,7 +34,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny9':t==='plaza'?'lanternPool2':t==='mayor'?'merge1217':t==='temple'?'plz1':t==='park'?'birdsGen1':'clip1'}`).then(m=>{ FILES[t]=withV6(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny9':t==='plaza'?'lanternPool2':t==='mayor'?'merge1217':t==='temple'?'plz1':t==='park'?'birdsGen1':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -207,7 +207,7 @@ export function createVisits(o){
   /* 12-17 家長 17:53：進建築裡面（看不到）的動作，除了市長辦公（startSolo）和市長的家，全部取消（pairGroups 裡的 G.inside 判斷）。 */
   /* hall:mayorGreeting＝市長叉腰看城市＋握手：家長 12-17 19:57 取消，不再恢復 */
   const VIP_OFF=new Set(['temple:vipPrayer','zoo:gate','boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
-  const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
+  const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; if(!BLOCK_OF[B[pid].t]) return [];   /* 12-17 22:37 家長：市長、Avery 只去這幾個區塊（vip_plan.js 的 BLOCKS） */ const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor'&&B[pid].t!=='hall')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   /* ---------- 12-17 家長：區域連續互動 ----------
      附近（同一棟＋隔壁一圈）優先、附近的特殊優先、附近只剩一般就做一般（vip_plan.js 的 chooseNear）。
@@ -248,8 +248,12 @@ export function createVisits(o){
     if(all.length){ const famKey=x=>x.G.family?cur+':family:'+x.G.family:x.key, here=all.filter(x=>!done.has(famKey(x)));
       const dogKey=cur+':family:dog', dogNext=m._done?.pid===cur&&(m._done.dogN===1||m._done.dogN===2)&&m._lastKey===dogKey?here.filter(x=>famKey(x)===dogKey):[];
       if(dogNext.length) return groupFamilies(dogNext).flatMap(c=>[c]);   // 12-17 家長：小狗互動一組三段（迎接＋兩個互動）連著做完才換
-      if(here.length) return chooseNear(groupFamilies(here),{fest,lastKey:m._lastKey,recent:[],cur});   // 同一棟：特殊先、一般補
-      m._strollPid=cur; return []; }   // 這一棟都做完了：去附近散步
+      if(here.length) return chooseOrder(groupFamilies(here),{fest,lastKey:m._lastKey});   // 同一棟：節慶 ＞ 特殊 ＞ 一般（12-17 23:00 家長：不算機率）
+      /* 12-17 22:37 家長：這一棟做完，走去同一組（vip_plan.js 的 BLOCKS）還沒做過的另一棟（最近的先）；整組都做完才在附近散步 */
+      const blk=BLOCK_OF[curB()[cur]?.t]; if(!m._gdone||m._gdone.b!==blk) m._gdone={b:blk,set:new Set()}; m._gdone.set.add(cur);
+      if(blk&&BLOCKS[blk].length>1){ const sib=gatherCands(m,a,rain,fest,(p)=>p===cur||m._gdone.set.has(p)||BLOCK_OF[curB()[p]?.t]!==blk,true);
+        if(sib.length){ const near=Math.min(...sib.map(x=>x.d)), pid=sib.find(x=>x.d===near).p; return chooseOrder(groupFamilies(sib.filter(x=>x.p===pid)),{fest,lastKey:m._lastKey}); } }
+      m._strollPid=cur; m._gdone=null; return []; }   // 整組都做完了：在附近散步，散步完回到同一棟再做一輪
     let away=cands.filter(x=>x.p!==cur);
     if(!away.length) away=gatherCands(m,a,rain,fest,()=>false,true).filter(x=>x.p!==cur);   // 附近沒有別棟：放寬距離
     if(!away.length) return chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:[],cur});
@@ -280,7 +284,8 @@ export function createVisits(o){
        把附近所有（建築＋動作組）依 vip_plan.js 分成一般／特殊／節慶三區，先抽分區再抽組（看過的降權重、剛去過的降權重）。 */
     const fest=!!activeFestival(); let order;
     if(pid){ order=pairGroups(pid,m,a,rain).filter(([gn,G])=>only?gn===only:action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
-        .map(([gn,G])=>({p:pid,gn,G,pool:poolOf(B[pid].t,gn,G,fest),key:B[pid].t+':'+gn})); }
+        .map(([gn,G])=>({p:pid,gn,G,pool:poolOf(B[pid].t,gn,G,fest),key:B[pid].t+':'+gn}));
+      if(!only&&!action) order=chooseOrder(order,{fest,lastKey:m._lastKey}); }   /* 12-17 23:00：剛開遊戲第一棟也照 節慶＞特殊＞一般 */
     else order=planOrder(m,a,rain,fest);
     order=order.flatMap(c=>c.members?[...c.members].sort(()=>Math.random()-.5).map(x=>({...x,key:c.key})):[c]);   /* 同一家族（例如小狗互動）：整組算一個選項，再從裡面隨機挑一個動作 */
     for(const c of order){ const {p,gn,G}=c, route=dogRoute(m,gn,G);
@@ -656,5 +661,5 @@ export function createVisits(o){
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }
