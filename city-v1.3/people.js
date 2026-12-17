@@ -565,6 +565,7 @@ export function spawnDoll({kind,acc='無',hair='原本',glasses=null,skinColor=n
       return true;
     },
     canDo:act=>residentCanDo(d,act,d.umb.visible),
+    aimHand:(i,target,w)=>aimResidentHand(d.armRigs[i],target,w),   // 12-17 春節：小朋友拜年、領紅包（照新春場景 salute）
     anim:(dt,st)=>animDoll(d,dt,st)}; }
 
 function animDoll(d,dt,st={}){ d.T+=dt; const T=d.T, walk=st.walk, sw=walk?Math.sin(st.ph):0;

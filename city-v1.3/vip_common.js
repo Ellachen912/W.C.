@@ -41,7 +41,13 @@ export function preserveVipJoints(arms,legs,dress){
   if(dress) preserve(dress);
 }
 
-const VIPS={};   // 12-17 春節：兩人要互相對位置（發紅包／領紅包），用這個找到對方
+const VIPS={};
+/* 12-17 春節紅包（和新春場景 spring/hall.js 的 gift 同形狀：紅色圓角長方、金色圓扣、金色橫帶） */
+export function makeRedEnvelope(){ const gold=M('#e6b64d'), g=new THREE.Group();
+  const box=new THREE.Mesh(new RoundedBoxGeometry(.069,.103,.012,2,.005),M('#cc3023')); box.position.y=-.052; g.add(box);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),gold); knob.position.set(0,.008,.008); knob.scale.z=.2; g.add(knob);
+  const band=new THREE.Mesh(new RoundedBoxGeometry(.06,.005,.004,2,.001),gold); band.position.set(0,.033,.008); g.add(band);
+  g.traverse(o=>{o.userData.noMerge=1;o.userData.keep=1;o.castShadow=false}); return g; }   // 12-17 春節：兩人要互相對位置（發紅包／領紅包），用這個找到對方
 const sstep=(a,x,d)=>THREE.MathUtils.smoothstep(a,x,x+d);
 export function installVipActions(out, {body,head,arms,legs,skin,avery,expressions,face,radius,dress,headwear}) {
   VIPS[avery?'avery':'mayor']=out;

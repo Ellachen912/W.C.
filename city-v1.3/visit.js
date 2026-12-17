@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan12';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan13';
+import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -32,7 +33,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny4':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny4':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny5':t==='plaza'?'lanternPool2':t==='mayor'?'yardCny4':t==='temple'?'plz1':'clip1'}`).then(m=>{ FILES[t]=m.default; }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -213,7 +214,7 @@ export function createVisits(o){
     else { const cands=[];
       for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
         const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>20) continue;
-        for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; const pool=poolOf(B[p].t,gn,G,fest);
+        for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
           if(d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,key:B[p].t+':'+gn}); } }
       order=chooseOrder(groupFamilies(cands),{fest,lastKey:m._lastKey}); }
     order=order.flatMap(c=>c.members?[...c.members].sort(()=>Math.random()-.5).map(x=>({...x,key:c.key})):[c]);   /* 同一家族（例如小狗互動）：整組算一個選項，再從裡面隨機挑一個動作 */
@@ -328,6 +329,15 @@ export function createVisits(o){
       if(w.faceForce) ex.face=w.faceForce;
       if(v.meet){ v.inStay=(v.inStay||0)+dt; if(v.inStay<.8){ ex.act='stand'; v.left=Math.max(v.left,2.4); } }   /* 握手的居民：先轉身面向市長，再伸手 */
       let waitGuest=false;
+      if(v.G.kidGift&&P.mayor&&!waitMate){ const gw=v.guest, gv=gw&&gw.vis&&gw.vis.meet===w?gw.vis:null;
+        if(!gw&&!o.rain()&&(v.recT=(v.recT||0)-dt)<=0){ recruitKid(w); v.tries=(v.tries||0)+1; if(!v.guest&&v.tries>3) v.left=Math.min(v.left,.5); }
+        if(gv){ const gp=gw.P.obj.position; ex.look={x:gp.x,z:gp.z};
+          if(gv.phase==='go'){ waitGuest=true; ex.act='stand'; }
+          else if(gv.phase==='stay'&&(gv.inStay||0)>1){ v.kidA=(v.kidA||0)+dt; const a=v.kidA;
+            if(a<14){ waitGuest=true; ex.act='stand'; ex.wave=a>1.6+8.45&&a<1.6+10.3; AFTER.push({host:w,kid:gw,a:a-1.6}); if(a>1.6+10.4) gv.left=0; }
+            else { gv.left=0; v.left=Math.min(v.left,.4); } }
+          else waitGuest=true; }
+        else if(gw&&!gv&&v.kidA) v.left=Math.min(v.left,.4); }
       if(v.gname==='mayorGreeting'&&P.mayor){ if(!v.guest&&!o.rain()&&(v.recT=(v.recT||0)-dt)<=0) recruit(w);
         const gw=v.guest, gv=gw&&gw.vis&&gw.vis.meet===w?gw.vis:null;
         if(gw&&!gv&&!v.after){ v.after=1; v.left=Math.max(v.left,3); }   /* 握完手市長再站一下 */
@@ -463,6 +473,47 @@ export function createVisits(o){
     for(const gn of names){ const v=build(m,pid,gn,L.groups[gn]); if(v){ m.vis=v; v.recR=want?12:4; m.hold=0; m.wave=0; m.st=null; return gn; } }
     return false; }
   /* 握手：市長站好以後找附近一個大人走過來，站在市長正前方 .23、往市長右手邊偏一點 */
+  /* 12-17 春節：附近的居民小朋友（不在做別的事） */
+  function freeKids(pos,r){ return walkers.filter(w=>!w.vis&&!isVip(w)&&!w.gone&&!w.soc&&!(w.hold>0)&&w.P.obj.visible&&w.P.kid&&w.P.aimHand&&w.P.obj.position.distanceTo(pos)<r)
+      .sort((a,b)=>a.P.obj.position.distanceTo(pos)-b.P.obj.position.distanceTo(pos)); }
+  function recruitKid(m){ const v=m.vis, G=v.G, [ax,az]=v.st.at;
+    const G2={who:'*',max:1,sec:[30,30],door:G.door,in:G.in||[],out:G.out||[],stay:[{at:[.215,az],act:'stand',face:[ax,az]}]};
+    for(const w of freeKids(m.P.obj.position,12)){ const vv=build(w,v.pid,'nyKid',G2); if(vv){ w.vis=vv; w.hold=0; w.wave=0; w.st=null; vv.meet=m; v.guest=w; return; } } }
+  /* 照新春場景 give() kind 5 的時間（a＝演出時間，0 開始）：互相拜年 → 市長抬手拿出紅包 → 遞給小朋友 → 小朋友雙手接 → 小朋友轉身走、市長揮手 */
+  const AFTER=[]; let envelope=null;
+  function afterReset(){ AFTER.length=0; }
+  function afterWalkers(){ if(!AFTER.length){ if(envelope) envelope.visible=false; return; }
+    for(const {host,kid,a} of AFTER){ const H=host.P, K=kid.P, s=(x,d)=>THREE.MathUtils.smoothstep(a,x,x+d), pulse=(x,d)=>Math.sin(Math.PI*s(x,d)), V=(x,y,z)=>new THREE.Vector3(x,y,z);
+      /* 靠近一步（市長 .061、小朋友 .098，沿兩人連線）；小朋友最後轉身 */
+      const near=s(.18,1)-s(8.45,1.45), closer=s(3.64,.8)-s(7.38,.86);
+      host.vis._base??=H.obj.position.clone(); kid.vis._base??=K.obj.position.clone();
+      const dir=kid.vis._base.clone().sub(host.vis._base).setY(0).normalize();
+      H.obj.position.x=host.vis._base.x+dir.x*.061*closer; H.obj.position.z=host.vis._base.z+dir.z*.061*closer;
+      K.obj.position.x=kid.vis._base.x-dir.x*(.098*closer+.0*near); K.obj.position.z=kid.vis._base.z-dir.z*.098*closer;
+      K.obj.rotation.y=Math.atan2(-dir.x,-dir.z)+2.6*s(8.10,.52);
+      /* 拜年（salute） */
+      const kk=s(1,.4)-s(2.46,.48), kn=pulse(1.45,.91)+pulse(6.44,.78);
+      K.d.body.rotation.x=.24*kn;
+      if(kk>0) for(const [i,rig] of K.d.armRigs.entries()){ const y=rig.arm.position.y, sign=Math.sign(rig.arm.position.x); K.aimHand(i,V(.018*sign,y-.05+.018*sign,.145),kk); }
+      const hk=s(2.05,.47)-s(3.37,.48), hn=pulse(2.47,.82);
+      if(H.bowBody) H.bowBody.rotation.x+=.24*hn;
+      if(hk>0) for(const side of [-1,1]) H.holdHand(side,H.obj.localToWorld(V(side*.016,.231+side*.011,.095)),hk);
+      if(a<3.9||a>8.27){ if(envelope) envelope.visible=false; continue; }
+      /* 遞紅包 */
+      const b=s(4.24,.62)-s(7.6,.53), h=s(3.91,.8)-s(5.8,.68);
+      for(const rig of K.d.armRigs){ const sign=Math.sign(rig.arm.position.x); rig.arm.rotation.set(-1.52*b,0,sign*(.15-.76*b)); }
+      K.obj.updateMatrixWorld(true);
+      const receive=K.d.armRigs.map(r=>r.hand.getWorldPosition(V(0,0,0))).reduce((x,y)=>x.add(y)).multiplyScalar(.5);
+      /* 市長拿出紅包的手（新春場景用 giftArm 往前抬；城裡市長沒有那支手臂，改用同一隻右手往胸前抬） */
+      const give=s(4.58,.52)-s(5.71,.53);
+      H.holdHand(-1,H.obj.localToWorld(V(-.06,.25,.16)).lerp(receive.clone().add(V(-.054,.018,0)),give/(give+h*(1-give)||1)),Math.max(h,give));
+      H.obj.updateMatrixWorld(true);
+      const hand=H.obj.getObjectByName('VIP palm -X').getWorldPosition(V(0,0,0)).add(V(.034,.002,.012));
+      if(!envelope){ envelope=makeRedEnvelope(); }
+      const par=H.obj.parent; if(envelope.parent!==par) par.add(envelope);
+      envelope.position.copy(par.worldToLocal(hand.lerp(receive.add(V(-.021,.016,.011)),s(5.21,.22))));
+      envelope.rotation.set(0,.55-1.1*s(5.14,.44)+H.obj.rotation.y-Math.PI/2,0);
+      envelope.scale.setScalar(Math.max(.001,s(3.90,.28)-s(7.96,.3))); envelope.visible=true; } }
   function recruit(m){ const v=m.vis, st=v.st, G=v.G; if(!st||!st.face) return; const [ax,az]=st.at, [bx,bz]=st.face, l=Math.hypot(bx-ax,bz-az)||1, fx=(bx-ax)/l, fz=(bz-az)/l;
     const spot=[ax+fx*.36+fz*.1, az+fz*.36-fx*.1];
     const G2={who:'*',max:1,sec:[3,3.5],door:G.door,in:G.in||[],out:G.out||[],stay:[{at:spot,act:'handshake',face:st.at}]};
@@ -490,5 +541,5 @@ export function createVisits(o){
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { startSolo, startPair, startHome, spots, findGroup, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, spots, findGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

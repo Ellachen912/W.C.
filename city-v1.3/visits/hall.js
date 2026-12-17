@@ -41,6 +41,10 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
     vipRedEnvelope:{...plaza,pool:'festival',sync:true,fixed:true,who:['市長','Avery'],max:2,sec:[15,16],
       stay:[{at:[-.155,gz],act:'nyGive',face:[.156,gz]},{at:[.156,gz],act:'nyGet',face:[-.155,gz]}]},
   };
+  /* 12-17 家長：新春場景「市長發紅包 · 小朋友鞠躬拜年」搬進城裡：市長站 x -.18，叫附近一位居民小朋友走到 x .215（同一條 z），兩人互相拜年、市長遞紅包、小朋友雙手接；時間照新春場景 give() 的 kind 5。
+     城裡市長和 Avery 一起出門，所以 Avery 站在市長後面看（新春場景裡這段沒有 Avery）。附近沒有小朋友就不會選這組。 */
+  cny.vipRedKid={...plaza,pool:'festival',fixed:true,kidGift:true,who:['市長','Avery'],max:2,sec:[18,20],
+    stay:[{at:[-.18,gz],act:'stand',face:[.215,gz]},{at:[-.36,gz+.26],act:'look',face:[.02,gz]}]};
   const withCny=g=>activeFestival()==='cny'?{...g,...cny}:g;
   if (!bench) return { get groups() { return withCny(groups); } };
   const { vipBench, ...outdoor } = groups;
