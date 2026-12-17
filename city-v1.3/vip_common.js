@@ -61,6 +61,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const me=avery?{h:.8,k:s(1.23,.48)-s(3.22,.54),n:pulse(1.77,1.02)+thanks,drop:s(3.03,.56)}
                   :{h:1,k:s(1.84,.55)-s(3.65,.36),n:pulse(2.47,.94)+.42*pulse(7.46,.62),drop:s(3.46,.54)};
     body.rotation.x+=.19*me.n*k;
+    if(avery) out.nyYaw=2.61*s(8.19,.94)*k;   // Avery 領完紅包轉身離開（新春場景 turn：8.19～9.13 秒轉 2.61 弧度）
     if(me.k>0) for(const side of [-1,1]){
       const pt=point(side*(.013+.069*me.drop)*me.h,(.249+.012*side-.072*me.drop)*me.h,(.115+.013*me.n)*me.h);
       nyHolds.push([side,out.obj.localToWorld(pt),me.k*k]);
@@ -231,6 +232,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.sitDrop=.125;
   out.sitK=0;
   out.anim=(dt,st)=>{
+    if(!avery&&out.nyTime!=null){ const w=sstep(out.nyTime,7.84,.5)-sstep(out.nyTime,8.6,.4); if(w>.35) st={...st,wave:true}; }   // 春節發紅包最後，市長揮手（新春場景 a=7.84～8.6）
     const requested=st.act ?? (st.cheer?'clap':undefined);
     const supported=(standing.has(requested)||seated.has(requested)) &&
       (avery ? !['handshake','proud','nyGive'].includes(requested) : !['waitdoor','nyGet'].includes(requested));
@@ -289,7 +291,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const chest=avery?.45:.46;
     for(const knee of knees) knee.rotation.x=0;
     if(dress) dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:0;
-    nyHolds=[]; if(action!=='nyGive'){ out.nyTime=null; if(nyGift) nyGift.visible=false; }
+    nyHolds=[]; if(avery&&action!=='nyGet') out.nyYaw=0;
+    if(action!=='nyGive'){ out.nyTime=null; if(nyGift) nyGift.visible=false; }
     switch(action){
       case 'clap': {
         const spread=.036+.065*(.5+.5*Math.cos(time*Math.PI*4));
