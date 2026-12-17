@@ -283,6 +283,7 @@ function normalize(j){
     for(let pid in j.b){ const r=j.b[pid]; if(!r||!TYPES[r.t]||TYPES[r.t].soon) continue;
       if(MOVED[pid]&&MOVED[pid][r.t]) pid=MOVED[pid][r.t];
       const rec={t:r.t,lv:int(Array.isArray(OLD3[r.t])&&(+j.ver||3)<4?OLD3[r.t][Math.min(3,Math.max(1,int(r.lv,1,3)))-1]:r.lv,1,TYPES[r.t].maxLv)};   /* 12-04：存檔版本 3→4，三級建築改兩級：原 Lv1、2→1，原 Lv3→2 */ const nm=cleanName(r.name); if(nm) rec.name=nm;
+      if(rec.t==="mayor" && typeof r.dog==="string" && r.dog.trim()) rec.dog=r.dog.trim().slice(0,6);
       const p=PLOTS[pid];
       if(!p||(p.zone!==TYPES[r.t].zone&&!(p.zone==='other'&&p.half&&r.t==='temple'))||onlyWhy(r.t,p)){ homeless.push(rec); continue; }
       if(Array.isArray(r.occ)) rec.occ=r.occ.filter(x=>PLOTS[x]||TILE[x]).slice(0,2);
