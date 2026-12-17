@@ -51,7 +51,7 @@ const courtyardGroups=lv=>{
   /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */
   if(lv>=5&&!christmas) groups.yardScope={who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],pool:'special',script:'scope',sync:true,byRole:true,fixed:true,sec:[16,16],
     stay:[{at:[0,.80],act:'stand',face:[0,.2],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[0,.8]]},
-          {at:[-.24,.76],act:'waitdoor',face:[-.24,2.76],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[-.24,.76]]}]};
+          {at:[.24,.76],act:'stand',face:[0,.2],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[-.24,.76]]}]};
   return groups;
 };
 const withYard=(lv,base)=>({ get groups(){

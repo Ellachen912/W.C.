@@ -1937,7 +1937,7 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
   },
   scope:(w,dt)=>{
    const P=w.P;
-   if(P.avery){ const mw=globalThis.__life?.()?.walkers.find(x=>x.P.mayor); if(!mw?.vis||mw.vis.gname!==w.vis.gname||mw.vis.phase!=='stay') return 'end'; P.anim(dt,{act:'waitdoor',walk:false}); return true; }
+   if(P.avery){ const mw=globalThis.__life?.()?.walkers.find(x=>x.P.mayor); if(!mw?.vis||mw.vis.gname!==w.vis.gname||mw.vis.phase!=='stay') return 'end'; P.obj.visible=false; P.anim(dt,{walk:false}); return true; }   // 12-17 家長：Avery 跟著進屋（兩人一體），市長上屋頂看望遠鏡時她在屋裡
    clk.scope+=dt;const time=clk.scope;
    if(time>=11.6){ clk.scope=0; return 'end'; }
    const emerge=T.MathUtils.smoothstep(time,0,1.4)*(1-T.MathUtils.smoothstep(time,9.9,11.3));
