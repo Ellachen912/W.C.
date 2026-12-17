@@ -14,8 +14,8 @@ import { makeMayor, makeAvery } from './people_vip.js?v=cnyAct4';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { seenKeys } from './vip_plan.js?v=plan10';
-import { createVisits } from './visit.js?v=plan10';   /* 11-27 A-0：人物進建築 */
+import { seenKeys } from './vip_plan.js?v=plan11';
+import { createVisits } from './visit.js?v=plan11';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -375,8 +375,8 @@ export function initLife(ctx){
     mayor.trail=[{x:ap.x,y:ap.y,z:ap.z,r:0},{x:mp.x,y:mp.y,z:mp.z,r:0}]; }
   function pairDone(w){ if(w===avery){ if(mayor.vis) avery.mode='wait'; else joinMayor(); } else if(w===mayor&&avery.mode==='wait') joinMayor();
     if(!mayor.vis&&!avery.vis) duoT=Math.random()<(activeFestival()?.28:.2)?0:1e9; }   /* 12-16：做完一趟，節慶約 28%、一般約 20% 機率停下來聊天 6～10 秒（路上只剩聊天，不跳舞） */
-  function startTrip(pid,action){ if(!mayor||!avery||VISIT||duo||mayor.vis||avery.vis) return false; if(!pid&&avery.mode!=='follow') return false;
-    const g=VIS.startPair(mayor,avery,pid,action); if(g){ avery.mode='trip'; avery.modeT=1e9; } return g; }
+  function startTrip(pid,action,only){ if(!mayor||!avery||VISIT||duo||mayor.vis||avery.vis) return false; if(!pid&&avery.mode!=='follow') return false;
+    const g=VIS.startPair(mayor,avery,pid,action,only); if(g){ avery.mode='trip'; avery.modeT=1e9; } return g; }
   let lanternRequest=null;
   function requestLantern(pid){
     if(!mayor||!avery||!ctx.lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
@@ -702,6 +702,10 @@ export function initLife(ctx){
     startTry-=dt; if(startTry>0) return; startTry=1;
     if((night()>.5&&pidOf('mayor'))||VISIT||duo||mayor.vis||avery.vis||lanternRequest){ startState=2; return; }
     if(!Object.keys(curB()).length) return;
+    const only=new URLSearchParams(location.search).get('vipgo');   // 測試：?vipgo=yardLion 直接去做那一組
+    if(only){ const pid=VIS.findGroup(mayor,avery,only); if(!pid){ if(++startFail>15) startState=2; return; }
+      const h=hexOf(pid), nd=h.walk&&WALK.nodes[h.walk[4]]; mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
+      if(startTrip(pid,null,only)){ startState=1; return; } if(++startFail>15) startState=2; return; }
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
     /* 12-17 家長：隨機出現在某個特殊動作的地方（建築門口），先跟 Avery 聊一下，再去做那裡的特殊動作 */
     const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=h.walk&&WALK.nodes[h.walk[4]], x=nd?nd.x:h.x, z=nd?nd.z:h.z;

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan10';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan11';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -202,13 +202,13 @@ export function createVisits(o){
   /* ---------- 市長和 Avery 一起去（路線檔裡 who 同時有市長和 Avery、可以 2 人的組） ---------- */
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
-  function startPair(m,a,pid,action){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
+  function startPair(m,a,pid,action,only){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
     if(action==='lantern'&&!lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
     /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元。
        12-16 家長：小朋友一天只玩十分鐘，要讓他最快看到最特殊的 → 不再「先挑建築、再挑動作」，
        把附近所有（建築＋動作組）依 vip_plan.js 分成一般／特殊／節慶三區，先抽分區再抽組（看過的降權重、剛去過的降權重）。 */
     const fest=!!activeFestival(); let order;
-    if(pid){ order=pairGroups(pid,m,a,rain).filter(([,G])=>action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
+    if(pid){ order=pairGroups(pid,m,a,rain).filter(([gn,G])=>only?gn===only:action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
         .map(([gn,G])=>({p:pid,gn,G,pool:poolOf(B[pid].t,gn,G,fest),key:B[pid].t+':'+gn})); }
     else { const cands=[];
       for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
@@ -482,11 +482,13 @@ export function createVisits(o){
   function groupFamilies(cands){ const fam=new Map(), out=[];
     for(const c of cands){ const f=c.G.family; if(!f){ out.push(c); continue; } const k=c.p+':family:'+f; let e=fam.get(k); if(!e){ e={p:c.p,gn:c.gn,G:c.G,pool:c.pool,key:k,members:[]}; fam.set(k,e); out.push(e); } e.members.push(c); }
     return out; }
+  /* 測試用：網址 ?vipgo=組名（例如 yardLion、vipRedEnvelope、yardTea），開遊戲就讓市長和 Avery 直接去做那一組 */
+  function findGroup(m,a,gn){ const B=curB(); for(const p of Object.keys(B)){ if(!FILES[B[p].t]) continue; if(pairGroups(p,m,a,false).some(([n])=>n===gn)) return p; } return null; }
   let longOnce=false;   /* 剛開遊戲後的第一個特殊動作停久一點（家長 12-17） */
   function spots(m,a){ const B=curB(), rain=o.rain(), fest=!!activeFestival(), out=[];
     for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue; const h=hexOf(p); if(!h) continue;
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { startSolo, startPair, startHome, spots, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, spots, findGroup, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }
