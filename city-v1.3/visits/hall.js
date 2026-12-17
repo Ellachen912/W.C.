@@ -1,6 +1,7 @@
 /* buildings.js H1–H5. The three treads are .08, .16, .22 high.
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
+import { activeFestival } from '../festival.js?v=1ef';
 
 function benchVisit(x,z,yaw){
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
@@ -33,9 +34,17 @@ function floor({approach,steps,entry,meeting,bench,driver=false}){
       stay:[{at:a,act:'stand',face:b},{at:b,act:'stand',face:a}]},
     ...(bench?{vipBench:benchVisit(...bench)}:{}),
   };
-  if (!bench) return { groups };
+  /* 12-17 家長：春節專屬動作（原本只在「新春場景」）接進城裡：市長發紅包、Avery 領紅包；兩人互相鞠躬拜年。節慶・特殊，只有春節（2/1～2/16）才有 */
+  const cny={
+    vipRedEnvelope:{...plaza,pool:'festival',who:['市長','Avery'],max:2,sec:[9,11],
+      stay:[{at:a,act:'giveRed',face:b},{at:b,act:'getRed',face:a}]},
+    vipBowNY:{...plaza,pool:'festival',who:['市長','Avery'],max:2,sec:[8,10],
+      stay:[{at:a,act:'bowNY',face:b},{at:b,act:'bowNY',face:a}]},
+  };
+  const withCny=g=>activeFestival()==='cny'?{...g,...cny}:g;
+  if (!bench) return { get groups() { return withCny(groups); } };
   const { vipBench, ...outdoor } = groups;
-  return { get groups() { return hallChristmasActive() ? outdoor : groups; } };
+  return { get groups() { return withCny(hallChristmasActive() ? outdoor : groups); } };
 }
 
 export default {t:'hall',lv:{
