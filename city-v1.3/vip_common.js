@@ -124,11 +124,23 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     knee.position.y=-.12;
     const lower = leg.children.filter(mesh => mesh.position.y <= -.149);
     leg.add(knee);
+    if(avery){
+      const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.039,.037,3,12),skin);
+      shin.position.y=-.0185;shin.userData.noMerge=true;knee.add(shin);
+    }
     for (const mesh of lower) {
       mesh.position.y += .12;
       knee.add(mesh);
     }
     return knee;
+  });
+  const ankles=knees.map(knee=>{
+    const ankle=new THREE.Group();ankle.position.y=-.083;
+    for(const mesh of [...knee.children]){
+      if(mesh.position.y>-.073)continue;
+      mesh.position.y+=.083;ankle.add(mesh);
+    }
+    knee.add(ankle);return ankle;
   });
   const cone = new THREE.Group();
   rigs[1].palm.add(cone);
@@ -138,6 +150,10 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   cone.visible=false;
   const handAnchor=new THREE.Group();
   rigs[1].palm.add(handAnchor);
+  out.dogPalm=handAnchor;
+  out.dogEyePoint=new THREE.Vector3();
+  const dogLook=new THREE.Vector3();
+  let gazePitch=0,gazeYaw=0,dogTime=0;
   const ginger=new THREE.Group();
   rigs[1].palm.add(ginger);
   ginger.position.set(0,0,.04);
@@ -222,8 +238,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const localElbow=upperDirection.applyQuaternion(inverse);
     const segment=localWrist.clone().sub(localElbow);
     if (upper) {
-      upper.position.y=THREE.MathUtils.lerp(restY,-upperDirection.length()/2,weight);
-      upper.scale.y=THREE.MathUtils.lerp(1,upperDirection.length()/.17,weight);
+      upper.position.y=THREE.MathUtils.lerp(restY,-upperDirection.length()/2,fixedReach?1:weight);
+      upper.scale.y=THREE.MathUtils.lerp(1,upperDirection.length()/.17,fixedReach?1:weight);
     }
     forearm.position.copy(localElbow).addScaledVector(segment,.5);
     forearm.quaternion.setFromUnitVectors(down,segment.clone().normalize());
@@ -259,13 +275,19 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const time=Math.min(elapsed,duration);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
-    if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(cycle<3.6?1:Math.max(.08,1-(cycle-3.6)/.8)); }
+    if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
     const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
       pray:'calm',chat:'smile',dance:'smile',nyGive:'smile',nyGet:(nyA()>5.83?'laugh':'smile')})[action] : undefined;
-    expressions.tick(dt,st.wave,st.face,faceName);
+    const feeding=out.dogGesture?.food && requested==='pat' && !st.walk;
+    const watching=st.dogPlay && !st.walk;
+    dogTime=watching?dogTime+dt:0;
+    const beat=(dogTime+(avery?0:.23))%5.7;
+    const smile=watching && !feeding && ((beat>.58 && beat<1.34) || (beat>4.64 && beat<5.25));
+    expressions.tick(dt,st.wave,watching?(smile?'smile':'normal'):st.face,faceName);
     base(dt,st);
+    if(watching){body.position.y=0;body.rotation.z=0;}
     body.position.x=0;
     body.rotation.x=body.rotation.y=head.rotation.x=0;
     legs.forEach((leg,i)=>{
@@ -337,16 +359,16 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       }
       case 'tea': {
         const sip=THREE.MathUtils.smoothstep(time%5.4,1.0,1.8)-THREE.MathUtils.smoothstep(time%5.4,2.9,3.7);
-        right=point(-.13+.09*sip,.28+.17*sip,.17+.085*sip);
-        head.rotation.x=.09*k*sip;
+        right=point(-.13+.07*sip,.30+.23*sip,.12+.062*sip);
+        head.rotation.x=.32*k*sip;
         teaCup.rotation.x=.19*sip;
         break;
       }
       case 'gingerbread': {
         const phase=elapsed%5.2;
-        const bite=phase<1.2?0:phase<1.8?(phase-1.2)/.6:phase<3.3?1:phase<3.8?1-(phase-3.3)/.5:0;
-        right=point(-.13+.09*bite,.28+.18*bite,.17+.10*bite);
-        head.rotation.x=.10*k*bite;
+        const bite=THREE.MathUtils.smoothstep(phase,1.05,1.95)-THREE.MathUtils.smoothstep(phase,3.1,4.0);
+        right=point(-.13+.07*bite,.30+.225*bite,.12+.065*bite);
+        head.rotation.x=.33*k*bite;
         break;
       }
       case 'nyGive': case 'nyGet': {   // 12-17 春節：照新春場景「Avery 拜年領紅包」搬過來
@@ -411,8 +433,54 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       right=point(avery?-.147:-.157,.24+.045*reach,.105+.085*reach);
       handWeight=1;
     }
-    poseHand(rigs[0],left,k);
-    poseHand(rigs[1],right,handWeight,nearFace>0);
+    const game=out.dogGesture;
+    if(game && requested==='pat' && !st.walk){
+      const {age,food,reach}=game;
+      const ramp=(a,b)=>smooth(clamp((age-a)/(b-a),0,1));
+      const lift=ramp(.12,.58)-ramp(.6,.96);
+      const extend=food ? ramp(.18,.94)-ramp(1.25,1.88) : ramp(.58,.91)-ramp(.99,1.43);
+      handWeight=Math.max(reach,ramp(0,.27)*(1-ramp(food?1.45:1.05,food?1.94:1.48)));
+      if(handWeight>0){
+        const target=point(-.13+.09*(extend+reach),.31+(food?.21*extend:.30*lift+.12*extend)-.02*reach,
+          .085+(food?.14:.145)*(extend+reach)-(food?0:.16*lift));
+        right=(right||target).lerp(target,handWeight);
+        handWeight=Math.max(k,handWeight);
+      } else handWeight=k;
+    }
+    // Pivot at the hips. The leg joints stay in place as the torso leans.
+    const petting=(action==="pat" || requested==="pat") && (st.dogPlay || !!game);
+    body.position.z=0;
+    if(petting){
+      const lean=k*(.105+(feeding?.085*Math.sin(Math.PI*clamp(game.age/2.8,0,1)):0));
+      body.rotation.x=lean;
+      body.position.z=-hips.y*Math.sin(lean);
+      body.position.y+=hips.y*(1-Math.cos(lean));
+      for(const leg of legs)leg.rotation.x-=lean;
+      head.rotation.x-=lean;
+    }
+    for(const ankle of ankles)ankle.rotation.x=petting?-.78*k:0;
+    if(petting)body.position.y+=.068*k-.12*(1-Math.cos(.77*k))-.083*(1-Math.cos(.78*k));
+    // Track the actual face from arrival through the last trick, even after pat ends.
+    let lookX=0,lookY=0;
+    if(watching && out.yardDogHead){
+      out.yardDogHead.localToWorld(dogLook.set(0,.195,.208));
+      body.worldToLocal(dogLook).sub(head.position);
+      lookX=clamp(-Math.atan2(dogLook.y,Math.hypot(dogLook.x,dogLook.z))-.02,-.52,.56)-head.rotation.x;
+      lookY=clamp(Math.atan2(dogLook.x,dogLook.z),-.76,.76)-head.rotation.y;
+    }
+    gazePitch=THREE.MathUtils.damp(gazePitch,lookX,14,dt);
+    gazeYaw=THREE.MathUtils.damp(gazeYaw,lookY,12,dt);
+    head.rotation.x+=gazePitch;
+    head.rotation.y+=gazeYaw;
+    if(watching)head.localToWorld(out.dogEyePoint.set(0,-.006,.22));
+    else out.yardDogHead=null;
+        if(action==="pat" && st.patDog && out.yardDogHead){
+          const stroke=Math.sin((st.patAge-1.3)*5);
+          const crown=out.yardDogHead.localToWorld(point(.055,.276+.015*stroke,.086+.025*stroke));
+          right=body.worldToLocal(crown);
+        }
+    poseHand(rigs[0],left,k,petting);
+    poseHand(rigs[1],right,handWeight,petting||action==="gingerbread"||action==="tea"||nearFace>0);
     for(const [side,target,w] of nyHolds) poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),w,true);
     handAnchor.quaternion.copy(rigs[1].arm.quaternion).multiply(rigs[1].palm.quaternion).invert();
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;

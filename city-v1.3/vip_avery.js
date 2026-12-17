@@ -2,7 +2,7 @@ import { create2027Headband } from './vip_2027_headband.js?v=glow1';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
-import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=nykid1';
+import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=yardDog1217';
 import { buildExpressions, expressionController } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
@@ -41,7 +41,7 @@ dress.updateMorphTargets();
 add(body,new THREE.CylinderGeometry(.045,.05,.06,16),mSkin,[0,.535,0]);   // 脖子
 // 腿＋襪子＋鞋子（鞋上有小花）
 function leg(x){ const g=new THREE.Group(); g.position.set(x,.26,0); body.add(g);
-  add(g,new THREE.CapsuleGeometry(.042,christmas?.15:.1,4,14),mSkin,[0,christmas?-.073:-.09,0]);
+  add(g,new THREE.CapsuleGeometry(.042,.12,4,14),mSkin,[0,-.06,0]);
   if(christmas){ christmas.boots(g,Math.sign(x)); return g; }
   addAveryDailyShoes(g,Math.sign(x));
   return g; }

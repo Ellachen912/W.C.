@@ -274,7 +274,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=plan39';
+import { initLife } from './life.js?v=plan41';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -652,7 +652,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'springAll3':'mailCity1')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'merge1217':'mailCity1')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -702,7 +702,7 @@ function renderCity(){
         g.add(island);g.userData.yard=api;
         const dog=!!window.__wcMayorDog;
         L.anims.push((_,dt)=>api.tick?.(Math.min(dt,.08),window.__life?.()?.walkers));
-        g.userData.springReady=import('./xmas_yard.js?v=yardWalk1').then(({garden})=>
+        g.userData.springReady=import('./xmas_yard.js?v=yardDog1217').then(({garden})=>
           garden(island,rec.lv,dog,api)
         ).catch(err=>{
           console.error('聖誕庭院',err);
@@ -720,7 +720,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=springAll3').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=merge1217').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);

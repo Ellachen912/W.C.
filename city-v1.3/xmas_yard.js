@@ -1,6 +1,6 @@
 import { deerSites, sleighDepthOffset, teaSite } from './xmas-layout.js';
 import * as T from 'three'
-import create from './xmas_villa.js?v=visitorDoors2'
+import create from './xmas_villa.js?v=yardDog1217'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'

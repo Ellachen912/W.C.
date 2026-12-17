@@ -10,12 +10,12 @@ import * as L from './lib.js';
 import { HAS } from './ambient.js?v=sl1';
 import { TALK, PEOPLE_TALK } from './texts.js?v=plz1';
 import { spawnDoll, HAIRS } from './people.js?v=nykid1';
-import { makeMayor, makeAvery } from './people_vip.js?v=nykid1';
+import { makeMayor, makeAvery } from './people_vip.js?v=yardDog1217';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { seenKeys } from './vip_plan.js?v=plan39';
-import { createVisits } from './visit.js?v=plan39';   /* 11-27 A-0：人物進建築 */
+import { seenKeys } from './vip_plan.js?v=plan41';
+import { createVisits } from './visit.js?v=plan41';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -728,7 +728,7 @@ export function initLife(ctx){
     if(night()>.5&&pidOf('mayor')) k='夜晚';
     else if(v){ if(v.phase==='go'||v.phase==='out') k='走路（去目的地）'; else if(v.gname==='mayorOffice') k='辦公（看不到）'; else if(v.G&&v.G.inside||v.phase==='inside') k='在建築裡（看不到）';
       else k={special:'特殊動作',festival:'節慶動作',general:'一般動作'}[v.pool||'general']; }
-    else if(VISIT) k='庭院休息'; else if(duo) k='聊天'; else k='走路（閒晃，應該要少）';
+    else if(VISIT) k='庭院休息'; else if(duo) k='聊天'; else k=stroll?'牽手散步（做完一輪）':'走路（閒晃，應該要少）';
     STATS.sec[k]=(STATS.sec[k]||0)+dt; STATS.tot+=dt; STATS.acc+=dt;
     if(STATS.acc<1) return; STATS.acc=0;
     if(!STATS.box){ const d=document.createElement('div'); d.style.cssText='position:fixed;left:6px;bottom:70px;z-index:99;background:rgba(0,0,0,.6);color:#fff;font:11px/1.35 monospace;padding:5px 7px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(d); STATS.box=d; }
