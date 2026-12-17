@@ -16,7 +16,7 @@ function benchVisit(x,z,yaw){
       face:[sx+fx,sz+fz],stand:approach[i],go:lead[i],sec:[10,10]}))};
 }
 
-function floor({approach,steps,entry,meeting,bench,driver=false}){
+function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   const door=[0,3.42];
   const way=[...approach,...steps,...entry];
   const inside={inside:true,stairs:true,door,in:way,out:way.slice(0,-1).reverse()};
@@ -34,12 +34,12 @@ function floor({approach,steps,entry,meeting,bench,driver=false}){
       stay:[{at:a,act:'stand',face:b},{at:b,act:'stand',face:a}]},
     ...(bench?{vipBench:benchVisit(...bench)}:{}),
   };
-  /* 12-17 家長：春節專屬動作（原本只在「新春場景」）接進城裡：市長發紅包、Avery 領紅包；兩人互相鞠躬拜年。節慶・特殊，只有春節（2/1～2/16）才有 */
+  /* 12-17 家長：春節專屬動作（原本只在「新春場景」）接進城裡：市長發紅包、Avery 拜年領紅包。節慶・特殊，只有春節（2/1～2/16）才有。
+     動作、時間、座標都照新春場景 spring/hall.js 的「Avery 拜年領紅包」搬過來：站位 x -.155／.156、z＝meeting[0] z＋(Lv4 以上 .19，否則 .10) */
+  const gz=a[1]+(lv>=4?.19:.10);
   const cny={
-    vipRedEnvelope:{...plaza,pool:'festival',who:['市長','Avery'],max:2,sec:[9,11],
-      stay:[{at:a,act:'giveRed',face:b},{at:b,act:'getRed',face:a}]},
-    vipBowNY:{...plaza,pool:'festival',who:['市長','Avery'],max:2,sec:[8,10],
-      stay:[{at:a,act:'bowNY',face:b},{at:b,act:'bowNY',face:a}]},
+    vipRedEnvelope:{...plaza,pool:'festival',who:['市長','Avery'],max:2,sec:[15,16],
+      stay:[{at:[-.155,gz],act:'nyGive',face:[.156,gz]},{at:[.156,gz],act:'nyGet',face:[-.155,gz]}]},
   };
   const withCny=g=>activeFestival()==='cny'?{...g,...cny}:g;
   if (!bench) return { get groups() { return withCny(groups); } };
@@ -48,16 +48,16 @@ function floor({approach,steps,entry,meeting,bench,driver=false}){
 }
 
 export default {t:'hall',lv:{
-  1:floor({approach:[[0,2.38],[0,1.42]],steps:[[0,1.06],[0,.96],[0,.86]],
+  1:floor({lv:1,approach:[[0,2.38],[0,1.42]],steps:[[0,1.06],[0,.96],[0,.86]],
     entry:[[0,.48],[0,.08]],meeting:[[-.43,2.42],[.43,2.42]]}),
-  2:floor({approach:[[0,2.43],[0,1.56]],steps:[[0,1.14],[0,1.04],[0,.94]],
+  2:floor({lv:2,approach:[[0,2.43],[0,1.56]],steps:[[0,1.14],[0,1.04],[0,.94]],
     entry:[[0,.48],[0,.08]],meeting:[[-.43,2.61],[.43,2.61]],bench:[-1.2,1.95,0]}),
-  3:floor({approach:[[0,2.78],[0,2.26],[0,1.58]],steps:[[.23,1.18],[.23,1.08],[.23,.98]],
+  3:floor({lv:3,approach:[[0,2.78],[0,2.26],[0,1.58]],steps:[[.23,1.18],[.23,1.08],[.23,.98]],
     entry:[[.23,.52],[0,.44],[0,.08]],meeting:[[-.43,2.65],[.43,2.65]],bench:[-1.1,1.75,0],driver:true}),
-  4:floor({approach:[[0,2.94],[.67,2.44],[.66,1.55],[.39,1.28]],
+  4:floor({lv:4,approach:[[0,2.94],[.67,2.44],[.66,1.55],[.39,1.28]],
     steps:[[0,1.15],[0,1.05],[0,.95]],entry:[[0,.48],[0,.02]],
     meeting:[[-.40,2.55],[.40,2.55]],driver:true}),
-  5:floor({approach:[[0,3.03],[.98,2.72],[1.01,1.60],[.60,1.08]],
+  5:floor({lv:5,approach:[[0,3.03],[.98,2.72],[1.01,1.60],[.60,1.08]],
     steps:[[0,.92],[0,.82],[0,.72]],entry:[[0,.36],[0,-.23]],
     meeting:[[-.43,2.76],[.43,2.76]],bench:[-1.55,2.2,.35],driver:true}),
 }};

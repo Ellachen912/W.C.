@@ -13,8 +13,8 @@ export const pickA=a=>a[Math.floor(Math.random()*a.length)];
 export const EXPR=['原版','微笑','驚訝','開心大笑'];
 
 
-const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6, bowNY:6, giveRed:6.5, getRed:6.5};   // 12-17 春節：bowNY 鞠躬拜年、giveRed 市長發紅包、getRed Avery 領紅包
-const standing = new Set(['clap','handshake','proud','crouch','pray','waitdoor','dance','pat','bowNY','giveRed','getRed']);
+const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6, nyGive:14, nyGet:14};   // 12-17 春節：nyGive 市長發紅包、nyGet Avery 拜年領紅包（照新春場景 spring/hall.js 的演出搬過來，時間常數一樣）
+const standing = new Set(['clap','handshake','proud','crouch','pray','waitdoor','dance','pat','nyGive','nyGet']);
 const seated = new Set(['chat','icecream','gingerbread','tea']);
 const smooth = x => x*x*(3-2*x);
 const clamp = THREE.MathUtils.clamp;
@@ -41,7 +41,52 @@ export function preserveVipJoints(arms,legs,dress){
   if(dress) preserve(dress);
 }
 
+const VIPS={};   // 12-17 春節：兩人要互相對位置（發紅包／領紅包），用這個找到對方
+const sstep=(a,x,d)=>THREE.MathUtils.smoothstep(a,x,x+d);
 export function installVipActions(out, {body,head,arms,legs,skin,avery,expressions,face,radius,dress,headwear}) {
+  VIPS[avery?'avery':'mayor']=out;
+  let nyHolds=[];
+  const nyA=()=>(avery&&VIPS.mayor&&VIPS.mayor.nyTime!=null)?VIPS.mayor.nyTime:(out.nyTime||0);
+  let nyGift=null;
+  function nyPose(a,k,mate){
+    const s=(x,d)=>sstep(a,x,d), pulse=(x,d)=>Math.sin(Math.PI*s(x,d));
+    const thanks=pulse(7.23,.77);
+    const host=avery?mate:out, av=avery?out:mate;
+    const hp=host.obj.getWorldPosition(point(0,0,0)), ap=av.obj.getWorldPosition(point(0,0,0));
+    const fwd=ap.clone().sub(hp).setY(0); if(fwd.lengthSq()<1e-6) return; fwd.normalize();
+    const zd=point(-fwd.z,0,fwd.x);
+    const W=(dx,dy,dz)=>fwd.clone().multiplyScalar(dx).add(point(0,dy,0)).addScaledVector(zd,dz);
+    const mid=hp.clone().add(ap).multiplyScalar(.5).add(point(0,.233,0)).addScaledVector(zd,.02);
+    // 自己的雙手抱拳＋鞠躬（clasp）
+    const me=avery?{h:.8,k:s(1.23,.48)-s(3.22,.54),n:pulse(1.77,1.02)+thanks,drop:s(3.03,.56)}
+                  :{h:1,k:s(1.84,.55)-s(3.65,.36),n:pulse(2.47,.94)+.42*pulse(7.46,.62),drop:s(3.46,.54)};
+    body.rotation.x+=.19*me.n*k;
+    if(me.k>0) for(const side of [-1,1]){
+      const pt=point(side*(.013+.069*me.drop)*me.h,(.249+.012*side-.072*me.drop)*me.h,(.115+.013*me.n)*me.h);
+      nyHolds.push([side,out.obj.localToWorld(pt),me.k*k]);
+    }
+    const giveK=s(4.17,.97)-s(6.02,.51), getK=s(4.59,.8)-s(8.04,.61), reach=s(4.65,.65)-s(6.35,.76);
+    for(const side of [-1,1]){
+      if(!avery&&giveK>0) nyHolds.push([side,mid.clone().add(W(-.025,.017-.101*s(5.78,.58),-side*(.038+.049*s(5.78,.54)))),giveK*k]);
+      if(avery&&getK>0) nyHolds.push([side,out.obj.localToWorld(point(side*.034,.193-.009*thanks,.092+.021*thanks)).lerp(mid.clone().add(W(.024,-.018,side*.036)),reach),getK*k]);
+    }
+    if(!avery){   // 紅包（只有市長這邊管）：從市長手上移到 Avery 手上
+      if(!nyGift){
+        const gold=M('#e6b64d'), g=new THREE.Group();
+        const box=new THREE.Mesh(new RoundedBoxGeometry(.069,.103,.012,2,.005),M('#cc3023')); box.position.y=-.052; g.add(box);
+        const knob=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),gold); knob.position.set(0,.008,.008); knob.scale.z=.2; g.add(knob);
+        const band=new THREE.Mesh(new RoundedBoxGeometry(.06,.005,.004,2,.001),gold); band.position.set(0,.033,.008); g.add(band);
+        g.traverse(o=>{o.userData.noMerge=1;o.userData.keep=1;o.castShadow=false}); nyGift=g;
+      }
+      const par=out.obj.parent; if(par&&nyGift.parent!==par) par.add(nyGift);
+      const palms=p=>p.obj.getObjectByName('VIP palm +X').getWorldPosition(point(0,0,0)).lerp(p.obj.getObjectByName('VIP palm -X').getWorldPosition(point(0,0,0)),.5);
+      const wp=palms(host).add(W(.024,-.012,0)).lerp(palms(av).add(W(-.018,.018,0)),s(5.35,.35));
+      if(par) nyGift.position.copy(par.worldToLocal(wp));
+      nyGift.rotation.set(0,.88-1.69*s(5.19,.76)+Math.atan2(fwd.x,fwd.z)-Math.PI/2-(par?par.rotation.y:0),-.11+.22*thanks);
+      nyGift.scale.setScalar(Math.max(.001,.86*(s(4.24,.41)-s(8.01,.28))));
+      nyGift.visible=a>4.24&&a<8.19;
+    }
+  }
   const base = out.anim;
   const down = new THREE.Vector3(0,-1,0);
   const point = (x,y,z) => new THREE.Vector3(x,y,z);
@@ -95,12 +140,6 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   add(ginger,new THREE.SphereGeometry(.019,8,6),biscuit,[0,.052,0]);
   for(const x of [-.008,.008])add(ginger,new THREE.SphereGeometry(.003,5,4),icing,[x,.056,.018]);
   ginger.visible=false;
-  const redEnv=new THREE.Group();   // 12-17 春節：紅包（紅色小長方、金色橫帶、金色圓扣），拿在右手
-  rigs[1].palm.add(redEnv);
-  add(redEnv,new THREE.BoxGeometry(.05,.074,.008),M('#c8372d'),[0,.012,.04]);
-  add(redEnv,new THREE.BoxGeometry(.044,.006,.009),M('#e8bd55'),[0,.034,.04]);
-  add(redEnv,new THREE.SphereGeometry(.0125,8,6),M('#e8bd55'),[0,.006,.046]);
-  redEnv.visible=false;
   const teaCup=new THREE.Group();
   rigs[1].palm.add(teaCup);
   add(teaCup,new THREE.CylinderGeometry(.028,.021,.038,12),M('#fff0da'),[0,.014,.037]);
@@ -194,7 +233,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.anim=(dt,st)=>{
     const requested=st.act ?? (st.cheer?'clap':undefined);
     const supported=(standing.has(requested)||seated.has(requested)) &&
-      (avery ? !['handshake','proud','giveRed'].includes(requested) : !['waitdoor','getRed'].includes(requested));
+      (avery ? !['handshake','proud','nyGive'].includes(requested) : !['waitdoor','nyGet'].includes(requested));
     const next=supported && !st.walk && ((!st.sit&&sit===0)||seated.has(requested)) ? requested : undefined;
     if (next!==consumed) consumed=undefined;
     if (!action && next && next!==consumed) {
@@ -211,12 +250,11 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const time=Math.min(elapsed,duration);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
-    redEnv.visible=k>.05&&((action==='giveRed'&&time<3.1)||(action==='getRed'&&time>2.5));
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(cycle<3.6?1:Math.max(.08,1-(cycle-3.6)/.8)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
     const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
-      pray:'calm',chat:'smile',dance:'smile',bowNY:'smile',giveRed:'smile',getRed:'laugh'})[action] : undefined;
+      pray:'calm',chat:'smile',dance:'smile',nyGive:'smile',nyGet:(nyA()>5.83?'laugh':'smile')})[action] : undefined;
     expressions.tick(dt,st.wave,st.face,faceName);
     base(dt,st);
     body.position.x=0;
@@ -251,6 +289,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const chest=avery?.45:.46;
     for(const knee of knees) knee.rotation.x=0;
     if(dress) dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:0;
+    nyHolds=[]; if(action!=='nyGive'){ out.nyTime=null; if(nyGift) nyGift.visible=false; }
     switch(action){
       case 'clap': {
         const spread=.036+.065*(.5+.5*Math.cos(time*Math.PI*4));
@@ -300,27 +339,10 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         head.rotation.x=.10*k*bite;
         break;
       }
-      case 'bowNY': {   // 鞠躬拜年：雙手在胸前抱拳（合握），身體前傾兩次
-        left=point(.035,chest+.044,.175); right=point(-.035,chest+.044,.175);
-        const bow=Math.pow(Math.max(0,Math.sin(time*Math.PI*.9)),2);
-        body.rotation.x+=.26*k*bow; head.rotation.x+=.08*k*bow;
-        break;
-      }
-      case 'giveRed': {   // 市長發紅包：右手把紅包往前遞出，遞完收回、微微鞠躬
-        const ext=THREE.MathUtils.smoothstep(time,.7,1.5)-THREE.MathUtils.smoothstep(time,2.6,3.3);
-        right=point(-.10,.30+.05*ext,.14+.16*ext);
-        left=point(.05,chest-.02,.15);
-        const nod=THREE.MathUtils.smoothstep(time,4.2,5.0)-THREE.MathUtils.smoothstep(time,5.4,6.1);
-        body.rotation.x+=.14*k*nod; head.rotation.x+=.05*k*nod;
-        break;
-      }
-      case 'getRed': {   // Avery 領紅包：雙手往前接，接到後收回胸前，雙手抱拳鞠躬道謝
-        const reach=THREE.MathUtils.smoothstep(time,.9,1.7)-THREE.MathUtils.smoothstep(time,2.6,3.3);
-        const hold=THREE.MathUtils.smoothstep(time,3.3,3.9);
-        left=point(.05-.015*hold,.30+.04*reach+(chest+.044-.30)*hold,.15+.16*reach+(.175-.15)*hold);
-        right=point(-.05+.015*hold,.30+.04*reach+(chest+.044-.30)*hold,.15+.16*reach+(.175-.15)*hold);
-        const bow=Math.pow(Math.max(0,Math.sin((time-3.9)*Math.PI/2.2)),2)*(time>3.9&&time<6.1?1:0);
-        body.rotation.x+=.24*k*bow; head.rotation.x+=.07*k*bow;
+      case 'nyGive': case 'nyGet': {   // 12-17 春節：照新春場景「Avery 拜年領紅包」搬過來
+        const mate=avery?VIPS.mayor:VIPS.avery;
+        if(!avery) out.nyTime=time;
+        if(mate) nyPose(avery?nyA():time,k,mate);
         break;
       }
       case 'pray': {
@@ -381,6 +403,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     }
     poseHand(rigs[0],left,k);
     poseHand(rigs[1],right,handWeight,nearFace>0);
+    for(const [side,target,w] of nyHolds) poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),w,true);
     handAnchor.quaternion.copy(rigs[1].arm.quaternion).multiply(rigs[1].palm.quaternion).invert();
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
     cone.visible=requested==='icecream' && action==='icecream' && active;
