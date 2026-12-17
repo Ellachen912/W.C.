@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
+import { installV6 } from './vip_v6.js?v=v6a';   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
   const H=h*sc, hit=new THREE.Mesh(new THREE.BoxGeometry(H*.55,H,H*.55),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=H/2; obj.add(hit); return {obj,hit,h:H,...parts}; }
@@ -14,7 +15,7 @@ export const EXPR=['原版','微笑','驚訝','開心大笑'];
 
 
 const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6, nyGive:14, nyGet:14};   // 12-17 春節：nyGive 市長發紅包、nyGet Avery 拜年領紅包（照新春場景 spring/hall.js 的演出搬過來，時間常數一樣）
-const standing = new Set(['clap','handshake','proud','crouch','pray','waitdoor','dance','pat','nyGive','nyGet']);
+const standing = new Set(['clap','clapWatch','handshake','proud','crouch','pray','waitdoor','dance','pat','nyGive','nyGet']);   // 12-17 clapWatch：站著拍手、看向做動作的人（餵鳥、揮棒時的另一個人）
 const seated = new Set(['chat','icecream','gingerbread','tea']);
 const smooth = x => x*x*(3-2*x);
 const clamp = THREE.MathUtils.clamp;
@@ -248,6 +249,47 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     palm.quaternion.copy(inverse);
   }
 
+  /* 12-17 午後花園 V6 的手臂解法（餵鳥、草裙舞、揮棒專用）：和上面 poseHand 的 fixedReach 版只差兩處——
+     最短距離 .097、最長 -.0002-.005*weight；手往後伸時肩膀往旁邊打開（back）。原 poseHand 完全沒動，舊動作不受影響。 */
+  function poseHandV6(rig,target,weight) {
+    const {arm,palm,handY,upper,restY,forearm,side}=rig;
+    palm.position.set(0,handY,0);
+    palm.quaternion.identity();
+    if (upper) { upper.position.y=restY; upper.scale.y=1; }
+    forearm.visible=Boolean(target && weight>.001);
+    if (!forearm.visible) return;
+    const rest=palm.position.clone().applyQuaternion(arm.quaternion).add(arm.position);
+    const wrist=rest.lerp(target,weight);
+    const upperLength=avery?.112:.115;
+    const lowerLength=-handY-upperLength;
+    const reach=wrist.clone().sub(arm.position);
+    const distance=clamp(reach.length(),.097,upperLength+lowerLength-.0002-.005*weight);
+    const axis=reach.normalize();
+    wrist.copy(arm.position).addScaledVector(axis,distance);
+    // Hinge follows the shoulder-to-wrist line. A rear reach opens the shoulder laterally.
+    const back=THREE.MathUtils.smoothstep(-axis.z,0,.75);
+    const outward=point(side*(.42+.84*back),-axis.z,axis.y);
+    outward.addScaledVector(axis,-outward.dot(axis)).normalize();
+    const along=(upperLength**2-lowerLength**2+distance**2)/(2*distance);
+    const bend=Math.sqrt(Math.max(0,upperLength**2-along**2));
+    const elbow=arm.position.clone().addScaledVector(axis,along).addScaledVector(outward,bend);
+    const upperDirection=elbow.clone().sub(arm.position);
+    arm.quaternion.setFromUnitVectors(down,upperDirection.clone().normalize());
+    const inverse=arm.quaternion.clone().invert();
+    const localWrist=wrist.sub(arm.position).applyQuaternion(inverse);
+    const localElbow=upperDirection.applyQuaternion(inverse);
+    const segment=localWrist.clone().sub(localElbow);
+    if (upper) {
+      upper.position.y=-upperDirection.length()/2;
+      upper.scale.y=upperDirection.length()/.17;
+    }
+    forearm.position.copy(localElbow).addScaledVector(segment,.5);
+    forearm.quaternion.setFromUnitVectors(down,segment.clone().normalize());
+    forearm.scale.y=segment.length()/.12;
+    palm.position.copy(localWrist);
+    palm.quaternion.copy(inverse);
+  }
+
   out.canHoldHand=side=>side>0||!(souvenirLeft>0&&souvenir!==antlers);
   out.holdHand=(side,target,weight)=>{ poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),weight,true); };
 
@@ -278,7 +320,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
-    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
+    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',clapWatch:'smile',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
       pray:'calm',chat:'smile',dance:'smile',nyGive:'smile',nyGet:(nyA()>5.83?'laugh':'smile')})[action] : undefined;
     const feeding=out.dogGesture?.food && requested==='pat' && !st.walk;
     const watching=st.dogPlay && !st.walk;
@@ -323,7 +365,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     nyHolds=[]; if(avery&&action!=='nyGet') out.nyYaw=0;
     if(action!=='nyGive'){ out.nyTime=null; if(nyGift) nyGift.visible=false; }
     switch(action){
-      case 'clap': {
+      case 'clap': case 'clapWatch': {
         const spread=.036+.065*(.5+.5*Math.cos(time*Math.PI*4));
         left=point(spread,chest,.207); right=point(-spread,chest,.207);
         break;
@@ -486,4 +528,5 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
+  installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
 }

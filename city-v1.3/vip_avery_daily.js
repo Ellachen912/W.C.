@@ -52,6 +52,7 @@ function dressCotton(){
     daisy(g,x,y,r);
   }
   const tex=new THREE.CanvasTexture(canvas);
+  tex.userData.vipTag='dress';   // 12-17 V6 草裙舞：換衣服時用這個標記找到洋裝
   tex.colorSpace=THREE.SRGBColorSpace;
   tex.wrapS=THREE.RepeatWrapping;
   tex.anisotropy=4;
@@ -86,8 +87,8 @@ export function addAveryDailyDress(body,lathe){
 }
 
 export function addAveryDailySleeve(arm){
-  add(arm,ball,sleeveCotton,[0,-.008,0],[0,0,0],[.045,.046,.046]);
-  add(arm,new THREE.TorusGeometry(.037,.005,7,20),lilac,[0,-.043,0],[Math.PI/2,0,0]);
+  add(arm,ball,sleeveCotton,[0,-.008,0],[0,0,0],[.045,.046,.046]).userData={averySleeve:true,noMerge:1,keep:1};   // 12-17 V6 草裙舞：袖子換衣服要找得到
+  add(arm,new THREE.TorusGeometry(.037,.005,7,20),lilac,[0,-.043,0],[Math.PI/2,0,0]).userData={averySleeve:true,noMerge:1,keep:1};
 }
 
 export function addAveryDailyShoes(leg,side){

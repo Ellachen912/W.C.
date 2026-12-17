@@ -10,6 +10,7 @@ function texture(name,draw) {
     cv.width=cv.height=256;
     draw(cv.getContext('2d'));
     const tex=new THREE.CanvasTexture(cv);
+    tex.userData.vipTag=name==='牛仔褲管'?'legs':'waist';   // 12-17 V6 草裙舞換衣服用
     tex.colorSpace=THREE.SRGBColorSpace;
     textures.set(name,tex);
   }
@@ -146,17 +147,17 @@ export function addMayorWinterLeg(leg,pants,lathe){
   return function fitKnee(){
     // The sole can sit under an ankle pivot. Denim follows the knee.
     const knee=bootSole.parent.parent===leg ? bootSole.parent : bootSole.parent.parent;
-    const angle=knee.rotation.x;
+    const angle=knee.quaternion.toArray().join(",");   // 12-17 V6 揮棒：膝蓋可能同時往不同方向轉，改成用完整旋轉（只有前後彎時結果和原本一模一樣）
     if(angle===lastAngle) return;
     lastAngle=angle;
     const {geometry}=trousers, position=geometry.attributes.position;
     const pivot=knee.position.y;
-    const cos=Math.cos(angle), sin=Math.sin(angle);
+    const v=new THREE.Vector3();
     for(let i=0;i<rest.length;i+=3){
       const y=rest[i+1], z=rest[i+2], dy=y-pivot;
       const weight=1-THREE.MathUtils.smoothstep(y,pivot-.025,pivot+.025);
-      position.array[i+1]=y+weight*(dy*cos-z*.90*sin-dy);
-      position.array[i+2]=z+weight*(dy*sin/.90+z*cos-z);
+      v.set(rest[i],dy,z*.90).applyQuaternion(knee.quaternion);position.array[i]=rest[i]+weight*(v.x-rest[i]);position.array[i+1]=y+weight*(v.y-dy);
+      position.array[i+2]=z+weight*(v.z/.9-z);
     }
     position.needsUpdate=true;
     geometry.computeVertexNormals();

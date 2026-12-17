@@ -36,6 +36,7 @@ export function mayorDailyJupiterPrint(){
   ctx.strokeStyle='#885638';ctx.lineWidth=3;
   ctx.beginPath();ctx.ellipse(128,128,99,94,0,0,Math.PI*2);ctx.stroke();
   jupiterPrint=new THREE.CanvasTexture(canvas);
+  jupiterPrint.userData.vipTag='print';   // 12-17 V6 草裙舞換衣服用
   jupiterPrint.colorSpace=THREE.SRGBColorSpace;
   return jupiterPrint;
 }
@@ -85,6 +86,7 @@ function fabricTile(kind,repeatX,repeatY){
     }
   }
   const tex=new THREE.CanvasTexture(canvas);
+  tex.userData.vipTag=kind;   // 12-17 V6 草裙舞換衣服用
   tex.colorSpace=THREE.SRGBColorSpace;
   tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
   tex.repeat.set(repeatX,repeatY);

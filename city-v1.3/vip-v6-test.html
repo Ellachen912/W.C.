@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Winston City V6 四個動作（遊戲版）</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#fdf9ee;color:#1f3a33;font:16px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+body{display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+header{padding:12px 16px 6px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:20px}small{display:block;letter-spacing:.2em;font-size:11px;color:#1f3a33}
+button{font:inherit;border:0;border-radius:18px;padding:10px 12px;background:#eee8da;color:#1f3a33}
+button.on{background:#1f6a56;color:#fff}
+main{flex:1;min-height:260px;position:relative}main canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#phase{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fdf9eef0;border-radius:18px;padding:6px 14px;font-weight:600;white-space:nowrap}
+.panel{padding:10px 14px 16px;display:grid;gap:8px;background:#fdf9ee}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row.two{grid-template-columns:repeat(2,1fr)}
+input[type=range]{width:100%}.t{display:flex;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:14px}
+</style></head><body>
+<header><div><small>WINSTON CITY · 遊戲版動作</small><h1>V6 四個動作</h1></div><button id="reset">鏡頭復位</button></header>
+<main><div id="phase"></div></main>
+<div class="panel">
+<div class="row"><button data-s="feed" class="on">Avery 餵鳥</button><button data-s="hula">草裙舞（兩人）</button><button data-s="bat">市長揮棒</button></div>
+<div class="row two"><button data-o="day" class="on">平常的衣服</button><button data-o="xmas">聖誕的衣服（牛仔褲）</button></div>
+<div class="row two"><button data-z="1" class="on">放大看</button><button data-z="game">遊戲比例</button></div>
+<input id="seek" type="range" min="0" max="12" step="0.05" value="0">
+<div class="t"><button id="play">暫停</button><button id="again">重播</button><button id="slow">慢動作</button><span id="time" style="margin-left:auto">0.0 / 12 s</span></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./vip-v6-test.js"></script>
+</body></html>
