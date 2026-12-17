@@ -281,7 +281,7 @@ if(mode===6){
  M.r.legs[0].rotation.x=stride+step;M.r.legs[1].rotation.x=-stride-step
  const admire=W(19.05,19.8,22.35,22.98)
  M.r.head.rotation.z=-.119*W(19.45,20.14,20.6,21.22)
- M.r.head.rotation.y=.74*work+admire*(.57+.18*sin(3.22*(t-19.76)));A.r.head.rotation.y=-.43*k
+ M.r.head.rotation.y=.74*work+admire*(.57+.18*sin(3.22*(t-19.76)));A.r.head.rotation.y=-.43*k+.57*applause
  M.r.head.rotation.x=(.29-tip.y)*2*work+.31*sin(PI*E(20.43,21.36))+.19*sin(PI*E(21.47,22.32))-.046*admire
  const shoulder=world(M.r.rigs[0].arm),axis=tip.clone().sub(shoulder),dist=axis.length()
  axis.normalize()
@@ -378,6 +378,6 @@ names.forEach((s,i)=>{let b=document.createElement('button');if(i===6)b.style.gr
 ;['front','topview','near'].forEach((s,i)=>$('#'+s).onclick=()=>camera(i))
 $('#play').onclick=()=>t>=dur[mode]?select(mode):pause(!paused);$('#again').onclick=()=>select(mode);$('#slow').onclick=e=>e.target.classList.toggle('on',slow=!slow)
 range.oninput=()=>{pause(true);t=+range.value;frame(0)}
-new ResizeObserver(resize).observe(main);select(Math.max(0,ids.indexOf(location.hash==='#bird'?'picnic':location.hash==='#cookie'?'drink':location.hash.slice(1))));if(location.hash==='#bird')t=32.8
+new ResizeObserver(resize).observe(main);select(Math.max(0,ids.indexOf(location.hash==='#admire'?'paint':location.hash==='#bird'?'picnic':location.hash==='#cookie'?'drink':location.hash.slice(1))));if(location.hash==='#bird')t=32.8;if(location.hash==='#admire')t=18.4
 let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1));frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
 
