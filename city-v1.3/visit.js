@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan36';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES } from './vip_plan.js?v=plan37';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -241,8 +241,11 @@ export function createVisits(o){
     const cur=m.vis?.pid??m._lastPair, c=m._chain;
     let cands=gatherCands(m,a,rain,fest,(p)=>onlyPid&&p!==onlyPid);
     if(onlyPid) return chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:[],cur:onlyPid});
-    const here=cur&&!(c&&c.pid===cur&&c.nB>=AREA_MAX)?cands.filter(x=>x.p===cur&&x.key!==m._lastKey):[];
-    if(here.length) return chooseNear(groupFamilies(here),{fest,lastKey:m._lastKey,recent:[],cur});   // 同一棟：特殊先、一般補
+    /* 12-17 家長 19:35：把這一棟的動作每個都做一次，全部做完才去附近牽手散步，散步完回來再做一輪 */
+    const all=cur?cands.filter(x=>x.p===cur):[], done=(m._done&&m._done.pid===cur)?m._done.keys:new Set();
+    if(all.length){ const famKey=x=>x.G.family?cur+':family:'+x.G.family:x.key, here=all.filter(x=>!done.has(famKey(x)));
+      if(here.length) return chooseNear(groupFamilies(here),{fest,lastKey:m._lastKey,recent:[],cur});   // 同一棟：特殊先、一般補
+      m._strollPid=cur; return []; }   // 這一棟都做完了：去附近散步
     let away=cands.filter(x=>x.p!==cur);
     if(!away.length) away=gatherCands(m,a,rain,fest,()=>false,true).filter(x=>x.p!==cur);   // 附近沒有別棟：放寬距離
     if(!away.length) return chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:[],cur});
@@ -274,7 +277,7 @@ export function createVisits(o){
     return false; }
   function applyPair(m,a,c,vm,va){ const {p}=c;
       a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
-      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; m._recent=[c.key,...(m._recent||[])].slice(0,3); noteSeen(c.key); noteChain(m,p); }
+      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; m._recent=[c.key,...(m._recent||[])].slice(0,3); noteSeen(c.key); noteChain(m,p); if(!m._done||m._done.pid!==p) m._done={pid:p,keys:new Set()}; m._done.keys.add(c.G.family?p+':family:'+c.G.family:c.key); }
 
   function retreat(w){
     const v=w.vis, obj=w.P.obj;
@@ -630,5 +633,5 @@ export function createVisits(o){
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { startSolo, startPair, startHome, spots, findGroup, strollAt(m){ const c=m._chain; return c&&c.nB>=AREA_MAX?c.pid:null; }, resetChain(m){ if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }
