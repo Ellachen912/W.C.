@@ -14,8 +14,8 @@ import { makeMayor, makeAvery } from './people_vip.js?v=nykid1';
 import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：節日期間點人說節日的話 */
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
-import { seenKeys } from './vip_plan.js?v=plan18';
-import { createVisits } from './visit.js?v=plan18';   /* 11-27 A-0：人物進建築 */
+import { seenKeys } from './vip_plan.js?v=plan28';
+import { createVisits } from './visit.js?v=plan28';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -455,7 +455,7 @@ export function initLife(ctx){
   function pairStep(dt,speed){ const [rm,ra]=VISIT.route; const L1=Math.max(segLen(rm),segLen(ra),.001), k=dt*speed/L1;
     stepActor(mayor,rm,segLen(rm)*k+(doneR(ra)?dt*speed:0),dt); stepActor(avery,ra,segLen(ra)*k+(doneR(rm)?dt*speed:0),dt); }
   function visitTick(dt){
-    if(!VISIT){ if(!paused){ visitT-=dt; if(visitT<0){ if(!startVisit()) visitT=40; } } return; }
+    if(!VISIT) return;   /* 12-17：舊的「庭院休息」（市政廳院子坐一下再繞圈散步）不再自己發生：散步已取消，坐長椅已由 visits/hall.js 的 vipBench 負責，不然會打斷區域連續互動 */
     const v=VISIT; v.t+=dt;
     if(!curB()[v.pid]||ctx.lotGroup(v.pid)!==v.g||!COURT[v.kind].ok(curB()[v.pid].lv)){ cancelVisit(); return; }   // 建築被拆、重畫或降級：回到平常
     const C=COURT[v.kind], cs=CS(v.kind,v.lv), yawW=v.g.rotation.y+cs.yaw, seatY=C.seatTop(v.lv)-SIT_DROP;
@@ -704,11 +704,11 @@ export function initLife(ctx){
     if(!Object.keys(curB()).length) return;
     const only=new URLSearchParams(location.search).get('vipgo');   // 測試：?vipgo=yardLion 直接去做那一組
     if(only){ const pid=VIS.findGroup(mayor,avery,only); if(!pid){ if(++startFail>15) startState=2; return; }
-      const h=hexOf(pid), nd=h.walk&&WALK.nodes[h.walk[4]]; mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
+      const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
       if(startTrip(pid,null,only)){ startState=1; return; } if(++startFail>15) startState=2; return; }
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
     /* 12-17 家長：隨機出現在某個特殊動作的地方（建築門口），先跟 Avery 聊一下，再去做那裡的特殊動作 */
-    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=h.walk&&WALK.nodes[h.walk[4]], x=nd?nd.x:h.x, z=nd?nd.z:h.z;
+    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=VIS.doorNode(pick.p)||(h.walk&&WALK.nodes[h.walk[4]]), x=nd?nd.x:h.x, z=nd?nd.z:h.z;
     mayor.place(x,z); avery.place(x,z); joinMayor(); duoT=1.2; tripT=1e9; startState=3; startPid=pick.p; startWait=0; return; }
   function startChatThenGo(dt){ startWait+=dt;
     if(duo&&startWait<30) return;
@@ -726,7 +726,8 @@ export function initLife(ctx){
     if(STATS.acc<1) return; STATS.acc=0;
     if(!STATS.box){ const d=document.createElement('div'); d.style.cssText='position:fixed;left:6px;bottom:70px;z-index:99;background:rgba(0,0,0,.6);color:#fff;font:11px/1.35 monospace;padding:5px 7px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(d); STATS.box=d; }
     const rows=Object.entries(STATS.sec).sort((a,b)=>b[1]-a[1]).map(([a,b])=>(100*b/STATS.tot).toFixed(0).padStart(3)+'% '+a);
-    STATS.box.textContent='市長 '+(STATS.tot/60).toFixed(1)+' 分鐘（'+(activeFestival()?'節慶':'一般')+'）\n'+rows.join('\n')+'\n看過：'+seenKeys().slice(-6).join(' '); }
+    STATS.box.textContent='市長 '+(STATS.tot/60).toFixed(1)+' 分鐘（'+(activeFestival()?'節慶':'一般')+'）\n'+rows.join('\n')+'\n'+(()=>{ const L=(globalThis.__vipLog||[]).slice(-20); if(!L.length) return '最近 20 個：還沒有'; const sp=L.filter(x=>x.pool!=='general').length;
+      return '最近 '+L.length+' 個：特殊／節慶 '+Math.round(100*sp/L.length)+'%、院子直接接 '+L.filter(x=>x.hop).length+' 次\n'+L.slice(-5).map(x=>x.key.split(':')[1]).join('→'); })(); }
   function update(dt,t,v3,W2,H2){
     clock=t;
     for(const p of people) if(p.tag){ v3.setFromMatrixPosition(p.obj.matrixWorld); v3.y+=p.h*1.25; v3.project(camera); p.tag.style.display=v3.z<1&&p.obj.visible?'block':'none'; p.tag.style.left=((v3.x+1)/2*W2)+'px'; p.tag.style.top=((1-v3.y)/2*H2)+'px'; }
@@ -831,5 +832,5 @@ export function initLife(ctx){
       else { pid=nearName(w); text='在'+bname(pid)+'附近走走'; }
       out.push({who,text,pid,inside:inside||!w.P.obj.visible,P:w.P}); }
     return out; }
-  return { talk, WALK, walkers, visits:VIS, vipStatus, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
+  return { vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:!!duo}), talk, WALK, walkers, visits:VIS, vipStatus, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }

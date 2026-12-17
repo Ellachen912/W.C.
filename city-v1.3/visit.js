@@ -8,9 +8,9 @@
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
-import { artLv } from './data.js?v=m1211';
+import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan18';
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan28';
 import { makeRedEnvelope } from './vip_common.js?v=nykid1';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -206,6 +206,37 @@ export function createVisits(o){
   const VIP_OFF=new Set(['boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
   const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
+  /* ---------- 12-17 家長：區域連續互動 ----------
+     附近（同一棟＋隔壁一圈）優先、附近的特殊優先、附近只剩一般就做一般（vip_plan.js 的 chooseNear）。
+     同一棟最多連做 3 個、同一區（data.js 的 zone）最多 4 個或約 90 秒，之後換地方；最近 3 個做過的不算。 */
+  /* 12-17：那棟建築門口正前方的人行道點（剛開遊戲時放市長和 Avery 用） */
+  function doorNode(pid){ const g=lotGroup(pid), B=curB(), file=FILES[B[pid]?.t], L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!g||!L) return null;
+    const G=Object.values(L.groups).find(G=>G.door); if(!G) return null; g.updateMatrixWorld(true); const n=nodeNear(toW(g,G.door[0],G.door[1]),pid); return n>=0?WALK.nodes[n]:null; }
+  let clock=0;
+  const areaOf=p=>PLOTS[p]?.zone||p;
+  function gatherCands(m,a,rain,fest,skip=()=>false,wide=false){ const B=curB(), mp=m.P.obj.position, cands=[];
+    for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
+      const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>(wide?45:20)) continue;
+      for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly||skip(p,gn,G)) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
+        if(!wide&&d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,d,key:B[p].t+':'+gn}); } }
+    return cands; }
+  function chainBlocked(m,p){ const c=m._chain; if(!c) return false;
+    if(c.pid===p&&c.nB>=3) return true;
+    if(areaOf(p)===c.area&&(c.nA>=4||c.perf>90)) return true;   // 同一區做了 4 個，或動作時間（不含走路）合計超過約 90 秒
+    return false; }
+  function planOrder(m,a,rain,fest,onlyPid){
+    let cands=gatherCands(m,a,rain,fest,(p)=>onlyPid&&p!==onlyPid);
+    let open=cands.filter(c=>!chainBlocked(m,c.p));
+    if(!open.length&&!onlyPid&&m._chain) open=gatherCands(m,a,rain,fest,()=>false,true).filter(c=>!chainBlocked(m,c.p));   // 這一處做夠了、附近又沒有別的：放寬距離去別的地方
+    if(open.length||onlyPid) cands=open;   // 同一處做夠了就換地方；整城都沒有別的才回頭用
+    return chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:m._recent||[],cur:m.vis?.pid??m._lastPair}); }
+  function noteChain(m,p){ const c=m._chain, ar=areaOf(p);
+    if(c&&c.area===ar) m._chain={pid:p,nB:c.pid===p?c.nB+1:1,area:ar,nA:c.nA+1,perf:c.perf};
+    else m._chain={pid:p,nB:1,area:ar,nA:1,perf:0}; }
+  /* 記錄：每個做完的動作（測試統計、驗收用） */
+  const LOG=[]; globalThis.__vipLog=LOG;
+  function logDone(m){ const v=m.vis; if(!v||v._logged||!v.pool) return; v._logged=1; if(m._chain&&areaOf(v.pid)===m._chain.area) m._chain.perf+=v.stayT||0;
+    LOG.push({key:curB()[v.pid]?.t+':'+v.gname,pool:v.pool,pid:v.pid,area:areaOf(v.pid),dur:+(v.stayT||0).toFixed(1),t:+clock.toFixed(1),fest:activeFestival()||'none',hop:!!v.hop}); if(LOG.length>400) LOG.shift(); }
   function startPair(m,a,pid,action,only){ const B=curB(), rain=o.rain(), mp=m.P.obj.position;
     if(action==='lantern'&&!lotGroup(pid)?.userData.yard?.lanternAvailable?.())return false;
     /* 12-07 家長：市長和 Avery 最優先，不受居民人數上限影響；活動要多元。
@@ -214,18 +245,15 @@ export function createVisits(o){
     const fest=!!activeFestival(); let order;
     if(pid){ order=pairGroups(pid,m,a,rain).filter(([gn,G])=>only?gn===only:action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
         .map(([gn,G])=>({p:pid,gn,G,pool:poolOf(B[pid].t,gn,G,fest),key:B[pid].t+':'+gn})); }
-    else { const cands=[];
-      for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
-        const h=hexOf(p); if(!h) continue; const d=Math.hypot(h.x-mp.x,h.z-mp.z); if(d>20) continue;
-        for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
-          if(d>RANGE[pool][fest?'festival':'normal']) continue; cands.push({p,gn,G,pool,d,key:B[p].t+':'+gn}); } }
-      order=chooseNear(groupFamilies(cands),{fest,lastKey:m._lastKey,recent:m._recent||[]}); }   /* 12-17：附近優先、附近的特殊優先 */
+    else order=planOrder(m,a,rain,fest);
     order=order.flatMap(c=>c.members?[...c.members].sort(()=>Math.random()-.5).map(x=>({...x,key:c.key})):[c]);   /* 同一家族（例如小狗互動）：整組算一個選項，再從裡面隨機挑一個動作 */
     for(const c of order){ const {p,gn,G}=c;
       const vm=build(m,p,gn,G); if(!vm) continue; m.vis=vm; const va=build(a,p,gn,G); if(!va){ m.vis=null; continue; }
-      a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
-      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; m._recent=[c.key,...(m._recent||[])].slice(0,3); noteSeen(c.key); return gn; }
+      applyPair(m,a,c,vm,va); return gn; }
     return false; }
+  function applyPair(m,a,c,vm,va){ const {p}=c;
+      a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
+      for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; m._recent=[c.key,...(m._recent||[])].slice(0,3); noteSeen(c.key); noteChain(m,p); }
 
   function retreat(w){
     const v=w.vis, obj=w.P.obj;
@@ -285,7 +313,9 @@ export function createVisits(o){
       approachVisitDoor(v.entry,o3.position);
       /* 排隊：同一棟、比我早出發、正在走的人就在我前面 0.35 以內，先等一下 */
       const busy=v.i>v.bi&&active().some(x=>x!==w&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
-      const x0=o3.position.x, z0=o3.position.z, moved=busy||waitForDoor(w)?0:moveOn(o3,v,sp*dt);
+      /* 12-17：市長和 Avery 一起去，市長配合 Avery 的步速：Avery 落後超過 1 就先停下來等她 */
+      let lag=false; if(P.mayor&&v.pool){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.phase==='go'&&a.P.obj.position.distanceTo(o3.position)>1&&restLen(av,a.P.obj.position)>restLen(v,o3.position)+1) lag=true; }   // 兩人靠很近時不等（不然會和 Avery 的排隊互等卡住）
+      const x0=o3.position.x, z0=o3.position.z, moved=busy||lag||waitForDoor(w)?0:moveOn(o3,v,sp*dt);
       if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
       if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
       anim(moved>dt*.02);
@@ -293,7 +323,8 @@ export function createVisits(o){
       return; }
     /* 市長和 Avery 一起來：兩個人都到了才開始算時間，一起出來 */
     const mate2=isVip(w)&&walkers.find(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid&&x.vis.gname===v.gname), waitMate=mate2&&mate2.vis.phase==='go';
-    if(v.phase==='inside'){ if(v.bedtime){if(night()>.5&&!v.waking)return; goOut(w); return;} if(!waitMate) v.left-=dt; if(v.left<=0) goOut(w); return; }
+    if(v.phase==='inside'){ v.stayT=(v.stayT||0)+dt; if(v.bedtime){if(night()>.5&&!v.waking)return; goOut(w); return;} if(!waitMate) v.left-=dt; if(v.left<=0) goOut(w); return; }
+    if(v.phase==='stay') v.stayT=(v.stayT||0)+dt;
     if(v.phase==='stay'&&v.G.script&&!waitMate){   /* 12-17：照新春場景原樣演的段落（新春茶座、望遠鏡）：位置和動作交給那棟建築的 script */
       const fn=v.g.userData.yard?.script?.[v.G.script];
       if(fn){ const r=fn(w,dt); if(r==='end'){ if(v.scriptHome){ o3.position.copy(v.scriptHome); P.obj.visible=true; } goOut(w); } else if(!v.scriptHome) v.scriptHome=v.pts[v.pts.length-1].clone(); return; } }
@@ -391,7 +422,26 @@ export function createVisits(o){
       anim(moved>dt*.02);
       if(v.i>=v.pts.length) finish(w); }
   }
-  function goOut(w){ const v=w.vis, o3=w.P.obj; v.phase='out'; v.walked=0;
+  /* 12-17 家長：院子（同一棟）裡換活動不走回大門：做完一個，下一個如果在同一棟，就從現在的位置直接走過去 */
+  const mayorW=()=>walkers.find(x=>x.P.mayor), averyW=()=>walkers.find(x=>x.P.avery);
+  function tryHop(m){ const v=m.vis, a=averyW(); if(!a||!a.vis||a.vis.pid!==v.pid||night()>.5||v.bedtime) return false;
+    const rain=o.rain(), fest=!!activeFestival();
+    const order=planOrder(m,a,rain,fest).flatMap(c=>c.members?[...c.members].sort(()=>Math.random()-.5).map(x=>({...x,key:c.key})):[c]);
+    const c=order[0]; if(!c||c.p!==v.pid) return false;
+    for(const w of [m,a]) if(w.vis){ w.vis._old=true; }
+    const old=[m.vis,a.vis]; m.vis=null; a.vis=null;
+    const vm=build(m,c.p,c.gn,c.G,true), va=vm&&build(a,c.p,c.gn,c.G,true);
+    if(!vm||!va){ m.vis=old[0]; a.vis=old[1]; return false; }
+    for(const [w,nv] of [[m,vm],[a,va]]){ const pos=w.P.obj.position.clone(), start=nv.bi+1;   // 從門口那段之後的點裡，找離現在最近的一點接上
+      let k=start, best=1e9; for(let i=start;i<nv.pts.length;i++){ const d=nv.pts[i].distanceTo(pos); if(d<best){ best=d; k=i; } }
+      nv.pts=[pos,...nv.pts.slice(k)]; nv.i=1; nv.bi=0; nv.hop=true; w.P.sitting=false; }
+    m.vis=vm; applyPair(m,a,c,vm,va); return true; }
+  function goOut(w){ const v=w.vis, o3=w.P.obj;
+    if((v.phase==='stay'||v.phase==='inside')&&v.pool&&w.P.mayor) logDone(w);
+    if(v.phase==='stay'&&v.pool){
+      if(w.P.mayor){ if(tryHop(w)) return; }
+      else if(w.P.avery){ const mv=mayorW()?.vis; if(mv&&mv.pid===v.pid&&mv.gname===v.gname&&mv.phase==='stay'){ v.left=.3; return; } } }   /* Avery 先演完：等市長決定下一個 */
+    v.phase='out'; v.walked=0;
     if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=1.4;
     const back=v.G.inside?[]:(v.st&&v.st.go?[...v.st.go].reverse():[]);
     const backW=back.length?chain(v.g,back,o3.position.y):[];
@@ -400,7 +450,7 @@ export function createVisits(o){
 
   /* ---------- 每一格：誰要出門去哪裡 ---------- */
   let tick=0;
-  function update(dt){ updateVisitDoors(dt); tick-=dt;
+  function update(dt){ clock+=dt; updateVisitDoors(dt); tick-=dt;
     for(const w of walkers) if(w.vis&&(w.gone||!w.P.obj.parent)){ w.vis=null; }   // 人被移走了（城市變小）
     if(tick>0) return; tick=.5;
     for(const w of walkers){ if(w.vis||isVip(w)||w.gone) continue; w.vT=(w.vT==null?rnd(5,30):w.vT)-.5;
@@ -559,5 +609,5 @@ export function createVisits(o){
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { startSolo, startPair, startHome, spots, findGroup, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { startSolo, startPair, startHome, spots, findGroup, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

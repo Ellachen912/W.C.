@@ -1904,9 +1904,10 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
  yard.script={
   teaCny:(w,dt)=>{
    const P=w.P,child=!!P.avery;
+   if(child){ const mw=globalThis.__life?.()?.walkers.find(x=>x.P.mayor); if(!mw?.vis||mw.vis.gname!==w.vis.gname||mw.vis.phase!=='stay') return 'end'; }   // 市長演完就一起結束
    if(!child)clk.teaCny+=dt;
    const u=Math.min(clk.teaCny+1.21,23),up=(x,d)=>T.MathUtils.smoothstep(u,x,x+d);
-   if(clk.teaCny+1.21>=23.6){ if(!child)setTimeout(()=>clk.teaCny=0); return 'end'; }
+   if(clk.teaCny+1.21>=23.6){ if(!child)clk.teaCny=0; return 'end'; }
    const sip=up(2.42,1.06)-up(4.73,1.1),eat=up(5.99,1.14)-up(7.68,.82);
    const pass=up(13.67,.98)-up(15.17,.82),take=up(14.67,.46);
    const side=child?1:-1,walkIn=1-up(0,1.21);
@@ -1936,9 +1937,9 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
   },
   scope:(w,dt)=>{
    const P=w.P;
-   if(P.avery){ P.anim(dt,{act:'waitdoor',walk:false}); return clk.scope>=11.6?'end':true; }
+   if(P.avery){ const mw=globalThis.__life?.()?.walkers.find(x=>x.P.mayor); if(!mw?.vis||mw.vis.gname!==w.vis.gname||mw.vis.phase!=='stay') return 'end'; P.anim(dt,{act:'waitdoor',walk:false}); return true; }
    clk.scope+=dt;const time=clk.scope;
-   if(time>=11.6){ setTimeout(()=>clk.scope=0); return 'end'; }
+   if(time>=11.6){ clk.scope=0; return 'end'; }
    const emerge=T.MathUtils.smoothstep(time,0,1.4)*(1-T.MathUtils.smoothstep(time,9.9,11.3));
    const approach=T.MathUtils.smoothstep(time,1.5,2.9)*(1-T.MathUtils.smoothstep(time,8.1,9.8));
    const pos=roofSpot.clone().lerp(scopeSpot,approach);
