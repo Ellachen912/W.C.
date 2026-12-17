@@ -1,0 +1,35 @@
+# Winston City 市長與 Avery 動作庫
+
+**所有做好的市長、Avery 動作都放在這裡（家長 12-18 定）。** 要決定某個地方放哪些動作時，從這裡挑；挑好後再接到遊戲裡那個地方的站點。
+目錄頁：`index.html`（每個動作一張卡片，點「播放」打開測試頁）。新增動作時：測試頁和原始碼放進這個資料夾，並在 `index.html` 和下表各加一行。**不寫狀態**（做到哪一步不記在這裡）。
+
+| 資料夾 | 內容 | 來源 |
+|---|---|---|
+| `garden/` | 午後花園 V6：Avery 餵鳥、草裙舞（市長、Avery）、市長揮棒。測試頁 `garden/dist/index.html`，原始碼 `garden/src/garden.js` | 原 `vip-actions` 分支，原版 415086e |
+| `pair/` | 花園小劇場：吹泡泡、撿花送市長、噴泉許願、跳格子，五個接續動作。測試頁 `pair/index.html#動作名`，原始碼 `pair/actions.js`（用 `garden/dist` 的貼圖）。裡面的「長椅點心」是舊版，不用 | 原 `vip-actions` 分支 67ecc52 |
+| `meadow/` | 草地音樂會：市長唱歌、Avery 唱歌、畫八大行星、一起看書、長凳點心、草地野餐、木星旅行。測試頁 `meadow/index.html#動作名`，原始碼 `meadow/actions.js`、`meadow/runtime.js` | 原 `vip-meadow-six` 分支 8503b06 |
+
+| 動作 | 秒 | 分類 | 需要場景的東西 | 測試頁 |
+|---|---:|---|---|---|
+| Avery 餵鳥（另一人站著拍手看） | 12 | 一般 | | garden |
+| 草裙舞（市長、Avery） | 12 | 特殊 | | garden |
+| 市長揮棒（Avery 站著拍手看） | 12 | 特殊 | | garden |
+| 吹泡泡 | 14 | 一般 | | pair#bubbles |
+| 撿花送市長 | 14 | 一般 | | pair#flower |
+| 噴泉許願 | 13 | 特殊 | 噴泉 | pair#wish |
+| 跳格子 | 12 | 特殊 | | pair#hop |
+| 互看笑一下 | 3 | 接續 | | pair#smileEach |
+| 微笑點頭 | 3 | 接續 | | pair#nodEach |
+| 左右晃一下 | 3.6 | 接續 | | pair#swayEach |
+| 拍手一下 | 3 | 接續 | | pair#clapShort |
+| 牽起手 | 4 | 接續 | | pair#takeHand |
+| 長凳點心 | 20 | 特殊 | 長椅 | meadow#drink |
+| 一起看書 | 16 | 特殊 | 長椅 | meadow#read |
+| 市長唱歌 | 14 | 待定 | | meadow#mayor |
+| Avery 唱歌 | 14 | 待定 | | meadow#avery |
+| 畫八大行星 | 26 | 待定 | | meadow#paint |
+| 草地野餐 | 46.5 | 待定 | | meadow#picnic |
+| 木星旅行 | 21 | 待定 | | meadow#jupiter |
+
+分類原則見 `docs/市長與Avery新增動作規則（必讀）.md`：特殊＝限制在特殊區塊或需要場景的特殊物件；動作自己帶的道具不算；不適合每個地方都做的（草裙舞、揮棒）算特殊。
+測試頁的角色、場景是測試專用，不要直接覆蓋遊戲的共用檔；接進遊戲時照規則文件做。
