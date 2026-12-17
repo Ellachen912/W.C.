@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan4';
+import { poolOf, chooseOrder, noteSeen, RANGE, STAY_SCALE } from './vip_plan.js?v=plan5';
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
