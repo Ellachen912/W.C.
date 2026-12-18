@@ -11,8 +11,8 @@ import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan50';
-import { PAIR_DUR } from './vip_pair.js?v=pair14';   // 12-18 接續動作的長度
-import { makeRedEnvelope } from './vip_common.js?v=pair14';
+import { PAIR_DUR } from './vip_pair.js?v=pair15';   // 12-18 接續動作的長度
+import { makeRedEnvelope } from './vip_common.js?v=pair15';
 import { withStations } from './visits/stations.js?v=st13';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -122,7 +122,7 @@ export function createVisits(o){
     const swing=G.gardenAction==='swing'?g.getObjectByName('yardSwingHanger'):null;
     return { pid, g, gname, G, st, si, act, entry, swing, kind:curB()[pid].t, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
-      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:seatFront?toW(g,at[0],at[1]):null, centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null, standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
+      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:seatFront?toW(g,at[0]+(seatFront[0]-at[0])/.17*.045,at[1]+(seatFront[1]-at[1])/.17*.045):null,   /* 坐在椅面偏前一點，膝蓋剛好在椅子前緣、小腿垂下 */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null, standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
@@ -385,7 +385,7 @@ export function createVisits(o){
       const ground=v.pts[v.pts.length-1].y;
       /* 12-10 家長：從椅子站起來時腳會插進椅子 → 先在椅面高度往前（往要站的地方）挪一點，再下來；坐下去不變 */
       if(sit&&v.seatW){ if(!v.seatF) v.seatF={x:o3.position.x,z:o3.position.z}; v.seatP??={x:v.seatW.x,z:v.seatW.z};
-        if(!v.standing){ const u=THREE.MathUtils.smoothstep(Math.min(1,k/.75),0,1); o3.position.x=v.seatF.x+(v.seatW.x-v.seatF.x)*u; o3.position.z=v.seatF.z+(v.seatW.z-v.seatF.z)*u; } }   // 邊坐邊往後挪到坐位
+        if(!v.standing){ const u=THREE.MathUtils.smoothstep(Math.min(1,k/.45),0,1);   /* 先把屁股挪到椅面上，腿再抬 */ o3.position.x=v.seatF.x+(v.seatW.x-v.seatF.x)*u; o3.position.z=v.seatF.z+(v.seatW.z-v.seatF.z)*u; } }   // 邊坐邊往後挪到坐位
       let kY=k; if(sit&&!v.standing&&!v.seatP) v.seatP={x:o3.position.x,z:o3.position.z};
       if(sit&&v.standing&&v.seatP&&v.standW){ const u=1-k, dx=v.standW.x-v.seatP.x, dz=v.standW.z-v.seatP.z, d=Math.hypot(dx,dz)||1, s=Math.min(.16,d)*Math.min(1,u*2);
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
