@@ -17,22 +17,24 @@
 | 草裙舞（市長、Avery） | 12 | 特殊 | | garden |
 | 市長揮棒（Avery 站著拍手看） | 12 | 特殊 | | garden |
 | 吹泡泡 | 14 | 一般 | | pair#bubbles |
-| 撿花送市長 | 14 | 一般 | | pair#flower |
-| 噴泉許願 | 13 | 特殊 | 噴泉 | pair#wish |
-| 跳格子 | 12 | 特殊 | | pair#hop |
+| 撿花送市長 | 9.3（1.5 倍，原版 14） | 一般 | | pair#flower |
+| 噴泉許願 | 10.4（1.25 倍，原版 13） | 特殊 | 噴泉 | pair#wish |
+| 跳格子 | 8（1.5 倍，原版 12） | 特殊 | | pair#hop |
 | 互看笑一下 | 3 | 接續 | | pair#smileEach |
 | 微笑點頭 | 3 | 接續 | | pair#nodEach |
 | 左右晃一下 | 3.6 | 接續 | | pair#swayEach |
 | 拍手一下 | 3 | 接續 | | pair#clapShort |
 | 牽起手 | 4 | 接續 | | pair#takeHand |
-| 長凳點心 | 20 | 特殊 | 長椅 | meadow#drink |
+| 長凳點心 | 16（1.25 倍，原版 20） | 特殊 | 長椅 | meadow#drink |
 | 一起看書 | 16 | 特殊 | 長椅 | meadow#read |
 | 市長唱歌 | 14 | 特殊（只放音樂廳前） | | meadow#mayor |
 | Avery 唱歌 | 14 | 特殊（只放音樂廳前） | | meadow#avery |
-| 畫八大行星 | 26 | 特殊（只放美術館前） | | meadow#paint |
+| 畫八大行星 | 20.8（1.25 倍，原版 26） | 特殊（只放美術館前） | | meadow#paint |
 | 草地野餐 | 46.5 | 待定 | | meadow#picnic |
-| 畫市民廣場 | 26 | 特殊（只放市民廣場） | | plaza-paint |
-| 木星旅行 | 21 | 一般 | | meadow#jupiter |
+| 畫市民廣場 | 20.8（1.25 倍，原版 26） | 特殊（只放市民廣場） | | plaza-paint |
+| 木星旅行 | 14（1.5 倍，原版 21） | 一般 | | meadow#jupiter |
+
+**速度（家長 12-18）**：另一個 AI 的動作比照遊戲其他動作加快，整段照比例、姿勢和時間點都是原版；遊戲裡在 `city-v1.3/vip_pair.js` 的 `PAIR_SPEED`，這裡的測試頁也照同樣倍數播（`pair/actions.js` 的 `RATE`、`meadow`、`plaza-paint` 的播放倍數）。畫畫家長要稍微慢一點，用 1.25 倍。還沒放進遊戲的（唱歌、一起看書、草地野餐）先照原版速度，放進遊戲時再定。
 
 上表的分類照抄遊戲裡的分類表 `city-v1.3/vip_plan.js` 的 `ACT_POOL`（分類只在那裡改，改了再回來改這張表）。
 分類原則見 `docs/市長與Avery新增動作規則（必讀）.md`：特殊＝限制在特殊區塊或需要場景的特殊物件；動作自己帶的道具不算；不適合每個地方都做的（草裙舞、揮棒）算特殊。

@@ -22,6 +22,8 @@ window.preTex=(k,canvas)=>{
 const tex=new T.Texture(textures.get(k)||canvas);tex.needsUpdate=true;tex.anisotropy=1;return tex}
 const opt={christmas:false,newYear:false,countdown:false},A=makeAvery(opt),M=makeMayor(opt)
 const names=['吹泡泡','長椅點心','噴泉許願','撿花送市長','跳格子','互看笑','微笑點頭','左右晃','拍手','牽起手'],ids=['bubbles','bench','wish','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand'],dur=[14,20,13,14,12,3,3,3.6,3,4]
+/* 12-18 家長：照遊戲速度播（另一個 AI 的動作太慢，整段照比例加快；姿勢、時間點都是原版） */
+const RATE=[1,1.25,1.25,1.5,1.5,1,1,1,1,1]
 const props=names.map(()=>group(scene)),[bub,bench,well,bloom,tiles]=props
 function box(g,c,x,y,z,w,h,d){return oval(g,c,x,y,z,1,1,1,new T.BoxGeometry(w,h,d))}
 function cyl(g,c,x,y,z,r,h){return oval(g,c,x,y,z,1,1,1,new T.CylinderGeometry(r,r,h,28))}
@@ -150,4 +152,4 @@ names.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.o
 $('#play').onclick=()=>t>=dur[mode]?select(mode):pause(!paused);$('#again').onclick=()=>select(mode);$('#slow').onclick=e=>e.target.classList.toggle('on',slow=!slow)
 range.oninput=()=>{pause(true);t=+range.value;frame(0)}
 new ResizeObserver(resize).observe(main);select(Math.max(0,ids.indexOf(location.hash.slice(1))))
-let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1));frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
+let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1)*RATE[mode]);frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)

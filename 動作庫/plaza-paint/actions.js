@@ -466,5 +466,5 @@ names.forEach((s,i)=>{if(i!==2)return;let b=document.createElement('button');if(
 $('#play').onclick=()=>t>=dur[mode]?select(mode):pause(!paused);$('#again').onclick=()=>select(mode);$('#slow').onclick=e=>e.target.classList.toggle('on',slow=!slow)
 range.oninput=()=>{pause(true);t=+range.value;frame(0)}
 new ResizeObserver(resize).observe(main);select(2);if(location.hash==='#bird')t=32.8;if(location.hash==='#admire')t=18.4
-let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1));frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
+let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1)*[1,1,1.25,1,1.25,1,1.5][mode]);frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
 
