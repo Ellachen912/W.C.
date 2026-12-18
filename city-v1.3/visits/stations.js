@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair5';
+import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair6';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -57,7 +57,8 @@ function groupsFor(t,lv){
 /* ★ 各區塊可以做哪些動作（家長 12-18 逐區決定；動作要放到哪裡改這裡）。
    餵鳥、草裙舞、揮棒在上面 groupsFor 裡（照原本）；節慶動作在各建築自己的路線檔。分類查 vip_plan.js 的 ACT_POOL。 */
 const PLACE={
-  plaza:['bubbles','flower','jupiter','hop','paintPlaza'],   // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
+  plaza:['bubbles','flower','jupiter','hop','paintPlaza','plazaWalk'],   // 12-18 08:15 加：牽手繞廣場散步（特殊）
+    // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
 };
 function placed(t,lv,st){
   const out={};
@@ -65,7 +66,7 @@ function placed(t,lv,st){
     const b=Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[];
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
     out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[PAIR_DUR[act],PAIR_DUR[act]],
-      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),go:[...go,[pt(q)[0],pt(q)[1]+.25]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};
+      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0],pt(q)[1]+.25]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};
   }
   return out;
 }

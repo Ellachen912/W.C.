@@ -11,12 +11,13 @@ import { PAIR_DUR, pairStart, resetPairStage } from './vip_pair.js';
 
 const $=s=>document.querySelector(s), main=$('main');
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,.05,80), gl=new THREE.WebGLRenderer({antialias:true}), ctl=new OrbitControls(cam,gl.domElement);
-main.append(gl.domElement); gl.setPixelRatio(Math.min(2,devicePixelRatio)); ctl.maxPolarAngle=1.5; ctl.minDistance=.6; ctl.maxDistance=9;
+main.append(gl.domElement); gl.setPixelRatio(Math.min(2,devicePixelRatio)); ctl.maxPolarAngle=1.5; ctl.minDistance=.6; ctl.maxDistance=12;
 scene.background=new THREE.Color(0xbfe6f5);
 const sun=new THREE.DirectionalLight(0xfff2dc,2.0); sun.position.set(-4,8,5); scene.add(sun,new THREE.HemisphereLight(0xffffff,0xdcd2bf,1.5));
 const grass=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshStandardMaterial({color:0xcfe3b0})); grass.rotation.x=-Math.PI/2; grass.position.y=-.01; scene.add(grass);
 const lot=new THREE.Group(); scene.add(lot); L.setRoot(lot); L.hexPad('#a9d98a',.42,.004,-.005); PLAZA_LV[0][2]();
 
+const CENTER=new THREE.Vector3(0,0,0), RIM=new THREE.Vector3(2.2,0,0);   // 跟 visits/stations.js 一樣：廣場中心、繞圈半徑 2.2
 const ST={A:[-.8,2.2]}, D=.45, C=[ST.A[0]+D/2,ST.A[1]];
 /* 每個動作：市長、Avery 的動作和站位 */
 const v6=(m,a,mf,af)=>({m:{at:[ST.A[0],ST.A[1]],act:m,face:mf},a:{at:[ST.A[0]+D,ST.A[1]],act:a,face:af},dur:12});
@@ -31,6 +32,7 @@ const ACTS={
   bat:{label:'揮棒',kind:'特殊',...v6('batSwing','clapWatch',[ST.A[0],ST.A[1]+1],[ST.A[0],ST.A[1]])},
   hop:{label:'跳格子',kind:'特殊',...pair('hop')},
   paint:{label:'畫市民廣場',kind:'特殊',...pair('paintPlaza')},
+  walk:{label:'牽手繞廣場',kind:'特殊',...pair('plazaWalk'),wide:true},
   smileEach:{label:'互看笑',kind:'接續',...pair('smileEach')},
   nodEach:{label:'微笑點頭',kind:'接續',...pair('nodEach')},
   swayEach:{label:'左右晃',kind:'接續',...pair('swayEach')},
@@ -44,10 +46,10 @@ function place(p,s){ p.obj.position.set(s.at[0],0,s.at[1]); p.obj.rotation.set(0
 function build(k){ key=k; cur=ACTS[k]; people(); place(M,cur.m); place(A,cur.a); M.anim(1/30,{walk:false,ph:0}); A.anim(1/30,{walk:false,ph:0}); t=0; frame();
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k)); $('#title').textContent=cur.label+'（'+cur.kind+'）'; $('#seek').max=cur.dur; }
 function step(dt){ t+=dt; const run=t<cur.dur;
-  M.anim(dt,{walk:false,ph:t,act:run?cur.m.act:undefined}); A.anim(dt,{walk:false,ph:t,act:run?cur.a.act:undefined});
+  M.anim(dt,{walk:false,ph:t,act:run?cur.m.act:undefined,center:CENTER,rim:RIM}); A.anim(dt,{walk:false,ph:t,act:run?cur.a.act:undefined,center:CENTER,rim:RIM});
   for(const f of L.anims) f(t,dt); }
 function seek(x){ build(key); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
-function frame(){ const c=new THREE.Vector3((cur.m.at[0]+cur.a.at[0])/2,.3,(cur.m.at[1]+cur.a.at[1])/2); ctl.target.copy(c); cam.position.set(c.x+.35,1.1,c.z+1.9); ctl.update(); }
+function frame(){ if(cur.wide){ ctl.target.set(0,.4,0); cam.position.set(.6,6.6,5.4); ctl.update(); return; } const c=new THREE.Vector3((cur.m.at[0]+cur.a.at[0])/2,.3,(cur.m.at[1]+cur.a.at[1])/2); ctl.target.copy(c); cam.position.set(c.x+.35,1.1,c.z+1.9); ctl.update(); }
 function size(){ const w=main.clientWidth,h=main.clientHeight; gl.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(main);
 const nav=$('#acts'); for(const [k,a] of Object.entries(ACTS)){ const b=document.createElement('button'); b.dataset.s=k; b.innerHTML=a.label+'<small>'+a.kind+'</small>'; b.onclick=()=>{ build(k); paused=false; $('#play').textContent='暫停'; }; nav.append(b); }
@@ -58,4 +60,7 @@ $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.ta
 build('paint');
 const clock=new THREE.Clock();
 gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&t<cur.dur+1.5) step(dt); $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur+' s'; ctl.update(); gl.render(scene,cam); });
-window.__pl={seek,build,get t(){return t}};
+window.__pl={seek,build,cam,ctl,get t(){return t},
+  follow(yaw,dist=1.5,h=.9){ const m=M.obj.children[0].getWorldPosition(new THREE.Vector3()), a=A.obj.children[0].getWorldPosition(new THREE.Vector3()), c=m.clone().add(a).multiplyScalar(.5);
+    if(yaw==='front'){ const sx=a.x-m.x, sz=a.z-m.z; yaw=Math.atan2(-sz,sx)+.5; }
+    ctl.target.set(c.x,.3,c.z); cam.position.set(c.x+dist*Math.sin(yaw),h,c.z+dist*Math.cos(yaw)); ctl.update(); }};   // 測試用：鏡頭跟著兩人

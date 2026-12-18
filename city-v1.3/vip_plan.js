@@ -28,7 +28,7 @@ export const FAMILIES=['dog'];
    新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
 export const ACT_POOL={
   feedBird:'general', bubbles:'general', flower:'general', jupiter:'general',
-  hula:'special', batSwing:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',
+  hula:'special', batSwing:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special', plazaWalk:'special',
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
 };
 /* 一組裡有表上的動作：有特殊就是特殊，否則照表（接續動作的測試組當一般） */
@@ -90,7 +90,7 @@ export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OP
    原則：結束時換場景或換姿勢（進出建築、上下屋頂、從椅子／鞦韆起身、散步）＝不接；結束時兩人站在原地＝要接。 */
 export function needsBridge(G,acts){
   if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
-  if((acts||[]).some(a=>a==='sit')) return false;
+  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk')) return false;   // 繞廣場散步＝散步，不接
   return true;
 }
 /* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */

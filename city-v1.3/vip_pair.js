@@ -11,16 +11,17 @@ import * as THREE from 'three';
 import { makePlazaEasel } from './vip_paint_plaza.js?v=pp1';   // 12-18 畫市民廣場
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-export const PAIR_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26};
+export const PAIR_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50};
 export const PAIR_ACTS=new Set(Object.keys(PAIR_DUR));
-const MODE={bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11};
-const STAGE=new Set(['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza']);   // 要用舞台（兩人一起、會移動）的
+const MODE={bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11,plazaWalk:12};
+const STAGE=new Set(['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk']);   // 要用舞台（兩人一起、會移動）的
 /* 測試頁 t=0 時兩人的位置和轉向（舞台座標）：路線檔照這個排站位 */
 export function pairStart(act){
   if(act==='flower') return {m:[-.188,0,1.1],a:[.398,0,-.55]};
   if(act==='hop') return {m:[-.188,0,1.12],a:[.17-.034,-.45,0]};
   if(act==='takeHand') return {m:[-.164,0,.09],a:[.164,0,-.09]};
   if(act==='jupiter') return {m:[-.274,0,.25],a:[.26,0,-.25]};      // 草地音樂會 木星旅行
+  if(act==='plazaWalk') return {m:[-.137,0,0],a:[.137,0,0]};          // 牽手繞廣場（並排、面向 +z，跟牽起手一樣）
   if(act==='paintPlaza') return {m:[-.35,.084,1.11],a:[.354,0,-.92]}; // 畫市民廣場（畫八大行星的站位）
   return {m:[-.188,0,.25],a:[.188,0,-.25]};
 }
@@ -165,7 +166,8 @@ export function installPair(out,ctx){
     const both=mate&&mate.pairCur===act;
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
-    base(dt,{...st,face:mode===9?(t>3.14+j*.1?'smile':'normal'):k>.3?'smile':'normal'});
+    const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
+    base(dt,{...st,face:mode===9?(t>3.14+j*.1?'smile':'normal'):k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -176,7 +178,13 @@ export function installPair(out,ctx){
       const o=root.worldToLocal(mid.sub(cm)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
       for(const p of [M,A]) p.startW={world:p.out.obj.getWorldPosition(V())}; stageAct=act;
       props.all.forEach((g,i)=>g.visible=i===[0,3,4,11].indexOf(mode)); if(mode===11) props.easel.reset(); stage.visible=true;
-      if(mode===10){ const J=P.mayor.jupiter; J.a0=J.angle(); J.t0=J.time(); } }
+      if(mode===10){ const J=P.mayor.jupiter; J.a0=J.angle(); J.t0=J.time(); }
+      if(mode===12){   // 繞廣場：舞台原點放在廣場中心（路線檔給的 center），半徑用 rim
+        const ry=new THREE.Euler().setFromQuaternion(root.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y, yw=ob=>new THREE.Euler().setFromQuaternion(ob.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y-ry;
+        const c=st.center?root.worldToLocal(st.center.clone()):o.clone(), rim=st.rim?root.worldToLocal(st.rim.clone()):null;
+        stage.position.set(c.x,o.y,c.z); stage.rotation.set(0,0,0); stage.updateMatrixWorld(true);
+        const md=stage.worldToLocal(mw.clone().add(aw).multiplyScalar(.5));
+        props.walk={th0:Math.atan2(md.z,md.x),R0:Math.hypot(md.x,md.z),Rw:rim?Math.hypot(rim.x-c.x,rim.z-c.z):Math.hypot(md.x,md.z),yaw:[yw(P.mayor.obj),yw(P.avery.obj)]}; } }
     for(const p of [M,A]) p.blend=ease(0,.4,t);
     pose(mode,t,dt,M,A);
     for(const p of [M,A]) applyProxy(p);
@@ -184,9 +192,16 @@ export function installPair(out,ctx){
   out.pairActive=()=>cur;
 }
 
+/* 12-18 08:15 家長：「市民廣場蛮大的，做 Avery 和市長牽手，繞著市民廣場散步一圈」（市民廣場特殊動作）。
+   0～1.6 秒牽起手、轉向前進方向；1.6～46.4 秒繞廣場中心走一圈（前後 1.5 秒加速、減速，Avery 走外圈）；最後互看微笑、放手。 */
+const PW={a:1.6,b:46.4,r:1.5};
+function walkU(t){ const T=PW.b-PW.a, r=PW.r, G=T-r, x=Math.max(0,Math.min(T,t-PW.a));
+  const g=x<r?x*x/(2*r):x<T-r?x-r/2:G-(T-x)**2/(2*r); return g/G; }
+const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
+
 /* ---------- 測試頁 frame() 的 case 0、3、4、5～9（舞台動作），兩個人一起擺 ---------- */
 function pose(mode,t,dt,M,A){
-  const D=[14,20,13,14,12,3,3,3.6,3,4,21,26][mode];
+  const D=[14,20,13,14,12,3,3,3.6,3,4,21,26,50][mode];
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
@@ -302,6 +317,20 @@ function pose(mode,t,dt,M,A){
     brush.quaternion.setFromUnitVectors(V(0,1,0),tip.clone().sub(brush.position).normalize());
     beat(A,applause,PI*4*(t-19));
     if(t<1.4||t>=23) for(const p of [M,A]) jump(p,t<1.4?0:23);
+    break; }
+  case 12:{   /* 牽手繞廣場散步一圈（舞台原點＝廣場中心） */
+    const G=props.walk, u=walkU(t), th=G.th0+2*PI*u, edge=Math.min(1,u/.1,(1-u)/.1), rr=G.R0+(G.Rw-G.R0)*edge*edge*(3-2*edge);
+    const cx=rr*cos(th), cz=rr*sin(th), psi=Math.atan2(-sin(th),cos(th));
+    const joined=E(.3,1.3)-E(D-1.3,D-.5), turn=E(.15,1.5), walking=E(PW.a,PW.a+1.2)-E(PW.b-1.2,PW.b), face=E(D-3.4,D-2.6);
+    const step=sin(u*2*PI*G.Rw*25/.56);
+    const meet=W(.3,.9,1.6,2.2)+W(12,12.7,14,14.6)+W(30,30.7,32,32.6)+face, sculpt=W(21,21.8,23.8,24.6);
+    for(const [j,p] of [M,A].entries()){
+      const sign=j?-1:1, h=angTo(G.yaw[j],psi,turn), sx=cos(h), sz=-sin(h);
+      p.obj.position.set(cx-sign*(.137-.02*face)*sx,0,cz-sign*(.137-.02*face)*sz); p.obj.rotation.y=h+sign*.45*face;
+      p.r.head.rotation.set((j?-.19:.19)*meet-.32*sculpt+.03*walking*sin(2*step),sign*1.04*meet-(j?.7:.95)*sculpt,sign*.07*meet);
+      const swing=.35*walking*step, z=.024+.055*swing, y=.186+.014*swing*swing+.01*face;
+      p.holdHand(sign,V(cx+z*sin(h),y,cz+z*cos(h)),joined);
+    }
     break; }
   default:
     for(const [j,p] of [M,A].entries()){
