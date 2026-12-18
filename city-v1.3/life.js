@@ -15,7 +15,7 @@ import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：�
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
 import { seenKeys } from './vip_plan.js?v=plan52';
-import { createVisits } from './visit.js?v=pair26';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=pair27';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -580,17 +580,19 @@ export function initLife(ctx){
   function setWeather(k){ if(k==='rainbow'){ W.kind='sun'; W.rainLeft=0; W.rainbow=W.rbMax=120; return; } W.kind=k; W.rainLeft=k==='rain'?70:0; W.rainbow=0; }
   /* ---------- 白天晚上：照手機的時間；測試模式可以切換 ---------- */
   const T={force:null};
-  /* 家長 11-18、11-19 23:40：下午五點到九點是傍晚（色調要像晚霞），九點以後才是晚上 */
+  /* 家長 11-18、11-19 23:40：下午五點到九點是傍晚（色調要像晚霞），九點以後才是晚上 → 12-18 23:26 改成九點半以後才是晚上 */
   const night=()=>{ if(T.force!=null) return T.force; const d=new Date(), h=d.getHours()+d.getMinutes()/60;
     if(h>=6.5&&h<17) return 0;
     if(h>=17&&h<20.8) return (h-17)/3.8*.22;                 // 傍晚只稍微暗一點，天空交給晚霞
-    if(h>=20.8&&h<21.4) return .22+(h-20.8)/.6*.78;          // 九點前後整個暗下來
-    if(h>=21.4||h<5.5) return 1; return 1-(h-5.5); };
+    /* 12-18 23:26 家長：晚上九點半才進入晚上（市長、Avery 九點半才回家睡覺）；原本九點 */
+    if(h>=20.8&&h<21.5) return .22+(h-20.8)/.7*.28;          // 八點四十八分起慢慢變暗，九點半前都還不算晚上
+    if(h>=21.5&&h<21.9) return .5+(h-21.5)/.4*.5;            // 九點半過後就是晚上，再整個暗下來
+    if(h>=21.9||h<5.5) return 1; return 1-(h-5.5); };
   const dusk=()=>{ if(T.force!=null) return T.force===.5?1:0; const h=new Date().getHours()+new Date().getMinutes()/60;
-    if(h<16.2||h>21.4) return 0;
+    if(h<16.2||h>21.9) return 0;
     if(h<17) return (h-16.2)/.8;                             // 四點多開始染上晚霞
     if(h<20.4) return 1;                                     // 五點～八點二十：整片晚霞
-    return Math.max(0,1-(h-20.4)/1.0); };                    // 慢慢褪掉，接到晚上
+    return Math.max(0,1-(h-20.4)/1.5); };                    // 慢慢褪掉，接到晚上（九點半後）
   let lampMats=[], lampN=-1; const refreshLamps=()=>{ const n=Object.keys(L.mats).length; if(n===lampN) return; lampN=n; lampMats=Object.entries(L.mats).filter(([k])=>k.startsWith('#fff3c4')).map(([,m])=>m); };   /* 12-09：新蓋的建築才有的路燈材質也要算進來 */
   const seaDay=new THREE.Color(0x3cb6e2), seaNight=new THREE.Color(0x2c5f94), tmp=new THREE.Color();
   const moon=new THREE.Mesh(new THREE.SphereGeometry(5,24,16),new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:0,fog:false})); moon.position.set(-70,62,-120); moon.visible=false; scene.add(moon);   // 月亮
