@@ -11,7 +11,7 @@ function benchVisit(x,z,yaw){
     [[approach[0][0]*.55,3.35],approach[0]],
     [[(approach[1][0]-.2)/2,(approach[1][1]+3.25)/2],approach[1]],
   ];
-  return {who:['市長','Avery'],max:2,door:[-.20,3.42],in:[],out:[],
+  return {who:['市長','Avery'],max:2,door:[-.20,3.42],in:[],out:[],bench:true,   // 12-18 家長：長椅組（特殊；開始了就整組做完才走）
     stay:seats.map(([sx,sz],i)=>({at:[sx,sz],seat:.21,act:'sit',pair:'hall-west-bench',
       face:[sx+fx,sz+fz],stand:approach[i],go:lead[i],sec:[10,10]}))};
 }

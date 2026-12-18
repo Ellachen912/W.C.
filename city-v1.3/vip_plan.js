@@ -34,6 +34,7 @@ export const ACT_POOL={
 /* 一組裡有表上的動作：有特殊就是特殊，否則照表（接續動作的測試組當一般） */
 export function poolOfActs(stay){ let p=null; for(const s of stay||[]){ const q=ACT_POOL[s.treat]||ACT_POOL[s.act]; if(q==='special') return 'special'; if(q) p=p||q; } return p==='bridge'?'general':p; }
 export function poolOf(type,gn,G,fest){
+  if(G.bench) return 'special';                       // 12-18 09:58 家長：長椅組（坐長椅、之後的長凳點心等）都是特殊
   const t=poolOfActs(G.stay); if(t) return t;          // 分類表上有的動作，一律照表
   if(G.pool) return G.pool;                           // 路線檔明確標了就用標的（新動作一律這樣）
   if(G.childPickup) return 'special';                 // 動物園、恐龍館、水族館的紀念氣球：特殊（家長 12-17）
@@ -57,7 +58,14 @@ export function chooseOrder(cands,{fest,lastKey}={}){
   for(const pool of ['festival','special','general']){ const arr=by[pool];
     while(arr.length){ const w=arr.map(c=>seenWeight(c.key)*(c.key===lastKey?.2:1)), sum=w.reduce((a,b)=>a+b,0);
       let q=Math.random()*sum, i=0; for(;i<arr.length-1;i++){ q-=w[i]; if(q<=0) break; } out.push(arr.splice(i,1)[0]); } }
-  return out;
+  return benchTogether(out);
+}
+/* 12-18 09:58 家長：長椅組（G.bench）一旦開始，就把同一棟的長椅組全部做完再走 → 排好的順序裡，同一棟的長椅組動作接在第一個長椅組動作後面（長椅組裡的順序還沒定，先隨機） */
+export function benchTogether(out){
+  const res=[], used=new Set();
+  for(const c of out){ if(used.has(c)) continue; res.push(c); used.add(c);
+    if(c.G?.bench) for(const d of out) if(!used.has(d)&&d.G?.bench&&d.p===c.p){ res.push(d); used.add(d); } }
+  return res;
 }
 
 /* 12-17 家長：動作連貫性。做完一個動作，先選附近（NEAR 以內，含同一棟）的動作，附近的以特殊優先（節慶時間以節慶・特殊優先）；
