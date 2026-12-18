@@ -15,7 +15,7 @@ import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：�
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
 import { seenKeys } from './vip_plan.js?v=plan50';
-import { createVisits } from './visit.js?v=pair19';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=pair20';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
