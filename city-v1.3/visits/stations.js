@@ -7,6 +7,7 @@
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
 import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair19';
+import { activeFestival } from '../festival.js?v=1ef';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -41,7 +42,11 @@ const S={
 const SPECIAL_HERE=new Set(['plaza','park','mayor']);   // 草裙舞、揮棒只在這三個地方
 const SEC=[12,12];
 
-function station(t,lv){ const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
+/* 12-18 23:10 家長：市長的家在聖誕節、春節（元宵用同一個新春庭院，也照這樣）前院左邊擺了雪橇麋鹿／舞獅，擠不出站點：
+   Lv4、Lv5 節慶時不要一般動作站點（A、B 都取消）；Lv3 節慶時站點 A 改到左前角（雪橇、舞獅的前面）；Lv1、Lv2 照平常。 */
+const FEST_ST={ mayor:{3:{door:[0,3.43],A:[-2.2,2.9],goA:[[-.9,3.2],[-1.9,3.12]]},4:null,5:null} };
+function station(t,lv){ const fe=activeFestival(); if(['xmas','cny','lantern'].includes(fe)&&FEST_ST[t]&&lv in FEST_ST[t]) return FEST_ST[t][lv];
+  const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
 /* 隨機選 A 或 B；回傳 {door,in,out,m,a} */
 function pick(st){
   const b=!!st.B&&Math.random()<.5, m=b?st.B:st.A,   // 沒有站點 B 就一定用 A
