@@ -136,7 +136,7 @@ export function withStations(file,type){
     const L=file.lv[k], W=Object.create(L);
     Object.defineProperty(W,'groups',{get(){ const g=L.groups, all={...g,...groupsFor(type,+k),...snackTest(g),...benchGroup(g)};
       /* 12-19 00:33 家長：聖誕節、春節（元宵同一套新春布置）時，市民廣場、市政廳只留節慶動作和接續動作（市長、Avery 的一般、特殊動作都不做；居民不受影響） */
-      if(FEST_ONLY.has(type)&&['xmas','cny','lantern'].includes(activeFestival())) for(const n of Object.keys(all)){ const G=all[n], who=Array.isArray(G.who)?G.who:[G.who]; if((who.includes('市長')||who.includes('Avery'))&&G.pool!=='festival') delete all[n]; }
+      if(FEST_ONLY.has(type)&&['xmas','cny','lantern'].includes(activeFestival())) for(const n of Object.keys(all)){ const G=all[n], who=Array.isArray(G.who)?G.who:[G.who]; if(n==='vipOffice') continue; if((who.includes('市長')||who.includes('Avery'))&&G.pool!=='festival') delete all[n]; }   // 00:42 家長：市長辦公要保留
       return all; },enumerable:true,configurable:true});
     lv[k]=W;
   }
