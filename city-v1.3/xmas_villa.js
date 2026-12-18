@@ -1,7 +1,7 @@
 import {dogHome} from './dog-home.js';
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js';
 import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=foyer1';
-import { deerSites } from './xmas-layout.js';
+import { deerSites } from './xmas-layout.js?v=back1218';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE
@@ -1196,8 +1196,10 @@ function telescope(x,y,z){
   const f=part(new THREE.CylinderGeometry(.018,.018,.24,8),dark,.085,.3,0,t); // 尋星鏡
 }
 /* ---------- 一個函式畫出 Lv1–5（每一級都是上一級加東西） ---------- */
+const HOUSE_BACK=-.35;
 function villa(lv){
   const W=lv>=5?2.8:2.4, D=1.7, cz=-.9, front=cz+D/2;
+  const __n0=ROOT.children.length;
   if(!festive){potLemon(-.62,front+.27,.86);potLemon(.62,front+.27,.86)}
   /* 12-10 家長：放棄原本的貓和狗，只留自己做的小狗（dog_life.js：自己玩、迎接市長和 Avery、跟著走、握手、繞圈跑） */
   // 主樓
@@ -1250,6 +1252,7 @@ function villa(lv){
     sWin(wx,.3,wz+.655,0); sWin(wx+.655,.3,wz,Math.PI/2);
     boug(wx,.3,wz+.67,12,1.0,.6);
   }
+  const __t0=ROOT.children.length;
   // 塔樓（Lv4 起，後方右側）
   if(lv>=4){
     const tx=W/2-.1, tz=-1.95, th=lv>=5?2.75:2.45, ts=.85;
@@ -1261,6 +1264,8 @@ function villa(lv){
       telescope(tx-.15,topY+.008,tz);
     } else { tiledHip(ts+.3,ts+.3,.75,TERRA,tx,.26+th,tz); sphere(.06,GOLDM(),tx,.26+th+.78,tz); }
   }
+  {/* 12-18 家長：Lv4、Lv5 房子往後挪 0.35，前院才不擠（塔樓貼著後面樹籬，不動；噴水池不動）。只在城裡（map）挪，新春／聖誕彈出場景照舊。 */
+   const __t1=ROOT.children.length, dz=(map&&lv>=4)?HOUSE_BACK:0; if(dz) ROOT.children.slice(__n0).forEach((o,i)=>{ const k=__n0+i; if(k>=__t0&&k<__t1) return; if(!(porchWater||[]).includes(o)) o.position.z+=dz; });}
   if(lv>=5){palm(-1.98,-2.35,.7);palm(2.81,-1.06,.78)}
   if(lv>=4)lemonTree(3.04,-.28,.79)
   if(lv>=2)lemonTree(-2.83,.56,.74)

@@ -18,7 +18,8 @@ const S={
         4:{door:[0,3.42],A:[-1.62,1.65],B:[1.17,1.65],goA:[[-.7,3.0],[-1.0,2.2]],goB:[[.5,3.0],[.85,2.3]]},
         5:{door:[0,3.42],A:[-.95,2.98],B:[.95,2.85],goA:[[-.6,3.25]],goB:[[.5,3.25]]}},   // 11:40 家長畫圖：Lv5 站點 B 在右邊長椅前面的草地（右前角門柱左邊）   // 12-18 10:43 家長畫圖：站點 B 都在建築右邊的地磚（路燈、長椅、旗桿之間）；Lv4 站點 A 往市政廳靠
 
-  mayor:Object.fromEntries([1,2,3,4,5].map(l=>[l,{door:[0,3.43],A:[-2.2,2.85],B:[-1.25,2.35],goA:[[-.9,3.2],[-1.9,3.1]],goB:[[-.7,3.05]]}])),
+  /* 12-18 21:22 家長：市長的家 Lv3 起養小狗（右邊是小狗的地方），只留左邊的站點 A，不要站點 B */
+  mayor:Object.fromEntries([1,2,3,4,5].map(l=>[l,{door:[0,3.43],A:[-2.2,2.85],B:l<3?[-1.25,2.35]:null,goA:[[-.9,3.2],[-1.9,3.1]],goB:[[-.7,3.05]]}])),
   music:{1:{door:[0,3.43],A:[-1.3,2.85],B:[1.0,2.7],goA:[[-.8,3.2]],goB:[[.8,3.2]]}},
   art:{1:{door:[.1,3.42],A:[-1.4,2.5],B:[.95,2.5],goA:[[-1.2,2.97]],goB:[[1.3,2.96]]}},
   aquarium:{1:{door:[-.65,3.43],A:[-1.5,2.55],B:[1.3,2.85],goA:[[-.95,3.0]],goB:[[.6,3.2],[1.5,3.15]]}},
@@ -40,7 +41,8 @@ const SEC=[12,12];
 function station(t,lv){ const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
 /* 隨機選 A 或 B；回傳 {door,in,out,m,a} */
 function pick(st){
-  const b=Math.random()<.5, m=b?st.B:st.A, a=[+(m[0]+D).toFixed(2),m[1]];
+  const b=!!st.B&&Math.random()<.5, m=b?st.B:st.A,   // 沒有站點 B 就一定用 A
+    a=[+(m[0]+D).toFixed(2),m[1]];
   const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
   return {door,go,m,a};
 }
@@ -77,7 +79,7 @@ function placed(t,lv,st){
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
       stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
   for(const act of PLACE[t]||[]){
-    const b=Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
+    const b=!!st.B&&Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
     out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[PAIR_DUR[act],PAIR_DUR[act]],
       stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0]+en[0],pt(q)[1]+en[1]]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};

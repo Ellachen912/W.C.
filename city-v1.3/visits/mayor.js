@@ -1,4 +1,4 @@
-import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js';
+import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
@@ -45,7 +45,7 @@ const courtyardGroups=lv=>{
       {at:[.165+sx,3.144+sz],act:'stand',face:lion,go:[...lead,...watch]}]};
   }
   if(lv>=4){
-    const z=christmas?teaSite.z:1.935;
+    const z=christmas?teaSite.z:1.935+HOUSE_BACK;   /* 12-18：茶桌跟著房子往後（只有 Lv4 起有茶桌） */
     groups.yardTea={...common,gardenAction:'tea',pool:(christmas||festival==='lantern')?'festival':'special',   /* 元宵吃湯圓是元宵專屬 */stay:[-.52,.52].map(dx=>{
       const x=teaSite.x+dx, stand=[x,z+.295];
       return {at:[x,z-.065],act:'sit',...(festival==='lantern'?{}:{treat:christmas?'gingerbread':'tea'}),
@@ -56,8 +56,8 @@ const courtyardGroups=lv=>{
   if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};
   /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */
   if(lv>=5&&!christmas) groups.yardScope={who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],pool:'special',script:'scope',sync:true,byRole:true,fixed:true,sec:[16,16],
-    stay:[{at:[0,.80],act:'stand',face:[0,.2],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[0,.8]]},
-          {at:[.24,.76],act:'stand',face:[0,.2],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[-.24,.76]]}]};
+    stay:[{at:[0,.80+HOUSE_BACK],act:'stand',face:[0,.2+HOUSE_BACK],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[0,.8+HOUSE_BACK]]},
+          {at:[.24,.76+HOUSE_BACK],act:'stand',face:[0,.2+HOUSE_BACK],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[-.24,.76+HOUSE_BACK]]}]};
   return groups;
 };
 const withYard=(lv,base)=>({ get groups(){
@@ -65,16 +65,19 @@ const withYard=(lv,base)=>({ get groups(){
   if(activeFestival()==='xmas'&&lv>=3) delete out.vipHome;   /* 家長 12-16：聖誕期間市長、Avery 來這裡就玩鞦韆／麋鹿／薑餅人，不進屋裡（看不到） */
   return out;
 } });
-const steps=[[0,.31],[0,.24],[0,.12],[0,-.23]];
-function home(approach,withBench=false){
-  const porch=[...approach,[0,.72]];
+const steps0=[[0,.31],[0,.24],[0,.12],[0,-.23]];
+/* 12-18 家長：Lv4、Lv5 房子往後挪 .35（spring/mayor.js、xmas_villa.js 的 HOUSE_BACK），門口、台階、Avery 等門、郵差的位置一起往後 */
+const HOUSE_BACK=-.35;
+function home(approach,withBench=false,dz=0){
+  const steps=steps0.map(([x,z])=>[x,z+dz]);
+  const porch=[...approach,[0,.72+dz]];
   const inside={door:frontDoor,in:[...porch,...steps],
     out:[...porch,...steps.slice(0,-1)].reverse(),stairs:true,inside:true,max:1};
   const common={door:frontDoor,in:porch,out:[...porch].reverse(),max:1};
   return {groups:{
     vipHome:{...inside,who:['市長','Avery'],sec:[15,30]},
-    averyDoor:{...common,who:['Avery'],sec:[7,14],stay:[{at:[-.24,.76],act:'waitdoor',face:[-.24,2.76]}]},
-    mail:{...common,who:['郵差'],sec:[4,8],stay:[{at:[.25,.85],act:'stand',face:[0,.16]}]},
+    averyDoor:{...common,who:['Avery'],sec:[7,14],stay:[{at:[-.24,.76+dz],act:'waitdoor',face:[-.24,2.76]}]},
+    mail:{...common,who:['郵差'],sec:[4,8],stay:[{at:[.25,.85+dz],act:'stand',face:[0,.16+dz]}]},
     ...(withBench?{vipBench:{who:['市長','Avery'],max:2,door:[-.22,3.43],in:[],out:[],
       stay:[
         {at:[-2.27,1.48],act:'sit',seat:.315,face:[-2.27,2.1],pair:'gazebo',stand:[-2.27,2.04],
@@ -89,6 +92,6 @@ export default {t:'mayor',lv:{
   1:withYard(1,home([[0,2.77],[0,1.65]])),
   2:withYard(2,home([[0,2.95],[.82,2.57],[.86,1.49],[.49,1.02]])),
   3:withYard(3,home([[0,3.00],[.91,2.62],[.93,1.46],[.51,1.02]])),
-  4:withYard(4,home([[0,3.05],[1.01,2.65],[1.02,1.45],[.51,1.03]])),
-  5:withYard(5,home([[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01]])),
+  4:withYard(4,home([[0,3.05],[1.01,2.65],[1.02,1.45],[.51,1.03]],false,HOUSE_BACK)),
+  5:withYard(5,home([[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01]],false,HOUSE_BACK)),
 }};

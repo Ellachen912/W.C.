@@ -1,6 +1,6 @@
-import { deerSites, sleighDepthOffset, teaSite } from './xmas-layout.js';
+import { deerSites, sleighDepthOffset, teaSite, HOUSE_BACK } from './xmas-layout.js?v=back1218';
 import * as T from 'three'
-import create from './xmas_villa.js?v=yardDog1217'
+import create from './xmas_villa.js?v=back1218'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -15,6 +15,7 @@ function box(p,c,x,y,z,w,h,d){return obj(p,new RoundedBoxGeometry(w,h,d,2,.015),
 function cord(p,c,pts,w){obj(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),20,w,6),c,0,0,0)}
 function bow(p,x,y,z,k){for(let i of [-1,1]){ball(p,red,x+i*.09*k,y,z,.095*k,.069*k,.045*k).rotation.z=i*.39;box(p,red,x+i*.056*k,y-.09*k,z,.057*k,.184*k,.02*k).rotation.z=i*.4}ball(p,gold,x,y,z+.035*k,.046*k)}
 function pine(p,x,y,z,w,h){for(let j=0;j<=w/.045;j++){let u=j*.045,X=x+u-w/2,Y=y-h*Math.sin(u*Math.PI/w);ball(p,j%2?green:0x327456,X,Y,z,.062,.07,.063);if(j%3===0)ball(p,j%2?gold:red,X,Y-.02,z+.057,.03);if(j%2===0)ball(p,white,X,Y+.052,z,.064,.034,.061)}bow(p,x,y-h,z+.093,.83)}
+const before=new Set(g.children);   // 12-18：之後加在房子上的聖誕裝飾（門口花圈、燈串、襪子、門燈、屋頂積雪），Lv4 起跟著房子往後
 pine(swing,0,1.16,0,1.41,0);if(lv>2)pine(g,0,1.55,.33,1.16,.085)
 for(let i of [-1,1])for(let j=1;j<10;j++)ball(swing,gold,i*.61,j*.112,.35-j*.033,.021)
 const cloth=document.createElement('canvas');cloth.width=512;cloth.height=128
@@ -81,6 +82,7 @@ for(let i=-1;i<=1;i++)ball(g,white,i*.3,roofY+.555,-.9,.27,.042,.084)
 for(let side of [-1,1]){
  for(let i=0;i<5;i++){let a=ball(g,0xf3f7fb,side*(.21+i*.148),roofY+.54-.105*i,-.9+.175*i,.235,.037,.153);a.rotation.x=.535}
 }
+ if(lv>=4)for(const o of g.children)if(!before.has(o)&&o.isMesh&&o.geometry?.type!=='TubeGeometry'&&o.position.z<.5&&o.position.z>-1.5)o.position.z+=HOUSE_BACK;
  await ready
  // Each batch stays in its own local space and keeps its click target.
  const teaProps=[parts.cup,parts.bite,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];
