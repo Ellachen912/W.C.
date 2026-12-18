@@ -11,7 +11,11 @@ import * as THREE from 'three';
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-export const V6_ACTS=new Set(['feedBird','hula','batSwing']);
+export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp']);   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
+const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
+const clampN=THREE.MathUtils.clamp;
+const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
+const yawOf=o=>new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
 export const V6_SECONDS=12;
 
 function group(p,x=0,y=0,z=0){ const g=new THREE.Group(); p.add(g); g.position.set(x,y,z); return g; }
@@ -29,6 +33,17 @@ export function installV6(out,ctx){
   const {avery,body,head:h,legs,knees,ankles,rigs,dress,poseHand}=ctx;
   const inner=out.obj.children[0];            // wrapUp 裡縮小的那層；跳起來移動它
   let costume=null, hula=null, hand=null, feed=null, grains=null, bird=null, chest=null, bhead=null, wings=null, bat=null, sparks=null, up=null;
+  let bag=null, pour=null, lastBird=null;
+  V6P[avery?'avery':'mayor']=out;
+  /* 頭轉向世界座標的某一點（w＝轉過去的程度）：頭的上下、左右，各有上限 */
+  function look(target,w){ if(!target||w<=.001) return;
+    const par=h.parent; par.updateMatrixWorld(true);
+    const l=par.worldToLocal(target.clone()).sub(h.position);
+    const yaw=clampN(Math.atan2(l.x,l.z),-1.25,1.25), pit=clampN(-Math.atan2(l.y,Math.hypot(l.x,l.z)),-.6,.62);
+    h.rotation.x+=(pit-h.rotation.x)*w; h.rotation.y+=(yaw-h.rotation.y)*w; h.rotation.z*=1-w; }
+  const headW=()=>h.localToWorld(V(0,.12,.05));
+  out.v6State=()=>({cur,el,headW,palmW:()=>rigs[1].palm.getWorldPosition(V()),feedW:()=>feed?feed.getWorldPosition(V()):rigs[1].palm.getWorldPosition(V()),
+    birdW:()=>bird&&bird.visible?bird.getWorldPosition(V()).add(V(0,.02,0)):lastBird,fwd:()=>V(0,0,1).transformDirection(out.obj.matrixWorld).setY(0).normalize()});
 
   /* ---------- 換衣服（草裙舞）：garden.js 的 costume 清單，改用貼圖標記找衣服 ---------- */
   function findCostume(){
@@ -169,8 +184,11 @@ export function installV6(out,ctx){
     goal.y+=.032*unit;
     const target=L(feed.localToWorld(V(0,.043,.002))).sub(goal);
     const yaw=Math.atan2(target.x,target.z);
-    bird.position.copy(goal).add(V(-.86*(1-land)-.96*leave,.39*fly+.075*sin(PI*fly),.19*fly));
-    bird.rotation.y=yaw+.8*(1-land)-1.65*E(8.25,8.96); bird.visible=t>2&&t<10.3;
+    /* 12-18：市長改站在 Avery 旁邊拿飼料袋，原本小鳥從市長那一側飛來飛走會穿過市長 → 改成從前面飛來、往前上方飛走（其他照原樣） */
+    const from=V(.18,0,.86), away=V(-.22,0,.94);
+    bird.position.copy(goal).add(V(from.x*(1-land)+away.x*leave,.39*fly+.075*sin(PI*fly),from.z*(1-land)+away.z*leave));
+    const inYaw=Math.atan2(-from.x,-from.z), outYaw=Math.atan2(away.x,away.z), lt=E(3.4,4.2);
+    bird.rotation.y=angTo(angTo(inYaw,yaw,lt),outYaw,E(8.25,8.96)); bird.visible=t>2&&t<10.3;
     const flap=1-E(4.05,4.55)+E(7.95,8.36);
     wings.forEach((w,i)=>w.rotation.set(0,(i?1:-1)*1.48*(1-flap),(i?1:-1)*(-.17*(1-flap)+flap*sin(t*35)*.97),'YXZ'));
     let dip=0; grains.forEach((g,i)=>{ let u=t-4.8-i*.49; dip+=ease(0,.2,u)-ease(.22,.42,u); g.visible=u<.21; });
@@ -179,6 +197,80 @@ export function installV6(out,ctx){
     const pitch=Math.asin(THREE.MathUtils.clamp((drop+.022*cos(.44)-.025*sin(.44))/.0632,-1,1));
     bhead.rotation.x=(pitch-.44-.079)*dip+.09*sin(6*t)*(1-dip);
     chest.position.z=dip*(d-.025*cos(.44)-.022*sin(.44)-.0632*cos(pitch));
+    /* 12-18 家長：小鳥飛走時，手先停一下再收回、揮手說再見；過程都看著小鳥；最後看市長 */
+    if(bird.visible){ bird.updateMatrixWorld(true); lastBird=bird.getWorldPosition(V()).add(V(0,.02,0)); }
+    const wave=E(9.45,9.85)-E(10.45,10.95);
+    if(wave>.001){ const f=open/(open+wave);
+      poseHand(rigs[1],V(-.198,.405,.173).lerp(V(-.225+.045*sin(2*PI*2.3*(t-9.45)),.6,.13),1-f),Math.max(open,wave),true); }
+    look(lastBird,E(2.0,2.55)-E(10.75,11.25));
+    const M=V6P.mayor; look(M&&M.v6State?M.v6State().headW():null,E(10.75,11.25));
+  }
+
+  /* ---------- 12-18 新動作：餵鳥時市長幫 Avery 拿飼料袋（Avery 風格：淡紫色兔子袋、粉紅蝴蝶結）----------
+     0～2.7 秒：轉向 Avery、走近、把飼料倒進 Avery 手心、退回；2～4.8 秒：小鳥飛來，看著牠、伸手指；
+     4.8～8 秒：看小鳥啄食；8.3～10.9 秒：小鳥飛走，看著牠揮手說再見；10.8 秒起：和 Avery 互看。 */
+  function buildBag(){
+    bag=group(out.obj); const b=group(bag,0,-.064,0); bag.inner=b;
+    const lav=0xcdb6f2, lav2=0xb79de8, pinkB=0xff8fb8, cream=0xfff3e6;
+    oval(b,lav,0,.034,0,.03,.034,.026); oval(b,lav2,0,.066,0,.018,.011,.016);
+    const tie=new THREE.Mesh(new THREE.TorusGeometry(.0175,.0035,8,20),new THREE.MeshStandardMaterial({color:pinkB})); tie.rotation.x=PI/2; tie.position.y=.064; b.add(tie);
+    for(const s of [-1,1]){ oval(b,pinkB,.011*s,.068,.017,.009,.006,.003).rotation.z=.35*s; }
+    oval(b,0xff6fa3,0,.068,.018,.0035);
+    for(const s of [-1,1]){ const e=group(b,.009*s,.084,-.002); e.rotation.z=-.28*s; oval(e,0xfffafc,0,.012,0,.0075,.019,.005); oval(e,0xffb6cf,0,.012,.004,.0038,.012,.002); }
+    oval(b,cream,0,.03,.022,.017,.014,.006);
+    for(const s of [-1,1]){ oval(b,0x3b2d4a,.0068*s,.034,.027,.0032,.0038,.002); oval(b,0xff9fbf,.012*s,.027,.026,.0042,.0026,.0015); }
+    oval(b,0xff7fa8,0,.03,.028,.0022,.0016,.0015);
+    for(let i=0;i<3;i++) oval(b,0xffc821,(i-1)*.006,.077,.002*i,.0045,.0035,.0045);
+    pour=Array.from({length:7},()=>oval(out.obj,0xffc821,0,0,0,.0045,.0035,.0045));
+    keepAll(bag); pour.forEach(keepAll); bag.visible=false; pour.forEach(g=>g.visible=false);
+  }
+  function feedHelp(t){
+    if(!bag) buildBag();
+    const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d);
+    const AV=V6P.avery?.v6State?.(), o=out.obj; o.updateMatrixWorld(true);
+    const me=o.getWorldPosition(V());
+    /* 轉向 Avery 手的前方，走近倒飼料再退回 */
+    const palmA=AV?AV.palmW():me.clone().add(V(.3,.2,.1)), fwdA=AV?AV.fwd():V(0,0,1);
+    const face=palmA.clone().addScaledVector(fwdA,.16), turn=W(0,.7,11.2,11.9);
+    inner.rotation.y=angTo(0,Math.atan2(face.x-me.x,face.z-me.z)-yawOf(o),turn);
+    const potW=palmA.clone().add(V(0,.075,0)), toward=potW.clone().sub(me).setY(0), gap=toward.length(); toward.normalize();
+    const near=W(.3,1.15,2.05,2.75), go=Math.max(0,gap-.155)*near;
+    inner.position.copy(o.worldToLocal(me.clone().addScaledVector(toward,go))); inner.position.y=0;
+    const stepQ=E(.3,1.15)*(1-E(2.05,2.75))+E(2.05,2.75)*(1-E(.3,1.15)), moving=W(.3,.5,.95,1.15)+W(2.05,2.25,2.55,2.75);
+    const swing=.42*sin(2*PI*1.5*(t<1.6?E(.3,1.15):E(2.05,2.75)))*moving;
+    legs.forEach((l,i)=>l.rotation.x=(i?-1:1)*swing);
+    /* 看：先看 Avery 的手（倒飼料），小鳥出現就一直看小鳥（飛走後看牠飛去的方向），最後看 Avery */
+    o.updateMatrixWorld(true); body.rotation.set(.06*W(4.5,5.2,7.8,8.4),0,0);
+    const bw=AV?AV.birdW():null;
+    let lookBird=E(2.05,2.45)-E(10.75,11.25);
+    if(bw){ const par=body; body.updateMatrixWorld(true); const l=par.worldToLocal(bw.clone()); const yaw=Math.atan2(l.x,l.z);
+      body.rotation.y=clampN(yaw*.45,-.55,.55)*lookBird; }   // 頭轉不夠時身體跟著轉一點
+    body.updateMatrixWorld(true);
+    look(palmA,W(.15,.55,1.9,2.3)); look(bw,lookBird); look(AV?AV.headW():null,E(10.75,11.25));
+    h.rotation.z+=.06*sin(PI*E(5.2,6))*W(4.8,5.2,7.6,8);   // 看小鳥吃，頭輕輕歪一下
+    /* 左手：拿飼料袋（倒進 Avery 手心 → 抱在胸前） */
+    const holdW=W(.05,.5,11.3,11.8), atPot=W(.55,1.2,1.95,2.5);
+    const chestL=V(.07,.42,.17);
+    const potLocal=body.worldToLocal(potW.clone().addScaledVector(toward,-.03));
+    poseHand(rigs[0],chestL.clone().lerp(potLocal,atPot),holdW,true);
+    o.updateMatrixWorld(true);
+    const palmM=rigs[0].palm.getWorldPosition(V());
+    bag.visible=holdW>.01; bag.position.copy(o.worldToLocal(palmM.clone()));
+    const tilt=W(1.2,1.5,1.95,2.25);
+    const want=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),V(0,1,0).lerp(V(toward.x,-.9,toward.z).normalize(),tilt).normalize());
+    const yawQ=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),Math.atan2(toward.x,toward.z));
+    bag.quaternion.copy(o.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(want).multiply(yawQ));
+    bag.scale.setScalar(Math.max(.001,E(.05,.45)*(1-E(11.35,11.8))));
+    /* 飼料一粒粒倒進手心 */
+    const mouth=bag.inner.localToWorld(V(0,.075,0)), dst=AV?AV.feedW():palmA;
+    pour.forEach((g,i)=>{ const u=(t-1.42-i*.07)/.28; g.visible=u>0&&u<1;
+      if(g.visible){ const p=mouth.clone().lerp(dst,u); p.y+=.02*sin(PI*u)-.01*u*u; g.position.copy(o.worldToLocal(p)); } });
+    /* 右手：小鳥飛來時伸手指著牠；小鳥飛走時揮手說再見 */
+    const sh=body.worldToLocal(rigs[1].arm.getWorldPosition(V()));
+    const point=W(2.35,2.8,4.3,4.85), wave=W(8.35,8.75,10.4,10.95);
+    if(bw&&point>.001){ const dir=body.worldToLocal(bw.clone()).sub(sh).normalize(); poseHand(rigs[1],sh.clone().addScaledVector(dir,.31),point,true); }
+    else if(wave>.001){ const dir=bw?body.worldToLocal(bw.clone()).sub(sh).setY(0).normalize():V(-1,0,.4).normalize();
+      poseHand(rigs[1],sh.clone().add(V(0,.17,0)).addScaledVector(dir,.07).add(V(.045*sin(2*PI*2.2*(t-8.35)),0,0)),wave,true); }
   }
 
   /* ---------- garden.js 的 pose()：mode 0 餵鳥、1 Avery 草裙舞、2 市長草裙舞、3 揮棒 ---------- */
@@ -188,7 +280,7 @@ export function installV6(out,ctx){
     if(mode===0&&!bird) buildBird();
     if(mode>=1&&mode<=2&&!hula) buildHula();
     const E=(a,b)=>ease(a,b,t), dance=mode===1||mode===2;
-    const active=dance?E(1.47,2.1)-E(9.18,9.64):E(.25,1.55)-E(10.35,11.8), open=E(.24,1.55)-E(10.32,11.68);
+    const active=dance?E(1.47,2.1)-E(9.18,9.64):E(.25,1.55)-E(10.35,11.8), open=E(.24,1.55)-(mode===0?E(8.95,9.7):E(10.32,11.68));   // 12-18 餵鳥：鳥 8.25 飛走，手停一下 8.95 才收
     const q=(t-1)*PI*(mode===2?1.22:1.48), s=sin(q), c=cos(q), j=t<6?t:t-9.55, air=dance&&j>.53&&j<1.17?sin(PI*(j-.53)/.64):0;
     const bend=dance?.46*(ease(.09,.41,j)-ease(.41,.57,j))+.32*(ease(1.1,1.23,j)-ease(1.23,1.46,j)):0;
     const b=bend+active*(mode?.35+.14*cos(2*q):0);
@@ -217,15 +309,19 @@ export function installV6(out,ctx){
     if(hula) changeClothes(false);
     if(bat) bat.visible=sparks.visible=false;
     if(bird) bird.visible=hand.visible=false;
+    if(bag){ bag.visible=false; pour.forEach(g=>g.visible=false); inner.position.set(0,0,0); inner.rotation.y=0; body.rotation.set(0,0,0); legs.forEach(l=>l.rotation.x=0); }
+    lastBird=null;
   }
 
   /* ---------- 接在 out.anim 外面：照 garden.js 的順序「先跑基本動畫、再用動作覆蓋姿勢」 ---------- */
   const base=out.anim; let cur=null, el=0;
   out.anim=(dt,st)=>{
-    const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)?st.act:null;
+    const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
     if(act!==cur){ if(cur) end(); cur=act; el=0; }
     if(!act){ base(dt,st); return; }
     el=Math.min(V6_SECONDS,el+dt);
+    if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
+      base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
     base(dt,act==='hula'?{...st,face:'smile'}:st);
     pose(act,el);
   };

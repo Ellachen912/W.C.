@@ -1,0 +1,402 @@
+/* Winston City 市長與 Avery：花園小劇場的動作（另一個 AI 做的測試頁，GitHub 分支 vip-actions 67ecc52 的 vip-actions/pair/actions.js），照原樣搬進遊戲。
+   一般／特殊動作：bubbles 吹泡泡 14 秒、benchSnack 長椅點心 20 秒（用場景本來的長椅）、wish 噴泉許願 13 秒（用場景本來的噴泉）、flower 撿花送市長 14 秒、hop 跳格子 12 秒。
+   接續動作：smileEach 互看笑 3 秒、nodEach 微笑點頭 3 秒、swayEach 左右晃 3.6 秒、clapShort 拍手 3 秒、takeHand 牽起手 4 秒。
+   搬的原則：公式、數字、時間點和 actions.js 的 frame() 一樣。只改「接到遊戲的地方」：
+   ① 測試頁兩人站在原點左右，遊戲裡用兩人實際站的位置算出一個「舞台」，測試頁的座標都換算到舞台上；人物的移動、轉身用 inner（wrapUp 裡那層）做，
+     動作結束時把位移交回人物本身，不會跳回原位。剛開始 0.4 秒從實際站的位置滑到測試頁的起點（站點本來就照測試頁的起點排，通常看不出來）。
+   ② 長椅點心：坐下、起身用遊戲原本的坐法（長椅高度才對），手、餅乾、飲料、咬、喝照測試頁 2.8～17.4 秒那段。
+   ③ 噴泉許願：硬幣丟進場景本來的噴泉（路線檔給落點），測試頁自己畫的小噴泉不搬。
+   ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
+import * as THREE from 'three';
+import { makePlazaEasel } from './vip_paint_plaza.js?v=pp1';   // 12-18 畫市民廣場
+
+const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
+export const PAIR_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50};
+export const PAIR_ACTS=new Set(Object.keys(PAIR_DUR));
+const MODE={bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11,plazaWalk:12};
+const STAGE=new Set(['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk']);   // 要用舞台（兩人一起、會移動）的
+/* 測試頁 t=0 時兩人的位置和轉向（舞台座標）：路線檔照這個排站位 */
+export function pairStart(act){
+  if(act==='flower') return {m:[-.188,0,1.1],a:[.398,0,-.55]};
+  if(act==='hop') return {m:[-.188,0,1.12],a:[.17-.034,-.45,0]};
+  if(act==='takeHand') return {m:[-.164,0,.09],a:[.164,0,-.09]};
+  if(act==='jupiter') return {m:[-.274,0,.25],a:[.26,0,-.25]};      // 草地音樂會 木星旅行
+  if(act==='plazaWalk') return {m:[-.137,0,0],a:[.137,0,0]};          // 牽手繞廣場（並排、面向 +z，跟牽起手一樣）
+  if(act==='paintPlaza') return {m:[-.35,.084,1.11],a:[.354,0,-.92]}; // 畫市民廣場（畫八大行星的站位）
+  return {m:[-.188,0,.25],a:[.188,0,-.25]};
+}
+
+const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
+function group(p,x=0,y=0,z=0){ const g=new THREE.Group(); p.add(g); g.position.set(x,y,z); return g; }
+function oval(p,c,x,y,z,a,b=a,d=a,geo=sphere){ if(!mats.has(c)) mats.set(c,c.isMaterial?c:new THREE.MeshStandardMaterial({color:c}));
+  const o=new THREE.Mesh(geo,mats.get(c)); o.scale.set(a,b,d); o.position.set(x,y,z); p.add(o); return o; }
+function flowerM(p,x,y,z,s,c){ const g=group(p,x,y,z); for(let j=0;j<5;j++){ const a=j*1.257; oval(g,c,s*sin(a),s*cos(a),0,s*.78,s,s*.54).rotation.z=-a; } oval(g,0xffc34b,0,0,s*.4,s*.68); return g; }
+function box(g,c,x,y,z,w,h,d){ return oval(g,c,x,y,z,1,1,1,new THREE.BoxGeometry(w,h,d)); }
+function cyl(g,c,x,y,z,r,h){ return oval(g,c,x,y,z,1,1,1,new THREE.CylinderGeometry(r,r,h,28)); }
+function ring(g,c,x,y,z,r,w){ return oval(g,c,x,y,z,1,1,1,new THREE.TorusGeometry(r,w,8,32)); }
+const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
+
+/* 兩個人共用的狀態 */
+const P={mayor:null,avery:null};
+let stage=null, stageAct=null, props=null, startPos=null;
+export function resetPairStage(){ stageAct=null; if(props) props.st.visible=false; }   // 測試頁換動作、重播用（遊戲不會呼叫）
+
+function buildProps(root){
+  const st=group(root), bub=group(st), bloom=group(st), tiles=group(st);
+  const wand=group(bub); cyl(wand,0xff9354,0,.027,0,.005,.06); const hoop=ring(wand,0xf89b47,0,.078,0,.023,.004);
+  const bubbles=Array.from({length:9},(_,i)=>{ const g=group(bub); oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xbcbfff][i%3],transparent:true,opacity:.42,depthWrite:false}),0,0,0,.038); oval(g,0xffffff,-.014,.019,.027,.008,.004,.004); return g; });
+  const stem=group(bloom); cyl(stem,0x468449,0,.008,0,.004,.104); flowerM(stem,0,.064,0,.023,0xff765c); oval(stem,0x79b649,.012,.02,0,.02,.008,.006).rotation.z=.5;
+  const squares=Array.from({length:6},(_,i)=>{ const x=.17+(i%2?.034:-.034), z=-.45+i*.18; const tile=box(tiles,[0xffae76,0xfde49a,0x8cd2cd][i%3],x,.004,z,.168,.007,.168);
+    for(let j=0;j<=i;j++) oval(tiles,0xfff7e2,x+(j%3-1)*.036,.009,z+(Math.floor(j/3)-.5)*.044,.011,.002,.011); return tile; });
+  const easel=makePlazaEasel(st);
+  /* 12-18 泡泡被拍破時散開的小水珠（三顆被拍的泡泡各一組） */
+  const bursts=Array.from({length:3},()=>{ const g=group(bub); g.drops=Array.from({length:8},(_,j)=>oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xffffff][j%3],transparent:true,opacity:.75,depthWrite:false}),0,0,0,.006)); g.visible=false; return g; });
+  keepAll(st); st.visible=false;
+  return {st,bub,bloom,tiles,wand,hoop,bubbles,bursts,stem,squares,easel,all:[bub,bloom,tiles,easel.art]};
+}
+
+export function installPair(out,ctx){
+  const {avery,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx;
+  const me=avery?'avery':'mayor'; P[me]=out;
+  const inner=out.obj.children[0];
+  const hips=legs.map(l=>l.position.clone());
+  /* 測試頁的 p：r（骨架）、obj（舞台上的位置和轉向，換算成 inner）、hips、s、holdHand */
+  const proxy={r:{head,body,legs,knees,ankles,rigs,dress,poseHand},obj:{position:V(),rotation:{y:0}},hips,s:avery?.448:.56,inner,out,
+    holdHand:(side,target,w)=>{ applyProxy(proxy); poseHand(rigs[side>0?0:1],body.worldToLocal(stage.localToWorld(target.clone())),w,true); }};
+  out.pairProxy=proxy;
+  let cur=null, el=0, startW=null, coin=null, cookie=null, cup=null, blend=0;
+
+  function applyProxy(p){   // 舞台座標 → inner 的位移和轉向
+    const o=p.out.obj; o.updateMatrixWorld(true);
+    const want=stage.localToWorld(p.obj.position.clone());
+    if(p.startW&&p.blend<1) want.copy(p.startW.world.clone().lerp(want,p.blend));   // 開始 0.4 秒從實際站的位置滑到起點
+    p.inner.position.copy(o.worldToLocal(want));
+    const oy=new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
+    p.inner.rotation.y=stage.rotation.y+p.obj.rotation.y-oy;
+    p.inner.updateMatrixWorld(true);
+  }
+  proxy.apply=()=>applyProxy(proxy);
+
+  function commit(){   // 動作結束：把 inner 的位移交回人物本身，不跳回原位
+    const o=out.obj; o.updateMatrixWorld(true);
+    const w=inner.getWorldPosition(V()); if(o.parent) o.parent.worldToLocal(w);
+    o.position.x=w.x; o.position.z=w.z; o.rotation.y+=inner.rotation.y;
+    inner.position.set(0,0,0); inner.rotation.y=0;
+  }
+  function end(){
+    const old=cur; out.pairCur=null;
+    if(STAGE.has(old)) commit();
+    if(coin) coin.visible=false; if(cookie) cookie.visible=false; if(cup) cup.visible=false;
+    const mate=avery?P.mayor:P.avery;
+    if(stageAct===old&&props&&mate?.pairCur!==old){ props.st.visible=false; stageAct=null; }
+  }
+
+  /* 長椅點心（家長 12-18：改用另一個 AI 的新版，分支 vip-meadow-six 8503b06 的 vip-actions/meadow/actions.js「長凳點心」，含錯開節奏、上身輕擺）：
+     一手拿飲料、一手拿餅乾，交替喝一口、咬一口三次，吃完互看、點頭微笑。每個人自己做（Avery 晚 0.19 秒），坐下、起身用遊戲原本的坐法。 */
+  function snack(t,k){
+    const j=avery?1:0, d=j?-1:1, Wt=(a,b,c,e)=>ease(a,b,t)-ease(c,e,t);
+    const delay=.48*Wt(2,3.45,5.1,7.55)+.69*Wt(6.55,8.85,10.46,12.95)+.37*Wt(12.12,13.9,15.15,17.7);   // 8503b06：兩人喝、咬的時間錯開
+    const u=t-(j?.19:0)-(j?1:-.66)*delay, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
+    const nod=a=>.25*sin(PI*F(a,a+.68))+.125*sin(PI*F(a+.67,a+1.22));
+    const root=out.obj.parent, yaw=out.obj.rotation.y, R=v=>v.applyAxisAngle(V(0,1,0),yaw);
+    const toRoot=w=>root.worldToLocal(w), pw=i=>toRoot(rigs[i].palm.getWorldPosition(V()));
+    if(!cookie){
+      cookie=group(root); for(let n=0;n<3;n++){ const x=(n-1)*.016; oval(cookie,0xeaa44d,x,0,0,.013,n===1?.031:.025,.009); for(const q of [-1,1]) oval(cookie,0x753b2b,x,.012*q,.008,.004); }
+      const dd=avery?1:-1;   // 測試頁 benchCups[0]（市長）是 d=-1 那個、[1]（Avery）是 d=1
+      cup=group(root);
+      const bar=(c,a,b,r)=>{ const v=b.clone().sub(a), o=cyl(cup,c,0,0,0,r,v.length()); o.position.copy(a).lerp(b,.5); o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize()); };
+      cyl(cup,dd>0?0xef8b82:0xf4ad4f,0,.057,0,.042,.112); cyl(cup,0xfff9e6,0,.114,0,.047,.011); cyl(cup,0xffedbd,0,.02,0,.0425,.006);
+      bar(0x247e90,V(0,.117,0),V(.012*dd,.177,0),.005); bar(0x247e90,V(.012*dd,.177,0),V(.038*dd,.187,0),.005);
+      keepAll(cookie); keepAll(cup);
+    }
+    head.rotation.set(0,0,0);
+    const grip=L(2.25,3.24,16.33,17.48);
+    const sip=L(3.38,4.1,4.81,5.42)+L(7.58,8.3,9.01,9.62)+L(11.78,12.5,13.21,13.82);
+    const bite=L(5.48,6.18,6.65,7.36)+L(9.68,10.38,10.85,11.56)+L(13.88,14.58,15.05,15.76);
+    const chew=L(6.5,6.72,7.25,7.52)+L(10.7,10.92,11.45,11.72)+L(14.9,15.12,15.75,16.05);
+    const sway=L(2.1,3.48,16.7,17.7)*((j?.054:.042)*sin((j?2.17:1.83)*t+j*1.9)+.016*sin(3.26*t+j))*(1-.6*sip);   // 8503b06：上身輕擺
+    body.rotation.z=sway; body.position.x=.26*sin(sway);
+    head.rotation.y=d*.81*L(15.81,16.38,17.1,17.69); head.rotation.z=-.32*sway;
+    head.rotation.x+=.24*bite+.035*sin(15*u)*chew;
+    poseHand(rigs[j],V(d*(.152-.111*bite),.363+.166*bite,.142+.046*bite),L(2.25,3.24,15.26,16.03),true);
+    head.updateMatrixWorld(true); rigs[j].palm.updateMatrixWorld(true);
+    const lip=toRoot(head.localToWorld(V(.014*d,j?-.067:-.094,.243)));
+    cookie.position.copy(pw(j)).add(R(V(-d*.011,.021,.009))).lerp(lip,.38*bite);
+    cookie.rotation.set(0,yaw,-d*1.32,'YXZ');
+    cookie.scale.setScalar((j?.84:1)*F(2.36,3.08)); cookie.visible=cookie.scale.x>.001;
+    cookie.children.forEach((o,n)=>o.visible=u<6.44+Math.floor(n/3)*4.2);
+    head.rotation.x+=.132*sip+nod(16.36);
+    const reach=grip;
+    if(reach>0){
+      poseHand(rigs[1-j],V(-d*(.15-.061*sip),.323+.078*sip,.153+.031*sip),reach,true);
+      cup.position.copy(pw(1-j)).add(R(V(d*.026,-.042,.018)));
+    }
+    cup.rotation.set(-.19*sip,PI+yaw,0,'YXZ');
+    cup.scale.setScalar(Math.max(.001,(j?.69:.81)*grip)); cup.visible=grip>.001; cup.updateMatrixWorld(true);
+    if(sip>0){
+      head.updateMatrixWorld(true);
+      const mouth=toRoot(head.localToWorld(V(0,j?-.067:-.094,.228)));
+      const tipOffset=V(-d*.038,.187,0).multiplyScalar(cup.scale.x).applyQuaternion(cup.quaternion);
+      const atLip=mouth.sub(tipOffset), hold=atLip.clone().add(R(V(-d*.027,.049,-.018)));
+      poseHand(rigs[-d>0?0:1],body.worldToLocal(root.localToWorld(hold.clone())),sip,true);
+      cup.position.lerp(atLip,sip);
+    }
+  }
+  /* 噴泉許願：每個人自己（照測試頁 case 2；硬幣丟到路線檔給的落點） */
+  function wish(t,k,target){
+    const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), i=avery?1:0;
+    const r=W(.5,2,3.3,4.6), pray=W(4.8,6,9.4,11), q=ease(3,4.2,t);
+    head.rotation.x=.23*(pray+r);
+    for(const j of [0,1]) poseHand(rigs[j],V((j?-1:1)*(.116-.087*pray),.444+.13*q*r,.155),pray+(i===j?r:0),true);
+    const root=out.obj.parent;
+    if(!coin){ coin=cyl(root,0xffb900,0,0,0,.019,.006); keepAll(coin); }
+    const from=root.worldToLocal(rigs[i].palm.getWorldPosition(V())), to=target?root.worldToLocal(target.clone()):from.clone();
+    coin.position.copy(from).lerp(to,q); coin.position.y+=.2*sin(q*PI); coin.rotation.x=t*9; coin.scale.setScalar(Math.max(.001,W(.6,1,4.14,4.3))); coin.visible=coin.scale.x>.01;
+  }
+
+  const base=out.anim;
+  out.anim=(dt,st)=>{
+    const act=!st.walk&&PAIR_ACTS.has(st.act)?st.act:null;
+    if(act!==cur){ if(cur) end(); cur=act; out.pairCur=act; el=0; proxy.startW=null; }
+    if(!act){ base(dt,st); return; }
+    el+=dt;
+    const D=PAIR_DUR[act], mode=MODE[act];
+    if(act==='benchSnack'){ const t=Math.min(17.72,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:k>.3?'smile':'normal'}); snack(t,k); return; }   // 新版：測試頁 2.2 秒坐好，17.72 秒開始起身
+    if(act==='wish'){ const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t>6&&t<9?'calm':k>.3?'smile':'normal'}); wish(t,k,st.coin); return; }
+    /* 舞台動作：時間跟市長走（兩人同步） */
+    const M=P.mayor?.pairProxy, A=P.avery?.pairProxy, mate=avery?P.mayor:P.avery;
+    const both=mate&&mate.pairCur===act;
+    let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
+    const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
+    const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
+    base(dt,{...st,face:mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    if(!both||!M||!A) return;   // 等兩人都開始
+    /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
+    if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
+      const mw=P.mayor.obj.getWorldPosition(V()), aw=P.avery.obj.getWorldPosition(V()), s0=pairStart(act);
+      const d=aw.clone().sub(mw), e=V(s0.a[0]-s0.m[0],0,s0.a[1]-s0.m[1]);
+      const yaw=Math.atan2(d.x,d.z)-Math.atan2(e.x,e.z);
+      const mid=mw.clone().add(aw).multiplyScalar(.5), cm=V((s0.m[0]+s0.a[0])/2,0,(s0.m[1]+s0.a[1])/2).applyAxisAngle(V(0,1,0),yaw);
+      const o=root.worldToLocal(mid.sub(cm)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
+      for(const p of [M,A]) p.startW={world:p.out.obj.getWorldPosition(V())}; stageAct=act;
+      props.all.forEach((g,i)=>g.visible=i===[0,3,4,11].indexOf(mode)); if(mode===11) props.easel.reset(); stage.visible=true;
+      if(mode===10){ const J=P.mayor.jupiter; J.a0=J.angle(); J.t0=J.time(); }
+      if(mode===12){   // 繞廣場：舞台原點放在廣場中心（路線檔給的 center），半徑用 rim
+        const ry=new THREE.Euler().setFromQuaternion(root.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y, yw=ob=>new THREE.Euler().setFromQuaternion(ob.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y-ry;
+        const c=st.center?root.worldToLocal(st.center.clone()):o.clone(), rim=st.rim?root.worldToLocal(st.rim.clone()):null;
+        stage.position.set(c.x,o.y,c.z); stage.rotation.set(0,0,0); stage.updateMatrixWorld(true);
+        const md=stage.worldToLocal(mw.clone().add(aw).multiplyScalar(.5));
+        props.walk={th0:Math.atan2(md.z,md.x),R0:Math.hypot(md.x,md.z),Rw:rim?Math.hypot(rim.x-c.x,rim.z-c.z):Math.hypot(md.x,md.z),yaw:[yw(P.mayor.obj),yw(P.avery.obj)]}; } }
+    for(const p of [M,A]) p.blend=ease(0,.4,t);
+    pose(mode,t,dt,M,A);
+    for(const p of [M,A]) applyProxy(p);
+  };
+  out.pairActive=()=>cur;
+}
+
+/* 12-18 08:15 家長：「市民廣場蛮大的，做 Avery 和市長牽手，繞著市民廣場散步一圈」（市民廣場特殊動作）。
+   0～1.6 秒牽起手、轉向前進方向；1.6～46.4 秒繞廣場中心走一圈（前後 1.5 秒加速、減速，Avery 走外圈）；最後互看微笑、放手。 */
+const PW={a:1.6,b:46.4,r:1.5};
+function walkU(t){ const T=PW.b-PW.a, r=PW.r, G=T-r, x=Math.max(0,Math.min(T,t-PW.a));
+  const g=x<r?x*x/(2*r):x<T-r?x-r/2:G-(T-x)**2/(2*r); return g/G; }
+const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
+/* 12-18 吹泡泡：市長拍破的三顆泡泡（第幾顆、幾秒拍破、拍破的位置（舞台座標）、市長面向） */
+const BUBBLE_POPS=[{i:1,t:4.9,p:[-.03,.355,.22],yaw:.6},{i:3,t:6.9,p:[-.38,.375,.2],yaw:-.35},{i:5,t:8.9,p:[-.17,.33,.33],yaw:.1}];
+export function popFace(t){ return BUBBLE_POPS.some(q=>t>q.t-.12&&t<q.t+.9); }
+
+/* ---------- 測試頁 frame() 的 case 0、3、4、5～9（舞台動作），兩個人一起擺 ---------- */
+function pose(mode,t,dt,M,A){
+  const D=[14,20,13,14,12,3,3,3.6,3,4,21,26,50][mode];
+  const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
+  const world=o=>{ M.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
+  const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
+  const hand=(p,i,x,y,z,kk)=>p.r.poseHand(p.r.rigs[i],V(x,y,z),kk,true);
+  const look=(p,tg,w,down=.62)=>{ if(w<=.001) return; p.apply(); const hd=p.r.head, par=hd.parent; par.updateMatrixWorld(true);
+    const l=par.worldToLocal(stage.localToWorld(tg.clone())).sub(hd.position);
+    const yaw=THREE.MathUtils.clamp(Math.atan2(l.x,l.z),-1.25,1.25), pit=THREE.MathUtils.clamp(-Math.atan2(l.y,Math.hypot(l.x,l.z)),-.6,down);
+    hd.rotation.x+=(pit-hd.rotation.x)*w; hd.rotation.y+=(yaw-hd.rotation.y)*w; hd.rotation.z*=1-w; };
+  const {wand,hoop,bubbles,stem,squares}=props;
+  for(const [j,p] of [M,A].entries()){
+    const {head,body,legs,knees,ankles,dress}=p.r;
+    p.obj.position.set(j?.188:-.188,0,0); p.obj.rotation.y=(j?-1:1)*.25;
+    legs.forEach((leg,i)=>leg.position.copy(p.hips[i]));
+    head.rotation.set(0,0,0); body.position.set(0,.004*sin(3*t+j),0); body.rotation.set(0,0,0);
+    legs.forEach((l,i)=>{ l.rotation.set(0,0,0); knees[i].rotation.set(0,0,0); ankles[i].rotation.set(0,0,0); });
+    if(dress){ dress.scale.z=1; dress.morphTargetInfluences[0]=0; }
+  }
+  function clap(p,f){ for(const i of [0,1]) hand(p,i,(i?-1:1)*(.03+.082*(1+cos(f))),.445,.152,k); }
+  /* 草地音樂會的 jump、beat（照原樣） */
+  function jump(p,start){
+    const u=ease(start+.32,start+.99,t),air=4*u*(1-u);
+    const bend=.62*(W(start,start+.24,start+.24,start+.36)+W(start+.95,start+1.08,start+1.08,start+1.38));
+    p.obj.position.y+=air*.103;p.r.body.position.y-=.203*(1-cos(bend));
+    p.r.legs.forEach((l,i)=>{l.rotation.x=-bend;p.r.knees[i].rotation.x=2*bend;p.r.ankles[i].rotation.x=-bend});
+    for(const i of [0,1])hand(p,i,i?-.28:.28,.49,.05,air);
+  }
+  function beat(p,q,f){
+    for(const i of [0,1])hand(p,i,(i?-1:1)*(.028+.073*(1+cos(f))),.445+.021*sin(f),.153,q);
+    p.r.head.rotation.x+=.093*q*(1-cos(f));
+  }
+  switch(mode){
+  case 0:{   /* 吹泡泡。12-18 家長改：市長追著泡泡、用兩手拍破（拍三顆），身體和眼神跟著泡泡走；拍完轉頭看 Avery，Avery 也看市長，再結束。
+              動作原則（上網查的）：眼睛先動、頭跟著、身體再轉過去（overlapping action）；拍之前兩手先張開、身體微蹲（anticipation）；
+              快速合掌拍破，手再彈開一點、慢慢放鬆（follow through）；泡泡在另一邊就轉身、手跨過身體中線去拍。 */
+    const h=W(.5,2,10,12); hand(A,1,-.091,.472,.205,h); A.r.head.rotation.set(.16*h,-.39*h,0);
+    wand.position.copy(palm(A,1)); wand.scale.setScalar(Math.max(.001,W(.3,1,11.6,12.5))); wand.rotation.set(.57,-.64,0,'YXZ');
+    stage.updateMatrixWorld(true);
+    const POP=BUBBLE_POPS;
+    bubbles.forEach((o,i)=>{ const k=POP.findIndex(q=>q.i===i), born=2+i*.86, a=world(hoop).add(V(-.006,0,.009));
+      if(k>=0){ const q=POP[k], u=(t-born)/(q.t-born); o.visible=u>0&&u<1;
+        const s=1-Math.pow(1-Math.min(1,Math.max(0,u)),1.6), P=V(...q.p);
+        o.position.copy(a.lerp(P,s)); o.position.y+=.05*sin(PI*s)+.006*sin(7*t+i); o.position.x+=.008*sin(5*t+i*2);
+        o.scale.setScalar(Math.max(.001,(.95+.1*sin(i))*ease(0,.12,u)*(1+.18*ease(.94,1,u))));
+        const b=props.bursts[k], e=(t-q.t)/.32; b.visible=e>0&&e<1;
+        if(b.visible){ b.position.copy(P); b.drops.forEach((d,j)=>{ const an=j*PI/4+.3, r=.018+.055*ease(0,1,e); d.position.set(r*cos(an),r*sin(an)*.8+.01*e,.012*sin(an*2)); d.scale.setScalar(.006*(1-e)+.0005); }); }
+        return; }
+      const age=t-born, u=age/3.1; o.visible=u>0&&u<1;
+      const end=V(-.37+.15*cos(i),.61+.11*sin(i),.24+.037*cos(i));
+      o.position.copy(a.lerp(end,u)); o.position.y+=.045*sin(PI*u); o.position.z+=.065*sin(PI*u); o.scale.setScalar(Math.max(.001,(.8+.23*sin(i))*ease(0,.17,u)*(1-ease(.93,1,u)))); });
+    /* 市長站的位置、面向：每顆泡泡拍之前 1.1～0.45 秒走過去 */
+    const spots=[[-.188,0,.25],...POP.map(q=>[q.p[0]-.125*sin(q.yaw),q.p[2]-.125*cos(q.yaw),q.yaw]),[-.188,0,.55]];
+    const moves=[...POP.map(q=>q.t-1.1),9.35], mv=moves.map(s=>E(s,s+.65));
+    let x=spots[0][0],z=spots[0][1],yw=spots[0][2], moving=0, stepPh=0;
+    mv.forEach((m,n)=>{ const B=spots[n+1]; x+=(B[0]-x)*m; z+=(B[1]-z)*m; yw=angTo(yw,B[2],m); const lift=m*(1-m)*4; if(lift>moving){ moving=lift; stepPh=m; } });
+    M.obj.position.set(x,0,z); M.obj.rotation.y=yw;
+    const swing=.42*sin(2*PI*1.5*stepPh)*moving;
+    M.r.legs.forEach((l,i)=>l.rotation.x=(i?-1:1)*swing);
+    /* 現在追的是第幾顆 */
+    const kk=t<POP[0].t+.9?0:t<POP[1].t+.9?1:2, q=POP[kk], T=q.t;
+    const live=bubbles[q.i].visible?bubbles[q.i].position.clone():V(...q.p);
+    const reach=W(T-.85,T-.42,T+.3,T+.85), dip=W(T-.55,T-.22,T-.2,T+.02), bounce=Math.max(0,sin(PI*Math.min(1,Math.max(0,(t-T)/.4))));
+    const low=Math.max(0,.34-q.p[1])*4;
+    M.r.body.rotation.x=(.1+.12*low)*reach; M.r.body.position.y+=-.012*dip-.01*low*reach+.014*bounce;
+    M.r.legs.forEach((l,i)=>{ l.rotation.x+=-.22*dip; M.r.knees[i].rotation.x=.44*dip; M.r.ankles[i].rotation.x=-.22*dip; });
+    /* 眼神：先看 Avery 吹 → 每顆泡泡從吹出來就盯著它 → 拍破後停在那裡一下 → 下一顆 → 拍完看 Avery */
+    const aHead=()=>world(A.r.head).add(V(0,.05,0));
+    look(M,aHead(),W(.3,.9,2.9,3.4));
+    POP.forEach((p,n)=>{ const b=bubbles[p.i], tgt=b.visible?b.position.clone():V(...p.p); look(M,tgt,W(p.t-1.55,p.t-1.25,p.t+.35,p.t+.7),.38); });   // 頭往下最多 .38（再低帽簷會擋住臉）
+    look(M,aHead(),W(9.4,9.9,13.3,13.8)); look(A,world(M.r.head).add(V(0,.04,0)),W(9.85,10.35,13.3,13.8));
+    M.r.head.rotation.z+=.1*bounce;
+    /* 兩手：準備（胸前微開）→ 張開 → 快速合掌拍破 → 彈開一點、放鬆 */
+    const lat=V(cos(yw),0,-sin(yw)), fwd=V(sin(yw),0,cos(yw));
+    const ready=V(x,.27,z).addScaledVector(fwd,.08);
+    const center=ready.clone().lerp(live.clone().addScaledVector(fwd,-.025*(1-E(T-.14,T))),reach);
+    const spread=t<T-.55?.1:t<T-.14?.1+.1*ease(T-.55,T-.14,t):t<T?.2-.2*Math.pow((t-(T-.14))/.14,2):.045*ease(T,T+.16,t)+.045*ease(T+.16,T+.7,t);
+    const armW=W(3.5,4.1,9.4,10);
+    center.addScaledVector(fwd,-.03*(spread-.1));   // 手張開時往身體收一點，合掌時往前推（弧線）
+    M.holdHand(1,center.clone().addScaledVector(lat,spread/2),armW); M.holdHand(-1,center.clone().addScaledVector(lat,-spread/2),armW);
+    break; }
+  case 3:{
+    const bend=W(.7,2.3,2.85,4), walk=E(4,7), step=sin(4*PI*walk), offer=W(6.3,7.6,9.3,10.5), take=W(7.3,8.5,10,11.6);
+    A.obj.position.x=.398-.234*walk; A.obj.rotation.y=-.55-.55*walk; M.obj.rotation.y=1.1;
+    const b=1.16*bend; A.r.body.position.y=-.203*(1-cos(b))+.017*Math.abs(step); A.r.body.rotation.x=.48*bend;
+    A.r.legs.forEach((l,i)=>{ l.rotation.x=-b-.48*bend+(i?1:-1)*step*.42; A.r.knees[i].rotation.x=2*b; A.r.ankles[i].rotation.x=-b; });
+    A.r.head.rotation.x=.22*bend; M.r.head.rotation.x=.18*k+.16*sin(PI*E(10.6,11.8));
+    hand(A,1,-.136,.29+.26*offer,.081+.11*offer,bend+W(2.9,4,9.3,10.6)*(1-bend));
+    hand(M,0,.13,.389,.19,take); const meet=V(-.005,.213,.082);
+    A.obj.position.x-=.036*offer; M.obj.position.x+=.038*take;
+    A.holdHand(-1,meet,offer); M.holdHand(1,meet,take);
+    const g=palm(A,1), m=palm(M,0);
+    stem.position.copy(V(.318,.043,.027)).lerp(g,E(2,2.4)).lerp(m,E(8.1,8.8)); stem.rotation.z=.5*(1-walk)-.27*walk; stem.scale.setScalar(Math.max(.001,1-E(12.6,13.5)));
+    break; }
+  case 4:{
+    const u=5*THREE.MathUtils.clamp((t-1.4)/7.6,0,1), n=Math.floor(u), v=u-n, air=4*v*(1-v), up=W(.4,1.4,9,9.8);
+    A.obj.position.set(.17-.034*cos(PI*u),.01+.09*air,-.45+.18*u); A.obj.rotation.y=0;
+    A.r.legs[1].rotation.x=-.38*up; A.r.knees[1].rotation.x=1.44*up; A.r.head.rotation.x=.26*up;
+    for(const i of [0,1]) hand(A,i,(i?-1:1)*.309,.442+.08*air,.03,up);
+    if(t>9.8) clap(A,t*9); M.obj.rotation.y=1.12-.65*u/5; clap(M,9*t); squares.forEach((s,i)=>s.scale.y=i===n?1.7:1);
+    break; }
+  case 10:{   /* 木星旅行（草地音樂會 mode 6）：原本繞市長的木星飛到掌心、去繞 Avery、再回軌道。
+              遊戲版：起點、終點接的是遊戲裡木星原本的軌道（同一個角度、同樣每秒 2.1），光尾用遊戲原本的光尾。 */
+    const J=M.out.jupiter, jup=J.jup, par=jup.parent, tau=2*PI;
+    M.obj.position.x=-.274; A.obj.position.x=.26; M.r.body.position.y=0;
+    const up=W(.72,2.94,18.26,19.62); hand(M,0,.236,.538,.112,up);
+    const center=palm(M,0).add(V(.018,.069,.022));
+    M.apply(); par.updateWorldMatrix(true,false);
+    const orbit=u=>stage.worldToLocal(par.localToWorld(V(...J.at(J.a0+2.1*u,J.t0+u))));
+    const palmLoop=u=>{ const f=(u-3.6)/2.6, a=-PI/2+tau*(f+f*f-f*f*f); return center.clone().add(V(.042*cos(a),.009*sin(a*2),.039*sin(a))); };
+    const around=u=>{ const a=PI+tau*(u-9)/3; return V(.26+.206*cos(a),.288+.044*sin(a+.34)+.013*sin(2*a),.194*sin(a)); };
+    const rest=u=>center.clone().add(V(0,-.012+.003*cos((u-16.6)*3.7),0));
+    const flight=time=>{
+      function join(a,b,f,g){ const x=(time-a)/(b-a),y=1-x; const vel=(cv,u)=>cv(u+.001).sub(cv(u-.001)).multiplyScalar((b-a)*500);
+        return f(a).multiplyScalar(y*y*(1+2*x)).addScaledVector(g(b),x*x*(3-2*x)).addScaledVector(vel(f,a),x*y*y).addScaledVector(vel(g,b),-x*x*y); }
+      if(time<2.1) return orbit(time); if(time<3.6) return join(2.1,3.6,orbit,palmLoop); if(time<6.2) return palmLoop(time);
+      if(time<7.6) return palmLoop(6.2); if(time<9) return join(7.6,9,()=>palmLoop(6.2),around); if(time<15) return around(time);
+      if(time<16.6) return join(15,16.6,around,rest); if(time<17.65) return rest(time); if(time<18.7) return join(17.65,18.7,rest,orbit); return orbit(time);
+    };
+    const pt=flight(t), toPar=v=>par.worldToLocal(stage.localToWorld(v.clone()));
+    jup.position.copy(toPar(pt));
+    J.orbit.tick(2.1*t,t,(a,u)=>toPar(flight(t+(a-2.1*t)/2.1)).toArray());
+    const watch=W(.5,2.6,18.1,19.78);
+    M.r.head.rotation.y=watch*(.75+.36*W(7.65,9.1,14.9,16.4));
+    M.r.head.rotation.x=watch*(.084-(pt.y-.32)*.96)+.29*sin(PI*E(6.37,7.44));
+    const joy=W(8.15,8.97,15.23,16.12);
+    A.r.head.rotation.y=-.65*watch*(1-joy)+.79*joy*cos(PI+(t-9)*PI*2/3);
+    A.r.head.rotation.x=watch*(-.21+.14*joy+.12*joy*sin((t-9)*PI*2/3));
+    for(const at of [9.15,11.19,13.27]) if(t>=at&&t<at+1.4) jump(A,at);
+    const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
+    for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);
+    break; }
+  case 11:{   /* 畫市民廣場（草地音樂會「畫八大行星」mode 2，畫架打直、畫廣場尖塔） */
+    const {stand,brush,paint,planets}=props.easel;
+    stand.scale.setScalar(W(.57,.92,23.55,23.95));
+    const work=W(1.48,2.39,18.47,19.86), applause=W(19.48,19.93,21.53,21.96);
+    const q=Math.max(0,Math.min(8,(t-2.4)/2)), i=Math.min(7,Math.floor(q)), u=q-i;
+    paint(q);
+    const [x,y,r]=planets[i], next=planets[Math.min(7,i+1)], shift=ease(.84,1,u), radius=r*.78*ease(0,.85,u);
+    const px=(x+radius*cos(4*PI*u))*(1-shift)+shift*next[0], py=(y+radius*sin(4*PI*u))*(1-shift)+shift*next[1];
+    const tip=V((px-330)*.354/900,.347+(.5-py/900)*.354,-.069);
+    const travel=(x+(next[0]-x)*ease(.6,1,u)-150)*.354/900, stride=.36*sin(travel*PI*18)*work;
+    M.obj.position.set(-.35+work*(.099+travel),.006*Math.abs(stride),.084); A.obj.position.x=.354;
+    M.obj.rotation.y=1.11+work*.1; A.obj.rotation.y=-.92;
+    const back=E(18.47,19.86), step=.37*sin(4*PI*back);
+    M.obj.position.y+=.012*Math.abs(step);
+    M.r.legs[0].rotation.x=stride+step; M.r.legs[1].rotation.x=-stride-step;
+    const admire=W(19.05,19.8,22.35,22.98);
+    M.r.head.rotation.z=-.119*W(19.45,20.14,20.6,21.22);
+    M.r.head.rotation.y=.74*work+admire*(.57+.18*sin(3.22*(t-19.76))); A.r.head.rotation.y=-.43*k+.57*applause;
+    M.r.head.rotation.x=(.29-tip.y)*2*work+.31*sin(PI*E(20.43,21.36))+.19*sin(PI*E(21.47,22.32))-.046*admire;
+    const shoulder=world(M.r.rigs[0].arm), axis=tip.clone().sub(shoulder), dist=axis.length(); axis.normalize();
+    const offset=V(0,-1,0).addScaledVector(axis,axis.y).normalize();
+    const along=(dist*dist+.121**2-.119**2)/(2*dist);
+    const grip=tip.clone().addScaledVector(axis,-along).addScaledVector(offset,Math.sqrt(Math.max(0,.121**2-along**2)));
+    M.holdHand(1,grip,work);
+    brush.position.copy(palm(M,0)); brush.visible=t>1.63&&t<19.19;
+    brush.quaternion.setFromUnitVectors(V(0,1,0),tip.clone().sub(brush.position).normalize());
+    beat(A,applause,PI*4*(t-19));
+    if(t<1.4||t>=23) for(const p of [M,A]) jump(p,t<1.4?0:23);
+    break; }
+  case 12:{   /* 牽手繞廣場散步一圈（舞台原點＝廣場中心） */
+    const G=props.walk, u=walkU(t), th=G.th0+2*PI*u, edge=Math.min(1,u/.1,(1-u)/.1), rr=G.R0+(G.Rw-G.R0)*edge*edge*(3-2*edge);
+    const cx=rr*cos(th), cz=rr*sin(th), psi=Math.atan2(-sin(th),cos(th));
+    const joined=E(.3,1.3)-E(D-1.3,D-.5), turn=E(.15,1.5), walking=E(PW.a,PW.a+1.2)-E(PW.b-1.2,PW.b), face=E(D-3.4,D-2.6);
+    const step=sin(u*2*PI*G.Rw*25/.56);
+    const meet=W(.3,.9,1.6,2.2)+W(12,12.7,14,14.6)+W(30,30.7,32,32.6)+face, sculpt=W(21,21.8,23.8,24.6);
+    for(const [j,p] of [M,A].entries()){
+      const sign=j?-1:1, h=angTo(G.yaw[j],psi,turn), sx=cos(h), sz=-sin(h);
+      p.obj.position.set(cx-sign*(.137-.02*face)*sx,0,cz-sign*(.137-.02*face)*sz); p.obj.rotation.y=h+sign*.45*face;
+      p.r.head.rotation.set((j?-.19:.19)*meet-.32*sculpt+.03*walking*sin(2*step),sign*1.04*meet-(j?.7:.95)*sculpt,sign*.07*meet);
+      const swing=.35*walking*step, z=.024+.055*swing, y=.186+.014*swing*swing+.01*face;
+      p.holdHand(sign,V(cx+z*sin(h),y,cz+z*cos(h)),joined);
+    }
+    break; }
+  default:
+    for(const [j,p] of [M,A].entries()){
+      const sign=j?-1:1, h=p.r.head;
+      if(mode<=6){ h.rotation.y=sign*.76*k; h.rotation.x=(j?-.18:.18)*k+(mode===6?.27*k*(1-cos(4*PI*E(.55,2.4)))/2:0); h.rotation.z=sign*.09*k; }
+      if(mode===7){
+        const {body,legs}=p.r, waist=.315, wave=4*PI*(t-.09*j)/D, a=(j?.122:.106)*sin(wave)*k;
+        body.rotation.z=a; body.position.set(waist*sin(a),waist*(1-cos(a)),0);
+        legs.forEach((leg,i)=>{ leg.position.copy(p.hips[i]).sub(body.position).applyAxisAngle(V(0,0,1),-a); leg.rotation.z=-a; });
+        h.rotation.z=.038*k*sin(wave-.43)-.52*a;
+      }
+      if(mode===8) clap(p,6*PI*t/D);
+      if(mode===9){
+        const joined=E(.18,1.1), swing=sin(2*PI*(t-1.08)/1.32)*W(1.05,1.41,2.39,2.88), look=E(2.52+.12*j,3.21+.12*j);
+        p.obj.rotation.y=sign*.09; p.obj.position.x=-sign*(.164-.027*E(0,.85));
+        h.rotation.set((j?-.19:.19)*look,sign*1.04*look,sign*.068*E(3.13,3.65));
+        p.holdHand(sign,V(0,.186+.014*swing*swing,.024+.055*swing),joined);
+      }
+    }
+  }
+}
