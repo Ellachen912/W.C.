@@ -86,8 +86,8 @@ function placed(t,lv,st){
 }
 /* 12-17 23:29 家長：花園小劇場的動作「先修好、放進真正的場景看」，還不進排程 → actionOnly（只有測試網址 ?vipgo=組名 會去做）。
    之後再照區塊決定哪裡可以用哪些。 */
-const WISH_AT={hall:[5]};   // 噴泉許願放哪裡（建築: 等級）
-const FOUNTAIN={ mayor:{2:[0,2.0,.5,.245],3:[0,2.0,.62,.245],4:[0,2.0,.7,.245],5:[0,2.0,.8,.245]}, hall:{5:[0,1.72,.68,.262]} };   // 噴泉中心 x,z、半徑、水面高（mayor.js fountain、buildings.js grandFountain）
+const WISH_AT={hall:[4,5]};   // 噴泉許願放哪裡（建築: 等級）
+const FOUNTAIN={ mayor:{2:[0,2.0,.5,.245],3:[0,2.0,.62,.245],4:[0,2.0,.7,.245],5:[0,2.0,.8,.245]}, hall:{4:[0,1.8,.42,.215],5:[0,1.72,.68,.262]} };   // 12-18 19:09 家長：Lv4 小噴泉也要許願（buildings.js smallFountain：中心 0,1.8、半徑 .42、水面 .215）   // 噴泉中心 x,z、半徑、水面高（mayor.js fountain、buildings.js grandFountain）
 function pairTests(t,lv,st){
   const out={}, test=(_,stay,sec)=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,in:[],out:[],sec:[sec,sec],stay});
   if(t==='mayor'||t==='hall'||t==='plaza'){   // 測試組（只能用 ?vipgo=t_動作名 叫出來）

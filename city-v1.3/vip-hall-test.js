@@ -22,8 +22,8 @@ let base=null;   // 測試頁換動作時把上一次留下的道具（杯子、
 /* 和 visits/stations.js 一樣 */
 const D=.45;
 const ST={1:{A:[-1.35,2.35],B:[1.15,1.15]},2:{A:[-1.4,2.6],B:[1.2,.85]},3:{A:[-1.35,2.45],B:[1.15,1.3]},4:{A:[-1.62,1.65],B:[1.17,1.65]},5:{A:[-.95,2.98],B:[.95,2.85]}};
-const FOUNT={5:[0,1.72,.68,.262]};
-const ACTS={flower:{label:'撿花送市長',kind:'一般・1.5 倍'},jupiter:{label:'木星旅行',kind:'一般・1.5 倍'},wish:{label:'噴泉許願',kind:'特殊・Lv5・1.25 倍'},
+const FOUNT={4:[0,1.8,.42,.215],5:[0,1.72,.68,.262]};
+const ACTS={flower:{label:'撿花送市長',kind:'一般・1.5 倍'},jupiter:{label:'木星旅行',kind:'一般・1.5 倍'},wish:{label:'噴泉許願',kind:'特殊・Lv4、5・1.25 倍'},
   sit:{label:'坐長椅',kind:'長椅組・Lv2、3、5'},snack:{label:'長凳點心',kind:'長椅組・Lv2、3、5・1.25 倍'}};
 /* 長椅組（和 visits/hall.js 的 benchVisit 一樣：西邊長椅、兩個坐位、坐位高 .21、站起來先往前挪） */
 const BENCH={2:[-1.2,1.95,0],3:[-1.1,1.75,0],5:[-1.55,2.2,.35]};
@@ -38,14 +38,14 @@ function groundAt(x,z){ lot.updateMatrixWorld(true); ray.set(new THREE.Vector3(x
 function buildLot(){ if(!base) base=new Set(scene.children); for(const c of [...scene.children]) if(!base.has(c)) scene.remove(c); if(lot) scene.remove(lot); L.anims.length=0; lot=new THREE.Group(); scene.add(lot); L.setRoot(lot); L.hexPad('#a9d98a',.42,.004,-.005); BUILDINGS.hall.levels.find(l=>l.lv===lv).fn(); }
 function plan(){
   if(isBench()) return {dur:SIT_END()+1.2,per:benchSeats(...BENCH[lv])};
-  if(key==='wish'){ const [fx,fz,r,wy]=FOUNT[5], d=r+.3; return {dur:PAIR_DUR.wish,per:[-1,1].map(sx=>({at:[fx+sx*.188,fz+d],face:[fx,fz],coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}))}; }
+  if(key==='wish'){ const [fx,fz,r,wy]=FOUNT[lv], d=r+.3; return {dur:PAIR_DUR.wish,per:[-1,1].map(sx=>({at:[fx+sx*.188,fz+d],face:[fx,fz],coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}))}; }
   const m=ST[lv][sta], C=[m[0]+D/2,m[1]], s=pairStart(key), pt=q=>[C[0]+q[0],C[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {dur:PAIR_DUR[key],per:[s.m,s.a].map(q=>({at:pt(q),face:f(q)}))};
 }
 function showMarks(){ if(marks) scene.remove(marks); marks=new THREE.Group(); scene.add(marks);
   for(const [n,m] of Object.entries(ST[lv])) for(const [i,x] of [[0,m[0]],[1,m[0]+D]]){ const g=new THREE.Mesh(new THREE.RingGeometry(.05,.068,28),new THREE.MeshBasicMaterial({color:i?0xff5d8f:0x2f7de1,transparent:true,opacity:n===sta&&key!=='wish'?.95:.4,side:2})); g.rotation.x=-Math.PI/2; g.position.set(x,groundAt(x,m[1])+.006,m[1]); marks.add(g); } }
 function build(){
-  if(key==='wish'&&lv!==5) lv=5;
+  if(key==='wish'&&!FOUNT[lv]) lv=5;
   if(isBench()&&!BENCH[lv]) lv=5;
   buildLot(); cur=plan(); showMarks();
   for(const p of [M,A]) if(p) scene.remove(p.obj);
@@ -54,7 +54,7 @@ function build(){
   [M,A].forEach((p,i)=>{ const s=cur.per[i]; p.obj.position.set(s.at[0],groundAt(s.at[0],s.at[1]),s.at[1]); p.obj.rotation.y=Math.atan2(s.face[0]-s.at[0],s.face[1]-s.at[1]); p.anim(1/30,{walk:false,ph:0}); });
   t=0; frame(); $('#seek').max=cur.dur;
   document.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===key));
-  document.querySelectorAll('[data-l]').forEach(b=>{ b.classList.toggle('on',+b.dataset.l===lv); b.disabled=(key==='wish'&&+b.dataset.l!==5)||(isBench()&&!BENCH[+b.dataset.l]); });
+  document.querySelectorAll('[data-l]').forEach(b=>{ b.classList.toggle('on',+b.dataset.l===lv); b.disabled=(key==='wish'&&!FOUNT[+b.dataset.l])||(isBench()&&!BENCH[+b.dataset.l]); });
   document.querySelectorAll('[data-s]').forEach(b=>{ b.classList.toggle('on',b.dataset.s===sta); b.disabled=key==='wish'||isBench(); });
   $('#title').textContent='市政廳 Lv'+lv+'・'+ACTS[key].label+(key==='wish'||isBench()?'':'（站點 '+sta+'）');
 }
