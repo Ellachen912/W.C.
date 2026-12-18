@@ -26,7 +26,7 @@ const v6=(m,a,mf,af)=>({m:{at:[ST.A[0],ST.A[1]],act:m,face:mf},a:{at:[ST.A[0]+D,
 const pair=act=>{ const s=pairStart(act), pt=q=>[C[0]+q[0],C[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur:PAIR_DUR[act]}; };
 const ACTS={
-  feed:{label:'餵鳥',kind:'一般',...v6('clapWatch','feedBird',[ST.A[0]+D,ST.A[1]],[ST.A[0]+D,ST.A[1]+1])},
+  feed:{label:'餵鳥',kind:'一般',...v6('feedHelp','feedBird',[ST.A[0]+D,ST.A[1]],[ST.A[0]+D,ST.A[1]+1])},
   bubbles:{label:'吹泡泡',kind:'一般',...pair('bubbles')},
   flower:{label:'撿花送市長',kind:'一般',...pair('flower')},
   jupiter:{label:'木星旅行',kind:'一般',...pair('jupiter')},
@@ -63,7 +63,7 @@ $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.ta
 build('paint');
 const clock=new THREE.Clock();
 gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&t<cur.dur+1.5) step(dt); $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur+' s'; ctl.update(); gl.render(scene,cam); });
-window.__pl={seek,build,cam,ctl,get t(){return t},
+window.__pl={seek,build,cam,ctl,get t(){return t},get M(){return M},get A(){return A},
   follow(yaw,dist=1.5,h=.9){ const m=M.obj.children[0].getWorldPosition(new THREE.Vector3()), a=A.obj.children[0].getWorldPosition(new THREE.Vector3()), c=m.clone().add(a).multiplyScalar(.5);
     if(yaw==='front'){ const sx=a.x-m.x, sz=a.z-m.z; yaw=Math.atan2(-sz,sx)+.5; }
     ctl.target.set(c.x,.3,c.z); cam.position.set(c.x+dist*Math.sin(yaw),h,c.z+dist*Math.cos(yaw)); ctl.update(); }};   // 測試用：鏡頭跟著兩人

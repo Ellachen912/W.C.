@@ -1,4 +1,4 @@
 // Stable public entry point; approved character geometry lives in separate modules.
-export { VSCALE } from './vip_common.js?v=pair6';
-export { makeMayor } from './vip_mayor.js?v=pair6';
-export { makeAvery } from './vip_avery.js?v=pair6';
+export { VSCALE } from './vip_common.js?v=pair7';
+export { makeMayor } from './vip_mayor.js?v=pair7';
+export { makeAvery } from './vip_avery.js?v=pair7';

@@ -2,11 +2,11 @@
    只有市長、Avery 會去的區塊有站點：市民廣場、市政廳、市長的家、音樂廳＋美術館＋海生館、動物園＋恐龍館、公園、美食區八間店。
    每棟兩個站點 A、B，每次隨機擇一，兩人站在同一個站點（第 0 個位置市長、第 1 個 Avery）。座標照平面圖 artifact「市長與 Avery 一般動作站點平面圖（待確認）」。
    動作：
-     vipFeed 餵鳥（一般，每個站點都有）：Avery 餵鳥，市長站著拍手看 Avery。
+     vipFeed 餵鳥（一般，每個站點都有）：Avery 餵鳥，市長幫她拿飼料袋（12-18 家長改，原本站著拍手）。
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair6';
+import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair7';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -45,7 +45,7 @@ function groupsFor(t,lv){
   const g={};
   /* 每次讀 groups 都重新抽 A／B（同一次排程裡市長和 Avery 拿到的是同一個物件，所以會站同一個站點） */
   { const p=pick(st), front=[p.m[0]+.2,p.m[1]+1];
-    g.vipFeed={...base(),door:p.door,stay:[one(p.m,'clapWatch',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+    g.vipFeed={...base(),door:p.door,stay:[one(p.m,'feedHelp',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   if(SPECIAL_HERE.has(t)){
     { const p=pick(st); g.vipHula={...base(),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
     { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }

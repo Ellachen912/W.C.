@@ -27,7 +27,7 @@ export const FAMILIES=['dog'];
    動作放到哪裡（visits/stations.js 等路線檔）都不用再寫分類，排程自動查這張表；要改分類就改這裡，動作庫 README 的清單照抄這張表。
    新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
 export const ACT_POOL={
-  feedBird:'general', bubbles:'general', flower:'general', jupiter:'general',
+  feedBird:'general', feedHelp:'general', bubbles:'general',   // feedHelp：餵鳥時市長拿飼料袋（12-18） flower:'general', jupiter:'general',
   hula:'special', batSwing:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special', plazaWalk:'special',
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
 };
@@ -94,4 +94,4 @@ export function needsBridge(G,acts){
   return true;
 }
 /* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */
-export const CLAPPED=new Set(['feedBird','batSwing','clapWatch','clap']);
+export const CLAPPED=new Set(['batSwing','clapWatch','clap']);   // 12-18 餵鳥市長改拿飼料袋、不拍手了

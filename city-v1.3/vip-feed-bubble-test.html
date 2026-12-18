@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winston City 餵鳥、吹泡泡（市長新動作測試）</title>
+<meta name="claude:search" content="三維測試頁：在遊戲的市民廣場，Avery 餵鳥時市長幫她拿可愛的兔子飼料袋、指著小鳥、揮手再見；Avery 吹泡泡時市長追著泡泡用兩手拍破。可暫停、重播、慢動作、拖進度條。">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#fdf9ee;color:#1f3a33;font:16px/1.4 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+body{display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+header{padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:18px}header small{display:block;letter-spacing:.2em;font-size:11px}
+button{font:inherit;font-size:14px;border:0;border-radius:14px;padding:7px 8px;background:#eee8da;color:#1f3a33}button.on{background:#1f6a56;color:#fff}
+#acts button small{display:block;font-size:11px;opacity:.75}
+main{flex:1;min-height:250px;position:relative}main canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.panel{padding:8px 12px 14px;display:grid;gap:7px}#acts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+input[type=range]{width:100%}.t{display:flex;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:14px}
+</style></head><body>
+<header><div><small>WINSTON CITY · 市民廣場</small><h1 id="title">餵鳥</h1></div><button id="reset">鏡頭復位</button></header>
+<main></main>
+<div class="panel"><div id="acts"></div>
+<input id="seek" type="range" min="0" max="26" step="0.05" value="0">
+<div class="t"><button id="play">暫停</button><button id="again">重播</button><button id="slow">慢動作</button><span id="time" style="margin-left:auto">0.0 s</span></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./vip-feed-bubble-test.js"></script>
+</body></html>
