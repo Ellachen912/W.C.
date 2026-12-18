@@ -63,6 +63,11 @@ $('#slow').onclick=()=>$('#slow').classList.toggle('on',slow=!slow);
 $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.target.value); };
 build();
 const clock=new THREE.Clock();
-gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&t<cur.dur+1.5) step(dt); else for(const f of L.anims) f(t,dt);
-  $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur+' s'; ctl.update(); gl.render(scene,cam); });
+let fps=0, fpsN=0, fpsT=0, speed=1;   // speed：家長比較快慢用（1、1.25、1.5、2 倍）
+for(const v of [1,1.25,1.5,2]){ const b=document.createElement('button'); b.textContent=v+' 倍'; b.dataset.sp=v; b.onclick=()=>{ speed=v; document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',+x.dataset.sp===v)); }; $('#sps').append(b); }
+document.querySelector('[data-sp="1"]').classList.add('on');
+gl.setAnimationLoop(()=>{ const raw=clock.getDelta(); fpsN++; fpsT+=raw; if(fpsT>1){ fps=Math.round(fpsN/fpsT); fpsN=0; fpsT=0; }
+  /* 12-18 家長覺得動作很慢 → 測試頁照真實時間播（原本每格最多算 0.05 秒，手機一秒畫不到 20 格時，動作會被拉長）；一格超過 0.1 秒才分兩步算 */
+  let dt=raw*(slow?.35:1)*speed; if(!paused&&t<cur.dur+1.5){ while(dt>.1){ step(.05); dt-=.05; } step(dt); } else for(const f of L.anims) f(t,dt);
+  $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur+' s　每秒 '+fps+' 格'; ctl.update(); gl.render(scene,cam); });
 window.__ht={seek,build,cam,ctl,set(k,l,s){ key=k; lv=l; sta=s; build(); },get t(){return t}};
