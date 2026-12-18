@@ -3,7 +3,7 @@
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
 import { activeFestival } from '../festival.js?v=1ef';
 
-function benchVisit(x,z,yaw){
+function benchVisit(x,z,yaw,pair='hall-west-bench',doorX=-.20){
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
   const seats=[-.14,.14].map(offset=>[x+Math.cos(yaw)*offset,z-fx*offset]);
   const approach=seats.map(([sx,sz])=>[sx+fx*.45,sz+fz*.45]);
@@ -11,8 +11,8 @@ function benchVisit(x,z,yaw){
     [[approach[0][0]*.55,3.35],approach[0]],
     [[(approach[1][0]-.2)/2,(approach[1][1]+3.25)/2],approach[1]],
   ];
-  return {who:['市長','Avery'],max:2,door:[-.20,3.42],in:[],out:[],bench:true,   // 12-18 家長：長椅組（特殊；開始了就整組做完才走）
-    stay:seats.map(([sx,sz],i)=>({at:[sx,sz],seat:.21,act:'sit',pair:'hall-west-bench',
+  return {who:['市長','Avery'],max:2,door:[doorX,3.42],in:[],out:[],bench:true,   // 12-18 家長：長椅組（特殊；開始了就整組做完才走）
+    stay:seats.map(([sx,sz],i)=>({at:[sx,sz],seat:.21,act:'sit',pair,
       face:[sx+fx,sz+fz],stand:approach[i],go:lead[i],sec:[10,10]}))};
 }
 
@@ -56,7 +56,9 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   const withCny=g=>activeFestival()==='cny'?{...g,...cny}:g;
   if (!bench) return { get groups() { return withCny(groups); } };
   const { vipBench, ...outdoor } = groups;
-  return { get groups() { return withCny(hallChristmasActive() ? outdoor : groups); } };
+  /* 12-18 18:20 家長：「不是還有右邊的長椅嗎？」→ 聖誕期間左邊長椅換成聖誕樹，Lv2、3 改用右邊（東邊）長椅做長椅組；Lv5 聖誕期間兩張都拿掉，沒有長椅組 */
+  const east=lv<5?{...outdoor,vipBench:benchVisit(-bench[0],bench[1],-bench[2],'hall-east-bench',.20)}:outdoor;
+  return { get groups() { return withCny(hallChristmasActive() ? east : groups); } };
 }
 
 export default {t:'hall',lv:{

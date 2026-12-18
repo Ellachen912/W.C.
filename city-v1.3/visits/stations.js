@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair13';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair19';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -86,8 +86,8 @@ function placed(t,lv,st){
 }
 /* 12-17 23:29 家長：花園小劇場的動作「先修好、放進真正的場景看」，還不進排程 → actionOnly（只有測試網址 ?vipgo=組名 會去做）。
    之後再照區塊決定哪裡可以用哪些。 */
-const WISH_AT={hall:[5]};   // 噴泉許願放哪裡（建築: 等級）
-const FOUNTAIN={ mayor:{2:[0,2.0,.5,.245],3:[0,2.0,.62,.245],4:[0,2.0,.7,.245],5:[0,2.0,.8,.245]}, hall:{5:[0,1.72,.68,.262]} };   // 噴泉中心 x,z、半徑、水面高（mayor.js fountain、buildings.js grandFountain）
+const WISH_AT={hall:[4,5]};   // 噴泉許願放哪裡（建築: 等級）
+const FOUNTAIN={ mayor:{2:[0,2.0,.5,.245],3:[0,2.0,.62,.245],4:[0,2.0,.7,.245],5:[0,2.0,.8,.245]}, hall:{4:[0,1.8,.42,.215],5:[0,1.72,.68,.262]} };   // 12-18 19:09 家長：Lv4 小噴泉也要許願（buildings.js smallFountain：中心 0,1.8、半徑 .42、水面 .215）   // 噴泉中心 x,z、半徑、水面高（mayor.js fountain、buildings.js grandFountain）
 function pairTests(t,lv,st){
   const out={}, test=(_,stay,sec)=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,in:[],out:[],sec:[sec,sec],stay});
   if(t==='mayor'||t==='hall'||t==='plaza'){   // 測試組（只能用 ?vipgo=t_動作名 叫出來）
