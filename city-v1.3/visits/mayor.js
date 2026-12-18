@@ -63,9 +63,9 @@ const courtyardGroups=lv=>{
 const withYard=(lv,base)=>({ get groups(){
   const out={...base.groups,...courtyardGroups(lv),...(lv>=3&&window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
   if(activeFestival()==='xmas'&&lv>=3) delete out.vipHome;   /* 家長 12-16：聖誕期間市長、Avery 來這裡就玩鞦韆／麋鹿／薑餅人，不進屋裡（看不到） */
-  /* 12-18 23:16 家長：聖誕節、春節（元宵同一個新春庭院）Lv3 起，市長的家只剩節慶動作：一般、特殊、接續動作都不要（站點也取消，見 visits/stations.js FEST_ST） */
+  /* 12-18 23:16 家長：聖誕節、春節（元宵同一個新春庭院）Lv3 起，市長的家站點取消（見 visits/stations.js FEST_ST），院子裡只剩節慶動作（接續動作照常，23:20 家長）；進屋休息、Avery 等門、望遠鏡照留（聖誕不進屋是 12-16 的決定，見上一行） */
   if(['xmas','cny','lantern'].includes(activeFestival())&&lv>=3){
-    for(const k of Object.keys(out)){ const G=out[k]; if(k==='mail') continue; if(G.pool!=='festival'){ delete out[k]; continue; } out[k]={...G,noBridge:true}; }
+    for(const k of Object.keys(out)){ const G=out[k]; if(['mail','vipHome','averyDoor','yardScope'].includes(k)) continue; if(G.pool!=='festival') delete out[k]; }   // 23:20 家長：進屋休息、Avery 等門、望遠鏡照留
   }
   return out;
 } });
