@@ -27,7 +27,8 @@ export const FAMILIES=['dog'];
    動作放到哪裡（visits/stations.js 等路線檔）都不用再寫分類，排程自動查這張表；要改分類就改這裡，動作庫 README 的清單照抄這張表。
    新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
 export const ACT_POOL={
-  feedBird:'general', feedHelp:'general', bubbles:'general',   // feedHelp：餵鳥時市長拿飼料袋（12-18） flower:'general', jupiter:'general',
+  feedBird:'general', feedHelp:'general', bubbles:'general',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
+  flower:'general', jupiter:'general',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
   hula:'special', batSwing:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special', plazaWalk:'special',
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
 };
