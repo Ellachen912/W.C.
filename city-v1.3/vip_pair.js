@@ -14,9 +14,9 @@ const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.
 const RAW_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50};   // 原版長度
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
-   撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 1.5 倍（每跳 1.5→1 秒）、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.5 倍（26→17.3 秒）；
+   撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 1.5 倍（每跳 1.5→1 秒）、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.25 倍（26→20.8 秒，家長要畫畫稍微慢一點）；
    噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（坐著吃，20→16 秒）；接續動作 3～4 秒不變。 */
-export const PAIR_SPEED={flower:1.5,hop:1.5,jupiter:1.5,paintPlaza:1.5,wish:1.25,benchSnack:1.25};
+export const PAIR_SPEED={flower:1.5,hop:1.5,jupiter:1.5,paintPlaza:1.25,wish:1.25,benchSnack:1.25};   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
 export const PAIR_DUR=Object.fromEntries(Object.entries(RAW_DUR).map(([k,v])=>[k,+(v/(PAIR_SPEED[k]||1)).toFixed(1)]));   // 遊戲裡實際的秒數（排程用）
 export const BENCH_SNACK_SEC=+(1+15.52/PAIR_SPEED.benchSnack).toFixed(1);   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
 export const PAIR_ACTS=new Set(Object.keys(RAW_DUR));
