@@ -15,7 +15,7 @@ import { festivalLines } from './festival_talk.js?v=xt1';   /* 12-09 節慶：�
 import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
 import { seenKeys } from './vip_plan.js?v=plan52';
-import { createVisits } from './visit.js?v=pair27';   /* 11-27 A-0：人物進建築 */
+import { createVisits } from './visit.js?v=pair28';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -328,8 +328,8 @@ export function initLife(ctx){
   const marketHex=h=>{ if(!h) return false; const B=curB(); return Object.keys(B).some(p=>B[p].t==='market'&&String(p).slice(0,7)===h.id); };
   function addPerson(P,opt){ root.add(P.obj); P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=false; });   /* 家長 11-25 23:10：會動的東西影子會閃 → 小人、車子都不投影子 */ const w=new Walker(P,WALK,opt); P.w=w; people.push(P); walkers.push(w); return w; }
   window.__wcPeople=()=>people;   /* 市長的家的貓狗用：附近有人就讓開 */
-  try{ const M=makeMayor(); M.tag=tagOf('市長'); mayor=addPerson(M,{speed:.28,anchor:hexAnchor('hall'),rad:6,scale:.56}); mayor.trail=[]; }catch(e){ console.warn('mayor',e); }
-  try{ const A=makeAvery(); avery=addPerson(A,{speed:.25,anchor:hexAnchor('mayor'),rad:5,scale:.45,out:.12,avoid:marketHex}); avery.mode='home'; avery.modeT=20+Math.random()*15; }catch(e){ console.warn('avery',e); }
+  try{ const M=makeMayor(); M.tag=tagOf('市長'); mayor=addPerson(M,{speed:.20,anchor:hexAnchor('hall'),rad:6,scale:.56}); mayor.trail=[]; }catch(e){ console.warn('mayor',e); }
+  try{ const A=makeAvery(); avery=addPerson(A,{speed:.18,anchor:hexAnchor('mayor'),rad:5,scale:.45,out:.12,avoid:marketHex}); avery.mode='home'; avery.modeT=20+Math.random()*15; }catch(e){ console.warn('avery',e); }
   /* 12-05 家長：市長常常點不到 → ①點人的隱形方塊放大（市長、Avery）②頭上的「市長」名牌也可以點 */
   for(const w of [mayor,avery]) if(w&&w.P.hit) w.P.hit.scale.set(2.4,1.5,2.4);
   if(mayor&&mayor.P.tag){ const t=mayor.P.tag; t.classList.add('tapme'); t.addEventListener('pointerdown',e=>e.stopPropagation()); t.addEventListener('pointerup',e=>{ e.stopPropagation(); if(mayor.P.obj.visible&&window.__wcTapPerson) window.__wcTapPerson(talk(mayor.P)); }); }
@@ -748,7 +748,7 @@ export function initLife(ctx){
     VIS.update(dt); VIS.social(dt,raining,farView); VIS.faceTick(dt); VIS.refresh(ver());
     lanternRequestTick(); vipBedtime(dt); prepareHandWalk();
     VIS.afterReset();
-    for(const w of walkers){ if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else w.update(dt,raining); }
+    for(const w of walkers){ if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else if(w===mayor&&avery&&avery.mode==='follow') w.update(dt,raining,avery.speed); else w.update(dt,raining); }
     VIS.afterWalkers(dt);   /* 12-17 春節：市長發紅包給小朋友（手、紅包在人物動作之後才擺） */
     globalThis.__wcAfterWalkers?.(dt);   /* 12-17 元宵吃湯圓：手和碗要在人物動作更新之後才擺 */
     if(mayor&&avery){ visitTick(dt); if(!paused){ startPlace(dt); vipStats(dt); strollTick(dt); tripTick(dt); soloTick(dt); if(!handWalk||handWalk.joined) duoTick(dt,raining); } }
@@ -764,7 +764,7 @@ export function initLife(ctx){
         const tr=mayor.trail; let remaining=.8, k=tr.length-1, q=tr[k];
         while(k>0){const u=tr[k],v=tr[k-1],len=Math.hypot(u.x-v.x,u.z-v.z); if(len>=remaining&&len>0){const f=remaining/len;q={x:u.x+(v.x-u.x)*f,y:u.y+(v.y-u.y)*f,z:u.z+(v.z-u.z)*f};break;} remaining-=len;q=v;k--;}
         let moved=0;
-        if(q){const dx=q.x-ap.x,dz=q.z-ap.z,dist=Math.hypot(dx,dz); const step=Math.min(dist,dt*Math.min(.65,mayor.speed+dist*2));
+        if(q){const dx=q.x-ap.x,dz=q.z-ap.z,dist=Math.hypot(dx,dz); const step=Math.min(dist,dt*avery.speed*1.15);   /* 12-18 23:33 家長：Avery 不要為了追市長走超快（破圖）；市長改用 Avery 的步速一起走 */
           if(dist>.008){ap.x+=dx/dist*step;ap.z+=dz/dist*step;moved=step;const o=avery.P.obj,yaw=Math.atan2(dx,dz),delta=yaw-o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*9));} ap.y+=(q.y-ap.y)*(1-Math.exp(-dt*10));}
         const moving=moved>dt*.025; if(moving) avery.ph+=moved*25/avery.scale; if(avery.cheer>0) avery.cheer-=dt; avery.P.anim(dt,{walk:moving,ph:avery.ph,wave:!moving&&mayor.wave>0&&!(avery.cheer>0),rain:raining,cheer:!moving&&avery.cheer>0});
         if(avery.modeT<0) finishFollow(ap); } }

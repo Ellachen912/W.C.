@@ -355,7 +355,7 @@ export function createVisits(o){
       }
     }
     if(rain&&v.phase==='go'&&!v.G.inside&&isVip(w))retreat(w);
-    v.t+=dt; const sp=w.speed*.9;
+    v.t+=dt; const sp=(isVip(w)&&v.pool&&averyW()?Math.min(w.speed,averyW().speed):w.speed)*.9;   /* 12-18 23:33 家長：市長和 Avery 一起走，用同一個步速（Avery 的） */
     if(v.bedtime&&v.phase==='go'&&v.t<0)return;
     const anim=(walk,extra={})=>{ if(walk) w.ph+=dt*w.speed*25/w.scale; P.anim(dt,{walk,ph:w.ph,wave:w.wave>0,rain,...extra}); };
     if(v.phase==='go'){
