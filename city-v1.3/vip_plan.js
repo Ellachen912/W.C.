@@ -97,6 +97,7 @@ export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OP
 /* 12-17 23:00 家長接受：動作做完要不要接「接續動作」（接續動作的姿勢由另一個 AI 做，還沒進遊戲；進來後 visit.js 在動作結束時播）。
    原則：結束時換場景或換姿勢（進出建築、上下屋頂、從椅子／鞦韆起身、散步）＝不接；結束時兩人站在原地＝要接。 */
 export function needsBridge(G,acts){
+  if(G.noBridge) return false;   // 12-18 23:16 家長：節慶時市長的家 Lv3 起不要接續動作
   if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
   if((acts||[]).some(a=>a==='sit'||a==='plazaWalk')) return false;   // 繞廣場散步＝散步，不接
   return true;

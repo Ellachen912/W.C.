@@ -43,8 +43,8 @@ const SPECIAL_HERE=new Set(['plaza','park','mayor']);   // 草裙舞、揮棒只
 const SEC=[12,12];
 
 /* 12-18 23:10 家長：市長的家在聖誕節、春節（元宵用同一個新春庭院，也照這樣）前院左邊擺了雪橇麋鹿／舞獅，擠不出站點：
-   Lv4、Lv5 節慶時不要一般動作站點（A、B 都取消）；Lv3 節慶時站點 A 改到左前角（雪橇、舞獅的前面）；Lv1、Lv2 照平常。 */
-const FEST_ST={ mayor:{3:{door:[0,3.43],A:[-2.2,2.9],goA:[[-.9,3.2],[-1.9,3.12]]},4:null,5:null} };
+   Lv3～5 節慶時不要站點（一般、特殊動作都取消，只剩節慶動作）；Lv1、Lv2 照平常。 */
+const FEST_ST={ mayor:{3:null,4:null,5:null} };   // 23:16 家長：節慶 Lv3 起只剩節慶動作，Lv3 站點也取消
 function station(t,lv){ const fe=activeFestival(); if(['xmas','cny','lantern'].includes(fe)&&FEST_ST[t]&&lv in FEST_ST[t]) return FEST_ST[t][lv];
   const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
 /* 隨機選 A 或 B；回傳 {door,in,out,m,a} */

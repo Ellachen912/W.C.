@@ -63,6 +63,10 @@ const courtyardGroups=lv=>{
 const withYard=(lv,base)=>({ get groups(){
   const out={...base.groups,...courtyardGroups(lv),...(lv>=3&&window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
   if(activeFestival()==='xmas'&&lv>=3) delete out.vipHome;   /* 家長 12-16：聖誕期間市長、Avery 來這裡就玩鞦韆／麋鹿／薑餅人，不進屋裡（看不到） */
+  /* 12-18 23:16 家長：聖誕節、春節（元宵同一個新春庭院）Lv3 起，市長的家只剩節慶動作：一般、特殊、接續動作都不要（站點也取消，見 visits/stations.js FEST_ST） */
+  if(['xmas','cny','lantern'].includes(activeFestival())&&lv>=3){
+    for(const k of Object.keys(out)){ const G=out[k]; if(k==='mail') continue; if(G.pool!=='festival'){ delete out[k]; continue; } out[k]={...G,noBridge:true}; }
+  }
   return out;
 } });
 const steps0=[[0,.31],[0,.24],[0,.12],[0,-.23]];
