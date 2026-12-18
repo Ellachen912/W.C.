@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair7';
+import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair8';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -45,7 +45,8 @@ function groupsFor(t,lv){
   const g={};
   /* 每次讀 groups 都重新抽 A／B（同一次排程裡市長和 Avery 拿到的是同一個物件，所以會站同一個站點） */
   { const p=pick(st), front=[p.m[0]+.2,p.m[1]+1];
-    g.vipFeed={...base(),door:p.door,stay:[one(p.m,'feedHelp',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+    /* 12-18 09:07 家長：餵鳥先從遊戲拿掉，交給其他 AI 重做（程式留著給對方參考：vip_v6.js 的 feedBird、feedHelp） */
+    if(false) g.vipFeed={...base(),door:p.door,stay:[one(p.m,'feedHelp',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   if(SPECIAL_HERE.has(t)){
     { const p=pick(st); g.vipHula={...base(),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
     { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
@@ -57,7 +58,8 @@ function groupsFor(t,lv){
 /* ★ 各區塊可以做哪些動作（家長 12-18 逐區決定；動作要放到哪裡改這裡）。
    餵鳥、草裙舞、揮棒在上面 groupsFor 裡（照原本）；節慶動作在各建築自己的路線檔。分類查 vip_plan.js 的 ACT_POOL。 */
 const PLACE={
-  plaza:['bubbles','flower','jupiter','hop','paintPlaza','plazaWalk'],   // 12-18 08:15 加：牽手繞廣場散步（特殊）
+  plaza:['flower','jupiter','hop','paintPlaza'],   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
+    // 12-18 08:15 加：牽手繞廣場散步（特殊）
     // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
 };
 function placed(t,lv,st){
