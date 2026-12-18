@@ -29,8 +29,18 @@ export const FAMILIES=['dog'];
 export const ACT_POOL={
   feedBird:'general', feedHelp:'general', bubbles:'general',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
   flower:'general', jupiter:'general',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
-  hula:'special', batSwing:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special', plazaWalk:'special',
+  hula:'special', batSwing:'general', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
+  sing:'general', paint8:'special',   // 12-19 01:02 家長：唱歌一般、畫八大行星特殊（都還沒放進遊戲）
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
+};
+/* ★ 誰做（家長 12-19 00:42 同意、01:02 定）：pair＝雙人（兩人一起做）、mayor＝市長單人、avery＝Avery 單人、either＝兩人都可以單獨做。
+   和上面的類別分開標。沒寫的都是雙人。程式還沒用到這張表（現在全部當雙人做）；做「各自做事」時排程照這張表挑單人動作。 */
+export const ACT_WHO={
+  batSwing:'mayor',     // 揮棒：一般、市長單人（現在遊戲裡還是 Avery 在旁邊拍手看，等「各自做事」做好再拿掉）
+  feedBird:'avery',     // 餵鳥：一般、Avery 單人（其他 AI 重做中）
+  bubbles:'solo?',      // 吹泡泡：一般、單人（誰做待家長說；其他 AI 重做中）
+  sing:'pair',          // 唱歌：一般、雙人（一人唱、另一人轉頭看著打拍子；動作庫 meadow 已經有）
+  paint8:'pair',        // 畫八大行星：特殊、雙人
 };
 /* 一組裡有表上的動作：有特殊就是特殊，否則照表（接續動作的測試組當一般） */
 export function poolOfActs(stay){ let p=null; for(const s of stay||[]){ const q=ACT_POOL[s.treat]||ACT_POOL[s.act]; if(q==='special') return 'special'; if(q) p=p||q; } return p==='bridge'?'general':p; }

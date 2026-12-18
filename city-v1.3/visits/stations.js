@@ -39,7 +39,7 @@ const S={
   boba:{1:{door:[.26,1.58],A:[-.75,1.25],B:[.95,1.25]}},
   hotpot:{1:{door:[.25,1.53],A:[-.55,1.2],B:[1.15,1.2]}},
 };
-const SPECIAL_HERE=new Set(['plaza','park','mayor']);   // 草裙舞、揮棒只在這三個地方
+const SPECIAL_HERE=new Set(['plaza','park','mayor']);   // 草裙舞只在這三個地方（揮棒 12-19 改一般，每個區塊都有）
 const SEC=[12,12];
 
 /* 12-18 23:10 家長：市長的家在聖誕節、春節（元宵用同一個新春庭院，也照這樣）前院左邊擺了雪橇麋鹿／舞獅，擠不出站點：
@@ -66,8 +66,10 @@ function groupsFor(t,lv){
     if(false) g.vipFeed={...base(),door:p.door,stay:[one(p.m,'feedHelp',p.a,[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'feedBird',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   if(SPECIAL_HERE.has(t)){
     { const p=pick(st); g.vipHula={...base(),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
-    { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   }
+  /* 12-19 01:02 家長：揮棒改一般動作 → 一般動作每個有站點的區塊都放（原本只在廣場、公園、市長的家）。
+     揮棒是市長單人；「各自做事」還沒做好前，Avery 照舊在旁邊拍手看。 */
+  { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));
   return g;
