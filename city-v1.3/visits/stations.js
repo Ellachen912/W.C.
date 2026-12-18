@@ -6,17 +6,18 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair9';
+import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair10';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
   plaza:{1:{door:[0,3.38],A:[-.8,2.2],B:[-.22,-1.6],goA:[[0,2.6]],goB:[[0,2.6],[-1.6,1.6],[-1.95,0],[-1.25,-1.45]]}},
   /* 12-18 09:58 家長：市政廳一般動作站位要調整 → 原本 A、B 擠在正門前、貼著噴泉和長椅，改到左右兩邊的空地（避開正門的路、長椅、噴泉、路燈） */
-  hall:{1:{door:[0,3.42],A:[-1.35,2.35],B:[.75,2.35],goA:[[-.7,2.95]],goB:[[.6,2.95]]},
-        2:{door:[0,3.42],A:[-1.4,2.6],B:[.75,2.6],goA:[[-.7,3.05]],goB:[[.6,3.05]]},
-        3:{door:[0,3.42],A:[-1.35,2.45],B:[.7,2.45],goA:[[-.7,3.0]],goB:[[.6,3.0]]},
-        4:{door:[0,3.42],A:[-1.45,2.45],B:[1.05,2.45],goA:[[-.7,3.0]],goB:[[.9,3.0]]},
-        5:{door:[0,3.42],A:[-.95,2.98],B:[.95,2.95],goA:[[-.6,3.25]],goB:[[.5,3.25]]}},
+  hall:{1:{door:[0,3.42],A:[-1.35,2.35],B:[1.15,1.15],goA:[[-.7,2.95]],goB:[[.5,2.9],[.5,1.6]],endB:[-.3,0]},
+        2:{door:[0,3.42],A:[-1.4,2.6],B:[1.2,.85],goA:[[-.7,3.05]],goB:[[.6,3.05],[.6,1.65],[.75,1.0]],endB:[-.3,0]},
+        3:{door:[0,3.42],A:[-1.35,2.45],B:[1.15,1.3],goA:[[-.7,3.0]],goB:[[.6,3.0],[.6,1.5]],endB:[-.25,0]},
+        4:{door:[0,3.42],A:[-1.62,1.65],B:[1.17,1.65],goA:[[-.7,3.0],[-1.0,2.2]],goB:[[.5,3.0],[.85,2.3]]},
+        5:{door:[0,3.42],A:[-.95,2.98],B:[1.4,1.6],goA:[[-.6,3.25]],goB:[[.6,3.25],[1.0,2.55],[1.05,1.8]]}},   // 12-18 10:43 家長畫圖：站點 B 都在建築右邊的地磚（路燈、長椅、旗桿之間）；Lv4 站點 A 往市政廳靠
+
   mayor:Object.fromEntries([1,2,3,4,5].map(l=>[l,{door:[0,3.43],A:[-2.2,2.85],B:[-1.25,2.35],goA:[[-.9,3.2],[-1.9,3.1]],goB:[[-.7,3.05]]}])),
   music:{1:{door:[0,3.43],A:[-1.3,2.85],B:[1.0,2.7],goA:[[-.8,3.2]],goB:[[.8,3.2]]}},
   art:{1:{door:[.1,3.42],A:[-1.4,2.5],B:[.95,2.5],goA:[[-1.2,2.97]],goB:[[1.3,2.96]]}},
@@ -76,10 +77,10 @@ function placed(t,lv,st){
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[13,13],
       stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[13,13]}))}; }
   for(const act of PLACE[t]||[]){
-    const b=Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[];
+    const b=Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
     out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[PAIR_DUR[act],PAIR_DUR[act]],
-      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0],pt(q)[1]+.25]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};
+      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0]+en[0],pt(q)[1]+en[1]]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};
   }
   return out;
 }
@@ -104,6 +105,13 @@ function pairTests(t,lv,st){
     out.t_wish={...test('special',[{at:pos(-1),act:'wish',face:[fx,fz],coin:coin(-1),go:[[pos(-1)[0],pos(-1)[1]+.3]],sec:[13,13]},{at:pos(1),act:'wish',face:[fx,fz],coin:coin(1),go:[[pos(1)[0],pos(1)[1]+.3]],sec:[13,13]}],13),door:[0,3.42]}; }
   return out;
 }
+/* 12-18 10:43 家長：長凳點心、一起看書放進長椅組（不限市政廳）。有長椅（vipBench）的地方：坐長椅、長凳點心都是長椅組（特殊，開始了就整組做完才走）。
+   一起看書（草地音樂會）還沒搬進遊戲，搬好後也加在這裡。 */
+function benchGroup(groups){
+  const B=groups.vipBench; if(!B) return {};
+  return {vipBench:{...B,bench:true},
+    vipBenchSnack:{...B,bench:true,pool:undefined,fixed:true,sec:[16.5,16.5],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[16.5,16.5]}))}};
+}
 /* 長椅點心：用場景本來的長椅（原本的 vipBench 坐位），坐下後吃餅乾、喝飲料（vip_pair.js 的 benchSnack） */
 function snackTest(groups){
   const B=groups.vipBench; if(!B) return {};
@@ -115,7 +123,7 @@ export function withStations(file,type){
   const lv={};
   for(const k of Object.keys(file.lv)){
     const L=file.lv[k], W=Object.create(L);
-    Object.defineProperty(W,'groups',{get(){ const g=L.groups; return {...g,...groupsFor(type,+k),...snackTest(g)}; },enumerable:true,configurable:true});
+    Object.defineProperty(W,'groups',{get(){ const g=L.groups; return {...g,...groupsFor(type,+k),...snackTest(g),...benchGroup(g)}; },enumerable:true,configurable:true});
     lv[k]=W;
   }
   return {...file,lv};

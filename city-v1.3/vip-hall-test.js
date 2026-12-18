@@ -19,7 +19,7 @@ const grass=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshStandar
 
 /* 和 visits/stations.js 一樣 */
 const D=.45;
-const ST={1:{A:[-1.35,2.35],B:[.75,2.35]},2:{A:[-1.4,2.6],B:[.75,2.6]},3:{A:[-1.35,2.45],B:[.7,2.45]},4:{A:[-1.45,2.45],B:[1.05,2.45]},5:{A:[-.95,2.98],B:[.95,2.95]}};
+const ST={1:{A:[-1.35,2.35],B:[1.15,1.15]},2:{A:[-1.4,2.6],B:[1.2,.85]},3:{A:[-1.35,2.45],B:[1.15,1.3]},4:{A:[-1.62,1.65],B:[1.17,1.65]},5:{A:[-.95,2.98],B:[1.4,1.6]}};
 const FOUNT={5:[0,1.72,.68,.262]};
 const ACTS={flower:{label:'撿花送市長',kind:'一般'},jupiter:{label:'木星旅行',kind:'一般'},wish:{label:'噴泉許願',kind:'特殊・只有 Lv5'}};
 let lot=null, M=null, A=null, lv=5, sta='A', key='flower', cur=null, t=0, paused=false, slow=false, marks=null;
