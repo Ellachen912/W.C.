@@ -44,7 +44,8 @@ const SEC=[12,12];
 
 /* 12-18 23:10 家長：市長的家在聖誕節、春節（元宵用同一個新春庭院，也照這樣）前院左邊擺了雪橇麋鹿／舞獅，擠不出站點：
    Lv3～5 節慶時不要站點（一般、特殊動作都取消，只剩節慶動作）；Lv1、Lv2 照平常。 */
-const FEST_ST={ mayor:{3:null,4:null,5:null} };   // 23:16 家長：節慶 Lv3 起只剩節慶動作，Lv3 站點也取消
+const FEST_ST={ mayor:{3:null,4:null,5:null} };
+const FEST_ONLY=new Set(['plaza','hall']);   // 12-19 00:33 家長：節慶時只留節慶、接續動作的區塊   // 23:16 家長：節慶 Lv3 起只剩節慶動作，Lv3 站點也取消
 function station(t,lv){ const fe=activeFestival(); if(['xmas','cny','lantern'].includes(fe)&&FEST_ST[t]&&lv in FEST_ST[t]) return FEST_ST[t][lv];
   const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
 /* 隨機選 A 或 B；回傳 {door,in,out,m,a} */
@@ -133,7 +134,10 @@ export function withStations(file,type){
   const lv={};
   for(const k of Object.keys(file.lv)){
     const L=file.lv[k], W=Object.create(L);
-    Object.defineProperty(W,'groups',{get(){ const g=L.groups; return {...g,...groupsFor(type,+k),...snackTest(g),...benchGroup(g)}; },enumerable:true,configurable:true});
+    Object.defineProperty(W,'groups',{get(){ const g=L.groups, all={...g,...groupsFor(type,+k),...snackTest(g),...benchGroup(g)};
+      /* 12-19 00:33 家長：聖誕節、春節（元宵同一套新春布置）時，市民廣場、市政廳只留節慶動作和接續動作（市長、Avery 的一般、特殊動作都不做；居民不受影響） */
+      if(FEST_ONLY.has(type)&&['xmas','cny','lantern'].includes(activeFestival())) for(const n of Object.keys(all)){ const G=all[n], who=Array.isArray(G.who)?G.who:[G.who]; if((who.includes('市長')||who.includes('Avery'))&&G.pool!=='festival') delete all[n]; }
+      return all; },enumerable:true,configurable:true});
     lv[k]=W;
   }
   return {...file,lv};
