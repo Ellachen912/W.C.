@@ -18,7 +18,7 @@ const RAW_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nod
    噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（坐著吃，20→16 秒）；接續動作 3～4 秒不變。 */
 export const PAIR_SPEED={flower:1.5,hop:1.5,jupiter:1.5,paintPlaza:1.25,wish:1.25,benchSnack:1.25};   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
 export const PAIR_DUR=Object.fromEntries(Object.entries(RAW_DUR).map(([k,v])=>[k,+(v/(PAIR_SPEED[k]||1)).toFixed(1)]));   // 遊戲裡實際的秒數（排程用）
-export const BENCH_SNACK_SEC=+(1.7+15.52/PAIR_SPEED.benchSnack).toFixed(1);   // 12-18：爬上椅子 1.6 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
+export const BENCH_SNACK_SEC=+(1.9+15.52/PAIR_SPEED.benchSnack).toFixed(1);   // 12-18：爬上椅子 1.8 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
 export const PAIR_ACTS=new Set(Object.keys(RAW_DUR));
 const MODE={bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11,plazaWalk:12};
 const STAGE=new Set(['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk']);   // 要用舞台（兩人一起、會移動）的

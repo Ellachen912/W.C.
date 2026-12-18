@@ -7,13 +7,13 @@
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
-import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat1';
+import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan50';
-import { PAIR_DUR } from './vip_pair.js?v=pair17';   // 12-18 接續動作的長度
-import { makeRedEnvelope } from './vip_common.js?v=pair17';
+import { PAIR_DUR } from './vip_pair.js?v=pair19';   // 12-18 接續動作的長度
+import { makeRedEnvelope } from './vip_common.js?v=pair19';
 import { withStations } from './visits/stations.js?v=st13';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 

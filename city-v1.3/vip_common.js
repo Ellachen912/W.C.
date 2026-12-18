@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6b';
-import { installPair } from './vip_pair.js?v=pair17';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
+import { installPair } from './vip_pair.js?v=pair19';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
   const H=h*sc, hit=new THREE.Mesh(new THREE.BoxGeometry(H*.55,H,H*.55),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=H/2; obj.add(hit); return {obj,hit,h:H,...parts}; }
@@ -340,13 +340,13 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     /* 12-18 17:15 家長：坐上長椅像被椅子吸上去 → 爬上高椅子：背對椅子、手往後撐在椅面、踮腳、撐一下跳上去、往後挪、腿再抬、手回到腿上（st.mountHands 由路線給兩個撐手的位置）
        mount 0～1（上椅子 1.6 秒）：0～.22 往後退到小腿碰椅子、.06～.38 踮腳、.05～.95 手撐椅面、.3～.65 撐起跳上去往後挪、.35～.85 腿往前抬、膝蓋彎 */
     const climb=!!(st.climb&&st.sit);   // Avery 椅面在她肩膀高度，手往後撐會像骨折 → 只有市長手撐（st.mountHands），Avery 踮腳跳上去
-    mount=clamp(mount+(st.sit?dt/(climb?1.6:.9):-dt/.9),0,1);
+    mount=clamp(mount+(st.sit?dt/(climb?1.8:.9):-dt/.9),0,1);
     sit=mount;
     const W4=(a,b,c,d,x)=>smooth(clamp((x-a)/(b-a),0,1))-smooth(clamp((x-c)/(d-c),0,1));
     out.mountK=mount;
-    out.sitK=climb?smooth(clamp((mount-.35)/.5,0,1)):smooth(mount);
-    tipK=climb?W4(.06,.18,.3,.38,mount):0;
-    mountW=climb?W4(.05,.25,.75,.95,mount):0;
+    out.sitK=climb?smooth(clamp((mount-.42)/.28,0,1)):smooth(mount);   // 腿等撐到椅面高度才往前抬（vip_seat.js 的順序）
+    tipK=climb?W4(.04,.14,.2,.27,mount):0;
+    mountW=climb?W4(.03,.2,.85,.97,mount):0;
     if(out.sitK>0){
       for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,-1.48,out.sitK);
       body.position.y+=.115*out.sitK;
