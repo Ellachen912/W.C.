@@ -68,8 +68,8 @@ function groupsFor(t,lv){
     { const p=pick(st); g.vipHula={...base(),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   }
   /* 12-19 01:02 家長：揮棒改一般動作 → 一般動作每個有站點的區塊都放（原本只在廣場、公園、市長的家）。
-     揮棒是市長單人；「各自做事」還沒做好前，Avery 照舊在旁邊拍手看。 */
-  { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
+     揮棒是市長單人；「各自做事」還沒做好前，Avery 在旁邊看（不拍手）。 */
+  { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }   // 12-19 01:07 家長：旁邊的人做「觀看」就好，不拍手
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));
   return g;
