@@ -21,13 +21,13 @@ const grass=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshStandar
 const D=.45;
 const ST={1:{A:[-1.35,2.35],B:[1.15,1.15]},2:{A:[-1.4,2.6],B:[1.2,.85]},3:{A:[-1.35,2.45],B:[1.15,1.3]},4:{A:[-1.62,1.65],B:[1.17,1.65]},5:{A:[-.95,2.98],B:[.95,2.85]}};
 const FOUNT={5:[0,1.72,.68,.262]};
-const ACTS={flower:{label:'撿花送市長',kind:'一般'},jupiter:{label:'木星旅行',kind:'一般'},wish:{label:'噴泉許願',kind:'特殊・只有 Lv5'}};
+const ACTS={flower:{label:'撿花送市長',kind:'一般・1.5 倍'},jupiter:{label:'木星旅行',kind:'一般・1.5 倍'},wish:{label:'噴泉許願',kind:'特殊・Lv5・1.25 倍'}};
 let lot=null, M=null, A=null, lv=5, sta='A', key='flower', cur=null, t=0, paused=false, slow=false, marks=null;
 const ray=new THREE.Raycaster();
 function groundAt(x,z){ lot.updateMatrixWorld(true); ray.set(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)); const h=ray.intersectObject(lot,true).filter(i=>i.object.isMesh&&i.object.visible&&i.face&&i.face.normal.y>.5&&i.point.y<.2); return h.length?h[0].point.y:0; }
 function buildLot(){ if(lot) scene.remove(lot); L.anims.length=0; lot=new THREE.Group(); scene.add(lot); L.setRoot(lot); L.hexPad('#a9d98a',.42,.004,-.005); BUILDINGS.hall.levels.find(l=>l.lv===lv).fn(); }
 function plan(){
-  if(key==='wish'){ const [fx,fz,r,wy]=FOUNT[5], d=r+.3; return {dur:13,per:[-1,1].map(sx=>({at:[fx+sx*.188,fz+d],face:[fx,fz],coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}))}; }
+  if(key==='wish'){ const [fx,fz,r,wy]=FOUNT[5], d=r+.3; return {dur:PAIR_DUR.wish,per:[-1,1].map(sx=>({at:[fx+sx*.188,fz+d],face:[fx,fz],coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}))}; }
   const m=ST[lv][sta], C=[m[0]+D/2,m[1]], s=pairStart(key), pt=q=>[C[0]+q[0],C[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {dur:PAIR_DUR[key],per:[s.m,s.a].map(q=>({at:pt(q),face:f(q)}))};
 }
@@ -70,4 +70,4 @@ gl.setAnimationLoop(()=>{ const raw=clock.getDelta(); fpsN++; fpsT+=raw; if(fpsT
   /* 12-18 家長覺得動作很慢 → 測試頁照真實時間播（原本每格最多算 0.05 秒，手機一秒畫不到 20 格時，動作會被拉長）；一格超過 0.1 秒才分兩步算 */
   let dt=raw*(slow?.35:1)*speed; if(!paused&&t<cur.dur+1.5){ while(dt>.1){ step(.05); dt-=.05; } step(dt); } else for(const f of L.anims) f(t,dt);
   $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur+' s　每秒 '+fps+' 格'; ctl.update(); gl.render(scene,cam); });
-window.__ht={seek,build,cam,ctl,set(k,l,s){ key=k; lv=l; sta=s; build(); },get t(){return t}};
+window.__ht={seek,build,cam,ctl,get M(){return M},set(k,l,s){ key=k; lv=l; sta=s; build(); },get t(){return t}};

@@ -11,8 +11,15 @@ import * as THREE from 'three';
 import { makePlazaEasel } from './vip_paint_plaza.js?v=pp1';   // 12-18 畫市民廣場
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-export const PAIR_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50};
-export const PAIR_ACTS=new Set(Object.keys(PAIR_DUR));
+const RAW_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50};   // 原版長度
+/* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
+   比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
+   撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 1.5 倍（每跳 1.5→1 秒）、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.5 倍（26→17.3 秒）；
+   噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（坐著吃，20→16 秒）；接續動作 3～4 秒不變。 */
+export const PAIR_SPEED={flower:1.5,hop:1.5,jupiter:1.5,paintPlaza:1.5,wish:1.25,benchSnack:1.25};
+export const PAIR_DUR=Object.fromEntries(Object.entries(RAW_DUR).map(([k,v])=>[k,+(v/(PAIR_SPEED[k]||1)).toFixed(1)]));   // 遊戲裡實際的秒數（排程用）
+export const BENCH_SNACK_SEC=+(1+15.52/PAIR_SPEED.benchSnack).toFixed(1);   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
+export const PAIR_ACTS=new Set(Object.keys(RAW_DUR));
 const MODE={bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11,plazaWalk:12};
 const STAGE=new Set(['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk']);   // 要用舞台（兩人一起、會移動）的
 /* 測試頁 t=0 時兩人的位置和轉向（舞台座標）：路線檔照這個排站位 */
@@ -159,8 +166,8 @@ export function installPair(out,ctx){
     const act=!st.walk&&PAIR_ACTS.has(st.act)?st.act:null;
     if(act!==cur){ if(cur) end(); cur=act; out.pairCur=act; el=0; proxy.startW=null; }
     if(!act){ base(dt,st); return; }
-    el+=dt;
-    const D=PAIR_DUR[act], mode=MODE[act];
+    el+=dt*(PAIR_SPEED[act]||1);   // 12-18 照倍數加快
+    const D=RAW_DUR[act], mode=MODE[act];
     if(act==='benchSnack'){ const t=Math.min(17.72,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:k>.3?'smile':'normal'}); snack(t,k); return; }   // 新版：測試頁 2.2 秒坐好，17.72 秒開始起身
     if(act==='wish'){ const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t>6&&t<9?'calm':k>.3?'smile':'normal'}); wish(t,k,st.coin); return; }
     /* 舞台動作：時間跟市長走（兩人同步） */
@@ -313,7 +320,8 @@ function pose(mode,t,dt,M,A){
     const up=W(.72,2.94,18.26,19.62); hand(M,0,.236,.538,.112,up);
     const center=palm(M,0).add(V(.018,.069,.022));
     M.apply(); par.updateWorldMatrix(true,false);
-    const orbit=u=>stage.worldToLocal(par.localToWorld(V(...J.at(J.a0+2.1*u,J.t0+u))));
+    const S=PAIR_SPEED.jupiter||1;   // 加快時，接回遊戲軌道的部分照真實時間（不然結束時木星會跳）
+    const orbit=u=>stage.worldToLocal(par.localToWorld(V(...J.at(J.a0+2.1*u/S,J.t0+u/S))));
     const palmLoop=u=>{ const f=(u-3.6)/2.6, a=-PI/2+tau*(f+f*f-f*f*f); return center.clone().add(V(.042*cos(a),.009*sin(a*2),.039*sin(a))); };
     const around=u=>{ const a=PI+tau*(u-9)/3; return V(.26+.206*cos(a),.288+.044*sin(a+.34)+.013*sin(2*a),.194*sin(a)); };
     const rest=u=>center.clone().add(V(0,-.012+.003*cos((u-16.6)*3.7),0));
@@ -326,7 +334,7 @@ function pose(mode,t,dt,M,A){
     };
     const pt=flight(t), toPar=v=>par.worldToLocal(stage.localToWorld(v.clone()));
     jup.position.copy(toPar(pt));
-    J.orbit.tick(2.1*t,t,(a,u)=>toPar(flight(t+(a-2.1*t)/2.1)).toArray());
+    J.orbit.tick(2.1*t/S,t/S,(a,u)=>toPar(flight(t+(a-2.1*t/S)/2.1*S)).toArray());
     const watch=W(.5,2.6,18.1,19.78);
     M.r.head.rotation.y=watch*(.75+.36*W(7.65,9.1,14.9,16.4));
     M.r.head.rotation.x=watch*(.084-(pt.y-.32)*.96)+.29*sin(PI*E(6.37,7.44));

@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair10';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair11';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -74,8 +74,8 @@ function placed(t,lv,st){
   /* 12-18 09:58 家長：噴泉許願（特殊）放市政廳 Lv5（大噴泉）。站位、硬幣落點和測試組 t_wish 一樣 */
   const F=WISH_AT[t]?.includes(lv)&&FOUNTAIN[t]?.[lv];
   if(F){ const [fx,fz,r,wy]=F, d=r+.3, pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];
-    out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[13,13],
-      stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[13,13]}))}; }
+    out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
+      stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
   for(const act of PLACE[t]||[]){
     const b=Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
@@ -102,7 +102,7 @@ function pairTests(t,lv,st){
   const F=FOUNTAIN[t]?.[lv];
   if(F){ const [fx,fz,r,wy]=F, d=r+.3;
     const pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];
-    out.t_wish={...test('special',[{at:pos(-1),act:'wish',face:[fx,fz],coin:coin(-1),go:[[pos(-1)[0],pos(-1)[1]+.3]],sec:[13,13]},{at:pos(1),act:'wish',face:[fx,fz],coin:coin(1),go:[[pos(1)[0],pos(1)[1]+.3]],sec:[13,13]}],13),door:[0,3.42]}; }
+    out.t_wish={...test('special',[{at:pos(-1),act:'wish',face:[fx,fz],coin:coin(-1),go:[[pos(-1)[0],pos(-1)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]},{at:pos(1),act:'wish',face:[fx,fz],coin:coin(1),go:[[pos(1)[0],pos(1)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}],PAIR_DUR.wish),door:[0,3.42]}; }
   return out;
 }
 /* 12-18 10:43 家長：長凳點心、一起看書放進長椅組（不限市政廳）。有長椅（vipBench）的地方：坐長椅、長凳點心都是長椅組（特殊，開始了就整組做完才走）。
@@ -110,12 +110,12 @@ function pairTests(t,lv,st){
 function benchGroup(groups){
   const B=groups.vipBench; if(!B) return {};
   return {vipBench:{...B,bench:true},
-    vipBenchSnack:{...B,bench:true,pool:undefined,fixed:true,sec:[16.5,16.5],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[16.5,16.5]}))}};
+    vipBenchSnack:{...B,bench:true,pool:undefined,fixed:true,sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC]}))}};
 }
 /* 長椅點心：用場景本來的長椅（原本的 vipBench 坐位），坐下後吃餅乾、喝飲料（vip_pair.js 的 benchSnack） */
 function snackTest(groups){
   const B=groups.vipBench; if(!B) return {};
-  return {t_benchSnack:{...B,pool:undefined,actionOnly:true,fixed:true,sec:[16.5,16.5],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[16.5,16.5]}))}};   // 12-18 新版長凳點心：坐好後 15.5 秒才起身
+  return {t_benchSnack:{...B,pool:undefined,actionOnly:true,fixed:true,sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC]}))}};   // 12-18 新版長凳點心：坐好後 15.5 秒才起身
 }
 /* 包一層：每一級的 groups 多出站點的動作組，其餘（含原本的 getter）都不動 */
 export function withStations(file,type){
