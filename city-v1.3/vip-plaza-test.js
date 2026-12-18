@@ -44,7 +44,8 @@ const ACTS={
 let M=null, A=null, cur=null, key='paint', t=0, paused=false, slow=false;
 function people(){ for(const p of [M,A]) if(p) scene.remove(p.obj);
   M=makeMayor({countdown:false,newYear:false,christmas:false}); A=makeAvery({countdown:false,newYear:false,christmas:false}); scene.add(M.obj,A.obj); resetPairStage(); }
-function place(p,s){ p.obj.position.set(s.at[0],0,s.at[1]); p.obj.rotation.set(0,Math.atan2(s.face[0]-s.at[0],s.face[1]-s.at[1]),0); }
+const FLOOR=.074;   // 遊戲裡市長、Avery 在廣場上的高度（廣場地磚面 .064，遊戲實測人物 .074）
+function place(p,s){ p.obj.position.set(s.at[0],FLOOR,s.at[1]); p.obj.rotation.set(0,Math.atan2(s.face[0]-s.at[0],s.face[1]-s.at[1]),0); }
 function build(k){ key=k; cur=ACTS[k]; people(); place(M,cur.m); place(A,cur.a); M.anim(1/30,{walk:false,ph:0}); A.anim(1/30,{walk:false,ph:0}); t=0; frame();
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k)); $('#title').textContent=cur.label+'（'+cur.kind+'）'; $('#seek').max=cur.dur; }
 function step(dt){ t+=dt; const run=t<cur.dur;
