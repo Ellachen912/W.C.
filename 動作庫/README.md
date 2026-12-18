@@ -9,7 +9,7 @@
 | `garden/` | 午後花園 V6：Avery 餵鳥、草裙舞（市長、Avery）、市長揮棒。測試頁 `garden/dist/index.html`，原始碼 `garden/src/garden.js` | 原 `vip-actions` 分支，原版 415086e |
 | `pair/` | 花園小劇場：吹泡泡、撿花送市長、噴泉許願、跳格子，五個接續動作。測試頁 `pair/index.html#動作名`，原始碼 `pair/actions.js`（用 `garden/dist` 的貼圖）。裡面的「長椅點心」是舊版，不用 | 原 `vip-actions` 分支 67ecc52 |
 | `plaza-paint/` | 畫市民廣場（從畫八大行星新增，家長 12-18）：直的畫架，彩色鉛筆畫廣場尖塔。測試頁 `plaza-paint/index.html`，原始碼 `plaza-paint/actions.js`（用 `meadow/runtime.js`） | Claude 12-18 |
-| `bench-sit/` | 爬上長椅坐下（長椅組共用坐法，家長 12-18 17:44 接受）：以後所有長椅都用這個坐法。測試頁 `bench-sit/index.html`（坐長椅、長凳點心），做法和數字 `bench-sit/README.md`。 |
+| `bench-sit/` | 長椅坐法（長椅組共用坐法，家長 12-18 17:44 接受）：以後所有長椅都用這個坐法。測試頁 `bench-sit/index.html`（坐長椅、長凳點心），做法和數字 `bench-sit/README.md`。 |
 | `meadow/` | 草地音樂會：市長唱歌、Avery 唱歌、畫八大行星、一起看書、長凳點心、草地野餐、木星旅行。測試頁 `meadow/index.html#動作名`，原始碼 `meadow/actions.js`、`meadow/runtime.js` | 原 `vip-meadow-six` 分支 8503b06 |
 
 | 動作 | 秒 | 分類 | 需要場景的東西 | 測試頁 |
@@ -26,7 +26,7 @@
 | 左右晃一下 | 3.6 | 接續 | | pair#swayEach |
 | 拍手一下 | 3 | 接續 | | pair#clapShort |
 | 牽起手 | 4 | 接續 | | pair#takeHand |
-| 爬上長椅坐下 | 上椅子 1.8 | 長椅組共用坐法 | 長椅 | bench-sit |
+| 長椅坐法 | 上椅子 1.8 | 長椅組共用坐法 | 長椅 | bench-sit |
 | 長凳點心 | 16（1.25 倍，原版 20） | 特殊（長椅組） | 長椅 | meadow#drink（坐法以 bench-sit 為準） |
 | 一起看書 | 16 | 特殊 | 長椅 | meadow#read |
 | 市長唱歌 | 14 | 特殊（只放音樂廳前） | | meadow#mayor |
