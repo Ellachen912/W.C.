@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6b';
-import { installPair } from './vip_pair.js?v=pair15';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
+import { installPair } from './vip_pair.js?v=pair17';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
   const H=h*sc, hit=new THREE.Mesh(new THREE.BoxGeometry(H*.55,H,H*.55),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=H/2; obj.add(hit); return {obj,hit,h:H,...parts}; }
@@ -199,7 +199,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     souvenir.visible=true;souvenirLeft=36;
     return true;
   };
-  let sit=0, action, elapsed=0, amount=0, consumed, cover=0, talking=0;
+  let mount=0, tipK=0, mountW=0, sit=0, action, elapsed=0, amount=0, consumed, cover=0, talking=0;
   let aim=0;
 
   function poseHand(rig,target,weight,fixedReach=false) {
@@ -337,8 +337,16 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       leg.position.copy(legRest[i]);
       leg.rotation.y=leg.rotation.z=0;
     });
-    sit=clamp(sit+(st.sit?dt:-dt)/.9,0,1);
-    out.sitK=smooth(sit);
+    /* 12-18 17:15 家長：坐上長椅像被椅子吸上去 → 爬上高椅子：背對椅子、手往後撐在椅面、踮腳、撐一下跳上去、往後挪、腿再抬、手回到腿上（st.mountHands 由路線給兩個撐手的位置）
+       mount 0～1（上椅子 1.6 秒）：0～.22 往後退到小腿碰椅子、.06～.38 踮腳、.05～.95 手撐椅面、.3～.65 撐起跳上去往後挪、.35～.85 腿往前抬、膝蓋彎 */
+    const climb=!!(st.climb&&st.sit);   // Avery 椅面在她肩膀高度，手往後撐會像骨折 → 只有市長手撐（st.mountHands），Avery 踮腳跳上去
+    mount=clamp(mount+(st.sit?dt/(climb?1.6:.9):-dt/.9),0,1);
+    sit=mount;
+    const W4=(a,b,c,d,x)=>smooth(clamp((x-a)/(b-a),0,1))-smooth(clamp((x-c)/(d-c),0,1));
+    out.mountK=mount;
+    out.sitK=climb?smooth(clamp((mount-.35)/.5,0,1)):smooth(mount);
+    tipK=climb?W4(.06,.18,.3,.38,mount):0;
+    mountW=climb?W4(.05,.25,.75,.95,mount):0;
     if(out.sitK>0){
       for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,-1.48,out.sitK);
       body.position.y+=.115*out.sitK;
@@ -502,7 +510,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       for(const leg of legs)leg.rotation.x-=lean;
       head.rotation.x-=lean;
     }
-    for(const ankle of ankles)ankle.rotation.x=petting?-.78*k:0;
+    for(const ankle of ankles)ankle.rotation.x=petting?-.78*k:.6*tipK;   // 踮腳
     if(petting)body.position.y+=.068*k-.12*(1-Math.cos(.77*k))-.083*(1-Math.cos(.78*k));
     // Track the actual face from arrival through the last trick, even after pat ends.
     let lookX=0,lookY=0;
@@ -526,6 +534,10 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     poseHand(rigs[0],left,k,petting);
     poseHand(rigs[1],right,handWeight,petting||action==="gingerbread"||action==="tea"||nearFace>0);
     for(const [side,target,w] of nyHolds) poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),w,true);
+    if(mountW>.001&&st.mountHands){ out.obj.updateMatrixWorld(true);   // 手往後撐在椅面上（哪隻手撐哪一邊，照人的左右）
+      const [a,b]=st.mountHands, la=body.worldToLocal(a.clone()), lb=body.worldToLocal(b.clone());
+      const [L,R]=la.x>lb.x?[la,lb]:[lb,la];
+      poseHand(rigs[0],L,mountW,true); poseHand(rigs[1],R,mountW,true); }
     handAnchor.quaternion.copy(rigs[1].arm.quaternion).multiply(rigs[1].palm.quaternion).invert();
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
     cone.visible=requested==='icecream' && action==='icecream' && active;

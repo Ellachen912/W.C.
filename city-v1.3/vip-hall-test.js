@@ -9,6 +9,7 @@ forceFestival(null);
 import { BUILDINGS } from './buildings.js';
 import { makeMayor, makeAvery } from './people_vip.js';
 import { PAIR_DUR, BENCH_SNACK_SEC, pairStart, resetPairStage } from './vip_pair.js';
+import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js';
 
 const $=s=>document.querySelector(s), main=$('main');
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,.05,80), gl=new THREE.WebGLRenderer({antialias:true}), ctl=new OrbitControls(cam,gl.domElement);
@@ -59,14 +60,14 @@ function build(){
 function step(dt){ t+=dt; const run=t<cur.dur;
   if(isBench()){ const sitting=t>TURN&&t<SIT_END();
     [M,A].forEach((p,i)=>{ const s=cur.per[i], o=p.obj, k0=p.sitK??0;
-      const fx=s.face[0]-s.at[0], fz=s.face[1]-s.at[1], fl=Math.hypot(fx,fz)||1, F=[s.at[0]+fx/fl*.17,s.at[1]+fz/fl*.17], S=[s.at[0]+fx/fl*.045,s.at[1]+fz/fl*.045], yaw=Math.atan2(fx,fz);
+      const fx=s.face[0]-s.at[0], fz=s.face[1]-s.at[1], fl=Math.hypot(fx,fz)||1, c={x:s.at[0],z:s.at[1]}, f={x:fx/fl,z:fz/fl}, yaw=Math.atan2(fx,fz), S=seatPoint(c,f,SEAT_SIT);
       o.rotation.y=yaw+Math.PI*(1-THREE.MathUtils.smoothstep(t,0,TURN));
-      const act=key==='snack'&&sitting&&k0>.8?'benchSnack':undefined;
-      p.anim(dt,{walk:false,ph:t,sit:sitting,act});
-      const kk=p.sitK??0; let x=S[0], z=S[1], kY=kk;
-      if(t<SIT_END()){ const u=THREE.MathUtils.smoothstep(Math.min(1,kk/.45),0,1); x=F[0]+(S[0]-F[0])*u; z=F[1]+(S[1]-F[1])*u; }   // 邊坐邊往後挪
-      if(!sitting){ const u=1-kk, dx=s.stand[0]-S[0], dz=s.stand[1]-S[1], d=Math.hypot(dx,dz)||1, m=Math.min(.16,d)*Math.min(1,u*2); x+=dx/d*m; z+=dz/d*m; kY=Math.min(1,kk*2); }
-      o.position.set(x,cur.ground+(.21-(p.sitDrop??.125)-cur.ground)*kY,z); });
+      const act=key==='snack'&&sitting&&k0>.8?'benchSnack':undefined, drop=p.sitDrop??.125;
+      p.anim(dt,{walk:false,ph:t,sit:sitting,act,climb:t<SIT_END(),mountHands:t<SIT_END()&&i===0?seatHands(c,f,.21,false,THREE.Vector3):null});   // 和 visit.js 一樣（vip_seat.js）
+      const kk=p.sitK??0, m=p.mountK??kk;
+      if(t<SIT_END()){ const q=climbXZ(c,f,m); o.position.set(q.x,climbY(cur.ground,.21-drop,m),q.z); return; }
+      const u=1-kk, dx=s.stand[0]-S.x, dz=s.stand[1]-S.z, d=Math.hypot(dx,dz)||1, mm=Math.min(.16,d)*Math.min(1,u*2);
+      o.position.set(S.x+dx/d*mm,cur.ground+(.21-drop-cur.ground)*Math.min(1,kk*2),S.z+dz/d*mm); });
     for(const f of L.anims) f(t,dt); return; }
   [M,A].forEach((p,i)=>p.anim(dt,{walk:false,ph:t,act:run?key:undefined,coin:cur.per[i].coin}));
   for(const f of L.anims) f(t,dt); }
