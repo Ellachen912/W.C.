@@ -68,7 +68,7 @@ function step(dt){ t+=dt; const run=t<cur.dur;
   for(const f of L.anims) f(t,dt); }
 function seek(x){ build(); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
 function frame(){ const a=cur.per[0].at, b=cur.per[1].at, c=new THREE.Vector3((a[0]+b[0])/2,.3,(a[1]+b[1])/2);
-  ctl.target.copy(c); if(isBench()){ cam.position.set(c.x+.9,.9,c.z+1.7); ctl.update(); return; } if(key==='wish') cam.position.set(c.x+1.1,.95,c.z+1.5); else cam.position.set(c.x+.3,1.05,c.z+1.9); ctl.update(); }
+  ctl.target.copy(c); if(isBench()){ const yw=BENCH[lv][2]; ctl.target.set(c.x,.28,c.z); cam.position.set(c.x+Math.sin(yw)*1.25+.35,.72,c.z+Math.cos(yw)*1.25); ctl.update(); return; }   /* 從長椅正前方看 */ if(key==='wish') cam.position.set(c.x+1.1,.95,c.z+1.5); else cam.position.set(c.x+.3,1.05,c.z+1.9); ctl.update(); }
 function size(){ const w=main.clientWidth,h=main.clientHeight; gl.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(main);
 const mk=(box,attr,items)=>{ for(const [v,txt] of items){ const b=document.createElement('button'); b.dataset[attr]=v; b.innerHTML=txt; b.onclick=()=>{ if(attr==='a') key=v; if(attr==='l') lv=+v; if(attr==='s') sta=v; build(); paused=false; $('#play').textContent='暫停'; }; $(box).append(b); } };
@@ -87,5 +87,5 @@ document.querySelector('[data-sp="1"]').classList.add('on');
 gl.setAnimationLoop(()=>{ const raw=clock.getDelta(); fpsN++; fpsT+=raw; if(fpsT>1){ fps=Math.round(fpsN/fpsT); fpsN=0; fpsT=0; }
   /* 12-18 家長覺得動作很慢 → 測試頁照真實時間播（原本每格最多算 0.05 秒，手機一秒畫不到 20 格時，動作會被拉長）；一格超過 0.1 秒才分兩步算 */
   let dt=raw*(slow?.35:1)*speed; if(!paused&&t<cur.dur+1.5){ while(dt>.1){ step(.05); dt-=.05; } step(dt); } else for(const f of L.anims) f(t,dt);
-  $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur+' s　每秒 '+fps+' 格'; ctl.update(); gl.render(scene,cam); });
+  $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur.toFixed(1)+' s　每秒 '+fps+' 格'; ctl.update(); gl.render(scene,cam); });
 window.__ht={seek,build,cam,ctl,get M(){return M},set(k,l,s){ key=k; lv=l; sta=s; build(); },get t(){return t}};
