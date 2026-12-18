@@ -28,7 +28,8 @@ const ACTS={flower:{label:'撿花送市長',kind:'一般・1.5 倍'},jupiter:{la
 const BENCH={2:[-1.2,1.95,0],3:[-1.1,1.75,0],5:[-1.55,2.2,.35]};
 const benchSeats=(x,z,yaw)=>{ const fx=Math.sin(yaw), fz=Math.cos(yaw); return [-.14,.14].map(o=>{ const at=[x+Math.cos(yaw)*o,z-fx*o]; return {at,face:[at[0]+fx,at[1]+fz],stand:[at[0]+fx*.45,at[1]+fz*.45]}; }); };
 const isBench=()=>key==='sit'||key==='snack';
-const SIT_END=()=>key==='sit'?10:BENCH_SNACK_SEC-.3;   // 坐長椅 10 秒（路線檔 sec）；長凳點心坐好後照遊戲速度吃完才起身
+const TURN=.7;   // 先走到椅子前面、轉身背對椅子（和 visit.js 一樣），再坐
+const SIT_END=()=>TURN+(key==='sit'?10:BENCH_SNACK_SEC-.3);   // 坐長椅 10 秒（路線檔 sec）；長凳點心坐好後照遊戲速度吃完才起身
 let lot=null, M=null, A=null, lv=5, sta='A', key='flower', cur=null, t=0, paused=false, slow=false, marks=null;
 const ray=new THREE.Raycaster();
 function groundAt(x,z){ lot.updateMatrixWorld(true); ray.set(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)); const h=ray.intersectObject(lot,true).filter(i=>i.object.isMesh&&i.object.visible&&i.face&&i.face.normal.y>.5&&i.point.y<.2); return h.length?h[0].point.y:0; }
@@ -56,11 +57,14 @@ function build(){
   $('#title').textContent='市政廳 Lv'+lv+'・'+ACTS[key].label+(key==='wish'||isBench()?'':'（站點 '+sta+'）');
 }
 function step(dt){ t+=dt; const run=t<cur.dur;
-  if(isBench()){ const sitting=t<SIT_END();
+  if(isBench()){ const sitting=t>TURN&&t<SIT_END();
     [M,A].forEach((p,i)=>{ const s=cur.per[i], o=p.obj, k0=p.sitK??0;
+      const fx=s.face[0]-s.at[0], fz=s.face[1]-s.at[1], fl=Math.hypot(fx,fz)||1, F=[s.at[0]+fx/fl*.17,s.at[1]+fz/fl*.17], yaw=Math.atan2(fx,fz);
+      o.rotation.y=yaw+Math.PI*(1-THREE.MathUtils.smoothstep(t,0,TURN));
       const act=key==='snack'&&sitting&&k0>.8?'benchSnack':undefined;
       p.anim(dt,{walk:false,ph:t,sit:sitting,act});
       const kk=p.sitK??0; let x=s.at[0], z=s.at[1], kY=kk;
+      if(t<SIT_END()){ const u=THREE.MathUtils.smoothstep(Math.min(1,kk/.75),0,1); x=F[0]+(s.at[0]-F[0])*u; z=F[1]+(s.at[1]-F[1])*u; }   // 邊坐邊往後挪
       if(!sitting){ const u=1-kk, dx=s.stand[0]-s.at[0], dz=s.stand[1]-s.at[1], d=Math.hypot(dx,dz)||1, m=Math.min(.16,d)*Math.min(1,u*2); x+=dx/d*m; z+=dz/d*m; kY=Math.min(1,kk*2); }
       o.position.set(x,cur.ground+(.21-(p.sitDrop??.125)-cur.ground)*kY,z); });
     for(const f of L.anims) f(t,dt); return; }
@@ -88,4 +92,4 @@ gl.setAnimationLoop(()=>{ const raw=clock.getDelta(); fpsN++; fpsT+=raw; if(fpsT
   /* 12-18 家長覺得動作很慢 → 測試頁照真實時間播（原本每格最多算 0.05 秒，手機一秒畫不到 20 格時，動作會被拉長）；一格超過 0.1 秒才分兩步算 */
   let dt=raw*(slow?.35:1)*speed; if(!paused&&t<cur.dur+1.5){ while(dt>.1){ step(.05); dt-=.05; } step(dt); } else for(const f of L.anims) f(t,dt);
   $('#seek').value=Math.min(t,cur.dur); $('#time').textContent=Math.min(t,cur.dur).toFixed(1)+' / '+cur.dur.toFixed(1)+' s　每秒 '+fps+' 格'; ctl.update(); gl.render(scene,cam); });
-window.__ht={seek,build,cam,ctl,get M(){return M},set(k,l,s){ key=k; lv=l; sta=s; build(); },get t(){return t}};
+window.__ht={seek,build,cam,ctl,get M(){return M},get A(){return A},set(k,l,s){ key=k; lv=l; sta=s; build(); },get t(){return t}};

@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6b';
-import { installPair } from './vip_pair.js?v=pair13';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
+import { installPair } from './vip_pair.js?v=pair14';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
   const H=h*sc, hit=new THREE.Mesh(new THREE.BoxGeometry(H*.55,H,H*.55),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=H/2; obj.add(hit); return {obj,hit,h:H,...parts}; }
@@ -295,7 +295,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.holdHand=(side,target,weight)=>{ poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),weight,true); };
 
   // Seat anchor offset in city building units, matching the existing courtyard seats.
-  out.sitDrop=.125;
+  out.sitDrop=avery?.136:.165;   // 12-18 家長：坐長椅時人懸空 → 量過：腿底到人物原點，市長 .165、Avery .136（原本都 .125，市長浮起 .04）
   out.sitK=0;
   out.anim=(dt,st)=>{
     if(!avery&&out.nyTime!=null){ const w=sstep(out.nyTime,7.84,.5)-sstep(out.nyTime,8.6,.4); if(w>.35) st={...st,wave:true}; }   // 春節發紅包最後，市長揮手（新春場景 a=7.84～8.6）
