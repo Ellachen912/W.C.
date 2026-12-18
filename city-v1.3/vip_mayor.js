@@ -2,7 +2,7 @@ import { create2027Headband } from './vip_2027_headband.js?v=glow1';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
-import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair3';
+import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair5';
 import { buildExpressions, expressionController } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=v6a';
@@ -286,6 +286,7 @@ const shades=new THREE.Group(); face.add(shades);
   const OUT=wrapUp(person,{mayor:true},1.0);
   OUT.react=expressions.react;
   OUT.setJupiterStyle=setJupiterStyle;
+  OUT.jupiter={jup,orbit:classicOrbit,at:jupAt,angle:()=>jupA,time:()=>T};   // 12-18 木星旅行（vip_pair.js）要用：原本的木星、光尾、軌道位置（只讀，不改原本的繞圈）
   setJupiterStyle(newYear?'lantern':'classic');
   OUT.anim=(dt,st)=>{ T+=dt; glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; dogSpace=THREE.MathUtils.damp(dogSpace,st.dogPlay?1:0,10,dt); jupTick(dt,T,wave);
     headwear.userData.animate?.(T,walk);

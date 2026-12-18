@@ -8,17 +8,20 @@
    ③ 噴泉許願：硬幣丟進場景本來的噴泉（路線檔給落點），測試頁自己畫的小噴泉不搬。
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
+import { makePlazaEasel } from './vip_paint_plaza.js?v=pp1';   // 12-18 畫市民廣場
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-export const PAIR_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4};
+export const PAIR_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26};
 export const PAIR_ACTS=new Set(Object.keys(PAIR_DUR));
-const MODE={bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9};
-const STAGE=new Set(['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand']);   // 要用舞台（兩人一起、會移動）的
+const MODE={bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11};
+const STAGE=new Set(['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza']);   // 要用舞台（兩人一起、會移動）的
 /* 測試頁 t=0 時兩人的位置和轉向（舞台座標）：路線檔照這個排站位 */
 export function pairStart(act){
   if(act==='flower') return {m:[-.188,0,1.1],a:[.398,0,-.55]};
   if(act==='hop') return {m:[-.188,0,1.12],a:[.17-.034,-.45,0]};
   if(act==='takeHand') return {m:[-.164,0,.09],a:[.164,0,-.09]};
+  if(act==='jupiter') return {m:[-.274,0,.25],a:[.26,0,-.25]};      // 草地音樂會 木星旅行
+  if(act==='paintPlaza') return {m:[-.35,.084,1.11],a:[.354,0,-.92]}; // 畫市民廣場（畫八大行星的站位）
   return {m:[-.188,0,.25],a:[.188,0,-.25]};
 }
 
@@ -35,6 +38,7 @@ const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
 /* 兩個人共用的狀態 */
 const P={mayor:null,avery:null};
 let stage=null, stageAct=null, props=null, startPos=null;
+export function resetPairStage(){ stageAct=null; if(props) props.st.visible=false; }   // 測試頁換動作、重播用（遊戲不會呼叫）
 
 function buildProps(root){
   const st=group(root), bub=group(st), bloom=group(st), tiles=group(st);
@@ -43,8 +47,9 @@ function buildProps(root){
   const stem=group(bloom); cyl(stem,0x468449,0,.008,0,.004,.104); flowerM(stem,0,.064,0,.023,0xff765c); oval(stem,0x79b649,.012,.02,0,.02,.008,.006).rotation.z=.5;
   const squares=Array.from({length:6},(_,i)=>{ const x=.17+(i%2?.034:-.034), z=-.45+i*.18; const tile=box(tiles,[0xffae76,0xfde49a,0x8cd2cd][i%3],x,.004,z,.168,.007,.168);
     for(let j=0;j<=i;j++) oval(tiles,0xfff7e2,x+(j%3-1)*.036,.009,z+(Math.floor(j/3)-.5)*.044,.011,.002,.011); return tile; });
+  const easel=makePlazaEasel(st);
   keepAll(st); st.visible=false;
-  return {st,bub,bloom,tiles,wand,hoop,bubbles,stem,squares,all:[bub,bloom,tiles]};
+  return {st,bub,bloom,tiles,wand,hoop,bubbles,stem,squares,easel,all:[bub,bloom,tiles,easel.art]};
 }
 
 export function installPair(out,ctx){
@@ -170,7 +175,8 @@ export function installPair(out,ctx){
       const mid=mw.clone().add(aw).multiplyScalar(.5), cm=V((s0.m[0]+s0.a[0])/2,0,(s0.m[1]+s0.a[1])/2).applyAxisAngle(V(0,1,0),yaw);
       const o=root.worldToLocal(mid.sub(cm)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
       for(const p of [M,A]) p.startW={world:p.out.obj.getWorldPosition(V())}; stageAct=act;
-      props.all.forEach((g,i)=>g.visible=i===[0,3,4].indexOf(mode)); stage.visible=true; }
+      props.all.forEach((g,i)=>g.visible=i===[0,3,4,11].indexOf(mode)); if(mode===11) props.easel.reset(); stage.visible=true;
+      if(mode===10){ const J=P.mayor.jupiter; J.a0=J.angle(); J.t0=J.time(); } }
     for(const p of [M,A]) p.blend=ease(0,.4,t);
     pose(mode,t,dt,M,A);
     for(const p of [M,A]) applyProxy(p);
@@ -180,7 +186,7 @@ export function installPair(out,ctx){
 
 /* ---------- 測試頁 frame() 的 case 0、3、4、5～9（舞台動作），兩個人一起擺 ---------- */
 function pose(mode,t,dt,M,A){
-  const D=[14,20,13,14,12,3,3,3.6,3,4][mode];
+  const D=[14,20,13,14,12,3,3,3.6,3,4,21,26][mode];
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
@@ -195,6 +201,18 @@ function pose(mode,t,dt,M,A){
     if(dress){ dress.scale.z=1; dress.morphTargetInfluences[0]=0; }
   }
   function clap(p,f){ for(const i of [0,1]) hand(p,i,(i?-1:1)*(.03+.082*(1+cos(f))),.445,.152,k); }
+  /* 草地音樂會的 jump、beat（照原樣） */
+  function jump(p,start){
+    const u=ease(start+.32,start+.99,t),air=4*u*(1-u);
+    const bend=.62*(W(start,start+.24,start+.24,start+.36)+W(start+.95,start+1.08,start+1.08,start+1.38));
+    p.obj.position.y+=air*.103;p.r.body.position.y-=.203*(1-cos(bend));
+    p.r.legs.forEach((l,i)=>{l.rotation.x=-bend;p.r.knees[i].rotation.x=2*bend;p.r.ankles[i].rotation.x=-bend});
+    for(const i of [0,1])hand(p,i,i?-.28:.28,.49,.05,air);
+  }
+  function beat(p,q,f){
+    for(const i of [0,1])hand(p,i,(i?-1:1)*(.028+.073*(1+cos(f))),.445+.021*sin(f),.153,q);
+    p.r.head.rotation.x+=.093*q*(1-cos(f));
+  }
   switch(mode){
   case 0:{
     const h=W(.5,2,10,12); hand(A,1,-.091,.472,.205,h); A.r.head.rotation.set(.16*h,-.39*h,0);
@@ -224,6 +242,66 @@ function pose(mode,t,dt,M,A){
     A.r.legs[1].rotation.x=-.38*up; A.r.knees[1].rotation.x=1.44*up; A.r.head.rotation.x=.26*up;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*.309,.442+.08*air,.03,up);
     if(t>9.8) clap(A,t*9); M.obj.rotation.y=1.12-.65*u/5; clap(M,9*t); squares.forEach((s,i)=>s.scale.y=i===n?1.7:1);
+    break; }
+  case 10:{   /* 木星旅行（草地音樂會 mode 6）：原本繞市長的木星飛到掌心、去繞 Avery、再回軌道。
+              遊戲版：起點、終點接的是遊戲裡木星原本的軌道（同一個角度、同樣每秒 2.1），光尾用遊戲原本的光尾。 */
+    const J=M.out.jupiter, jup=J.jup, par=jup.parent, tau=2*PI;
+    M.obj.position.x=-.274; A.obj.position.x=.26; M.r.body.position.y=0;
+    const up=W(.72,2.94,18.26,19.62); hand(M,0,.236,.538,.112,up);
+    const center=palm(M,0).add(V(.018,.069,.022));
+    M.apply(); par.updateWorldMatrix(true,false);
+    const orbit=u=>stage.worldToLocal(par.localToWorld(V(...J.at(J.a0+2.1*u,J.t0+u))));
+    const palmLoop=u=>{ const f=(u-3.6)/2.6, a=-PI/2+tau*(f+f*f-f*f*f); return center.clone().add(V(.042*cos(a),.009*sin(a*2),.039*sin(a))); };
+    const around=u=>{ const a=PI+tau*(u-9)/3; return V(.26+.206*cos(a),.288+.044*sin(a+.34)+.013*sin(2*a),.194*sin(a)); };
+    const rest=u=>center.clone().add(V(0,-.012+.003*cos((u-16.6)*3.7),0));
+    const flight=time=>{
+      function join(a,b,f,g){ const x=(time-a)/(b-a),y=1-x; const vel=(cv,u)=>cv(u+.001).sub(cv(u-.001)).multiplyScalar((b-a)*500);
+        return f(a).multiplyScalar(y*y*(1+2*x)).addScaledVector(g(b),x*x*(3-2*x)).addScaledVector(vel(f,a),x*y*y).addScaledVector(vel(g,b),-x*x*y); }
+      if(time<2.1) return orbit(time); if(time<3.6) return join(2.1,3.6,orbit,palmLoop); if(time<6.2) return palmLoop(time);
+      if(time<7.6) return palmLoop(6.2); if(time<9) return join(7.6,9,()=>palmLoop(6.2),around); if(time<15) return around(time);
+      if(time<16.6) return join(15,16.6,around,rest); if(time<17.65) return rest(time); if(time<18.7) return join(17.65,18.7,rest,orbit); return orbit(time);
+    };
+    const pt=flight(t), toPar=v=>par.worldToLocal(stage.localToWorld(v.clone()));
+    jup.position.copy(toPar(pt));
+    J.orbit.tick(2.1*t,t,(a,u)=>toPar(flight(t+(a-2.1*t)/2.1)).toArray());
+    const watch=W(.5,2.6,18.1,19.78);
+    M.r.head.rotation.y=watch*(.75+.36*W(7.65,9.1,14.9,16.4));
+    M.r.head.rotation.x=watch*(.084-(pt.y-.32)*.96)+.29*sin(PI*E(6.37,7.44));
+    const joy=W(8.15,8.97,15.23,16.12);
+    A.r.head.rotation.y=-.65*watch*(1-joy)+.79*joy*cos(PI+(t-9)*PI*2/3);
+    A.r.head.rotation.x=watch*(-.21+.14*joy+.12*joy*sin((t-9)*PI*2/3));
+    for(const at of [9.15,11.19,13.27]) if(t>=at&&t<at+1.4) jump(A,at);
+    const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
+    for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);
+    break; }
+  case 11:{   /* 畫市民廣場（草地音樂會「畫八大行星」mode 2，畫架打直、畫廣場尖塔） */
+    const {stand,brush,paint,planets}=props.easel;
+    stand.scale.setScalar(W(.57,.92,23.55,23.95));
+    const work=W(1.48,2.39,18.47,19.86), applause=W(19.48,19.93,21.53,21.96);
+    const q=Math.max(0,Math.min(8,(t-2.4)/2)), i=Math.min(7,Math.floor(q)), u=q-i;
+    paint(q);
+    const [x,y,r]=planets[i], next=planets[Math.min(7,i+1)], shift=ease(.84,1,u), radius=r*.78*ease(0,.85,u);
+    const px=(x+radius*cos(4*PI*u))*(1-shift)+shift*next[0], py=(y+radius*sin(4*PI*u))*(1-shift)+shift*next[1];
+    const tip=V((px-330)*.354/900,.347+(.5-py/900)*.354,-.069);
+    const travel=(x+(next[0]-x)*ease(.6,1,u)-150)*.354/900, stride=.36*sin(travel*PI*18)*work;
+    M.obj.position.set(-.35+work*(.099+travel),.006*Math.abs(stride),.084); A.obj.position.x=.354;
+    M.obj.rotation.y=1.11+work*.1; A.obj.rotation.y=-.92;
+    const back=E(18.47,19.86), step=.37*sin(4*PI*back);
+    M.obj.position.y+=.012*Math.abs(step);
+    M.r.legs[0].rotation.x=stride+step; M.r.legs[1].rotation.x=-stride-step;
+    const admire=W(19.05,19.8,22.35,22.98);
+    M.r.head.rotation.z=-.119*W(19.45,20.14,20.6,21.22);
+    M.r.head.rotation.y=.74*work+admire*(.57+.18*sin(3.22*(t-19.76))); A.r.head.rotation.y=-.43*k+.57*applause;
+    M.r.head.rotation.x=(.29-tip.y)*2*work+.31*sin(PI*E(20.43,21.36))+.19*sin(PI*E(21.47,22.32))-.046*admire;
+    const shoulder=world(M.r.rigs[0].arm), axis=tip.clone().sub(shoulder), dist=axis.length(); axis.normalize();
+    const offset=V(0,-1,0).addScaledVector(axis,axis.y).normalize();
+    const along=(dist*dist+.121**2-.119**2)/(2*dist);
+    const grip=tip.clone().addScaledVector(axis,-along).addScaledVector(offset,Math.sqrt(Math.max(0,.121**2-along**2)));
+    M.holdHand(1,grip,work);
+    brush.position.copy(palm(M,0)); brush.visible=t>1.63&&t<19.19;
+    brush.quaternion.setFromUnitVectors(V(0,1,0),tip.clone().sub(brush.position).normalize());
+    beat(A,applause,PI*4*(t-19));
+    if(t<1.4||t>=23) for(const p of [M,A]) jump(p,t<1.4?0:23);
     break; }
   default:
     for(const [j,p] of [M,A].entries()){

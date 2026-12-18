@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair3';
+import { PAIR_DUR, pairStart } from '../vip_pair.js?v=pair5';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -51,14 +51,30 @@ function groupsFor(t,lv){
     { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'clapWatch',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   }
   Object.assign(g,pairTests(t,lv,st));
+  Object.assign(g,placed(t,lv,st));
   return g;
+}
+/* ★ 各區塊可以做哪些動作（家長 12-18 逐區決定；動作要放到哪裡改這裡）。
+   餵鳥、草裙舞、揮棒在上面 groupsFor 裡（照原本）；節慶動作在各建築自己的路線檔。分類查 vip_plan.js 的 ACT_POOL。 */
+const PLACE={
+  plaza:['bubbles','flower','jupiter','hop','paintPlaza'],   // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
+};
+function placed(t,lv,st){
+  const out={};
+  for(const act of PLACE[t]||[]){
+    const b=Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[];
+    const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
+    out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[PAIR_DUR[act],PAIR_DUR[act]],
+      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),go:[...go,[pt(q)[0],pt(q)[1]+.25]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};
+  }
+  return out;
 }
 /* 12-17 23:29 家長：花園小劇場的動作「先修好、放進真正的場景看」，還不進排程 → actionOnly（只有測試網址 ?vipgo=組名 會去做）。
    之後再照區塊決定哪裡可以用哪些。 */
 const FOUNTAIN={ mayor:{2:[0,2.0,.5,.245],3:[0,2.0,.62,.245],4:[0,2.0,.7,.245],5:[0,2.0,.8,.245]}, hall:{5:[0,1.72,.68,.262]} };   // 噴泉中心 x,z、半徑、水面高（mayor.js fountain、buildings.js grandFountain）
 function pairTests(t,lv,st){
   const out={}, test=(_,stay,sec)=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,in:[],out:[],sec:[sec,sec],stay});
-  if(t==='plaza'||t==='mayor'||t==='hall'){
+  if(t==='mayor'||t==='hall'||t==='plaza'){   // 測試組（只能用 ?vipgo=t_動作名 叫出來）
     const C=[st.A[0]+D/2,st.A[1]];
     for(const act of ['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand']){
       const s0=pairStart(act), pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];

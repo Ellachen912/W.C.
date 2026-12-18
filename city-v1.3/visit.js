@@ -10,9 +10,10 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF } from './vip_plan.js?v=plan46';
-import { makeRedEnvelope } from './vip_common.js?v=pair3';
-import { withStations } from './visits/stations.js?v=st6';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan47';
+import { PAIR_DUR } from './vip_pair.js?v=pair5';   // 12-18 接續動作的長度
+import { makeRedEnvelope } from './vip_common.js?v=pair5';
+import { withStations } from './visits/stations.js?v=st7';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -81,7 +82,7 @@ export function createVisits(o){
   /* ---------- 這個人是誰 ---------- */
   const role=w=>{ const d=w.P.d; return d&&d.cur&&d.cur!=='無'?d.cur:null; };
   const names=w=>{ const P=w.P, n=['*']; const r=role(w); if(r) n.push(r); if(P.kind) n.push(P.kind); n.push(P.kid?'小孩':'大人'); if(P.mayor) n.push('市長'); if(P.avery) n.push('Avery'); return n; };
-  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat','gingerbread','nyGive','nyGet','feedBird','hula','batSwing','clapWatch','bubbles','benchSnack','wish','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand']);   // 12-17 花園小劇場（vip_pair.js）   // 12-17 V6：feedBird、hula、batSwing；clapWatch 是另一個人站著拍手看
+  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat','gingerbread','nyGive','nyGet','feedBird','hula','batSwing','clapWatch','bubbles','benchSnack','wish','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza']);   // 12-17 花園小劇場（vip_pair.js）；12-18 木星旅行、畫市民廣場   // 12-17 V6：feedBird、hula、batSwing；clapWatch 是另一個人站著拍手看
   const can=(w,a)=>{ const P=w.P; if(P.mayor||P.avery) return VIP_ACTS.has(a)&&!(P.avery&&(a==='proud'||a==='handshake'||a==='nyGive'||a==='batSwing'))&&!(P.mayor&&(a==='waitdoor'||a==='nyGet'||a==='feedBird')); if(P.canDo) return !!P.canDo(a); return a==='stand'||a==='look'; };   // 還沒有 A-1 的動作時：只會站、看
   function freeTypes(w){ const r=role(w), k=w.P.kind; if(r&&FREE[r]) return FREE[r]; if(k==='奶奶'||k==='爺爺') return OLD; if(w.P.kid) return KID; return ADULT; }
   function fits(G,w,rain){ const n=names(w), who=G.who;
@@ -414,6 +415,7 @@ export function createVisits(o){
         ex.face=lantern.away>.15?'laugh':'smile';
       }
       if(w.faceForce) ex.face=w.faceForce;
+      if(v.bridge) ex.act=v.bridge;   /* 12-18 接續動作：動作做完，在原地先做一個 2～4 秒的接續動作再走 */
       if(v.meet){ v.inStay=(v.inStay||0)+dt; if(v.inStay<.8){ ex.act='stand'; v.left=Math.max(v.left,2.4); } }   /* 握手的居民：先轉身面向市長，再伸手 */
       let waitGuest=false;
       if(v.G.mail&&P.mayor&&!waitMate&&!v.mailed){ v.mailed=1; v.g.userData.mail?.open?.(); }
@@ -488,8 +490,21 @@ export function createVisits(o){
       let k=start, best=1e9; for(let i=start;i<nv.pts.length;i++){ const d=nv.pts[i].distanceTo(pos); if(d<best){ best=d; k=i; } }
       nv.pts=[pos,...nv.pts.slice(k)]; nv.i=1; nv.bi=0; nv.hop=true; w.P.sitting=false; }
     m.vis=vm; dogHost(m,c.gn,vm,va); applyPair(m,a,c,vm,va); return true; }
+  /* 12-18 接續動作（家長 12-17 23:00 接受的對照表，vip_plan.js 的 needsBridge）：要接的動作做完，兩人在原地隨機做一個接續動作；
+     剛做完的動作裡已經在拍手的，不挑「拍手一下」。小狗一組有自己的三段流程，先不接。 */
+  const BRIDGES=['smileEach','nodEach','swayEach','clapShort','takeHand'];
+  function startBridge(w){ const v=w.vis, a=averyW(), av=a?.vis;
+    if(!v.G||v.G.family==='dog'||!av||av.pid!==v.pid||av.gname!==v.gname||av.phase!=='stay') return false;
+    const acts=(v.G.stay||[]).map(s=>s.treat||s.act);
+    if(!needsBridge(v.G,acts)) return false;
+    const pool=BRIDGES.filter(b=>!(b==='clapShort'&&acts.some(x=>CLAPPED.has(x))));
+    const b=pool[Math.floor(Math.random()*pool.length)], d=PAIR_DUR[b];
+    for(const x of [v,av]){ x.bridge=b; x.bridged=true; x.left=d+(x===av?.2:0); }
+    return true; }
   function goOut(w){ const v=w.vis, o3=w.P.obj;
-    if((v.phase==='stay'||v.phase==='inside')&&v.pool&&w.P.mayor) logDone(w);
+    if(v.phase==='stay'&&v.pool&&w.P.mayor&&!v.bridged&&night()<=.5&&startBridge(w)){ logDone(w); return; }
+    if(v.bridge) v.bridge=null;
+    if((v.phase==='stay'||v.phase==='inside')&&v.pool&&w.P.mayor&&!v.bridged) logDone(w);
     if(v.phase==='stay'&&v.pool){
       if(w.P.mayor){ if(tryHop(w)) return; }
       else if(w.P.avery){ const mv=mayorW()?.vis; if(mv&&mv.pid===v.pid&&mv.gname===v.gname&&mv.phase==='stay'){ v.left=.3; return; } } }   /* Avery 先演完：等市長決定下一個 */
@@ -579,7 +594,7 @@ export function createVisits(o){
         out.push({pid,t:B[pid].t,lv:B[pid].lv,g:gn,hits,doorToWalk:N?+Math.hypot((c||N).x-inW[0].x,(c||N).z-inW[0].z).toFixed(2):-1,
           lines:lines.map(([k,pts])=>[k,pts.map(p=>[+p.x.toFixed(2),+p.y.toFixed(3),+p.z.toFixed(2),h?+Math.hypot(p.x-h.x,p.z-h.z).toFixed(2):0])])}); } }
     return out; }
-  const stats=()=>({files:Object.keys(FILES),visits:active().map(w=>({who:role(w)||w.P.kind,pid:w.vis.pid,g:w.vis.gname,phase:w.vis.phase,act:w.vis.act,y:+w.P.obj.position.y.toFixed(3),vis:w.P.obj.visible,fade:!!w.P._fm})),soc:SOC.map(s=>s.kind),rolls,greets,free:walkers.filter(freeW).length});
+  const stats=()=>({files:Object.keys(FILES),visits:active().map(w=>({who:role(w)||w.P.kind,pid:w.vis.pid,g:w.vis.gname,phase:w.vis.phase,act:w.vis.act,bridge:w.vis.bridge||undefined,y:+w.P.obj.position.y.toFixed(3),vis:w.P.obj.visible,fade:!!w.P._fm})),soc:SOC.map(s=>s.kind),rolls,greets,free:walkers.filter(freeW).length});
   const trace=()=>active().map(w=>({g:w.vis.gname,ph:w.vis.phase,i:w.vis.i,n:w.vis.pts.length,bi:w.vis.bi,p:w.P.obj.position.toArray().map(x=>+x.toFixed(2)),hold:w.hold,wait:w.wait,wave:w.wave,soc:!!w.soc}));
   /* ---------- 市長一個人去市政廳：進辦公室，或在門口廣場跟一個居民握手（家長 11-28 00:02） ---------- */
   function startSolo(m,want){ const B=curB(), mp=m.P.obj.position, rain=o.rain(); if(night()>.5) return false;   /* 12-07：市長不受居民人數上限影響 */
