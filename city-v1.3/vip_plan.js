@@ -37,8 +37,8 @@ export const ACT_POOL={
    和上面的類別分開標。沒寫的都是雙人。程式還沒用到這張表（現在全部當雙人做）；做「各自做事」時排程照這張表挑單人動作。 */
 export const ACT_WHO={
   batSwing:'mayor',     // 揮棒：一般、市長單人（現在遊戲裡還是 Avery 在旁邊拍手看，等「各自做事」做好再拿掉）
-  feedBird:'avery',     // 餵鳥：一般、Avery 單人（其他 AI 重做中）
-  bubbles:'avery',      // 吹泡泡：一般、Avery 單人（12-19 01:10 家長；其他 AI 重做中）
+  feedBird:'avery',     // 餵鳥：一般、Avery 單人（12-19 01:10 不用重做，用動作庫原版）
+  bubbles:'avery',      // 吹泡泡：一般、Avery 單人（12-19 01:10 不用重做，用動作庫原版）
   sing:'pair',          // 唱歌：一般、雙人（一人唱、另一人轉頭看著打拍子；動作庫 meadow 已經有）
   paint8:'pair',        // 畫八大行星：特殊、雙人
 };
