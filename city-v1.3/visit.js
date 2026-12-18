@@ -10,10 +10,10 @@ import * as THREE from 'three';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan49';
-import { PAIR_DUR } from './vip_pair.js?v=pair8';   // 12-18 接續動作的長度
-import { makeRedEnvelope } from './vip_common.js?v=pair8';
-import { withStations } from './visits/stations.js?v=st10';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan50';
+import { PAIR_DUR } from './vip_pair.js?v=pair13';   // 12-18 接續動作的長度
+import { makeRedEnvelope } from './vip_common.js?v=pair13';
+import { withStations } from './visits/stations.js?v=st13';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -35,7 +35,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallcny9':t==='plaza'?'lanternPool2':t==='mayor'?'merge1217':t==='temple'?'plz1':t==='park'?'birdsGen1':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallbench1':t==='plaza'?'lanternPool2':t==='mayor'?'merge1217':t==='temple'?'plz1':t==='park'?'birdsGen1':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -249,6 +249,9 @@ export function createVisits(o){
     if(all.length){ const famKey=x=>x.G.family?cur+':family:'+x.G.family:x.key, here=all.filter(x=>!done.has(famKey(x)));
       const dogKey=cur+':family:dog', dogNext=m._done?.pid===cur&&(m._done.dogN===1||m._done.dogN===2)&&m._lastKey===dogKey?here.filter(x=>famKey(x)===dogKey):[];
       if(dogNext.length) return groupFamilies(dogNext).flatMap(c=>[c]);   // 12-17 家長：小狗互動一組三段（迎接＋兩個互動）連著做完才換
+      /* 12-18 家長：長椅組一旦開始，就把這一棟的長椅組全部做完才走 → 剛做完的是長椅組，就先做這一棟還沒做的長椅組 */
+      const lastBench=all.some(x=>x.key===m._lastKey&&x.G.bench), benchNext=lastBench?here.filter(x=>x.G.bench):[];
+      if(benchNext.length) return chooseOrder(groupFamilies(benchNext),{fest,lastKey:m._lastKey});
       if(here.length) return chooseOrder(groupFamilies(here),{fest,lastKey:m._lastKey});   // 同一棟：節慶 ＞ 特殊 ＞ 一般（12-17 23:00 家長：不算機率）
       /* 12-17 22:37 家長：這一棟做完，走去同一組（vip_plan.js 的 BLOCKS）還沒做過的另一棟（最近的先）；整組都做完才在附近散步 */
       const blk=BLOCK_OF[curB()[cur]?.t]; if(!m._gdone||m._gdone.b!==blk) m._gdone={b:blk,set:new Set()}; m._gdone.set.add(cur);
