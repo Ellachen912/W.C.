@@ -46,6 +46,7 @@ let mode=0,t=0,paused=false,slow=false,view=0
 const range=$('input'),world=o=>o.getWorldPosition(V()),palm=(p,i)=>world(p.r.rigs[i].palm)
 function hand(p,i,x,y,z,k){p.r.poseHand(p.r.rigs[i],V(x,y,z),k,true)}
 function frame(dt){
+M.obj.visible=M.sh.visible=mode!==0   /* 12-19 09:41 家長：吹泡泡改 Avery 單人，動作庫的雙人版刪掉（市長不出現、不碰泡泡） */
 const E=(a,b)=>ease(a,b,t),W=(a,b,c,d)=>E(a,b)-E(c,d),D=dur[mode],k=W(0,.55,D-.55,D),w=sin(t*PI*2),phase=(...a)=>{$('b').textContent=a.filter((_,i)=>i%2===0)[a.filter((v,i)=>i%2&&t>v).length]}
 for(let [j,p] of [M,A].entries()){
  let {head,body,legs,knees,ankles,dress}=p.r
@@ -59,12 +60,11 @@ for(let [j,p] of [M,A].entries()){
 function clap(p,f){for(let i of [0,1])hand(p,i,(i?-1:1)*(.03+.082*(1+cos(f))),.445,.152,k)}
 switch(mode){
 case 0:{
-phase('拿起泡泡棒',1.8,'Avery 吹泡泡',6,'市長伸手碰泡泡',11,'收好泡泡棒')
+phase('拿起泡泡棒',1.8,'Avery 吹泡泡',11,'收好泡泡棒')
 let h=W(.5,2,10,12);hand(A,1,-.091,.472,.205,h);A.r.head.rotation.set(.16*h,-.39*h,0)
 wand.position.copy(palm(A,1));wand.scale.setScalar(W(.3,1,11.6,12.5));wand.rotation.set(.57,-.64,0,"YXZ")
-let poke=W(5,6.5,7,8);hand(M,0,.273,.57,.112,poke);M.r.head.rotation.set(-.23*h,.48*h,0)
 bubbles.forEach((o,i)=>{let age=t-2-i*.86,u=age/3.1;o.visible=u>0&&u<1
-let a=world(hoop).add(V(-.006,0,.009)),end=i===2?V(-.024,.316,.028):V(-.37+.15*cos(i),.61+.11*sin(i),.24+.037*cos(i))
+let a=world(hoop).add(V(-.006,0,.009)),end=V(-.37+.15*cos(i),.61+.11*sin(i),.24+.037*cos(i))
 o.position.copy(a.lerp(end,u));o.position.y+=.045*sin(PI*u);o.position.z+=.065*sin(PI*u);o.scale.setScalar((.8+.23*sin(i))*ease(0,.17,u)*(1-ease(.93,1,u)))})
 break}
 case 1:{
