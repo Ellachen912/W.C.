@@ -8,12 +8,12 @@
    ③ 噴泉許願：硬幣丟進場景本來的噴泉（路線檔給落點），測試頁自己畫的小噴泉不搬。
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=pp1';   // 12-18 畫市民廣場
+import { makePlazaEasel } from './vip_paint_plaza.js?v=pp2';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫八大行星
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-const RAW_DUR={bubbles:14,benchSnack:20,wish:13,flower:14,hop:12,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
+const RAW_DUR={bubbles:15,benchSnack:20,wish:13,flower:16,hop:19,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
   singMayor:14,singAvery:14,paintPlanets:26,picnic:46.5,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
@@ -273,7 +273,7 @@ export function popFace(t){ return BUBBLE_POPS.some(q=>t>q.t-.12&&t<q.t+.9); }
 
 /* ---------- 測試頁 frame() 的 case 0、3、4、5～9（舞台動作），兩個人一起擺 ---------- */
 function pose(mode,t,dt,M,A){
-  const D=[14,20,13,14,12,3,3,3.6,3,4,21,26,50,14,14,26,46.5,16][mode];
+  const D=[15,20,13,16,19,3,3,3.6,3,4,21,26,50,14,14,26,46.5,16][mode];
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
@@ -308,6 +308,20 @@ function pose(mode,t,dt,M,A){
   case 0:{   /* 吹泡泡。12-18 家長改：市長追著泡泡、用兩手拍破（拍三顆），身體和眼神跟著泡泡走；拍完轉頭看 Avery，Avery 也看市長，再結束。
               動作原則（上網查的）：眼睛先動、頭跟著、身體再轉過去（overlapping action）；拍之前兩手先張開、身體微蹲（anticipation）；
               快速合掌拍破，手再彈開一點、慢慢放鬆（follow through）；泡泡在另一邊就轉身、手跨過身體中線去拍。 */
+    if(!M){   /* 12-19 16:32 家長：Avery 單人吹泡泡——吹五顆以後走兩三步、換個位置，再抬頭、換個角度吹（不要一直同一個姿勢） */
+      const h=W(.5,2,13.4,14.6), walkW=W(6.1,6.35,7.35,7.6), wk=E(6.1,7.6), up2=E(7.3,8.1);
+      A.obj.position.set(.188+.1*wk,0,.11*wk); A.obj.rotation.y=-.25+.6*wk;
+      const sw=.38*sin(2*PI*1.5*(t-6.1))*walkW; A.r.legs[0].rotation.x=sw; A.r.legs[1].rotation.x=-sw; A.r.body.position.y+=.004*Math.abs(sin(2*PI*1.5*(t-6.1)))*walkW;
+      hand(A,1,-.091+.025*up2,.472-.04*walkW+.07*up2,.205-.03*up2,h);
+      A.r.head.rotation.set(h*(.16*(1-up2)-.42*up2),h*(-.39*(1-up2)+.08*up2),0);
+      wand.position.copy(palm(A,1)); wand.scale.setScalar(Math.max(.001,W(.3,1,13.9,14.8)));
+      wand.rotation.set(.57-.5*up2,-.64+.35*up2,0,'YXZ'); stage.updateMatrixWorld(true);
+      const hp=world(hoop).add(V(-.006,0,.009));
+      bubbles.forEach((o,i)=>{ const born=i<5?2+i*.86:8.1+(i-5)*.86, age=t-born, u=age/3.1; o.visible=u>0&&u<1;
+        if(age<0){ o.userData.a0=null; return; } if(!o.userData.a0) o.userData.a0=hp.clone();   // 從吹出來的地方飄走（人走開了泡泡不跟著走）
+        const a=o.userData.a0.clone(), end=i<5?V(-.37+.15*cos(i),.61+.11*sin(i),.24+.037*cos(i)):a.clone().add(V(-.1+.1*cos(i*1.7),.36+.06*sin(i),.12+.05*sin(i*2.3)));
+        o.position.copy(a.lerp(end,u)); o.position.y+=.045*sin(PI*u); o.position.z+=.065*sin(PI*u); o.scale.setScalar(Math.max(.001,(.8+.23*sin(i))*ease(0,.17,u)*(1-ease(.93,1,u)))); });
+      break; }
     const h=W(.5,2,10,12); hand(A,1,-.091,.472,.205,h); A.r.head.rotation.set(.16*h,-.39*h,0);
     wand.position.copy(palm(A,1)); wand.scale.setScalar(Math.max(.001,W(.3,1,11.6,12.5))); wand.rotation.set(.57,-.64,0,'YXZ');
     stage.updateMatrixWorld(true);
@@ -354,25 +368,34 @@ function pose(mode,t,dt,M,A){
     center.addScaledVector(fwd,-.03*(spread-.1));   // 手張開時往身體收一點，合掌時往前推（弧線）
     M.holdHand(1,center.clone().addScaledVector(lat,spread/2),armW); M.holdHand(-1,center.clone().addScaledVector(lat,-spread/2),armW);
     break; }
-  case 3:{
+  case 3:{   /* 撿花送市長。12-19 16:31 家長加：市長收到花以後，用右手輕輕拍一下 Avery 的頭，Avery 再離開（走回原來的地方） */
     const bend=W(.7,2.3,2.85,4), walk=E(4,7), step=sin(4*PI*walk), offer=W(6.3,7.6,9.3,10.5), take=W(7.3,8.5,10,11.6);
-    A.obj.position.x=.398-.234*walk; A.obj.rotation.y=-.55-.55*walk; M.obj.rotation.y=1.1;
-    const b=1.16*bend; A.r.body.position.y=-.203*(1-cos(b))+.017*Math.abs(step); A.r.body.rotation.x=.48*bend;
-    A.r.legs.forEach((l,i)=>{ l.rotation.x=-b-.48*bend+(i?1:-1)*step*.42; A.r.knees[i].rotation.x=2*b; A.r.ankles[i].rotation.x=-b; });
-    A.r.head.rotation.x=.22*bend; M.r.head.rotation.x=.18*k+.16*sin(PI*E(10.6,11.8));
+    const turn=E(12.7,13.2)-E(14.9,15.5), back=E(13.1,14.9), step2=sin(4*PI*back);
+    const near=W(10,10.6,12.2,12.8);   // 摸頭：市長走近一小步、右肩轉向 Avery（Avery 頭比市長的手高，要靠很近才摸得到）
+    A.obj.position.x=.398-.234*walk+.234*back; A.obj.rotation.y=-.55-.55*walk+2.75*turn+.55*E(14.9,15.5); M.obj.rotation.y=1.1+.45*near; M.obj.position.x+=.07*near;
+    { const sw=.3*sin(PI*E(10,10.6))+.3*sin(PI*E(12.2,12.8)); M.r.legs[0].rotation.x=sw; M.r.legs[1].rotation.x=-sw; }
+    const duck=.62*W(10.2,10.8,12,12.6);   // 摸頭時 Avery 低頭彎腰讓市長摸（Avery 的頭頂比市長的手能到的高度還高）
+    const b=1.16*bend+duck; A.r.body.position.y=-.203*(1-cos(b))+.017*Math.abs(step)+.017*Math.abs(step2); A.r.body.rotation.x=.48*bend+.35*duck;
+    A.r.legs.forEach((l,i)=>{ l.rotation.x=-b-.48*bend+(i?1:-1)*(step+step2)*.42; A.r.knees[i].rotation.x=2*b; A.r.ankles[i].rotation.x=-b; });
+    A.r.head.rotation.x=.22*bend; M.r.head.rotation.x=.18*k+.16*sin(PI*E(12.3,13.4));
     hand(A,1,-.136,.29+.26*offer,.081+.11*offer,bend+W(2.9,4,9.3,10.6)*(1-bend));
     hand(M,0,.13,.389,.19,take); const meet=V(-.005,.213,.082);
     A.obj.position.x-=.036*offer; M.obj.position.x+=.038*take;
     A.holdHand(-1,meet,offer); M.holdHand(1,meet,take);
+    /* 摸頭：市長右手（rigs[1]）放到 Avery 頭頂，輕輕拍兩下；Avery 頭稍微低一點 */
+    const pat=W(10.3,10.9,11.9,12.5);
+    if(pat>.001){ A.apply(); A.r.head.updateWorldMatrix(true,false); const top=stage.worldToLocal(A.r.head.localToWorld(V(0,.17,-.02))); top.y+=.014*Math.max(0,sin(2*PI*2.2*(t-10.9)))*W(10.9,11.1,11.7,11.9); M.holdHand(-1,top,pat);
+      A.r.head.rotation.x+=.14*pat; M.r.head.rotation.x+=.12*pat; }
     const g=palm(A,1), m=palm(M,0);
-    stem.position.copy(V(.318,.043,.027)).lerp(g,E(2,2.4)).lerp(m,E(8.1,8.8)); stem.rotation.z=.5*(1-walk)-.27*walk; stem.scale.setScalar(Math.max(.001,1-E(12.6,13.5)));
+    stem.position.copy(V(.318,.043,.027)).lerp(g,E(2,2.4)).lerp(m,E(8.1,8.8)); stem.rotation.z=.5*(1-walk)-.27*walk; stem.scale.setScalar(Math.max(.001,1-E(15,15.8)));
     break; }
-  case 4:{
-    const u=5*THREE.MathUtils.clamp((t-1.4)/7.6,0,1), n=Math.floor(u), v=u-n, air=4*v*(1-v), up=W(.4,1.4,9,9.8);
-    A.obj.position.set(.17-.034*cos(PI*u),.01+.09*air,-.45+.18*u); A.obj.rotation.y=0;
+  case 4:{   /* 跳格子。12-19 16:31 家長加：跳到最後一格後轉身，再一格一格跳回來，才算做完 */
+    const go=5*THREE.MathUtils.clamp((t-1.4)/7.6,0,1), bk=5*THREE.MathUtils.clamp((t-9.8)/7.6,0,1), u=go-bk;
+    const f=t<9.8?go:bk, n=Math.floor(f), v=f-n, air=f>0&&f<5?4*v*(1-v):0, up=W(.4,1.4,17.4,18.2);
+    A.obj.position.set(.17-.034*cos(PI*u),.01+.09*air,-.45+.18*u); A.obj.rotation.y=PI*(E(9.05,9.75)-E(17.3,17.9));   // 跳回起點後轉回原來的方向
     A.r.legs[1].rotation.x=-.38*up; A.r.knees[1].rotation.x=1.44*up; A.r.head.rotation.x=.26*up;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*.309,.442+.08*air,.03,up);
-    if(t>9.8) clap(A,t*9); M.obj.rotation.y=1.12-.65*u/5; clap(M,9*t); squares.forEach((s,i)=>s.scale.y=i===n?1.7:1);
+    if(t>17.8) clap(A,t*9); M.obj.rotation.y=1.12-.65*u/5; clap(M,9*t); const cur=Math.round(u); squares.forEach((s,i)=>s.scale.y=i===cur?1.7:1);
     break; }
   case 10:{   /* 木星旅行（草地音樂會 mode 6）：原本繞市長的木星飛到掌心、去繞 Avery、再回軌道。
               遊戲版：起點、終點接的是遊戲裡木星原本的軌道（同一個角度、同樣每秒 2.1），光尾用遊戲原本的光尾。 */

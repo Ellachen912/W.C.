@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair22';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair23';
 import { activeFestival } from '../festival.js?v=1ef';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
@@ -64,7 +64,7 @@ function pick(st,solo){
   return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
 }
 const BAT_SEC=[18.4,18.4];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
-const one=(at,act,face,go)=>({at,act,face,go,sec:act==='batSwing'?BAT_SEC:act==='bubbles'?[PAIR_DUR.bubbles,PAIR_DUR.bubbles]:SEC});
+const one=(at,act,face,go)=>({at,act,face,go,sec:act==='batSwing'?BAT_SEC:act==='bubbles'?[PAIR_DUR.bubbles,PAIR_DUR.bubbles]:act==='feedBird'?[17,17]:SEC});   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
 function groupsFor(t,lv){
   const st=station(t,lv); if(!st) return {};
   const base=()=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[]});
