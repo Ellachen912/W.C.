@@ -105,16 +105,16 @@ function stage(c,i,f){
     c.globalAlpha=1;wobble(c,Array.from({length:25},(_,k)=>[x+r*cos(k*PI/12),y+r*sin(k*PI/12)]),g,'#5d5a63',2,Math.round(x+y),true)}
    const ring=(x,y,rx,ry,rot,col,w,a0=0,a1=2*PI)=>{c.save();c.globalAlpha=g;c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.ellipse(x,y,rx,ry,rot,a0,a1);c.stroke();c.restore()}
    {const hl=c.createRadialGradient(cx,cy,10,cx,cy,95);hl.addColorStop(0,'rgba(255,255,255,0.9)');hl.addColorStop(.55,'rgba(236,242,252,0.45)');hl.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=g;c.fillStyle=hl;c.beginPath();c.arc(cx,cy,95,0,2*PI);c.fill();c.globalAlpha=1}
-   ball(374,138,19,'#d8b07a','#8f6a3e');ring(374,138,29,8,-.3,'#3b3430',3)            // 淺棕色有環的行星（後面）
+   ball(418,112,19,'#d8b07a','#8f6a3e');ring(418,112,29,8,-.3,'#3b3430',3)            // 淺棕色有環的行星（後面）
    ball(532,146,9,'#6fb3bf','#2f6470')                                                   // 遠的藍綠小行星
-   ball(cx,cy,24,'#f6ead6','#c9a77c',true)                                               // 中間乳白色木星（條紋、大紅斑）
+   ball(cx,cy,24,'#f6ead6','#c9a77c',true)                                               // 中間乳白色木星（條紋、大紅斑）。12-19 17:22 家長：行星彼此不要重疊——三顆有環的行星都放在金環外面
    const rings=[[.35,18],[-.6,22],[1.3,16]]
    for(const [rot,ry] of rings){ring(cx,cy,46,ry,rot,'#b88a3a',4);ring(cx,cy,46,ry,rot,'rgba(236,241,248,.8)',1.3)}   // 金色原子環（帶一點銀光）
-   rings.forEach(([rot,ry],n)=>{const a=[.8,3.6,5.1][n],x=cx+46*cos(a)*cos(rot)-ry*sin(a)*sin(rot),y=cy+46*cos(a)*sin(rot)+ry*sin(a)*cos(rot);ball(x,y,5,'#66707c','#2b2f36')})   // 深色小珠
-   ball(303,199,21,'#3f86c4','#1f4f7d');ring(303,199,30,7,.15,'#2a3340',2.6)            // 藍色有環的行星（前面）
-   ball(400,262,25,'#d0703f','#8a3a1c');ring(400,262,34,9,-.25,'#2b2422',3)             // 赭紅色有環的行星（前面）
+   rings.forEach(([rot,ry],n)=>{const a=[0,PI,PI][n],x=cx+46*cos(a)*cos(rot)-ry*sin(a)*sin(rot),y=cy+46*cos(a)*sin(rot)+ry*sin(a)*cos(rot);ball(x,y,5,'#66707c','#2b2f36')})   // 深色小珠
+   ball(240,214,21,'#3f86c4','#1f4f7d');ring(240,214,30,7,.15,'#2a3340',2.6)            // 藍色有環的行星（前面）
+   ball(422,268,25,'#d0703f','#8a3a1c');ring(422,268,34,9,-.25,'#2b2422',3)             // 赭紅色有環的行星（前面）
    if(f>.75){const s2=Math.min(1,(f-.75)*4);c.globalAlpha=s2;c.fillStyle='#ffffff'
-    for(const [x,y,r] of [[cx-9,cy-10,5],[295,191,4],[392,252,4.5],[368,131,3.5],[529,143,2]]){c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
+    for(const [x,y,r] of [[cx-9,cy-10,5],[232,206,4],[414,258,4.5],[412,105,3.5],[529,143,2]]){c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
     c.strokeStyle='#ffffff';c.lineWidth=2.4;c.lineCap='round'
     for(const [dx,dy,l] of [[0,-1,24],[0,1,24],[-1,0,24],[1,0,24]]){c.beginPath();c.moveTo(cx-9+dx*7,cy-10+dy*7);c.lineTo(cx-9+dx*(7+l*s2),cy-10+dy*(7+l*s2));c.stroke()}
     c.globalAlpha=1}}

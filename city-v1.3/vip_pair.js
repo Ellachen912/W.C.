@@ -8,7 +8,7 @@
    ③ 噴泉許願：硬幣丟進場景本來的噴泉（路線檔給落點），測試頁自己畫的小噴泉不搬。
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=pp3';   // 12-18 畫市民廣場
+import { makePlazaEasel } from './vip_paint_plaza.js?v=pp4';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫八大行星
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
