@@ -24,7 +24,7 @@ const S={
   mayor:{1:{door:[0,3.43],A:[1.36,2.38],goA:[[.7,3.1]]},
          3:{door:[0,3.43],A:[-1.63,2.10],goA:[[-.9,3.15]]},
          4:{door:[0,3.43],A:[-1.12,2.56],goA:[[-.6,3.2]]},
-         5:{door:[0,3.43],A:[-1.06,2.89],goA:[[-.6,3.25]]}},
+         5:{door:[0,3.43],A:[-1.06,2.80],goA:[[-.6,3.25]]}},   // 12-19 20:04 家長：Lv5 站點往裡面（離前面人行道遠一點）挪一點（原本 -1.06,2.89）
   music:{1:{door:[0,3.43],A:[-1.3,2.85],B:[1.0,2.7],goA:[[-.8,3.2]],goB:[[.8,3.2]]}},
   art:{1:{door:[.1,3.42],A:[-1.4,2.5],B:[.95,2.5],goA:[[-1.2,2.97]],goB:[[1.3,2.96]]}},
   aquarium:{1:{door:[-.65,3.43],A:[-1.5,2.55],B:[1.3,2.85],goA:[[-.95,3.0]],goB:[[.6,3.2],[1.5,3.15]]}},
@@ -108,7 +108,12 @@ const PLACE={
     // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
 };
 /* 只在某幾級做的動作（沒寫＝每一級都做）。12-19 19:43 家長：草地野餐（特殊）放市長的家 Lv1～3 和公園；墊子 1.06 見方，要量過空地 */
-const PLACE_LV={picnic:{mayor:[1,2,3],park:[1,2]}};
+const PLACE_LV={picnic:{mayor:[1,2,3,4,5],park:[1,2]}};   // 12-19 20:04 家長：市長的家 Lv1～5 都放
+/* 動作自己的位置（舞台中心，沒寫＝用站點）。12-19 20:04 家長：市長的家的草地野餐都在左邊草地。
+   Lv1、Lv2 的站點在右邊草地 → 野餐另外放在左邊（和右邊對稱）；Lv3～5 的站點本來就在左邊。可以用網址 ?pk=x,z 暫時試位置。 */
+const SPOT={picnic:{mayor:{1:{at:[-1.585,2.38],go:[[-.7,3.1]]},2:{at:[-1.585,2.38],go:[[-.7,3.1]]},
+  5:{at:[-1.235,2.79],go:[[-.6,3.25]]}}}};   // Lv5 空間很擠：往左、往裡面挪，墊子不壓到前面人行道、噴泉、石板步道、下午茶地磚（12-19 20:04 拍照量過）
+const spotTry=()=>{ try{ const q=new URLSearchParams(location.search).get('pk'); return q?q.split(',').map(Number):null; }catch(e){ return null; } };
 /* 只用某一邊的站點（沒寫＝A、B 隨機）。12-19 19:58 家長：公園的草地野餐只用右邊 B（左邊 A 的墊子會壓到步道） */
 const PLACE_SIDE={picnic:{park:'B'}};
 function placed(t,lv,st){
@@ -119,7 +124,7 @@ function placed(t,lv,st){
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
       stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
   for(const act of PLACE[t]||[]){ if(PLACE_LV[act]&&!(PLACE_LV[act][t]||[]).includes(lv)) continue;
-    const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
+    const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, s0=pairStart(act), SP=SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
     out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[PAIR_DUR[act],PAIR_DUR[act]],
       stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0]+en[0],pt(q)[1]+en[1]]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};
