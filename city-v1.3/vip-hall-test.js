@@ -29,7 +29,7 @@ const ACTS={flower:{label:'撿花送市長',kind:'一般・1.5 倍'},jupiter:{la
 const BENCH={2:[-1.2,1.95,0],3:[-1.1,1.75,0],5:[-1.55,2.2,.35]};
 const benchSeats=(x,z,yaw)=>{ const fx=Math.sin(yaw), fz=Math.cos(yaw); return [-.14,.14].map(o=>{ const at=[x+Math.cos(yaw)*o,z-fx*o]; return {at,face:[at[0]+fx,at[1]+fz],stand:[at[0]+fx*.45,at[1]+fz*.45]}; }); };
 const isBench=()=>key==='sit'||key==='snack';
-const BENCH_ONLY=!!window.BENCH_ONLY;   // 動作庫「爬上長椅坐下」頁：只放長椅組
+const BENCH_ONLY=!!window.BENCH_ONLY;   // 只放長椅組（原本給動作庫「爬上長椅坐下」頁用；動作庫 12-19 已刪）
 const TURN=.7;   // 先走到椅子前面、轉身背對椅子（和 visit.js 一樣），再坐
 const SIT_END=()=>TURN+(key==='sit'?10:BENCH_SNACK_SEC-.3);   // 坐長椅 10 秒（路線檔 sec）；長凳點心坐好後照遊戲速度吃完才起身
 let lot=null, M=null, A=null, lv=5, sta='A', key='flower', cur=null, t=0, paused=false, slow=false, marks=null;

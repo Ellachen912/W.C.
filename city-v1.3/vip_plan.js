@@ -24,7 +24,7 @@ export const FEST_TYPES=new Set(['plaza','hall','mayor']);
 export const FAMILIES=['dog'];
 
 /* ★ 動作分類表（家長 12-18 07:03）：每個動作是一般、特殊還是接續，只寫在這裡一次。
-   動作放到哪裡（visits/stations.js 等路線檔）都不用再寫分類，排程自動查這張表；要改分類就改這裡，動作庫 README 的清單照抄這張表。
+   動作放到哪裡（visits/stations.js 等路線檔）都不用再寫分類，排程自動查這張表；要改分類就改這裡，規則文件 docs/市長與Avery新增動作規則（必讀）.md「十、動作總表」照抄這張表。
    新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
 export const ACT_POOL={
   feedBird:'general', feedHelp:'general', bubbles:'general',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
