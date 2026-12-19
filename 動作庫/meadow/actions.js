@@ -1,5 +1,5 @@
 import {Texture,$,main,scene,cam,gl,ctl,sin,cos,PI,V,ease,group,oval,flower,A,M,box,cyl,ring} from './runtime.js'
-const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳點心','草地野餐','木星旅行'],ids=['mayor','avery','paint','read','drink','picnic','jupiter'],dur=[14,14,26,16,20,46.5,21]
+const names=['市長唱歌','Avery 唱歌','畫八大行星','一起看書','長凳點心','草地野餐','木星旅行'],ids=['mayor','avery','paint','read','drink','picnic','jupiter'],dur=[14,14,26,16,20,46.5,21],SPD=[1,1,1.25,1,1.25,1,1.5]   /* 12-19 12:05 家長：動作就是加速後的速度（不留原版）；程式裡的時間點照原本，乘這個倍數播，進度條和秒數都是加速後的 */
 const border=scene.children.filter(o=>!o.isLight&&Math.hypot(o.position.x,o.position.z)>.94)
 function clearView(){for(let o of border)o.visible=o.position.y<.25&&o.position.dot(cam.position)<.54}
 ctl.addEventListener('change',clearView)
@@ -392,16 +392,16 @@ if(mode===6){
  }
 }
 for(let p of [M,A])p.sh.position.set(p.obj.position.x,.002,p.obj.position.z)
-range.value=t;$('time').textContent=t.toFixed(1)+' / '+D+' s';ctl.update();clearView();gl.render(scene,cam)}
+range.value=t/SPD[mode];$('time').textContent=(t/SPD[mode]).toFixed(1)+' / '+(+(D/SPD[mode]).toFixed(1))+' s';ctl.update();clearView();gl.render(scene,cam)}
 function resize(){let w=main.clientWidth,h=main.clientHeight,v=Math.max(mode===6?.46:mode===5?.62:.46,(mode===6?.63:mode===5?.76:mode===2?.59:.52)*h/w)/(view===2?1.18:1);Object.assign(cam,{left:-v*w/h,right:v*w/h,top:v,bottom:-v});cam.updateProjectionMatrix();gl.setSize(w,h);gl.render(scene,cam)}
 ctl.addEventListener('change',()=>{if(paused)gl.render(scene,cam)})
 function camera(i){view=i;cam.zoom=1;ctl.target.set(0,.26,0);cam.position.set(mode===5&&i!==1?.84:0,i===1?2.6:mode===5?2.25:1.12,3);resize();ctl.update();clearView();gl.render(scene,cam)}
 function pause(v){paused=v;$('#play').textContent=v?'繼續':'暫停'}
-function select(i){mode=i;t=0;range.max=dur[i];props.forEach((g,j)=>g.visible=j===i);document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));camera(view);pause(false)}
+function select(i){mode=i;t=0;range.max=dur[i]/SPD[i];props.forEach((g,j)=>g.visible=j===i);document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));camera(view);pause(false)}
 names.forEach((s,i)=>{let b=document.createElement('button');if(i===6)b.style.gridColumn='1/-1';b.textContent=s;b.onclick=()=>select(i);document.querySelectorAll('nav')[i<3?0:1].append(b)})
 ;['front','topview','near'].forEach((s,i)=>$('#'+s).onclick=()=>camera(i))
 $('#play').onclick=()=>t>=dur[mode]?select(mode):pause(!paused);$('#again').onclick=()=>select(mode);$('#slow').onclick=e=>e.target.classList.toggle('on',slow=!slow)
-range.oninput=()=>{pause(true);t=+range.value;frame(0)}
+range.oninput=()=>{pause(true);t=+range.value*SPD[mode];frame(0)}
 new ResizeObserver(resize).observe(main);select(Math.max(0,ids.indexOf(location.hash==='#admire'?'paint':location.hash==='#bird'?'picnic':location.hash==='#cookie'?'drink':location.hash.slice(1))));if(location.hash==='#bird')t=32.8;if(location.hash==='#admire')t=18.4
-let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1)*[1,1,1.25,1,1.25,1,1.5][mode]);frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
+let last=performance.now();function tick(now){let dt=Math.min(.06,(now-last)/1000);last=now;if(!paused){t=Math.min(dur[mode],t+dt*(slow?.43:1)*SPD[mode]);frame(dt);if(t>=dur[mode])pause(true)}else if(ctl.update())gl.render(scene,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick)
 
