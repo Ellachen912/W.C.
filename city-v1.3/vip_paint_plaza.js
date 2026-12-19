@@ -26,7 +26,7 @@ box(stand,gold,0,.532,.026,.066,.025,.012)
 cyl(brush,0x3a8fd6,0,.03,0,.0075,.11);cyl(brush,0xf3d3a2,0,.093,0,.0045,.018);oval(brush,0x2f6fb0,0,.105,0,.0025,.008,.0025);cyl(brush,0xf2c14e,0,-.026,0,.0076,.004)
 let sky=canvas(660,900),skyMap=printOn(surface,sky),lastQ=-1
 const planets=[[330,200,120],[150,520,70],[330,770,110],[330,430,46],[350,330,40],[150,690,58],[510,690,58],[400,175,70]]   // 12-19 最後一步畫筆往尖塔頂的星星靠
-const labels=['天空','山丘','地磚','尖塔','尖塔的光影','左邊的花台','右邊的花台','天上的軌道和尖塔上的星星']
+const labels=['天空','山丘','地磚','尖塔','尖塔的光影','左邊的花台','右邊的花台','天上的軌道和尖塔上的行星雕塑']
 /* 彩色鉛筆：固定亂數，每次畫一樣；短筆觸、半透明、斜線排線，邊緣有點抖 */
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hatch(c,f,seed,box2,col,n,len,ang,w,inside){
@@ -95,19 +95,29 @@ function stage(c,i,f){
    c.globalAlpha=1;c.fillStyle='#f2a73b';c.beginPath();c.arc(fx,fy,4.5,0,2*PI);c.fill()}
  }
  if(i===7){   // 天上的軌道線、亮點、簽名
-  for(const [rx,ry,col,sd] of [[230,60,'#c9a7e8',71],[170,42,'#f5b7c8',72]])wobble(c,Array.from({length:41},(_,k)=>[330+rx*cos(k*PI/20),250+ry*sin(k*PI/20)]),f,col,2.6,sd,true)
+  for(const [rx,ry,col,sd] of [[250,62,'#e3eaf3',71],[175,44,'#d3dce8',72]])wobble(c,Array.from({length:41},(_,k)=>[330+rx*cos(k*PI/20),200+ry*sin(k*PI/20)]),f,col,2.6,sd,true)   // 12-19 軌道線照真的廣場：細細的銀白色
   const r=rng(77);for(let k=0;k<14*f;k++){c.fillStyle=['#ffd15c','#ffffff','#f6a6c8'][k%3];const x=40+r()*580,y=30+r()*300;c.beginPath();c.arc(x,y,3+r()*3,0,2*PI);c.fill()}
-  /* 12-19 16:31 家長：尖塔頂上的星星最重要，用帶銀色的顏色畫，最後是畫面上的亮點 */
-  if(f>.3){const g=Math.min(1,(f-.3)*2.2),cx=330,cy=160,R1=46,R2=19,pts=Array.from({length:10},(_,k)=>{const a=-PI/2+k*PI/5,rr=k%2?R2:R1;return[cx+rr*cos(a),cy+rr*sin(a)]})
-   const inStar=(x,y)=>{c.beginPath();pts.forEach(([px,py],k)=>k?c.lineTo(px,py):c.moveTo(px,py));c.closePath();return c.isPointInPath(x,y)}
-   {const hl=c.createRadialGradient(cx,cy,R1*.4,cx,cy,R1*2.1);hl.addColorStop(0,'rgba(255,255,255,0.95)');hl.addColorStop(.5,'rgba(236,242,252,0.55)');hl.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=g;c.fillStyle=hl;c.beginPath();c.arc(cx,cy,R1*2.1,0,2*PI);c.fill();c.globalAlpha=1}   // 星星周圍的亮光
-   c.globalAlpha=g;const gr=c.createLinearGradient(cx-R1,cy-R1,cx+R1,cy+R1);gr.addColorStop(0,'#ffffff');gr.addColorStop(.4,'#eef2f7');gr.addColorStop(1,'#b4bfcd')
-   c.fillStyle=gr;c.beginPath();pts.forEach(([px,py],k)=>k?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.fill();c.globalAlpha=1
-   hatch(c,g,79,[cx-R1,cy-R1,2*R1,2*R1],'#c3cbd7',160,10,.9,2,inStar)
-   wobble(c,pts,g,'#66717f',3.4,78,true)
-   if(f>.75){const s2=(f-.75)*4;c.globalAlpha=Math.min(1,s2);c.strokeStyle='#ffffff';c.lineWidth=3;c.lineCap='round'
-    for(const [dx,dy,l] of [[0,-1,30],[0,1,30],[-1,0,30],[1,0,30],[-.7,-.7,16],[.7,.7,16],[-.7,.7,16],[.7,-.7,16]]){c.beginPath();c.moveTo(cx+dx*(R1+4),cy+dy*(R1+4));c.lineTo(cx+dx*(R1+4+l*s2),cy+dy*(R1+4+l*s2));c.stroke()}
-    c.fillStyle='#ffffff';c.beginPath();c.arc(cx-9,cy-8,4.5,0,2*PI);c.fill();c.globalAlpha=1}}
+  /* 12-19 16:55 家長：要照真正的市民廣場畫——尖塔頂上是「行星軌道雕塑」：乳白色木星（有條紋、大紅斑）外面三圈金色原子環和深色小珠，
+     旁邊藍色、赭紅、淺棕三顆有環的行星和一顆遠的藍綠小行星（s2_plaza.js），帶一點銀色，最後是畫面的亮點 */
+  if(f>.2){const g=Math.min(1,(f-.2)*1.6),cx=330,cy=172
+   const ball=(x,y,r,col,dark,bands)=>{c.globalAlpha=g;const gr=c.createRadialGradient(x-r*.4,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.28,col);gr.addColorStop(1,dark);c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()
+    if(bands){c.save();c.beginPath();c.arc(x,y,r,0,2*PI);c.clip();for(let n=-3;n<=3;n++){c.fillStyle=n%2?'rgba(196,140,90,.5)':'rgba(255,244,222,.5)';c.fillRect(x-r,y+n*r/3.5-r*.07,2*r,r*.14)}c.fillStyle='#b4563e';c.beginPath();c.ellipse(x-r*.3,y+r*.38,r*.27,r*.12,0,0,2*PI);c.fill();c.restore()}
+    c.globalAlpha=1;wobble(c,Array.from({length:25},(_,k)=>[x+r*cos(k*PI/12),y+r*sin(k*PI/12)]),g,'#5d5a63',2,Math.round(x+y),true)}
+   const ring=(x,y,rx,ry,rot,col,w,a0=0,a1=2*PI)=>{c.save();c.globalAlpha=g;c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.ellipse(x,y,rx,ry,rot,a0,a1);c.stroke();c.restore()}
+   {const hl=c.createRadialGradient(cx,cy,10,cx,cy,95);hl.addColorStop(0,'rgba(255,255,255,0.9)');hl.addColorStop(.55,'rgba(236,242,252,0.45)');hl.addColorStop(1,'rgba(255,255,255,0)');c.globalAlpha=g;c.fillStyle=hl;c.beginPath();c.arc(cx,cy,95,0,2*PI);c.fill();c.globalAlpha=1}
+   ball(374,138,19,'#d8b07a','#8f6a3e');ring(374,138,29,8,-.3,'#3b3430',3)            // 淺棕色有環的行星（後面）
+   ball(532,146,9,'#6fb3bf','#2f6470')                                                   // 遠的藍綠小行星
+   ball(cx,cy,24,'#f6ead6','#c9a77c',true)                                               // 中間乳白色木星（條紋、大紅斑）
+   const rings=[[.35,18],[-.6,22],[1.3,16]]
+   for(const [rot,ry] of rings){ring(cx,cy,46,ry,rot,'#b88a3a',4);ring(cx,cy,46,ry,rot,'rgba(236,241,248,.8)',1.3)}   // 金色原子環（帶一點銀光）
+   rings.forEach(([rot,ry],n)=>{const a=[.8,3.6,5.1][n],x=cx+46*cos(a)*cos(rot)-ry*sin(a)*sin(rot),y=cy+46*cos(a)*sin(rot)+ry*sin(a)*cos(rot);ball(x,y,5,'#66707c','#2b2f36')})   // 深色小珠
+   ball(303,199,21,'#3f86c4','#1f4f7d');ring(303,199,30,7,.15,'#2a3340',2.6)            // 藍色有環的行星（前面）
+   ball(400,262,25,'#d0703f','#8a3a1c');ring(400,262,34,9,-.25,'#2b2422',3)             // 赭紅色有環的行星（前面）
+   if(f>.75){const s2=Math.min(1,(f-.75)*4);c.globalAlpha=s2;c.fillStyle='#ffffff'
+    for(const [x,y,r] of [[cx-9,cy-10,5],[295,191,4],[392,252,4.5],[368,131,3.5],[529,143,2]]){c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
+    c.strokeStyle='#ffffff';c.lineWidth=2.4;c.lineCap='round'
+    for(const [dx,dy,l] of [[0,-1,24],[0,1,24],[-1,0,24],[1,0,24]]){c.beginPath();c.moveTo(cx-9+dx*7,cy-10+dy*7);c.lineTo(cx-9+dx*(7+l*s2),cy-10+dy*(7+l*s2));c.stroke()}
+    c.globalAlpha=1}}
   if(f>.8){c.globalAlpha=(f-.8)*5;c.fillStyle='#53627a';c.font='italic 30px serif';c.fillText('W.',590,872);c.globalAlpha=1}
  }
 }

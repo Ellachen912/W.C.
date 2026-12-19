@@ -8,7 +8,7 @@
    ③ 噴泉許願：硬幣丟進場景本來的噴泉（路線檔給落點），測試頁自己畫的小噴泉不搬。
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=pp2';   // 12-18 畫市民廣場
+import { makePlazaEasel } from './vip_paint_plaza.js?v=pp3';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫八大行星
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
@@ -312,10 +312,10 @@ function pose(mode,t,dt,M,A){
       const h=W(.5,2,13.4,14.6), walkW=W(6.1,6.35,7.35,7.6), wk=E(6.1,7.6), up2=E(7.3,8.1);
       A.obj.position.set(.188+.1*wk,0,.11*wk); A.obj.rotation.y=-.25+.6*wk;
       const sw=.38*sin(2*PI*1.5*(t-6.1))*walkW; A.r.legs[0].rotation.x=sw; A.r.legs[1].rotation.x=-sw; A.r.body.position.y+=.004*Math.abs(sin(2*PI*1.5*(t-6.1)))*walkW;
-      hand(A,1,-.091+.025*up2,.472-.04*walkW+.07*up2,.205-.03*up2,h);
+      hand(A,1,-.091+.03*up2,.472-.04*walkW+.06*up2,.205+.045*up2,h);   // 12-19 16:57 家長：抬頭吹時杆子穿到臉——手往前伸、離臉遠一點
       A.r.head.rotation.set(h*(.16*(1-up2)-.42*up2),h*(-.39*(1-up2)+.08*up2),0);
       wand.position.copy(palm(A,1)); wand.scale.setScalar(Math.max(.001,W(.3,1,13.9,14.8)));
-      wand.rotation.set(.57-.5*up2,-.64+.35*up2,0,'YXZ'); stage.updateMatrixWorld(true);
+      wand.rotation.set(.57-.2*up2,-.64+.1*up2,0,'YXZ'); stage.updateMatrixWorld(true);
       const hp=world(hoop).add(V(-.006,0,.009));
       bubbles.forEach((o,i)=>{ const born=i<5?2+i*.86:8.1+(i-5)*.86, age=t-born, u=age/3.1; o.visible=u>0&&u<1;
         if(age<0){ o.userData.a0=null; return; } if(!o.userData.a0) o.userData.a0=hp.clone();   // 從吹出來的地方飄走（人走開了泡泡不跟著走）
@@ -395,7 +395,14 @@ function pose(mode,t,dt,M,A){
     A.obj.position.set(.17-.034*cos(PI*u),.01+.09*air,-.45+.18*u); A.obj.rotation.y=PI*(E(9.05,9.75)-E(17.3,17.9));   // 跳回起點後轉回原來的方向
     A.r.legs[1].rotation.x=-.38*up; A.r.knees[1].rotation.x=1.44*up; A.r.head.rotation.x=.26*up;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*.309,.442+.08*air,.03,up);
-    if(t>17.8) clap(A,t*9); M.obj.rotation.y=1.12-.65*u/5; clap(M,9*t); const cur=Math.round(u); squares.forEach((s,i)=>s.scale.y=i===cur?1.7:1);
+    if(t>17.8) clap(A,t*9); clap(M,9*t);
+    /* 12-19 16:57 家長：Avery 跳回去時，市長要「轉身體」跟著往回看，不要只轉頭（頭轉一百八十度像死人）。
+       做法：算 Avery 在市長的哪個方向；身體轉 75%（慢一點跟上），頭只補剩下的 25%，頭最多轉約 0.4。 */
+    { const av=tt=>{ const g=5*THREE.MathUtils.clamp((tt-1.4)/7.6,0,1)-5*THREE.MathUtils.clamp((tt-9.8)/7.6,0,1); return [.17-.034*cos(PI*g),-.45+.18*g]; };
+      const tr=tt=>{ const q=av(tt); return Math.atan2(q[0]-M.obj.position.x,q[1]-M.obj.position.z); };
+      const on=E(.2,1.3), body=tr(t-.35), head=tr(t);
+      M.obj.rotation.y=1.12+(.75*(body-1.12))*on;
+      M.r.head.rotation.y=THREE.MathUtils.clamp(head-M.obj.rotation.y,-.42,.42)*on; } const cur=Math.round(u); squares.forEach((s,i)=>s.scale.y=i===cur?1.7:1);
     break; }
   case 10:{   /* 木星旅行（草地音樂會 mode 6）：原本繞市長的木星飛到掌心、去繞 Avery、再回軌道。
               遊戲版：起點、終點接的是遊戲裡木星原本的軌道（同一個角度、同樣每秒 2.1），光尾用遊戲原本的光尾。 */
