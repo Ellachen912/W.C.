@@ -8,6 +8,7 @@
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
 import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
+import { soloActs } from '../vip_plan.js?v=plan58';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -64,7 +65,11 @@ function pick(st,solo){
   return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
 }
 const BAT_SEC=[18.4,18.4];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
-const one=(at,act,face,go)=>({at,act,face,go,sec:act==='batSwing'?BAT_SEC:act==='bubbles'?[PAIR_DUR.bubbles,PAIR_DUR.bubbles]:act==='feedBird'?[17,17]:SEC});   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
+/* 單人動作的秒數：揮棒 18.4、餵鳥 17（vip_v6.js）；舞台動作照 PAIR_DUR；其他 12 */
+const SOLO_SEC={batSwing:BAT_SEC,feedBird:[17,17]};   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
+const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
+/* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
+const SOLO_PLACE={};
 function groupsFor(t,lv){
   const st=station(t,lv); if(!st) return {};
   const base=()=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[]});
@@ -76,13 +81,16 @@ function groupsFor(t,lv){
   if(SPECIAL_HERE.has(t)){
     { const p=pick(st); g.vipHula={...base(),door:p.door,stay:[one(p.m,'hula',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'hula',[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]}; }
   }
-  /* 12-19 01:02 家長：揮棒改一般動作 → 一般動作每個有站點的區塊都放（原本只在廣場、公園、市長的家）。
-     揮棒是市長單人；「各自做事」還沒做好前，Avery 在旁邊看（不拍手）。 */
-  { const p=pick(st,soloOf(t,lv));
-    if(p.s1){ /* 12-19 08:23 家長：各自做事——市長在站點揮棒，Avery 同時在「A 之一」自己餵鳥；做完市長轉頭跟 Avery 揮手，Avery 揮手回應、走到市長旁邊會合，再接接續動作 */
-      const s1=p.s1, aAct=Math.random()<.5?'feedBird':'bubbles';   /* 12-19 09:08 家長：吹泡泡回復單人（Avery）→ Avery 這邊餵鳥或吹泡泡，隨機一個 */
-      g.vipSplit={...base(),split:true,meetAt:p.a,door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),{...one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])}]}; }
-    else g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }   // 沒有「A 之一」的地方：照舊 Avery 在旁邊觀看
+  /* 12-19 18:48 家長：各自做事改成排程照分類表自己挑（vip_plan.js 的 ACT_WHO、ACT_POOL → soloActs）。
+     每個市長單人動作一組：市長在站點做；有「A 之一」的地方 Avery 同時在「A 之一」做一個 Avery 單人動作（每次隨機挑一個），
+     做完市長轉頭跟 Avery 揮手，Avery 揮手回應、走到市長旁邊會合，再接接續動作（visit.js 的 split、startMeet）。
+     沒有「A 之一」的地方：Avery 在旁邊觀看（不拍手）。組名：揮棒照舊叫 vipSplit／vipBat，其他市長單人動作叫 vipSplit_代號／vipBat_代號。
+     （12-19 01:02 揮棒改一般；08:23 各自做事；09:08 吹泡泡回復 Avery 單人） */
+  { const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
+    for(const mAct of mActs){ const p=pick(st,soloOf(t,lv)), sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
+      if(p.s1&&aActs.length){ const s1=p.s1, aAct=aActs[Math.floor(Math.random()*aActs.length)];
+        g['vipSplit'+sfx]={...base(),split:true,meetAt:p.a,door:p.door,stay:[mine,one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
+      else g['vipBat'+sfx]={...base(),door:p.door,stay:[mine,one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; } }
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));
   return g;

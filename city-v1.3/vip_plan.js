@@ -35,7 +35,7 @@ export const ACT_POOL={
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
 };
 /* ★ 誰做（家長 12-19 00:42 同意、01:02 定）：pair＝雙人（兩人一起做）、mayor＝市長單人、avery＝Avery 單人、either＝兩人都可以單獨做。
-   和上面的類別分開標。沒寫的都是雙人。程式還沒用到這張表（現在全部當雙人做）；做「各自做事」時排程照這張表挑單人動作。 */
+   和上面的類別分開標。沒寫的都是雙人。12-19 18:48 起排程照這張表挑單人動作（soloActs，用在 visits/stations.js 的各自做事）。 */
 export const ACT_WHO={
   batSwing:'mayor',     // 揮棒：一般、市長單人（有「A 之一」的站點 Avery 同時餵鳥或吹泡泡，沒有的站點 Avery 在旁邊觀看）
   feedBird:'avery',     // 餵鳥：一般、Avery 單人
@@ -46,6 +46,13 @@ export const ACT_WHO={
   picnic:'pair',        // 草地野餐：分類待定、雙人
 };
 /* 一組裡有表上的動作：有特殊就是特殊，否則照表（接續動作的測試組當一般） */
+/* ★ 12-19 18:48 家長：排程照上面兩張表自己挑單人動作（各自做事）。
+   soloActs('mayor'|'avery', 這個區塊放了哪些特殊單人動作) → 這個人可以單獨做的動作：
+     誰做是自己（或 either 兩人都可以），而且分類表上有；一般的每個有站點的區塊都可以做，特殊的只在 visits/stations.js 的 SOLO_PLACE 寫了的區塊做。
+   新增單人動作：ACT_POOL、ACT_WHO 各加一行，動作本身要真的能讓那個人一個人做（either 要兩個人的版本都寫好），visit.js 的 VIP_ACTS 加代號。 */
+export function soloActs(role,placedHere=[]){
+  return Object.keys(ACT_WHO).filter(a=>(ACT_WHO[a]===role||ACT_WHO[a]==='either')&&(ACT_POOL[a]==='general'||(ACT_POOL[a]==='special'&&placedHere.includes(a))));
+}
 export function poolOfActs(stay){ let p=null; for(const s of stay||[]){ const q=ACT_POOL[s.treat]||ACT_POOL[s.act]; if(q==='special') return 'special'; if(q) p=p||q; } return p==='bridge'?'general':p; }
 export function poolOf(type,gn,G,fest){
   if(G.bench) return 'special';                       // 12-18 09:58 家長：長椅組（坐長椅、之後的長凳點心等）都是特殊
