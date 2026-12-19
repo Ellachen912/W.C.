@@ -13,6 +13,7 @@ import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair22';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair22';
 import { V6_SECONDS, BAT_SECONDS } from './vip_v6.js?v=v6c';
+import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
    label：名字　kind：分類（一般／特殊／節慶／接續）　who：誰做（雙人／市長單人／Avery 單人）
@@ -36,6 +37,7 @@ const ACTS={
   paintPlaza: {label:'畫市民廣場',kind:'特殊',who:'雙人',...pair('paintPlaza')},
   paintPlanets:{label:'畫八大行星',kind:'特殊',who:'雙人',...pair('paintPlanets')},
   picnic:     {label:'草地野餐',kind:'待定',who:'雙人',...pair('picnic'),wide:true},
+  benchSit:   {label:'坐長椅',kind:'特殊・長椅',who:'雙人',place:'bench',act:null,sit:10.3},
   benchSnack: {label:'長凳點心',kind:'特殊・長椅',who:'雙人',place:'bench',act:'benchSnack',sit:BENCH_SNACK_SEC},
   readBook:   {label:'一起看書',kind:'特殊・長椅',who:'雙人',place:'bench',act:'readBook',sit:READ_SEC},
   wish:       {label:'噴泉許願',kind:'特殊・噴泉',who:'雙人',place:'wish',act:'wish',dur:PAIR_DUR.wish},
@@ -75,12 +77,14 @@ const BASE=new Set(scene.children);
 function people(){ for(const p of [M,A]) if(p) scene.remove(p.obj);
   for(const o of [...scene.children]) if(!BASE.has(o)&&o!==lot&&!o.userData.pairStage) scene.remove(o);   // 上一次留下的道具（書、餅乾、杯子、硬幣）
   M=makeMayor({countdown:false,newYear:false,christmas:false}); A=makeAvery({countdown:false,newYear:false,christmas:false}); scene.add(M.obj,A.obj); resetPairStage(); }
-const dur=()=>cur.place==='bench'?cur.sit+1.6:cur.dur;
+const TURN=.7;   // 長椅：先背對椅子（和 visit.js 一樣），再用「長椅坐法」爬上去
+const SIT_END=()=>TURN+cur.sit-.3;
+const dur=()=>cur.place==='bench'?SIT_END()+1.2:cur.dur;
 function face(p,at,f){ p.obj.rotation.set(0,Math.atan2(f[0]-at[0],f[1]-at[1]),0); }
 function build(k){
   key=k; cur=ACTS[k]; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
-  if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].stand.x,seats[0].stand.z); }
+  if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
   if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.3;
     seats=[-1,1].map(sx=>({at:new THREE.Vector3(fx+sx*.188,0,fz+d),face:new THREE.Vector3(fx,0,fz),coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}));
     ground=groundAt(seats[0].at.x,seats[0].at.z); }
@@ -89,14 +93,17 @@ function build(k){
   $('#title').textContent=cur.label; $('#info').textContent=cur.kind+'・'+cur.who+'・'+(+dur().toFixed(1))+' 秒';
   $('#seek').max=dur(); location.replace('#'+k);
 }
-/* 長椅：照 visit.js：坐下、坐穩（sitK>.8）才開始做；時間到站起來，站的時候先往前挪一點 */
+/* 長椅：照 visit.js 的「長椅坐法」（vip_seat.js）：背對椅子、退到椅邊、市長手撐、撐高、腿抬平、往後挪坐好；坐好（sitK>.8）才開始做；時間到先往前挪再下來 */
 function benchPlace(p,i,dt){
-  const s=seats[i], o=p.obj; o.rotation.y=Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z);
-  const sitting=t<cur.sit, k=p.sitK??0, act=sitting&&k>.8?cur.act:undefined;
-  p.anim(dt,{walk:false,ph:t,sit:sitting,act});
-  const kk=p.sitK??0; let x=s.at.x, z=s.at.z, kY=kk;
-  if(!sitting){ const u=1-kk, dx=s.stand.x-s.at.x, dz=s.stand.z-s.at.z, d=Math.hypot(dx,dz)||1, m=Math.min(.16,d)*Math.min(1,u*2); x+=dx/d*m; z+=dz/d*m; kY=Math.min(1,kk*2); }
-  o.position.set(x,ground+(BENCH.seat-(p.sitDrop??.125)-ground)*kY,z);
+  const s=seats[i], o=p.obj, k0=p.sitK??0, sitting=t>TURN&&t<SIT_END();
+  const fx=s.face.x-s.at.x, fz=s.face.z-s.at.z, fl=Math.hypot(fx,fz)||1, c={x:s.at.x,z:s.at.z}, f={x:fx/fl,z:fz/fl}, yaw=Math.atan2(fx,fz), S=seatPoint(c,f,SEAT_SIT);
+  o.rotation.y=yaw+Math.PI*(1-THREE.MathUtils.smoothstep(t,0,TURN));
+  const act=cur.act&&sitting&&k0>.8?cur.act:undefined, drop=p.sitDrop??.125;
+  p.anim(dt,{walk:false,ph:t,sit:sitting,act,climb:t<SIT_END(),mountHands:t<SIT_END()&&i===0?seatHands(c,f,BENCH.seat,false,THREE.Vector3):null});
+  const kk=p.sitK??0, m=p.mountK??kk;
+  if(t<SIT_END()){ const q=climbXZ(c,f,m); o.position.set(q.x,climbY(ground,BENCH.seat-drop,m),q.z); return; }
+  const u=1-kk, dx=s.stand.x-S.x, dz=s.stand.z-S.z, d=Math.hypot(dx,dz)||1, mm=Math.min(.16,d)*Math.min(1,u*2);
+  o.position.set(S.x+dx/d*mm,ground+(BENCH.seat-drop-ground)*Math.min(1,kk*2),S.z+dz/d*mm);
 }
 function step(dt){
   t+=dt; const run=t<dur();
