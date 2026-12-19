@@ -17,6 +17,8 @@ const clampN=THREE.MathUtils.clamp;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 const yawOf=o=>new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
 export const V6_SECONDS=12;
+/* 12-19 10:03 家長：揮棒改成揮兩次再收棒 → 揮棒那一段（2.95 秒握好棒～9.32 秒回到握棒姿勢，一模一樣的一輪）做兩次，其他時間點都不動；總長 12＋6.37＝18.37 秒 */
+export const BAT_LOOP=9.32-2.95, BAT_SECONDS=+(V6_SECONDS+BAT_LOOP).toFixed(2);
 
 function group(p,x=0,y=0,z=0){ const g=new THREE.Group(); p.add(g); g.position.set(x,y,z); return g; }
 function oval(p,c,x,y,z,a,b=a,d=a,geo=sphere){
@@ -292,7 +294,7 @@ export function installV6(out,ctx){
     if(dress){ dress.scale.z=1; dress.morphTargetInfluences[0]=0; }
     if(hula) changeClothes(dance&&t>=.85&&t<10.4);
     if(bat) bat.visible=sparks.visible=false;
-    if(mode===3){ baseball(t); return; }
+    if(mode===3){ baseball(t<9.32?t:t-BAT_LOOP); return; }   // 9.32 秒回到握棒姿勢後，再從 2.95 秒那一輪揮第二次，揮完照原本收棒
     h.rotation.set(mode?.065*c*active:.34*open, mode?.3*s*active:-.45*open, mode?-.14*s*active:.075*open);
     if(mode){
       const {sk,fronds}=hula;
@@ -319,7 +321,7 @@ export function installV6(out,ctx){
     const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
     if(act!==cur){ if(cur) end(); cur=act; el=0; }
     if(!act){ base(dt,st); return; }
-    el=Math.min(V6_SECONDS,el+dt);
+    el=Math.min(act==='batSwing'?BAT_SECONDS:V6_SECONDS,el+dt);
     if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
       base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
     base(dt,act==='hula'?{...st,face:'smile'}:st);

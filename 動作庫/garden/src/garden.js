@@ -144,7 +144,7 @@ let sway=mode?active*s*.21:0
 body.position.x=.203*sin(sway)*cos(b);body.position.y-=.203*(1-cos(sway))*cos(b)
 legs.forEach((leg,i)=>{leg.rotation.set(-b,0,-sway,'ZXY');knees[i].rotation.set(2*b,0,0);ankles[i].rotation.set(-b,0,sway)})
 if(dress){dress.scale.z=1;dress.morphTargetInfluences[0]=0}
-changeClothes(p,dance&&t>=.85&&t<10.4);bat.visible=sparks.visible=false;if(mode===3){baseball(t);return}
+changeClothes(p,dance&&t>=.85&&t<10.4);bat.visible=sparks.visible=false;if(mode===3){baseball(t<9.32?t:t-BAT_LOOP);return}   /* 12-19 10:03 家長：揮兩次再收棒（2.95～9.32 秒那一輪做兩次） */
 h.rotation.set(mode?.065*c*active:.34*open,mode?.3*s*active:-.45*open,mode?-.14*s*active:.075*open)
 if(mode){
 sk.rotation.y=.26*c*active;sk.rotation.z=.12*s*active;fronds.forEach((l,i)=>l.rotation.x=-.57-.09*sin(q+i*.3)*active)
@@ -178,7 +178,8 @@ $('#phase').textContent=t<1?'Avery 伸手':t<2.15?'準備小米':t<4.3?'小鳥�
 function pause(v){paused=v;$('#play').textContent=v?'繼續':'暫停'}
 function select(i){mode=i;t=0;pause(false);A.obj.visible=i<2;M.obj.visible=i>=2;bird.visible=hand.visible=false;palm.rotation.x=0;palm.children[0].rotation.z=0;palm.children[0].scale.set(.036,.044,.04);document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));reset()}
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>select(i))
+const BAT_LOOP=9.32-2.95,dur=()=>mode===3?12+BAT_LOOP:12   // 12-19：揮棒 18.4 秒，其他 12 秒
 $('#reset').onclick=reset;$('#again').onclick=()=>{t=0;pause(false)};$('#play').onclick=()=>pause(!paused);$('#slow').onclick=()=>$('#slow').classList.toggle('on',slow=!slow)
 $('input').oninput=e=>{pause(true);t=+e.target.value};select(0)
 let clock=new T.Clock
-gl.setAnimationLoop(()=>{let dt=Math.min(.07,clock.getDelta())*(slow?.35:1);if(!paused)t=(t+dt)%12;pose(paused?0:dt);if(mode>=2)M.fit();$('input').value=t;$('time').textContent=t.toFixed(1)+' / 12 s';gl.render(scene,cam)})
+gl.setAnimationLoop(()=>{let dt=Math.min(.07,clock.getDelta())*(slow?.35:1);if(!paused)t=(t+dt)%dur();pose(paused?0:dt);if(mode>=2)M.fit();$('input').max=dur();$('input').value=t;$('time').textContent=t.toFixed(1)+' / '+(+dur().toFixed(1))+' s';gl.render(scene,cam)})
