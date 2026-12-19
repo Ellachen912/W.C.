@@ -154,6 +154,7 @@ class Mover{
     this.b=c[Math.floor(Math.random()*c.length)]; }
   update(dt){ const A=this.nodes[this.a], B=this.nodes[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1;
     /* 12-19 21:17 家長：車子遇到人會停，等人過了再走。block 回傳 true＝前面馬路上有人 → 慢慢煞車停住；沒人了再慢慢開 */
+    this.ux=dx/len; this.uz=dz/len;
     if(this.block){ let stop=this.block(this,A,B,dx/len,dz/len); this.held=stop?(this.held||0)+dt:0; if(this.held>12) stop=false;   /* 保險：等超過 12 秒就慢慢開走，不會卡死 */
       const want=stop?0:1, g=this.go??1; this.go=g+(want-g)*Math.min(1,dt*(want?1.2:7)); if(this.go<.02&&!want) this.go=0; }
     if(this.wait>0){ this.wait-=dt; } else this.t+=dt*this.speed*(this.go??1)/len;
@@ -320,6 +321,13 @@ export function initLife(ctx){
       for(const w of walkers){ const o=w.P&&w.P.obj; if(!o||!o.visible||o.parent!==root) continue; const p=o.position;
         const rx=p.x-c.x, rz=p.z-c.z, ahead=rx*ux+rz*uz, side=Math.abs(rx*uz-rz*ux); if(ahead<.25||ahead>1.2||side>.85) continue;
         const ax=p.x-A.x, az=p.z-A.z, along=ax*ux+az*uz, off=Math.abs(ax*uz-az*ux); if(off<.75&&along>-.9&&along<len+.9) return true; }
+      /* 12-19 21:39 家長：車子和車子也不要疊在一起。
+         同方向、同車道：前面那台車太近（車頭前 1.3 以內）就停下來排隊，前車走了再跟上。
+         路口橫向或對向：對方的車身就擋在我車頭前面（.9 以內、左右 .45 以內）就讓它先過；兩台互相擋到時，排在清單後面的那台讓。 */
+      for(const o of movers){ if(o===m||o.kind!=='car'||!o.obj.visible) continue; const q=o.obj.position, rx=q.x-c.x, rz=q.z-c.z, ahead=rx*ux+rz*uz, side=Math.abs(rx*uz-rz*ux), same=(o.ux||0)*ux+(o.uz||0)*uz;
+        if(same>.7){ if(ahead>.1&&ahead<1.3&&side<.3) return true; continue; }
+        if(ahead>.1&&ahead<.9&&side<.45){ const bx=-rx, bz=-rz, back=bx*(o.ux||0)+bz*(o.uz||0), bs=Math.abs(bx*(o.uz||0)-bz*(o.ux||0));
+          const meToo=back>.1&&back<.9&&bs<.45; if(!meToo||movers.indexOf(m)>movers.indexOf(o)) return true; } }
       return false; };
     const car=(gl,len,opt={})=>{ if(!gl) return; const o=gl.scene.clone(true); o.traverse(m=>{ if(m.isMesh){ m.castShadow=false; if(opt.soft){ m.material=m.material.clone(); m.material.color.lerp(new THREE.Color('#ffffff'),.12); } } });
       const w=new THREE.Group(), inner=new THREE.Group(); inner.add(o); w.add(inner); const b=new THREE.Box3().setFromObject(o), s=b.getSize(new THREE.Vector3()), k=len/Math.max(s.x,s.z);
