@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6c';
-import { installPair } from './vip_pair.js?v=pair21';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
+import { installPair } from './vip_pair.js?v=pair22';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
   const H=h*sc, hit=new THREE.Mesh(new THREE.BoxGeometry(H*.55,H,H*.55),new THREE.MeshBasicMaterial({visible:false})); hit.position.y=H/2; obj.add(hit); return {obj,hit,h:H,...parts}; }
@@ -371,7 +371,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const chest=avery?.45:.46;
     for(const knee of knees) knee.rotation.x=0;
     if(out.sitK>0){ for(const knee of knees) knee.rotation.x=1.45*out.sitK; }   // 12-18 家長：坐著時膝蓋彎下來、小腿垂下（原本腿直直伸在椅面上）
-    if(dress) dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:0;
+    if(dress){ const ds=out.sitK||0; dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:ds; dress.scale.z=1+.35*ds; }   // 12-19 13:18 家長：Avery 坐著時膝蓋從裙子前面穿出來 → 坐著時裙子用「坐著」的形狀（裙襬放下）、前後放大 1.35 蓋住膝蓋（1.18 還蓋不住）；手腳不動
     nyHolds=[]; if(avery&&action!=='nyGet') out.nyYaw=0;
     if(action!=='nyGive'){ out.nyTime=null; if(nyGift) nyGift.visible=false; }
     switch(action){
