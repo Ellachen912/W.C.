@@ -125,4 +125,4 @@ build(ACTS[location.hash.slice(1)]?location.hash.slice(1):'singMayor');
 const clock=new THREE.Clock();
 gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&t<dur()+1) step(dt); else for(const f of L.anims) f(t,0);
   $('#seek').value=Math.min(t,dur()); $('#time').textContent=Math.min(t,dur()).toFixed(1)+' / '+(+dur().toFixed(1))+' s'; ctl.update(); gl.render(scene,cam); });
-window.__act={seek,build,cam,ctl,ACTS,get t(){return t},get M(){return M},get A(){return A}};   // 自動測試用
+window.__act={seek,build,step,cam,ctl,ACTS,pause(){ paused=true; },get t(){return t},get M(){return M},get A(){return A}};   // 自動測試用
