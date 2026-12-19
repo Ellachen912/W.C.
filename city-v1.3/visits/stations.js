@@ -8,7 +8,7 @@
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
-import { soloActs } from '../vip_plan.js?v=plan59';
+import { soloActs } from '../vip_plan.js?v=plan60';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -101,11 +101,14 @@ const PLACE={
   /* 12-19 19:16 家長：唱歌是一般動作 → 一般動作每個有站點的區塊都放，不用等家長決定地點 */
   plaza:['flower','jupiter','hop','paintPlaza','singMayor','singAvery'],
   hall:['flower','jupiter','singMayor','singAvery'],
-  mayor:['singMayor','singAvery'],
-  art:['paintPlanets'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
+  mayor:['singMayor','singAvery','picnic'],
+  art:['paintPlanets'],
+  park:['picnic'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
     // 12-18 08:15 加：牽手繞廣場散步（特殊）
     // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
 };
+/* 只在某幾級做的動作（沒寫＝每一級都做）。12-19 19:43 家長：草地野餐（特殊）放市長的家 Lv1～3 和公園；墊子 1.06 見方，要量過空地 */
+const PLACE_LV={picnic:{mayor:[1,2,3],park:[1,2]}};
 function placed(t,lv,st){
   const out={};
   /* 12-18 09:58 家長：噴泉許願（特殊）放市政廳 Lv5（大噴泉）。站位、硬幣落點和測試組 t_wish 一樣 */
@@ -113,7 +116,7 @@ function placed(t,lv,st){
   if(F){ const [fx,fz,r,wy]=F, d=r+.3, pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
       stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
-  for(const act of PLACE[t]||[]){
+  for(const act of PLACE[t]||[]){ if(PLACE_LV[act]&&!(PLACE_LV[act][t]||[]).includes(lv)) continue;
     const b=!!st.B&&Math.random()<.5, s0=pairStart(act), C=b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]], go=(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
     out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[PAIR_DUR[act],PAIR_DUR[act]],

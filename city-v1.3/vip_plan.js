@@ -119,7 +119,7 @@ export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OP
    原則：結束時換場景或換姿勢（進出建築、上下屋頂、從椅子／鞦韆起身、散步）＝不接；結束時兩人站在原地＝要接。 */
 export function needsBridge(G,acts){
   if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
-  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk')) return false;   // 繞廣場散步＝散步，不接
+  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic')) return false;   // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）   // 繞廣場散步＝散步，不接
   return true;
 }
 /* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */
