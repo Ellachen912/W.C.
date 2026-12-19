@@ -1,4 +1,4 @@
-import {dogHome} from '../dog-home.js';
+import {dogHome} from '../dog-home.js?v=nap1';
 import {dogGames,playingDog,chaseTail,plantPaws} from '../dog-games.js';
 import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
@@ -994,6 +994,8 @@ if (activeFestival() === 'xmas' && rig.head) {
         const [x, z] = local(w.P.obj); if (!inYard(x, z)) continue;
         const d = zDist(x, z); const rank=d-(playingDog(w)?4:w===st.vip&&d<1.5?1.6:0); if (rank < best) { best = rank; near = { w, x, z, d }; } }
       for (const w of [...st.greeted]) if (!near || near.w !== w) st.greeted.delete(w);   // 離開了，下次再來還會迎接
+      { let mine = false; for (let o = root; o; o = o.parent) if (o.userData && o.userData.pid) { mine = o; break; }
+        st.napWanted = vips().some(w => w.vis && w.vis.G && w.vis.G.inside && w.vis.phase === 'inside' && (!mine || w.vis.g === mine)); }   // 12-19 22:28：市長、Avery 在這棟屋子裡休息 → 小狗回狗屋睡
       if(near && near.w.vis?.gname==='yardTea' && !yuan && near.w.vis.phase==='stay')st.teaVisit=near.w.vis;else st.teaVisit=null;
       if (near && ['patrol', 'watch'].includes(st.mode)) {
         if (playingDog(near.w) && near.d < 1.0 && (!st.greeted.has(near.w) || (playingDog(near.w) && st.lastDogVisit!==near.w.vis))) { if(playingDog(near.w))st.lastDogVisit=near.w.vis; st.mode = 'run'; st.vip = near.w; st.t = 5; st.idle = null; }
@@ -1068,6 +1070,16 @@ if (activeFestival() === 'xmas' && rig.head) {
     // 走路的腳步
     T.gait = moving; const f = moving === 2 ? 10.5 : moving === 1 ? 7.5 : 0; P.ph += dt * f;
     for (const k in P) if (k !== 'ph') P[k] += (T[k] - P[k]) * Math.min(1, dt * (k === 'spin' ? 3 : 7));
+    /* 12-19 22:28 家長：市長、Avery（和來院子的人）不可以直接穿過小狗 → 人走近時小狗自己讓開（站起來往旁邊退），人走過去再回來。
+       在狗屋裡睡覺、正在被摸／餵的時候不讓（那時本來就靠在人旁邊）。 */
+    if (rig && !(st.mode === 'home' && ['enter','turn','sleep','exit'].includes(st.homePhase)) && !(w && playingDog(w))) {
+      const Lf = (map ? globalThis.__life?.() : window.__life?.()); let pushed = false;
+      for (const p of (Lf && Lf.walkers) || []) { const o = p.P && p.P.obj; if (!o || !o.visible || !visible(p)) continue;
+        const [px, pz] = local(o), ex = st.x - px, ez = st.z - pz, e = Math.hypot(ex, ez), R = .32; if (e >= R) continue;
+        const k = e > 1e-4 ? 1 / e : 0, ux = e > 1e-4 ? ex * k : Math.cos(st.yaw + 1.6), uz = e > 1e-4 ? ez * k : Math.sin(st.yaw + 1.6);
+        st.x = px + ux * R; st.z = pz + uz * R; pushed = true; }
+      if (pushed) { for (const [ox, oz, r] of obs) { const ex = st.x - ox, ez = st.z - oz, e = Math.hypot(ex, ez); if (e < r) { st.x = ox + ex / (e || 1) * r; st.z = oz + ez / (e || 1) * r; } }
+        if (st.mode === 'patrol') { st.wait = 0; st.idle = null; } moving = Math.max(moving, 1); T.sit = 0; T.lie = 0; } }
     pet.position.set(st.x, P.hop, st.z); pet.rotation.y = st.yaw + (st.mode === 'joy' ? THREE.MathUtils.smoothstep(1.60-st.t,0,.88) * Math.PI * 2 : 0);
     if(pet.userData.visit>0){const u=pet.userData.visit*4,i=Math.min(3,Math.floor(u)),p=pet.userData.patio?[[st.x,st.z],[.82,3.12],[.13,3.25],[-.64,3.255],[-1.56,3.15]]:[[st.x,st.z],[.73,3.13],[-.7,3.22],[-1.79,3.12],[-2.27,2.25]],a=p[i],b=p[i+1];pet.position.set(a[0]+(b[0]-a[0])*(u-i),0,a[1]+(b[1]-a[1])*(u-i));pet.rotation.y=u>=3.99?(pet.userData.patio?-2.93:2.76):Math.atan2(b[0]-a[0],b[1]-a[1])+(pet.userData.returning?Math.PI:0)}
     if (!rig) return;

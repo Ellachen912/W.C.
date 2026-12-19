@@ -74,6 +74,8 @@ export function dogHome(root,pet,st){
     if(st.teaVisit && !served && st.mode!=='home' && !pet.userData.visit){
       kind='tea';served=true;index=0;st.mode='home';st.idle=null;change('teaWalk');
     }
+    /* 12-19 22:28 家長：市長和 Avery 回市長的家（進屋休息、晚上睡覺）以後，小狗也回狗屋睡覺；他們出來了小狗再起來 */
+    if(st.napWanted && st.mode!=='home' && !pet.userData.visit){ kind='nap'; st.mode='home'; st.idle=null; lift=0; change('approach'); }
     if(st.homeRequest){
       kind=st.homeRequest;st.homeRequest='';st.homeDone='';
       st.mode='home';st.idle=null;lift=0;change('approach');
@@ -105,6 +107,7 @@ export function dogHome(root,pet,st){
         break;
       case 'approach':
         gait=1;
+        if(kind==='nap'&&!st.napWanted){change('return');break;}
         if(go(...(kind==='drink'?[1.475,2.13]:entrance),dt))change(kind==='drink'?'drink':'enter');
         break;
       case 'drink':{
@@ -125,6 +128,7 @@ export function dogHome(root,pet,st){
         break;
       case 'sleep':{
         const end=typeof DOG_PREVIEW!=='undefined'&&DOG_PREVIEW?4.8:12;
+        if(st.napWanted&&age>6){age=6;kind='nap';}   // 他們還在屋裡：一直睡（本來在睡午覺的也接著睡）
         if(wake&&age>.85)age=Math.max(age,end-.8);
         const k=step(age,0,.8)-step(age,end-.8,end);
         T.lie=k;T.hp=k*(.42+.026*Math.sin(age*2.6));T.ht=.14*k;T.wag=.04;
