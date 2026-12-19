@@ -14,7 +14,7 @@ import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan56';
 import { PAIR_DUR } from './vip_pair.js?v=pair19';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair19';
-import { withStations } from './visits/stations.js?v=st22';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
+import { withStations } from './visits/stations.js?v=st23';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -372,6 +372,14 @@ export function createVisits(o){
       return; }
     /* 市長和 Avery 一起來：兩個人都到了才開始算時間，一起出來 */
     const mate2=isVip(w)&&walkers.find(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid&&x.vis.gname===v.gname), waitMate=mate2&&mate2.vis.phase==='go';
+    if(v.phase==='meet'){   /* 12-19 各自做事後會合：先轉身跟市長揮手，再用平常的速度走到市長旁邊（不跑） */
+      const m=mayorW(), mp=m?m.P.obj.position:null;
+      if(v.waveT>0){ v.waveT-=dt; if(mp) turnTo(o3,Math.atan2(mp.x-o3.position.x,mp.z-o3.position.z),dt); anim(false,{act:'look',look:mp?{x:mp.x,z:mp.z}:undefined,wave:true,face:'smile'}); return; }
+      const x0=o3.position.x, z0=o3.position.z, moved=moveOn(o3,v,sp*dt);
+      if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
+      anim(moved>dt*.02);
+      if(v.i>=v.pts.length){ v.phase='stay'; v.met=true; v.act='look'; v.faceW=mp?mp.clone():null; v.left=.8; }
+      return; }
     if(v.phase==='inside'){ v.stayT=(v.stayT||0)+dt; if(v.bedtime){if(night()>.5&&!v.waking)return; goOut(w); return;} if(!waitMate) v.left-=dt; if(v.left<=0) goOut(w); return; }
     if(v.phase==='stay') v.stayT=(v.stayT||0)+dt;
     if(v.phase==='stay'&&v.G.script&&!waitMate){   /* 12-17：照新春場景原樣演的段落（新春茶座、望遠鏡）：位置和動作交給那棟建築的 script */
@@ -424,6 +432,7 @@ export function createVisits(o){
         turnTo(o3,lantern.yaw,dt);
         ex.face=lantern.away>.15?'laugh':'smile';
       }
+      if(v.waitMeet){ const a=averyW(), ap=a&&a.P.obj.position; ex.act='look'; if(ap){ ex.look={x:ap.x,z:ap.z}; v.faceW=ap.clone(); } v.waveT=(v.waveT||0)-dt; if(v.waveT>0) ex.wave=true; ex.face='smile'; }   // 12-19：市長轉頭看 Avery、揮手叫她過來
       if(w.faceForce) ex.face=w.faceForce;
       if(v.bridge) ex.act=v.bridge;   /* 12-18 接續動作：動作做完，在原地先做一個 2～4 秒的接續動作再走 */
       if(v.meet){ v.inStay=(v.inStay||0)+dt; if(v.inStay<.8){ ex.act='stand'; v.left=Math.max(v.left,2.4); } }   /* 握手的居民：先轉身面向市長，再伸手 */
@@ -511,7 +520,14 @@ export function createVisits(o){
     const b=pool[Math.floor(Math.random()*pool.length)], d=PAIR_DUR[b];
     for(const x of [v,av]){ x.bridge=b; x.bridged=true; x.left=d+(x===av?.2:0); }
     return true; }
+  function startMeet(w){ const v=w.vis, o3=w.P.obj, m=mayorW(); if(!v.G.meetAt){ v.met=true; return; }
+    const tgt=toW(v.g,v.G.meetAt[0],v.G.meetAt[1]); tgt.y=o3.position.y;
+    v.phase='meet'; v.met=false; v.waveT=1.6; v.pts=[o3.position.clone(),tgt]; v.i=1; v.meetFace=m?m.P.obj.position.clone():null; }
   function goOut(w){ const v=w.vis, o3=w.P.obj;
+    /* 12-19 08:23 家長：各自做事（split）做完先會合：Avery 揮手、走到市長旁邊；市長轉頭看 Avery、揮手等她，兩人到齊再接接續動作 */
+    if(v.phase==='stay'&&v.G.split&&!v.met){
+      if(w.P.avery){ startMeet(w); return; }
+      if(w.P.mayor){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.gname===v.gname&&!av.met){ if(!v.waitMeet){ v.waitMeet=true; v.waveT=1.6; v.faceW=a.P.obj.position.clone(); } v.left=.3; return; } v.met=true; v.waitMeet=false; } }
     if(v.phase==='stay'&&v.pool&&w.P.mayor&&!v.bridged&&night()<=.5&&startBridge(w)){ logDone(w); return; }
     if(v.bridge) v.bridge=null;
     if((v.phase==='stay'||v.phase==='inside')&&v.pool&&w.P.mayor&&!v.bridged) logDone(w);

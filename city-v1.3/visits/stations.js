@@ -39,6 +39,14 @@ const S={
   boba:{1:{door:[.26,1.58],A:[-.75,1.25],B:[.95,1.25]}},
   hotpot:{1:{door:[.25,1.53],A:[-.55,1.2],B:[1.15,1.2]}},
 };
+/* 12-19 08:23 家長：「各自做事」——同一個站點附近分開，Avery 站「A 之一」（或「B 之一」）：離市長的站位 1.2（家長選的五、六步），
+   斜前方或斜後方（不在正左、正右），位置用遊戲裡的地面量過沒有東西擋（Claude 選，要拍照給家長看）。 */
+const SOLO={
+  plaza:{1:{A:[.05,1.35],B:[.63,-2.45]}},
+  hall:{1:{A:[-.5,1.5],B:[2.24,.64]},2:{A:[-.55,1.75],B:[1.71,-.24]},3:{A:[-.66,1.47],B:[2.13,.61]},4:{A:[-2.47,.8],B:[2.02,.8]},5:{A:[-1.7,1.92],B:[1.64,1.87]}},
+  mayor:{1:{A:[2.21,1.53]},3:{A:[-2.48,1.25]},4:{A:[-2.18,1.81]},5:{A:[-1.91,2.04]}},
+};
+const soloOf=(t,lv)=>{ const L=SOLO[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; };
 const SPECIAL_HERE=new Set(['plaza','park','mayor']);   // 草裙舞只在這三個地方（揮棒 12-19 改一般，每個區塊都有）
 const SEC=[12,12];
 
@@ -49,11 +57,11 @@ const FEST_ONLY=new Set(['plaza','hall']);   // 12-19 00:33 家長：節慶時�
 function station(t,lv){ const fe=activeFestival(); if(['xmas','cny','lantern'].includes(fe)&&FEST_ST[t]&&lv in FEST_ST[t]) return FEST_ST[t][lv];
   const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
 /* 隨機選 A 或 B；回傳 {door,in,out,m,a} */
-function pick(st){
+function pick(st,solo){
   const b=!!st.B&&Math.random()<.5, m=b?st.B:st.A,   // 沒有站點 B 就一定用 A
     a=[+(m[0]+D).toFixed(2),m[1]];
   const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
-  return {door,go,m,a};
+  return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
 }
 const one=(at,act,face,go)=>({at,act,face,go,sec:SEC});
 function groupsFor(t,lv){
@@ -69,7 +77,11 @@ function groupsFor(t,lv){
   }
   /* 12-19 01:02 家長：揮棒改一般動作 → 一般動作每個有站點的區塊都放（原本只在廣場、公園、市長的家）。
      揮棒是市長單人；「各自做事」還沒做好前，Avery 在旁邊看（不拍手）。 */
-  { const p=pick(st); g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }   // 12-19 01:07 家長：旁邊的人做「觀看」就好，不拍手
+  { const p=pick(st,soloOf(t,lv));
+    if(p.s1){ /* 12-19 08:23 家長：各自做事——市長在站點揮棒，Avery 同時在「A 之一」自己餵鳥；做完市長轉頭跟 Avery 揮手，Avery 揮手回應、走到市長旁邊會合，再接接續動作 */
+      const s1=p.s1;
+      g.vipSplit={...base(),split:true,meetAt:p.a,door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(s1,'feedBird',[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
+    else g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }   // 沒有「A 之一」的地方：照舊 Avery 在旁邊觀看
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));
   return g;
