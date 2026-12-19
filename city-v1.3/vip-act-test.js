@@ -10,9 +10,9 @@ import { forceFestival as forceFestival2 } from './festival.js?v=1ef';
 forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種網址都有人用，兩個都要設；不然聖誕期間長椅會變成聖誕樹）
 import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
-import { makeMayor, makeAvery } from './people_vip.js?v=pair22';
-import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair22';
-import { V6_SECONDS, BAT_SECONDS } from './vip_v6.js?v=v6c';
+import { makeMayor, makeAvery } from './people_vip.js?v=pair23';
+import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair23';
+import { V6_SECONDS, BAT_SECONDS, FEED_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
@@ -25,7 +25,7 @@ const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
 const ACTS={
-  feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',V6_SECONDS)},
+  feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',FEED_SECONDS)},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'撿花送市長',kind:'一般',who:'雙人',...pair('flower')},
