@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair20';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair21';
 import { activeFestival } from '../festival.js?v=1ef';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
@@ -63,7 +63,8 @@ function pick(st,solo){
   const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
   return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
 }
-const one=(at,act,face,go)=>({at,act,face,go,sec:SEC});
+const BAT_SEC=[18.4,18.4];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
+const one=(at,act,face,go)=>({at,act,face,go,sec:act==='batSwing'?BAT_SEC:act==='bubbles'?[PAIR_DUR.bubbles,PAIR_DUR.bubbles]:SEC});
 function groupsFor(t,lv){
   const st=station(t,lv); if(!st) return {};
   const base=()=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[]});
@@ -80,7 +81,7 @@ function groupsFor(t,lv){
   { const p=pick(st,soloOf(t,lv));
     if(p.s1){ /* 12-19 08:23 家長：各自做事——市長在站點揮棒，Avery 同時在「A 之一」自己餵鳥；做完市長轉頭跟 Avery 揮手，Avery 揮手回應、走到市長旁邊會合，再接接續動作 */
       const s1=p.s1, aAct=Math.random()<.5?'feedBird':'bubbles';   /* 12-19 09:08 家長：吹泡泡回復單人（Avery）→ Avery 這邊餵鳥或吹泡泡，隨機一個 */
-      g.vipSplit={...base(),split:true,meetAt:p.a,door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),{...one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]]),...(aAct==='bubbles'?{minSec:PAIR_DUR.bubbles}:{})}]}; }
+      g.vipSplit={...base(),split:true,meetAt:p.a,door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),{...one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])}]}; }
     else g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }   // 沒有「A 之一」的地方：照舊 Avery 在旁邊觀看
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));

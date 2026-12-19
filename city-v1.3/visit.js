@@ -12,9 +12,9 @@ import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan56';
-import { PAIR_DUR } from './vip_pair.js?v=pair20';   // 12-18 接續動作的長度
-import { makeRedEnvelope } from './vip_common.js?v=pair20';
-import { withStations } from './visits/stations.js?v=st24';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
+import { PAIR_DUR } from './vip_pair.js?v=pair21';   // 12-18 接續動作的長度
+import { makeRedEnvelope } from './vip_common.js?v=pair21';
+import { withStations } from './visits/stations.js?v=st25';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -368,7 +368,7 @@ export function createVisits(o){
       if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
       if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
       anim(moved>dt*.02);
-      if(v.i>=v.pts.length){ clearCrossing(w); if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); v.opacity=0; setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); if(v.G.split&&v.st?.minSec) v.left=Math.max(v.left,v.st.minSec); } }   /* 12-19 各自做事：吹泡泡 14 秒，做完整段 */
+      if(v.i>=v.pts.length){ clearCrossing(w); if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); v.opacity=0; setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); if(v.G.split&&v.st?.sec) v.left=rnd(...v.st.sec); } }   /* 12-19 各自做事：各做各的長度（揮棒兩次 18.4 秒、餵鳥 12 秒、吹泡泡 14 秒） */
       return; }
     /* 市長和 Avery 一起來：兩個人都到了才開始算時間，一起出來 */
     const mate2=isVip(w)&&walkers.find(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid&&x.vis.gname===v.gname), waitMate=mate2&&mate2.vis.phase==='go';
@@ -526,7 +526,9 @@ export function createVisits(o){
   function goOut(w){ const v=w.vis, o3=w.P.obj;
     /* 12-19 08:23 家長：各自做事（split）做完先會合：Avery 揮手、走到市長旁邊；市長轉頭看 Avery、揮手等她，兩人到齊再接接續動作 */
     if(v.phase==='stay'&&v.G.split&&!v.met){
-      if(w.P.avery){ startMeet(w); return; }
+      if(w.P.avery){ const m=mayorW(), mv=m&&m.vis;   /* 12-19 10:03：市長揮兩次比較久，Avery 先做完就在原地看市長揮（只看、不拍手），等市長揮完跟她揮手再走過去，不在揮棒時靠近 */
+        if(mv&&mv.pid===v.pid&&mv.gname===v.gname&&mv.phase==='stay'&&!mv.waitMeet&&!mv.met){ v.act='look'; v.faceW=m.P.obj.position.clone(); v.left=.3; return; }
+        startMeet(w); return; }
       if(w.P.mayor){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.gname===v.gname&&!av.met){ if(!v.waitMeet){ v.waitMeet=true; v.waveT=1.6; v.faceW=a.P.obj.position.clone(); } v.left=.3; return; } v.met=true; v.waitMeet=false; } }
     if(v.phase==='stay'&&v.pool&&w.P.mayor&&!v.bridged&&night()<=.5&&startBridge(w)){ logDone(w); return; }
     if(v.bridge) v.bridge=null;
