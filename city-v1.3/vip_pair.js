@@ -173,6 +173,17 @@ export function installPair(out,ctx){
     /* 舞台動作：時間跟市長走（兩人同步） */
     const M=P.mayor?.pairProxy, A=P.avery?.pairProxy, mate=avery?P.mayor:P.avery;
     const both=mate&&mate.pairCur===act;
+    /* 12-19 09:08 家長：吹泡泡回復單人，把市長那段拿掉 → Avery 自己做（舞台只用 Avery 的位置算；泡泡全部自己飄走，不拍破；最後不轉頭看市長） */
+    if(act==='bubbles'&&avery&&!both){
+      const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t);
+      base(dt,{...st,face:k>.3?'smile':'normal'});
+      if(!A) return;
+      if(stageAct!==act||!stage){ const root=out.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
+        const aw=out.obj.getWorldPosition(V()), ry=new THREE.Euler().setFromQuaternion(root.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
+        const yaw=new THREE.Euler().setFromQuaternion(out.obj.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y-ry+.25;   // 測試頁 Avery 轉 -.25：舞台跟著她現在面向
+        const o=root.worldToLocal(aw).sub(V(.188,0,0).applyAxisAngle(V(0,1,0),yaw)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
+        A.startW={world:aw}; stageAct=act; props.all.forEach((g,i)=>g.visible=i===0); stage.visible=true; }
+      A.blend=ease(0,.4,t); pose(0,t,dt,null,A); applyProxy(A); return; }
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
@@ -186,6 +197,10 @@ export function installPair(out,ctx){
       const mid=mw.clone().add(aw).multiplyScalar(.5), cm=V((s0.m[0]+s0.a[0])/2,0,(s0.m[1]+s0.a[1])/2).applyAxisAngle(V(0,1,0),yaw);
       const o=root.worldToLocal(mid.sub(cm)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
       for(const p of [M,A]) p.startW={world:p.out.obj.getWorldPosition(V())}; stageAct=act;
+      /* 12-19 09:08 家長：會合後接續動作時兩人「平行移動了一下」（測試頁站位兩人距離 .376，遊戲裡站 .45，開始 0.4 秒會滑過去）→
+         原地做的接續動作（互看笑、點頭、左右晃、拍手）不滑：照實際站的位置做，舞台座標只加一個固定的差 */
+      const still=mode>=5&&mode<=8;
+      for(const [j,p] of [M,A].entries()){ if(!still){ p.off=null; continue; } const q=stage.worldToLocal(p.startW.world.clone()); p.off=V(q.x-(j?.188:-.188),0,q.z); }
       props.all.forEach((g,i)=>g.visible=i===[0,3,4,11].indexOf(mode)); if(mode===11) props.easel.reset(); stage.visible=true;
       if(mode===10){ const J=P.mayor.jupiter; J.a0=J.angle(); J.t0=J.time(); }
       if(mode===12){   // 繞廣場：舞台原點放在廣場中心（路線檔給的 center），半徑用 rim
@@ -196,7 +211,11 @@ export function installPair(out,ctx){
         props.walk={th0:Math.atan2(md.z,md.x),R0:Math.hypot(md.x,md.z),Rw:rim?Math.hypot(rim.x-c.x,rim.z-c.z):Math.hypot(md.x,md.z),yaw:[yw(P.mayor.obj),yw(P.avery.obj)]}; } }
     for(const p of [M,A]) p.blend=ease(0,.4,t);
     pose(mode,t,dt,M,A);
-    for(const p of [M,A]) applyProxy(p);
+    for(const p of [M,A]){ if(p.off&&mode>=5&&mode<=8) p.obj.position.add(p.off);
+      /* 12-19：要挪過去的（例如牽起手要靠近一點）不要整個人平移，邊挪邊踏一步 */
+      if(mode===9&&p.startW&&p.blend<1){ const d=stage.localToWorld(p.obj.position.clone()).distanceTo(p.startW.world); if(d>.02){ const s=Math.sin(PI*p.blend)*Math.min(1,d/.06);
+        p.r.legs.forEach((l,i)=>{ l.rotation.x+=(i?-1:1)*.32*s; p.r.knees[i].rotation.x+=.25*s*(i?1:0); }); p.r.body.position.y+=.006*s; } }
+      applyProxy(p); }
   };
   out.pairActive=()=>cur;
 }
@@ -215,7 +234,7 @@ export function popFace(t){ return BUBBLE_POPS.some(q=>t>q.t-.12&&t<q.t+.9); }
 function pose(mode,t,dt,M,A){
   const D=[14,20,13,14,12,3,3,3.6,3,4,21,26,50][mode];
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
-  const world=o=>{ M.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
+  const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
   const hand=(p,i,x,y,z,kk)=>p.r.poseHand(p.r.rigs[i],V(x,y,z),kk,true);
   const look=(p,tg,w,down=.62)=>{ if(w<=.001) return; p.apply(); const hd=p.r.head, par=hd.parent; par.updateMatrixWorld(true);
@@ -223,7 +242,7 @@ function pose(mode,t,dt,M,A){
     const yaw=THREE.MathUtils.clamp(Math.atan2(l.x,l.z),-1.25,1.25), pit=THREE.MathUtils.clamp(-Math.atan2(l.y,Math.hypot(l.x,l.z)),-.6,down);
     hd.rotation.x+=(pit-hd.rotation.x)*w; hd.rotation.y+=(yaw-hd.rotation.y)*w; hd.rotation.z*=1-w; };
   const {wand,hoop,bubbles,stem,squares}=props;
-  for(const [j,p] of [M,A].entries()){
+  for(const [j,p] of [M,A].entries()){ if(!p) continue;
     const {head,body,legs,knees,ankles,dress}=p.r;
     p.obj.position.set(j?.188:-.188,0,0); p.obj.rotation.y=(j?-1:1)*.25;
     legs.forEach((leg,i)=>leg.position.copy(p.hips[i]));
@@ -251,7 +270,7 @@ function pose(mode,t,dt,M,A){
     const h=W(.5,2,10,12); hand(A,1,-.091,.472,.205,h); A.r.head.rotation.set(.16*h,-.39*h,0);
     wand.position.copy(palm(A,1)); wand.scale.setScalar(Math.max(.001,W(.3,1,11.6,12.5))); wand.rotation.set(.57,-.64,0,'YXZ');
     stage.updateMatrixWorld(true);
-    const POP=BUBBLE_POPS;
+    const POP=M?BUBBLE_POPS:[];   // 單人（沒有市長）：不拍破，泡泡全部自己飄走
     bubbles.forEach((o,i)=>{ const k=POP.findIndex(q=>q.i===i), born=2+i*.86, a=world(hoop).add(V(-.006,0,.009));
       if(k>=0){ const q=POP[k], u=(t-born)/(q.t-born); o.visible=u>0&&u<1;
         const s=1-Math.pow(1-Math.min(1,Math.max(0,u)),1.6), P=V(...q.p);
@@ -263,6 +282,7 @@ function pose(mode,t,dt,M,A){
       const age=t-born, u=age/3.1; o.visible=u>0&&u<1;
       const end=V(-.37+.15*cos(i),.61+.11*sin(i),.24+.037*cos(i));
       o.position.copy(a.lerp(end,u)); o.position.y+=.045*sin(PI*u); o.position.z+=.065*sin(PI*u); o.scale.setScalar(Math.max(.001,(.8+.23*sin(i))*ease(0,.17,u)*(1-ease(.93,1,u)))); });
+    if(!M) break;   // 單人：市長那段全部不做
     /* 市長站的位置、面向：每顆泡泡拍之前 1.1～0.45 秒走過去 */
     const spots=[[-.188,0,.25],...POP.map(q=>[q.p[0]-.125*sin(q.yaw),q.p[2]-.125*cos(q.yaw),q.yaw]),[-.188,0,.55]];
     const moves=[...POP.map(q=>q.t-1.1),9.35], mv=moves.map(s=>E(s,s+.65));

@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair19';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair20';
 import { activeFestival } from '../festival.js?v=1ef';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
@@ -79,8 +79,8 @@ function groupsFor(t,lv){
      揮棒是市長單人；「各自做事」還沒做好前，Avery 在旁邊看（不拍手）。 */
   { const p=pick(st,soloOf(t,lv));
     if(p.s1){ /* 12-19 08:23 家長：各自做事——市長在站點揮棒，Avery 同時在「A 之一」自己餵鳥；做完市長轉頭跟 Avery 揮手，Avery 揮手回應、走到市長旁邊會合，再接接續動作 */
-      const s1=p.s1;
-      g.vipSplit={...base(),split:true,meetAt:p.a,door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(s1,'feedBird',[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
+      const s1=p.s1, aAct=Math.random()<.5?'feedBird':'bubbles';   /* 12-19 09:08 家長：吹泡泡回復單人（Avery）→ Avery 這邊餵鳥或吹泡泡，隨機一個 */
+      g.vipSplit={...base(),split:true,meetAt:p.a,door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),{...one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]]),...(aAct==='bubbles'?{minSec:PAIR_DUR.bubbles}:{})}]}; }
     else g.vipBat={...base(),door:p.door,stay:[one(p.m,'batSwing',[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]),one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; }   // 沒有「A 之一」的地方：照舊 Avery 在旁邊觀看
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));
