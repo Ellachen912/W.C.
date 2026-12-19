@@ -431,7 +431,8 @@ export function createVisits(o){
       if(v.swing&&sit){
         if(v.standing)v.unmountAngle??=v.swing.rotation.x;
         const phase=v.unmountAngle??v.swing.rotation.x;
-        const offset=new THREE.Vector3(0,-.876*Math.cos(phase)+.876,-.876*Math.sin(phase));
+        /* 12-19 22:51 家長：坐鞦韆時小腿陷進椅墊 → 量過：膝蓋在椅墊前緣後面 .06，小腿往下就穿過椅墊。手腳長度不能改，所以人往椅子前面坐 .11（膝蓋超出椅墊前緣，小腿的厚度也算進去），平常、聖誕、新春三個版本的椅墊前緣都在 .12 左右 */
+        const F=.11, offset=new THREE.Vector3(0,-.876*Math.cos(phase)+.876-F*Math.sin(phase),-.876*Math.sin(phase)+F*Math.cos(phase));
         offset.applyAxisAngle(new THREE.Vector3(0,1,0),v.g.rotation.y-.22);
         if(!v.standing){o3.position.x=v.seatP.x; o3.position.z=v.seatP.z;}
         o3.position.x+=offset.x*k; o3.position.z+=offset.z*k;
