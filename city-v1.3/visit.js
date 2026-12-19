@@ -11,10 +11,10 @@ import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './v
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
-import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan56';
-import { PAIR_DUR } from './vip_pair.js?v=pair21';   // 12-18 接續動作的長度
-import { makeRedEnvelope } from './vip_common.js?v=pair21';
-import { withStations } from './visits/stations.js?v=st25';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
+import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan57';
+import { PAIR_DUR } from './vip_pair.js?v=pair22';   // 12-18 接續動作的長度
+import { makeRedEnvelope } from './vip_common.js?v=pair22';
+import { withStations } from './visits/stations.js?v=st26';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -83,7 +83,7 @@ export function createVisits(o){
   /* ---------- 這個人是誰 ---------- */
   const role=w=>{ const d=w.P.d; return d&&d.cur&&d.cur!=='無'?d.cur:null; };
   const names=w=>{ const P=w.P, n=['*']; const r=role(w); if(r) n.push(r); if(P.kind) n.push(P.kind); n.push(P.kid?'小孩':'大人'); if(P.mayor) n.push('市長'); if(P.avery) n.push('Avery'); return n; };
-  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat','gingerbread','nyGive','nyGet','feedBird','feedHelp','hula','batSwing','clapWatch','bubbles','benchSnack','wish','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk']);   // 12-17 花園小劇場（vip_pair.js）；12-18 木星旅行、畫市民廣場   // 12-17 V6：feedBird、hula、batSwing；clapWatch 是另一個人站著拍手看
+  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat','gingerbread','nyGive','nyGet','feedBird','feedHelp','hula','batSwing','clapWatch','bubbles','benchSnack','wish','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk','singMayor','singAvery','paintPlanets','picnic','readBook']);   // 12-17 花園小劇場（vip_pair.js）；12-18 木星旅行、畫市民廣場；12-19 唱歌、畫八大行星、草地野餐、一起看書   // 12-17 V6：feedBird、hula、batSwing；clapWatch 是另一個人站著拍手看
   const can=(w,a)=>{ const P=w.P; if(P.mayor||P.avery) return VIP_ACTS.has(a)&&!(P.avery&&(a==='proud'||a==='handshake'||a==='nyGive'||a==='batSwing'||a==='feedHelp'))&&!(P.mayor&&(a==='waitdoor'||a==='nyGet'||a==='feedBird')); if(P.canDo) return !!P.canDo(a); return a==='stand'||a==='look'; };   // 還沒有 A-1 的動作時：只會站、看
   function freeTypes(w){ const r=role(w), k=w.P.kind; if(r&&FREE[r]) return FREE[r]; if(k==='奶奶'||k==='爺爺') return OLD; if(w.P.kid) return KID; return ADULT; }
   function fits(G,w,rain){ const n=names(w), who=G.who;

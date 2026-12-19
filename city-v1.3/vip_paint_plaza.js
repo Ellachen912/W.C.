@@ -1,5 +1,5 @@
 /* 畫市民廣場：畫架、畫布、彩色鉛筆和畫的內容（家長 12-18）。
-   程式和動作庫 動作庫/plaza-paint/actions.js 一樣（畫架打直、彩色鉛筆畫廣場尖塔），只把建立物件的小工具換成遊戲用的。 */
+   程式和原本動作庫的 plaza-paint/actions.js 一樣（動作庫 12-19 已刪，以這份為準）（畫架打直、彩色鉛筆畫廣場尖塔），只把建立物件的小工具換成遊戲用的。 */
 import * as THREE from 'three';
 const {sin,cos,PI}=Math, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();

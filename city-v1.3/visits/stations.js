@@ -6,7 +6,7 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair21';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair22';
 import { activeFestival } from '../festival.js?v=1ef';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
