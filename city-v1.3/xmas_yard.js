@@ -4,6 +4,8 @@ import create from './xmas_villa.js?v=yard1219'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+/* 12-19 23:37：鞦韆轉完馬上把坐著的人一起擺好（不晚一格，visit.js 記下的 swingLocal、swingQ） */
+function stick(H,riders){ H.updateMatrixWorld(true); for(const w of riders){ const v=w.vis; if(!v.swingLocal||v.standing) continue; w.P.obj.position.copy(H.localToWorld(v.swingLocal.clone())); w.P.obj.quaternion.copy(H.getWorldQuaternion(new T.Quaternion()).multiply(v.swingQ)); } }
 export async function garden(g,lv,dog,api){
  const parts={},updates=[],animals=[],v=(...args)=>new T.Vector3(...args)
  const ready=create({level:lv,map:true,dog,root:g,parts,update:f=>updates.push(f)})
@@ -99,13 +101,16 @@ for(let side of [-1,1]){
  }
  for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.cup])part.userData.moving=true
  parts.hanger.name='yardSwingHanger';
- let elapsed=0, swingWeight=0;
+ let elapsed=0, swingWeight=0, swingIdle=1;
  api.petTarget=i=>animals[i]?.neck.localToWorld(v(-.044,.08,.178));
  api.tick=(dt,walkers)=>{
    const present=action=>walkers?.some(({vis})=>vis?.phase==='stay'&&vis.g===g.parent&&vis.G.gardenAction===action&&!vis.standing);
    elapsed+=dt;
-   const petting=present('pet'), swinging=present('swing');
-   swingWeight=T.MathUtils.damp(swingWeight,swinging?1:0,5,dt);
+   const petting=present('pet');
+   /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */
+   const riders=(walkers||[]).filter(({vis})=>vis&&vis.g===g.parent&&vis.G.gardenAction==='swing'&&vis.phase!=='out');
+   const seated=riders.length>0&&riders.every(w=>w.vis.phase==='stay'&&!w.vis.standing&&!w.vis.swingStop&&w.vis.swingLocal);   // swingLocal：人已經黏在鞦韆上（visit.js）
+   swingWeight=T.MathUtils.damp(swingWeight,seated?1:0,2.2,dt); swingIdle=T.MathUtils.damp(swingIdle,riders.length?0:1,3,dt);
    for(const b of bulbs)b.emissiveIntensity=.12+.86*(globalThis.__wcNight||0)
    balloon.position.y=3.15+.04*Math.sin(elapsed);
    animals.forEach((animal,i)=>{
@@ -113,7 +118,9 @@ for(let side of [-1,1]){
      animal.neck.rotation.x=petting?.49+.097*Math.sin(elapsed*2.1+i*2):.048*Math.sin(elapsed*1.6+i*3);
    });
    updates.forEach(f=>f(elapsed,dt));
-   parts.hanger.rotation.x=(.04+.21*swingWeight)*Math.sin(elapsed*2.45);
+   const amp=.04*swingIdle+.21*swingWeight; parts.hanger.userData.amp=amp;
+   parts.hanger.rotation.x=amp*Math.sin(elapsed*2.45);
+   stick(parts.hanger,riders);
  };
 
 }

@@ -2004,9 +2004,13 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
   },
  };
  yard.advance=(t,dt)=>{
-   const active=globalThis.__life?.()?.walkers.some(({vis})=>vis?.phase==='stay'&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&!vis.standing);
-   swingWeight=T.MathUtils.damp(swingWeight,active?1:0,5,dt);
-   hanger.rotation.x=(.04+.21*swingWeight)*Math.sin(t*2.45);
+   /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */
+   const riders=(globalThis.__life?.()?.walkers||[]).filter(({vis})=>vis&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&vis.phase!=='out');
+   const seated=riders.length>0&&riders.every(w=>w.vis.phase==='stay'&&!w.vis.standing&&!w.vis.swingStop&&w.vis.swingLocal);   // swingLocal：人已經黏在鞦韆上（visit.js）
+   swingWeight=T.MathUtils.damp(swingWeight,seated?1:0,2.2,dt); yard.swingIdle=T.MathUtils.damp(yard.swingIdle??1,riders.length?0:1,3,dt);
+   const amp=.04*yard.swingIdle+.21*swingWeight; hanger.userData.amp=amp;
+   hanger.rotation.x=amp*Math.sin(t*2.45);
+   const H=hanger; H.updateMatrixWorld(true); for(const w of riders){ const v=w.vis; if(!v.swingLocal||v.standing) continue; w.P.obj.position.copy(H.localToWorld(v.swingLocal.clone())); w.P.obj.quaternion.copy(H.getWorldQuaternion(new T.Quaternion()).multiply(v.swingQ)); }   // 鞦韆轉完馬上把坐著的人一起擺好（不晚一格）
  };
 }
 /* 12-17 家長：新春場景的「元宵拿湯匙吃湯圓」「舞獅看拜年」搬進城裡（演出、數字照上面 eatSoup、舞獅段落原樣）。
