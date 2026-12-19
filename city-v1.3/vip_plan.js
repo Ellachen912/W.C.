@@ -31,7 +31,7 @@ export const ACT_POOL={
   flower:'general', jupiter:'general',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
   hula:'special', batSwing:'general', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
   singMayor:'general', singAvery:'general', paintPlanets:'special', readBook:'special',   // 12-19 01:02 家長：唱歌一般、畫八大行星特殊；一起看書是長椅組（特殊）。12-19 15:28 動作已寫進 vip_pair.js，還沒放到任何地點
-  // picnic（草地野餐）：分類待定，家長決定後再寫進來
+  picnic:'special',   // 12-19 19:16 家長：草地野餐算特殊（要很大的空地，放哪裡家長決定）
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
 };
 /* ★ 誰做（家長 12-19 00:42 同意、01:02 定）：pair＝雙人（兩人一起做）、mayor＝市長單人、avery＝Avery 單人、either＝兩人都可以單獨做。
@@ -43,7 +43,7 @@ export const ACT_WHO={
   singMayor:'pair', singAvery:'pair',   // 唱歌：一般、雙人（一人唱、另一人轉頭看著打拍子）
   paintPlanets:'pair',  // 畫八大行星：特殊、雙人
   readBook:'pair',      // 一起看書：特殊（長椅組）、雙人
-  picnic:'pair',        // 草地野餐：分類待定、雙人
+  picnic:'pair',        // 草地野餐：特殊、雙人
 };
 /* 一組裡有表上的動作：有特殊就是特殊，否則照表（接續動作的測試組當一般） */
 /* ★ 12-19 18:48 家長：排程照上面兩張表自己挑單人動作（各自做事）。

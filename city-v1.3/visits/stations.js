@@ -6,9 +6,9 @@
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart } from '../vip_pair.js?v=pair25';
+import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
-import { soloActs } from '../vip_plan.js?v=plan58';
+import { soloActs } from '../vip_plan.js?v=plan59';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
@@ -98,8 +98,11 @@ function groupsFor(t,lv){
 /* ★ 各區塊可以做哪些動作（家長 12-18 逐區決定；動作要放到哪裡改這裡）。
    餵鳥、草裙舞、揮棒在上面 groupsFor 裡（照原本）；節慶動作在各建築自己的路線檔。分類查 vip_plan.js 的 ACT_POOL。 */
 const PLACE={
-  plaza:['flower','jupiter','hop','paintPlaza'],
-  hall:['flower','jupiter'],   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
+  /* 12-19 19:16 家長：唱歌是一般動作 → 一般動作每個有站點的區塊都放，不用等家長決定地點 */
+  plaza:['flower','jupiter','hop','paintPlaza','singMayor','singAvery'],
+  hall:['flower','jupiter','singMayor','singAvery'],
+  mayor:['singMayor','singAvery'],
+  art:['paintPlanets'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
     // 12-18 08:15 加：牽手繞廣場散步（特殊）
     // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
 };
@@ -140,11 +143,13 @@ function pairTests(t,lv,st){
   return out;
 }
 /* 12-18 10:43 家長：長凳點心、一起看書放進長椅組（不限市政廳）。有長椅（vipBench）的地方：坐長椅、長凳點心都是長椅組（特殊，開始了就整組做完才走）。
-   一起看書（草地音樂會）還沒搬進遊戲，搬好後也加在這裡。 */
+   一起看書 12-19 19:16 加進來（vipBenchRead）。 */
 function benchGroup(groups){
   const B=groups.vipBench; if(!B) return {};
   return {vipBench:{...B,bench:true},
-    vipBenchSnack:{...B,bench:true,pool:undefined,fixed:true,sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC]}))}};
+    vipBenchSnack:{...B,bench:true,pool:undefined,fixed:true,sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC]}))},
+    /* 12-19 19:16 家長：一起看書是長椅組 → 有長椅的地方都放（和坐長椅、長凳點心一起，開始了就整組做完才走） */
+    vipBenchRead:{...B,bench:true,pool:undefined,fixed:true,sec:[READ_SEC,READ_SEC],stay:B.stay.map(s=>({...s,treat:'readBook',sec:[READ_SEC,READ_SEC]}))}};
 }
 /* 長椅點心：用場景本來的長椅（原本的 vipBench 坐位），坐下後吃餅乾、喝飲料（vip_pair.js 的 benchSnack） */
 function snackTest(groups){
