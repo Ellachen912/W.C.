@@ -153,7 +153,10 @@ class Mover{
     else { let m=nb[0], md=1e9; for(const i of nb){ const d=liveDist(this.nodes[i]); if(d<md){ md=d; m=i; } } c=[m]; }
     this.b=c[Math.floor(Math.random()*c.length)]; }
   update(dt){ const A=this.nodes[this.a], B=this.nodes[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1;
-    if(this.wait>0){ this.wait-=dt; } else this.t+=dt*this.speed/len;
+    /* 12-19 21:17 家長：車子遇到人會停，等人過了再走。block 回傳 true＝前面馬路上有人 → 慢慢煞車停住；沒人了再慢慢開 */
+    if(this.block){ let stop=this.block(this,A,B,dx/len,dz/len); this.held=stop?(this.held||0)+dt:0; if(this.held>12) stop=false;   /* 保險：等超過 12 秒就慢慢開走，不會卡死 */
+      const want=stop?0:1, g=this.go??1; this.go=g+(want-g)*Math.min(1,dt*(want?1.2:7)); if(this.go<.02&&!want) this.go=0; }
+    if(this.wait>0){ this.wait-=dt; } else this.t+=dt*this.speed*(this.go??1)/len;
     if(this.t>=1){ this.t-=1; this.prev=this.a; this.a=this.b;
       if(liveDist(this.nodes[this.a])>LIVE_R*2){ const ok=this.nodes.map((n,i)=>i).filter(i=>this.okNode(i)&&this.nodes[i].nb.size); if(ok.length){ this.a=ok[Math.floor(Math.random()*ok.length)]; this.prev=-1; } }   // 開太遠就挪回城市
       this.pick(); if(this.kind==='walk'&&Math.random()<.25) this.wait=1+Math.random()*2; return this.update(0); }
@@ -310,10 +313,18 @@ export function initLife(ctx){
       'models/life/kay_sedan.glb','models/life/kay_hatchback.glb','models/life/kay_stationwagon.glb','models/life/kay_taxi.glb','models/life/kay_police.glb',
       'models/car3/delivery.glb','models/car3/garbage-truck.glb','models/car3/tractor.glb','models/car3/ambulance.glb'].map(p=>glb(p).catch(e=>{ console.warn(p,e); return null; })));
     // 車：一般車沿路開（靠右）；工作車有自己的範圍
+    /* 12-19 21:17 家長：車子遇到人會停、等人過了再走。
+       「有人擋路」＝有人站在馬路上（離馬路中線 .75 以內；人行道在 .93 外面，走人行道的人不算），而且在車頭前面 1.2 以內、左右 .85 以內。
+       馬路寬 1.6（建築格子中間的空隙），車子靠一邊開（離中線 .4）。 */
+    const carBlock=(m,A,B,ux,uz)=>{ const c=m.obj.position, len=Math.hypot(B.x-A.x,B.z-A.z);
+      for(const w of walkers){ const o=w.P&&w.P.obj; if(!o||!o.visible||o.parent!==root) continue; const p=o.position;
+        const rx=p.x-c.x, rz=p.z-c.z, ahead=rx*ux+rz*uz, side=Math.abs(rx*uz-rz*ux); if(ahead<.25||ahead>1.2||side>.85) continue;
+        const ax=p.x-A.x, az=p.z-A.z, along=ax*ux+az*uz, off=Math.abs(ax*uz-az*ux); if(off<.75&&along>-.9&&along<len+.9) return true; }
+      return false; };
     const car=(gl,len,opt={})=>{ if(!gl) return; const o=gl.scene.clone(true); o.traverse(m=>{ if(m.isMesh){ m.castShadow=false; if(opt.soft){ m.material=m.material.clone(); m.material.color.lerp(new THREE.Color('#ffffff'),.12); } } });
       const w=new THREE.Group(), inner=new THREE.Group(); inner.add(o); w.add(inner); const b=new THREE.Box3().setFromObject(o), s=b.getSize(new THREE.Vector3()), k=len/Math.max(s.x,s.z);
       inner.scale.setScalar(k); inner.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k); if(s.x>s.z) inner.rotation.y=opt.yaw||Math.PI/2; else inner.rotation.y=opt.yaw0||0;
-      root.add(w); const m=new Mover(w,nodes,{speed:opt.speed||1.4,side:.4,kind:'car',allow:opt.allow});   /* 雙向道：車子靠一邊的車道開 */ m.need=opt.need; movers.push(m); return m; };
+      root.add(w); const m=new Mover(w,nodes,{speed:opt.speed||1.4,side:.4,kind:'car',allow:opt.allow});   /* 雙向道：車子靠一邊的車道開 */ m.need=opt.need; m.block=carBlock; movers.push(m); return m; };
     for(const [c,sp] of [[C1,1.5],[C2,1.3],[C3,1.4],[C4,1.6],]) car(c,.95,{speed:sp});
     car(C5,.95,{speed:1.5,need:'police'});   // 警車：有警察局才出現
     car(KD,1.0,{speed:1.2,soft:1,need:'market'}); car(KG,1.05,{speed:.9,soft:1,need:'trash'}); car(KT,.8,{speed:.6,soft:1,allow:nearType('farm'),need:'garden'}); // 拖拉機：有菜園才出現；垃圾車要垃圾處理中心、救護車要醫院、送貨車要市場
@@ -841,5 +852,5 @@ export function initLife(ctx){
       else { pid=nearName(w); text='在'+bname(pid)+'附近走走'; }
       out.push({who,text,pid,inside:inside||!w.P.obj.visible,P:w.P}); }
     return out; }
-  return { vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:!!duo}), talk, WALK, walkers, visits:VIS, vipStatus, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
+  return { movers, vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:!!duo}), talk, WALK, walkers, visits:VIS, vipStatus, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT||duo)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }
