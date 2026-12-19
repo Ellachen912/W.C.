@@ -681,7 +681,7 @@ function park(lv){
   /* hedgeRing(2.6,.42);  家長 11-13 13:38：外圈樹籬太拘束，拿掉（函式保留） */
   const G=2.6*Math.sin(Math.PI/3);
   if(lv<2){ // Lv1：S 形步道從入口彎到後面、左邊小水池、右後沙坑、右前搖搖樂
-    path([[0,G+.1],[.3,1.3],[-.15,.45],[-.55,-.35],[-.25,-1.15],[.25,-1.75]]);
+    path([[0,G+.1],[.15,1.3],[-.15,.45],[-.55,-.35],[-.25,-1.15],[.25,-1.75]]);   // 12-19 19:58 家長：步道往左移一點（.3→.15），讓右邊站點的草地野餐墊不貼著步道
     const px=-1.3, pz=.5; cyl(.56,.6,.1,'#d6cfc0',px,0,pz,36); add(new THREE.Mesh(new THREE.TorusGeometry(.5,.07,8,36),mat('#e8e2d4'))).rotation.x=-Math.PI/2; ROOT.children.at(-1).position.set(px,.12,pz);
     cyl(.48,.48,.03,mat('#62c6e8',{roughness:.08,metalness:.1}),px,.09,pz,36); for(const [dx,dz] of [[.22,-.1],[-.1,.2]]){ const l=cyl(.06,.06,.01,'#5fb35a',px+dx,.125,pz+dz,12); }
     sandbox(1.05,-.8,1.05,.75,false);
