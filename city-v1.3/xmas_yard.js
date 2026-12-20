@@ -1,6 +1,6 @@
 import { deerSites, sleighDepthOffset, teaSite, HOUSE_BACK } from './xmas-layout.js?v=back1218';
 import * as T from 'three'
-import create from './xmas_villa.js?v=swing1220b'
+import create from './xmas_villa.js?v=yard1220b'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -84,7 +84,7 @@ for(let i=-1;i<=1;i++)ball(g,white,i*.3,roofY+.555,-.9,.27,.042,.084)
 for(let side of [-1,1]){
  for(let i=0;i<5;i++){let a=ball(g,0xf3f7fb,side*(.21+i*.148),roofY+.54-.105*i,-.9+.175*i,.235,.037,.153);a.rotation.x=.535}
 }
- if(lv>=4)for(const o of g.children)if(!before.has(o)&&o.isMesh&&o.geometry?.type!=='TubeGeometry'&&o.position.z<.5&&o.position.z>-1.5)o.position.z+=HOUSE_BACK;
+ if(lv>=3)for(const o of g.children)if(!before.has(o)&&o.isMesh&&o.geometry?.type!=='TubeGeometry'&&o.position.z<.5&&o.position.z>-1.5)o.position.z+=HOUSE_BACK;
  await ready
  // Each batch stays in its own local space and keeps its click target.
  const teaProps=[parts.cup,parts.bite,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];
