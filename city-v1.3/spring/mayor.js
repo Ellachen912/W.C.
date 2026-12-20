@@ -1,4 +1,5 @@
-import {dogHome} from '../dog-home.js?v=nap1';
+import {dogHome} from '../dog-home.js?v=dogYield1220';
+import {DOG_BOWL, yardDogObstacles, createDogYield} from '../dog-yield.js?v=dogYield1220';
 import {dogGames,playingDog,chaseTail,plantPaws} from '../dog-games.js';
 import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
@@ -893,10 +894,10 @@ function gaitLegs(gait, ph) {
 
 function yardDog(root, anims, height, opts) {
   const pet = new THREE.Group(); pet.name = '市長家的小狗'; pet.userData.moving = true; root.add(pet);   // moving：perf.js 不要把小狗合併成不會動的一塊
-  const Z = opts.zone, obs = opts.obstacles || [];   // Z＝活動區 [x0,x1,z0,z1]
+  const Z = opts.zone, fixed = opts.obstacles || [], obs = fixed.map(([x,z,r])=>[x,z,r+.15]);   // Z＝活動區 [x0,x1,z0,z1]
   const inZ = (x, z, m = 0) => [Math.min(Z[1] - m, Math.max(Z[0] + m, x)), Math.min(Z[3] - m, Math.max(Z[2] + m, z))];
   const zDist = (x, z) => { const [cx, cz] = inZ(x, z); return Math.hypot(x - cx, z - cz); };
-  const rndZ = () => [rnd(Z[0] + .08, Z[1] - .08), rnd(Z[2] + .08, Z[3] - .08)];
+  const rndZ = () => {for(let i=0;i<20;i++){const p=[rnd(Z[0]+.08,Z[1]-.08),rnd(Z[2]+.08,Z[3]-.08)];if(obs.every(([x,z,r])=>Math.hypot(p[0]-x,p[1]-z)>r+.025))return p;}return [1.40,2.35];};
   const st = { x: (Z[0] + Z[1]) / 2, z: (Z[2] + Z[3]) / 2, yaw: 0, goal: rndZ(), mode: 'patrol', t: 0, idle: null, idleT: 0, wait: rnd(1, 3), vip: null, greeted: new Set(), trick: 0 };
   pet.position.set(st.x, 0, st.z);
   // 姿勢參數（每一格往目標慢慢靠近，動作才順）
@@ -965,7 +966,8 @@ if (activeFestival() === 'xmas' && rig.head) {
     if(d<1e-6)return false;
     const s = Math.min(d, speed * dt); let nx = st.x + dx / d * s, nz = st.z + dz / d * s;
     for (const [ox, oz, r] of obs) { const ex = nx - ox, ez = nz - oz, e = Math.hypot(ex, ez); if (e < r) { nx = ox + ex / (e || 1) * r; nz = oz + ez / (e || 1) * r; } }   // 碰到就沿著邊滑過去
-    [nx, nz] = inZ(nx, nz, -out);   // 不出活動區（陪人玩的時候可以往他那邊多出去一點）
+    [nx, nz] = inZ(nx, nz, -out);   // 回到活動區時逐步走，不因避讓暫時離區而瞬移
+    {const l=Math.hypot(nx-st.x,nz-st.z);if(l>s&&l>1e-6){nx=st.x+(nx-st.x)*s/l;nz=st.z+(nz-st.z)*s/l;}}
     const mx = nx - st.x, mz = nz - st.z; if (Math.hypot(mx, mz) > 1e-4) st.yaw += ang(Math.atan2(mx, mz) - st.yaw) * Math.min(1, dt * 8);
     st.x = nx; st.z = nz; return D0 < .06;
   }
@@ -973,6 +975,15 @@ if (activeFestival() === 'xmas' && rig.head) {
 
   /* ---------- 自己玩：停下來時的小動作 ---------- */
   const homeTick=dogHome(root,pet,st);
+  const yielding=createDogYield(st,fixed), samples=new Map();
+  function nearbyActors(dt){const result=[];for(const p of vips()){
+    if(!p.P?.obj||!visible(p)){samples.delete(p);continue;}
+    const [x,z]=local(p.P.obj);const old=samples.get(p),rawX=old?(x-old.x)/dt:0,rawZ=old?(z-old.z)/dt:0;
+    const speed=Math.hypot(rawX,rawZ),valid=speed<2.2;const vx=valid?(old?.vx||0)*.45+rawX*.55:0,vz=valid?(old?.vz||0)*.45+rawZ*.55:0;
+    samples.set(p,{x,z,vx,vz});
+    if(Q.y>.55||Q.y<-.15||!inYard(x,z)|| (p===st.vip&&playingDog(p)))continue;
+    result.push({x,z,vx,vz});
+  }return result;}
   const game=dogGames(root,pet,st,Z,obs,stepTo,face);
   const IDLES = ['tail','sit', 'lie', 'sniff', 'bow', 'tilt', 'sit', 'sniff'];
   function pickIdle() { st.idle = IDLES[Math.floor(Math.random() * IDLES.length)]; if(st.idle==='tail') st.wait=4.4; st.idleT = { tail:4.4, sit: rnd(4, 7), lie: rnd(6, 10), sniff: rnd(2, 3.5), bow: 1.6, tilt: 2.2 }[st.idle]; }
@@ -1003,9 +1014,13 @@ if (activeFestival() === 'xmas' && rig.head) {
       if (st.vip && (!near || near.w !== st.vip || near.d > 1.5) && ['run', 'joy', 'play', 'bowplay', 'zoom'].includes(st.mode)) { st.mode = 'watch'; st.t = 3; st.vip = null; } }
     for (const k in T) T[k] = 0; T.wag = .22; T.wagF = 5; let moving = 0;
     const w = st.vip, vp = w && near && near.w === w ? [near.x, near.z] : null;
-    const gameGait=game(dt,T,w,vp,rig);
-    const homeGait=gameGait===null && rig ? homeTick(dt,T,near) : null;
-    if(homeGait!==null)moving=homeGait;
+    const actors=map?nearbyActors(dt):[];
+    const protectedHome=st.mode==='home'&&['enter','turn','sleep','exit'].includes(st.homePhase);
+    const before=[st.x,st.z], avoidGait=map&&rig?yielding.tick(dt,actors,protectedHome,P):null;
+    const gameGait=avoidGait===null?game(dt,T,w,vp,rig):null;
+    const homeGait=avoidGait===null&&gameGait===null&&rig?homeTick(dt,T,near):null;
+    if(avoidGait!==null){moving=avoidGait;T.wag=.18;}
+    else if(homeGait!==null)moving=homeGait;
     else if(gameGait!==null) moving=gameGait;
     else switch (st.mode) {
       case 'patrol': {
@@ -1062,26 +1077,17 @@ if (activeFestival() === 'xmas' && rig.head) {
         if ((st.t -= dt) <= 0) { st.mode = 'play'; st.trick = rnd(6, 10); }
         break; }
     }
-    if (window.__dogPose) { Object.assign(T, window.__dogPose); moving = T.gait || 0; }   // 測試用：直接指定姿勢
-    game.track(w,rig,T); if(st.mode==="play" && w?.vis?.patDog){if(typeof DOG_PREVIEW==='undefined'||!DOG_PREVIEW)w.vis.patAge=(w.vis.patAge||0)+dt;
+    if(map&&avoidGait===null&&!yielding.guard(before,[st.x,st.z],actors,protectedHome)){st.x=before[0];st.z=before[1];moving=0;}
+    if (!map&&window.__dogPose) { Object.assign(T, window.__dogPose); moving = T.gait || 0; }   // 測試用：直接指定姿勢
+    if(avoidGait===null)game.track(w,rig,T); if(avoidGait===null && st.mode==="play" && w?.vis?.patDog){if(typeof DOG_PREVIEW==='undefined'||!DOG_PREVIEW)w.vis.patAge=(w.vis.patAge||0)+dt;
       const a=w.vis.patAge||0;
       const k=THREE.MathUtils.smoothstep(a,0,.72)-THREE.MathUtils.smoothstep(a,4.55,5.22);
       T.sit=1;T.bow=(w.P.avery?1.12:.92)*k;T.hp=THREE.MathUtils.lerp(-.32,.84+.035*Math.sin(a*5),k);T.ht=.04*k;T.hy=0;T.wag=.24;}
     // 走路的腳步
     T.gait = moving; const f = moving === 2 ? 10.5 : moving === 1 ? 7.5 : 0; P.ph += dt * f;
     for (const k in P) if (k !== 'ph') P[k] += (T[k] - P[k]) * Math.min(1, dt * (k === 'spin' ? 3 : 7));
-    /* 12-19 22:28 家長：市長、Avery（和來院子的人）不可以直接穿過小狗 → 人走近時小狗自己讓開（站起來往旁邊退），人走過去再回來。
-       在狗屋裡睡覺、正在被摸／餵的時候不讓（那時本來就靠在人旁邊）。 */
-    if (rig && !(st.mode === 'home' && ['enter','turn','sleep','exit'].includes(st.homePhase)) && !(w && playingDog(w))) {
-      const Lf = (map ? globalThis.__life?.() : window.__life?.()); let pushed = false;
-      for (const p of (Lf && Lf.walkers) || []) { const o = p.P && p.P.obj; if (!o || !o.visible || !visible(p)) continue;
-        const [px, pz] = local(o), ex = st.x - px, ez = st.z - pz, e = Math.hypot(ex, ez), R = .32; if (e >= R) continue;
-        const k = e > 1e-4 ? 1 / e : 0, ux = e > 1e-4 ? ex * k : Math.cos(st.yaw + 1.6), uz = e > 1e-4 ? ez * k : Math.sin(st.yaw + 1.6);
-        st.x = px + ux * R; st.z = pz + uz * R; pushed = true; }
-      if (pushed) { for (const [ox, oz, r] of obs) { const ex = st.x - ox, ez = st.z - oz, e = Math.hypot(ex, ez); if (e < r) { st.x = ox + ex / (e || 1) * r; st.z = oz + ez / (e || 1) * r; } }
-        if (st.mode === 'patrol') { st.wait = 0; st.idle = null; } moving = Math.max(moving, 1); T.sit = 0; T.lie = 0; } }
     pet.position.set(st.x, P.hop, st.z); pet.rotation.y = st.yaw + (st.mode === 'joy' ? THREE.MathUtils.smoothstep(1.60-st.t,0,.88) * Math.PI * 2 : 0);
-    if(pet.userData.visit>0){const u=pet.userData.visit*4,i=Math.min(3,Math.floor(u)),p=pet.userData.patio?[[st.x,st.z],[.82,3.12],[.13,3.25],[-.64,3.255],[-1.56,3.15]]:[[st.x,st.z],[.73,3.13],[-.7,3.22],[-1.79,3.12],[-2.27,2.25]],a=p[i],b=p[i+1];pet.position.set(a[0]+(b[0]-a[0])*(u-i),0,a[1]+(b[1]-a[1])*(u-i));pet.rotation.y=u>=3.99?(pet.userData.patio?-2.93:2.76):Math.atan2(b[0]-a[0],b[1]-a[1])+(pet.userData.returning?Math.PI:0)}
+    if(!map&&pet.userData.visit>0){const u=pet.userData.visit*4,i=Math.min(3,Math.floor(u)),p=pet.userData.patio?[[st.x,st.z],[.82,3.12],[.13,3.25],[-.64,3.255],[-1.56,3.15]]:[[st.x,st.z],[.73,3.13],[-.7,3.22],[-1.79,3.12],[-2.27,2.25]],a=p[i],b=p[i+1];pet.position.set(a[0]+(b[0]-a[0])*(u-i),0,a[1]+(b[1]-a[1])*(u-i));pet.rotation.y=u>=3.99?(pet.userData.patio?-2.93:2.76):Math.atan2(b[0]-a[0],b[1]-a[1])+(pet.userData.returning?Math.PI:0)}
     if (!rig) return;
     const G = gaitLegs(P.gait, P.ph);
     // 身體前後傾：坐（抬頭）、伏地邀玩（前低）、跑步的前後起伏；繞後腳附近轉，後腳踩在地上
@@ -1308,7 +1314,7 @@ function hedgeRow(x1,z1,x2,z2,h=.34,t=.28){
 function backHedge(Rh){ for(let i=3;i<6;i++){ const a1=i*Math.PI/3, a2=(i+1)*Math.PI/3; hedgeRow(Rh*Math.cos(a1),Rh*Math.sin(a1),Rh*Math.cos(a2),Rh*Math.sin(a2)); } }   // i=3 左後、4 正後、5 右後
 
 function walkDog(lv,W,front){
-  const O=[];   // 活動區裡要繞開的樹幹：[x,z,半徑]
+  const O=map?yardDogObstacles(lv):[];   // 遊戲實際庭院障礙物，所有節慶共用
   const dog=yardDog(ROOT,anims,.40,{zone:DOG_ZONE[lv],obstacles:O}); dog.userData.dogName=window.__wcMayorDog;
 }
 
@@ -1395,7 +1401,7 @@ if(!map||lv<3)for(let j=0;j<lv+3;j++){let a=(j/(lv+2)-.5)*1.14,x=side*((radius||
 bead(x,.115,z,.079,'#729963');bloom5(x,.192,z,.025,j%2?ivory:'#ee9e9a',true)}
 if(!map||lv<3||side<0){let x=side*1.15;cyl(.024,.032,.29,'#375b54',x,.066,1.10,8);sphere(.062,milk,x,.382,1.10);cyl(.022,.076,.052,'#365453',x,.43,1.10,10)}}
 if(lv>=3){
-cyl(.098,.079,.048,ivory,1.73,.065,2.04,16);disk(1.73,.114,2.04,.078,'#86c6cf')
+cyl(.098,.079,.048,ivory,DOG_BOWL[0],.065,DOG_BOWL[1],16);disk(DOG_BOWL[0],.114,DOG_BOWL[1],.078,'#86c6cf')
 sphere(.059,'#d88251',1.15,.121,2.23);loop(1.15,.12,2.23,.059,.008,ivory)
 }
 const focusTree=group(scene,map&&lv===5?3.08:2.74,.065,map&&lv>=3?(lv===5?.36:-.25):.603)
