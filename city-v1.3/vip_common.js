@@ -636,6 +636,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       arms[i].rotation.z=mix(arms[i].rotation.z,side*(.47+.045*bounce));
     }
   }
+  out.jogPose=jog;
+  out.reaction=showFx;
   const animatePose=out.anim;
   out.anim=(dt,st)=>{
     motionTime+=dt;
