@@ -23,10 +23,19 @@ const calmEyes=[-1,1].map(side=>{
   face.add(line);
   return line;
 });
+for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035],['proudSmile',.037,.006],['blow',.012,.023]]){
+ const pts=[];
+ for(let i=0;i<32;i++){
+  const x=Math.cos(i*Math.PI/16),s=Math.sin(i*Math.PI/16);
+  pts.push([w*x,-.042+(name==='blow'?h*s/2:name==='proudSmile'?.012*x*x+.003*s:s>0?.003*s:-h*(-s))]);
+ }
+ mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005);
+ if(name.startsWith('say'))mouths[name].add(faceFill(0,mouthPitch,pts.map(([x,y])=>[x*.87,-.044+(y+.042)*.77]),'#e97260',.006));
+}
 return {mouths,smileEyes,calmEyes};
 }
 
-const faces={normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
+const faces={sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);
@@ -44,3 +53,4 @@ export function expressionController(setExpr){
     }
   };
 }
+
