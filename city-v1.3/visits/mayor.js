@@ -14,17 +14,17 @@ const dogPlay=lv=>{
 };
 const courtyardGroups=lv=>{
   const festival=activeFestival(), christmas=festival==='xmas';
-  /* 12-17 家長：春節、元宵的庭院鞦韆、茶座也要接進城裡（新春場景的鞦韆、茶座座標和一般版相同：鞦韆 1.91,1.26；茶座 -1.76,1.935）。舞獅在城裡沒有動畫，先不接。 */
+  /* 12-17 家長：春節、元宵的庭院鞦韆、茶座也要接進城裡（新春場景的鞦韆、茶座座標和一般版相同：鞦韆 1.91,.86；茶座 -1.76,1.935）。舞獅在城裡沒有動畫，先不接。 */
   const common={who:['市長','Avery'],door:frontDoor,in:[],out:[],max:2};
   const groups={};
   if(lv>=3){
-    const yaw=-.22, cx=1.91, cz=1.26;
+    const yaw=.18, cx=1.91, cz=.86;
     const at=dx=>[cx+dx*Math.cos(yaw),cz-dx*Math.sin(yaw)];
     groups.yardSwing={...common,gardenAction:'swing',pool:festival?'festival':'special',   /* 12-17 家長：節慶時盪鞦韆也算節慶・特殊 */stay:[-.16,.16].map(dx=>{
-      const seat=at(dx), stand=[seat[0],1.89];
+      const seat=at(dx), stand=[seat[0]+Math.sin(yaw)*.63,seat[1]+Math.cos(yaw)*.63];
       return {at:seat,act:'sit',seat:.21,   /* 12-20 家長：鞦韆改低，和長椅一樣高（實際高度 visit.js 量椅墊） */
         face:[seat[0]+Math.sin(yaw),seat[1]+Math.cos(yaw)],stand,
-        go:[[.7,3.05],[1.62,2.62],stand],sec:[11,16]};
+        go:[[.7,3.05],[1.12,2.66],[1.18,1.9],stand],sec:[11,16]};
     })};
   }
   if(christmas){
@@ -95,7 +95,7 @@ function home(approach,withBench=false,dz=0){
 export default {t:'mayor',lv:{
   1:withYard(1,home([[0,2.77],[0,1.65]])),
   2:withYard(2,home([[0,2.95],[.82,2.57],[.86,1.49],[.49,1.02]])),
-  3:withYard(3,home([[0,3.00],[.91,2.62],[.93,1.46],[.51,1.02]])),
+  3:withYard(3,home([[0,3.00],[.91,2.62],[.93,1.46],[.51,1.02]],false,HOUSE_BACK)),
   4:withYard(4,home([[0,3.05],[1.01,2.65],[1.02,1.45],[.51,1.03]],false,HOUSE_BACK)),
   5:withYard(5,home([[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01]],false,HOUSE_BACK)),
 }};
