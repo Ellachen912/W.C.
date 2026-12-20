@@ -543,7 +543,21 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
   // Preview only. Called after the normal pose, never by the live scheduler.
-  out.previewIdle=(t,w)=>{
+  function relaxedMotion(t,weight){
+    const phase=t*2.12+.14*Math.sin(.87*t);
+    const lift=.009*Math.sin(phase)*weight;
+    body.position.y+=lift;
+    head.rotation.x+=.031*Math.sin(phase-.46)*weight;
+    head.rotation.z+=.023*Math.sin(t*.91)*weight;
+    for(let i=0;i<2;i++){
+      const sign=i?-1:1;
+      const swing=phase-.38+sign*.16;
+      arms[i].rotation.z+=sign*(.046+.081*Math.sin(swing))*weight;
+      arms[i].rotation.x+=.042*Math.cos(swing)*weight;
+      legs[i].position.y-=lift; // keep the soles planted
+    }
+  }
+  out.previewIdle=(t,w,updated=false)=>{
     const breath=Math.sin(t*1.72), shift=Math.sin(t*.47)*.006*w;
     body.position.x=shift;
     body.rotation.z*=1-w;
@@ -556,6 +570,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       arms[i].rotation.z+=s*.014*breath*w;
     }
     body.position.y*=1-w;
+    if(updated) relaxedMotion(t,w);
   };
   installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});
   installPair(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17：花園小劇場的動作，包在最外面   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
