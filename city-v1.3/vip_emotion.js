@@ -42,8 +42,11 @@ export function reactions(head,avery){
  };
 }
 export const CHAT_SECONDS=12;
-export function chatState(chatTime,funny,look){
- return {act:'chat',socialMotion:true,chatTime,funny,look};
+export function chatSide(m,a,cam){
+ return (a.x-m.x)*(cam.z-m.z)-(a.z-m.z)*(cam.x-m.x)<0?-1:1;
+}
+export function chatState(chatTime,funny,look,chatOpening){
+ return {act:'chat',socialMotion:true,chatTime,funny,look,chatOpening};
 }
 export function dialogue(time,avery,funny){
  const t=time%CHAT_SECONDS, start=avery?7:7.43, laugh=funny&&t>=start&&t<start+1.62;
