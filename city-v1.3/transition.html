@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Winston City｜動作銜接</title>
+<style>body{margin:0;background:#faf6ee;text-align:center;color:#37344e;font:16px system-ui}canvas{display:block;width:min(100vw,90vh);margin:auto}button{padding:12px 18px;border:0;border-radius:24px;background:#37344e;color:white;font:inherit;margin:4px}h2{margin:14px}</style>
+<h2>動作銜接</h2><div id="phase"></div>
+<div id="view">載入角色中…</div>
+<select style="font-size:16px;padding:10px" id="bridge"><option value="nodEach">互相點頭</option><option value="smileEach">互相微笑</option><option value="swayEach">一起搖擺</option><option value="takeHand">牽手</option><option value="clapShort">短拍手</option></select><br><button id="pause">暫停</button><button id="turn">半速</button><button id="copy">複製網址</button>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type=module>
+import * as T from 'three';
+import {makeMayor,makeAvery} from './people_vip.js';
+const $=id=>document.getElementById(id);
+try{
+const r=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-.61,.61,.4,-.4,.01,10);
+r.setSize(720,472,false);r.setClearColor(0xfaf6ee);
+cam.position.set(0,.31,3);scene.add(new T.HemisphereLight(0xfffafa,0xffebdf,2.1));
+const sun=new T.DirectionalLight(0xfff7ee,1.65);sun.position.set(3,5,4);scene.add(sun);
+let paused=false,side=false;
+const {PAIR_DUR}=await import('./vip_pair.js?v=pair25');
+$('view').replaceChildren(r.domElement);
+const actors=[makeMayor,makeAvery].map((make,j)=>{
+ const o=make({christmas:false,countdown:false,newYear:false});
+ scene.add(o.obj);o.obj.position.x=j?.216:-.216;
+ if(j)o.anim(.84,{walk:false,ph:0,act:'stand'});
+ const {body,head,legs,knees,ankles,rigs}=o.pairProxy.r;
+ const nodes=[body,head,...legs,...knees,...ankles,...rigs.flatMap(x=>[x.arm,x.forearm,x.palm])];
+ const save=()=>nodes.map(n=>[n.position.clone(),n.quaternion.clone()]);
+ let previous=save(),raw=save(),from=save(),last='',age=1;
+ function read(dest){nodes.forEach((n,i)=>{dest[i][0].copy(n.position);dest[i][1].copy(n.quaternion)})}
+ return {o,restore(){nodes.forEach((n,i)=>{n.position.copy(raw[i][0]);n.quaternion.copy(raw[i][1])})},
+ blend(key,dt,time){
+ read(raw);
+ if(key==='stand')o.previewIdle(time+j*3.91,1,true);
+ if(last!==key){
+ age=last?0:1;last=key;
+ from.forEach(([p,q],i)=>{p.copy(previous[i][0]);q.copy(previous[i][1])});
+ }
+ age+=dt;
+ const u=1-T.MathUtils.smoothstep(age,0,key==='walk'?.28:.4);
+ if(u)nodes.forEach((n,i)=>{n.position.lerp(from[i][0],u);n.quaternion.slerp(from[i][1],u)});
+ read(previous);
+ }};
+});
+let clock=0,t=0,last=0,bridge=$('bridge').value,speed=1;
+$('pause').onclick=()=>{$('pause').textContent=(paused=!paused)?'繼續':'暫停'};
+$('turn').onclick=()=>{$('turn').textContent=(speed=speed===1?.5:1)===1?'半速':'正常速度'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='已複製'}catch{prompt('複製網址',location.href)}};
+$('bridge').onchange=()=>{bridge=$('bridge').value;t=0;paused=false;$('pause').textContent='暫停'};
+function step(dt){
+ clock+=dt;t+=dt;
+ const end=7.6+PAIR_DUR[bridge];
+ if(t>=end+2.6)t=0;
+ const key=t<2?'walk':t<5?'stand':t<7.6?(bridge==='clapShort'?'wave':'clap'):t<end?bridge:'walk';
+ $('phase').textContent=key==='walk'?'走路（原地預覽）':key==='stand'?'自然待機':key==='clap'?'拍手':key==='wave'?'揮手':$('bridge').selectedOptions[0].text;
+ actors.forEach(a=>a.restore());
+ actors.forEach(({o},j)=>{
+ o.anim(dt,{walk:key==='walk',ph:clock*7.6+j,wave:key==='wave',act:key==='wave'?'stand':key});
+ if(key==='walk'){
+ o.obj.rotation.y=T.MathUtils.damp(o.obj.rotation.y,0,9,dt);
+ o.obj.position.x=T.MathUtils.damp(o.obj.position.x,j?.216:-.216,5,dt);
+ }
+ });
+ actors.forEach(a=>a.blend(key,dt,clock));
+}
+function frame(ms){
+ const dt=Math.min(.16,(ms-last)/1000);last=ms;
+ if(!paused){step(dt*speed);r.render(scene,cam)}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}catch(e){$('view').textContent=e.message;throw e}
+</script></html>
