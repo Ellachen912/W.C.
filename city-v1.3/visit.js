@@ -416,7 +416,7 @@ export function createVisits(o){
       /* 12-19 23:37 家長：鞦韆先停住才下來 → 時間到了先叫鞦韆停（swingStop），擺幅小到幾乎不動才站起來 */
       if(v.swing&&mate2&&mate2.vis.swingStop) v.left=Math.min(v.left,0);   // 一個人要下來，另一個也一起下來
       const swingStill=!v.swing||(v.swing.userData.amp??0)<.012;
-      if(sit&&(v.left<=0||weatherExit)&&!v.standing){ if(v.swing) v.swingStop=true; if(swingStill) v.standing=true; }
+      if(sit&&(v.left<=0||weatherExit)&&!v.standing){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; } }   // 鞦韆：從現在坐的位置下來，不先跳回別的位置
       const ground=v.pts[v.pts.length-1].y;
       /* 12-10 家長：從椅子站起來時腳會插進椅子 → 先在椅面高度往前（往要站的地方）挪一點，再下來；坐下去不變 */
       if(sit&&v.seatW){ v.seatP??=seatPoint(v.seatW,v.seatDir,SEAT_SIT);   /* 12-18 17:15 家長：爬上高椅子（退到椅邊、手撐、踮腳、撐起跳上去、往後挪），vip_seat.js */
@@ -493,7 +493,7 @@ export function createVisits(o){
         if(lantern.hold)for(const hand of [-1,1])P.holdHand?.(hand,lantern.grip(hand),lantern.hold);
       }
       if(!waitMate&&!waitGuest) v.left-=dt;
-      if(sit&&!v.standing&&v.left<=0){ if(v.swing) v.swingStop=true; if(swingStill) v.standing=true; }
+      if(sit&&!v.standing&&v.left<=0){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; } }
       if(v.standing&&k<=0||!sit&&(v.left<=0||weatherExit))goOut(w);
       return; }
     if(v.phase==='out'){
