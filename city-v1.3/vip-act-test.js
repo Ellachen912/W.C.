@@ -32,6 +32,7 @@ const ACTS={
   sharedLaugh:{label:'聊天大笑',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:true},
   proudJoy:{label:'得意星光',kind:'互動',who:'雙人展示',...two('proudJoy','proudJoy',3)},
   feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',FEED_SECONDS)},
+  bubbleDuo: {label:'一起玩泡泡',kind:'一般',who:'雙人',...pair('bubbleDuo')},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'撿花送市長',kind:'一般',who:'雙人',...pair('flower')},
@@ -141,6 +142,9 @@ function frame(){
   cam.fov=cur.funny!==undefined?10:36; cam.updateProjectionMatrix();
   if(key==='jog'){
     const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
+  }
+  if(key==='bubbleDuo'){
+    ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
   }
   if(cur.funny!==undefined||key==='proudJoy'){
     ctl.target.set(0,.31,0); cam.position.set(0,.47,cur.funny!==undefined?5.25:1.42); ctl.update(); return;
