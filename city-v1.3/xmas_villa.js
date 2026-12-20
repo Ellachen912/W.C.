@@ -1359,7 +1359,7 @@ const tile=printTex(c=>{
 c.translate(256,256);c.fillStyle='#fff0d1';c.fillRect(-256,-256,512,512)
 for(let n=0;n<4;n++){let count=[8,16,24,40][n];for(let j=0;j<count;j++){c.rotate(2*Math.PI/count);c.fillStyle=[['#207785','#2e6388'],['#ecae48','#5baca7'],['#4c90af','#2b7486'],['#23608c','#6aaba9']][n][j%2];c.beginPath();let d=[50,105,161,226][n];c.moveTo(d-32,0);c.quadraticCurveTo(d,30,d+32,0);c.quadraticCurveTo(d,-30,d-32,0);c.fill()}}
 for(let r of [18,83,133,197,250]){c.beginPath();c.arc(0,0,r,0,7);c.strokeStyle='#dca564';c.lineWidth=4;c.stroke()}})
-const tea=group(scene,-1.94,.067,1.63),swing=group(scene,map&&lv>=3&&lv<5?2.12:1.91,.063,map?(lv>=3&&lv<5?.58:.86):1.26)
+const tea=group(scene,-1.94,.067,1.63),swing=group(scene,map&&lv>=3&&lv<5?2.12:1.91,.063,map?(lv===5?.44:lv>=3?.58:.86):1.26)
 tea.visible=lv>=4;swing.visible=lv>=3
 tea.position.set(-1.76,.067,1.935)
 const stageX=lv<4?-1.28:-.136,stageZ=lv<4?-.963:-.134
@@ -1387,7 +1387,7 @@ if(lv>=3){
 cyl(.098,.079,.048,ivory,1.73,.065,2.04,16);disk(1.73,.114,2.04,.078,'#86c6cf')
 sphere(.059,'#d88251',1.15,.121,2.23);loop(1.15,.12,2.23,.059,.008,ivory)
 }
-const focusTree=group(scene,2.74,.065,map&&lv>=3?(lv===5?.10:-.25):.603)
+const focusTree=group(scene,map&&lv===5?3.08:2.74,.065,map&&lv>=3?(lv===5?.36:-.25):.603)
 setRoot(focusTree)
 rod(V(0,0,0),V(-.07,1.14,.01),.11,.069,woodgrain)
 for(let i=0;i<6;i++){
@@ -1401,7 +1401,7 @@ let x=-.65+j*.269,z=.46-.22*x*x,h=1.39+.17*Math.sin(j*3.7)
 rod(V(x,h+.14,z),V(x,h-.145,z),.005,.005,red);rbox(.09,.135,.02,rose,x,h-.257,z,.01);sphere(.018,gold,x,h-.18,z+.012)}
 if(lv>=4)for(let j=0;j<23;j++){let a=j*.314;sphere(.023,milk,.685*Math.cos(a)-.14,1.52+.19*Math.cos(3*a),.641*Math.sin(a))}
 setRoot(scene)
-for(let i=0;i<13;i++){let a=i*2.4;bead(focusTree.position.x-.01+.25*Math.sin(a),.112,focusTree.position.z-.003+.25*Math.cos(a),.077,'#769958');bloom5(focusTree.position.x-.01+.25*Math.sin(a),.191,focusTree.position.z-.003+.25*Math.cos(a),.023,ivory,true)}
+if(!map||lv!==5)for(let i=0;i<13;i++){let a=i*2.4;bead(focusTree.position.x-.01+.25*Math.sin(a),.112,focusTree.position.z-.003+.25*Math.cos(a),.077,'#769958');bloom5(focusTree.position.x-.01+.25*Math.sin(a),.191,focusTree.position.z-.003+.25*Math.cos(a),.023,ivory,true)}
 setRoot(tea)
 const furniture=lv<3?woodgrain:ivory,tableY=.319
 if(lv>=2){cyl(.71,.721,.026,'#e5ca9e',0,0,0,44);disk(0,.028,0,.69,lv>=3?tile:'#eddabc');loop(0,.033,0,.677,.011,lv>=3?blue:oak)}
