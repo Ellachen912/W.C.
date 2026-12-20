@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {DOG_BOWL,DOG_DRINK} from './dog-yield.js?v=dogYield1220';
+import {DOG_BOWL,DOG_DRINK} from './dog-yield.js?v=dogWalk1220b';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const X=2.23,Z=2.27,YAW=-.53;
 const forward=d=>[X+Math.sin(YAW)*d,Z+Math.cos(YAW)*d];

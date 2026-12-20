@@ -1,5 +1,5 @@
-import {dogHome} from '../dog-home.js?v=dogYield1220';
-import {DOG_BOWL, yardDogObstacles, createDogYield} from '../dog-yield.js?v=dogYield1220';
+import {dogHome} from '../dog-home.js?v=dogWalk1220b';
+import {DOG_BOWL, yardDogObstacles, createDogYield, createDogWalk} from '../dog-yield.js?v=dogWalk1220b';
 import {dogGames,playingDog,chaseTail,plantPaws} from '../dog-games.js';
 import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
@@ -976,6 +976,19 @@ if (activeFestival() === 'xmas' && rig.head) {
   /* ---------- 自己玩：停下來時的小動作 ---------- */
   const homeTick=dogHome(root,pet,st);
   const yielding=createDogYield(st,fixed), samples=new Map();
+  const casual=map?createDogWalk(st,fixed):null;
+  let casualMode='',watchAt=null,settled=false,blockedFor=0,casualAttempt=false;
+  function casualStep(mode,dt,actor){
+    if(casualMode!==mode || (actor&&(!watchAt||Math.hypot(actor[0]-watchAt[0],actor[1]-watchAt[1])>.34))){
+      casual.reset();casualMode=mode;settled=false;watchAt=actor||null;blockedFor=0;
+    }
+    if(settled)return {done:true,moved:false};
+    if(!casual.hasGoal()&&!casual.plan(mode,actor)){settled=true;return {done:true,moved:false};}
+    casualAttempt=true;
+    const result=casual.step(mode==='watch'?.45:.17,dt);
+    if(result.done)settled=true;
+    return result;
+  }
   function nearbyActors(dt){const result=[];for(const p of vips()){
     if(!p.P?.obj||!visible(p)){samples.delete(p);continue;}
     const [x,z]=local(p.P.obj);const old=samples.get(p),rawX=old?(x-old.x)/dt:0,rawZ=old?(z-old.z)/dt:0;
@@ -1016,10 +1029,12 @@ if (activeFestival() === 'xmas' && rig.head) {
     const w = st.vip, vp = w && near && near.w === w ? [near.x, near.z] : null;
     const actors=map?nearbyActors(dt):[];
     const protectedHome=st.mode==='home'&&['enter','turn','sleep','exit'].includes(st.homePhase);
+    casualAttempt=false;
+    if(casual&&(!['watch','patrol'].includes(st.mode)||casualMode!==st.mode)){casual.reset();casualMode='';settled=false;blockedFor=0;}
     const before=[st.x,st.z], avoidGait=map&&rig?yielding.tick(dt,actors,protectedHome,P):null;
     const gameGait=avoidGait===null?game(dt,T,w,vp,rig):null;
     const homeGait=avoidGait===null&&gameGait===null&&rig?homeTick(dt,T,near):null;
-    if(avoidGait!==null){moving=avoidGait;T.wag=.18;}
+    if(avoidGait!==null){moving=avoidGait;T.wag=.18;if(casual){casual.reset();settled=false;blockedFor=0;}}
     else if(homeGait!==null)moving=homeGait;
     else if(gameGait!==null) moving=gameGait;
     else switch (st.mode) {
@@ -1028,13 +1043,19 @@ if (activeFestival() === 'xmas' && rig.head) {
             if(I==='tail') moving=chaseTail(st,T,dt); else if (I === 'sit') { T.sit = 1; T.hp = -.15; } else if (I === 'lie') { T.lie = 1; T.wag = .1; T.wagF = 2; } else if (I === 'sniff') { T.hp = .55; T.hy = .25 * Math.sin(time * 2); }
             else if (I === 'bow') { T.bow = 1; T.wag = .4; T.wagF = 11; } else if (I === 'tilt') { T.ht = .35 * Math.sign(Math.sin(time * .9)); }
             if (st.idleT <= 0) st.idle = null; } break; }
-        moving = 1;
-        if (stepTo(st.goal[0], st.goal[1], .17, dt)) { st.goal = rndZ(); if (Math.random() < .6) { st.wait = rnd(3, 7); pickIdle(); } }
+        if(casual){
+          const r=casualStep('patrol',dt);moving=r.moved?1:0;
+          if(r.done){settled=false;casual.reset();st.wait=rnd(2,5);pickIdle();}
+        }else{
+          moving = 1;
+          if (stepTo(st.goal[0], st.goal[1], .17, dt)) { st.goal = rndZ(); if (Math.random() < .6) { st.wait = rnd(3, 7); pickIdle(); } }
+        }
         break; }
       case 'watch': {   // 市長／Avery 在院子別處：跑到活動區靠他那邊，坐著看他、搖尾巴
         if (!near) { st.mode = 'patrol'; break; }
         const [gx, gz] = inZ(near.x, near.z, .1);
-        if (!stepTo(gx, gz, .45, dt)) { moving = 2; T.wag = .35; T.wagF = 10; }
+        const r=casual?casualStep('watch',dt,[near.x,near.z]):{done:stepTo(gx,gz,.45,dt),moved:true};
+        if (!r.done) { moving = r.moved?2:0; T.wag = .35; T.wagF = 10; }
         else { face(near.x, near.z, dt); T.sit = 1; T.hp = -.3; T.wag = .32; T.wagF = 9; }
         if ((st.t -= dt) <= 0) { st.mode = 'patrol'; st.wait = rnd(1, 3); }
         break; }
@@ -1078,6 +1099,14 @@ if (activeFestival() === 'xmas' && rig.head) {
         break; }
     }
     if(map&&avoidGait===null&&!yielding.guard(before,[st.x,st.z],actors,protectedHome)){st.x=before[0];st.z=before[1];moving=0;}
+    if(casual&&casualAttempt){
+      const displacement=Math.hypot(st.x-before[0],st.z-before[1]);
+      if(displacement<.001&&!settled){moving=0;blockedFor+=dt;}else blockedFor=0;
+      if(blockedFor>=1){
+        casual.reset();casualMode='';settled=false;blockedFor=0;
+        st.mode='patrol';st.wait=.35;st.idle=null;moving=0;
+      }
+    }
     if (!map&&window.__dogPose) { Object.assign(T, window.__dogPose); moving = T.gait || 0; }   // 測試用：直接指定姿勢
     if(avoidGait===null)game.track(w,rig,T); if(avoidGait===null && st.mode==="play" && w?.vis?.patDog){if(typeof DOG_PREVIEW==='undefined'||!DOG_PREVIEW)w.vis.patAge=(w.vis.patAge||0)+dt;
       const a=w.vis.patAge||0;
