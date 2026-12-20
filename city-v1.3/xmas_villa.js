@@ -1359,11 +1359,11 @@ const tile=printTex(c=>{
 c.translate(256,256);c.fillStyle='#fff0d1';c.fillRect(-256,-256,512,512)
 for(let n=0;n<4;n++){let count=[8,16,24,40][n];for(let j=0;j<count;j++){c.rotate(2*Math.PI/count);c.fillStyle=[['#207785','#2e6388'],['#ecae48','#5baca7'],['#4c90af','#2b7486'],['#23608c','#6aaba9']][n][j%2];c.beginPath();let d=[50,105,161,226][n];c.moveTo(d-32,0);c.quadraticCurveTo(d,30,d+32,0);c.quadraticCurveTo(d,-30,d-32,0);c.fill()}}
 for(let r of [18,83,133,197,250]){c.beginPath();c.arc(0,0,r,0,7);c.strokeStyle='#dca564';c.lineWidth=4;c.stroke()}})
-const tea=group(scene,-1.94,.067,1.63),swing=group(scene,1.91,.063,map?.86:1.26)
+const tea=group(scene,-1.94,.067,1.63),swing=group(scene,map&&lv>=3&&lv<5?2.12:1.91,.063,map?(lv>=3&&lv<5?.58:.86):1.26)
 tea.visible=lv>=4;swing.visible=lv>=3
 tea.position.set(-1.76,.067,1.935)
 const stageX=lv<4?-1.28:-.136,stageZ=lv<4?-.963:-.134
-swing.rotation.y=map?-.50:-.22
+swing.rotation.y=map?(lv===5?-.08:-.50):-.22
 const route=group(scene)
 function trace(pts,col){for(let i=1;i<pts.length;i++){let v=p=>V(p[0],.12,p[1]),m=new T.Mesh(new T.TubeGeometry(new T.LineCurve3(v(pts[i-1]),v(pts[i])),1,.018,6),new T.MeshBasicMaterial({color:col,depthTest:false}));m.renderOrder=90;route.add(m)}}
 const approach=lv>1?[[0,3.35],[0,2.94],[.57,2.55],[.92,2.02],[.93,1.44],[.55,1.01],[0,.76],[0,.12]]:[[0,3.35],[0,.12]]
