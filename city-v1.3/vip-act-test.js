@@ -1,4 +1,4 @@
-import {CHAT_SECONDS,chatState} from './vip_emotion.js';
+import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* 市長與 Avery 動作測試頁（12-19 家長：動作只留一份，就是遊戲裡的動作程式；這一頁直接播遊戲的程式給家長驗收）。
    ★ 新增動作時：動作寫進遊戲的動作程式（vip_pair.js 等）以後，只要在下面 ACTS 加一行，這一頁就能播。不要另外做獨立的測試頁或另一份動作程式。
    場地：一般動作在草地上；長椅動作用遊戲真的市政廳 Lv2 長椅；噴泉許願用遊戲真的市長的家 Lv5 噴泉。人物是遊戲真的市長、Avery（people_vip.js）。
@@ -85,17 +85,9 @@ const TURN=.7;   // 長椅：先背對椅子（和 visit.js 一樣），再用�
 const SIT_END=()=>TURN+cur.sit-.3;
 const dur=()=>cur.place==='bench'?SIT_END()+1.2:cur.dur;
 function face(p,at,f){ p.obj.rotation.set(0,Math.atan2(f[0]-at[0],f[1]-at[1]),0); }
-let chatMotion=.6, cameraSide=1;
-for(const b of document.querySelectorAll('[data-weight]')){
- b.onclick=()=>{
-   chatMotion=Number(b.dataset.weight);
-   for(const el of document.querySelectorAll('[data-weight]'))el.classList.toggle('on',el===b);
-   for(const p of [M,A])p.setChatMotion(chatMotion);
- };
-}
+let cameraSide=1;
 function build(k,keepCamera=false){
   key=k; cur=ACTS[k];
-  $('#motionPanel').hidden=k!=='quiet';
   if(!keepCamera)cameraSide=1;
   for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
@@ -123,8 +115,7 @@ function benchPlace(p,i,dt){
 function step(dt){
   t+=dt; const run=t<dur();
   if(run&&cur.funny!==undefined){
-    for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position),
-      ...(key==='quiet'?{chatOpening:(p===M?-1:1)*cameraSide,chatMotion}:{})});
+    for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
   } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
@@ -132,9 +123,9 @@ function step(dt){
 }
 function seek(x){ build(key,true); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
 function frame(){
-  cam.fov=key==='quiet'?10:36; cam.updateProjectionMatrix();
+  cam.fov=cur.funny!==undefined?10:36; cam.updateProjectionMatrix();
   if(cur.funny!==undefined||key==='proudJoy'){
-    ctl.target.set(0,.31,0); cam.position.set(0,.47,key==='quiet'?5.25:1.42); ctl.update(); return;
+    ctl.target.set(0,.31,0); cam.position.set(0,.47,cur.funny!==undefined?5.25:1.42); ctl.update(); return;
   }
   let c, back;
   if(cur.place==='grass'){ c=new THREE.Vector3((cur.m.at[0]+cur.a.at[0])/2,.3,(cur.m.at[1]+cur.a.at[1])/2); if(cur.wide){ c.z+=.35; c.y=.15; back=2.3; } else back=1.9; ctl.target.copy(c); cam.position.set(c.x+.35,cur.wide?2.1:1.1,c.z+back); }
@@ -155,13 +146,13 @@ for(const [id,side] of [['camM',1],['camA',-1]]){
     ctl.update();
   };
 }
-$('#reset').onclick=frame; $('#again').onclick=()=>{ cameraSide=cam.position.z<0?-1:1; build(key,true); paused=false; $('#play').textContent='暫停'; };
+$('#reset').onclick=frame; $('#again').onclick=()=>{ cameraSide=chatSide(M.obj.position,A.obj.position,cam.position); build(key,true); paused=false; $('#play').textContent='暫停'; };
 $('#play').onclick=()=>{ if(t>=dur()){ build(key,true); paused=false; } else paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };
 $('#slow').onclick=()=>$('#slow').classList.toggle('on',slow=!slow);
 $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.target.value); };
 build(ACTS[location.hash.slice(1)]?location.hash.slice(1):'singMayor');
 const clock=new THREE.Clock();
-gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&key==='quiet'&&t>=dur()+1){t=0;}
+gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&cur.funny!==undefined&&t>=dur()+1){cameraSide=chatSide(M.obj.position,A.obj.position,cam.position);t=0;}
   if(!paused&&t<dur()+1) step(dt); else for(const f of L.anims) f(t,0);
   $('#seek').value=Math.min(t,dur()); $('#time').textContent=Math.min(t,dur()).toFixed(1)+' / '+(+dur().toFixed(1))+' s'; ctl.update(); gl.render(scene,cam); });
 window.__act={seek,build,step,cam,ctl,ACTS,pause(){ paused=true; },get t(){return t},get M(){return M},get A(){return A}};   // 自動測試用
