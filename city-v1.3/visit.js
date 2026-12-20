@@ -559,6 +559,10 @@ export function createVisits(o){
       if((P.mayor||P.avery)&&!v.bridge&&!v.meet&&!v.G.kidGift&&!v.G.gardenAction&&!v.G.script&&v.gname!=='dogPlay'&&v.G.family!=='dog'&&!v.standing&&!sit){
         ex.socialMotion=!!(waitMate||v.waitMeet||ex.act==='chat'||ex.act==='waitdoor'||ex.act==='clapWatch');
       }
+      if((P.mayor||P.avery)&&ex.act==='chat'&&!ex.dogPlay&&!v.meet&&!v.G.kidGift&&!v.G.script&&!v.G.gardenAction){
+        ex.chatTime=mate?Math.min(v.t,mate.vis.t):v.t;
+        ex.funny=(Math.floor(ex.chatTime/12)+Math.abs(v.pid|0))%2===0;
+      }
       anim(lantern?.step??false,ex);
       if(v.G.gardenAction==='pet'&&!waitMate){
         const target=v.g.userData.yard?.petTarget?.(v.st.deer);
@@ -810,3 +814,4 @@ export function createVisits(o){
     return out; }
   return { startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }
+
