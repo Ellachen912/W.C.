@@ -1,0 +1,34 @@
+/* 12-20 家長：把「盪鞦韆、下午茶、望遠鏡、跟小狗玩、摸麋鹿、看舞獅、發紅包、收賀卡、放天燈」放進同一個測試頁。
+   做法：直接開真正的遊戲（index.html?dev=1…&vipgo=組名），讓市長和 Avery 馬上去做那一組；用的就是遊戲裡的程式，沒有另一份。
+   新增：在下面 LIVE 加一行（組名＝visits/*.js 裡的 groups 名稱）。 */
+const LIVE=[
+  {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
+  {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','xmas','cny','lantern']},
+  {k:'scope',label:'望遠鏡',go:'yardScope',t:'mayor',lv:[5],fest:['none','cny','lantern']},
+  {k:'dog',label:'跟小狗玩',go:'dogPlay',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
+  {k:'deer',label:'摸麋鹿',go:'yardDeer',t:'mayor',lv:[3,4,5],fest:['xmas'],tag:'聖誕'},
+  {k:'lion',label:'看舞獅',go:'yardLion',t:'mayor',lv:[3,4,5],fest:['cny'],tag:'春節'},
+  {k:'env',label:'發紅包',go:'vipRedEnvelope',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
+  {k:'mail',label:'收賀卡',go:'vipMail',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
+  {k:'lantern',label:'放天燈',go:'festivalLantern',t:'plaza',lv:[1],fest:['lantern'],tag:'元宵'},
+];
+const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
+const $=id=>document.getElementById(id);
+const S={a:LIVE[0],fest:'none',lv:3};
+const mk=(box,items,cur,on,dis)=>{ box.innerHTML=''; for(const [v,label] of items){ const b=document.createElement('button'); b.textContent=label; if(String(v)===String(cur)) b.className='on'; if(dis&&dis(v)) b.classList.add('dis'); b.onclick=()=>on(v); box.appendChild(b); } };
+function render(){
+  mk($('liveActs'),LIVE.map(a=>[a.k,a.label+(a.tag?'（'+a.tag+'）':'')]),S.a.k,k=>{ S.a=LIVE.find(x=>x.k===k); if(!S.a.fest.includes(S.fest)) S.fest=S.a.fest[0]; if(!S.a.lv.includes(S.lv)) S.lv=S.a.lv.includes(5)&&S.lv>=5?5:S.a.lv[0]; run(); });
+  mk($('liveFest'),Object.entries(FEST),S.fest,v=>{ if(!S.a.fest.includes(v)) return; S.fest=v; run(); },v=>!S.a.fest.includes(v));
+  mk($('liveLv'),[1,2,3,4,5].map(n=>[n,'Lv'+n]),S.lv,v=>{ if(!S.a.lv.includes(v)) return; S.lv=v; run(); },v=>!S.a.lv.includes(v));
+  $('liveInfo').textContent='「'+S.a.label+'」· '+FEST[S.fest]+' · Lv'+S.lv+'（灰色的選項這個動作沒有）。市長和 Avery 從門口走出來去做，會花一點時間；鏡頭可以拖、可以捏。';
+}
+function run(){
+  render();
+  const q=new URLSearchParams({dev:'1',nl:'all',types:S.a.t,nllv:S.lv,festival:S.fest,dog:'1',vipgo:S.a.go,_:Date.now()});
+  const fr=$('liveFrame'); fr.src='./index.html?'+q;
+  /* 強制白天（遊戲晚上市長會去睡覺），遊戲載入好之後設一次 */
+  let n=0; const iv=setInterval(()=>{ try{ const w=fr.contentWindow, L=w.__life&&w.__life(); if(L&&L.setNight){ L.setNight(0); if(++n>8) clearInterval(iv); } }catch(e){} if(++n>200) clearInterval(iv); },1500);
+}
+function mode(live){ document.body.classList.toggle('liveMode',live); $('tabStage').className=live?'':'on'; $('tabLive').className=live?'on':''; if(live&&!$('liveFrame').src) run(); }
+$('tabStage').onclick=()=>mode(false); $('tabLive').onclick=()=>mode(true); $('liveAgain').onclick=run;
+if(location.hash.startsWith('#live')){ const k=location.hash.slice(6); const a=LIVE.find(x=>x.k===k); if(a){ S.a=a; S.fest=a.fest[0]; S.lv=a.lv[0]; } mode(true); } else render();
