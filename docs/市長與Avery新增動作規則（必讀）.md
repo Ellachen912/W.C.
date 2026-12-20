@@ -32,7 +32,8 @@
 - 家長看 `city-v1.3/vip-act-test.html#quiet` 一次即可。一般聊天、聊天大笑、得意星光的索引為 quiet、sharedLaugh、proudJoy。鏡頭與播放可調，禁止在頁面另做姿勢或覆寫表情。完整城市整合由製作者自行測，不要求家長重複看或額外傳影片。通過後仍須等家長說上傳才合入 main。
 - 先確認工作分支和版本。此批在 `vip-idle-check-1220`，正式採用前勿假設 main 已有。以下路徑皆相對 city-v1.3，先讀相關函式即可。
 - 路上雙人聊天由 life.js 的 duoTick 等 Avery 定位，雙方共用 vip_emotion.js 的 chatState(秒數, 是否一起笑, 對方位置) 和 CHAT_SECONDS。用同一時間、同一布林值，透過角色 anim 傳遞。一般聊天穿插 smile，開心大笑保留 laugh。visit.js 的長椅等場景有自己的站坐條件，別改成路上走位。
-- vip_common.js 的 applyStandingMotion 只在合適的等待狀態加 socialMotion，保留行走、坐下、道具與小狗排除條件。表情由 vip_expressions.js 管理，符號由 vip_emotion.js 的 reactions 管理。得意星光使用 act 為 proudJoy 的三秒角色動作，微抬頭五度，不歪頭。舊 proud 是其他場合的站姿，勿混用。尚未分配給跳格子或畫畫。
+- 12-20 家長確認：市長和 Avery 待機、所有動作及未來新增動作一律用 100% 身體律動，不逐項設權重，不用衣服縮放。保留雙腳開立、額外手臂擺動給待機。精準接觸若實際出現問題再個別處理。
+- 共用入口是 vip_common.js 的 installVipActions 最外層 out.anim。每個角色的呼吸時鐘連續運作，正常呼叫 anim 即可。vip_pair.js 的 pose 會重設兩人，重建另一方後需保留 applyBodyMotion。不要在測試頁、各個動作或外部排程再疊一次。表情由 vip_expressions.js 管理，符號由 vip_emotion.js 的 reactions 管理。得意星光使用 act 為 proudJoy 的三秒角色動作，微抬頭五度，不歪頭。舊 proud 是其他場合的站姿，勿混用。尚未分配給跳格子或畫畫。
 - 通用頁只驗證呈現。城市另查角色到位、等候、實際觸發、雙方時間、收尾和離場。節省 token 可沿用本機相依檔，勿每次逐份讀無關的城市配置。
 
 ## 一、區塊與排程
