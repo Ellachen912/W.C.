@@ -36,7 +36,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallbench2':t==='plaza'?'lanternPool2':t==='mayor'?'yard1219':t==='temple'?'plz1':t==='park'?'birdsGen2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallbench2':t==='plaza'?'lanternPool2':t==='mayor'?'swing1220b':t==='temple'?'plz1':t==='park'?'birdsGen2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -107,8 +107,8 @@ export function createVisits(o){
     let act=st?st.act||'stand':null, at=st?st.at:null;
     if(st&&!can(w,act)){ if(act==='sit'&&st.stand){ act='stand'; at=st.stand; } else if(act==='look'||act==='stand'){ act=can(w,'look')?act:'stand'; } else return null; }
     /* 12-18 家長：坐上椅子時直接穿過椅子 → 市長、Avery 坐椅子時，先走到椅子前面（離坐位 .17，椅面深 .2），轉身，再邊坐邊往後挪到坐位 */
-    const seatSit=isVip(w)&&act==='sit'&&st&&st.seat!=null&&st.seat<=.25&&st.face&&!G.inside&&!!G.bench;   // 長椅坐法只用在椅面 .25 以下的長椅（市政廳 .21）；市長家涼亭椅面 .315 比市長肩膀高，手撐會像骨折，做市長的家時再設計
-    let seatFront=null; if(seatSit){ const fx=st.face[0]-at[0], fz=st.face[1]-at[1], fl=Math.hypot(fx,fz)||1; seatFront=[at[0]+fx/fl*SEAT_FRONT,at[1]+fz/fl*SEAT_FRONT];   /* 先走到椅子前面（vip_seat.js） */ }
+    const seatSit=isVip(w)&&act==='sit'&&st&&st.seat!=null&&st.seat<=.25&&st.face&&!G.inside&&(!!G.bench||G.gardenAction==='swing');   /* 12-20 家長：鞦韆改低到長椅高度，也用長椅坐法上下 */   // 長椅坐法只用在椅面 .25 以下的長椅（市政廳 .21）；市長家涼亭椅面 .315 比市長肩膀高，手撐會像骨折，做市長的家時再設計
+    let seatFront=null, handAt=null; if(seatSit){ const fx=st.face[0]-at[0], fz=st.face[1]-at[1], fl=Math.hypot(fx,fz)||1; if(G.gardenAction==='swing'){ handAt=at; at=[at[0]+fx/fl*SWING_F,at[1]+fz/fl*SWING_F]; }   /* 鞦韆：坐的位置往前 SWING_F（膝蓋超出椅墊前緣），手還是撐在椅墊上 */ seatFront=[at[0]+fx/fl*SEAT_FRONT,at[1]+fz/fl*SEAT_FRONT];   /* 先走到椅子前面（vip_seat.js） */ }
     const loc=[G.door,...(G.in||[]),...(st?(st.go||[]):[]),...(at?[seatFront||at]:[])];   /* 12-06：改站著的人也照 go 繞路走（原本直直穿過公園的東西） */
     const inW=chain(g,loc,SW_Y,act==='sit'), last=inW[inW.length-1];
     const pickup=w.P.receiveVisitSouvenir&&(isVip(w)||w.P.kid&&!w.P.old)?G.childPickup:null;
@@ -123,7 +123,7 @@ export function createVisits(o){
     const swing=G.gardenAction==='swing'?g.getObjectByName('yardSwingHanger'):null;
     return { pid, g, gname, G, st, si, act, entry, swing, kind:curB()[pid].t, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
-      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:seatFront?toW(g,at[0],at[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
+      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:seatFront?toW(g,at[0],at[1]):null, handW:handAt?toW(g,handAt[0],handAt[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
@@ -176,10 +176,11 @@ export function createVisits(o){
     const side=rx*uz-rz*ux; if(Math.abs(side)>.28||Math.hypot(q.x-c.x,q.z-c.z)<.45||(v._detN||0)>=3) return;   // 要去的點就在他旁邊、或已經繞過 3 次：不再繞
     const mq=(mv.phase==='go'||mv.phase==='out')&&!(mv.delay>0)&&!mv._held?mv.pts[mv.i]:null; if(mq){ const mdx=mq.x-c.x, mdz=mq.z-c.z, ml=Math.hypot(mdx,mdz); if(ml>.02&&(mdx*ux+mdz*uz)/ml>.3) return; }   // 同方向在走：排隊就好
     const nx=-uz, nz=ux, s=side>=0?.36:-.36; v.pts.splice(v.i,0,V(c.x+nx*s,p.y,c.z+nz*s)); if(v.phase==='go'&&v.bi>=v.i) v.bi++; if(v.pickup&&v.pickup.stop>=v.i) v.pickup.stop++; v._detI=v.i; v._detN=(v._detN||0)+1; }
-  const SWING_F=[.11,.11];
-  function swingTop(h){ h.updateMatrixWorld(true); let top=null; const box=new THREE.Box3(), sz=new THREE.Vector3();
+  const SWING_F=.03;   // 鞦韆坐的位置比長椅往前多少（市長、Avery 一樣）
+  function swingTop(h){ h.updateMatrixWorld(true); if(h.userData.seatTop!=null) return h.localToWorld(V(0,h.userData.seatTop,0)).y; let top=null; const box=new THREE.Box3(), sz=new THREE.Vector3();
     const inv=new THREE.Matrix4().copy(h.matrixWorld).invert(), m=new THREE.Matrix4();
-    h.traverse(o=>{ if(!o.isMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)); box.getSize(sz); if(sz.x>.7&&sz.z>.15&&sz.y<.08&&(top===null||box.max.y>top)) top=box.max.y; });
+    const flat=[]; let bottom=Infinity; h.traverse(o=>{ if(!o.isMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)); box.getSize(sz); bottom=Math.min(bottom,box.min.y); if(sz.x>.7&&sz.y<.08) flat.push(box.max.y); });
+    for(const y of flat) if(y<bottom+.12&&(top===null||y>top)) top=y;   /* 12-20：椅墊或椅面木條的頂面（平常 Lv3 沒有椅墊，用木條；靠背上緣不算） */
     return top===null?null:h.localToWorld(V(0,top,0)).y; }   // 鞦韆椅墊頂面的高度（最大塊、扁扁的那一塊）   // 坐鞦韆往前坐多少（市長、Avery），見下面鞦韆那段
   const restLen=(r,p)=>{ let s=0, a=p; for(let k=r.i;k<r.pts.length;k++){ const b=r.pts[k]; if(a) s+=Math.hypot(b.x-a.x,b.z-a.z); a=b; } return s; };
   function turnTo(o3,yaw,dt){ const d=Math.atan2(Math.sin(yaw-o3.rotation.y),Math.cos(yaw-o3.rotation.y)); o3.rotation.y+=d*(1-Math.exp(-dt*8)); }
@@ -425,7 +426,7 @@ export function createVisits(o){
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
       if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!v.seatW||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
-      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&v.seatW&&!v.standing),mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&v.seatW&&!v.standing),mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
       if(v.gname==='dogPlay'){
         v.dogReady=!waitMate;
         ex.dogPlay=v.dogReady;
@@ -438,12 +439,9 @@ export function createVisits(o){
       if(v.st?.treat&&!v.standing&&!waitMate&&k>.8) ex.act=v.st.treat;
       /* 12-19 23:37 家長：鞦韆。原本人跟著鞦韆擺的算法用錯了中心（腳底到吊點的距離算成 .876），一擺小腿就陷進椅墊；而且市長一坐上去鞦韆就開始盪。
          現在：①兩人都坐好、鞦韆停著的那一刻，把人「黏」在鞦韆上（記下人在鞦韆上的位置和方向），之後鞦韆怎麼擺人就跟著一起擺，不會穿進椅墊；
-         ②人往椅子前面坐 F（膝蓋超出椅墊前緣，小腿垂在前面）：市長 SWING_F[0]、Avery SWING_F[1]，量過平常、聖誕、新春三個版本；
+         ②（12-20 改）鞦韆改低到長椅高度，上下照長椅坐法（市長手往後撐、Avery 踮腳跳上去），坐的位置往前 SWING_F；
          ③要下來時鞦韆先停住（xmas_yard.js、spring/mayor.js 的 swingStop），停了才放開、站起來。 */
       if(v.swing&&sit){ const h=v.swing; h.updateMatrixWorld(true);
-        const fw=V(0,0,1).transformDirection(h.matrixWorld); fw.y=0; fw.normalize(); const F=SWING_F[P.avery?1:0];
-        if(!v.standing){o3.position.x=v.seatP.x; o3.position.z=v.seatP.z;}
-        o3.position.x+=fw.x*F*k; o3.position.z+=fw.z*F*k;
         const on=!v.standing&&k>=.98;
         if(on&&!v.swingLocal&&(h.userData.amp??0)<.02){ v.swingLocal=h.worldToLocal(o3.position.clone()); v.swingQ=h.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(o3.quaternion.clone()); }
         if(on&&v.swingLocal){ o3.position.copy(h.localToWorld(v.swingLocal.clone())); o3.quaternion.copy(h.getWorldQuaternion(new THREE.Quaternion()).multiply(v.swingQ)); }

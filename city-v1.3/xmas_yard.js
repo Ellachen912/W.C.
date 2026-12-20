@@ -1,6 +1,6 @@
 import { deerSites, sleighDepthOffset, teaSite, HOUSE_BACK } from './xmas-layout.js?v=back1218';
 import * as T from 'three'
-import create from './xmas_villa.js?v=yard1219'
+import create from './xmas_villa.js?v=swing1220b'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -100,7 +100,7 @@ for(let side of [-1,1]){
    part.userData.moving=true
  }
  for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.cup])part.userData.moving=true
- parts.hanger.name='yardSwingHanger';
+ parts.hanger.name='yardSwingHanger'; parts.hanger.userData.seatTop=seat.position.y+.061;   /* 12-20：椅墊頂面在 hanger 裡的高度（visit.js 用） */
  let elapsed=0, swingWeight=0, swingIdle=1;
  api.petTarget=i=>animals[i]?.neck.localToWorld(v(-.044,.08,.178));
  api.tick=(dt,walkers)=>{
