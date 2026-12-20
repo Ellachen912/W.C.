@@ -232,7 +232,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,face:mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)&&mode-13===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,face:mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)&&mode-13===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -266,7 +266,7 @@ export function installPair(out,ctx){
       if(mode===9&&p.startW&&p.blend<1){ const d=stage.localToWorld(p.obj.position.clone()).distanceTo(p.startW.world); if(d>.02){ const s=Math.sin(PI*p.blend)*Math.min(1,d/.06);
         p.r.legs.forEach((l,i)=>{ l.rotation.x+=(i?-1:1)*.32*s; p.r.knees[i].rotation.x+=.25*s*(i?1:0); }); p.r.body.position.y+=.006*s; } }
       // pose() resets both actors. The caller receives its motion on return.
-      if(mode!==18&&p.out!==out)p.out.applyBodyMotion?.();
+      if(mode!==3&&mode!==18&&p.out!==out)p.out.applyBodyMotion?.();
       applyProxy(p); }
   };
   out.pairActive=()=>cur;
@@ -490,26 +490,39 @@ function pose(mode,t,dt,M,A){
     center.addScaledVector(fwd,-.03*(spread-.1));   // 手張開時往身體收一點，合掌時往前推（弧線）
     M.holdHand(1,center.clone().addScaledVector(lat,spread/2),armW); M.holdHand(-1,center.clone().addScaledVector(lat,-spread/2),armW);
     break; }
-  case 3:{   /* 撿花送市長。12-19 16:31 家長加：市長收到花以後，用右手輕輕拍一下 Avery 的頭，Avery 再離開（走回原來的地方） */
-    const bend=W(.7,2.3,2.85,4), walk=E(4,7), step=sin(4*PI*walk), offer=W(6.3,7.6,9.3,10.5), take=W(7.3,8.5,10,11.6);
-    const turn=E(12.7,13.2)-E(14.9,15.5), back=E(13.1,14.9), step2=sin(4*PI*back);
-    const near=W(10,10.6,12.2,12.8);   // 摸頭：市長走近一小步、右肩轉向 Avery（Avery 頭比市長的手高，要靠很近才摸得到）
-    A.obj.position.x=.398-.234*walk+.234*back; A.obj.rotation.y=-.55-.55*walk+2.75*turn+.55*E(14.9,15.5); M.obj.rotation.y=1.1+.45*near; M.obj.position.x+=.07*near;
-    { const sw=.3*sin(PI*E(10,10.6))+.3*sin(PI*E(12.2,12.8)); M.r.legs[0].rotation.x=sw; M.r.legs[1].rotation.x=-sw; }
-    const duck=.62*W(10.2,10.8,12,12.6);   // 摸頭時 Avery 低頭彎腰讓市長摸（Avery 的頭頂比市長的手能到的高度還高）
-    const b=1.16*bend+duck; A.r.body.position.y=-.203*(1-cos(b))+.017*Math.abs(step)+.017*Math.abs(step2); A.r.body.rotation.x=.48*bend+.35*duck;
-    A.r.legs.forEach((l,i)=>{ l.rotation.x=-b-.48*bend+(i?1:-1)*(step+step2)*.42; A.r.knees[i].rotation.x=2*b; A.r.ankles[i].rotation.x=-b; });
-    A.r.head.rotation.x=.22*bend; M.r.head.rotation.x=.18*k+.16*sin(PI*E(12.3,13.4));
-    hand(A,1,-.136,.29+.26*offer,.081+.11*offer,bend+W(2.9,4,9.3,10.6)*(1-bend));
-    hand(M,0,.13,.389,.19,take); const meet=V(-.005,.213,.082);
-    A.obj.position.x-=.036*offer; M.obj.position.x+=.038*take;
-    A.holdHand(-1,meet,offer); M.holdHand(1,meet,take);
-    /* 摸頭：市長右手（rigs[1]）放到 Avery 頭頂，輕輕拍兩下；Avery 頭稍微低一點 */
-    const pat=W(10.3,10.9,11.9,12.5);
-    if(pat>.001){ A.apply(); A.r.head.updateWorldMatrix(true,false); const top=stage.worldToLocal(A.r.head.localToWorld(V(0,.17,-.02))); top.y+=.014*Math.max(0,sin(2*PI*2.2*(t-10.9)))*W(10.9,11.1,11.7,11.9); M.holdHand(-1,top,pat);
-      A.r.head.rotation.x+=.14*pat; M.r.head.rotation.x+=.12*pat; }
-    const g=palm(A,1), m=palm(M,0);
-    stem.position.copy(V(.318,.043,.027)).lerp(g,E(2,2.4)).lerp(m,E(8.1,8.8)); stem.rotation.z=.5*(1-walk)-.27*walk; stem.scale.setScalar(Math.max(.001,1-E(15,15.8)));
+  case 3:{  // 撿花、送花、相視而笑、面向市長退兩步
+    const bend=W(.75,2.2,2.7,4.1), walk=E(4.12,7.12), step=sin(4*PI*walk);
+    const offer=W(6.45,7.7,8.9,10), take=W(7.27,8.17,9.06,10.36);
+    const left=E(12.46,13.69),right=E(13.69,15.04),back=(left+right)/2;
+    const liftL=sin(PI*left), liftR=sin(PI*right);
+    const happy=W(10.62,11.46,12.42,13.08), sway=happy*sin(PI*(t-10.65));
+    A.obj.position.x=.398-.234*walk+.234*back-.049*offer;
+    A.obj.rotation.y=-.55-.55*walk-.53*offer+.55*E(14.1,15.96);
+    M.obj.rotation.y=1.1+.53*take; M.obj.position.x+=.049*take;
+    const b=1.16*bend;
+    A.r.body.position.y=-.203*(1-cos(b))+.014*Math.abs(step)+.009*(liftL+liftR);
+    A.r.body.rotation.x=.48*bend+.065*happy;
+    A.r.body.rotation.z=.054*sway+.031*(liftL-liftR);
+    A.r.legs.forEach((l,i)=>{
+      const lift=i?liftR:liftL;
+      l.rotation.x=-b-.48*bend+(i?1:-1)*(.42*step-.32*(liftL-liftR));
+      A.r.knees[i].rotation.x=2*b+.27*lift;
+      A.r.ankles[i].rotation.x=-b-.14*lift;
+    });
+    A.r.head.rotation.x=.24*W(.18,1.1,2.75,4.2)-.14*W(6.7,7.9,14.44,15.92);
+    A.r.head.rotation.y=-.21*W(12.47,14.26,15.18,16);
+    M.r.head.rotation.x=.17*k+.29*W(8.61,9.68,10.22,11.18)-.15*W(11,11.6,12.62,13.45);
+    A.out.applyBodyMotion(); M.out.applyBodyMotion();
+    const ground=V(.41,.043,.099), meet=V(-.005,.223,.067);
+    const carry=V(.078,.192,.137).applyAxisAngle(V(0,1,0),A.obj.rotation.y).add(A.obj.position);
+    carry.lerp(ground,bend).lerp(meet,offer);
+    A.holdHand(1,carry,W(.66,2.12,9.05,10.21));
+    const admire=V(-.126,.237,.143).lerp(V(-.132,.185,.118),E(10.35,14.42));
+    M.holdHand(-1,admire.lerp(meet,take),W(7.27,8.17,15.14,15.96));
+    stem.position.copy(ground).lerp(palm(A,0),E(2.13,2.47)).lerp(palm(M,1),E(8.19,8.8));
+    stem.rotation.z=.38-.56*E(7.95,9.68);
+    stem.scale.setScalar(Math.max(.001,1-E(14.83,15.56)));
+    if(t>10.83&&t<13.1)M.out.reaction('flower',(t-10.83)/1.5);
     break; }
   case 4:{   /* 跳格子。12-19 16:31 家長加：跳到最後一格後轉身，再一格一格跳回來，才算做完 */
     const go=5*THREE.MathUtils.clamp((t-1.4)/7.6,0,1), bk=5*THREE.MathUtils.clamp((t-9.8)/7.6,0,1), u=go-bk;
