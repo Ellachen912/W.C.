@@ -13,6 +13,8 @@ export function yardDogObstacles(lv){
   const put=(u,v,r)=>O.push([x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a),r]);
   for(const u of [-.606,.606])for(const v of [-.32,.32])put(u,v,.07);
   for(const u of [-.35,0,.35])put(u,0,.18);
+  // Use a conservative shared footprint for the two entrance planters, all seasons.
+  O.push([-.62,.31,.14],[.62,.31,.14]);
   // Tea set and house frontage; no new weather/festival dependency.
   if(lv>=4)O.push([-1.76,1.585,.70]);
   return O;
@@ -21,7 +23,7 @@ export function createDogYield(st,obstacles){
   let anchor=null,target=null,clear=0,rise=0,forced=false;
   const projected=a=>[a.x+a.vx*PREDICT,a.z+a.vz*PREDICT];
   const clearance=(p,actors)=>actors.reduce((m,a)=>Math.min(m,segment(p,[a.x,a.z],projected(a))),Infinity);
-  const within=p=>p[1]>.25&&p[1]<3.45-BODY&&Math.abs(p[0])+Math.abs(p[1])/Math.sqrt(3)<3.78-BODY;
+  const within=p=>p[1]>.38&&p[1]<3.45-BODY&&Math.abs(p[0])+Math.abs(p[1])/Math.sqrt(3)<3.78-BODY;
   const solid=p=>obstacles.every(([x,z,r])=>dist(p,[x,z])>=r+BODY);
   const staticStep=(a,b)=>within(b)&&obstacles.every(([x,z,r])=>{
     const old=dist(a,[x,z]),next=dist(b,[x,z]),limit=r+BODY;
@@ -81,8 +83,12 @@ export function createDogYield(st,obstacles){
 // festival, resident route or scripted play-position dependency.
 export function createDogWalk(st,obstacles){
   const nodes=[], links=[], spacing=.18;
-  const inside=p=>p[0]>=-.75&&p[1]>=1.18&&p[1]<=3.27&&
-    (p[1]>=2.1||p[0]>=1.25)&&Math.abs(p[0])+p[1]/Math.sqrt(3)<=3.60;
+  const inside=p=>p[0]>=-.75&&p[1]>=.48&&p[1]<=3.27&&
+    (p[1]>=2.1||p[0]>=1.25&&p[1]>=1.18||p[0]>=-.65&&p[0]<=1.55&&p[1]<=1.45)&&
+    Math.abs(p[0])+p[1]/Math.sqrt(3)<=3.60;
+  // Three free-walking destinations: door forecourt, front path, right yard.
+  // Left-side seasonal display remains outside the new destination areas.
+  const region=p=>Math.abs(p[0])<=.65&&p[1]<=1.05?0:Math.abs(p[0])<=.65&&p[1]>=2.66?1:2;
   const safe=p=>inside(p)&&obstacles.every(([x,z,r])=>dist(p,[x,z])>=r+BODY+.018);
   const edge=(a,b)=>{
     if(!safe(b))return false;
@@ -96,8 +102,8 @@ export function createDogWalk(st,obstacles){
     }
     return true;
   };
-  for(let i=0;i<=20;i++)for(let j=0;j<=11;j++){
-    const p=[-.72+i*spacing,1.25+j*spacing];if(safe(p))nodes.push(p);
+  for(let i=0;i<=20;i++)for(let j=0;j<=15;j++){
+    const p=[-.72+i*spacing,.50+j*spacing];if(safe(p))nodes.push(p);
   }
   for(let i=0;i<nodes.length;i++)links[i]=nodes.flatMap((p,j)=>i!==j&&dist(nodes[i],p)<spacing*1.43&&edge(nodes[i],p)?[j]:[]);
   let route=[],goal=null;
@@ -117,6 +123,10 @@ export function createDogWalk(st,obstacles){
       if(!pool.length)return false;
     }
     if(!pool.length)return false;
+    if(kind!=='watch'){
+      const areas=[0,1,2].map(n=>pool.filter(i=>region(nodes[i])===n)).filter(a=>a.length);
+      pool=areas[Math.floor(Math.random()*areas.length)];
+    }
     const i=kind==='watch'?pool[0]:pool[Math.floor(Math.random()*pool.length)];
     goal=nodes[i];route=[];
     for(let k=i;k>=0;k=prev[k])route.unshift(nodes[k]);

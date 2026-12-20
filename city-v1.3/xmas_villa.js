@@ -1,5 +1,5 @@
-import {dogHome} from './dog-home.js?v=dogWalk1220b';
-import {DOG_BOWL, yardDogObstacles, createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220b';
+import {dogHome} from './dog-home.js?v=dogWalk1220c';
+import {DOG_BOWL, yardDogObstacles, createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220c';
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js';
 import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=foyer1';
 import { deerSites } from './xmas-layout.js?v=back1218';
