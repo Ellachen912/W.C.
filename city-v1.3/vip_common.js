@@ -16,8 +16,8 @@ export const pickA=a=>a[Math.floor(Math.random()*a.length)];
 export const EXPR=['原版','微笑','驚訝','開心大笑'];
 
 
-const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6, nyGive:14, nyGet:14};   // 12-17 春節：nyGive 市長發紅包、nyGet Avery 拜年領紅包（照新春場景 spring/hall.js 的演出搬過來，時間常數一樣）
-const standing = new Set(['clap','clapWatch','handshake','proud','crouch','pray','waitdoor','dance','pat','nyGive','nyGet']);   // 12-17 clapWatch：站著拍手、看向做動作的人（餵鳥、揮棒時的另一個人）
+const timed = {clap:2.6, handshake:1.5, proudJoy:3, proud:4, pray:4, pat:6, nyGive:14, nyGet:14};   // 12-17 春節：nyGive 市長發紅包、nyGet Avery 拜年領紅包（照新春場景 spring/hall.js 的演出搬過來，時間常數一樣）
+const standing = new Set(['clap','clapWatch','handshake','proud','proudJoy','crouch','pray','waitdoor','dance','pat','nyGive','nyGet']);   // 12-17 clapWatch：站著拍手、看向做動作的人（餵鳥、揮棒時的另一個人）
 const seated = new Set(['chat','icecream','gingerbread','tea']);
 const smooth = x => x*x*(3-2*x);
 const clamp = THREE.MathUtils.clamp;
@@ -303,7 +303,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(!avery&&out.nyTime!=null){ const w=sstep(out.nyTime,7.84,.5)-sstep(out.nyTime,8.6,.4); if(w>.35) st={...st,wave:true}; }   // 春節發紅包最後，市長揮手（新春場景 a=7.84～8.6）
     const chat=st.act==='chat'&&st.chatTime!=null&&!st.dogPlay&&!st.walk?dialogue(st.chatTime,avery,st.funny):null;
     if(chat)st={...st,talk:chat.say,face:chat.face,cover:false};
-    showFx(chat?.laugh?'laugh':st.previewFx,chat?.laugh?chat.age:st.fxAge);
+    
     const requested=st.act ?? (st.cheer?'clap':undefined);
     const supported=(standing.has(requested)||seated.has(requested)) &&
       (avery ? !['handshake','proud','nyGive'].includes(requested) : !['waitdoor','nyGet'].includes(requested));
@@ -321,12 +321,14 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const k=smooth(amount);
     if (!active && amount===0) action=undefined;
     const time=Math.min(elapsed,duration);
+    const proud=active&&action==='proudJoy';
+    showFx(chat?.laugh?'laugh':proud?'star':null,chat?.laugh?chat.age:time-.32);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
-    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',clapWatch:'smile',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
+    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',clapWatch:'smile',handshake:'smile',proudJoy:'proudSmile',proud:'smile',crouch:'laugh',pat:'laugh',
       pray:'calm',chat:'smile',dance:'smile',nyGive:'smile',nyGet:(nyA()>5.83?'laugh':'smile')})[action] : undefined;
     const feeding=out.dogGesture?.food && requested==='pat' && !st.walk;
     const watching=st.dogPlay && !st.walk;
@@ -391,6 +393,13 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         const shake=Math.sin(time*Math.PI*4/1.5);
         arms[1].rotation.x-=k*(1.05+.14*shake);
         arms[1].rotation.z+=k*.16;
+        break;
+      }
+      case 'proudJoy': {
+        const w=k*(1-smooth(clamp((time-2.45)/.55,0,1)));
+        body.rotation.z*=1-w;
+        head.rotation.z*=1-w;
+        head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,-Math.PI/36,w);
         break;
       }
       case 'proud':
