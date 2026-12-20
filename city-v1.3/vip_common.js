@@ -455,6 +455,11 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         break;
       }
       case 'chat':
+        if(chat && st.chatOpening && !st.sit){
+          const turn=st.chatOpening*k*Math.PI/180;
+          body.rotation.y+=15*turn;
+          head.rotation.y-=5*turn;
+        }
         if(chat){
           const pulse=chat.laugh?Math.sin(16*chat.age)*Math.sin(Math.PI*chat.age/1.42):0;
           const lean=k*(.034+.062*talking+.039*pulse);
@@ -568,8 +573,15 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
   let motionTime=avery?3.91:0, fade=0;
+  let chatLayer=0, chatWeight=0;
+  out.setChatMotion=weight=>{
+    const delta=(weight-chatWeight)*chatLayer;
+    chatWeight=weight;
+    if(delta)relaxedMotion(motionTime,delta,true,true);
+  };
   function applyStandingMotion(dt,st){
     motionTime+=dt;
+    chatLayer=0;
     const safe=st.socialMotion&&!st.walk&&!st.sit&&!st.climb&&!st.wave&&!st.cover&&!st.dogPlay&&!out.dogGesture&&!sit&&!mount&&!tipK&&!cover;
     const waiting=safe&&(st.act==='stand'||st.act==='look');
     const watch=st.act==='clapWatch';
@@ -579,14 +591,16 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     fade=Math.min(1,fade+dt/.4);
     const w=smooth(fade);
     if(waiting)out.previewIdle(motionTime,w,true);
-    else relaxedMotion(motionTime,.8*w,watch||talking>0);
+    else if(st.act==='chat' && Number.isFinite(st.chatMotion)){
+      chatLayer=w; chatWeight=0; out.setChatMotion(st.chatMotion);
+    } else relaxedMotion(motionTime,.8*w,watch||talking>0);
   }
-  function relaxedMotion(t,weight,hold=false){
+  function relaxedMotion(t,weight,hold=false,noTilt=false){
     const phase=t*2.12+.14*Math.sin(.87*t);
     const lift=.009*Math.sin(phase)*weight;
     body.position.y+=lift;
     head.rotation.x+=.031*Math.sin(phase-.46)*weight;
-    head.rotation.z+=.023*Math.sin(t*.91)*weight;
+    if(!noTilt)head.rotation.z+=.023*Math.sin(t*.91)*weight;
     for(let i=0;i<2;i++){
       const sign=i?-1:1;
       const swing=phase-.38+sign*.16;
