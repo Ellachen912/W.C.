@@ -58,7 +58,7 @@ export function resetPairStage(){ stageAct=null; if(props) props.st.visible=fals
 function buildProps(root){
   const st=group(root), bub=group(st), bloom=group(st), tiles=group(st);
   const wand=group(bub); const shaft=cyl(wand,0xff9354,0,.027,0,.005,.06); const hoop=ring(wand,0xf89b47,0,.078,0,.023,.004);
-  const bubbles=Array.from({length:9},(_,i)=>{ const g=group(bub); oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xbcbfff][i%3],transparent:true,opacity:.42,depthWrite:false}),0,0,0,.038); oval(g,0xffffff,-.014,.019,.027,.008,.004,.004); return g; });
+  const allBubbles=Array.from({length:13},(_,i)=>{ const g=group(bub); oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xbcbfff][i%3],transparent:true,opacity:.42,depthWrite:false}),0,0,0,.038); oval(g,0xffffff,-.014,.019,.027,.008,.004,.004); return g; });
   const stem=group(bloom); cyl(stem,0x468449,0,.008,0,.004,.104); flowerM(stem,0,.064,0,.023,0xff765c); oval(stem,0x79b649,.012,.02,0,.02,.008,.006).rotation.z=.5;
   const squares=Array.from({length:6},(_,i)=>{ const x=.17+(i%2?.034:-.034), z=-.45+i*.18; const tile=box(tiles,[0xffae76,0xfde49a,0x8cd2cd][i%3],x,.004,z,.168,.007,.168);
     for(let j=0;j<=i;j++) oval(tiles,0xfff7e2,x+(j%3-1)*.036,.009,z+(Math.floor(j/3)-.5)*.044,.011,.002,.011); return tile; });
@@ -70,9 +70,10 @@ function buildProps(root){
     return {g,mic,notes}; });
   const planetsEasel=makePlanetEasel(st), picnic=makePicnic(st);
   /* 12-18 泡泡被拍破時散開的小水珠（三顆被拍的泡泡各一組） */
+  const bubbles=allBubbles.slice(0,9);
   const bursts=Array.from({length:3},()=>{ const g=group(bub); g.drops=Array.from({length:8},(_,j)=>oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xffffff][j%3],transparent:true,opacity:.75,depthWrite:false}),0,0,0,.006)); g.visible=false; return g; });
   keepAll(st); st.visible=false; st.userData.pairStage=1;   // 12-19 測試頁換人時認得出舞台（不刪）
-  return {st,bub,bloom,tiles,wand,shaft,hoop,bubbles,bursts,stem,squares,easel,songs,planetsEasel,picnic,all:[bub,bloom,tiles,easel.art,songs[0].g,songs[1].g,planetsEasel.art,picnic.g]};
+  return {allBubbles,st,bub,bloom,tiles,wand,shaft,hoop,bubbles,bursts,stem,squares,easel,songs,planetsEasel,picnic,all:[bub,bloom,tiles,easel.art,songs[0].g,songs[1].g,planetsEasel.art,picnic.g]};
 }
 
 export function installPair(out,ctx){
@@ -81,7 +82,7 @@ export function installPair(out,ctx){
   const inner=out.obj.children[0];
   const hips=legs.map(l=>l.position.clone());
   /* 測試頁的 p：r（骨架）、obj（舞台上的位置和轉向，換算成 inner）、hips、s、holdHand */
-  const proxy={r:{reachBubble:ctx.reachBubble,head,body,legs,knees,ankles,rigs,dress,poseHand},obj:{position:V(),rotation:{y:0}},hips,s:avery?.448:.56,inner,out,
+  const proxy={r:{head,body,legs,knees,ankles,rigs,dress,poseHand},obj:{position:V(),rotation:{y:0}},hips,s:avery?.448:.56,inner,out,
     holdHand:(side,target,w)=>{ applyProxy(proxy); poseHand(rigs[side>0?0:1],body.worldToLocal(stage.localToWorld(target.clone())),w,true); }};
   out.pairProxy=proxy;
   let cur=null, el=0, startW=null, coin=null, cookie=null, cup=null, blend=0, book=null;
@@ -242,8 +243,9 @@ export function installPair(out,ctx){
       const o=root.worldToLocal(mid.sub(cm)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
       for(const p of [M,A]) p.startW={world:p.out.obj.getWorldPosition(V())}; stageAct=act;
       for(const b of props.bursts)b.visible=false;
+      for(const b of props.allBubbles.slice(9))b.visible=false;
       if(act==='bubbleDuo'){
-        for(const b of props.bubbles)b.userData.flight=null;
+        for(const b of props.allBubbles)b.userData.flight=null;
       }
       /* 12-19 09:08 家長：會合後接續動作時兩人「平行移動了一下」（測試頁站位兩人距離 .376，遊戲裡站 .45，開始 0.4 秒會滑過去）→
          原地做的接續動作（互看笑、點頭、左右晃、拍手）不滑：照實際站的位置做，舞台座標只加一個固定的差 */
@@ -288,8 +290,8 @@ function duoFace(t,a){
   return (a&&t<1.12)||(!a&&t>7.81&&t<8.66)?'smile':'normal';
 }
 const catches=[
-  {i:4,time:7.52,at:[-.685,.305,.51]},
-  {i:8,time:15.32,at:[.052,.627,.251]}
+  {i:4,time:7.52,at:[-.703,.31,.39]},
+  {i:8,time:15.32,at:[-.014,.61,.231]}
 ];
 function chase(t,M,A,look,palm,world,hand,jump){
   const e=(a,b)=>ease(a,b,t),w=(a,b,c,d)=>e(a,b)-e(c,d);
@@ -299,7 +301,7 @@ function chase(t,M,A,look,palm,world,hand,jump){
   M.obj.rotation.y=yaw;
   const run=w(5,5.4,6.68,7.08)+w(13,13.36,14.45,14.82);
   if(run)M.out.jogPose(2*PI*(2*one+2*two),run,.42);
-  if(t>14.65&&t<16.08){jump(M,14.665);const u=e(14.985,15.655);M.obj.position.y+=.138*4*u*(1-u);}
+  if(t>14.65&&t<16.08){jump(M,14.665);const u=e(14.985,15.655);M.obj.position.y+=.235*4*u*(1-u);}
   const proud=w(16.1,16.54,17.89,18.24);
   M.r.head.rotation.set(-.172*run-.087*proud-.23*w(12.35,14.82,15.48,16.12)+.10*w(6.75,7.36,7.6,8.06),.22*w(4.3,4.8,5.1,5.67)-.16*w(12.1,12.7,13.1,13.68),0);
   M.r.head.rotation.z=0;
@@ -309,12 +311,11 @@ function chase(t,M,A,look,palm,world,hand,jump){
   for(const q of catches){
     const reach=q.i===8?w(15.02,15.32,15.32,15.62):w(q.time-.49,q.time-.08,q.time+.13,q.time+.55);
     if(reach){
-      const gap=.025+.095*(1-w(15.235,15.32,15.34,15.47));
+      const gap=.018+.095*(1-w(15.235,15.32,15.34,15.47));
       for(const sign of [-1,1]){
         if(q.i===4&&sign===1)continue;
         const target=V(...q.at).addScaledVector(V(cos(yaw),0,-sin(yaw)),q.i===4?0:gap*sign);
-        M.apply();
-        M.r.reachBubble(M.r.rigs[sign>0?0:1],M.r.body.worldToLocal(stage.localToWorld(target)),reach,false);
+        M.holdHand(sign,target,reach);
       }
     }
   }
@@ -325,8 +326,8 @@ function chase(t,M,A,look,palm,world,hand,jump){
 }
 function fly(t,origin,forward,M,palm){
   const hands=[palm(M,0),palm(M,1)];
-  props.bubbles.forEach((b,i)=>{
-    const age=t-(i<5?2+i*.66:10.7+(i-5)*.66);
+  props.allBubbles.forEach((b,i)=>{
+    const age=t-(i<4?2+i*.115:i===4?4.28:i>=9?4.39+(i-9)*.115:10.7+(i-5)*.66);
     if(age<0){b.visible=false;b.userData.flight=null;return;}
     const q=catches.find(x=>x.i===i);
     const f=b.userData.flight??={from:origin.clone(),dir:forward.clone(),pop:null};
@@ -338,6 +339,14 @@ function fly(t,origin,forward,M,palm){
     b.position.z+=(q ? .31 : .29)*arc;
     if(!q)b.position.y+=.18*arc;
     b.scale.setScalar(.97*ease(0,.24,age)*(1-ease(q?3.4:3.12,3.75,age)));
+    if(i<5||i>=9){
+      const v=q ? u*(1.55-.55*u) : 1-(1-u)**2, drift=sin(PI*v);
+      if(!q)end.set(-1.05+.25*cos(i*4),.82+.13*sin(i*2),.52+.28*cos(i*2));
+      b.position.copy(f.from).lerp(end,v);
+      b.position.z+=(q ? .43 : .32)*drift;
+      b.position.y+=(q ? .17*(1-v) : .085)*drift;
+      b.scale.multiplyScalar(q ? 1.14 : .72+.47*(i%3)/2);
+    }
     b.visible=!f.pop&&age<3.75;
     if(!q)return;
     const burst=props.bursts[i===4?0:1];
@@ -427,6 +436,7 @@ function pose(mode,t,dt,M,A){
       hoop.quaternion.copy(wand.quaternion).invert().multiply(rot);
       stage.updateMatrixWorld(true);
       const hp=world(hoop);
+      if(!duo)for(let i=9;i<props.allBubbles.length;i++)props.allBubbles[i].visible=false;
       if(duo){fly(t,hp,forward,M,palm); break;}
       bubbles.forEach((o,i)=>{ const born=i<5?2+i*.86:8.1+(i-5)*.86, age=t-born, u=age/3.1; o.visible=u>0&&u<1;
         if(age<0){ o.userData.a0=null; return; } if(!o.userData.a0){o.userData.a0=hp.clone();o.userData.dir=forward.clone();}   // 從吹出來的地方飄走（人走開了泡泡不跟著走）
