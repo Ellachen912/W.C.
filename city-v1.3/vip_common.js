@@ -457,7 +457,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       case 'chat':
         if(chat && st.chatOpening && !st.sit){
           const turn=st.chatOpening*k*Math.PI/180;
-          body.rotation.y+=15*turn;
+          body.rotation.y+=30*turn;
           head.rotation.y-=5*turn;
         }
         if(chat){
@@ -573,15 +573,9 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
   let motionTime=avery?3.91:0, fade=0;
-  let chatLayer=0, chatWeight=0;
-  out.setChatMotion=weight=>{
-    const delta=(weight-chatWeight)*chatLayer;
-    chatWeight=weight;
-    if(delta)relaxedMotion(motionTime,delta,true,true);
-  };
   function applyStandingMotion(dt,st){
     motionTime+=dt;
-    chatLayer=0;
+
     const safe=st.socialMotion&&!st.walk&&!st.sit&&!st.climb&&!st.wave&&!st.cover&&!st.dogPlay&&!out.dogGesture&&!sit&&!mount&&!tipK&&!cover;
     const waiting=safe&&(st.act==='stand'||st.act==='look');
     const watch=st.act==='clapWatch';
@@ -591,8 +585,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     fade=Math.min(1,fade+dt/.4);
     const w=smooth(fade);
     if(waiting)out.previewIdle(motionTime,w,true);
-    else if(st.act==='chat' && Number.isFinite(st.chatMotion)){
-      chatLayer=w; chatWeight=0; out.setChatMotion(st.chatMotion);
+    else if(st.act==='chat' && st.chatOpening){
+      relaxedMotion(motionTime,w,true,true);
     } else relaxedMotion(motionTime,.8*w,watch||talking>0);
   }
   function relaxedMotion(t,weight,hold=false,noTilt=false){
