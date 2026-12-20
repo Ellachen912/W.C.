@@ -135,6 +135,9 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   let T=0, blinkT=3.47;
   preserveVipJoints([armL,armR],[legL,legR],dress);
   const OUT=wrapUp(person,{avery:true},.98,VSCALE*.8);   // 家長 11-18：Avery 年紀比較小，縮小一點
+  mouths.blow.geometry.computeBoundingBox();
+  const lipCenter=mouths.blow.geometry.boundingBox.getCenter(new THREE.Vector3());
+  OUT.blowPoint=()=>mouths.blow.localToWorld(lipCenter.clone());
   OUT.react=expressions.react;
   OUT.setHeadwear=style=>{
     if(!newYear)return;
