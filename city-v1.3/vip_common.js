@@ -569,26 +569,13 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       poseHand(rigs[0],L,mountW,true); poseHand(rigs[1],R,mountW,true); }
     handAnchor.quaternion.copy(rigs[1].arm.quaternion).multiply(rigs[1].palm.quaternion).invert();
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
-    applyStandingMotion(dt,st);
+
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
-  let motionTime=avery?3.91:0, fade=0;
-  function applyStandingMotion(dt,st){
-    motionTime+=dt;
-
-    const safe=st.socialMotion&&!st.walk&&!st.sit&&!st.climb&&!st.wave&&!st.cover&&!st.dogPlay&&!out.dogGesture&&!sit&&!mount&&!tipK&&!cover;
-    const waiting=safe&&(st.act==='stand'||st.act==='look');
-    const watch=st.act==='clapWatch';
-    if(!safe||(!waiting&&!watch&&st.act!=='chat'&&st.act!=='waitdoor')||(waiting&&amount>0)){
-      fade=0;return;
-    }
-    fade=Math.min(1,fade+dt/.4);
-    const w=smooth(fade);
-    if(waiting)out.previewIdle(motionTime,w,true);
-    else if(st.act==='chat' && st.chatOpening){
-      relaxedMotion(motionTime,w,true,true);
-    } else relaxedMotion(motionTime,.8*w,watch||talking>0);
-  }
+  // One continuous clock per actor. Add the same full breathing motion after
+  // the final pose, including when the other actor rebuilds both skeletons.
+  let motionTime=avery?3.91:0, idleFade=0;
+  out.applyBodyMotion=()=>relaxedMotion(motionTime,1,true,true);
   function relaxedMotion(t,weight,hold=false,noTilt=false){
     const phase=t*2.12+.14*Math.sin(.87*t);
     const lift=.009*Math.sin(phase)*weight;
@@ -620,5 +607,17 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   };
   installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});
   installPair(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17：花園小劇場的動作，包在最外面   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
+  const animatePose=out.anim;
+  out.anim=(dt,st)=>{
+    motionTime+=dt;
+    animatePose(dt,st);
+    const idle=(!st.act||st.act==='stand'||st.act==='look')&&!st.walk&&!st.wave&&!st.cheer&&
+      !st.sit&&!st.climb&&!st.cover&&!st.dogPlay&&!out.dogGesture&&!sit&&!mount&&!tipK&&!cover&&!amount;
+    idleFade=idle?Math.min(1,idleFade+dt/.4):0;
+    if(idle){
+      const w=smooth(idleFade);
+      out.previewIdle(motionTime,w,true);
+      if(w<1)relaxedMotion(motionTime,1-w,true,true);
+    }else out.applyBodyMotion();
+  };
 }
-
