@@ -81,7 +81,7 @@ export function installPair(out,ctx){
   const inner=out.obj.children[0];
   const hips=legs.map(l=>l.position.clone());
   /* 測試頁的 p：r（骨架）、obj（舞台上的位置和轉向，換算成 inner）、hips、s、holdHand */
-  const proxy={r:{head,body,legs,knees,ankles,rigs,dress,poseHand},obj:{position:V(),rotation:{y:0}},hips,s:avery?.448:.56,inner,out,
+  const proxy={r:{reachBubble:ctx.reachBubble,head,body,legs,knees,ankles,rigs,dress,poseHand},obj:{position:V(),rotation:{y:0}},hips,s:avery?.448:.56,inner,out,
     holdHand:(side,target,w)=>{ applyProxy(proxy); poseHand(rigs[side>0?0:1],body.worldToLocal(stage.localToWorld(target.clone())),w,true); }};
   out.pairProxy=proxy;
   let cur=null, el=0, startW=null, coin=null, cookie=null, cup=null, blend=0, book=null;
@@ -288,8 +288,8 @@ function duoFace(t,a){
   return (a&&t<1.12)||(!a&&t>7.81&&t<8.66)?'smile':'normal';
 }
 const catches=[
-  {i:4,time:7.52,at:[-.60,.307,.448]},
-  {i:8,time:15.32,at:[-.068,.427,.218]}
+  {i:4,time:7.52,at:[-.685,.305,.51]},
+  {i:8,time:15.32,at:[.052,.627,.251]}
 ];
 function chase(t,M,A,look,palm,world,hand,jump){
   const e=(a,b)=>ease(a,b,t),w=(a,b,c,d)=>e(a,b)-e(c,d);
@@ -299,23 +299,22 @@ function chase(t,M,A,look,palm,world,hand,jump){
   M.obj.rotation.y=yaw;
   const run=w(5,5.4,6.68,7.08)+w(13,13.36,14.45,14.82);
   if(run)M.out.jogPose(2*PI*(2*one+2*two),run,.42);
-  if(t>14.65&&t<16.08)jump(M,14.665);
+  if(t>14.65&&t<16.08){jump(M,14.665);const u=e(14.985,15.655);M.obj.position.y+=.138*4*u*(1-u);}
   const proud=w(16.1,16.54,17.89,18.24);
-  M.r.head.rotation.x=-.087*proud;
+  M.r.head.rotation.set(-.172*run-.087*proud-.23*w(12.35,14.82,15.48,16.12)+.10*w(6.75,7.36,7.6,8.06),.22*w(4.3,4.8,5.1,5.67)-.16*w(12.1,12.7,13.1,13.68),0);
   M.r.head.rotation.z=0;
   const aimA=w(0,.57,2.3,3.1)+w(7.91,8.62,10.85,11.48)+w(15.94,16.65,19.45,20);
   look(M,world(A.r.head),aimA*(1-proud));
   look(A,world(M.r.head),w(5.42,6.15,9.3,9.78)+w(13.55,14.28,19.43,20));
   for(const q of catches){
-    const age=t-q.time, b=props.bubbles[q.i], point=b.visible?b.position.clone():V(...q.at);
-    const focus=w(q.time-3.3,q.time-2.93,q.time+.19,q.time+.57);
-    if(focus)look(M,point,focus);
-    const reach=w(q.time-.49,q.time-.08,q.time+.13,q.time+.55);
+    const reach=q.i===8?w(15.02,15.32,15.32,15.62):w(q.time-.49,q.time-.08,q.time+.13,q.time+.55);
     if(reach){
-      const gap=.025+.09*(1-w(q.time-.25,q.time,q.time+.02,q.time+.28));
+      const gap=.025+.095*(1-w(15.235,15.32,15.34,15.47));
       for(const sign of [-1,1]){
         if(q.i===4&&sign===1)continue;
-        M.holdHand(sign,V(...q.at).addScaledVector(V(cos(yaw),0,-sin(yaw)),q.i===4?0:gap*sign),reach);
+        const target=V(...q.at).addScaledVector(V(cos(yaw),0,-sin(yaw)),q.i===4?0:gap*sign);
+        M.apply();
+        M.r.reachBubble(M.r.rigs[sign>0?0:1],M.r.body.worldToLocal(stage.localToWorld(target)),reach,false);
       }
     }
   }
@@ -334,12 +333,15 @@ function fly(t,origin,forward,M,palm){
     const end=q?V(...q.at):V(-.52+.32*cos(4*i),.69+.15*sin(2*i),.31+.18*cos(i));
     const u=Math.min(1,age/(q?q.time-t+age:3.75));
     b.position.copy(f.from).addScaledVector(f.dir,.105*ease(0,.4,age)).lerp(end,ease(0,1,u));
-    b.position.y+=.082*sin(PI*u);
+    b.position.y+=(i===8 ? .018 : .082)*sin(PI*u);
+    const arc=sin(PI*ease(0,1,u));
+    b.position.z+=(q ? .31 : .29)*arc;
+    if(!q)b.position.y+=.18*arc;
     b.scale.setScalar(.97*ease(0,.24,age)*(1-ease(q?3.4:3.12,3.75,age)));
     b.visible=!f.pop&&age<3.75;
     if(!q)return;
     const burst=props.bursts[i===4?0:1];
-    if(b.visible&&t>q.time-.28&&hands[i===4?"some":"every"](h=>h.distanceTo(b.position)<.056)){
+    if(b.visible&&t>=q.time-1e-6&&hands[i===4?"some":"every"](h=>h.distanceTo(b.position)<.056)){
       f.pop={t,at:b.position.clone()};b.visible=false;
     }
     const v=f.pop?(t-f.pop.t)/.36:2;
@@ -378,7 +380,7 @@ function pose(mode,t,dt,M,A){
     const bend=.62*(W(start,start+.24,start+.24,start+.36)+W(start+.95,start+1.08,start+1.08,start+1.38));
     p.obj.position.y+=air*.103;p.r.body.position.y-=.203*(1-cos(bend));
     p.r.legs.forEach((l,i)=>{l.rotation.x=-bend;p.r.knees[i].rotation.x=2*bend;p.r.ankles[i].rotation.x=-bend});
-    for(const i of [0,1])hand(p,i,i?-.28:.28,.49,.05,air);
+    if(mode!==18)for(const i of [0,1])hand(p,i,i?-.28:.28,.49,.05,air);
   }
   function beat(p,q,f){
     for(const i of [0,1])hand(p,i,(i?-1:1)*(.028+.073*(1+cos(f))),.445+.021*sin(f),.153,q);
