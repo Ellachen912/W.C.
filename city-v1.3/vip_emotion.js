@@ -1,0 +1,58 @@
+import * as T from 'three';
+const maps=new Map();
+function icon(kind){
+ if(maps.has(kind))return maps.get(kind);
+ const c=document.createElement('canvas');c.width=c.height=128;
+ const g=c.getContext('2d');g.translate(64,64);
+ function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ if(kind==='flower'){
+  for(let i=0;i<5;i++){dot(0,-30,22,'#ff82ad');g.rotate(Math.PI*.4)}
+  dot(0,0,17,'#ffda5b');
+ }else if(kind==='star'){
+  g.beginPath();g.moveTo(0,-57);
+  for(let i=0;i<4;i++){g.quadraticCurveTo(7,-7,57,0);g.rotate(Math.PI/2)}
+  g.fillStyle='#ffe259';g.fill();g.lineWidth=5;g.strokeStyle='#ed9419';g.stroke();
+ }else{
+  g.lineCap='round';
+  for(let i=-1;i<=1;i++){
+   g.beginPath();g.moveTo(-37,i*20);g.lineTo(i?28:47,i*48);
+   g.lineWidth=20;g.strokeStyle='#fff9de';g.stroke();g.lineWidth=12;g.strokeStyle='#ff902b';g.stroke()
+  }
+ }
+ const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;maps.set(kind,m);return m;
+}
+export function reactions(head,avery){
+ let sprites=[];
+ return function(kind,t){
+  for(const s of sprites)s.visible=false;
+  if(!kind)return;
+  const count=kind==='laugh'?1:2;
+  for(let i=0;i<count;i++){
+   const u=t-i*.24;if(u<0||u>1.22)continue;
+   if(!sprites[i]){
+    const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
+    head.add(s);sprites.push(s);
+   }
+   const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
+   s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(1.22-u)*5);
+   s.material.rotation=side<0?Math.PI:0;
+   s.position.set(side*(.32+.035*u),laugh?.02+.025*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
+   s.scale.setScalar((laugh?.145:.109)*(1+.17*Math.sin(u*15)));
+  }
+ };
+}
+export const CHAT_SECONDS=20;
+export function chatSide(m,a,cam){
+ return (a.x-m.x)*(cam.z-m.z)-(a.z-m.z)*(cam.x-m.x)<0?-1:1;
+}
+export function chatState(chatTime,funny,look,chatOpening){
+ return {act:'chat',socialMotion:true,chatTime,funny,look,chatOpening};
+}
+export function dialogue(time,avery,funny){
+ const t=time%CHAT_SECONDS, start=avery?17.38:17.81, laugh=funny&&t>=start&&t<start+1.62;
+ const spans=avery?[[3.18,4.96],[7.41,9.66],[12.53,14.82]]:[[.65,2.89],[5.26,6.94],[10.06,12.14],[15.21,17.26]];
+ const say=spans.some(([a,b])=>t>a&&t<b);
+ const v=Math.sin(t*18+.8*Math.sin(t*5))+.36*Math.cos(t*27);
+ const smile=!funny&&!say&&(avery?(t>1.52&&t<2.56||t>6.35&&t<7.32||t>11.05&&t<11.86||t>17.4&&t<18.45||t>18.9&&t<19.73):(t>3.92&&t<4.82||t>7.82&&t<8.67||t>13.43&&t<14.21||t>18.28&&t<19.5));
+ return {say,laugh,age:t-start,face:laugh?'laugh':smile?'smile':!say||v<-.68?'normal':v<0?'sayA':v<.85?'sayB':'sayC'};
+}

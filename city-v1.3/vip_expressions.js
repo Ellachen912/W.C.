@@ -2,7 +2,12 @@ import * as THREE from 'three';
 export function buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch,lashes=false}){
 const mouths={原版:originalMouth,微笑:originalMouth,閉眼:originalMouth};
 function surfacePoint(yaw,pitch,x,y,depth=.003){const c=P(yaw,pitch),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),c.clone().normalize());return new THREE.Vector3(x,y,0).applyQuaternion(q).add(c).normalize().multiplyScalar(HR+depth);}
-function faceFill(yaw,pitch,pts,color,depth){const contour=pts.map(p=>new THREE.Vector2(...p));if(contour[0].distanceTo(contour.at(-1))<1e-7)contour.pop();const triangles=THREE.ShapeUtils.triangulateShape(contour,[]),pos=[];for(const tri of triangles){const [a,b,c]=tri.map(i=>contour[i]);const N=8;function p(i,j){const u=i/N,v=j/N;return surfacePoint(yaw,pitch,a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v,depth).toArray();}for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){pos.push(...p(i,j),...p(i+1,j),...p(i,j+1));if(i+j<N-1)pos.push(...p(i+1,j),...p(i+1,j+1),...p(i,j+1));}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));face.add(m);return m;}
+// Project mouth vertices onto the actual cheek/chin surface, keeping the tongue above the fill.
+function mouthPoint(yaw,pitch,x,y,depth){
+  const v=surfacePoint(yaw,pitch,x,y,0).normalize();
+  return P(Math.atan2(v.x,v.z),Math.asin(v.y)).addScaledVector(v,depth);
+}
+function faceFill(yaw,pitch,pts,color,depth){const contour=pts.map(p=>new THREE.Vector2(...p));if(contour[0].distanceTo(contour.at(-1))<1e-7)contour.pop();const triangles=THREE.ShapeUtils.triangulateShape(contour,[]),pos=[];for(const tri of triangles){const [a,b,c]=tri.map(i=>contour[i]);const N=8;function p(i,j){const u=i/N,v=j/N;return mouthPoint(yaw,pitch,a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v,depth).toArray();}for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){pos.push(...p(i,j),...p(i+1,j),...p(i,j+1));if(i+j<N-1)pos.push(...p(i+1,j),...p(i+1,j+1),...p(i,j+1));}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));face.add(m);return m;}
 function mouthGroup(pts, tongue){const g=new THREE.Group();face.add(g);const base=faceFill(0,mouthPitch,pts,'#793b2c',.004);g.add(base);if(tongue){const t=faceFill(0,mouthPitch,tongue,'#e77e68',.005);g.add(t);}return g;}
 const laughShape=new THREE.Shape();laughShape.moveTo(-.042,-.018);laughShape.quadraticCurveTo(0,-.032,.042,-.018);laughShape.bezierCurveTo(.039,-.052,.022,-.072,0,-.073);laughShape.bezierCurveTo(-.022,-.072,-.039,-.052,-.042,-.018);laughShape.closePath();
 const tongueShape=new THREE.Shape();tongueShape.moveTo(-.025,-.057);tongueShape.quadraticCurveTo(0,-.043,.025,-.057);tongueShape.quadraticCurveTo(.015,-.070,0,-.070);tongueShape.quadraticCurveTo(-.015,-.070,-.025,-.057);tongueShape.closePath();
@@ -18,10 +23,19 @@ const calmEyes=[-1,1].map(side=>{
   face.add(line);
   return line;
 });
+for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035],['proudSmile',.037,.006],['blow',.012,.023]]){
+ const pts=[];
+ for(let i=0;i<32;i++){
+  const x=Math.cos(i*Math.PI/16),s=Math.sin(i*Math.PI/16);
+  pts.push([w*x,-.042+(name==='blow'?h*s/2:name==='proudSmile'?.012*x*x+.003*s:s>0?.003*s:-h*(-s))]);
+ }
+ mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005);
+ if(name.startsWith('say'))mouths[name].add(faceFill(0,mouthPitch,pts.map(([x,y])=>[x*.87,-.044+(y+.042)*.77]),'#e97260',.006));
+}
 return {mouths,smileEyes,calmEyes};
 }
 
-const faces={normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
+const faces={sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);
@@ -39,3 +53,4 @@ export function expressionController(setExpr){
     }
   };
 }
+

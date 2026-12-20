@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Winston City｜站姿比較</title>
+<style>body{margin:0;background:#faf6ee;text-align:center;color:#37344e;font:16px system-ui}canvas{display:block;width:min(100vw,68vh);margin:auto}button{padding:12px 18px;border:0;border-radius:24px;background:#37344e;color:white;font:inherit;margin:4px}h2{margin:14px}</style>
+<h2>站姿比較</h2>左側上次待機　／　右側新版待機
+<div id="view">載入角色中…</div>
+<button id="pause">暫停</button><button id="turn">側面</button><button id="copy">複製網址</button>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type=module>
+import * as T from 'three';
+import {makeMayor,makeAvery} from './people_vip.js';
+const $=id=>document.getElementById(id);
+try{
+const r=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-.61,.61,.4,-.4,.01,10);
+r.setSize(720,472,false);r.setClearColor(0xfaf6ee);
+cam.position.set(0,.31,3);scene.add(new T.HemisphereLight(0xfffafa,0xffebdf,2.1));
+const sun=new T.DirectionalLight(0xfff7ee,1.65);sun.position.set(3,5,4);scene.add(sun);
+let paused=false,side=false;
+const rows=[makeMayor,makeAvery].map((make,j)=>{
+ const canvas=document.createElement('canvas');canvas.width=720;canvas.height=472;
+ const pair=[0,1].map(i=>{
+ const o=make({christmas:false,countdown:false,newYear:false});
+ o.obj.position.x=i?.295:-.295;scene.add(o.obj);
+ if(j)o.anim(.84,{walk:false,ph:0,act:'stand'});
+ return o;
+ });
+ return {canvas,pair};
+});
+$('view').replaceChildren(...rows.map(x=>x.canvas));
+$('pause').onclick=()=>{$('pause').textContent=(paused=!paused)?'繼續':'暫停'};
+$('turn').onclick=()=>{$('turn').textContent=(side=!side)?'正面':'側面';draw(0)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='已複製'}catch{prompt('複製到其他瀏覽器開啟',location.href)}};
+let t=0,last=0;
+function draw(dt){
+ t+=dt;
+ rows.forEach(({pair},j)=>pair.forEach((o,i)=>{
+ o.obj.rotation.y=side?1.38:0;
+ o.anim(dt,{walk:false,ph:0,act:'stand'});
+ o.previewIdle(t+j*3.91,T.MathUtils.smoothstep(t,0,.5),i===1);
+ }));
+ rows.forEach(({pair,canvas})=>{
+ for(const row of rows)for(const o of row.pair)o.obj.visible=row.pair===pair;
+ r.render(scene,cam);canvas.getContext('2d').drawImage(r.domElement,0,0);
+ });
+}
+function frame(ms){if(ms-last>=33){if(!paused)draw(Math.min(.2,(ms-last)/1000));last=ms}requestAnimationFrame(frame)}
+draw(0);requestAnimationFrame(frame);
+}catch(e){$('view').textContent=e.message;throw e}
+</script></html>

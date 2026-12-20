@@ -1,3 +1,4 @@
+import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* Winston City 城市生命感（2026-11-12；人物 2026-11-18 換新）：居民走路、市長、汽車、動物走動、白天晚上、天氣、點建築的小反應。
    人物：程式拼的小人（people.js 木頭小人偶、people_vip.js 市長和 Avery），走在每一格邊緣的人行道上，路口過馬路。
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
@@ -426,13 +427,15 @@ export function initLife(ctx){
     if(!duo){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow'||rain||mayor.wave>0||(mayor.edge&&mayor.edge.cross)) return; duoT-=dt; if(duoT>0) return; duoT=1e9;
       if(avery.P.obj.position.distanceTo(mayor.P.obj.position)>1.3) return;
       const mp=mayor.P.obj.position, h=WALK.nodes[mayor.a]&&WALK.nodes[mayor.a].hex; let dx=0, dz=1; if(h){ dx=mp.x-h.x; dz=mp.z-h.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l; }
-      duo={kind:duoForce||'chat', t:0, dur:6+Math.random()*4, spot:new THREE.Vector3(mp.x+dx*.45,mp.y,mp.z+dz*.45), laugh:Math.random()<.5?mayor:avery}; mayor.hold=duo.dur+.3; return; }
-    duo.t+=dt; const end=duo.t>=duo.dur||rain||VISIT||mayor.vis;
+      duo={kind:duoForce||'chat', t:0, dur:duoForce==='dance'?6+Math.random()*4:CHAT_SECONDS, spot:new THREE.Vector3(mp.x+dx*.45,mp.y,mp.z+dz*.45), funny:Math.random()<.5}; mayor.hold=duo.dur+.3; return; }
+    const liningUp=duo.kind==='chat'&&duo.t===0&&Math.hypot(avery.P.obj.position.x-duo.spot.x,avery.P.obj.position.z-duo.spot.z)>.01;
+    if(!liningUp&&duo.kind==='chat'&&duo.side==null)duo.side=chatSide(mayor.P.obj.position,avery.P.obj.position,camera.position);
+    if(!liningUp)duo.t+=dt; const end=duo.t>=duo.dur||rain||VISIT||mayor.vis;
     if(end){ duo=null; mayor.hold=0; mayor.st=null; mayor.face=null; avery.st=null; return; }
     const mp=mayor.P.obj.position, ap=avery.P.obj.position; mayor.hold=Math.max(mayor.hold,.2); mayor.face=ap.clone();
     for(const [me,ot] of [[mayor,avery],[avery,mayor]]){ const look={x:ot.P.obj.position.x,z:ot.P.obj.position.z};
       if(duo.kind==='dance') me.st={act:'dance',look,face:'laugh'};
-      else { const spk=Math.floor(duo.t/3.5)%2===0?mayor:avery; me.st={act:'chat',talk:spk===me,look,face:'smile'}; if(duo.t>duo.dur-1.5&&duo.laugh===me){ me.st.face='laugh'; me.st.cover=true; } } } }
+      else me.st=liningUp?{act:'stand',socialMotion:true}:chatState(duo.t,duo.funny,look,me===mayor?-duo.side:duo.side); } }
   /* Avery 在聊天、跳舞時：走到市長靠馬路那一側，面向市長 */
   function averyDuo(dt,raining){ const ap=avery.P.obj.position, q=duo.spot, dx=q.x-ap.x, dz=q.z-ap.z, d=Math.hypot(dx,dz), o=avery.P.obj; let moved=0;
     if(d>.01){ const st=Math.min(d,dt*.35); ap.x+=dx/d*st; ap.z+=dz/d*st; moved=st; }
@@ -872,7 +875,7 @@ export function initLife(ctx){
   const bname=pid=>{ const r=curB()[pid]; return r?(r.name||TYPES[r.t]?.name||''):''; };
   const nearName=w=>{ const p=w.P.obj.position, B=curB(); let best=null, bd=1e9; for(const pid in B){ const h=hexOf(pid); if(!h) continue; const d=Math.hypot(h.x-p.x,h.z-p.z); if(d<bd){ bd=d; best=pid; } } return best; };
   const homePid=()=>{ const B=curB(); return Object.keys(B).find(p=>B[p].t==='mayor')||Object.keys(B).find(p=>B[p].t==='hall'); };
-  const NOW_ACT={sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',bubbles:'吹泡泡',benchSnack:'吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'打拍子',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
+  const NOW_ACT={sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',bubbles:'吹泡泡',bubbleDuo:'一起玩泡泡',benchSnack:'吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'打拍子',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
   // Display the actual selected activity, not individual dog choreography steps.
   function plannedMayorActivity(v){
     if(v.bedtime)return '在家睡覺';

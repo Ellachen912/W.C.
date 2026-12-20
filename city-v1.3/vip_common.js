@@ -1,3 +1,4 @@
+import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
 import * as THREE from 'three';
@@ -15,8 +16,8 @@ export const pickA=a=>a[Math.floor(Math.random()*a.length)];
 export const EXPR=['原版','微笑','驚訝','開心大笑'];
 
 
-const timed = {clap:2.6, handshake:1.5, proud:4, pray:4, pat:6, nyGive:14, nyGet:14};   // 12-17 春節：nyGive 市長發紅包、nyGet Avery 拜年領紅包（照新春場景 spring/hall.js 的演出搬過來，時間常數一樣）
-const standing = new Set(['clap','clapWatch','handshake','proud','crouch','pray','waitdoor','dance','pat','nyGive','nyGet']);   // 12-17 clapWatch：站著拍手、看向做動作的人（餵鳥、揮棒時的另一個人）
+const timed = {clap:2.6, handshake:1.5, proudJoy:3, proud:4, pray:4, pat:6, nyGive:14, nyGet:14};   // 12-17 春節：nyGive 市長發紅包、nyGet Avery 拜年領紅包（照新春場景 spring/hall.js 的演出搬過來，時間常數一樣）
+const standing = new Set(['clap','clapWatch','handshake','proud','proudJoy','crouch','pray','waitdoor','dance','pat','nyGive','nyGet']);   // 12-17 clapWatch：站著拍手、看向做動作的人（餵鳥、揮棒時的另一個人）
 const seated = new Set(['chat','icecream','gingerbread','tea']);
 const smooth = x => x*x*(3-2*x);
 const clamp = THREE.MathUtils.clamp;
@@ -97,6 +98,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       nyGift.visible=a>4.24&&a<8.19;
     }
   }
+  const showFx=reactions(head,avery);
   const base = out.anim;
   const down = new THREE.Vector3(0,-1,0);
   const point = (x,y,z) => new THREE.Vector3(x,y,z);
@@ -299,6 +301,9 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.sitK=0;
   out.anim=(dt,st)=>{
     if(!avery&&out.nyTime!=null){ const w=sstep(out.nyTime,7.84,.5)-sstep(out.nyTime,8.6,.4); if(w>.35) st={...st,wave:true}; }   // 春節發紅包最後，市長揮手（新春場景 a=7.84～8.6）
+    const chat=st.act==='chat'&&st.chatTime!=null&&!st.dogPlay&&!st.walk?dialogue(st.chatTime,avery,st.funny):null;
+    if(chat)st={...st,talk:chat.say,face:chat.face,cover:false};
+    
     const requested=st.act ?? (st.cheer?'clap':undefined);
     const supported=(standing.has(requested)||seated.has(requested)) &&
       (avery ? !['handshake','proud','nyGive'].includes(requested) : !['waitdoor','nyGet'].includes(requested));
@@ -316,12 +321,14 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const k=smooth(amount);
     if (!active && amount===0) action=undefined;
     const time=Math.min(elapsed,duration);
+    const proud=active&&action==='proudJoy';
+    showFx(chat?.laugh?'laugh':proud?'star':null,chat?.laugh?chat.age:time-.32);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
-    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',clapWatch:'smile',handshake:'smile',proud:'smile',crouch:'laugh',pat:'laugh',
+    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',clapWatch:'smile',handshake:'smile',proudJoy:'proudSmile',proud:'smile',crouch:'laugh',pat:'laugh',
       pray:'calm',chat:'smile',dance:'smile',nyGive:'smile',nyGet:(nyA()>5.83?'laugh':'smile')})[action] : undefined;
     const feeding=out.dogGesture?.food && requested==='pat' && !st.walk;
     const watching=st.dogPlay && !st.walk;
@@ -329,6 +336,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const beat=(dogTime+(avery?0:.23))%5.7;
     const smile=watching && !feeding && ((beat>.58 && beat<1.34) || (beat>4.64 && beat<5.25));
     expressions.tick(dt,st.wave,watching?(smile?'smile':'normal'):st.face,faceName);
+    for(const ankle of ankles)ankle.rotation.z=0;
     base(dt,st);
     if(watching){body.position.y=0;body.rotation.z=0;}
     body.position.x=0;
@@ -387,6 +395,13 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         arms[1].rotation.z+=k*.16;
         break;
       }
+      case 'proudJoy': {
+        const w=k*(1-smooth(clamp((time-2.45)/.55,0,1)));
+        body.rotation.z*=1-w;
+        head.rotation.z*=1-w;
+        head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,-Math.PI/36,w);
+        break;
+      }
       case 'proud':
         left=point(.163,.348,.048); right=point(-.163,.348,.048);
         head.rotation.x=-.14*k;
@@ -440,9 +455,23 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         break;
       }
       case 'chat':
+        if(chat && st.chatOpening && !st.sit){
+          const turn=st.chatOpening*k*Math.PI/180;
+          body.rotation.y+=30*turn;
+          head.rotation.y-=5*turn;
+        }
+        if(chat){
+          const pulse=chat.laugh?Math.sin(16*chat.age)*Math.sin(Math.PI*chat.age/1.42):0;
+          const lean=k*(.034+.062*talking+.039*pulse);
+          body.rotation.x=lean;
+          body.position.z-=hips.y*Math.sin(lean);
+          for(const leg of legs)leg.rotation.x-=lean;
+          if(!st.sit)arms[0].rotation.x-=.44*talking*k;
+        }
         body.rotation.z+=.026*k*Math.sin(time*2+(avery?Math.PI:0));
         head.rotation.z-=aim*.15*k*(1-talking);
         head.rotation.x=k*(.045+.028*talking)*Math.sin(time*2.6);
+        if(chat&&!chat.say)head.rotation.x+=.085*k*Math.pow(Math.max(0,Math.sin(time*3.1+(avery?0:2))),6);
         break;
       case 'dance': {
         const phase=time*2.55+(avery?.34:0);
@@ -540,8 +569,110 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       poseHand(rigs[0],L,mountW,true); poseHand(rigs[1],R,mountW,true); }
     handAnchor.quaternion.copy(rigs[1].arm.quaternion).multiply(rigs[1].palm.quaternion).invert();
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
+
     cone.visible=requested==='icecream' && action==='icecream' && active;
+  };
+  // One continuous clock per actor. Add the same full breathing motion after
+  // the final pose, including when the other actor rebuilds both skeletons.
+  let motionTime=avery?3.91:0, idleFade=0;
+  let motionApplied=false;
+  out.applyBodyMotion=()=>{ relaxedMotion(motionTime,1,true,true); motionApplied=true; };
+  function relaxedMotion(t,weight,hold=false,noTilt=false){
+    const phase=t*2.12+.14*Math.sin(.87*t);
+    const lift=.009*Math.sin(phase)*weight;
+    body.position.y+=lift;
+    head.rotation.x+=.031*Math.sin(phase-.46)*weight;
+    if(!noTilt)head.rotation.z+=.023*Math.sin(t*.91)*weight;
+    for(let i=0;i<2;i++){
+      const sign=i?-1:1;
+      const swing=phase-.38+sign*.16;
+      if(!hold){arms[i].rotation.z+=sign*(.046+.081*Math.sin(swing))*weight;
+      arms[i].rotation.x+=.042*Math.cos(swing)*weight;}
+      legs[i].position.y-=lift; // keep the soles planted
+    }
+  }
+  out.previewIdle=(t,w,updated=false)=>{
+    const breath=Math.sin(t*1.72), shift=Math.sin(t*.47)*.006*w;
+    body.position.x=shift;
+    body.rotation.z*=1-w;
+    head.rotation.x+=.012*breath*w;
+    for(let i=0;i<2;i++){
+      const s=i?-1:1, angle=Math.asin((s*.010*w-shift)/.203);
+      legs[i].rotation.z=angle;
+      ankles[i].rotation.z=-angle;
+      legs[i].position.y=legRest[i].y+.203*(Math.cos(angle)-1);
+      arms[i].rotation.z+=s*.014*breath*w;
+    }
+    body.position.y*=1-w;
+    if(updated) relaxedMotion(t,w);
   };
   installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});
   installPair(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17：花園小劇場的動作，包在最外面   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
+  // A stride is measured in actor-local units. IK keeps the support foot
+  // planted while the other heel folds back and swings through.
+  function jog(phase,blend,stride){
+    const mix=(a,b)=>a+(b-a)*blend;
+    const lean=.21*blend, bounce=Math.cos(2*phase);
+    const hipY=.185-.016*bounce;
+    body.rotation.x=lean;
+    body.rotation.z=mix(body.rotation.z,.028*Math.sin(phase));
+    body.position.y=mix(body.position.y,hipY-.203)+hips.y*(1-Math.cos(lean));
+    body.position.z=-hips.y*Math.sin(lean);
+    head.rotation.x-=lean*.82;
+    head.rotation.y*=1-blend;
+    for(let i=0;i<2;i++){
+      const side=i?-1:1;
+      const u=((phase/(2*Math.PI)+i*.5+.18)%1+1)%1;
+      const v=Math.max(0,(u-.36)/.64);
+      const air=Math.sin(Math.PI*v);
+      const z=stride*(u<.36?.18-u:.18*(2*smooth(v)-1)-.64*v*(1-v)*(1-2*v));
+      const y=hipY-air*air*(.062+.018*Math.sin(2*Math.PI*v));
+      const knee=Math.acos(clamp((y*y+z*z-.12**2-.083**2)/(2*.12*.083),-1,1));
+      const thigh=-Math.atan2(z,y)-Math.atan2(.083*Math.sin(knee),.12+.083*Math.cos(knee));
+      legs[i].rotation.x=mix(legs[i].rotation.x,thigh)-lean;
+      knees[i].rotation.x=knee*blend;
+      ankles[i].rotation.x=(.65*air*air*(1-v)-thigh-knee)*blend;
+      arms[i].rotation.x=mix(arms[i].rotation.x,.31-side*.47*Math.sin(phase-.18));
+      arms[i].rotation.z=mix(arms[i].rotation.z,side*(.47+.045*bounce));
+    }
+  }
+  out.jogPose=jog;
+  out.reaction=showFx;
+  const animatePose=out.anim;
+  out.anim=(dt,st)=>{
+    motionTime+=dt;
+    motionApplied=false;
+    animatePose(dt,st);
+    if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
+    if(st.walk&&st.stopBlend>0){
+      const w=1-st.stopBlend;
+      body.position.y*=w;body.rotation.z*=w;
+      for(const limb of [...legs,...arms])limb.rotation.x*=w;
+    }
+    const idle=(!st.act||st.act==='stand'||st.act==='look')&&!st.walk&&!st.wave&&!st.cheer&&
+      !st.sit&&!st.climb&&!st.cover&&!st.dogPlay&&!out.dogGesture&&!sit&&!mount&&!tipK&&!cover&&!amount;
+    idleFade=idle?Math.min(1,idleFade+dt/.4):0;
+    if(idle){
+      const w=smooth(idleFade);
+      out.previewIdle(motionTime,w,true);
+      if(w<1)relaxedMotion(motionTime,1-w,true,true);
+    }else if(!motionApplied)out.applyBodyMotion();
+  };
+}
+
+// Opt-in demonstration only. It never changes the city walker's speed.
+export const JOG_DEMO_SECONDS=10;
+export function jogDemo(t,avery){
+  const integral=(start,duration)=>{
+    const u=clamp((t-start)/duration,0,1);
+    return duration*u*u*u*(1-.5*u)+Math.max(0,t-start-duration);
+  };
+  const run=sstep(t,1.8,.85)-sstep(t,6.65,1);
+  const moving=1-sstep(t,7.35,.85);
+  const fast=integral(1.8,.85)-integral(6.65,1);
+  const travel=t-integral(7.35,.85);
+  const distance=.19*travel+.31*fast;
+  const scale=VSCALE*(avery?.8:1), strideLength=avery?.475:.43;
+  const ph=2*Math.PI*(.19*(travel-fast)/.36+.5*fast/strideLength)/scale+(avery?1.36:0);
+  return {distance,state:{walk:moving>0,ph,jog:run,strideLength,stopBlend:1-moving}};
 }

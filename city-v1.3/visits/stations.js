@@ -99,9 +99,9 @@ function groupsFor(t,lv){
    餵鳥、草裙舞、揮棒在上面 groupsFor 裡（照原本）；節慶動作在各建築自己的路線檔。分類查 vip_plan.js 的 ACT_POOL。 */
 const PLACE={
   /* 12-19 19:16 家長：唱歌是一般動作 → 一般動作每個有站點的區塊都放，不用等家長決定地點 */
-  plaza:['flower','jupiter','hop','paintPlaza','singMayor','singAvery'],
-  hall:['flower','jupiter','singMayor','singAvery'],
-  mayor:['singMayor','singAvery','picnic'],
+  plaza:['flower','jupiter','hop','paintPlaza','singMayor','singAvery','bubbleDuo'],
+  hall:['flower','jupiter','singMayor','singAvery','bubbleDuo'],
+  mayor:['singMayor','singAvery','bubbleDuo','picnic'],
   art:['paintPlanets'],
   park:['picnic'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
     // 12-18 08:15 加：牽手繞廣場散步（特殊）

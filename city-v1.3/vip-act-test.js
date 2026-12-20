@@ -1,3 +1,5 @@
+import {jogDemo,JOG_DEMO_SECONDS} from './vip_common.js?v=run1';
+import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* 市長與 Avery 動作測試頁（12-19 家長：動作只留一份，就是遊戲裡的動作程式；這一頁直接播遊戲的程式給家長驗收）。
    ★ 新增動作時：動作寫進遊戲的動作程式（vip_pair.js 等）以後，只要在下面 ACTS 加一行，這一頁就能播。不要另外做獨立的測試頁或另一份動作程式。
    場地：一般動作在草地上；長椅動作用遊戲真的市政廳 Lv2 長椅；噴泉許願用遊戲真的市長的家 Lv5 噴泉。人物是遊戲真的市長、Avery（people_vip.js）。
@@ -25,7 +27,12 @@ const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
 const ACTS={
+  jog:{label:'雙人小跑步',kind:'互動',who:'走路 → 小跑 → 站定',...two(null,null,JOG_DEMO_SECONDS)},
+  quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},
+  sharedLaugh:{label:'聊天大笑',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:true},
+  proudJoy:{label:'得意星光',kind:'互動',who:'雙人展示',...two('proudJoy','proudJoy',3)},
   feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',FEED_SECONDS)},
+  bubbleDuo: {label:'一起玩泡泡',kind:'一般',who:'雙人',...pair('bubbleDuo')},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'撿花送市長',kind:'一般',who:'雙人',...pair('flower')},
@@ -73,6 +80,11 @@ function setLot(kind){
   else { L.hexPad('#e9e2d3',.42,.004,-.005); MAYOR.levels.find(l=>l.lv===5).fn(); }
   lot.updateMatrixWorld(true);
 }
+const track=new THREE.Group(); scene.add(track);
+const dot=new THREE.CircleGeometry(.032,10), tint=new THREE.MeshBasicMaterial({color:0xb1d099});
+for(let j=-12;j<=26;j++)for(const side of [-1,1]){
+ const m=new THREE.Mesh(dot,tint);m.rotation.x=-Math.PI/2;m.position.set(side*.51,-.008,j*.23);track.add(m);
+}
 const BASE=new Set(scene.children);
 function people(){ for(const p of [M,A]) if(p) scene.remove(p.obj);
   for(const o of [...scene.children]) if(!BASE.has(o)&&o!==lot&&!o.userData.pairStage) scene.remove(o);   // 上一次留下的道具（書、餅乾、杯子、硬幣）
@@ -81,14 +93,18 @@ const TURN=.7;   // 長椅：先背對椅子（和 visit.js 一樣），再用�
 const SIT_END=()=>TURN+cur.sit-.3;
 const dur=()=>cur.place==='bench'?SIT_END()+1.2:cur.dur;
 function face(p,at,f){ p.obj.rotation.set(0,Math.atan2(f[0]-at[0],f[1]-at[1]),0); }
-function build(k){
-  key=k; cur=ACTS[k]; setLot(cur.place); people(); t=0;
+let cameraSide=1;
+function build(k,keepCamera=false){
+  if(key==='jog'){cam.position.z-=M.obj.position.z;ctl.target.z-=M.obj.position.z;}
+  key=k; cur=ACTS[k];track.visible=k==='jog';
+  if(!keepCamera)cameraSide=1;
+  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
   if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
   if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.3;
     seats=[-1,1].map(sx=>({at:new THREE.Vector3(fx+sx*.188,0,fz+d),face:new THREE.Vector3(fx,0,fz),coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}));
     ground=groundAt(seats[0].at.x,seats[0].at.z); }
-  step(0); frame();
+  step(0); if(!keepCamera)frame();
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
   $('#title').textContent=cur.label; $('#info').textContent=cur.kind+'・'+cur.who+'・'+(+dur().toFixed(1))+' 秒';
   $('#seek').max=dur(); location.replace('#'+k);
@@ -107,13 +123,32 @@ function benchPlace(p,i,dt){
 }
 function step(dt){
   t+=dt; const run=t<dur();
-  if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
+  if(key==='jog'){
+    const prev=M.obj.position.z;
+    for(const p of [M,A]){
+      const {distance,state}=jogDemo(t,p===A);
+      p.obj.position.z=distance;p.anim(dt,state);
+    }
+    const dz=M.obj.position.z-prev;cam.position.z+=dz;ctl.target.z+=dz;
+  }else if(run&&cur.funny!==undefined){
+    for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
+  } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
   for(const f of L.anims) f(t,dt);
 }
-function seek(x){ build(key); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
+function seek(x){ build(key,true); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
 function frame(){
+  cam.fov=cur.funny!==undefined?10:36; cam.updateProjectionMatrix();
+  if(key==='jog'){
+    const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
+  }
+  if(key==='bubbleDuo'){
+    ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
+  }
+  if(cur.funny!==undefined||key==='proudJoy'){
+    ctl.target.set(0,.31,0); cam.position.set(0,.47,cur.funny!==undefined?5.25:1.42); ctl.update(); return;
+  }
   let c, back;
   if(cur.place==='grass'){ c=new THREE.Vector3((cur.m.at[0]+cur.a.at[0])/2,.3,(cur.m.at[1]+cur.a.at[1])/2); if(cur.wide){ c.z+=.35; c.y=.15; back=2.3; } else back=1.9; ctl.target.copy(c); cam.position.set(c.x+.35,cur.wide?2.1:1.1,c.z+back); }
   else { const a=seats[0].at.clone().lerp(seats[1].at,.5), f=seats[0].face.clone().sub(seats[0].at).normalize(); c=a; ctl.target.set(a.x,ground+.3,a.z); cam.position.set(a.x+f.x*1.7+.4,ground+1.0,a.z+f.z*1.7); }
@@ -124,12 +159,22 @@ new ResizeObserver(size).observe(main);
 const groups={};
 for(const [k,a] of Object.entries(ACTS)){ const g=a.kind.split('・')[0]; if(!groups[g]){ const row=document.createElement('div'); row.className='row'; row.innerHTML='<span class="lab">'+g+'</span>'; $('#acts').append(row); groups[g]=row; }
   const b=document.createElement('button'); b.dataset.s=k; b.textContent=a.label; b.onclick=()=>{ build(k); paused=false; $('#play').textContent='暫停'; }; groups[g].append(b); }
-$('#reset').onclick=frame; $('#again').onclick=()=>{ build(key); paused=false; $('#play').textContent='暫停'; };
-$('#play').onclick=()=>{ if(t>=dur()){ build(key); paused=false; } else paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };
+for(const [id,side] of [['camM',1],['camA',-1]]){
+  document.getElementById(id).onclick=()=>{
+    cam.fov=36;cam.updateProjectionMatrix();const p=side===1?M:A;
+    ctl.target.copy(p.obj.position);ctl.target.y+=side===1?.43:.35;
+    const angle=cur.funny===undefined?0:side*1.03;
+    cam.position.copy(ctl.target).add(new THREE.Vector3(.76*Math.sin(angle),.07,.76*Math.cos(angle)));
+    ctl.update();
+  };
+}
+$('#reset').onclick=frame; $('#again').onclick=()=>{ cameraSide=chatSide(M.obj.position,A.obj.position,cam.position); build(key,true); paused=false; $('#play').textContent='暫停'; };
+$('#play').onclick=()=>{ if(t>=dur()){ build(key,true); paused=false; } else paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };
 $('#slow').onclick=()=>$('#slow').classList.toggle('on',slow=!slow);
 $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.target.value); };
 build(ACTS[location.hash.slice(1)]?location.hash.slice(1):'singMayor');
 const clock=new THREE.Clock();
-gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&t<dur()+1) step(dt); else for(const f of L.anims) f(t,0);
+gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&cur.funny!==undefined&&t>=dur()+1){cameraSide=chatSide(M.obj.position,A.obj.position,cam.position);t=0;}
+  if(!paused&&t<dur()+1) step(dt); else for(const f of L.anims) f(t,0);
   $('#seek').value=Math.min(t,dur()); $('#time').textContent=Math.min(t,dur()).toFixed(1)+' / '+(+dur().toFixed(1))+' s'; ctl.update(); gl.render(scene,cam); });
 window.__act={seek,build,step,cam,ctl,ACTS,pause(){ paused=true; },get t(){return t},get M(){return M},get A(){return A}};   // 自動測試用

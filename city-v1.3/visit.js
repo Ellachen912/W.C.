@@ -1,3 +1,4 @@
+import {CHAT_SECONDS} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
    1. 誰去哪裡：照人物表（WORK、FREE），有路線檔（visits/建築代號.js）的建築才會去。
    2. 走去 → 門口 → 照路線走進去 → 室內型在門裡淡掉、待 8～20 秒（上班的人 30～60 秒）／戶外型在停留點做動作 → 走出來 → 接回人行道。
@@ -86,7 +87,7 @@ export function createVisits(o){
   /* ---------- 這個人是誰 ---------- */
   const role=w=>{ const d=w.P.d; return d&&d.cur&&d.cur!=='無'?d.cur:null; };
   const names=w=>{ const P=w.P, n=['*']; const r=role(w); if(r) n.push(r); if(P.kind) n.push(P.kind); n.push(P.kid?'小孩':'大人'); if(P.mayor) n.push('市長'); if(P.avery) n.push('Avery'); return n; };
-  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat','gingerbread','nyGive','nyGet','feedBird','feedHelp','hula','batSwing','clapWatch','bubbles','benchSnack','wish','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk','singMayor','singAvery','paintPlanets','picnic','readBook']);   // 12-17 花園小劇場（vip_pair.js）；12-18 木星旅行、畫市民廣場；12-19 唱歌、畫八大行星、草地野餐、一起看書   // 12-17 V6：feedBird、hula、batSwing；clapWatch 是另一個人站著拍手看
+  const VIP_ACTS=new Set(['stand','look','sit','chat','pray','crouch','icecream','dance','proud','handshake','waitdoor','pat','gingerbread','nyGive','nyGet','feedBird','feedHelp','hula','batSwing','clapWatch','bubbles','bubbleDuo','benchSnack','wish','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk','singMayor','singAvery','paintPlanets','picnic','readBook']);   // 12-17 花園小劇場（vip_pair.js）；12-18 木星旅行、畫市民廣場；12-19 唱歌、畫八大行星、草地野餐、一起看書   // 12-17 V6：feedBird、hula、batSwing；clapWatch 是另一個人站著拍手看
   const can=(w,a)=>{ const P=w.P; if(P.mayor||P.avery) return VIP_ACTS.has(a)&&!(P.avery&&(a==='proud'||a==='handshake'||a==='nyGive'||a==='batSwing'||a==='feedHelp'))&&!(P.mayor&&(a==='waitdoor'||a==='nyGet'||a==='feedBird')); if(P.canDo) return !!P.canDo(a); return a==='stand'||a==='look'; };   // 還沒有 A-1 的動作時：只會站、看
   function freeTypes(w){ const r=role(w), k=w.P.kind; if(r&&FREE[r]) return FREE[r]; if(k==='奶奶'||k==='爺爺') return OLD; if(w.P.kid) return KID; return ADULT; }
   function fits(G,w,rain){ const n=names(w), who=G.who;
@@ -556,6 +557,13 @@ export function createVisits(o){
         if(gv){ const gp=gw.P.obj.position; ex.look={x:gp.x,z:gp.z};
           if(gv.phase==='go'){ waitGuest=true; ex.act=restLen(gv,gp)<.6?'stand':'proud'; }
           else if(gv.phase==='stay'){ waitGuest=true; ex.act=(gv.inStay||0)<1.05?'stand':'handshake'; ex.face='smile'; } } }
+      if((P.mayor||P.avery)&&!v.bridge&&!v.meet&&!v.G.kidGift&&!v.G.gardenAction&&!v.G.script&&v.gname!=='dogPlay'&&v.G.family!=='dog'&&!v.standing&&!sit){
+        ex.socialMotion=!!(waitMate||v.waitMeet||ex.act==='chat'||ex.act==='waitdoor'||ex.act==='clapWatch');
+      }
+      if((P.mayor||P.avery)&&ex.act==='chat'&&!ex.dogPlay&&!v.meet&&!v.G.kidGift&&!v.G.script&&!v.G.gardenAction){
+        ex.chatTime=mate?Math.min(v.t,mate.vis.t):v.t;
+        ex.funny=(Math.floor(ex.chatTime/CHAT_SECONDS)+Math.abs(v.pid|0))%2===0;
+      }
       anim(lantern?.step??false,ex);
       if(v.G.gardenAction==='pet'&&!waitMate){
         const target=v.g.userData.yard?.petTarget?.(v.st.deer);
@@ -807,3 +815,4 @@ export function createVisits(o){
     return out; }
   return { startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }
+

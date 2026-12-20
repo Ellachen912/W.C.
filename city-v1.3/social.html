@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Winston City｜自然律動</title>
+<style>body{margin:0;background:#faf6ee;text-align:center;color:#37344e;font:16px system-ui}canvas{touch-action:none;cursor:grab;display:block;width:min(100vw,90vh);margin:auto}button{padding:12px 18px;border:0;border-radius:24px;background:#37344e;color:white;font:inherit;margin:4px}h2{margin:14px}</style>
+<h2>自然律動</h2><div id="phase"></div>
+<div id="view">載入角色中…</div>
+<div>單指拖曳旋轉 · 雙指縮放</div><button id="may">看市長</button><button id="both">雙人</button><button id="av">看 Avery</button><br><select style="font-size:16px;padding:10px" id="bridge"><option value="chat">聊天大笑</option><option value="quiet">一般聊天</option><option value="flower">小花與月亮笑臉</option><option value="star">星光與得意臉</option><option value="blow">吹氣嘴型</option><option value="song">唱歌嘴型 A、B、C</option><option value="stand">等待對方</option><option value="clapWatch">觀看表演</option><option value="waitdoor">門口等待</option></select><br><button id="pause">暫停</button><button id="turn">半速</button><button id="copy">複製網址</button>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type=module>
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import * as T from 'three';
+import {makeMayor,makeAvery} from './people_vip.js';
+const $=id=>document.getElementById(id);
+try{
+const r=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-.61,.61,.4,-.4,.01,10);
+r.setSize(720,472,false);r.setClearColor(0xfaf6ee);
+cam.position.set(0,.31,3);scene.add(new T.HemisphereLight(0xfffafa,0xffebdf,2.1));
+const sun=new T.DirectionalLight(0xfff7ee,1.65);sun.position.set(3,5,4);scene.add(sun);
+let paused=false,side=false;
+const {PAIR_DUR}=await import('./vip_pair.js?v=pair25');
+$('view').replaceChildren(r.domElement);
+const orbit=new OrbitControls(cam,r.domElement);
+orbit.enablePan=false;
+orbit.touches.TWO=T.TOUCH.DOLLY_ROTATE;
+orbit.minZoom=.75;orbit.maxZoom=3;
+orbit.minPolarAngle=.38;orbit.maxPolarAngle=2.25;
+orbit.addEventListener('change',()=>{if(paused)r.render(scene,cam)});
+function focus(d){
+ orbit.target.set(-d*.216,d?(d>0?.43:.35):.31,0);
+ cam.position.copy(orbit.target).add(new T.Vector3(3*Math.sin(d*.57),0,3*Math.cos(d*.57)));
+ cam.zoom=d?1.8:1;cam.updateProjectionMatrix();orbit.update();r.render(scene,cam);
+}
+$('may').onclick=()=>focus(1);
+$('av').onclick=()=>focus(-1);
+$('both').onclick=()=>focus(0);
+focus(0);
+const actors=[makeMayor,makeAvery].map((make,j)=>{
+ const o=make({christmas:false,countdown:false,newYear:false});
+ scene.add(o.obj);o.obj.position.x=j?.216:-.216;
+ if(j)o.anim(.84,{walk:false,ph:0,act:'stand'});
+ const {body,head,legs,knees,ankles,rigs}=o.pairProxy.r;
+ const nodes=[body,head,...legs,...knees,...ankles,...rigs.flatMap(x=>[x.arm,x.forearm,x.palm])];
+ const save=()=>nodes.map(n=>[n.position.clone(),n.quaternion.clone()]);
+ let previous=save(),raw=save(),from=save(),last='',age=1;
+ function read(dest){nodes.forEach((n,i)=>{dest[i][0].copy(n.position);dest[i][1].copy(n.quaternion)})}
+ return {o,restore(){nodes.forEach((n,i)=>{n.position.copy(raw[i][0]);n.quaternion.copy(raw[i][1])})},
+ blend(key,dt,time){
+ read(raw);
+ 
+ if(last!==key){
+ age=last?0:1;last=key;
+ from.forEach(([p,q],i)=>{p.copy(previous[i][0]);q.copy(previous[i][1])});
+ }
+ age+=dt;
+ const u=1-T.MathUtils.smoothstep(age,0,key==='walk'?.28:.4);
+ if(u)nodes.forEach((n,i)=>{n.position.lerp(from[i][0],u);n.quaternion.slerp(from[i][1],u)});
+ read(previous);
+ }};
+});
+let clock=0,t=0,last=0,bridge=$('bridge').value,speed=1;
+$('pause').onclick=()=>{$('pause').textContent=(paused=!paused)?'繼續':'暫停'};
+$('turn').onclick=()=>{$('turn').textContent=(speed=speed===1?.5:1)===1?'半速':'正常速度'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='已複製'}catch{prompt('複製網址',location.href)}};
+$('bridge').onchange=()=>{bridge=$('bridge').value;t=0;paused=false;$('pause').textContent='暫停'};
+function step(dt){
+ clock+=dt;t+=dt;
+ const chat=bridge==='chat'||bridge==='quiet',fx=['star','flower','song','blow'].includes(bridge);
+ if(t>=(chat?12:fx?3:9))t=0;
+ const keys=bridge==='clapWatch'?['dance','clapWatch']:bridge==='waitdoor'?['stand','waitdoor']:bridge==='stand'?['stand',t<2?'walk':'stand']:['chat','chat'];
+ $('phase').textContent=$('bridge').selectedOptions[0].textContent;
+ actors.forEach(a=>a.restore());
+ actors.forEach(({o},j)=>{
+ const key=fx?'stand':keys[j],target=actors[1-j].o.obj.position;
+ o.obj.rotation.y=(j?-1:1)*(chat?.46:bridge==='clapWatch'&&j?.62:.17);
+ o.anim(dt,{walk:key==='walk',ph:clock*7.6+j,act:key,socialMotion:!fx,look:target,chatTime:chat?t:undefined,funny:bridge==='chat',
+ face:fx?(bridge==='flower'?'laugh':bridge==='star'?'proudSmile':bridge==='song'?['sayA','sayB','sayC'][Math.floor(t)]:'blow'):undefined,
+ previewFx:bridge==='star'||bridge==='flower'?bridge:null,fxAge:t});
+ });
+ actors.forEach((a,j)=>{a.blend(fx?bridge:keys[j],dt,clock);
+ if(bridge==='star'){const h=a.o.pairProxy.r.head;h.rotation.z=(j?1:-1)*.17;h.rotation.x=-.045;}
+ });
+}
+function frame(ms){
+ const dt=Math.min(.16,(ms-last)/1000);last=ms;
+ if(!paused){step(dt*speed);r.render(scene,cam)}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}catch(e){$('view').textContent=e.message;throw e}
+</script></html>
+
