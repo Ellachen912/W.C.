@@ -1529,12 +1529,14 @@ sphere(.029,gold,x,1.137,.052)
 if(side>0)for(const rail of swing.children.slice(railStart))if(rail.isMesh){rail.material=rail.material.clone();rail.material.transparent=true;sideRails.push(rail)}
 }
 rod(V(-span-.1,1.155,0),V(span+.1,1.155,0),.054,.054,woodgrain)
-const hanger=group(swing,0,1.118,0),seat=group(hanger,0,-.876,0)
+/* 12-20 家長：鞦韆改低，坐面和長椅一樣高（離地約 .21），用長椅坐法上下；只有遊戲地圖裡（map）變低，架子不動，繩子變長 */
+const SWING_LOW=map?.093:0
+const hanger=group(swing,0,1.118,0),seat=group(hanger,0,-.876-SWING_LOW,0)
 setRoot(hanger)
 for(let side of [-1,1]){
 let x=side*(sw-.039)
 loop(x,0,0,.042,.009,gold,true)
-for(let z of [-.102,.102])rod(V(x,0,0),V(x,-.861,z),.011,.011,'#f2deab')
+for(let z of [-.102,.102])rod(V(x,0,0),V(x,-.861-SWING_LOW,z),.011,.011,'#f2deab')
 if(festive){for(let j=0;j<4;j++){let a=j*1.57;loop(x+.026*Math.cos(a),-.122+.026*Math.sin(a),.019,.024,.006,rose,true)}sphere(.014,gold,x,-.122,.022);rod(V(x,-.15,.02),V(x,-.225,.025),.008,.014,red)}}
 setRoot(seat)
 

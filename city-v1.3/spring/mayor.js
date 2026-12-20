@@ -1521,12 +1521,14 @@ sphere(.029,gold,x,1.137,.052)
 if(side>0)for(const rail of swing.children.slice(railStart))if(rail.isMesh){rail.material=rail.material.clone();rail.material.transparent=true;sideRails.push(rail)}
 }
 rod(V(-span-.1,1.155,0),V(span+.1,1.155,0),.054,.054,woodgrain)
-const hanger=group(swing,0,1.118,0),seat=group(hanger,0,-.876,0)
+/* 12-20 家長：鞦韆改低，坐面和長椅一樣高（離地約 .21），用長椅坐法上下；只有遊戲地圖裡（map）變低，架子不動，繩子變長 */
+const SWING_LOW=!map?0:!day?.107:(festive||lv>=4)?.077:.025   // 平常版地面比較高、Lv3 沒有椅墊，各自量過，坐面都離地約 .21
+const hanger=group(swing,0,1.118,0),seat=group(hanger,0,-.876-SWING_LOW,0)
 setRoot(hanger)
 for(let side of [-1,1]){
 let x=side*(sw-.039)
 loop(x,0,0,.042,.009,gold,true)
-for(let z of [-.102,.102])rod(V(x,0,0),V(x,-.861,z),.011,.011,'#f2deab')
+for(let z of [-.102,.102])rod(V(x,0,0),V(x,-.861-SWING_LOW,z),.011,.011,'#f2deab')
 if(festive){for(let j=0;j<4;j++){let a=j*1.57;loop(x+.026*Math.cos(a),-.122+.026*Math.sin(a),.019,.024,.006,rose,true)}sphere(.014,gold,x,-.122,.022);rod(V(x,-.15,.02),V(x,-.225,.025),.008,.014,red)}}
 setRoot(seat)
 
@@ -1941,7 +1943,7 @@ lion.rotation.y=k*.29*Math.sin(a*3.7);lion.rotation.x=-k*.21*(.5+.5*Math.cos(a*4
 }
 if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
  let swingWeight=0;
- hanger.name='yardSwingHanger';
+ hanger.name='yardSwingHanger'; hanger.userData.seatTop=seat.position.y+(festive||lv>=4?.052:0);   /* 12-20：椅面（或椅墊）頂面在 hanger 裡的高度，visit.js 用來決定坐多高（Lv3 會被合併成一塊，量不到） */
  for(const [group,action] of [[tea,'tea'],[swing,'swing']]){
    if(!group.visible)continue;
    group.userData.gardenAction=action;
@@ -2004,9 +2006,13 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
   },
  };
  yard.advance=(t,dt)=>{
-   const active=globalThis.__life?.()?.walkers.some(({vis})=>vis?.phase==='stay'&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&!vis.standing);
-   swingWeight=T.MathUtils.damp(swingWeight,active?1:0,5,dt);
-   hanger.rotation.x=(.04+.21*swingWeight)*Math.sin(t*2.45);
+   /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */
+   const riders=(globalThis.__life?.()?.walkers||[]).filter(({vis})=>vis&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&vis.phase!=='out');
+   const seated=riders.length>0&&riders.every(w=>w.vis.phase==='stay'&&!w.vis.standing&&!w.vis.swingStop&&w.vis.swingLocal);   // swingLocal：人已經黏在鞦韆上（visit.js）
+   swingWeight=T.MathUtils.damp(swingWeight,seated?1:0,2.2,dt); yard.swingIdle=T.MathUtils.damp(yard.swingIdle??1,riders.length?0:1,3,dt);
+   const amp=.04*yard.swingIdle+.21*swingWeight; hanger.userData.amp=amp;
+   hanger.rotation.x=amp*Math.sin(t*2.45);
+   const H=hanger; H.updateMatrixWorld(true); for(const w of riders){ const v=w.vis; if(!v.swingLocal||v.standing) continue; w.P.obj.position.copy(H.localToWorld(v.swingLocal.clone())); w.P.obj.quaternion.copy(H.getWorldQuaternion(new T.Quaternion()).multiply(v.swingQ)); }   // 鞦韆轉完馬上把坐著的人一起擺好（不晚一格）
  };
 }
 /* 12-17 家長：新春場景的「元宵拿湯匙吃湯圓」「舞獅看拜年」搬進城裡（演出、數字照上面 eatSoup、舞獅段落原樣）。
