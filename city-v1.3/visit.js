@@ -556,6 +556,9 @@ export function createVisits(o){
         if(gv){ const gp=gw.P.obj.position; ex.look={x:gp.x,z:gp.z};
           if(gv.phase==='go'){ waitGuest=true; ex.act=restLen(gv,gp)<.6?'stand':'proud'; }
           else if(gv.phase==='stay'){ waitGuest=true; ex.act=(gv.inStay||0)<1.05?'stand':'handshake'; ex.face='smile'; } } }
+      if((P.mayor||P.avery)&&!v.bridge&&!v.meet&&!v.G.kidGift&&!v.G.gardenAction&&!v.G.script&&v.gname!=='dogPlay'&&v.G.family!=='dog'&&!v.standing&&!sit){
+        ex.socialMotion=!!(waitMate||v.waitMeet||ex.act==='chat'||ex.act==='waitdoor'||ex.act==='clapWatch');
+      }
       anim(lantern?.step??false,ex);
       if(v.G.gardenAction==='pet'&&!waitMate){
         const target=v.g.userData.yard?.petTarget?.(v.st.deer);
