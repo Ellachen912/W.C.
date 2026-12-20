@@ -607,10 +607,44 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   };
   installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});
   installPair(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17：花園小劇場的動作，包在最外面   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
+  // A stride is measured in actor-local units. IK keeps the support foot
+  // planted while the other heel folds back and swings through.
+  function jog(phase,blend,stride){
+    const mix=(a,b)=>a+(b-a)*blend;
+    const lean=.21*blend, bounce=Math.cos(2*phase);
+    const hipY=.185-.016*bounce;
+    body.rotation.x=lean;
+    body.rotation.z=mix(body.rotation.z,.028*Math.sin(phase));
+    body.position.y=mix(body.position.y,hipY-.203)+hips.y*(1-Math.cos(lean));
+    body.position.z=-hips.y*Math.sin(lean);
+    head.rotation.x-=lean*.82;
+    head.rotation.y*=1-blend;
+    for(let i=0;i<2;i++){
+      const side=i?-1:1;
+      const u=((phase/(2*Math.PI)+i*.5+.18)%1+1)%1;
+      const v=Math.max(0,(u-.36)/.64);
+      const air=Math.sin(Math.PI*v);
+      const z=stride*(u<.36?.18-u:.18*(2*smooth(v)-1)-.64*v*(1-v)*(1-2*v));
+      const y=hipY-air*air*(.062+.018*Math.sin(2*Math.PI*v));
+      const knee=Math.acos(clamp((y*y+z*z-.12**2-.083**2)/(2*.12*.083),-1,1));
+      const thigh=-Math.atan2(z,y)-Math.atan2(.083*Math.sin(knee),.12+.083*Math.cos(knee));
+      legs[i].rotation.x=mix(legs[i].rotation.x,thigh)-lean;
+      knees[i].rotation.x=knee*blend;
+      ankles[i].rotation.x=(.65*air*air*(1-v)-thigh-knee)*blend;
+      arms[i].rotation.x=mix(arms[i].rotation.x,.31-side*.47*Math.sin(phase-.18));
+      arms[i].rotation.z=mix(arms[i].rotation.z,side*(.47+.045*bounce));
+    }
+  }
   const animatePose=out.anim;
   out.anim=(dt,st)=>{
     motionTime+=dt;
     animatePose(dt,st);
+    if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
+    if(st.walk&&st.stopBlend>0){
+      const w=1-st.stopBlend;
+      body.position.y*=w;body.rotation.z*=w;
+      for(const limb of [...legs,...arms])limb.rotation.x*=w;
+    }
     const idle=(!st.act||st.act==='stand'||st.act==='look')&&!st.walk&&!st.wave&&!st.cheer&&
       !st.sit&&!st.climb&&!st.cover&&!st.dogPlay&&!out.dogGesture&&!sit&&!mount&&!tipK&&!cover&&!amount;
     idleFade=idle?Math.min(1,idleFade+dt/.4):0;
@@ -620,4 +654,21 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       if(w<1)relaxedMotion(motionTime,1-w,true,true);
     }else out.applyBodyMotion();
   };
+}
+
+// Opt-in demonstration only. It never changes the city walker's speed.
+export const JOG_DEMO_SECONDS=10;
+export function jogDemo(t,avery){
+  const integral=(start,duration)=>{
+    const u=clamp((t-start)/duration,0,1);
+    return duration*u*u*u*(1-.5*u)+Math.max(0,t-start-duration);
+  };
+  const run=sstep(t,1.8,.85)-sstep(t,6.65,1);
+  const moving=1-sstep(t,7.35,.85);
+  const fast=integral(1.8,.85)-integral(6.65,1);
+  const travel=t-integral(7.35,.85);
+  const distance=.19*travel+.31*fast;
+  const scale=VSCALE*(avery?.8:1), strideLength=avery?.475:.43;
+  const ph=2*Math.PI*(.19*(travel-fast)/.36+.5*fast/strideLength)/scale+(avery?1.36:0);
+  return {distance,state:{walk:moving>0,ph,jog:run,strideLength,stopBlend:1-moving}};
 }
