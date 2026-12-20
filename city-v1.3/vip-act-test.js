@@ -85,8 +85,18 @@ const TURN=.7;   // 長椅：先背對椅子（和 visit.js 一樣），再用�
 const SIT_END=()=>TURN+cur.sit-.3;
 const dur=()=>cur.place==='bench'?SIT_END()+1.2:cur.dur;
 function face(p,at,f){ p.obj.rotation.set(0,Math.atan2(f[0]-at[0],f[1]-at[1]),0); }
+let chatMotion=.6, cameraSide=1;
+for(const b of document.querySelectorAll('[data-weight]')){
+ b.onclick=()=>{
+   chatMotion=Number(b.dataset.weight);
+   for(const el of document.querySelectorAll('[data-weight]'))el.classList.toggle('on',el===b);
+   for(const p of [M,A])p.setChatMotion(chatMotion);
+ };
+}
 function build(k,keepCamera=false){
   key=k; cur=ACTS[k];
+  $('#motionPanel').hidden=k!=='quiet';
+  if(!keepCamera)cameraSide=1;
   for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
   if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
@@ -113,7 +123,8 @@ function benchPlace(p,i,dt){
 function step(dt){
   t+=dt; const run=t<dur();
   if(run&&cur.funny!==undefined){
-    for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position)});
+    for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position),
+      ...(key==='quiet'?{chatOpening:(p===M?-1:1)*cameraSide,chatMotion}:{})});
   } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
@@ -121,8 +132,9 @@ function step(dt){
 }
 function seek(x){ build(key,true); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
 function frame(){
+  cam.fov=key==='quiet'?10:36; cam.updateProjectionMatrix();
   if(cur.funny!==undefined||key==='proudJoy'){
-    ctl.target.set(0,.31,0); cam.position.set(0,.47,1.42); ctl.update(); return;
+    ctl.target.set(0,.31,0); cam.position.set(0,.47,key==='quiet'?5.25:1.42); ctl.update(); return;
   }
   let c, back;
   if(cur.place==='grass'){ c=new THREE.Vector3((cur.m.at[0]+cur.a.at[0])/2,.3,(cur.m.at[1]+cur.a.at[1])/2); if(cur.wide){ c.z+=.35; c.y=.15; back=2.3; } else back=1.9; ctl.target.copy(c); cam.position.set(c.x+.35,cur.wide?2.1:1.1,c.z+back); }
@@ -136,19 +148,20 @@ for(const [k,a] of Object.entries(ACTS)){ const g=a.kind.split('・')[0]; if(!gr
   const b=document.createElement('button'); b.dataset.s=k; b.textContent=a.label; b.onclick=()=>{ build(k); paused=false; $('#play').textContent='暫停'; }; groups[g].append(b); }
 for(const [id,side] of [['camM',1],['camA',-1]]){
   document.getElementById(id).onclick=()=>{
-    const p=side===1?M:A;
+    cam.fov=36;cam.updateProjectionMatrix();const p=side===1?M:A;
     ctl.target.copy(p.obj.position);ctl.target.y+=side===1?.43:.35;
     const angle=cur.funny===undefined?0:side*1.03;
     cam.position.copy(ctl.target).add(new THREE.Vector3(.76*Math.sin(angle),.07,.76*Math.cos(angle)));
     ctl.update();
   };
 }
-$('#reset').onclick=frame; $('#again').onclick=()=>{ build(key,true); paused=false; $('#play').textContent='暫停'; };
+$('#reset').onclick=frame; $('#again').onclick=()=>{ cameraSide=cam.position.z<0?-1:1; build(key,true); paused=false; $('#play').textContent='暫停'; };
 $('#play').onclick=()=>{ if(t>=dur()){ build(key,true); paused=false; } else paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };
 $('#slow').onclick=()=>$('#slow').classList.toggle('on',slow=!slow);
 $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.target.value); };
 build(ACTS[location.hash.slice(1)]?location.hash.slice(1):'singMayor');
 const clock=new THREE.Clock();
-gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&t<dur()+1) step(dt); else for(const f of L.anims) f(t,0);
+gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&key==='quiet'&&t>=dur()+1){t=0;}
+  if(!paused&&t<dur()+1) step(dt); else for(const f of L.anims) f(t,0);
   $('#seek').value=Math.min(t,dur()); $('#time').textContent=Math.min(t,dur()).toFixed(1)+' / '+(+dur().toFixed(1))+' s'; ctl.update(); gl.render(scene,cam); });
 window.__act={seek,build,step,cam,ctl,ACTS,pause(){ paused=true; },get t(){return t},get M(){return M},get A(){return A}};   // 自動測試用
