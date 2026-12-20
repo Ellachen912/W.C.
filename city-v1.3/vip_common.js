@@ -1,3 +1,4 @@
+import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
 import * as THREE from 'three';
@@ -97,6 +98,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       nyGift.visible=a>4.24&&a<8.19;
     }
   }
+  const showFx=reactions(head,avery);
   const base = out.anim;
   const down = new THREE.Vector3(0,-1,0);
   const point = (x,y,z) => new THREE.Vector3(x,y,z);
@@ -299,6 +301,9 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.sitK=0;
   out.anim=(dt,st)=>{
     if(!avery&&out.nyTime!=null){ const w=sstep(out.nyTime,7.84,.5)-sstep(out.nyTime,8.6,.4); if(w>.35) st={...st,wave:true}; }   // 春節發紅包最後，市長揮手（新春場景 a=7.84～8.6）
+    const chat=st.act==='chat'&&st.chatTime!=null&&!st.dogPlay&&!st.walk?dialogue(st.chatTime,avery,st.funny):null;
+    if(chat)st={...st,talk:chat.say,face:chat.face,cover:false};
+    showFx(chat?.laugh?'laugh':st.previewFx,chat?.laugh?chat.age:st.fxAge);
     const requested=st.act ?? (st.cheer?'clap':undefined);
     const supported=(standing.has(requested)||seated.has(requested)) &&
       (avery ? !['handshake','proud','nyGive'].includes(requested) : !['waitdoor','nyGet'].includes(requested));
@@ -441,9 +446,18 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         break;
       }
       case 'chat':
+        if(chat){
+          const pulse=chat.laugh?Math.sin(16*chat.age)*Math.sin(Math.PI*chat.age/1.42):0;
+          const lean=k*(.034+.062*talking+.039*pulse);
+          body.rotation.x=lean;
+          body.position.z-=hips.y*Math.sin(lean);
+          for(const leg of legs)leg.rotation.x-=lean;
+          if(!st.sit)arms[0].rotation.x-=.44*talking*k;
+        }
         body.rotation.z+=.026*k*Math.sin(time*2+(avery?Math.PI:0));
         head.rotation.z-=aim*.15*k*(1-talking);
         head.rotation.x=k*(.045+.028*talking)*Math.sin(time*2.6);
+        if(chat&&!chat.say)head.rotation.x+=.085*k*Math.pow(Math.max(0,Math.sin(time*3.1+(avery?0:2))),6);
         break;
       case 'dance': {
         const phase=time*2.55+(avery?.34:0);
@@ -590,3 +604,4 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});
   installPair(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17：花園小劇場的動作，包在最外面   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
 }
+
