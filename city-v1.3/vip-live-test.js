@@ -20,6 +20,7 @@ function render(){
   mk($('liveActs'),LIVE.map(a=>[a.k,a.label+(a.tag?'（'+a.tag+'）':'')]),S.a.k,k=>{ S.a=LIVE.find(x=>x.k===k); if(!S.a.fest.includes(S.fest)) S.fest=S.a.fest[0]; if(!S.a.lv.includes(S.lv)) S.lv=S.a.lv.includes(5)&&S.lv>=5?5:S.a.lv[0]; run(); });
   mk($('liveFest'),Object.entries(FEST),S.fest,v=>{ if(!S.a.fest.includes(v)) return; S.fest=v; run(); },v=>!S.a.fest.includes(v));
   mk($('liveLv'),[1,2,3,4,5].map(n=>[n,'Lv'+n]),S.lv,v=>{ if(!S.a.lv.includes(v)) return; S.lv=v; run(); },v=>!S.a.lv.includes(v));
+  $('liveBriefT').textContent='目前：'+S.a.label+' · '+FEST[S.fest]+' · Lv'+S.lv+'（按右上「展開清單」換動作）';
   $('liveInfo').textContent='「'+S.a.label+'」· '+FEST[S.fest]+' · Lv'+S.lv+'（灰色的選項這個動作沒有）。市長和 Avery 從門口走出來去做，會花一點時間；鏡頭可以拖、可以捏。';
 }
 function run(){
@@ -30,5 +31,10 @@ function run(){
   let n=0; const iv=setInterval(()=>{ try{ const w=fr.contentWindow, L=w.__life&&w.__life(); if(L&&L.setNight){ L.setNight(0); if(++n>8) clearInterval(iv); } }catch(e){} if(++n>200) clearInterval(iv); },1500);
 }
 function mode(live){ document.body.classList.toggle('liveMode',live); $('tabStage').className=live?'':'on'; $('tabLive').className=live?'on':''; if(live&&!$('liveFrame').src) run(); }
-$('tabStage').onclick=()=>mode(false); $('tabLive').onclick=()=>mode(true); $('liveAgain').onclick=run;
+$('tabStage').onclick=()=>mode(false); $('tabLive').onclick=()=>mode(true); $('liveAgain').onclick=run; $('liveAgain2').onclick=run;
 if(location.hash.startsWith('#live')){ const k=location.hash.slice(6); const a=LIVE.find(x=>x.k===k); if(a){ S.a=a; S.fest=a.fest[0]; S.lv=a.lv[0]; } mode(true); } else render();
+
+/* 12-20 家長：清單太長會擠掉畫面 → 「收起／展開清單」按鈕（兩個分頁共用，記住上次的選擇） */
+function fold(on){ document.body.classList.toggle('fold',on); $('fold').textContent=on?'▼ 展開清單':'▲ 收起清單'; try{ localStorage.setItem('vipTestFold',on?'1':'0'); }catch(e){} }
+$('fold').onclick=()=>fold(!document.body.classList.contains('fold'));
+try{ fold(localStorage.getItem('vipTestFold')==='1'); }catch(e){}
