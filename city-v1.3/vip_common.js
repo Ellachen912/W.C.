@@ -329,6 +329,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const beat=(dogTime+(avery?0:.23))%5.7;
     const smile=watching && !feeding && ((beat>.58 && beat<1.34) || (beat>4.64 && beat<5.25));
     expressions.tick(dt,st.wave,watching?(smile?'smile':'normal'):st.face,faceName);
+    for(const ankle of ankles)ankle.rotation.z=0;
     base(dt,st);
     if(watching){body.position.y=0;body.rotation.z=0;}
     body.position.x=0;
@@ -540,10 +541,24 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       poseHand(rigs[0],L,mountW,true); poseHand(rigs[1],R,mountW,true); }
     handAnchor.quaternion.copy(rigs[1].arm.quaternion).multiply(rigs[1].palm.quaternion).invert();
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
+    applyStandingMotion(dt,st);
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
-  // Preview only. Called after the normal pose, never by the live scheduler.
-  function relaxedMotion(t,weight){
+  let motionTime=avery?3.91:0, fade=0;
+  function applyStandingMotion(dt,st){
+    motionTime+=dt;
+    const safe=st.socialMotion&&!st.walk&&!st.sit&&!st.climb&&!st.wave&&!st.cover&&!st.dogPlay&&!out.dogGesture&&!sit&&!mount&&!tipK&&!cover;
+    const waiting=safe&&(st.act==='stand'||st.act==='look');
+    const watch=st.act==='clapWatch';
+    if(!safe||(!waiting&&!watch&&st.act!=='chat'&&st.act!=='waitdoor')||(waiting&&amount>0)){
+      fade=0;return;
+    }
+    fade=Math.min(1,fade+dt/.4);
+    const w=smooth(fade);
+    if(waiting)out.previewIdle(motionTime,w,true);
+    else relaxedMotion(motionTime,.8*w,watch||talking>0);
+  }
+  function relaxedMotion(t,weight,hold=false){
     const phase=t*2.12+.14*Math.sin(.87*t);
     const lift=.009*Math.sin(phase)*weight;
     body.position.y+=lift;
@@ -552,8 +567,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     for(let i=0;i<2;i++){
       const sign=i?-1:1;
       const swing=phase-.38+sign*.16;
-      arms[i].rotation.z+=sign*(.046+.081*Math.sin(swing))*weight;
-      arms[i].rotation.x+=.042*Math.cos(swing)*weight;
+      if(!hold){arms[i].rotation.z+=sign*(.046+.081*Math.sin(swing))*weight;
+      arms[i].rotation.x+=.042*Math.cos(swing)*weight;}
       legs[i].position.y-=lift; // keep the soles planted
     }
   }
