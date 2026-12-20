@@ -1277,9 +1277,9 @@ function villa(lv){
     } else { tiledHip(ts+.3,ts+.3,.75,TERRA,tx,.26+th,tz); sphere(.06,GOLDM(),tx,.26+th+.78,tz); }
   }
   {/* 12-18 家長：Lv4、Lv5 房子往後挪 0.35，前院才不擠（塔樓貼著後面樹籬，不動；噴水池不動）。只在城裡（map）挪，新春／聖誕彈出場景照舊。 */
-   const __t1=ROOT.children.length, dz=(map&&lv>=4)?HOUSE_BACK:0; if(dz) ROOT.children.slice(__n0).forEach((o,i)=>{ const k=__n0+i; if(k>=__t0&&k<__t1) return; if(!(porchWater||[]).includes(o)) o.position.z+=dz; });}
+   const __t1=ROOT.children.length, dz=(map&&lv>=3)?HOUSE_BACK:0; if(dz) ROOT.children.slice(__n0).forEach((o,i)=>{ const k=__n0+i; if(k>=__t0&&k<__t1) return; if(!(porchWater||[]).includes(o)) o.position.z+=dz; });}
   if(lv>=5){palm(-1.98,-2.35,.7);palm(2.81,-1.06,.78)}
-  if(lv>=4)lemonTree(3.04,-.28,.79)
+  if(lv>=4&&!map)lemonTree(3.04,-.28,.79)
   if(lv>=2)lemonTree(-2.83,.56,.74)
   backHedge(3.62);
   if(lv>=3&&window.__wcMayorDog) walkDog(lv,W,front);   /* 12-10 家長：Lv3 起、小朋友「養小狗」之後才有小狗 */   /* 12-10 家長：像市政廳一樣用樹籬隔開空間，只做六角形後面三面（前面不做，院子比較寬）；離房子、側翼、塔樓都留空隙 */
@@ -1359,17 +1359,17 @@ const tile=printTex(c=>{
 c.translate(256,256);c.fillStyle='#fff0d1';c.fillRect(-256,-256,512,512)
 for(let n=0;n<4;n++){let count=[8,16,24,40][n];for(let j=0;j<count;j++){c.rotate(2*Math.PI/count);c.fillStyle=[['#207785','#2e6388'],['#ecae48','#5baca7'],['#4c90af','#2b7486'],['#23608c','#6aaba9']][n][j%2];c.beginPath();let d=[50,105,161,226][n];c.moveTo(d-32,0);c.quadraticCurveTo(d,30,d+32,0);c.quadraticCurveTo(d,-30,d-32,0);c.fill()}}
 for(let r of [18,83,133,197,250]){c.beginPath();c.arc(0,0,r,0,7);c.strokeStyle='#dca564';c.lineWidth=4;c.stroke()}})
-const tea=group(scene,-1.94,.067,1.63),swing=group(scene,1.91,.063,1.26)
+const tea=group(scene,-1.94,.067,1.63),swing=group(scene,map&&lv>=3&&lv<5?2.12:1.91,.063,map?(lv===5?.44:lv>=3?.58:.86):1.26)
 tea.visible=lv>=4;swing.visible=lv>=3
 tea.position.set(-1.76,.067,1.935)
 const stageX=lv<4?-1.28:-.136,stageZ=lv<4?-.963:-.134
-swing.rotation.y=-.22
+swing.rotation.y=map?(lv===5?-.08:-.50):-.22
 const route=group(scene)
 function trace(pts,col){for(let i=1;i<pts.length;i++){let v=p=>V(p[0],.12,p[1]),m=new T.Mesh(new T.TubeGeometry(new T.LineCurve3(v(pts[i-1]),v(pts[i])),1,.018,6),new T.MeshBasicMaterial({color:col,depthTest:false}));m.renderOrder=90;route.add(m)}}
 const approach=lv>1?[[0,3.35],[0,2.94],[.57,2.55],[.92,2.02],[.93,1.44],[.55,1.01],[0,.76],[0,.12]]:[[0,3.35],[0,.12]]
 trace(approach,0x19878a)
 if(tea.visible)trace([[0,3.35],[-.23,2.91],[-.225,2.52],[-.59,2.32],[-.92,1.86],[-1.38,1.965]],0x9259bb)
-if(swing.visible)trace([[.92,2.02],[1.33,1.92],[1.81,1.76]],0x9259bb)
+if(swing.visible){if(map){const a=swing.rotation.y;for(const dx of [-.16,.16])trace([[1.18,1.9],[swing.position.x+dx*Math.cos(a)+.63*Math.sin(a),swing.position.z-dx*Math.sin(a)+.63*Math.cos(a)]],0x9259bb)}else trace([[.92,2.02],[1.33,1.92],[1.81,1.76]],0x9259bb)}
 if(lv>=3)trace([[1.18,2.17],[1.94,2.17],[1.94,2.83],[1.18,2.83],[1.18,2.17]],0xe19721)
 const radius=[0,0,.5,.62,.7,.8][lv]*.81
 if(lv>1){
@@ -1380,14 +1380,14 @@ function paving(list){for(let i=0;i<list.length;i++){let [x,z]=list[i];let m=cyl
 paving([[0,.52],[0,.76],[0,2.59],[0,2.84],[0,3.09]])
 if(lv===1)paving(Array.from({length:7},(_,i)=>[.06*Math.sin(i),1+i*.225]))
 for(let side of [-1,1]){
-for(let j=0;j<lv+3;j++){let a=(j/(lv+2)-.5)*1.14,x=side*((radius||.35)+.34)*Math.cos(a),z=1.69+.78*Math.sin(a);if(z>1.47&&z<1.99)continue
+if(!map||lv<3)for(let j=0;j<lv+3;j++){let a=(j/(lv+2)-.5)*1.14,x=side*((radius||.35)+.34)*Math.cos(a),z=1.69+.78*Math.sin(a);if(z>1.47&&z<1.99)continue
 bead(x,.115,z,.079,'#729963');bloom5(x,.192,z,.025,j%2?ivory:'#ee9e9a',true)}
-let x=side*1.15;cyl(.024,.032,.29,'#375b54',x,.066,1.10,8);sphere(.062,milk,x,.382,1.10);cyl(.022,.076,.052,'#365453',x,.43,1.10,10)}
+if(!map||lv<3||side<0){let x=side*1.15;cyl(.024,.032,.29,'#375b54',x,.066,1.10,8);sphere(.062,milk,x,.382,1.10);cyl(.022,.076,.052,'#365453',x,.43,1.10,10)}}
 if(lv>=3){
 cyl(.098,.079,.048,ivory,1.73,.065,2.04,16);disk(1.73,.114,2.04,.078,'#86c6cf')
 sphere(.059,'#d88251',1.15,.121,2.23);loop(1.15,.12,2.23,.059,.008,ivory)
 }
-const focusTree=group(scene,2.74,.065,.603)
+const focusTree=group(scene,map&&lv===5?3.08:2.74,.065,map&&lv>=3?(lv===5?.36:-.25):.603)
 setRoot(focusTree)
 rod(V(0,0,0),V(-.07,1.14,.01),.11,.069,woodgrain)
 for(let i=0;i<6;i++){
@@ -1401,7 +1401,7 @@ let x=-.65+j*.269,z=.46-.22*x*x,h=1.39+.17*Math.sin(j*3.7)
 rod(V(x,h+.14,z),V(x,h-.145,z),.005,.005,red);rbox(.09,.135,.02,rose,x,h-.257,z,.01);sphere(.018,gold,x,h-.18,z+.012)}
 if(lv>=4)for(let j=0;j<23;j++){let a=j*.314;sphere(.023,milk,.685*Math.cos(a)-.14,1.52+.19*Math.cos(3*a),.641*Math.sin(a))}
 setRoot(scene)
-for(let i=0;i<13;i++){let a=i*2.4;bead(2.73+.25*Math.sin(a),.112,.6+.25*Math.cos(a),.077,'#769958');bloom5(2.73+.25*Math.sin(a),.191,.6+.25*Math.cos(a),.023,ivory,true)}
+if(!map||lv!==5)for(let i=0;i<13;i++){let a=i*2.4;bead(focusTree.position.x-.01+.25*Math.sin(a),.112,focusTree.position.z-.003+.25*Math.cos(a),.077,'#769958');bloom5(focusTree.position.x-.01+.25*Math.sin(a),.191,focusTree.position.z-.003+.25*Math.cos(a),.023,ivory,true)}
 setRoot(tea)
 const furniture=lv<3?woodgrain:ivory,tableY=.319
 if(lv>=2){cyl(.71,.721,.026,'#e5ca9e',0,0,0,44);disk(0,.028,0,.69,lv>=3?tile:'#eddabc');loop(0,.033,0,.677,.011,lv>=3?blue:oak)}
