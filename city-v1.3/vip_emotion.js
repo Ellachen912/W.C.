@@ -41,10 +41,15 @@ export function reactions(head,avery){
   }
  };
 }
+export const CHAT_SECONDS=12;
+export function chatState(chatTime,funny,look){
+ return {act:'chat',socialMotion:true,chatTime,funny,look};
+}
 export function dialogue(time,avery,funny){
- const t=time%12, start=avery?7:7.43, laugh=funny&&t>=start&&t<start+1.62;
+ const t=time%CHAT_SECONDS, start=avery?7:7.43, laugh=funny&&t>=start&&t<start+1.62;
  const spans=avery?[[3.18,4.96],[9.75,10.98]]:[[.65,2.89],[5.26,6.94]];
  const say=spans.some(([a,b])=>t>a&&t<b);
  const v=Math.sin(t*18+.8*Math.sin(t*5))+.36*Math.cos(t*27);
- return {say,laugh,age:t-start,face:laugh?'laugh':!say||v<-.68?'normal':v<0?'sayA':v<.85?'sayB':'sayC'};
+ const smile=!funny&&!say&&(avery?(t>1.52&&t<2.56||t>6.8&&t<7.97||t>11.05&&t<11.86):(t>3.92&&t<4.82||t>7.24&&t<8.42||t>10.63&&t<11.66));
+ return {say,laugh,age:t-start,face:laugh?'laugh':smile?'smile':!say||v<-.68?'normal':v<0?'sayA':v<.85?'sayB':'sayC'};
 }
