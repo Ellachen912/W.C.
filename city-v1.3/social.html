@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#faf6ee;text-align:center;color:#37344e;font:16px system-ui}canvas{display:block;width:min(100vw,90vh);margin:auto}button{padding:12px 18px;border:0;border-radius:24px;background:#37344e;color:white;font:inherit;margin:4px}h2{margin:14px}</style>
 <h2>自然律動</h2><div id="phase"></div>
 <div id="view">載入角色中…</div>
-<select style="font-size:16px;padding:10px" id="bridge"><option value="stand">等待對方</option><option value="clapWatch">觀看表演</option><option value="chat">聊天</option><option value="waitdoor">門口等待</option></select><br><button id="pause">暫停</button><button id="turn">半速</button><button id="copy">複製網址</button>
+<select style="font-size:16px;padding:10px" id="bridge"><option value="chat">聊天大笑</option><option value="quiet">一般聊天</option><option value="flower">小花與月亮笑臉</option><option value="star">星光與得意臉</option><option value="blow">吹氣嘴型</option><option value="song">唱歌嘴型 A、B、C</option><option value="stand">等待對方</option><option value="clapWatch">觀看表演</option><option value="waitdoor">門口等待</option></select><br><button id="pause">暫停</button><button id="turn">半速</button><button id="copy">複製網址</button>
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -51,16 +51,21 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.hre
 $('bridge').onchange=()=>{bridge=$('bridge').value;t=0;paused=false;$('pause').textContent='暫停'};
 function step(dt){
  clock+=dt;t+=dt;
- if(t>=9)t=0;
+ const chat=bridge==='chat'||bridge==='quiet',fx=['star','flower','song','blow'].includes(bridge);
+ if(t>=(chat?12:fx?3:9))t=0;
  const keys=bridge==='clapWatch'?['dance','clapWatch']:bridge==='waitdoor'?['stand','waitdoor']:bridge==='stand'?['stand',t<2?'walk':'stand']:['chat','chat'];
  $('phase').textContent=$('bridge').selectedOptions[0].textContent;
  actors.forEach(a=>a.restore());
  actors.forEach(({o},j)=>{
- const key=keys[j],target=actors[1-j].o.obj.position;
- o.obj.rotation.y=(j?-1:1)*(bridge==='chat'?.68:bridge==='clapWatch'&&j?.62:.17);
- o.anim(dt,{walk:key==='walk',ph:clock*7.6+j,act:key,socialMotion:true,look:target,talk:key==='chat'&&Math.floor(t/2)%2===j});
+ const key=fx?'stand':keys[j],target=actors[1-j].o.obj.position;
+ o.obj.rotation.y=(j?-1:1)*(chat?.46:bridge==='clapWatch'&&j?.62:.17);
+ o.anim(dt,{walk:key==='walk',ph:clock*7.6+j,act:key,socialMotion:!fx,look:target,chatTime:chat?t:undefined,funny:bridge==='chat',
+ face:fx?(bridge==='flower'?'laugh':bridge==='star'?'proudSmile':bridge==='song'?['sayA','sayB','sayC'][Math.floor(t)]:'blow'):undefined,
+ previewFx:bridge==='star'||bridge==='flower'?bridge:null,fxAge:t});
  });
- actors.forEach((a,j)=>a.blend(keys[j],dt,clock));
+ actors.forEach((a,j)=>{a.blend(fx?bridge:keys[j],dt,clock);
+ if(bridge==='star'){const h=a.o.pairProxy.r.head;h.rotation.z=(j?1:-1)*.17;h.rotation.x=-.045;}
+ });
 }
 function frame(ms){
  const dt=Math.min(.16,(ms-last)/1000);last=ms;
@@ -70,3 +75,4 @@ function frame(ms){
 requestAnimationFrame(frame);
 }catch(e){$('view').textContent=e.message;throw e}
 </script></html>
+
