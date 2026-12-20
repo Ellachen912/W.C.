@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Winston City｜站姿比較</title>
 <style>body{margin:0;background:#faf6ee;text-align:center;color:#37344e;font:16px system-ui}canvas{display:block;width:min(100vw,68vh);margin:auto}button{padding:12px 18px;border:0;border-radius:24px;background:#37344e;color:white;font:inherit;margin:4px}h2{margin:14px}</style>
-<h2>站姿比較</h2>左側原版　／　右側自然待機
+<h2>站姿比較</h2>左側上次待機　／　右側新版待機
 <div id="view">載入角色中…</div>
 <button id="pause">暫停</button><button id="turn">側面</button><button id="copy">複製網址</button>
 <script type="importmap">
@@ -24,7 +24,7 @@ const rows=[makeMayor,makeAvery].map((make,j)=>{
  const pair=[0,1].map(i=>{
  const o=make({christmas:false,countdown:false,newYear:false});
  o.obj.position.x=i?.295:-.295;scene.add(o.obj);
- if(j&&i)o.anim(.84,{walk:false,ph:0,act:'stand'});
+ if(j)o.anim(.84,{walk:false,ph:0,act:'stand'});
  return o;
  });
  return {canvas,pair};
@@ -39,14 +39,14 @@ function draw(dt){
  rows.forEach(({pair},j)=>pair.forEach((o,i)=>{
  o.obj.rotation.y=side?1.38:0;
  o.anim(dt,{walk:false,ph:0,act:'stand'});
- if(i)o.previewIdle(t+j*3.91,T.MathUtils.smoothstep(t,0,.5));
+ o.previewIdle(t+j*3.91,T.MathUtils.smoothstep(t,0,.5),i===1);
  }));
  rows.forEach(({pair,canvas})=>{
  for(const row of rows)for(const o of row.pair)o.obj.visible=row.pair===pair;
  r.render(scene,cam);canvas.getContext('2d').drawImage(r.domElement,0,0);
  });
 }
-function frame(ms){if(ms-last>=33){if(!paused)draw(Math.min(.08,(ms-last)/1000));last=ms}requestAnimationFrame(frame)}
+function frame(ms){if(ms-last>=33){if(!paused)draw(Math.min(.2,(ms-last)/1000));last=ms}requestAnimationFrame(frame)}
 draw(0);requestAnimationFrame(frame);
 }catch(e){$('view').textContent=e.message;throw e}
 </script></html>
