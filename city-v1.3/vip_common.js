@@ -542,6 +542,21 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(souvenirLeft>0&&souvenir!==antlers)souvenir.rotation.z=.12+Math.sin(st.ph||0)*.06;
     cone.visible=requested==='icecream' && action==='icecream' && active;
   };
+  // Preview only. Called after the normal pose, never by the live scheduler.
+  out.previewIdle=(t,w)=>{
+    const breath=Math.sin(t*1.72), shift=Math.sin(t*.47)*.006*w;
+    body.position.x=shift;
+    body.rotation.z*=1-w;
+    head.rotation.x+=.012*breath*w;
+    for(let i=0;i<2;i++){
+      const s=i?-1:1, angle=Math.asin((s*.010*w-shift)/.203);
+      legs[i].rotation.z=angle;
+      ankles[i].rotation.z=-angle;
+      legs[i].position.y=legRest[i].y+.203*(Math.cos(angle)-1);
+      arms[i].rotation.z+=s*.014*breath*w;
+    }
+    body.position.y*=1-w;
+  };
   installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});
   installPair(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17：花園小劇場的動作，包在最外面   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
 }
