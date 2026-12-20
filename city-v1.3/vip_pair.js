@@ -510,17 +510,18 @@ function pose(mode,t,dt,M,A){
       A.r.ankles[i].rotation.x=-b-.14*lift;
     });
     A.r.head.rotation.x=.24*W(.18,1.1,2.75,4.2)-.14*W(6.7,7.9,14.44,15.92);
-    A.r.head.rotation.y=-.21*W(12.47,14.26,15.18,16);
+    A.r.head.rotation.y=.58*W(.12,.83,2.79,4.1)-.21*W(12.47,14.26,15.18,16);
     M.r.head.rotation.x=.17*k+.29*W(8.61,9.68,10.22,11.18)-.15*W(11,11.6,12.62,13.45);
     A.out.applyBodyMotion(); M.out.applyBodyMotion();
-    const ground=V(.41,.043,.099), meet=V(-.005,.223,.067);
-    const carry=V(.078,.192,.137).applyAxisAngle(V(0,1,0),A.obj.rotation.y).add(A.obj.position);
+    const ground=V(.475,.043,.144), meet=V(-.005,.223,.067);
+    const carry=V(.122,.146,.165).applyAxisAngle(V(0,1,0),A.obj.rotation.y).add(A.obj.position);
     carry.lerp(ground,bend).lerp(meet,offer);
     A.holdHand(1,carry,W(.66,2.12,9.05,10.21));
     const admire=V(-.126,.237,.143).lerp(V(-.132,.185,.118),E(10.35,14.42));
     M.holdHand(-1,admire.lerp(meet,take),W(7.27,8.17,15.14,15.96));
     stem.position.copy(ground).lerp(palm(A,0),E(2.13,2.47)).lerp(palm(M,1),E(8.19,8.8));
-    stem.rotation.z=.38-.56*E(7.95,9.68);
+    stem.rotation.x=.5*W(1.93,2.44,5.8,7.32);
+    stem.rotation.z=-.36+.74*E(3.8,6.5)-.56*E(7.95,9.68);
     stem.scale.setScalar(Math.max(.001,1-E(14.83,15.56)));
     if(t>10.83&&t<13.1)M.out.reaction('flower',(t-10.83)/1.5);
     break; }
