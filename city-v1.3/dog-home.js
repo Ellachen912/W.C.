@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {DOG_BOWL,DOG_DRINK} from './dog-yield.js?v=dogYield1220';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const X=2.23,Z=2.27,YAW=-.53;
 const forward=d=>[X+Math.sin(YAW)*d,Z+Math.cos(YAW)*d];
@@ -52,7 +53,7 @@ function kennel(root){
 export function dogHome(root,pet,st){
   kennel(root);
   let remaining=18+Math.random()*22,phase='',age=0,kind='',lift=0;
-  const path=[[1.51,2.65],[.82,3.12],[.13,3.25],[-.64,3.255],[-1.56,3.15]];
+  const path=[[1.25,2.60],[.82,3.12],[.13,3.25],[-.64,3.255],[-1.56,3.15]];
   let index=0,served=false,restNext=false;
   const entrance=forward(.54),bed=forward(.04);
   const change=name=>{age=0;phase=name;st.homePhase=name};
@@ -97,6 +98,7 @@ export function dogHome(root,pet,st){
         else if(go(...path[index],dt*1.65)&&++index===path.length)change('teaSit');
         break;
       case 'teaSit':
+        if(Math.hypot(st.x-path.at(-1)[0],st.z-path.at(-1)[1])>.045){age=0;gait=1;go(...path.at(-1),dt);break;}
         st.yaw+=angle(-2.98-st.yaw)*Math.min(1,dt*6);
         T.sit=step(age,0,.6);T.hp=-.27;T.wag=.19;
         if(age>5||!st.teaVisit){index=path.length-2;change('teaBack');}
@@ -108,10 +110,11 @@ export function dogHome(root,pet,st){
       case 'approach':
         gait=1;
         if(kind==='nap'&&!st.napWanted){change('return');break;}
-        if(go(...(kind==='drink'?[1.475,2.13]:entrance),dt))change(kind==='drink'?'drink':'enter');
+        if(go(...(kind==='drink'?DOG_DRINK:entrance),dt))change(kind==='drink'?'drink':'enter');
         break;
       case 'drink':{
-        st.yaw+=angle(Math.atan2(1.73-st.x,2.04-st.z)-st.yaw)*Math.min(1,dt*9);
+        if(Math.hypot(st.x-DOG_DRINK[0],st.z-DOG_DRINK[1])>.035){age=0;gait=1;go(...DOG_DRINK,dt);break;}
+        st.yaw+=angle(Math.atan2(DOG_BOWL[0]-st.x,DOG_BOWL[1]-st.z)-st.yaw)*Math.min(1,dt*9);
         if(wake&&age>1)age=Math.max(3.8,age);
         const k=step(age,.26,1.03)-step(age,3.85,4.63);
         T.bow=1.09*k;T.hp=k*(1.09+.095*Math.sin(age*12));T.wag=.13;
@@ -140,7 +143,7 @@ export function dogHome(root,pet,st){
         break;
       case 'return':
         gait=1;
-        if(go(1.69,2.56,dt))finish();
+        if(go(1.69,2.51,dt))finish();
         break;
     }
     T.hop=lift;return gait;
