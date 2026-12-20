@@ -14,11 +14,11 @@ const dogPlay=lv=>{
 };
 const courtyardGroups=lv=>{
   const festival=activeFestival(), christmas=festival==='xmas';
-  /* 12-17 家長：春節、元宵的庭院鞦韆、茶座也要接進城裡（新春場景的鞦韆、茶座座標和一般版相同：鞦韆 1.91,.86；茶座 -1.76,1.935）。舞獅在城裡沒有動畫，先不接。 */
+  /* 12-17 家長：春節、元宵的庭院鞦韆、茶座也要接進城裡（各節慶使用與一般版相同的分級鞦韆座標；茶座 -1.76,1.935）。舞獅在城裡沒有動畫，先不接。 */
   const common={who:['市長','Avery'],door:frontDoor,in:[],out:[],max:2};
   const groups={};
   if(lv>=3){
-    const yaw=-.50, cx=1.91, cz=.86;
+    const yaw=lv===5?-.08:-.50, cx=lv===5?1.91:2.12, cz=lv===5?.86:.58;
     const at=dx=>[cx+dx*Math.cos(yaw),cz-dx*Math.sin(yaw)];
     groups.yardSwing={...common,gardenAction:'swing',pool:festival?'festival':'special',   /* 12-17 家長：節慶時盪鞦韆也算節慶・特殊 */stay:[-.16,.16].map(dx=>{
       const seat=at(dx), stand=[seat[0]+Math.sin(yaw)*.63,seat[1]+Math.cos(yaw)*.63];
