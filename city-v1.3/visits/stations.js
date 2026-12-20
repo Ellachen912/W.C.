@@ -1,3 +1,4 @@
+import {CHAT_SECONDS} from '../vip_emotion.js';
 /* Winston City 市長與 Avery：一般動作站點（家長 12-17 22:37）。
    只有市長、Avery 會去的區塊有站點：市民廣場、市政廳、市長的家、音樂廳＋美術館＋海生館、動物園＋恐龍館、公園、美食區八間店。
    每棟兩個站點 A、B，每次隨機擇一，兩人站在同一個站點（第 0 個位置市長、第 1 個 Avery）。座標照平面圖 artifact「市長與 Avery 一般動作站點平面圖（待確認）」。
@@ -99,9 +100,9 @@ function groupsFor(t,lv){
    餵鳥、草裙舞、揮棒在上面 groupsFor 裡（照原本）；節慶動作在各建築自己的路線檔。分類查 vip_plan.js 的 ACT_POOL。 */
 const PLACE={
   /* 12-19 19:16 家長：唱歌是一般動作 → 一般動作每個有站點的區塊都放，不用等家長決定地點 */
-  plaza:['flower','jupiter','hop','paintPlaza','singMayor','singAvery','bubbleDuo'],
-  hall:['flower','jupiter','singMayor','singAvery','bubbleDuo'],
-  mayor:['singMayor','singAvery','bubbleDuo','picnic'],
+  plaza:['flower','jupiter','hop','paintPlaza','singMayor','singAvery','stationChat','bubbleDuo'],
+  hall:['flower','jupiter','singMayor','singAvery','stationChat','bubbleDuo'],
+  mayor:['singMayor','singAvery','stationChat','bubbleDuo','picnic'],
   art:['paintPlanets'],
   park:['picnic'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
     // 12-18 08:15 加：牽手繞廣場散步（特殊）
@@ -124,10 +125,10 @@ function placed(t,lv,st){
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
       stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
   for(const act of PLACE[t]||[]){ if(PLACE_LV[act]&&!(PLACE_LV[act][t]||[]).includes(lv)) continue;
-    const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, s0=pairStart(act), SP=SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
+    const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, duration=act==='stationChat'?CHAT_SECONDS:PAIR_DUR[act], s0=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:pairStart(act), SP=SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
-    out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[PAIR_DUR[act],PAIR_DUR[act]],
-      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0]+en[0],pt(q)[1]+en[1]]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}))};
+    out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[duration,duration],
+      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0]+en[0],pt(q)[1]+en[1]]],sec:[duration,duration]}))};
   }
   return out;
 }
