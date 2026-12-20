@@ -1,3 +1,4 @@
+import {CHAT_SECONDS} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
    1. 誰去哪裡：照人物表（WORK、FREE），有路線檔（visits/建築代號.js）的建築才會去。
    2. 走去 → 門口 → 照路線走進去 → 室內型在門裡淡掉、待 8～20 秒（上班的人 30～60 秒）／戶外型在停留點做動作 → 走出來 → 接回人行道。
@@ -561,7 +562,7 @@ export function createVisits(o){
       }
       if((P.mayor||P.avery)&&ex.act==='chat'&&!ex.dogPlay&&!v.meet&&!v.G.kidGift&&!v.G.script&&!v.G.gardenAction){
         ex.chatTime=mate?Math.min(v.t,mate.vis.t):v.t;
-        ex.funny=(Math.floor(ex.chatTime/12)+Math.abs(v.pid|0))%2===0;
+        ex.funny=(Math.floor(ex.chatTime/CHAT_SECONDS)+Math.abs(v.pid|0))%2===0;
       }
       anim(lantern?.step??false,ex);
       if(v.G.gardenAction==='pet'&&!waitMate){
