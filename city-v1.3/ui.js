@@ -6,7 +6,7 @@ import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, giv
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=m1211';
 import { TEXT } from './texts.js?v=plz1';
 import { duck, HAS } from './ambient.js?v=sl1';
-import { ZY } from './zy.js?v=mayorNow1220';
+import { ZY } from './zy.js?v=mayorNow1220b';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='shop1214';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
@@ -390,7 +390,6 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   $('bBuild').onclick=()=>{ cancelMove(); menuCats(); };
   $('bMove').onclick=()=>pickMove();
   /* 12-07 家長：右上角「市長在哪裡」：點了看市長和 Avery 現在在哪裡、在做什麼；按鈕可以飛過去看（在建築裡面就飛到那棟建築） */
-  $('vipL').innerHTML=zt('找市長');
   const vipSay=v=>v.who+(v.text.startsWith('在')?'正':v.text.startsWith('正')?'':'現在')+v.text;   /* 市長正在⋯／市長正要去⋯／市長現在和⋯ */
   function vipView(){ const LF=window.__life&&window.__life(); if(!LF||!LF.vipStatus){ toast('市長還在準備中，等一下再看'); return; }
     const st=LF.vipStatus(), B=S.b;
