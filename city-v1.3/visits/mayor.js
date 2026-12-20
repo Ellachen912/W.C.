@@ -18,7 +18,7 @@ const courtyardGroups=lv=>{
   const common={who:['市長','Avery'],door:frontDoor,in:[],out:[],max:2};
   const groups={};
   if(lv>=3){
-    const yaw=.18, cx=1.91, cz=.86;
+    const yaw=-.50, cx=1.91, cz=.86;
     const at=dx=>[cx+dx*Math.cos(yaw),cz-dx*Math.sin(yaw)];
     groups.yardSwing={...common,gardenAction:'swing',pool:festival?'festival':'special',   /* 12-17 家長：節慶時盪鞦韆也算節慶・特殊 */stay:[-.16,.16].map(dx=>{
       const seat=at(dx), stand=[seat[0]+Math.sin(yaw)*.63,seat[1]+Math.cos(yaw)*.63];
