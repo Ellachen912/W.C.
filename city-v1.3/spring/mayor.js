@@ -1374,13 +1374,13 @@ const tea=group(scene,-1.94,.067,1.63),swing=group(scene,1.91,.063,map?.86:1.26)
 tea.visible=lv>=4;swing.visible=lv>=3
 tea.position.set(-1.76,.067,1.935+(map&&lv>=4?HOUSE_BACK:0))   /* 12-18 家長：茶桌跟著房子往後 */
 const stageX=lv<4?-1.28:-.136,stageZ=lv<4?-.963:-.134
-swing.rotation.y=map?.18:-.22
+swing.rotation.y=map?-.50:-.22
 const route=group(scene)
 function trace(pts,col){for(let i=1;i<pts.length;i++){let v=p=>V(p[0],.12,p[1]),m=new T.Mesh(new T.TubeGeometry(new T.LineCurve3(v(pts[i-1]),v(pts[i])),1,.018,6),new T.MeshBasicMaterial({color:col,depthTest:false}));m.renderOrder=90;route.add(m)}}
 const approach=lv>1?[[0,3.35],[0,2.94],[.57,2.55],[.92,2.02],[.93,1.44],[.55,1.01],[0,.76],[0,.12]]:[[0,3.35],[0,.12]]
 trace(approach,0x19878a)
 if(tea.visible)trace([[0,3.35],[-.23,2.91],[-.225,2.52],[-.59,2.32],[-.92,1.86],[-1.38,1.965]],0x9259bb)
-if(swing.visible)trace(map?[[1.18,1.9],[1.86,1.51],[2.02,1.48]]:[[.92,2.02],[1.33,1.92],[1.81,1.76]],0x9259bb)
+if(swing.visible){if(map){const a=swing.rotation.y;for(const dx of [-.16,.16])trace([[1.18,1.9],[swing.position.x+dx*Math.cos(a)+.63*Math.sin(a),swing.position.z-dx*Math.sin(a)+.63*Math.cos(a)]],0x9259bb)}else trace([[.92,2.02],[1.33,1.92],[1.81,1.76]],0x9259bb)}
 if(lv>=3)trace([[1.18,2.17],[1.94,2.17],[1.94,2.83],[1.18,2.83],[1.18,2.17]],0xe19721)
 const radius=[0,0,.5,.62,.7,.8][lv]*.81
 if(lv>1){
@@ -1398,7 +1398,7 @@ if(lv>=3){
 cyl(.098,.079,.048,ivory,1.73,.065,2.04,16);disk(1.73,.114,2.04,.078,'#86c6cf')
 sphere(.059,'#d88251',1.15,.121,2.23);loop(1.15,.12,2.23,.059,.008,ivory)
 }
-const focusTree=group(scene,2.74,.065,map&&lv>=3?-.25:.603)
+const focusTree=group(scene,2.74,.065,map&&lv>=3?(lv===5?.10:-.25):.603)
 setRoot(focusTree)
 rod(V(0,0,0),V(-.07,1.14,.01),.11,.069,woodgrain)
 for(let i=0;i<6;i++){
