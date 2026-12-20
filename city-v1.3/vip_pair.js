@@ -256,6 +256,8 @@ export function installPair(out,ctx){
       /* 12-19：要挪過去的（例如牽起手要靠近一點）不要整個人平移，邊挪邊踏一步 */
       if(mode===9&&p.startW&&p.blend<1){ const d=stage.localToWorld(p.obj.position.clone()).distanceTo(p.startW.world); if(d>.02){ const s=Math.sin(PI*p.blend)*Math.min(1,d/.06);
         p.r.legs.forEach((l,i)=>{ l.rotation.x+=(i?-1:1)*.32*s; p.r.knees[i].rotation.x+=.25*s*(i?1:0); }); p.r.body.position.y+=.006*s; } }
+      // pose() resets both actors. The caller receives its motion on return.
+      if(p.out!==out)p.out.applyBodyMotion?.();
       applyProxy(p); }
   };
   out.pairActive=()=>cur;
