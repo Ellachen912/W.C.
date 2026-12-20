@@ -575,7 +575,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   // One continuous clock per actor. Add the same full breathing motion after
   // the final pose, including when the other actor rebuilds both skeletons.
   let motionTime=avery?3.91:0, idleFade=0;
-  out.applyBodyMotion=()=>relaxedMotion(motionTime,1,true,true);
+  let motionApplied=false;
+  out.applyBodyMotion=()=>{ relaxedMotion(motionTime,1,true,true); motionApplied=true; };
   function relaxedMotion(t,weight,hold=false,noTilt=false){
     const phase=t*2.12+.14*Math.sin(.87*t);
     const lift=.009*Math.sin(phase)*weight;
@@ -638,6 +639,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   const animatePose=out.anim;
   out.anim=(dt,st)=>{
     motionTime+=dt;
+    motionApplied=false;
     animatePose(dt,st);
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
     if(st.walk&&st.stopBlend>0){
@@ -652,7 +654,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       const w=smooth(idleFade);
       out.previewIdle(motionTime,w,true);
       if(w<1)relaxedMotion(motionTime,1-w,true,true);
-    }else out.applyBodyMotion();
+    }else if(!motionApplied)out.applyBodyMotion();
   };
 }
 
