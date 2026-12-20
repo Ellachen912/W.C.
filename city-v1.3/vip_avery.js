@@ -132,7 +132,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'; for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'; for(const m of eyes) m.visible=!happy&&e!=='閉眼'; };
   const expressions=expressionController(setExpr);
-  let T=0, blinkT=2;
+  let T=0, blinkT=3.47;
   preserveVipJoints([armL,armR],[legL,legR],dress);
   const OUT=wrapUp(person,{avery:true},.98,VSCALE*.8);   // 家長 11-18：Avery 年紀比較小，縮小一點
   OUT.react=expressions.react;
