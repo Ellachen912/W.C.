@@ -7,6 +7,7 @@
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
+import { diagonalTarget } from './road-yield.js?v=roadYield1220';
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';
@@ -166,7 +167,7 @@ export function createVisits(o){
      市長停下來（到了自己的位置）就不用等，Avery 照常走到市長旁邊。 */
   function keepGap(w,v){ if(!isVip(w)||!v.pool) return false; const m=walkers.find(x=>x!==w&&isVip(x)), mv=m&&m.vis; if(!mv||mv.pid!==v.pid||(mv.phase!=='go'&&mv.phase!=='out')||mv.i>=mv.pts.length) return false;
     const p=w.P.obj.position, q=v.pts[v.i]; if(!q) return false; const dx=q.x-p.x, dz=q.z-p.z, dl=Math.hypot(dx,dz); if(dl<1e-4) return false;
-    const mp=m.P.obj.position, rx=mp.x-p.x, rz=mp.z-p.z, d=Math.hypot(rx,rz); if(d>.6) return false;
+    const mp=m.P.obj.position, rx=mp.x-p.x, rz=mp.z-p.z, d=Math.hypot(rx,rz); if(d>(v.phase==='go'&&v.i<=v.bi&&mv.i<=mv.bi?.30:.6)) return false;
     const ahead=(rx*dx+rz*dz)/dl, side=Math.abs(rx*dz-rz*dx)/dl; if(!(ahead>.05&&side<.3)) return false;
     const mq=mv.pts[mv.i], mdx=mq.x-mp.x, mdz=mq.z-mp.z, ml=Math.hypot(mdx,mdz), same=ml>.02?(mdx*dx+mdz*dz)/(ml*dl):0;
     if(w.P.avery) return mv.delay>0?false:same>-.3;   // Avery：前面的市長還在走（不是迎面走來）就等
@@ -205,7 +206,30 @@ export function createVisits(o){
       return d>=Math.min(old,limit)-1e-5&&(old>=limit||next>=old-1e-5);
     });
   }
+  // During a common sidewalk segment, Avery follows the leader's actual position diagonally.
+  // At junctions or the lot entrance both go back to their original waypoints.
+  function roadMate(w,v){
+    if(!w.P.avery||v.phase!=='go'||v.hop||v.i>=v.bi||!v.pts[v.i])return null;
+    const m=walkers.find(x=>x.P.mayor),mv=m?.vis;
+    if(!mv||mv.phase!=='go'||mv.i>=mv.bi||mv.pid!==v.pid||!mv.pts[mv.i]||!m.P.obj.visible)return null;
+    if(v.pts[v.i].distanceTo(mv.pts[mv.i])>.025)return null;
+    const p=w.P.obj.position,mp=m.P.obj.position,q=mv.pts[mv.i],dx=q.x-mp.x,dz=q.z-mp.z,len=Math.hypot(dx,dz);
+    if(len<.1||p.distanceTo(mp)>.95)return null;
+    const ux=dx/len,uz=dz/len,rx=mp.x-p.x,rz=mp.z-p.z;
+    if(rx*ux+rz*uz<-.03||Math.abs(rx*uz-rz*ux)>.35)return null;
+    // Stable side on each common segment, preferably towards the lot center.
+    if(v._roadSidePoint!==v.pts[v.i]){v._roadSidePoint=v.pts[v.i];v._roadSide=Math.sign((p.x-mp.x)*uz-(p.z-mp.z)*ux)||1;}
+    if(!m.P.canHoldHand?.(v._roadSide)||!w.P.canHoldHand?.(-v._roadSide))v._roadSide=-v._roadSide;
+    const t=diagonalTarget(mp,Math.atan2(ux,uz),v._roadSide);
+    return {x:t.x,z:t.z,y:mp.y};
+  }
   function moveYard(w,v,budget,dt,mate,end=v.pts.length){
+    const road=roadMate(w,v);
+    if(road){
+      const p=w.P.obj.position,dx=road.x-p.x,dz=road.z-p.z,d=Math.hypot(dx,dz),s=Math.min(d,budget);
+      if(d>1e-6){p.x+=dx/d*s;p.z+=dz/d*s;p.y+=(road.y-p.y)*Math.min(1,s/d);}
+      return s;
+    }
     if(!mate)return moveOn(w.P.obj,v,budget,end);
     const p=w.P.obj.position,m=mate.P.obj.position,mv=mate.vis;
     // Consume duplicate route points without spending movement; retain height.
@@ -436,7 +460,7 @@ export function createVisits(o){
       const busy=v.i>v.bi&&active().some(x=>x!==w&&x!==yardMate&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
       /* 12-17：市長和 Avery 一起去，市長配合 Avery 的步速：Avery 落後超過 1 就先停下來等她 */
       let lag=false; if(P.mayor&&v.pool){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.phase==='go'&&a.P.obj.position.distanceTo(o3.position)>1&&restLen(av,a.P.obj.position)>restLen(v,o3.position)+1) lag=true; }   // 兩人靠很近時不等（不然會和 Avery 的排隊互等卡住）
-      if(!yardMate)detourMate(w,v); v._gapWait=!yardMate&&keepGap(w,v); v._held=busy||lag||v._gapWait||waitForDoor(w); const x0=o3.position.x, z0=o3.position.z, moved=v._held?0:moveYard(w,v,sp*dt,dt,yardMate);
+      if(!yardMate)detourMate(w,v); v._gapWait=!yardMate&&!roadMate(w,v)&&keepGap(w,v); v._held=busy||lag||v._gapWait||waitForDoor(w); const x0=o3.position.x, z0=o3.position.z, moved=v._held?0:moveYard(w,v,sp*dt,dt,yardMate);
       if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
       if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
       anim(moved>dt*.02,{},yardMate?moved:null);
@@ -625,12 +649,12 @@ export function createVisits(o){
   function update(dt){ clock+=dt; updateVisitDoors(dt); tick-=dt;
     for(const w of walkers) if(w.vis&&(w.gone||!w.P.obj.parent)){ w.vis=null; }   // 人被移走了（城市變小）
     if(tick>0) return; tick=.5;
-    for(const w of walkers){ if(w.vis||isVip(w)||w.gone) continue; w.vT=(w.vT==null?rnd(5,30):w.vT)-.5;
+    for(const w of walkers){ if(w.vis||isVip(w)||w.gone||w._roadYield) continue; w.vT=(w.vT==null?rnd(5,30):w.vT)-.5;
       if(w.vT>0||w.soc||w.hold>0||w.wave>0) continue; w.vT=rnd(20,40); choose(w); } }
 
   /* ---------- 路上互動：打招呼、聊天、說悄悄話 ---------- */
   const SOC=[]; let socT=0, rolls=0, greets=0;
-  const freeW=w=>!w.vis&&!isVip(w)&&!w.gone&&!w.soc&&!(w.hold>0)&&!(w.wave>0)&&w.P.obj.visible;
+  const freeW=w=>!w._roadYield&&!w.vis&&!isVip(w)&&!w.gone&&!w.soc&&!(w.hold>0)&&!(w.wave>0)&&w.P.obj.visible;
   function startChat(a,b,kind){ const dur=kind==='whisper'?rnd(4,6):rnd(6,10); const s={a,b,kind,t:0,dur,laugh:Math.random()<.5?a:b}; a.soc=b.soc=s; a.hold=b.hold=dur+.2; SOC.push(s); return s; }
   function social(dt,rain,far){
     for(const w of walkers) if(w.gCD>0) w.gCD-=dt;
