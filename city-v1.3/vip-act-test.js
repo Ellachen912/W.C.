@@ -1,3 +1,4 @@
+import {CHAT_SECONDS,chatState} from './vip_emotion.js';
 /* 市長與 Avery 動作測試頁（12-19 家長：動作只留一份，就是遊戲裡的動作程式；這一頁直接播遊戲的程式給家長驗收）。
    ★ 新增動作時：動作寫進遊戲的動作程式（vip_pair.js 等）以後，只要在下面 ACTS 加一行，這一頁就能播。不要另外做獨立的測試頁或另一份動作程式。
    場地：一般動作在草地上；長椅動作用遊戲真的市政廳 Lv2 長椅；噴泉許願用遊戲真的市長的家 Lv5 噴泉。人物是遊戲真的市長、Avery（people_vip.js）。
@@ -25,6 +26,9 @@ const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
 const ACTS={
+  quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},
+  sharedLaugh:{label:'聊天大笑',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:true},
+  proudJoy:{label:'得意星光',kind:'互動',who:'雙人展示',...two('proudJoy','proudJoy',3)},
   feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',FEED_SECONDS)},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
@@ -81,14 +85,15 @@ const TURN=.7;   // 長椅：先背對椅子（和 visit.js 一樣），再用�
 const SIT_END=()=>TURN+cur.sit-.3;
 const dur=()=>cur.place==='bench'?SIT_END()+1.2:cur.dur;
 function face(p,at,f){ p.obj.rotation.set(0,Math.atan2(f[0]-at[0],f[1]-at[1]),0); }
-function build(k){
-  key=k; cur=ACTS[k]; setLot(cur.place); people(); t=0;
+function build(k,keepCamera=false){
+  key=k; cur=ACTS[k];
+  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
   if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
   if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.3;
     seats=[-1,1].map(sx=>({at:new THREE.Vector3(fx+sx*.188,0,fz+d),face:new THREE.Vector3(fx,0,fz),coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}));
     ground=groundAt(seats[0].at.x,seats[0].at.z); }
-  step(0); frame();
+  step(0); if(!keepCamera)frame();
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
   $('#title').textContent=cur.label; $('#info').textContent=cur.kind+'・'+cur.who+'・'+(+dur().toFixed(1))+' 秒';
   $('#seek').max=dur(); location.replace('#'+k);
@@ -107,13 +112,18 @@ function benchPlace(p,i,dt){
 }
 function step(dt){
   t+=dt; const run=t<dur();
-  if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
+  if(run&&cur.funny!==undefined){
+    for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position)});
+  } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
   for(const f of L.anims) f(t,dt);
 }
-function seek(x){ build(key); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
+function seek(x){ build(key,true); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
 function frame(){
+  if(cur.funny!==undefined||key==='proudJoy'){
+    ctl.target.set(0,.31,0); cam.position.set(0,.47,1.42); ctl.update(); return;
+  }
   let c, back;
   if(cur.place==='grass'){ c=new THREE.Vector3((cur.m.at[0]+cur.a.at[0])/2,.3,(cur.m.at[1]+cur.a.at[1])/2); if(cur.wide){ c.z+=.35; c.y=.15; back=2.3; } else back=1.9; ctl.target.copy(c); cam.position.set(c.x+.35,cur.wide?2.1:1.1,c.z+back); }
   else { const a=seats[0].at.clone().lerp(seats[1].at,.5), f=seats[0].face.clone().sub(seats[0].at).normalize(); c=a; ctl.target.set(a.x,ground+.3,a.z); cam.position.set(a.x+f.x*1.7+.4,ground+1.0,a.z+f.z*1.7); }
@@ -124,8 +134,17 @@ new ResizeObserver(size).observe(main);
 const groups={};
 for(const [k,a] of Object.entries(ACTS)){ const g=a.kind.split('・')[0]; if(!groups[g]){ const row=document.createElement('div'); row.className='row'; row.innerHTML='<span class="lab">'+g+'</span>'; $('#acts').append(row); groups[g]=row; }
   const b=document.createElement('button'); b.dataset.s=k; b.textContent=a.label; b.onclick=()=>{ build(k); paused=false; $('#play').textContent='暫停'; }; groups[g].append(b); }
-$('#reset').onclick=frame; $('#again').onclick=()=>{ build(key); paused=false; $('#play').textContent='暫停'; };
-$('#play').onclick=()=>{ if(t>=dur()){ build(key); paused=false; } else paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };
+for(const [id,side] of [['camM',1],['camA',-1]]){
+  document.getElementById(id).onclick=()=>{
+    const p=side===1?M:A;
+    ctl.target.copy(p.obj.position);ctl.target.y+=side===1?.43:.35;
+    const angle=cur.funny===undefined?0:side*1.03;
+    cam.position.copy(ctl.target).add(new THREE.Vector3(.76*Math.sin(angle),.07,.76*Math.cos(angle)));
+    ctl.update();
+  };
+}
+$('#reset').onclick=frame; $('#again').onclick=()=>{ build(key,true); paused=false; $('#play').textContent='暫停'; };
+$('#play').onclick=()=>{ if(t>=dur()){ build(key,true); paused=false; } else paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };
 $('#slow').onclick=()=>$('#slow').classList.toggle('on',slow=!slow);
 $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.target.value); };
 build(ACTS[location.hash.slice(1)]?location.hash.slice(1):'singMayor');
