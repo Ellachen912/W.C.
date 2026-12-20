@@ -41,6 +41,12 @@ body{background:linear-gradient(var(--sky-top),var(--sky-low) 65%);font-family:v
 .top>*{pointer-events:auto}
 .city{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:8px 18px 8px 10px;box-shadow:0 6px 18px rgba(59,53,80,.12)}
 .city{cursor:pointer}
+.top .cityStack{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;pointer-events:none}
+.cityStack .city{pointer-events:auto}
+#mayorNow{max-width:100%;box-sizing:border-box;background:var(--card);border-radius:13px;padding:5px 10px 7px;box-shadow:0 3px 12px rgba(59,53,80,.12);pointer-events:none;color:var(--ink);font-size:15px;font-weight:700;line-height:1.45}
+#mayorNowLabel{font-size:11px;color:var(--muted);font-weight:500;display:block;margin-bottom:1px}
+#mayorNowText{display:block;white-space:normal}
+@media(max-width:400px){#mayorNow{font-size:13px;padding:4px 8px 6px}#mayorNowLabel{font-size:10px}}
 .city .flag{width:55px;height:34px;border-radius:6px;box-shadow:0 2px 6px rgba(59,53,80,.25);flex:none}
 .city b{font-size:22px;display:block;line-height:1.15}
 .city span{font-size:16px;color:var(--muted)}
@@ -237,7 +243,7 @@ body:has(.tree) .pan{display:none}
 <div id="tags"></div>
 <button class="pan" id="panL" type="button" aria-label="往左看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pan" id="panR" type="button" aria-label="往右看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="pan" id="panU" type="button" aria-label="往上看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button class="pan" id="panD" type="button" aria-label="往下看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 <div class="top">
-  <div class="city"><canvas class="flag" id="flagc" width="110" height="68" aria-hidden="true"></canvas><div><b id="cityN">Winston City</b><span id="stage">啟航灣</span></div></div>
+  <div class="cityStack"><div class="city"><canvas class="flag" id="flagc" width="110" height="68" aria-hidden="true"></canvas><div><b id="cityN">Winston City</b><span id="stage">啟航灣</span></div></div><div id="mayorNow" role="status" aria-live="polite"><span id="mayorNowLabel">市長現在</span><span id="mayorNowText">準備中</span></div></div>
   <button class="stars" id="bStars" type="button" aria-label="木星，點一下看紀錄或發木星"><img class="jx" id="jTop" alt=""><span id="starN">0</span><i aria-hidden="true">›</i></button>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -264,7 +270,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=yard1219';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=zybtn1';
+import { initUI } from './ui.js?v=mayorNow1220';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js';
 import { WATER_LV, blinkers } from './s1_water.js';
@@ -274,7 +280,7 @@ import { HOME_LV } from './s1_home.js?v=lamp1';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
-import { initLife } from './life.js?v=vipYard1220';
+import { initLife } from './life.js?v=roadYield1220';
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -1149,6 +1155,7 @@ if(new URLSearchParams(location.search).get('nl')==='1'){
 renderCity();
 let airZ=0, airF=1;
 let SLEIGH=null; try{ SLEIGH=initSleighFlight({scene,curB,plotPos,camera}); }catch(e){ console.warn('sleigh init',e); }
+const mayorNowLabel=document.getElementById('mayorNowLabel'),mayorNowText=document.getElementById('mayorNowText');let mayorNowNext=0;
 let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={get anims(){ return L.anims; },hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,lotIcon,readyLotIcon,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 
@@ -1226,6 +1233,10 @@ renderer.setAnimationLoop(()=>{
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
   if(LIFE) LIFE.update(dt,t,v3,W,H2);
+  if(t>=mayorNowNext){mayorNowNext=t+.25;const label=UI?.ruby('市長現在')||'市長現在',now=LIFE?.mayorActivity()||'準備中',html=UI?.ruby(now)||now;
+    if(mayorNowLabel.innerHTML!==label)mayorNowLabel.innerHTML=label;
+    if(mayorNowText.innerHTML!==html)mayorNowText.innerHTML=html;}
+
   for(const updateLights of christmasLights) updateLights(window.__wcNight ?? 0);
   tickNightGlow(window.__wcNight ?? 0, window.__wcDusk ?? 0, !!window.__wcRain);
   if(TM.on&&tmSel&&TM.b[tmSel]){ const r=TM.b[tmSel], pos=plotPos(tmSel,r); v3.set(pos.x,TOPH(r.t,r.lv),pos.z).project(camera); tmc.style.left=((v3.x+1)/2*W+62)+'px'; tmc.style.top=((1-v3.y)/2*H2-4)+'px'; }
