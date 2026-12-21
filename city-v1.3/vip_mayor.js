@@ -122,7 +122,9 @@ for(const s of [-1,1]){
  const patch=(rx,ry,dx,dy,mat,d,shape)=>eyePatch(g,yaw,pitch,rx,ry,dx,dy,mat,d,shape);
  {const outer=new THREE.MeshBasicMaterial({color:'#49342e'}),iris=new THREE.MeshBasicMaterial({color:'#765342'}),inner=new THREE.MeshBasicMaterial({color:'#513b32'}),pupil=new THREE.MeshBasicMaterial({color:'#302629'});patch(.027,.033,0,0,outer,.0015,'round');patch(.0235,.029,0,0,iris,.0023,'round');patch(.019,.024,0,.001,inner,.0031,'round');patch(.014,.019,0,.002,pupil,.0039,'round');patch(.007,.009,-.009,.011,eyeShine,.0047);patch(.0025,.003,.010,-.014,new THREE.MeshBasicMaterial({color:'#b08a6e'}),.0047);}
  const lid=new THREE.Group();face.add(lid);eyePatch(lid,yaw,pitch,.024,.003,0,0,eyeInk,.002);
- eyeVariants.push({eye:g,lid});
+ // 沿臉部球面移動瞳孔與反光，保持眼框和眼皮的位置。
+ const gaze=g.children.slice(2,6);
+ eyeVariants.push({eye:g,lid,gaze});
   // 眉毛：細細彎彎的，往外微微下垂，看起來親切
   const b=new THREE.Mesh(new THREE.TorusGeometry(.06,.0085,12,32,Math.PI*.36),M('#51403a',{roughness:.85})); b.rotation.z=Math.PI/2-Math.PI*.18; b.position.y=-.06; b.scale.z=.6; onHead(wrap(b,s*.1),s*.33,.19,HR*.995);
   const blushCanvas=document.createElement('canvas');blushCanvas.width=blushCanvas.height=128;const ctx=blushCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,4,64,64,62);gradient.addColorStop(0,'rgba(231,122,105,0.36)');gradient.addColorStop(.5,'rgba(231,122,105,0.23)');gradient.addColorStop(1,'rgba(231,122,105,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);const tex=new THREE.CanvasTexture(blushCanvas);tex.colorSpace=THREE.SRGBColorSpace;const k=new THREE.Mesh(new THREE.PlaneGeometry(.087,.052),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));onHead(k,s*.58,-.22,HR*1.002);
@@ -296,7 +298,10 @@ const shades=new THREE.Group(); face.add(shades);
     armR.rotation.x=wave?-.5:sw*.5; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.18;
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
-    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid} of eyeVariants){ eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } };
+    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid,gaze} of eyeVariants){
+      const down=st.planetGaze||0;
+      for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
+      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:false,expressions,face,headwear,radius:HR});
   const animate=OUT.anim;
