@@ -280,7 +280,15 @@ const shades=new THREE.Group(); face.add(shades);
   if(countdown||newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
-  const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,-.349,HR*1.005));
+  // 原版嘴巴的旋轉中心高於笑弧，取實際頂點在臉部座標的高度中心。
+  const smileMesh=originalMouth.children[0].children[0];
+  smileMesh.updateWorldMatrix(true,false);
+  const toFace=face.matrixWorld.clone().invert().multiply(smileMesh.matrixWorld);
+  const smileBox=new THREE.Box3(), vertex=new THREE.Vector3();
+  const positions=smileMesh.geometry.attributes.position;
+  for(let i=0;i<positions.count;i++)smileBox.expandByPoint(vertex.fromBufferAttribute(positions,i).applyMatrix4(toFace));
+  const lipPitch=Math.asin(smileBox.getCenter(vertex).y/(HR*1.005));
+  const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,lipPitch,HR*1.005));
   const pressed=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPoints),12,.0038,8,false),new THREE.MeshBasicMaterial({color:0x56362c}));
   pressed.name='Mayor baseball lips'; pressed.visible=false; face.add(pressed);
   const live=[pressed,...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
