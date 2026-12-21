@@ -12,6 +12,10 @@ function mouthGroup(pts, tongue){const g=new THREE.Group();face.add(g);const bas
 const laughShape=new THREE.Shape();laughShape.moveTo(-.042,-.018);laughShape.quadraticCurveTo(0,-.032,.042,-.018);laughShape.bezierCurveTo(.039,-.052,.022,-.072,0,-.073);laughShape.bezierCurveTo(-.022,-.072,-.039,-.052,-.042,-.018);laughShape.closePath();
 const tongueShape=new THREE.Shape();tongueShape.moveTo(-.025,-.057);tongueShape.quadraticCurveTo(0,-.043,.025,-.057);tongueShape.quadraticCurveTo(.015,-.070,0,-.070);tongueShape.quadraticCurveTo(-.015,-.070,-.025,-.057);tongueShape.closePath();
 mouths['開心大笑']=mouthGroup(laughShape.getPoints(24).map(p=>[p.x,p.y]),tongueShape.getPoints(24).map(p=>[p.x,p.y]));
+// 唱歌時保留睜眼，沿用開心大笑的嘴形。
+mouths.singOpen=mouths['開心大笑'];
+const soft=p=>[p.x*.88,-.023+(p.y+.023)*.58];
+mouths.singSoft=mouthGroup(laughShape.getPoints(24).map(soft),tongueShape.getPoints(24).map(soft));
 const smileEyes=[];for(const s of [-1,1]){const pts=Array.from({length:25},(_,i)=>{const x=(i/24*2-1)*.023;return surfacePoint(s*.33,-.03,x,.014*(1-(x/.023)**2)-.005,.006);});const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.0045,8,false),mInk);face.add(m);smileEyes.push(m);if(lashes){const lashPts=[surfacePoint(s*.33,-.03,s*.021,-.004,.006),surfacePoint(s*.33,-.03,s*.031,.003,.006),surfacePoint(s*.33,-.03,s*.036,.009,.006)];const lash=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lashPts),12,.003,8,false),mInk);face.add(lash);smileEyes.push(lash);}}
 
 const calmEyes=[-1,1].map(side=>{
@@ -35,7 +39,7 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
 return {mouths,smileEyes,calmEyes};
 }
 
-const faces={sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
+const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);
