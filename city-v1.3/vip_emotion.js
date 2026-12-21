@@ -6,7 +6,8 @@ function icon(kind){
  const g=c.getContext('2d');g.translate(64,64);
  function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
  if(kind==='exclaim'){
-  g.fillStyle='#fff06a';g.fillRect(-7,-60,14,120);
+  g.fillStyle='#e99a17';g.fillRect(-24,-61,48,122);
+  g.fillStyle='#ffed51';g.fillRect(-18,-56,36,112);
  }else if(kind==='idea'){
   const orange='#f65022',gold='#ffda24';
   for(const a of [-.55,0,.55]){
@@ -75,10 +76,11 @@ export function reactions(head,avery){
     if(bulb){
       s.position.set(0,.528+.032*pop,.055);s.material.rotation=0;s.scale.setScalar(.31*z*pop);
     }else{
-      const a=[.08,-.76,.79,-1.34,1.38,-1.97,2][i],r=(.324+.034*pop+.012*u)*z;
+      const a=[.08,-.76,.79,-1.34,1.38,-1.97,2][i],length=[.224,.099,.113,.188,.174,.094,.104][i],
+            r=(.257+.05*pop+.49*length+.012*u)*z;
       s.position.set(Math.sin(a)*r,.145+Math.cos(a)*r,.055);
       s.material.rotation=-a;
-      s.scale.set(.117*z*pop,(i===0?.15:i%2?.098:.062)*z*pop,1);
+      s.scale.set((length>.15?.148:.108)*z*pop,length*z*pop,1);
     }
     continue;
    }
