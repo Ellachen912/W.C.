@@ -48,6 +48,26 @@ function flowerM(p,x,y,z,s,c){ const g=group(p,x,y,z); for(let j=0;j<5;j++){ con
 function box(g,c,x,y,z,w,h,d){ return oval(g,c,x,y,z,1,1,1,new THREE.BoxGeometry(w,h,d)); }
 function cyl(g,c,x,y,z,r,h){ return oval(g,c,x,y,z,1,1,1,new THREE.CylinderGeometry(r,r,h,28)); }
 function ring(g,c,x,y,z,r,w){ return oval(g,c,x,y,z,1,1,1,new THREE.TorusGeometry(r,w,8,32)); }
+// 舞台後側留出退步和蹲下的空間，前方只留要摘的那朵。
+export function flowerBed(parent,planted=true){
+  const bed=group(parent);
+  for(const [x,z,h,c] of [[.18,-.26,.08,0xffdd77],[.29,-.34,.107,0xff98b3],[.4,-.255,.07,0xfff4da],[.52,-.305,.093,0xffd95a],[.61,-.21,.082,0xffaac6],[.65,-.107,.066,0xfff1d4]]){
+    const f=group(bed,x,0,z);
+    cyl(f,0x51884d,0,h/2,0,.003,h);
+    oval(f,0x83bb55,.011,.032,0,.018,.006,.008).rotation.z=.6;
+    flowerM(f,0,h,0,h*.19,c).rotation.x=-.65;
+  }
+  if(planted){
+    const pick=group(bed,.475,.043,.144);
+    pick.rotation.z=-.36;
+    addStem(pick);
+  }
+  bed.traverse(o=>{o.userData.noRay=true;});
+  return bed;
+}
+function addStem(stem){
+  cyl(stem,0x468449,0,.008,0,.004,.104); flowerM(stem,0,.064,0,.023,0xff7798); oval(stem,0x79b649,.012,.02,0,.02,.008,.006).rotation.z=.5;
+}
 const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
 
 /* 兩個人共用的狀態 */
@@ -59,7 +79,7 @@ function buildProps(root){
   const st=group(root), bub=group(st), bloom=group(st), tiles=group(st);
   const wand=group(bub); const shaft=cyl(wand,0xff9354,0,.027,0,.005,.06); const hoop=ring(wand,0xf89b47,0,.078,0,.023,.004);
   const allBubbles=Array.from({length:13},(_,i)=>{ const g=group(bub); oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xbcbfff][i%3],transparent:true,opacity:.42,depthWrite:false}),0,0,0,.038); oval(g,0xffffff,-.014,.019,.027,.008,.004,.004); return g; });
-  const stem=group(bloom); cyl(stem,0x468449,0,.008,0,.004,.104); flowerM(stem,0,.064,0,.023,0xff765c); oval(stem,0x79b649,.012,.02,0,.02,.008,.006).rotation.z=.5;
+  const stem=group(bloom); addStem(stem);
   const squares=Array.from({length:6},(_,i)=>{ const x=.17+(i%2?.034:-.034), z=-.45+i*.18; const tile=box(tiles,[0xffae76,0xfde49a,0x8cd2cd][i%3],x,.004,z,.168,.007,.168);
     for(let j=0;j<=i;j++) oval(tiles,0xfff7e2,x+(j%3-1)*.036,.009,z+(Math.floor(j/3)-.5)*.044,.011,.002,.011); return tile; });
   const easel=makePlazaEasel(st);
@@ -243,6 +263,8 @@ export function installPair(out,ctx){
       const o=root.worldToLocal(mid.sub(cm)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
       for(const p of [M,A]) p.startW={world:p.out.obj.getWorldPosition(V())}; stageAct=act;
       for(const b of props.bursts)b.visible=false;
+      if(act==='flower'&&!st.flowerPlot) props.previewBed??=flowerBed(props.bloom,false);
+      if(props.previewBed)props.previewBed.visible=!st.flowerPlot;
       for(const b of props.allBubbles.slice(9))b.visible=false;
       if(act==='bubbleDuo'){
         for(const b of props.allBubbles)b.userData.flight=null;
@@ -260,6 +282,7 @@ export function installPair(out,ctx){
         const md=stage.worldToLocal(mw.clone().add(aw).multiplyScalar(.5));
         props.walk={th0:Math.atan2(md.z,md.x),R0:Math.hypot(md.x,md.z),Rw:rim?Math.hypot(rim.x-c.x,rim.z-c.z):Math.hypot(md.x,md.z),yaw:[yw(P.mayor.obj),yw(P.avery.obj)]}; } }
     for(const p of [M,A]) p.blend=ease(0,.4,t);
+    if(mode===3&&st.flowerPlot)st.flowerPlot.children.at(-1).scale.setScalar(0);
     pose(mode,t,dt,M,A);
     for(const p of [M,A]){ if(p.off&&mode>=5&&mode<=8) p.obj.position.add(p.off);
       /* 12-19：要挪過去的（例如牽起手要靠近一點）不要整個人平移，邊挪邊踏一步 */
