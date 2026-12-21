@@ -8,6 +8,7 @@
    ③ 噴泉許願：硬幣丟進場景本來的噴泉（路線檔給落點），測試頁自己畫的小噴泉不搬。
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
+import { dialogue } from './vip_emotion.js';
 import { makePlazaEasel } from './vip_paint_plaza.js?v=pp4';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫八大行星
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
@@ -252,7 +253,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,...(mode===15&&!avery?{planetGaze:ease(19.47,19.86,t)-ease(21.03,21.38,t)}:{}),face:mode===11?plazaFace(t,avery):mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?songFace(t,mode-13===j):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,...(mode===15&&!avery?{planetGaze:ease(19.47,19.86,t)-ease(21.03,21.38,t)}:{}),face:mode===11?plazaFace(t,avery):mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?songFace(t,mode-13===j):mode===16?picnicSocial(t,j).face:k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -328,6 +329,30 @@ function plazaFace(t,avery){
   if(avery&&t>=20.13&&t<21.92)return 'laugh';
   if(t>=21.33&&t<24.45||avery&&((t>4.2&&t<5.7)||(t>10.8&&t<12.1)||(t>16.5&&t<17.9)))return 'smile';
   return 'normal';
+}
+// 沿用既有聊天嘴形；兩人輪流說話，吃東西及喝水時不說話。
+const picnicTalk=[
+  [[6.18,7.34],[9.33,9.84],[11.54,12.04],[13.75,14.55],[16.02,16.78],[22.58,23.08],[24,25.1],[26.36,26.96],[30.55,31.15]],
+  [[7.35,8.45],[10.18,10.72],[12.4,12.89],[14.6,15.22],[16.8,17.48],[23.13,23.85],[25.18,26.3],[31.2,32.65]]
+];
+function picnicSocial(t,j){
+  const u=t-j*.55, c=t-j*.86-6.68;
+  const inSpan=(x,a,b)=>x>=a&&x<b, window=(a,b)=>ease(a,a+.15,t)-ease(b-.15,b,t);
+  const cookie=[1,3.2,5.4].some(a=>inSpan(c,a,a+1.62));
+  const sandwich=[[17,18.94],[19.1,20.88],[20.97,22.52]].some(([a,b])=>inSpan(u,a,b));
+  const sip=inSpan(u,27.13,30.48), busy=cookie||sandwich||sip;
+  const own=picnicTalk[j].find(([a,b])=>inSpan(t,a,b));
+  const other=picnicTalk[1-j].find(([a,b])=>inSpan(t,a,b));
+  const laughStart=j?38.55:38.28, laughEnd=j?40.02:39.94;
+  const laugh=inSpan(t,laughStart,laughEnd)||inSpan(t,j?32.85:32.72,33.55);
+  const laughing=window(laughStart,laughEnd)+window(j?32.85:32.72,33.55);
+  const talk=own&&!busy?window(...own):0, listen=other&&!busy?window(...other):0;
+  let face='normal';
+  if(laugh&&!busy)face='laugh';
+  else if(own&&!busy)face=dialogue((j?3.22:.7)+Math.min(1.7,t-own[0]),!!j,false).face;
+  else if(busy)face=!sip&&sin(22*t+j)>.55?'sayA':'normal';
+  else if(other||inSpan(t,4.6,6.18)||inSpan(t,33.55,34.1)||inSpan(t,40,43.8)||inSpan(t,44.4,45.7))face='smile';
+  return {face,talk,listen,laughing};
 }
 function hopFace(t,avery){
   if(avery&&t>=10.45&&t<12.04)return 'proudSmile';
@@ -774,7 +799,7 @@ function pose(mode,t,dt,M,A){
       p.r.legs.forEach((l,i)=>{ l.rotation.x=(i?-1:1)*stride*.44; p.r.rigs[i].arm.rotation.x=(i?1:-1)*stride*.34; });
       if(t<1.4||t>=44.4) jump(p,t<1.4?0:44.4);
       if(s>0) sitG(p,s);
-      const u=t-j*.19, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
+      const u=t-j*.55, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
       const nod=a=>.25*sin(PI*F(a,a+.68))+.125*sin(PI*F(a+.67,a+1.22));
       const head=p.r.head, body=p.r.body;
       const sway=.066*sin(2.75*t+j*.48)*s;
@@ -783,14 +808,21 @@ function pose(mode,t,dt,M,A){
       const follow=W(33.65,35.4,41.46,42.25);
       head.rotation.y+=follow*((j?.09:.42)-.86*(1-E(33.78,35.4))+.76*E(39.4,41.48));
       head.rotation.x+=follow*(.34*W(34.21,35.53,39.4,41.36)-.12);
-      if(!j){ const laugh=W(38.28,38.59,39.51,39.94);
-        head.rotation.z+=.12*laugh; head.rotation.x-=.37*laugh; head.rotation.y-=.26*laugh;
-        body.position.y+=.015*laugh*(1-cos(12*(t-38.28))); }
-      if(t>5&&t<15.52) eat(p,u-6.68,cookies[j]); else cookies[j].scale.setScalar(.001);
+      const social=picnicSocial(t,j), chat=Math.max(social.talk,social.listen), laugh=social.laughing;
+      // 不轉到完全側面；正在咬或喝時 chat 為零，保留原來的接觸姿勢。
+      head.rotation.y+=(d*.45-head.rotation.y)*chat;
+      head.rotation.x+=.045*social.talk*sin(8*t+j)+.065*social.listen*sin(6*t+j);
+      body.rotation.x=.035*chat;
+      head.rotation.y+=(d*.45-head.rotation.y)*laugh*.75;
+      head.rotation.x-=.16*laugh; head.rotation.z+=d*.055*laugh;
+      body.position.y+=.008*laugh*(1-cos(12*t+j*1.7));
+      if(j&&t>=32.85&&t<33.7)p.out.reaction('flower',t-32.85);
+      if(!j&&t>=38.55&&t<39.9)p.out.reaction('laugh',t-38.55);
+      if(t>5&&t<15.52) eat(p,t-j*.86-6.68,cookies[j]); else cookies[j].scale.setScalar(.001);
       cookies[j].visible=t>5&&t<15.52;
       const food=sandwiches[j], pick=F(15.92,16.86), lift=L(17,17.82,18.27,18.94)+L(19.1,19.85,20.25,20.88)+L(20.97,21.58,21.94,22.52);
       const lean=L(15.34,15.99,16.11,16.83);
-      body.rotation.x=.38*lean;
+      body.rotation.x=.38*lean+.035*chat;
       head.rotation.x+=.21*lean+.16*lift+nod(22.52);
       if(u>15.31&&u<23.64) hand(p,j,d*(.148-.087*lift),.348-.066*lean+.144*lift,.157+.035*lift,L(15.32,15.96,22.18,23.48));
       food.position.copy(food.userData.home);
