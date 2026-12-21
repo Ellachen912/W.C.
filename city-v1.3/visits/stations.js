@@ -100,11 +100,11 @@ function groupsFor(t,lv){
    餵鳥、草裙舞、揮棒在上面 groupsFor 裡（照原本）；節慶動作在各建築自己的路線檔。分類查 vip_plan.js 的 ACT_POOL。 */
 const PLACE={
   /* 12-19 19:16 家長：唱歌是一般動作 → 一般動作每個有站點的區塊都放，不用等家長決定地點 */
-  plaza:['flower','jupiter','hop','paintPlaza','singMayor','singAvery','stationChat','bubbleDuo'],
-  hall:['flower','jupiter','singMayor','singAvery','stationChat','bubbleDuo'],
-  mayor:['singMayor','singAvery','stationChat','bubbleDuo','picnic'],
+  plaza:['jupiter','hop','paintPlaza','singMayor','singAvery','stationChat','bubbleDuo'],
+  hall:['jupiter','singMayor','singAvery','stationChat','bubbleDuo'],
+  mayor:['flower','singMayor','singAvery','stationChat','bubbleDuo','picnic'],
   art:['paintPlanets'],
-  park:['picnic'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
+  park:['flower','picnic'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
     // 12-18 08:15 加：牽手繞廣場散步（特殊）
     // 市民廣場（12-18 07:58）：一般 餵鳥、吹泡泡、撿花、木星旅行；特殊 草裙舞、揮棒、跳格子、畫市民廣場
 };
@@ -112,6 +112,12 @@ const PLACE={
 const PLACE_LV={picnic:{mayor:[1,2,3,4,5],park:[1,2]}};   // 12-19 20:04 家長：市長的家 Lv1～5 都放
 /* 動作自己的位置（舞台中心，沒寫＝用站點）。12-19 20:04 家長：市長的家的草地野餐都在左邊草地。
    Lv1、Lv2 的站點在右邊草地 → 野餐另外放在左邊（和右邊對稱）；Lv3～5 的站點本來就在左邊。可以用網址 ?pk=x,z 暫時試位置。 */
+export function flowerSpot(type,lv){
+  if(!station(type,lv))return null;
+  if(type==='park')return {at:[1.12,2.3],go:[[.3,3]]};
+  if(type==='mayor')return lv<3?{at:[1.32,2.35],go:[[.7,3.1]]}:{at:[-1.64,2.72],go:[[-.68,3.24],[-1.25,3.02]]};
+  return null;
+}
 const SPOT={picnic:{mayor:{1:{at:[-1.585,2.38],go:[[-.7,3.1]]},2:{at:[-1.585,2.38],go:[[-.7,3.1]]},
   5:{at:[-1.235,2.79],go:[[-.6,3.25]]}}}};   // Lv5 空間很擠：往左、往裡面挪，墊子不壓到前面人行道、噴泉、石板步道、下午茶地磚（12-19 20:04 拍照量過）
 const spotTry=()=>{ try{ const q=new URLSearchParams(location.search).get('pk'); return q?q.split(',').map(Number):null; }catch(e){ return null; } };
@@ -125,10 +131,10 @@ function placed(t,lv,st){
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
       stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
   for(const act of PLACE[t]||[]){ if(PLACE_LV[act]&&!(PLACE_LV[act][t]||[]).includes(lv)) continue;
-    const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, duration=act==='stationChat'?CHAT_SECONDS:PAIR_DUR[act], s0=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:pairStart(act), SP=SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
+    const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, duration=act==='stationChat'?CHAT_SECONDS:PAIR_DUR[act], s0=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:pairStart(act), SP=act==='flower'?flowerSpot(t,lv):SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
     out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[duration,duration],
-      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,[pt(q)[0]+en[0],pt(q)[1]+en[1]]],sec:[duration,duration]}))};
+      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,...(act==='flower'&&q===s0.a?[[C[0]+.25,C[1]+.28],[C[0]+.25,C[1]]]:[[pt(q)[0]+en[0],pt(q)[1]+en[1]]])],sec:[duration,duration]}))};
   }
   return out;
 }
@@ -140,7 +146,7 @@ function pairTests(t,lv,st){
   const out={}, test=(_,stay,sec)=>({who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,in:[],out:[],sec:[sec,sec],stay});
   if(t==='mayor'||t==='hall'||t==='plaza'){   // 測試組（只能用 ?vipgo=t_動作名 叫出來）
     const C=[st.A[0]+D/2,st.A[1]];
-    for(const act of ['bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand']){
+    for(const act of ['bubbles','hop','smileEach','nodEach','swayEach','clapShort','takeHand']){
       const s0=pairStart(act), pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
       out['t_'+act]={...test(['hop'].includes(act)?'special':'general',[
         {at:pt(s0.m),act,face:fc(s0.m),go:[...(st.goA||[]),[pt(s0.m)[0],pt(s0.m)[1]+.25]],sec:[PAIR_DUR[act],PAIR_DUR[act]]},
