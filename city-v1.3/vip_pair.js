@@ -13,13 +13,13 @@ import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫�
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:20,wish:13,flower:16,hop:19,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
+const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:20,wish:13,flower:16,hop:16,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
   singMayor:14,singAvery:14,paintPlanets:26,picnic:46.5,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
-   撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 1.5 倍（每跳 1.5→1 秒）、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.25 倍（26→20.8 秒，家長要畫畫稍微慢一點）；
+   撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 16 秒、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.25 倍（26→20.8 秒，家長要畫畫稍微慢一點）；
    噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（坐著吃，20→16 秒）；接續動作 3～4 秒不變。 */
-export const PAIR_SPEED={flower:1.5,hop:1.5,jupiter:1.5,paintPlaza:1.25,wish:1.25,benchSnack:1.25,paintPlanets:1.25};   // 12-19 畫八大行星和畫市民廣場一樣 1.25 倍   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
+export const PAIR_SPEED={flower:1.5,hop:1,jupiter:1.5,paintPlaza:1.25,wish:1.25,benchSnack:1.25,paintPlanets:1.25};   // 12-19 畫八大行星和畫市民廣場一樣 1.25 倍   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
 export const PAIR_DUR=Object.fromEntries(Object.entries(RAW_DUR).map(([k,v])=>[k,+(v/(PAIR_SPEED[k]||1)).toFixed(1)]));   // 遊戲裡實際的秒數（排程用）
 export const BENCH_SNACK_SEC=+(1.9+15.52/PAIR_SPEED.benchSnack).toFixed(1);   // 12-18：爬上椅子 1.8 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
 export const READ_SEC=+(1.9+11.52).toFixed(1);   // 12-19 一起看書：坐好後幾秒起身（測試頁 2.2 秒坐好、13.72 秒開始起身）＋坐下
@@ -80,8 +80,8 @@ function buildProps(root){
   const wand=group(bub); const shaft=cyl(wand,0xff9354,0,.027,0,.005,.06); const hoop=ring(wand,0xf89b47,0,.078,0,.023,.004);
   const allBubbles=Array.from({length:13},(_,i)=>{ const g=group(bub); oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xbcbfff][i%3],transparent:true,opacity:.42,depthWrite:false}),0,0,0,.038); oval(g,0xffffff,-.014,.019,.027,.008,.004,.004); return g; });
   const stem=group(bloom); addStem(stem);
-  const squares=Array.from({length:6},(_,i)=>{ const x=.17+(i%2?.034:-.034), z=-.45+i*.18; const tile=box(tiles,[0xffae76,0xfde49a,0x8cd2cd][i%3],x,.004,z,.168,.007,.168);
-    for(let j=0;j<=i;j++) oval(tiles,0xfff7e2,x+(j%3-1)*.036,.009,z+(Math.floor(j/3)-.5)*.044,.011,.002,.011); return tile; });
+  const squares=Array.from({length:6},(_,i)=>{ const x=.17+(i%2?.034:-.034), z=-.45+i*.18; const cell=group(tiles,x,0,z); box(cell,[0xffae76,0xfde49a,0x8cd2cd][i%3],0,.004,0,.168,.007,.168);
+    for(let j=0;j<=i;j++) oval(cell,0xfff7e2,(j%3-1)*.036,.009,(Math.floor(j/3)-.5)*.044,.011,.002,.011); return cell; });
   const easel=makePlazaEasel(st);
   /* 12-19 唱歌：麥克風和飄起來的音符（草地音樂會原樣；[0] 市長唱、[1] Avery 唱） */
   const songs=[0,1].map(j=>{ const g=group(st), mic=group(g); cyl(mic,0x283959,0,0,0,.012,.069); cyl(mic,j?0xe9624a:0x247e90,0,.023,0,.013,.018);
@@ -252,7 +252,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,face:mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)&&mode-13===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,face:mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)&&mode-13===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -306,6 +306,11 @@ const BUBBLE_POPS=[{i:1,t:4.9,p:[-.03,.355,.22],yaw:.6},{i:3,t:6.9,p:[-.38,.375,
 export function popFace(t){ return BUBBLE_POPS.some(q=>t>q.t-.12&&t<q.t+.9); }
 
 /* ---------- 測試頁 frame() 的 case 0、3、4、5～9（舞台動作），兩個人一起擺 ---------- */
+function hopFace(t,avery){
+  if(avery&&t>=10.45&&t<12.04)return 'proudSmile';
+  if(t>(avery?12.38:12.02)&&t<(avery?14.09:13.87))return 'laugh';
+  return t>.15&&t<15.75?'smile':'normal';
+}
 function duoFace(t,a){
   if(a&&((t>1.92&&t<5)||(t>10.62&&t<13)))return 'blow';
   if((a&&t>7.96&&t<9.51)||t>(a?18:18.36)&&t<19.73)return 'laugh';
@@ -387,7 +392,7 @@ function fly(t,origin,forward,M,palm){
 }
 
 function pose(mode,t,dt,M,A){
-  const D=[15,20,13,16,19,3,3,3.6,3,4,21,26,50,14,14,26,46.5,16,20][mode];
+  const D=[15,20,13,16,16,3,3,3.6,3,4,21,26,50,14,14,26,46.5,16,20][mode];
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
@@ -548,20 +553,43 @@ function pose(mode,t,dt,M,A){
     stem.scale.setScalar(Math.max(.001,1-E(14.83,15.56)));
     if(t>10.83&&t<13.1)M.out.reaction('flower',(t-10.83)/1.5);
     break; }
-  case 4:{   /* 跳格子。12-19 16:31 家長加：跳到最後一格後轉身，再一格一格跳回來，才算做完 */
-    const go=5*THREE.MathUtils.clamp((t-1.4)/7.6,0,1), bk=5*THREE.MathUtils.clamp((t-9.8)/7.6,0,1), u=go-bk;
-    const f=t<9.8?go:bk, n=Math.floor(f), v=f-n, air=f>0&&f<5?4*v*(1-v):0, up=W(.4,1.4,17.4,18.2);
-    A.obj.position.set(.17-.034*cos(PI*u),.01+.09*air,-.45+.18*u); A.obj.rotation.y=PI*(E(9.05,9.75)-E(17.3,17.9));   // 跳回起點後轉回原來的方向
-    A.r.legs[1].rotation.x=-.38*up; A.r.knees[1].rotation.x=1.44*up; A.r.head.rotation.x=.26*up;
-    for(const i of [0,1]) hand(A,i,(i?-1:1)*.309,.442+.08*air,.03,up);
-    if(t>17.8) clap(A,t*9); clap(M,9*t);
-    /* 12-19 16:57 家長：Avery 跳回去時，市長要「轉身體」跟著往回看，不要只轉頭（頭轉一百八十度像死人）。
-       做法：算 Avery 在市長的哪個方向；身體轉 75%（慢一點跟上），頭只補剩下的 25%，頭最多轉約 0.4。 */
-    { const av=tt=>{ const g=5*THREE.MathUtils.clamp((tt-1.4)/7.6,0,1)-5*THREE.MathUtils.clamp((tt-9.8)/7.6,0,1); return [.17-.034*cos(PI*g),-.45+.18*g]; };
-      const tr=tt=>{ const q=av(tt); return Math.atan2(q[0]-M.obj.position.x,q[1]-M.obj.position.z); };
-      const on=E(.2,1.3), body=tr(t-.35), head=tr(t);
-      M.obj.rotation.y=1.12+(.75*(body-1.12))*on;
-      M.r.head.rotation.y=THREE.MathUtils.clamp(head-M.obj.rotation.y,-.42,.42)*on; } const cur=Math.round(u); squares.forEach((s,i)=>s.scale.y=i===cur?1.7:1);
+  case 4:{
+    // 同跳落地後從起點鋪開，最後起跳時從遠端收回。
+    const start=.32, finish=14.24, land=start+.99;
+    const route=tt=>5*THREE.MathUtils.clamp((tt-2)/4.45,0,1)-5*THREE.MathUtils.clamp((tt-7)/2.9,0,1);
+    const u=route(t), v=u-Math.floor(u), air=4*v*(1-v);
+    const active=W(1.83,2.26,9.65,10.11), proud=W(10.26,10.69,11.8,12.2);
+    squares.forEach((s,i)=>{
+      const a=land+i*.092,b=finish+.32+(5-i)*.084;
+      const size=W(a,a+.19,b,b+.18);
+      s.visible=size>.0001;
+      s.scale.setScalar(Math.max(.0001,size));
+    });
+    const x=q=>.17-.034*cos(PI*q), z=q=>-.45+.18*q;
+    A.obj.position.set(x(u),.01*squares[0].scale.x+.096*air,z(u));
+    const greet=W(0,.31,.85,1.68), share=W(11.88,12.54,13.9,14.87);
+    A.obj.rotation.y=PI*(E(6.45,7)-E(9.9,10.46))-.62*(greet+share);
+    A.r.head.rotation.y=-.34*(greet+share);
+    A.r.head.rotation.x=.21*active-.10*proud-.07*share;
+    const single=.5*(1-cos(PI*u))*active;
+    for(const i of [0,1]){
+      const lift=(i===1?single:0)+.16*air;
+      A.r.legs[i].rotation.x=-.4*lift;
+      A.r.knees[i].rotation.x=1.36*lift;
+      A.r.ankles[i].rotation.x=-.36*lift;
+      if(active)hand(A,i,(i?-1:1)*.309,.41+.08*air,.03,active);
+    }
+    const track=tt=>Math.atan2(x(route(tt))+.188,z(route(tt)));
+    const on=W(0,.34,14,15.87);
+    M.obj.rotation.y=1.12+.8*(track(t-.16)-1.12)*on;
+    M.r.head.rotation.y=THREE.MathUtils.clamp(track(t)-M.obj.rotation.y,-.42,.42)*on;
+    M.r.head.rotation.x=.14*on-.2*share;
+    const cheer=W(1.74,2.12,10.09,10.53);
+    if(cheer)for(const i of [0,1])hand(M,i,(i?-1:1)*(.03+.082*(1+cos(9*t))),.445,.152,cheer);
+    if(t>=start&&t<start+1.38||t>=finish&&t<finish+1.38){
+      for(const p of [M,A])jump(p,t<finish?start:finish);
+    }
+    if(proud)A.out.reaction('star',t-10.48);
     break; }
   case 10:{   /* 木星旅行（草地音樂會 mode 6）：原本繞市長的木星飛到掌心、去繞 Avery、再回軌道。
               遊戲版：起點、終點接的是遊戲裡木星原本的軌道（同一個角度、同樣每秒 2.1），光尾用遊戲原本的光尾。 */
