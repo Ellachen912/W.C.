@@ -1,3 +1,4 @@
+import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=xmasSwing1';
 import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
    1. 誰去哪裡：照人物表（WORK、FREE），有路線檔（visits/建築代號.js）的建築才會去。
@@ -40,7 +41,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallbench2':t==='plaza'?'lanternPool2':t==='mayor'?'yard1220e':t==='temple'?'plz1':t==='park'?'birdsGen2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'hallbench2':t==='plaza'?'lanternPool2':t==='mayor'?'yardXmasSwing1':t==='temple'?'plz1':t==='park'?'birdsGen2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -396,6 +397,7 @@ export function createVisits(o){
       dogHost(m,gn,vm,va); applyPair(m,a,c,vm,va); return gn; }
     return false; }
   function applyPair(m,a,c,vm,va){ const {p}=c;
+      if(c.G.xmasSwing) vm.xmasSwingClock=va.xmasSwingClock={t:0,mountWait:0};
       if(vm.gname==='v_stationChat') vm.dialog=va.dialog={funny:Math.random()<.5};
       a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
       for(const w of [m,a]){ w.hold=0; w.wave=0; w.st=null; } m._lastPair=p; m._lastKey=c.key; m._recent=[c.key,...(m._recent||[])].slice(0,3); noteSeen(c.key); noteChain(m,p); if(!m._done||m._done.pid!==p) m._done={pid:p,keys:new Set()}; if(c.G.family==='dog'){ m._done.dogN=(m._done.dogN||0)+1; if(m._done.dogN>=3) m._done.keys.add(p+':family:dog'); } else m._done.keys.add(c.G.family?p+':family:'+c.G.family:c.key); }
@@ -522,6 +524,18 @@ export function createVisits(o){
         if(on&&v.swingLocal){ o3.position.copy(h.localToWorld(v.swingLocal.clone())); o3.quaternion.copy(h.getWorldQuaternion(new THREE.Quaternion()).multiply(v.swingQ)); }
         else { o3.rotation.x=0; o3.rotation.z=0; }
       } else if(v.swing){ o3.rotation.x=0; o3.rotation.z=0; }
+      // 聖誕鞦韆：兩位均坐穩、與椅面黏合後才開始。只由市長推進共用時鐘。
+      const christmasSwing=v.G.xmasSwing&&v.xmasSwingClock&&!v.xmasSwingClock.abort&&activeFestival()==='xmas';
+      if(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock){
+        const clock=v.xmasSwingClock, other=mate2.vis;
+        if(P.mayor&&other.phase==='stay'&&(!v.swingLocal||!other.swingLocal)){clock.mountWait+=dt;if(clock.mountWait>12){clock.abort=true;v.left=other.left=0;}}
+        if(!clock.abort&&v.swingLocal&&other.swingLocal&&!v.standing&&!other.standing&&!v.swingStop&&!other.swingStop&&!weatherExit){
+          if(P.mayor)clock.t=Math.min(XMAS_SWING_SECONDS,clock.t+dt);
+          ex.xmasSwing=clock.t;ex.act='chat';
+          if(clock.t>=5&&clock.t<23||clock.t>=35&&clock.t<37)ex.look=mate2.P.obj.position;
+        }
+        if(!clock.abort&&!weatherExit&&!v.swingStop&&!v.standing)v.left=Math.max(0,XMAS_SWING_SECONDS-clock.t);
+      }
       /* 同一桌兩個人：聊天 */
       const mate=sit&&v.st&&v.st.pair&&active().find(x=>x!==w&&x.vis.pid===v.pid&&x.vis.phase==='stay'&&x.vis.st&&x.vis.st.pair===v.st.pair);
       if(mate&&!v.standing&&!v.st?.treat&&!mate.vis.st?.treat){ const both=(k>=1||!sit)&&(!mate.vis.act||mate.vis.act!=='sit'||(mate.P.sitK!=null?mate.P.sitK:1)>=1);
@@ -584,7 +598,7 @@ export function createVisits(o){
         if(P.bowBody)P.bowBody.rotation.x=lantern.pitch;
         if(lantern.hold)for(const hand of [-1,1])P.holdHand?.(hand,lantern.grip(hand),lantern.hold);
       }
-      if(!waitMate&&!waitGuest) v.left-=dt;
+      if(!waitMate&&!waitGuest&&!(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock&&!weatherExit)) v.left-=dt;
       if(sit&&!v.standing&&v.left<=0){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; } }
       if(v.standing&&k<=0||!sit&&(v.left<=0||weatherExit))goOut(w);
       return; }

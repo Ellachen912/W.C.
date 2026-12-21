@@ -42,10 +42,10 @@ function icon(kind){
 }
 export function reactions(head,avery){
  let sprites=[];
- return function(kind,t){
+ return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=star?5:planet||yummy||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const life=star?1.42:1.22,u=t-i*(star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){

@@ -3,6 +3,7 @@
    新增：在下面 LIVE 加一行（組名＝visits/*.js 裡的 groups 名稱）。 */
 const LIVE=[
   {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
+  {k:'xmasSwing',label:'聖誕盪鞦韆・接雪花',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['xmas']},
   {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','xmas','cny','lantern']},
   {k:'scope',label:'望遠鏡',go:'yardScope',t:'mayor',lv:[5],fest:['none','cny','lantern']},
   {k:'dog',label:'跟小狗玩',go:'dogPlay',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
