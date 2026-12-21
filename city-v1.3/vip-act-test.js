@@ -14,7 +14,7 @@ import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
-import { V6_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS } from './vip_v6.js?v=v6d';
+import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
@@ -40,7 +40,7 @@ const ACTS={
   jupiter:    {label:'木星旅行',kind:'一般',who:'雙人',...pair('jupiter')},
   singMayor:  {label:'市長唱歌',kind:'一般',who:'雙人',...pair('singMayor')},
   singAvery:  {label:'Avery 唱歌',kind:'一般',who:'雙人',...pair('singAvery')},
-  hula:       {label:'草裙舞',kind:'特殊',who:'雙人',...two('hula','hula',V6_SECONDS)},
+  hula:       {label:'草裙舞',kind:'特殊',who:'雙人',...two('hula','hula',HULA_SECONDS)},
   hop:        {label:'跳格子',kind:'特殊',who:'雙人',...pair('hop')},
   paintPlaza: {label:'畫市民廣場',kind:'特殊',who:'雙人',...pair('paintPlaza')},
   paintPlanets:{label:'畫八大行星',kind:'特殊',who:'雙人',...pair('paintPlanets')},

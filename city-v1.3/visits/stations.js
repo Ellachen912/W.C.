@@ -67,7 +67,7 @@ function pick(st,solo){
 }
 const BAT_SEC=[18.4,18.4];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
 /* 單人動作的秒數：揮棒 18.4、餵鳥 17（vip_v6.js）；舞台動作照 PAIR_DUR；其他 12 */
-const SOLO_SEC={batSwing:BAT_SEC,feedBird:[17,17],pretendPitch:[20,20]};   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
+const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[17,17],pretendPitch:[20,20]};   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
 const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
 /* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
 const SOLO_PLACE={};

@@ -17,6 +17,7 @@ const clampN=THREE.MathUtils.clamp;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 const yawOf=o=>new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
 export const V6_SECONDS=12;
+export const HULA_SECONDS=38;
 export const PITCH_SECONDS=20;
 /* 12-19 16:31 家長：餵鳥加長——小鳥吃完先飛到 Avery 眼前偏前上方、繞三圈，再飛走，Avery 揮手說拜拜（原本 12 秒） */
 export const FEED_SECONDS=17;
@@ -396,8 +397,8 @@ export function installV6(out,ctx){
     if(mode===0&&!bird) buildBird();
     if(mode>=1&&mode<=2&&!hula) buildHula();
     const E=(a,b)=>ease(a,b,t), dance=mode===1||mode===2;
-    const active=dance?E(1.47,2.1)-E(9.18,9.64):E(.25,1.55)-E(10.35,11.8), open=E(.24,1.55)-(mode===0?E(8.5,9.3):E(10.32,11.68));   // 12-19 餵鳥：鳥 8.25 飛起來，手 8.5 就收（不維持餵鳥的手）
-    const q=(t-1)*PI*(mode===2?1.22:1.48), s=sin(q), c=cos(q), j=t<6?t:t-9.55, air=dance&&j>.53&&j<1.17?sin(PI*(j-.53)/.64):0;
+    const active=dance?E(1.47,2.1)-E(HULA_SECONDS-2.82,HULA_SECONDS-2.36):E(.25,1.55)-E(10.35,11.8), open=E(.24,1.55)-(mode===0?E(8.5,9.3):E(10.32,11.68));   // 12-19 餵鳥：鳥 8.25 飛起來，手 8.5 就收（不維持餵鳥的手）
+    const q=(t-1)*PI*(mode===2?1.22:1.48), s=sin(q), c=cos(q), j=t<6?t:t-(dance?HULA_SECONDS-2.45:9.55), air=dance&&j>.53&&j<1.17?sin(PI*(j-.53)/.64):0;
     const bend=dance?.46*(ease(.09,.41,j)-ease(.41,.57,j))+.32*(ease(1.1,1.23,j)-ease(1.23,1.46,j)):0;
     const b=bend+active*(mode?.35+.14*cos(2*q):0);
     inner.position.y=.085*air;     // 原本是 p.obj.position.y；遊戲裡 obj 的位置歸路線程式管，所以改移動 inner
@@ -406,11 +407,17 @@ export function installV6(out,ctx){
     body.position.x=.203*sin(sway)*cos(b); body.position.y-=.203*(1-cos(sway))*cos(b);
     legs.forEach((leg,i)=>{ leg.rotation.set(-b,0,-sway,'ZXY'); knees[i].rotation.set(2*b,0,0); ankles[i].rotation.set(-b,0,sway); });
     if(dress){ dress.scale.z=1; dress.morphTargetInfluences[0]=0; }
-    if(hula) changeClothes(dance&&t>=.85&&t<10.4);
+    if(hula) changeClothes(dance&&t>=.85&&t<HULA_SECONDS-1.6);
     if(bat) bat.visible=sparks.visible=false;
     if(mode===3){ baseball(t<9.32?t:t-BAT_LOOP); return; }   // 9.32 秒回到握棒姿勢後，再從 2.95 秒那一輪揮第二次，揮完照原本收棒
     h.rotation.set(mode?.065*c*active:.34*open, mode?.3*s*active:-.45*open, mode?-.14*s*active:.075*open);
     if(mode){
+      const turn=E(11,12)*(1-E(24,25)), yaw=2*PI*E(11,25);
+      inner.rotation.y=yaw;
+      for(const [i,l] of legs.entries()){
+        const step=Math.max(0,sin(q+(i?PI:0)))*turn;
+        l.rotation.x-=.32*step; knees[i].rotation.x+=.45*step; ankles[i].rotation.x-=.13*step;
+      }
       const {sk,fronds}=hula;
       sk.rotation.y=.26*c*active; sk.rotation.z=.12*s*active; fronds.forEach((l,i)=>l.rotation.x=-.57-.09*sin(q+i*.3)*active);
       for(let i=0;i<2;i++){ let d=i?-1:1, w=q+i*.55, y=mode===2?.48+.094*sin(w*.5):.45+.078*cos(w), x=.14*d+.135*sin(w), z=.163+.018*cos(w);
@@ -423,7 +430,7 @@ export function installV6(out,ctx){
     if(mitt)mitt.visible=false;
     inner.position.y=0;
     knees.forEach(k=>k.rotation.set(0,0,0)); ankles.forEach(a=>a.rotation.set(0,0,0)); rigs.forEach(r=>r.arm.rotation.set(0,0,0));   // 揮棒用旋轉量直接擺膝蓋、腳踝；手臂用 IK 擺，收尾時全部歸零，不留側歪
-    if(hula) changeClothes(false);
+    if(hula){ changeClothes(false); if(cur==='hula')inner.rotation.y=0; }
     if(bat) bat.visible=sparks.visible=false;
     if(bird) bird.visible=hand.visible=false;
     if(bag){ bag.visible=false; pour.forEach(g=>g.visible=false); inner.position.set(0,0,0); inner.rotation.y=0; body.rotation.set(0,0,0); legs.forEach(l=>l.rotation.x=0); }
@@ -436,7 +443,7 @@ export function installV6(out,ctx){
     const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
     if(act!==cur){ if(cur) end(); cur=act; el=0; }
     if(!act){ base(dt,st); return; }
-    el=Math.min(act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    el=Math.min(act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
     if(act==='pretendPitch'){
       const proud=el>=15&&el<18;
       base(dt,{...st,act:proud?'proudJoy':undefined,face:el>=12.5?'smile':undefined});
