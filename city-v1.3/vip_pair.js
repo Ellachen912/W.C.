@@ -252,7 +252,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,face:mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?songFace(t,mode-13===j):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,face:mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?songFace(t,mode-13===j):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -315,6 +315,12 @@ function songFace(t,lead){
   if((t>4.21&&t<4.46)||(t>7.74&&t<8.01))return 'normal';
   const pulse=sin((t-1.4)*PI*3.4+.32*sin(3*t));
   return pulse>-.12?'singOpen':'singSoft';
+}
+function planetFace(t,avery){
+  if(avery&&t>20.13&&t<22.26)return 'laugh';
+  if(!avery&&t>19.66&&t<21.24)return 'proudSmile';
+  if(t>21.33&&t<23.95||avery&&t>11.25&&t<12.25)return 'smile';
+  return 'normal';
 }
 function hopFace(t,avery){
   if(avery&&t>=10.45&&t<12.04)return 'proudSmile';
@@ -700,7 +706,7 @@ function pose(mode,t,dt,M,A){
   case 15:{   /* 12-19 畫八大行星：草地音樂會 mode 2 原樣（橫的畫布、畫八大行星；畫市民廣場是從這個改的） */
     const {stand,brush,paint,planets}=props.planetsEasel;
     stand.scale.setScalar(W(.57,.92,23.55,23.95));
-    const work=W(1.48,2.39,18.47,19.86), applause=W(19.48,19.93,21.53,21.96);
+    const work=W(1.48,2.39,18.47,19.86), applause=W(19.91,20.27,21.94,22.54);
     const q=Math.max(0,Math.min(8,(t-2.4)/2)), i=Math.min(7,Math.floor(q)), u=q-i;
     paint(q);
     const [x,y,r]=planets[i], next=planets[Math.min(7,i+1)], shift=ease(.84,1,u), radius=r*.78*ease(0,.85,u);
@@ -712,10 +718,16 @@ function pose(mode,t,dt,M,A){
     const back=E(18.47,19.86), step=.37*sin(4*PI*back);
     M.obj.position.y+=.012*Math.abs(step);
     M.r.legs[0].rotation.x=stride+step; M.r.legs[1].rotation.x=-stride-step;
-    const admire=W(19.05,19.8,22.35,22.98);
-    M.r.head.rotation.z=-.119*W(19.45,20.14,20.6,21.22);
-    M.r.head.rotation.y=.74*work+admire*(.57+.18*sin(3.22*(t-19.76))); A.r.head.rotation.y=-.43*k+.57*applause;
-    M.r.head.rotation.x=(.29-tip.y)*2*work+.31*sin(PI*E(20.43,21.36))+.19*sin(PI*E(21.47,22.32))-.046*admire;
+    const proud=W(19.12,19.75,21.05,21.56), share=W(21,21.68,22.47,23.24);
+    M.obj.rotation.y+=-.87*proud+.12*share;
+    M.r.head.rotation.y=.74*work+.22*share;
+    M.r.head.rotation.x=(.29-tip.y)*2*work-.094*proud+.12*share;
+    const lean=W(3.32,4.19,5.16,6.08)+W(9.94,10.75,12.02,12.9)+W(16,16.75,17.34,18.19);
+    A.r.body.rotation.x=.105*lean;
+    A.r.head.rotation.y=-.4*k-.07*work+.18*applause;
+    A.r.head.rotation.x=-.07*lean+.13*sin(PI*E(5.17,5.95))+.15*sin(PI*E(11.48,12.29))-.095*share;
+    if(q>=4&&q<5)M.out.reaction('jupiter',(q-4)*1.22);
+    if(t>=19.62&&t<21.22)M.out.reaction('star',t-19.62);
     const shoulder=world(M.r.rigs[0].arm), axis=tip.clone().sub(shoulder), dist=axis.length(); axis.normalize();
     const offset=V(0,-1,0).addScaledVector(axis,axis.y).normalize();
     const along=(dist*dist+.121**2-.119**2)/(2*dist);
