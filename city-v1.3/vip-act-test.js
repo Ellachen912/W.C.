@@ -35,7 +35,7 @@ const ACTS={
   bubbleDuo: {label:'一起玩泡泡',kind:'一般',who:'雙人',...pair('bubbleDuo')},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
-  flower:     {label:'撿花送市長',kind:'一般',who:'雙人',...pair('flower')},
+  flower:     {label:'摘花送市長',kind:'特殊',who:'雙人',...pair('flower')},
   jupiter:    {label:'木星旅行',kind:'一般',who:'雙人',...pair('jupiter')},
   singMayor:  {label:'市長唱歌',kind:'一般',who:'雙人',...pair('singMayor')},
   singAvery:  {label:'Avery 唱歌',kind:'一般',who:'雙人',...pair('singAvery')},
