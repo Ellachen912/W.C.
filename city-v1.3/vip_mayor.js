@@ -93,16 +93,7 @@ const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
 const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
 const HR=.23;
 const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
-// 市長臉型預覽：保留額頭、五官錨點和帽髮，讓下頰往兩側自然擴展、下巴收成圓方輪廓。
-const shapeHeadPoint=v=>{
- const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin);
- const jaw=smoothHead((-ny-.19)/.54);
- const lateral=smoothHead((Math.abs(v.x)/HR-.18)/.36);
- v.x*=1+.10*cheek+.12*chin+.29*jaw*lateral;
- v.z*=1+.04*cheek+.05*chin;
- v.y+=HR*.023*smoothHead((-ny-.65)/.35);
- return v;
-};
+const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
 const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
 for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
 hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
