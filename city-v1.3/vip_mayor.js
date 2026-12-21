@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController } from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=v6a';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
@@ -99,7 +99,7 @@ hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
 const P=(yaw,pitch,rad=HR)=>shapeHeadPoint(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad));
 function onHead(obj,yaw,pitch,rad=HR){ const p=P(yaw,pitch,rad); obj.position.copy(p); obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.clone().normalize()); face.add(obj); return obj; }
 const wrap=(m,rz=0)=>{ const g=new THREE.Group(), i=new THREE.Group(); i.add(m); i.rotation.z=rz; g.add(i); return g; };
-const eyes=[], eyeVariants=[];
+const eyes=[], eyeVariants=[],normalBrows=[];
 const eyeInk=new THREE.MeshBasicMaterial({color:'#302923'}), eyeWhite=new THREE.MeshBasicMaterial({color:'#fff9ec'}), eyeShine=new THREE.MeshBasicMaterial({color:'#ffffff'});
 // Curved patches projected onto the actual spherical face, rather than protruding eyeballs.
 function eyePatch(parent,yaw,pitch,rx,ry,dx,dy,mat,depth,shape='oval'){
@@ -122,9 +122,11 @@ for(const s of [-1,1]){
  const patch=(rx,ry,dx,dy,mat,d,shape)=>eyePatch(g,yaw,pitch,rx,ry,dx,dy,mat,d,shape);
  {const outer=new THREE.MeshBasicMaterial({color:'#49342e'}),iris=new THREE.MeshBasicMaterial({color:'#765342'}),inner=new THREE.MeshBasicMaterial({color:'#513b32'}),pupil=new THREE.MeshBasicMaterial({color:'#302629'});patch(.027,.033,0,0,outer,.0015,'round');patch(.0235,.029,0,0,iris,.0023,'round');patch(.019,.024,0,.001,inner,.0031,'round');patch(.014,.019,0,.002,pupil,.0039,'round');patch(.007,.009,-.009,.011,eyeShine,.0047);patch(.0025,.003,.010,-.014,new THREE.MeshBasicMaterial({color:'#b08a6e'}),.0047);}
  const lid=new THREE.Group();face.add(lid);eyePatch(lid,yaw,pitch,.024,.003,0,0,eyeInk,.002);
- eyeVariants.push({eye:g,lid});
+ // 沿臉部球面移動瞳孔與反光，保持眼框和眼皮的位置。
+ const gaze=g.children.slice(2,6);
+ eyeVariants.push({eye:g,lid,gaze});
   // 眉毛：細細彎彎的，往外微微下垂，看起來親切
-  const b=new THREE.Mesh(new THREE.TorusGeometry(.06,.0085,12,32,Math.PI*.36),M('#51403a',{roughness:.85})); b.rotation.z=Math.PI/2-Math.PI*.18; b.position.y=-.06; b.scale.z=.6; onHead(wrap(b,s*.1),s*.33,.19,HR*.995);
+  const b=new THREE.Mesh(new THREE.TorusGeometry(.06,.0085,12,32,Math.PI*.36),M('#51403a',{roughness:.85})); b.rotation.z=Math.PI/2-Math.PI*.18; b.position.y=-.06; b.scale.z=.6; normalBrows.push(onHead(wrap(b,s*.1),s*.33,.19,HR*.995));
   const blushCanvas=document.createElement('canvas');blushCanvas.width=blushCanvas.height=128;const ctx=blushCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,4,64,64,62);gradient.addColorStop(0,'rgba(231,122,105,0.36)');gradient.addColorStop(.5,'rgba(231,122,105,0.23)');gradient.addColorStop(1,'rgba(231,122,105,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);const tex=new THREE.CanvasTexture(blushCanvas);tex.colorSpace=THREE.SRGBColorSpace;const k=new THREE.Mesh(new THREE.PlaneGeometry(.087,.052),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));onHead(k,s*.58,-.22,HR*1.002);
   // 耳朵：貼在頭的兩側，立體的耳殼＋裡面的凹
   const ear=new THREE.Group(); ear.position.set(s*HR*1.0,-.035,-.004); ear.rotation.y=s*.28; face.add(ear);
@@ -277,10 +279,11 @@ const shades=new THREE.Group(); face.add(shades);
   if(countdown||newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
-  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
+  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
   const expressions=expressionController(setExpr);
+  const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows); let proudWeight=0;
   let T=0, blinkT=2;
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
@@ -296,7 +299,11 @@ const shades=new THREE.Group(); face.add(shades);
     armR.rotation.x=wave?-.5:sw*.5; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.18;
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
-    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid} of eyeVariants){ eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } };
+    proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
+    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid,gaze} of eyeVariants){
+      const down=Math.max(st.planetGaze||0,proudWeight);
+      for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
+      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:false,expressions,face,headwear,radius:HR});
   const animate=OUT.anim;

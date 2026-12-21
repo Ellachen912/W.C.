@@ -5,7 +5,26 @@ function icon(kind){
  const c=document.createElement('canvas');c.width=c.height=128;
  const g=c.getContext('2d');g.translate(64,64);
  function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- if(kind==='flower'){
+ if(kind==='jupiter'){
+  dot(0,0,58,'#fff5d9');dot(0,0,53,'#bd7952');
+  g.save();g.rotate(.14);g.beginPath();g.arc(0,0,49,0,2*Math.PI);g.clip();
+  g.fillStyle='#ffdfad';g.fillRect(-50,-50,100,100);
+  for(const [y,h,color] of [[-37,9,'#df9c62'],[-19,12,'#bd7243'],[3,6,'#e7a66d'],[15,12,'#c77e55'],[34,6,'#e6ad72']]){
+   g.fillStyle=color;g.fillRect(-50,y,100,h);
+  }
+  g.fillStyle='#b84932';g.beginPath();g.ellipse(14,20,14,8,0,0,2*Math.PI);g.fill();
+  g.restore();
+ }else if(kind==='yummy'){
+  // 家長確認的美味符號 2D 修正版；128px 共用貼圖，無外部圖片。
+  g.save();g.scale(128/180,128/180);g.translate(-90,-90);
+  dot(87,91,68,'#FFD344');
+  g.save();g.translate(87,91);g.rotate(-7*Math.PI/180);g.translate(-87,-91);
+  g.lineCap='round';g.strokeStyle='#51352B';g.lineWidth=6;
+  g.beginPath();g.moveTo(43,71);g.quadraticCurveTo(54,52,66,69);g.moveTo(100,69);g.quadraticCurveTo(112,50,124,66);g.stroke();
+  g.fillStyle='#EF615A';g.beginPath();g.moveTo(110,111);g.bezierCurveTo(116,100,113,78,124,77);g.bezierCurveTo(138,75,140,91,130,101);g.quadraticCurveTo(122,110,110,111);g.closePath();g.fill();
+  g.beginPath();g.moveTo(40,88);g.bezierCurveTo(59,128,116,136,139,85);g.stroke();g.restore();
+  g.strokeStyle='#EA9E38';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(151,35);g.lineTo(154,46);g.moveTo(165,49);g.lineTo(160,57);g.stroke();g.restore();
+ }else if(kind==='flower'){
   for(let i=0;i<5;i++){dot(0,-30,22,'#ff82ad');g.rotate(Math.PI*.4)}
   dot(0,0,17,'#ffda5b');
  }else if(kind==='star'){
@@ -24,17 +43,38 @@ function icon(kind){
 export function reactions(head,avery){
  let sprites=[];
  return function(kind,t){
-  for(const s of sprites)s.visible=false;
+  for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const count=kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
-   const u=t-i*.24;if(u<0||u>1.22)continue;
+   const life=star?1.42:1.22,u=t-i*(star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
-    head.add(s);sprites.push(s);
+    head.add(s);sprites[i]=s;
    }
    const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
-   s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(1.22-u)*5);
+   s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(life-u)*5);
+   if(star){
+    // 只增加得意星光；錯落分布在臉旁，不遮住眉眼。
+    const layout=[[-.34,.13,.115],[.34,.27,.10],[-.32,.35,.085],[.36,.055,.078],[.06,.43,.074]];
+    const [x,y,sz]=layout[i], mirror=avery?-1:1;
+    s.material.rotation=(i%2?1:-1)*.12;
+    s.position.set(mirror*x*(1+.05*u),y+.035*u,.10);
+    s.scale.setScalar(sz*(.88+.24*Math.sin(u*12+i*1.1)));
+    continue;
+   }
+   if(yummy){
+    s.material.rotation=0;
+    s.position.set(side*.33,.26+.06*u,.10);
+    s.scale.setScalar(.20*(.92+.08*Math.sin(u*8)));
+    continue;
+   }
+   if(planet){
+    s.material.rotation=0;
+    s.position.set(-.16,.365+.065*u,-.18);
+    s.scale.setScalar(.175*(1+.1*Math.sin(5*u)));
+    continue;
+   }
    s.material.rotation=side<0?Math.PI:0;
    s.position.set(side*(.32+.035*u),laugh?.02+.025*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
    s.scale.setScalar((laugh?.145:.109)*(1+.17*Math.sin(u*15)));

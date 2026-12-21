@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController } from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
@@ -68,12 +68,12 @@ hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
 const P=(yaw,pitch,rad=HR)=>shapeHeadPoint(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad));
 function onHead(obj,yaw,pitch,rad=HR){ const p=P(yaw,pitch,rad); obj.position.copy(p); obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.clone().normalize()); face.add(obj); return obj; }
 const wrap=(m,rz=0)=>{ const g=new THREE.Group(); g.add(m); g.rotation.z=rz; return g; };
-const eyes=[],normalLashes=[];
+const eyes=[],normalLashes=[],normalBrows=[];
 for(const s of [-1,1]){
   const e=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),M('#4b3430',{roughness:.76})); e.scale.set(.024,.034,.012); onHead(e,s*.33,-.02,HR*.995); eyes.push(e);
   for(const [c,p,sc] of [['#634638',[0,-.10,.75],[.69,.77,.26]],['#302629',[0,.02,.96],[.47,.59,.12]],['#fff9ef',[-.26,.32,1.02],[.19,.15,.10]]]){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:c}));m.position.set(...p);m.scale.set(...sc);e.add(m);}
   {const pts=[];for(let i=0;i<=16;i++){const t=i/16;pts.push(P(s*(.405+.10*t),.015+.055*t*t,HR+.006));}normalLashes.push(add(face,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.0035,8,false),mInk));}
-  {const pos=[],idx=[],N=48,K=8;for(let i=0;i<=N;i++){const t=i/N,x=(t-.5)*.054,cy=.009*Math.sin(Math.PI*t)-.001*t,w=.006*Math.pow(Math.sin(Math.PI*t),.48)*(1-.43*t);for(let j=0;j<=K;j++){const u=j/K*2-1;const p=P(s*.33+s*x/HR,.21+(cy+w*u)/HR,HR+.004+.0018*(1-u*u));pos.push(p.x,p.y,p.z);}}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(face,g,new THREE.MeshBasicMaterial({color:'#49352e',side:THREE.DoubleSide}));}
+  {const pos=[],idx=[],N=48,K=8;for(let i=0;i<=N;i++){const t=i/N,x=(t-.5)*.054,cy=.009*Math.sin(Math.PI*t)-.001*t,w=.006*Math.pow(Math.sin(Math.PI*t),.48)*(1-.43*t);for(let j=0;j<=K;j++){const u=j/K*2-1;const p=P(s*.33+s*x/HR,.21+(cy+w*u)/HR,HR+.004+.0018*(1-u*u));pos.push(p.x,p.y,p.z);}}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();normalBrows.push(add(face,g,new THREE.MeshBasicMaterial({color:'#49352e',side:THREE.DoubleSide})));}
   {const pos=[],uv=[],idx=[],N=48,K=12;for(let i=0;i<=K;i++){const r=i/K;for(let j=0;j<=N;j++){const a=j*2*Math.PI/N,x=.041*r*Math.cos(a),y=.025*r*Math.sin(a);const p=P(s*.55+x/HR,-.2+y/HR,HR+.0015);pos.push(p.x,p.y,p.z);uv.push(.5+.5*r*Math.cos(a),.5+.5*r*Math.sin(a));}}for(let i=0;i<K;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(239,128,133,0.48)');grad.addColorStop(.45,'rgba(239,128,133,0.30)');grad.addColorStop(1,'rgba(239,128,133,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);add(face,g,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,side:THREE.DoubleSide}));}
   add(face,new THREE.SphereGeometry(1,14,10),mSkin,[s*HR*1.0,-.035,0],[0,0,0],[.028,.046,.036]);
 }
@@ -128,10 +128,12 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
       headwear.rotateZ(-.21);
     }
   }
-  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyes,...normalLashes];
+  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyes,...normalLashes];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'; for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'; for(const m of eyes) m.visible=!happy&&e!=='閉眼'; };
   const expressions=expressionController(setExpr);
+  const proudPose=makeProudPose(face,eyes,normalBrows,normalLashes); let proudWeight=0;
+  const pupilRest=eyes.map(e=>e.children.map(m=>m.position.y));
   let T=0, blinkT=3.47;
   preserveVipJoints([armL,armR],[legL,legR],dress);
   const OUT=wrapUp(person,{avery:true},.98,VSCALE*.8);   // 家長 11-18：Avery 年紀比較小，縮小一點
@@ -152,7 +154,9 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
     head.rotation.z=wave?Math.sin(T*4.5)*.05:0; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     const wob=walk?Math.sin(st.ph*2)*.05:Math.sin(T*2)*.015; ears[0].rotation.x=wob; ears[1].rotation.x=wob*.8;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
-    for(const e of eyes) e.scale.y=closed?.004:.034; };
+    proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
+    for(const [i,e] of eyes.entries()){e.scale.y=closed?.004:.034;e.children.forEach((m,j)=>m.position.y=pupilRest[i][j]-.10*proudWeight);}
+    proudPose(proudWeight,closed||expr==='微笑'||expr==='開心大笑'||expr==='閉眼'); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:true,expressions,face,headwear,radius:HR,dress});
   return OUT; }

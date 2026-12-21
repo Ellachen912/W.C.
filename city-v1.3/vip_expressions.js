@@ -12,6 +12,10 @@ function mouthGroup(pts, tongue){const g=new THREE.Group();face.add(g);const bas
 const laughShape=new THREE.Shape();laughShape.moveTo(-.042,-.018);laughShape.quadraticCurveTo(0,-.032,.042,-.018);laughShape.bezierCurveTo(.039,-.052,.022,-.072,0,-.073);laughShape.bezierCurveTo(-.022,-.072,-.039,-.052,-.042,-.018);laughShape.closePath();
 const tongueShape=new THREE.Shape();tongueShape.moveTo(-.025,-.057);tongueShape.quadraticCurveTo(0,-.043,.025,-.057);tongueShape.quadraticCurveTo(.015,-.070,0,-.070);tongueShape.quadraticCurveTo(-.015,-.070,-.025,-.057);tongueShape.closePath();
 mouths['開心大笑']=mouthGroup(laughShape.getPoints(24).map(p=>[p.x,p.y]),tongueShape.getPoints(24).map(p=>[p.x,p.y]));
+// 唱歌時保留睜眼，沿用開心大笑的嘴形。
+mouths.singOpen=mouths['開心大笑'];
+const soft=p=>[p.x*.88,-.023+(p.y+.023)*.58];
+mouths.singSoft=mouthGroup(laughShape.getPoints(24).map(soft),tongueShape.getPoints(24).map(soft));
 const smileEyes=[];for(const s of [-1,1]){const pts=Array.from({length:25},(_,i)=>{const x=(i/24*2-1)*.023;return surfacePoint(s*.33,-.03,x,.014*(1-(x/.023)**2)-.005,.006);});const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.0045,8,false),mInk);face.add(m);smileEyes.push(m);if(lashes){const lashPts=[surfacePoint(s*.33,-.03,s*.021,-.004,.006),surfacePoint(s*.33,-.03,s*.031,.003,.006),surfacePoint(s*.33,-.03,s*.036,.009,.006)];const lash=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lashPts),12,.003,8,false),mInk);face.add(lash);smileEyes.push(lash);}}
 
 const calmEyes=[-1,1].map(side=>{
@@ -27,7 +31,7 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
  const pts=[];
  for(let i=0;i<32;i++){
   const x=Math.cos(i*Math.PI/16),s=Math.sin(i*Math.PI/16);
-  pts.push([w*x,-.042+(name==='blow'?h*s/2:name==='proudSmile'?.012*x*x+.003*s:s>0?.003*s:-h*(-s))]);
+  pts.push([w*x,-.042+(name==='blow'?h*s/2:name==='proudSmile'?.018*x*x+.003*s:s>0?.003*s:-h*(-s))]);
  }
  mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005);
  if(name.startsWith('say'))mouths[name].add(faceFill(0,mouthPitch,pts.map(([x,y])=>[x*.87,-.044+(y+.042)*.77]),'#e97260',.006));
@@ -35,7 +39,7 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
 return {mouths,smileEyes,calmEyes};
 }
 
-const faces={sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
+const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);
@@ -54,3 +58,60 @@ export function expressionController(setExpr){
   };
 }
 
+
+// 得意：裁去原眼睛上緣，保留原眼睛模型、材質、大小和下緣；眉毛只轉動原本物件。
+export function makeProudPose(face,eyes,brows,lashes=[]){
+  const axis=new THREE.Vector3(1,0,0), q=new THREE.Quaternion(), temp=new THREE.Vector3();
+  const rel=new THREE.Matrix4();
+  function relative(o){rel.identity();for(let n=o;n&&n!==face;n=n.parent){n.updateMatrix();rel.premultiply(n.matrix);}return rel;}
+  const rest=o=>({o,p:o.position.clone(),q:o.quaternion.clone()});
+  const browRest=brows.map(rest), lashRest=lashes.map(rest);
+  function rotate(r,a){q.setFromAxisAngle(axis,a);r.o.position.copy(r.p).applyQuaternion(q);r.o.quaternion.copy(q).multiply(r.q);}
+  const data=eyes.map(eye=>{
+    let lo=Infinity,hi=-Infinity; const parts=[];
+    eye.traverse(m=>{
+      if(!m.isMesh)return;
+      const orig=m.geometry, pos=orig.attributes.position, r=relative(m);
+      for(let i=0;i<pos.count;i++){temp.fromBufferAttribute(pos,i).applyMatrix4(r);lo=Math.min(lo,temp.y);hi=Math.max(hi,temp.y);}
+      parts.push({m,orig,clipped:null,last:null});
+    });
+    return {lo,hi,parts};
+  });
+  function clip(part,cut){
+    const {m,orig}=part, e=relative(m).elements, plane=[e[1],e[5],e[9],e[13]-cut];
+    if(part.last&&plane.every((v,i)=>Math.abs(v-part.last[i])<1e-6)){m.geometry=part.clipped;return;}
+    part.last=plane;
+    const index=orig.index, n=index?index.count:orig.attributes.position.count;
+    if(!part.clipped){
+      part.clipped=new THREE.BufferGeometry();
+      for(const [key,a] of Object.entries(orig.attributes))part.clipped.setAttribute(key,new THREE.BufferAttribute(new Float32Array(n*2*a.itemSize),a.itemSize).setUsage(THREE.DynamicDrawUsage));
+      if(!orig.boundingSphere)orig.computeBoundingSphere();
+      part.clipped.boundingSphere=orig.boundingSphere.clone();
+    }
+    const g=part.clipped, attrs=Object.entries(orig.attributes), pos=orig.attributes.position;let count=0;
+    const ix=i=>index?index.getX(i):i;
+    const dist=i=>pos.getX(i)*plane[0]+pos.getY(i)*plane[1]+pos.getZ(i)*plane[2]+plane[3];
+    function emit(a,b=a,t=0){
+      for(const [key,v] of attrs){const dest=g.attributes[key].array;for(let j=0;j<v.itemSize;j++)dest[count*v.itemSize+j]=v.array[a*v.itemSize+j]*(1-t)+v.array[b*v.itemSize+j]*t;}count++;
+    }
+    for(let i=0;i<n;i+=3){
+      const a=ix(i),b=ix(i+1),c=ix(i+2),da=dist(a),db=dist(b),dc=dist(c);
+      if(da<=0&&db<=0&&dc<=0){emit(a);emit(b);emit(c);continue;}
+      if(da>0&&db>0&&dc>0)continue;
+      const vs=[a,b,c],ds=[da,db,dc],poly=[];
+      for(let j=0;j<3;j++){const k=(j+1)%3;if(ds[j]<=0)poly.push([vs[j],vs[j],0]);if((ds[j]<=0)!==(ds[k]<=0))poly.push([vs[j],vs[k],ds[j]/(ds[j]-ds[k])]);}
+      for(let j=1;j+1<poly.length;j++){emit(...poly[0]);emit(...poly[j]);emit(...poly[j+1]);}
+    }
+    g.setDrawRange(0,count);for(const a of Object.values(g.attributes))a.needsUpdate=true;m.geometry=g;
+  }
+  return (weight,blink=false)=>{
+    const w=THREE.MathUtils.clamp(weight,0,1);
+    // 同一眉毛，右眉稍抬，左眉維持原型；睫毛隨眼皮下降。
+    browRest.forEach((r,i)=>rotate(r,-w*(i===1?.073:.010)));
+    lashRest.forEach(r=>rotate(r,w*.027));
+    for(const d of data)for(const part of d.parts){
+      if(w<.001||blink){part.m.geometry=part.orig;continue;}
+      clip(part,d.hi-(d.hi-d.lo)*.20*w);
+    }
+  };
+}

@@ -322,13 +322,14 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if (!active && amount===0) action=undefined;
     const time=Math.min(elapsed,duration);
     const proud=active&&action==='proudJoy';
-    showFx(chat?.laugh?'laugh':proud?'star':null,chat?.laugh?chat.age:time-.32);
+    const proudWeight=action==='proudJoy'?smooth(clamp((time-.5)/.5,0,1))*(1-smooth(clamp((time-2.5)/.5,0,1))):undefined;
+    showFx(chat?.laugh?'laugh':proud&&time>=1&&time<2.9?'star':null,chat?.laugh?chat.age:time-1);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
     const conversing=action==='chat';
     const coverGesture=st.cover&&!conversing;
-    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',clapWatch:'smile',handshake:'smile',proudJoy:'proudSmile',proud:'smile',crouch:'laugh',pat:'laugh',
+    const faceName=coverGesture ? 'laugh' : active ? ({clap:'laugh',clapWatch:'smile',handshake:'smile',proudJoy:time>.5&&time<2.95?'proudSmile':'normal',proud:'smile',crouch:'laugh',pat:'laugh',
       pray:'calm',chat:'smile',dance:'smile',nyGive:'smile',nyGet:(nyA()>5.83?'laugh':'smile')})[action] : undefined;
     const feeding=out.dogGesture?.food && requested==='pat' && !st.walk;
     const watching=st.dogPlay && !st.walk;
@@ -337,7 +338,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const smile=watching && !feeding && ((beat>.58 && beat<1.34) || (beat>4.64 && beat<5.25));
     expressions.tick(dt,st.wave,watching?(smile?'smile':'normal'):st.face,faceName);
     for(const ankle of ankles)ankle.rotation.z=0;
-    base(dt,st);
+    base(dt,{...st,proudWeight});
     if(watching){body.position.y=0;body.rotation.z=0;}
     body.position.x=0;
     body.rotation.x=body.rotation.y=head.rotation.x=0;
@@ -396,10 +397,10 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         break;
       }
       case 'proudJoy': {
-        const w=k*(1-smooth(clamp((time-2.45)/.55,0,1)));
+        const w=proudWeight??0;
         body.rotation.z*=1-w;
         head.rotation.z*=1-w;
-        head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,-Math.PI/36,w);
+        head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,-Math.PI*8/180,w);
         break;
       }
       case 'proud':
