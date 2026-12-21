@@ -7,7 +7,7 @@ function mouthPoint(yaw,pitch,x,y,depth){
   const v=surfacePoint(yaw,pitch,x,y,0).normalize();
   return P(Math.atan2(v.x,v.z),Math.asin(v.y)).addScaledVector(v,depth);
 }
-function faceFill(yaw,pitch,pts,color,depth,subdiv=8){const contour=pts.map(p=>new THREE.Vector2(...p));if(contour[0].distanceTo(contour.at(-1))<1e-7)contour.pop();const triangles=THREE.ShapeUtils.triangulateShape(contour,[]),pos=[];for(const tri of triangles){const [a,b,c]=tri.map(i=>contour[i]);const N=subdiv;function p(i,j){const u=i/N,v=j/N;return mouthPoint(yaw,pitch,a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v,depth).toArray();}for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){pos.push(...p(i,j),...p(i+1,j),...p(i,j+1));if(i+j<N-1)pos.push(...p(i+1,j),...p(i+1,j+1),...p(i,j+1));}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));face.add(m);return m;}
+function faceFill(yaw,pitch,pts,color,depth){const contour=pts.map(p=>new THREE.Vector2(...p));if(contour[0].distanceTo(contour.at(-1))<1e-7)contour.pop();const triangles=THREE.ShapeUtils.triangulateShape(contour,[]),pos=[];for(const tri of triangles){const [a,b,c]=tri.map(i=>contour[i]);const N=8;function p(i,j){const u=i/N,v=j/N;return mouthPoint(yaw,pitch,a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v,depth).toArray();}for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){pos.push(...p(i,j),...p(i+1,j),...p(i,j+1));if(i+j<N-1)pos.push(...p(i+1,j),...p(i+1,j+1),...p(i,j+1));}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide}));face.add(m);return m;}
 function mouthGroup(pts, tongue){const g=new THREE.Group();face.add(g);const base=faceFill(0,mouthPitch,pts,'#793b2c',.004);g.add(base);if(tongue){const t=faceFill(0,mouthPitch,tongue,'#e77e68',.005);g.add(t);}return g;}
 const laughShape=new THREE.Shape();laughShape.moveTo(-.042,-.018);laughShape.quadraticCurveTo(0,-.032,.042,-.018);laughShape.bezierCurveTo(.039,-.052,.022,-.072,0,-.073);laughShape.bezierCurveTo(-.022,-.072,-.039,-.052,-.042,-.018);laughShape.closePath();
 const tongueShape=new THREE.Shape();tongueShape.moveTo(-.025,-.057);tongueShape.quadraticCurveTo(0,-.043,.025,-.057);tongueShape.quadraticCurveTo(.015,-.070,0,-.070);tongueShape.quadraticCurveTo(-.015,-.070,-.025,-.057);tongueShape.closePath();
@@ -36,35 +36,7 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
  mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005);
  if(name.startsWith('say'))mouths[name].add(faceFill(0,mouthPitch,pts.map(([x,y])=>[x*.87,-.044+(y+.042)*.77]),'#e97260',.006));
 }
-// 得意：原本眼睛不變，僅 proudSmile 使用另一組貼合臉面的半瞇眼與俏皮挑眉。
-const proudEyes=[], proudBrows=[];
-for(const side of [-1,1]){
-  const yaw=side*.33,pitch=-.02;
-  const g=new THREE.Group(); face.add(g); g.name="proudEye"; proudEyes.push(g);
-  function clippedOval(rx,ry,cx,cy,top){
-    return Array.from({length:40},(_,i)=>{const a=i*Math.PI/20;return [cx+rx*Math.cos(a),Math.min(top,cy+ry*Math.sin(a))];});
-  }
-  const cap=.007;
-  const patch=(pts,color,d)=>g.add(faceFill(yaw,pitch,pts,color,d,2));
-  patch(clippedOval(.027,.030,0,-.002,cap),'#49342e',.007);
-  patch(clippedOval(.024,.026,0,-.002,cap-.002),'#fff2dc',.008);
-  patch(clippedOval(.018,.025,0,-.006,cap-.002),'#765342',.009);
-  patch(clippedOval(.012,.019,0,-.007,cap-.002),'#46312d',.010);
-  patch(clippedOval(.004,.004,-.006,.001,cap-.002),'#fff9ef',.011);
-  // 上眼皮平緩、角落圓潤；不往眉心斜壓，避免生氣感。
-  const line=Array.from({length:17},(_,i)=>{const u=i/8-1;return surfacePoint(yaw,pitch,u*.026,cap+.0018*(1-u*u),.012);});
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line),20,.0027,6,false),mInk));
-  if(lashes){const lash=[surfacePoint(yaw,pitch,side*.024,cap,.012),surfacePoint(yaw,pitch,side*.033,cap+.006,.012)];g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lash),8,.0023,6,false),mInk));}
-  // B：單側微挑眉。維持現有眉眼比例，不改其他表情。
-  const browPitch=(lashes?.21:.19)+(side===1?.044:.012);
-  const browTop=[],browBottom=[];
-  for(let i=0;i<=20;i++){
-    const u=i/20*2-1,x=u*.026,arc=.009*(1-u*u),thick=.0036*Math.sqrt(Math.max(0,1-u*u));
-    browTop.push([x,arc+thick]);browBottom.unshift([x,arc-thick]);
-  }
-  const brow=faceFill(yaw,browPitch,[...browTop,...browBottom],'#51403a',.008,2);brow.name='proudBrow';proudBrows.push(brow);
-}
-return {mouths,smileEyes,calmEyes,proudEyes,proudBrows};
+return {mouths,smileEyes,calmEyes};
 }
 
 const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
@@ -86,3 +58,60 @@ export function expressionController(setExpr){
   };
 }
 
+
+// 得意：裁去原眼睛上緣，保留原眼睛模型、材質、大小和下緣；眉毛只轉動原本物件。
+export function makeProudPose(face,eyes,brows,lashes=[]){
+  const axis=new THREE.Vector3(1,0,0), q=new THREE.Quaternion(), temp=new THREE.Vector3();
+  const rel=new THREE.Matrix4();
+  function relative(o){rel.identity();for(let n=o;n&&n!==face;n=n.parent){n.updateMatrix();rel.premultiply(n.matrix);}return rel;}
+  const rest=o=>({o,p:o.position.clone(),q:o.quaternion.clone()});
+  const browRest=brows.map(rest), lashRest=lashes.map(rest);
+  function rotate(r,a){q.setFromAxisAngle(axis,a);r.o.position.copy(r.p).applyQuaternion(q);r.o.quaternion.copy(q).multiply(r.q);}
+  const data=eyes.map(eye=>{
+    let lo=Infinity,hi=-Infinity; const parts=[];
+    eye.traverse(m=>{
+      if(!m.isMesh)return;
+      const orig=m.geometry, pos=orig.attributes.position, r=relative(m);
+      for(let i=0;i<pos.count;i++){temp.fromBufferAttribute(pos,i).applyMatrix4(r);lo=Math.min(lo,temp.y);hi=Math.max(hi,temp.y);}
+      parts.push({m,orig,clipped:null,last:null});
+    });
+    return {lo,hi,parts};
+  });
+  function clip(part,cut){
+    const {m,orig}=part, e=relative(m).elements, plane=[e[1],e[5],e[9],e[13]-cut];
+    if(part.last&&plane.every((v,i)=>Math.abs(v-part.last[i])<1e-6)){m.geometry=part.clipped;return;}
+    part.last=plane;
+    const index=orig.index, n=index?index.count:orig.attributes.position.count;
+    if(!part.clipped){
+      part.clipped=new THREE.BufferGeometry();
+      for(const [key,a] of Object.entries(orig.attributes))part.clipped.setAttribute(key,new THREE.BufferAttribute(new Float32Array(n*2*a.itemSize),a.itemSize).setUsage(THREE.DynamicDrawUsage));
+      if(!orig.boundingSphere)orig.computeBoundingSphere();
+      part.clipped.boundingSphere=orig.boundingSphere.clone();
+    }
+    const g=part.clipped, attrs=Object.entries(orig.attributes), pos=orig.attributes.position;let count=0;
+    const ix=i=>index?index.getX(i):i;
+    const dist=i=>pos.getX(i)*plane[0]+pos.getY(i)*plane[1]+pos.getZ(i)*plane[2]+plane[3];
+    function emit(a,b=a,t=0){
+      for(const [key,v] of attrs){const dest=g.attributes[key].array;for(let j=0;j<v.itemSize;j++)dest[count*v.itemSize+j]=v.array[a*v.itemSize+j]*(1-t)+v.array[b*v.itemSize+j]*t;}count++;
+    }
+    for(let i=0;i<n;i+=3){
+      const a=ix(i),b=ix(i+1),c=ix(i+2),da=dist(a),db=dist(b),dc=dist(c);
+      if(da<=0&&db<=0&&dc<=0){emit(a);emit(b);emit(c);continue;}
+      if(da>0&&db>0&&dc>0)continue;
+      const vs=[a,b,c],ds=[da,db,dc],poly=[];
+      for(let j=0;j<3;j++){const k=(j+1)%3;if(ds[j]<=0)poly.push([vs[j],vs[j],0]);if((ds[j]<=0)!==(ds[k]<=0))poly.push([vs[j],vs[k],ds[j]/(ds[j]-ds[k])]);}
+      for(let j=1;j+1<poly.length;j++){emit(...poly[0]);emit(...poly[j]);emit(...poly[j+1]);}
+    }
+    g.setDrawRange(0,count);for(const a of Object.values(g.attributes))a.needsUpdate=true;m.geometry=g;
+  }
+  return (weight,blink=false)=>{
+    const w=THREE.MathUtils.clamp(weight,0,1);
+    // 同一眉毛，右眉稍抬，左眉維持原型；睫毛隨眼皮下降。
+    browRest.forEach((r,i)=>rotate(r,-w*(i===1?.047:.010)));
+    lashRest.forEach(r=>rotate(r,w*.041));
+    for(const d of data)for(const part of d.parts){
+      if(w<.001||blink){part.m.geometry=part.orig;continue;}
+      clip(part,d.hi-(d.hi-d.lo)*.30*w);
+    }
+  };
+}
