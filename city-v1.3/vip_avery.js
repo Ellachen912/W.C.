@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController } from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
@@ -80,7 +80,7 @@ for(const s of [-1,1]){
 {const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const nose=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12}),M('#dc925e'));nose.scale.set(.85,.85,.85);onHead(nose,0,-.15,HR*.997);}
 let originalMouth;{ const arc=Math.PI*.62, m=new THREE.Mesh(new THREE.TorusGeometry(.036,.0052,8,20,arc),mLip); m.rotation.z=Math.PI+(Math.PI-arc)/2; originalMouth=onHead(wrap(m),0,-.24,HR*.994); }
 
-const {mouths,smileEyes,calmEyes,proudEyes,proudBrows}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.24,lashes:true});
+const {mouths,smileEyes,calmEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.24,lashes:true});
 
 // Sculpted bob: raised forehead clearance, rounded volume and directional locks.
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
@@ -128,10 +128,12 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
       headwear.rotateZ(-.21);
     }
   }
-  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...proudEyes,...proudBrows,...normalBrows,...eyes,...normalLashes];
+  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyes,...normalLashes];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; const proud=e==='proudSmile'; for(const b of normalBrows)b.visible=!proud; for(const b of proudBrows)b.visible=proud; for(const m of proudEyes)m.visible=proud; for(const m of calmEyes) m.visible=e==='閉眼'; const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'; for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'&&!proud; for(const m of eyes) m.visible=!happy&&e!=='閉眼'&&!proud; };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'; for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'; for(const m of eyes) m.visible=!happy&&e!=='閉眼'; };
   const expressions=expressionController(setExpr);
+  const proudPose=makeProudPose(face,eyes,normalBrows,normalLashes); let proudWeight=0;
+  const pupilRest=eyes.map(e=>e.children.map(m=>m.position.y));
   let T=0, blinkT=3.47;
   preserveVipJoints([armL,armR],[legL,legR],dress);
   const OUT=wrapUp(person,{avery:true},.98,VSCALE*.8);   // 家長 11-18：Avery 年紀比較小，縮小一點
@@ -152,7 +154,9 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
     head.rotation.z=wave?Math.sin(T*4.5)*.05:0; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     const wob=walk?Math.sin(st.ph*2)*.05:Math.sin(T*2)*.015; ears[0].rotation.x=wob; ears[1].rotation.x=wob*.8;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
-    for(const e of eyes){e.scale.y=closed?.004:.034;if(expr==='proudSmile')e.visible=closed;} for(const e of proudEyes)e.visible=expr==='proudSmile'&&!closed; };
+    proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
+    for(const [i,e] of eyes.entries()){e.scale.y=closed?.004:.034;e.children.forEach((m,j)=>m.position.y=pupilRest[i][j]-.10*proudWeight);}
+    proudPose(proudWeight,closed||expr==='微笑'||expr==='開心大笑'||expr==='閉眼'); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:true,expressions,face,headwear,radius:HR,dress});
   return OUT; }
