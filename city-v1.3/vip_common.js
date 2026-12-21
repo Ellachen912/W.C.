@@ -642,6 +642,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.jogPose=jog;
   out.reaction=showFx;
   // 同一套反應可獨立預覽，也可在任意動作指定秒數，保留正在拿道具的手。
+  const shrugOffsets=new Map();
   out.playReaction=(kind,age,free=[0,1])=>{
     const idea=kind==='idea', end=idea?1.72:1.08;
     if(age<0||age>end)return;
@@ -650,13 +651,21 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     head.rotation.x-=w*(.095+.048*Math.sin(Math.min(1,age/.4)*Math.PI));
     for(const i of free){
       const side=i?-1:1;
-      const target=idea?point(side*.092,.438,.177):point(side*.302,.361,.066);
-      poseHandV6(rigs[i],target,w,true,point(side,-.8,0));
+      // Each fist touches the centre plane at its inner edge.
+      if(!idea && !shrugOffsets.has(i)){
+        const lift=w*(.009+.008*Math.sin(Math.PI*Math.min(1,age/.42)));
+        rigs[i].arm.position.y+=lift;
+        shrugOffsets.set(i,lift);
+      }
+      const target=idea?point(side*.092,.438,.177):point(side*(avery?.036:.034),.438,.166);
+      poseHandV6(rigs[i],target,w,true,idea?point(side,-.8,0):point(.45*side,-1,0));
     }
   };
   let demo=null,demoTime=0;
   const animatePose=out.anim;
   out.anim=(dt,st)=>{
+    for(const [i,lift] of shrugOffsets)rigs[i].arm.position.y-=lift;
+    shrugOffsets.clear();
     motionTime+=dt;
     motionApplied=false;
     const kind=!st.walk&&['idea','exclaim'].includes(st.act)?st.act:null;
@@ -664,7 +673,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(kind){
       demoTime+=dt;
       const age=demoTime-.44-(avery?.19:0);
-      animatePose(dt,{...st,act:undefined,face:age>0&&age<(kind==='idea'?1.55:.96)?'singOpen':'normal'});
+      animatePose(dt,{...st,act:undefined,face:age>0&&age<(kind==='idea'?1.55:.96)?(kind==='idea'?'singOpen':'sayB'):'normal'});
       out.playReaction(kind,age);
     }else animatePose(dt,st);
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
