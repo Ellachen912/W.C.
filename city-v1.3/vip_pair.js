@@ -17,7 +17,7 @@ const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
 const BENCH_READ=11.52, BENCH_STRETCH=3.2, BENCH_EAT=(SNACK_END-2.2)/1.25; // 只增加聊天空檔，吃喝速度不變
 const PICNIC_GAP=4.5, PICNIC_EXTRA=3*PICNIC_GAP; // 增加三段聊天時間，保留原本吃喝、小鳥及收尾速度
-const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:13,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
+const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:13,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:57,paintPlaza:26,plazaWalk:50,
   singMayor:14,singAvery:14,paintPlanets:26,picnic:46.5+PICNIC_EXTRA,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
@@ -98,11 +98,17 @@ function buildProps(root){
     const notes=Array.from({length:5},(_,i)=>{ const q=group(g), c=[0xffc24a,0xe9624a,0x247e90][i%3]; oval(q,c,0,0,0,.016,.011,.007).rotation.z=.36; box(q,c,.012,.025,0,.006,.054,.005); box(q,c,.021,.048,0,.022,.009,.005).rotation.z=-.4; return q; });
     return {g,mic,notes}; });
   const planetsEasel=makePlanetEasel(st), picnic=makePicnic(st);
+  const jupiterFx=group(st);
+  const jstars=Array.from({length:12},(_,i)=>{
+    const o=new THREE.Mesh(new THREE.OctahedronGeometry(.012,0),new THREE.MeshBasicMaterial({color:[0xffda74,0xfff4ce,0xffa86e][i%3]}));
+    jupiterFx.add(o); return o;
+  });
+  jupiterFx.visible=false;
   /* 12-18 泡泡被拍破時散開的小水珠（三顆被拍的泡泡各一組） */
   const bubbles=allBubbles.slice(0,9);
   const bursts=Array.from({length:3},()=>{ const g=group(bub); g.drops=Array.from({length:8},(_,j)=>oval(g,new THREE.MeshPhongMaterial({color:[0xa6ffff,0xffbfee,0xffffff][j%3],transparent:true,opacity:.75,depthWrite:false}),0,0,0,.006)); g.visible=false; return g; });
   keepAll(st); st.visible=false; st.userData.pairStage=1;   // 12-19 測試頁換人時認得出舞台（不刪）
-  return {allBubbles,st,bub,bloom,tiles,wand,shaft,hoop,bubbles,bursts,stem,squares,doubleSquares,easel,songs,planetsEasel,picnic,all:[bub,bloom,tiles,easel.art,songs[0].g,songs[1].g,planetsEasel.art,picnic.g]};
+  return {allBubbles,st,bub,bloom,tiles,wand,shaft,hoop,bubbles,bursts,stem,squares,doubleSquares,easel,songs,jupiterFx,jstars,planetsEasel,picnic,all:[bub,bloom,tiles,easel.art,songs[0].g,songs[1].g,planetsEasel.art,picnic.g]};
 }
 
 export function installPair(out,ctx){
@@ -136,6 +142,11 @@ export function installPair(out,ctx){
   function end(){
     const old=cur; out.pairCur=null;
     if(STAGE.has(old)) commit();
+    if(old==='jupiter'){
+      const J=P.mayor.jupiter;
+      J.jup.scale.setScalar(1); J.jup.userData.ball.material.emissiveIntensity=.25;
+      if(props)props.jupiterFx.visible=false;
+    }
     if(coin) coin.visible=false; if(cookie) cookie.visible=false; if(cup) cup.visible=false; if(book) book.g.visible=false;
     const mate=avery?P.mayor:P.avery;
     if(stageAct===old&&props&&mate?.pairCur!==old){ props.st.visible=false; stageAct=null; }
@@ -496,7 +507,7 @@ function fly(t,origin,forward,M,palm){
 }
 
 function pose(mode,t,dt,M,A){
-  const D=[15,20,13,16,38,3,3,3.6,3,4,21,26,50,14,14,26,46.5+PICNIC_EXTRA,16,20][mode];
+  const D=[15,20,13,16,38,3,3,3.6,3,4,57,26,50,14,14,26,46.5+PICNIC_EXTRA,16,20][mode];
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
@@ -720,7 +731,11 @@ function pose(mode,t,dt,M,A){
               遊戲版：起點、終點接的是遊戲裡木星原本的軌道（同一個角度、同樣每秒 2.1），光尾用遊戲原本的光尾。 */
     const J=M.out.jupiter, jup=J.jup, par=jup.parent, tau=2*PI;
     M.obj.position.x=-.274; A.obj.position.x=.26; M.r.body.position.y=0;
-    const up=W(.72,2.94,18.26,19.62); hand(M,0,.236,.538,.112,up);
+    const showStart=17.65, extra=36, showEnd=showStart+extra;
+    const show=W(showStart,showStart+3,showEnd-3,showEnd);
+    const up=W(.72,2.94,18.26+extra,19.62+extra);
+    hand(M,0,.198,.405,.173,up);
+    // 跟餵鳥一樣向前伸，而不是高舉。
     const center=palm(M,0).add(V(.018,.069,.022));
     M.apply(); par.updateWorldMatrix(true,false);
     const S=PAIR_SPEED.jupiter||1;   // 加快時，接回遊戲軌道的部分照真實時間（不然結束時木星會跳）
@@ -728,22 +743,37 @@ function pose(mode,t,dt,M,A){
     const palmLoop=u=>{ const f=(u-3.6)/2.6, a=-PI/2+tau*(f+f*f-f*f*f); return center.clone().add(V(.042*cos(a),.009*sin(a*2),.039*sin(a))); };
     const around=u=>{ const a=PI+tau*(u-9)/3; return V(.26+.206*cos(a),.288+.044*sin(a+.34)+.013*sin(2*a),.194*sin(a)); };
     const rest=u=>center.clone().add(V(0,-.012+.003*cos((u-16.6)*3.7),0));
+    const enlarge=u=>ease(showStart+1,showStart+8,u)-ease(showEnd-8,showEnd-2,u);
+    const showcase=u=>rest(showStart).add(V(0,.055*enlarge(u)+.012*sin((u-showStart)*.7)*enlarge(u),.034*enlarge(u)));
     const flight=time=>{
       function join(a,b,f,g){ const x=(time-a)/(b-a),y=1-x; const vel=(cv,u)=>cv(u+.001).sub(cv(u-.001)).multiplyScalar((b-a)*500);
         return f(a).multiplyScalar(y*y*(1+2*x)).addScaledVector(g(b),x*x*(3-2*x)).addScaledVector(vel(f,a),x*y*y).addScaledVector(vel(g,b),-x*x*y); }
       if(time<2.1) return orbit(time); if(time<3.6) return join(2.1,3.6,orbit,palmLoop); if(time<6.2) return palmLoop(time);
       if(time<7.6) return palmLoop(6.2); if(time<9) return join(7.6,9,()=>palmLoop(6.2),around); if(time<15) return around(time);
-      if(time<16.6) return join(15,16.6,around,rest); if(time<17.65) return rest(time); if(time<18.7) return join(17.65,18.7,rest,orbit); return orbit(time);
+      if(time<16.6) return join(15,16.6,around,rest); if(time<showStart) return rest(time); if(time<showEnd)return showcase(time); if(time<18.7+extra) return join(showEnd,18.7+extra,showcase,orbit); return orbit(time);
     };
     const pt=flight(t), toPar=v=>par.worldToLocal(stage.localToWorld(v.clone()));
     jup.position.copy(toPar(pt));
+    const big=enlarge(t), shimmer=(.5+.5*sin(t*2.1))*show;
+    jup.scale.setScalar(1+.82*big);
+    jup.userData.ball.material.emissiveIntensity=.25+.5*big+.24*shimmer;
+    props.jupiterFx.visible=show>.001;
+    props.jstars.forEach((o,i)=>{
+      const phase=((t-showStart)*.25+i/12)%1, a=i*PI/6+t*.27;
+      const r=.093+.045*big+.065*phase;
+      o.position.copy(pt).add(V(r*cos(a),.045*sin(a*2)+.055*(phase-.5),r*sin(a)));
+      o.rotation.set(a,phase*PI,PI*.25);
+      o.scale.setScalar(Math.max(.001,show*sin(PI*phase)**2*(.65+.5*big)));
+    });
     J.orbit.tick(2.1*t/S,t/S,(a,u)=>toPar(flight(t+(a-2.1*t/S)/2.1*S)).toArray());
-    const watch=W(.5,2.6,18.1,19.78);
+    const watch=W(.5,2.6,18.1+extra,19.78+extra);
     M.r.head.rotation.y=watch*(.75+.36*W(7.65,9.1,14.9,16.4));
     M.r.head.rotation.x=watch*(.084-(pt.y-.32)*.96)+.29*sin(PI*E(6.37,7.44));
-    const joy=W(8.15,8.97,15.23,16.12);
+    const joy=Math.max(W(8.15,8.97,15.23,16.12),W(showStart+9,showStart+11,showEnd-5,showEnd-3));
     A.r.head.rotation.y=-.65*watch*(1-joy)+.79*joy*cos(PI+(t-9)*PI*2/3);
+    if(t>=showStart)A.r.head.rotation.y=-.85*watch;
     A.r.head.rotation.x=watch*(-.21+.14*joy+.12*joy*sin((t-9)*PI*2/3));
+    if(t>=showStart)A.r.head.rotation.x=-.10*show;
     for(const at of [9.15,11.19,13.27]) if(t>=at&&t<at+1.4) jump(A,at);
     const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);
