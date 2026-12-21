@@ -173,29 +173,35 @@ export function installV6(out,ctx){
     sparks.position.copy(actual); bat.position.copy(actual).addScaledVector(axis,-.035*appear);
   }
 
-  // 市長單人。手套的開口朝局部 -Z，手腕跟隨左手掌。
+  // 左投，右手套。局部 +Y 指尖、+X 拇指、-Z 接球面。
   let mitt;
   const pitchHips=legs.map(l=>l.position.clone());
   function makeMitt(){
-    const g=group(rigs[0].palm);g.name='Mayor pitching glove';
-    const leather=0xab5529, edge=0x572a1a, tan=0xd68743;
+    const g=group(rigs[1].palm);g.name='Mayor pitching glove';
+    const navy=0x233968, blue=0x385893, edge=0x142344, lace=0xd99a55;
     const geo=new THREE.SphereGeometry(1,12,8);
     function pad(c,x,y,z,w,b,d,r=0){
       const o=oval(g,c,x,y,z,w,b,d,geo);o.rotation.z=r;return o;
     }
-    pad(leather,0,.002,0,.071,.065,.052);
-    pad(edge,0,-.035,0,.061,.024,.049);
-    pad(tan,0,-.029,0,.06,.018,.05);
-    pad(0x743719,0,.018,-.032,.053,.055,.024);
+    pad(navy,0,0,.006,.068,.063,.05);
+    pad(edge,0,.014,-.026,.055,.052,.019);
+    // 弧形指背、指尖包邊與穿繩
     for(let i=0;i<4;i++){
-      const x=-.063+i*.027,y=.057+.009*sin(i*.98),r=.38-i*.17;
-      pad(i%2?leather:0xbe6733,x,y,.005,.021,.058,.03,r);
-      pad(edge,x-.039*sin(r),y+.039*cos(r),.005,.0215,.006,.029,r);
+      const x=-.056+i*.026,y=.046+.012*sin(i*.85),r=.34-i*.16;
+      pad(i%2?navy:blue,x,y,.005,.021,.056,.028,r);
+      pad(edge,x-.041*sin(r),y+.041*cos(r),-.006,.021,.01,.026,r);
+      pad(lace,x-.041*sin(r),y+.041*cos(r),.019,.012,.003,.003,r);
     }
-    pad(tan,.061,.026,-.014,.025,.063,.036,-.61);
-    for(let i=0;i<3;i++)pad(edge,.047+i*.006,.046+i*.017,.006,.032,.005,.009,-.18);
-    for(let i=0;i<2;i++)pad(leather,.04+i*.019,.064,.008,.006,.036,.01,.19);
-    for(let i=-2;i<=2;i++)pad(0xffcf83,.016*i,-.027,.049-.002*i*i,.005,.002,.002,.16);
+    pad(blue,.059,.016,-.016,.026,.064,.035,-.57);
+    pad(navy,-.054,.01,-.025,.021,.058,.031,.37);
+    for(let i=0;i<3;i++){
+      pad(navy,.05+i*.004,.043+i*.017,-.012,.03,.012,.012,-.22);
+      pad(lace,.05+i*.004,.043+i*.017,.001,.026,.002,.003,-.22);
+    }
+    pad(edge,0,-.036,.006,.056,.024,.049);
+    pad(blue,0,-.035,.037,.05,.018,.021);
+    pad(lace,0,-.035,.057,.017,.009,.002);
+    for(let i=-2;i<=2;i++)pad(lace,.015*i,-.022,.052-.002*i*i,.004,.0016,.002);
     keepAll(g);return g;
   }
   function pretendPitch(t){
@@ -207,13 +213,13 @@ export function installV6(out,ctx){
     const set=pulse(5.15,6.9,8.88,9.57), lift=pulse(5.55,6.95,7.2,8.94);
     const stride=pulse(7.3,8.95,12.1,14.35), rear=pulse(9.26,10.42,11.14,12.8);
     const finish=pulse(9.12,9.96,11.5,14), lean=pulse(9.3,10.28,11.45,13.8);
-    const yaw=-.93*set+.62*finish, pitch=.085*pulse(1.5,2.3,4.85,5.55)+.36*lean;
-    const hipsYaw=-.52*pulse(5.15,6.88,8.34,9.14)+.36*pulse(8.82,9.42,11.65,14);
+    const yaw=1.01*set-.83*finish, pitch=.085*pulse(1.5,2.3,4.85,5.55)+.49*lean;
+    const hipsYaw= .52*pulse(5.15,6.88,8.34,9.14)-.44*pulse(8.82,9.42,11.65,14);
     if(t<14.8){
     body.rotation.set(pitch,yaw,0,'YXZ');
     const center=V(0,.26,0);
     body.position.copy(center).sub(center.clone().applyQuaternion(body.quaternion))
-      .add(V(-.055*lift+.038*finish,-.009*w-.014*set-.033*stride,.095*stride));
+      .add(V(.055*lift-.038*finish,-.009*w-.014*set-.033*stride,.095*stride));
     h.rotation.set(-pitch*.72+.17*pulse(4.9,5.16,5.25,5.57),
       -.9*yaw+.24*sign*sin((t-2)*PI*1.65),0);
     // 髖、膝、踝均用原長度。支撐腳留在地面，抬腿和退步以平滑足尖路徑完成。
@@ -221,7 +227,7 @@ export function installV6(out,ctx){
       const hip=pitchHips[i], side=i?-1:1;
       leg.position.copy(hip).sub(center).applyAxisAngle(V(0,1,0),hipsYaw)
         .applyQuaternion(body.quaternion.clone().invert()).add(center);
-      const foot=V(hip.x+side*.017*w,hip.y-.203+(i===0?.114*lift+.016*sin(PI*stride):.087*rear),i===0?.155*stride+.095*lift:-.064*rear);
+      const foot=V(hip.x+side*.017*w,hip.y-.203+(hip.x<0?.114*lift+.016*sin(PI*stride): .111*rear),hip.x<0?.148*stride+.095*lift:-.078*rear);
       const pos=leg.position.clone().applyQuaternion(body.quaternion).add(body.position);
       const delta=foot.sub(pos), d=clampN(delta.length(),.045,.2028), axis=delta.normalize();
       const pole=V(0,0,1);pole.addScaledVector(axis,-axis.dot(pole)).normalize();
@@ -232,22 +238,31 @@ export function installV6(out,ctx){
       const sq=new THREE.Quaternion().setFromUnitVectors(down,shin.normalize());
       leg.quaternion.copy(body.quaternion).invert().multiply(tq);
       knees[i].quaternion.copy(tq).invert().multiply(sq);
-      ankles[i].quaternion.copy(sq).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(i?.86*rear:.28*lift,i?.35*finish:.12*stride,0)));
+      ankles[i].quaternion.copy(sq).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(hip.x>0?1.04*rear:.28*lift,hip.x>0?-.35*finish:-.12*stride,0)));
     });
     }
     const open=pulse(7.18,8.6,8.94,9.58);
     const tuck=pulse(8.95,9.65,11.9,13.75);
-    const left=V(.036,.435,.174).lerp(V(.18,.473,.207),open)
-      .lerp(V(.139,.386,.122),tuck);
-    poseHand(rigs[0],left,w,true,V(1,-.65,0));
-    mitt.rotation.set(-.15*w,1.16*w-.93*open,-.26*w+.64*open+PI*(1-w),'YXZ');
-    // 視線維持在捕手。右手自袋口抽出，先下繞再抬肘，左腳著地後才揮臂。
+    const gloveHand=V(-.036,.435,.174).lerp(V(-.199,.49,.207),open)
+      .lerp(V(-.131,.408,.136),tuck);
+    const gloveRig=rigs[1];
+    poseHand(gloveRig,gloveHand,w,true,V(-1,-.65,0));
+    // 先由前臂決定腕口方向，再讓球袋在合手時朝向左掌。
+    const axis=gloveRig.palm.position.clone().sub(gloveRig.forearm.position)
+      .applyQuaternion(gloveRig.arm.quaternion).normalize();
+    const fingers=V(0,-cos(2.88*w),sin(2.88*w)).lerp(axis,.32*w).normalize();
+    const back=V(-1,.12,.28+.73*open);
+    const across=fingers.clone().cross(back).normalize();
+    back.crossVectors(across,fingers);
+    mitt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,fingers,back));
+    if(!gloveRig.forearm.visible)mitt.quaternion.premultiply(gloveRig.arm.quaternion.clone().invert());
+    // 左手抽出、下繞、抬肘。右腳落地，髖先轉、肩再轉，手從肩上越過。
     const path=[
       [0,-.19,.29,.045],[1.15,-.115,.392,.152],[1.88,-.026,.45,.157],
       [7.12,-.026,.45,.157],[7.57,-.134,.369,.151],[8.02,-.258,.353,.018],
-      [8.52,-.292,.445,-.126],[8.97,-.291,.568,-.101],[9.27,-.294,.619,-.033],
-      [9.49,-.264,.594,.113],[9.67,-.186,.49,.212],[9.88,-.075,.397,.186],
-      [10.41,.021,.319,.147],[11.42,.021,.319,.147],[12.74,-.132,.303,.118],
+      [8.52,-.292,.445,-.126],[8.97,-.285,.58,-.097],[9.27,-.26,.65,-.046],
+      [9.49,-.218,.642,.116],[9.67,-.136,.542,.215],[9.88,-.048,.408,.185],
+      [10.41,.045,.334,.092],[11.42,.045,.334,.092],[12.74,-.132,.303,.118],
       [14.8,-.18,.27,.02],[20,-.18,.27,.02]];
     let j=1;while(j<path.length-1&&path[j][0]<t)j++;
     const a=path[j-1],b=path[j],prev=path[j-2]||a,next=path[j+1]||b;
@@ -256,7 +271,7 @@ export function installV6(out,ctx){
       const slope=(l,m,r)=>(m[i]-l[i])*(r[i]-m[i])>0?(r[i]-l[i])/(r[0]-l[0]):0;
       return a[i]+(b[i]-a[i])*u*u*(3-2*u)+span*u*(1-u)*((1-u)*slope(prev,a,b)-u*slope(a,b,next));
     });
-    poseHand(rigs[1],V(...xyz),pulse(.28,1.18,12.9,14.8),true,V(-1,-.72+.93*open,-.4*open));
+    poseHand(rigs[0],V(-xyz[0],xyz[1],xyz[2]),pulse(.28,1.18,12.9,14.8),true,V(1,-.72+1.05*open,-.4*open));
   }
 
   /* ---------- 餵鳥（Avery 的手、小米、小鳥） ---------- */
