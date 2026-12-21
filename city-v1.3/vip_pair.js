@@ -439,9 +439,9 @@ function jupiterFace(t,avery){
   return t>1.1&&t<55.8?'normal':'smile';
 }
 function hopFace(t,avery){
-  if((avery&&t>=12.1&&t<13.3)||(!avery&&t>=32.65&&t<34.3))return 'proudSmile';
+  if((avery&&t>=12.52&&t<13.33)||(!avery&&t>=33.02&&t<34.5))return 'proudSmile';
   if(t>(avery?34.55:34.3)&&t<(avery?36.2:35.98))return 'laugh';
-  if((avery&&t>32.75&&t<34.3)||(!avery&&t>12.2&&t<13.4))return 'singOpen';
+  if((avery&&t>33.35&&t<34.3)||(!avery&&t>12.85&&t<13.4))return 'singOpen';
   return t>.15&&t<37.75?'normal':'smile';
 }
 function duoFace(t,a){
@@ -690,7 +690,7 @@ function pose(mode,t,dt,M,A){
     const finish=36.4, dual=t>=15.5;
     const x=q=>.17-.034*cos(PI*q), z=q=>-.45+.18*q;
     const route=(t,a,b,c,d)=>5*THREE.MathUtils.clamp((t-a)/(b-a),0,1)-5*THREE.MathUtils.clamp((t-c)/(d-c),0,1);
-    const u=route(t,2,6.45,7,11.45), v=route(t,18,24.5,25.3,31.8);
+    const u=route(t,2,6.45,7.35,11.45), v=route(t,18,24.5,25.55,31.8);
     const show=(g,k)=>{g.visible=k>.001;g.scale.setScalar(Math.max(.001,k));};
     squares.forEach((g,i)=>{
       const k=W(1.31+i*.092,1.5+i*.092,finish+.32+(5-i)*.084,finish+.5+(5-i)*.084);
@@ -717,6 +717,40 @@ function pose(mode,t,dt,M,A){
         hand(p,i,(i?-1:1)*.309,.41+.08*air,.03,active);
       });
     }
+    // 每次轉身以交替落腳完成：支撐腳維持在原地，另一隻腳抬起踏到新方向。
+    // 兩段腿骨長度固定為原模型 .12/.083；腳掌保持落地朝向，沒有拉伸。
+    function stepTurn(p,a,b,from,to,spread=0){
+      if(t<a||t>b)return;
+      const delta=Math.atan2(sin(to-from),cos(to-from));
+      const n=Math.abs(delta)>1.25?4:2, u=THREE.MathUtils.clamp((t-a)/(b-a),0,1);
+      const j=Math.min(n-1,Math.floor(u*n)), f=u*n-j, e=ease(0,1,f);
+      const fractions=n===4?[.35,.67,1,1]:[1,1];
+      const footYaw=[from,from], moveIndex=k=>(k+(delta>0?0:1))%2;
+      for(let k=0;k<j;k++)footYaw[moveIndex(k)]=from+delta*fractions[k];
+      const swinging=moveIndex(j), previous=footYaw[swinging];
+      footYaw[swinging]=previous+(from+delta*fractions[j]-previous)*e;
+      // 每一步的軀幹角度與踏步一起變化，最後雙腳都朝新方向。
+      const yaw=from+delta*(j+e)/n;
+      p.obj.rotation.y=yaw;
+      const dip=.026*sin(PI*u)**2;
+      p.r.body.position.y=-dip;
+      for(const i of [0,1]){
+        const l=p.r.legs[i], knee=p.r.knees[i], ankle=p.r.ankles[i], side=Math.sign(p.hips[i].x);
+        const r=Math.abs(p.hips[i].x)+.203*sin(spread);
+        const lift=i===swinging?.063*sin(PI*f)**2:0;
+        const target=V(side*r,0,0).applyAxisAngle(V(0,1,0),footYaw[i]-yaw);
+        target.x-=p.hips[i].x; target.y=-.203*cos(spread)+dip+lift;
+        const distance=THREE.MathUtils.clamp(target.length(),.05,.2029), axis=target.normalize();
+        const pole=V(0,0,1).addScaledVector(axis,-axis.z).normalize();
+        const along=(.12**2-.083**2+distance**2)/(2*distance);
+        const upper=axis.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,.12**2-along**2)));
+        const lower=axis.clone().multiplyScalar(distance).sub(upper);
+        const xx=upper.clone().cross(lower).normalize(), yy=upper.clone().normalize().negate(), zz=xx.clone().cross(yy).normalize();
+        l.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,yy,zz));
+        knee.rotation.set(Math.acos(THREE.MathUtils.clamp(upper.dot(lower)/(.12*.083),-1,1)),0,0);
+        ankle.quaternion.copy(l.quaternion.clone().multiply(knee.quaternion).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),footYaw[i]-yaw));
+      }
+    }
     function move(p,from,to,a,b,fromYaw,toYaw){
       const f=E(a,b),d=to.clone().sub(from);
       p.obj.position.copy(from).lerp(to,f);
@@ -731,15 +765,19 @@ function pose(mode,t,dt,M,A){
     const faceA=Math.atan2(waiting.x-start.x,waiting.z-start.z), faceM=Math.atan2(start.x-waiting.x,start.z-waiting.z);
     const faceEnd=Math.atan2(spectator.x-.17,spectator.z+.45);
     if(t<11.7){
-      hop(A,u,W(1.83,2.26,11.45,11.7),false,E(6.45,7));
+      hop(A,u,W(1.83,2.26,11.15,11.45)*(1-W(6.17,6.45,7.35,7.58)),false,E(6.45,7.35));
+      stepTurn(A,6.45,7.35,0,PI);
       if(t>1.8)beat(M,W(1.8,2.1,11.45,11.7),9*t);
       look(M,A.obj.position.clone().add(V(0,.35,0)),1);
     }else if(t<13.5){
-      const pride=W(11.7,12.1,13,13.4); A.obj.rotation.y=PI+(faceA+PI)*E(11.7,12.1);
+      const pride=W(12.35,12.58,13.12,13.4); A.obj.rotation.y=faceA;
+      stepTurn(A,11.7,12.55,PI,faceA);
       A.r.head.rotation.x=-.12*pride;
-      if(pride)A.out.reaction('star',t-12.1);
-      M.obj.rotation.y=1.12+Math.atan2(sin(faceM-1.12),cos(faceM-1.12))*E(11.7,12.1);
-      beat(M,W(11.9,12.2,13,13.4),9*t);
+      if(pride)A.out.reaction('star',t-12.52);
+      M.obj.rotation.y=t<12.12?1.12:faceM;
+      if(t<12.95)look(M,A.obj.position.clone().add(V(0,.35,0)),E(11.8,12.12));
+      stepTurn(M,12.12,12.95,1.12,faceM);
+      beat(M,W(12.85,13.05,13.2,13.45),9*t);
     }else if(t<18){
       if(t<15.15)move(A,start,escape,13.5,15.15,faceA,0);
       else move(A,escape,spectator,15.15,16.7,0,-2.32);
@@ -748,16 +786,18 @@ function pose(mode,t,dt,M,A){
       if(t>16.7){ A.obj.position.copy(spectator);A.obj.rotation.y=-2.32;beat(A,W(16.7,17.1,17.6,18),8*t); }
     }else{
       A.obj.position.copy(spectator); A.obj.rotation.y=-2.32;
-      hop(M,v,W(18,18.4,31.55,32.1),true,E(24.5,25.3));
+      hop(M,v,W(18,18.4,31.55,31.8),true,E(24.5,25.55));
+      stepTurn(M,24.5,25.55,0,PI,.45);
       beat(A,W(18,18.3,32,32.4),9*t+.4);
       if(t<32.1)look(A,M.obj.position.clone().add(V(0,.4,0)),.85);
       if(t>32.1){
-        M.obj.rotation.y=PI+(faceEnd-PI)*E(32.1,32.65);
-        const proud=W(32.45,32.75,34.1,34.6);
+        M.obj.rotation.y=faceEnd;
+        stepTurn(M,32.1,32.95,PI,faceEnd);
+        const proud=W(32.85,33.08,34.15,34.6);
         M.r.head.rotation.x=-.12*proud;
         for(const i of [0,1])hand(M,i,(i?-1:1)*.26,.39,.075,proud);
-        if(t>32.65&&t<34.3)M.out.reaction('star',t-32.65);
-        beat(A,W(32.75,33,34.1,34.5),8*t);
+        if(t>33.02&&t<34.5)M.out.reaction('star',t-33.02);
+        beat(A,W(33.35,33.57,34.2,34.55),8*t);
         if(t>34.3){beat(M,W(34.35,34.65,35.7,36.1),7*t);beat(A,W(34.55,34.8,35.9,36.2),7*t+.5);}
       }
     }
@@ -811,6 +851,7 @@ function pose(mode,t,dt,M,A){
     if(t>=showStart)A.r.head.rotation.y=-.85*watch;
     A.r.head.rotation.x=watch*(-.21+.14*joy+.12*joy*sin((t-9)*PI*2/3));
     if(t>=showStart)A.r.head.rotation.x=-.10*show;
+    if(t>=8.85&&t<11.6)A.out.reaction('flower',(t-8.85)/S,3);
     for(const at of [9.15,11.19,13.27]) if(t>=at&&t<at+1.4) jump(A,at);
     const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);

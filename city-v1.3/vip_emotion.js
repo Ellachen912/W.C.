@@ -60,7 +60,7 @@ export function reactions(head,avery){
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='exclaim'?7:kind==='idea'?1:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='exclaim'?7:kind==='idea'?1:kind==='flower'&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const burst=kind==='exclaim', bulb=kind==='idea';
    const life=burst?1.08:bulb?1.72:star?1.42:1.22,u=t-i*(burst?.014:star?.10:.24);if(u<0||u>life)continue;
@@ -103,6 +103,14 @@ export function reactions(head,avery){
     s.material.rotation=0;
     s.position.set(-.16,.365+.065*u,-.18);
     s.scale.setScalar(.175*(1+.1*Math.sin(5*u)));
+    continue;
+   }
+   if(kind==='flower'&&single===3){
+    const positions=[[-.32,.19,.11],[.32,.31,.096],[.08,.46,.076]];
+    const [x,y,size]=positions[i];
+    s.position.set(x*(1+.08*u),y+.09*u,.10);
+    s.material.rotation=(i-1)*.2;
+    s.scale.setScalar(size*(1+.14*Math.sin(u*15)));
     continue;
    }
    s.material.rotation=side<0?Math.PI:0;
