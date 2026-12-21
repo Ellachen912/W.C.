@@ -5,7 +5,16 @@ function icon(kind){
  const c=document.createElement('canvas');c.width=c.height=128;
  const g=c.getContext('2d');g.translate(64,64);
  function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- if(kind==='flower'){
+ if(kind==='jupiter'){
+  dot(0,0,58,'#fff5d9');dot(0,0,53,'#bd7952');
+  g.save();g.rotate(.14);g.beginPath();g.arc(0,0,49,0,2*Math.PI);g.clip();
+  g.fillStyle='#ffdfad';g.fillRect(-50,-50,100,100);
+  for(const [y,h,color] of [[-37,9,'#df9c62'],[-19,12,'#bd7243'],[3,6,'#e7a66d'],[15,12,'#c77e55'],[34,6,'#e6ad72']]){
+   g.fillStyle=color;g.fillRect(-50,y,100,h);
+  }
+  g.fillStyle='#b84932';g.beginPath();g.ellipse(14,20,14,8,0,0,2*Math.PI);g.fill();
+  g.restore();
+ }else if(kind==='flower'){
   for(let i=0;i<5;i++){dot(0,-30,22,'#ff82ad');g.rotate(Math.PI*.4)}
   dot(0,0,17,'#ffda5b');
  }else if(kind==='star'){
@@ -26,7 +35,7 @@ export function reactions(head,avery){
  return function(kind,t){
   for(const s of sprites)s.visible=false;
   if(!kind)return;
-  const count=kind==='laugh'?1:2;
+  const planet=kind==='jupiter', count=planet||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const u=t-i*.24;if(u<0||u>1.22)continue;
    if(!sprites[i]){
@@ -35,6 +44,12 @@ export function reactions(head,avery){
    }
    const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
    s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(1.22-u)*5);
+   if(planet){
+    s.material.rotation=0;
+    s.position.set(-.16,.365+.065*u,-.18);
+    s.scale.setScalar(.175*(1+.1*Math.sin(5*u)));
+    continue;
+   }
    s.material.rotation=side<0?Math.PI:0;
    s.position.set(side*(.32+.035*u),laugh?.02+.025*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
    s.scale.setScalar((laugh?.145:.109)*(1+.17*Math.sin(u*15)));
