@@ -67,7 +67,7 @@ function pick(st,solo){
 }
 const BAT_SEC=[18.4,18.4];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
 /* 單人動作的秒數：揮棒 18.4、餵鳥 17（vip_v6.js）；舞台動作照 PAIR_DUR；其他 12 */
-const SOLO_SEC={batSwing:BAT_SEC,feedBird:[17,17]};   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
+const SOLO_SEC={batSwing:BAT_SEC,feedBird:[17,17],pretendPitch:[20,20]};   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
 const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
 /* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
 const SOLO_PLACE={};
@@ -89,9 +89,17 @@ function groupsFor(t,lv){
      （12-19 01:02 揮棒改一般；08:23 各自做事；09:08 吹泡泡回復 Avery 單人） */
   { const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
     for(const mAct of mActs){ const p=pick(st,soloOf(t,lv)), sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
-      if(p.s1&&aActs.length){ const s1=p.s1, aAct=aActs[Math.floor(Math.random()*aActs.length)];
+      if(p.s1&&aActs.length){ const s1=p.s1, choices=mAct==='pretendPitch'?aActs.filter(a=>a!==mAct):aActs, aAct=choices[Math.floor(Math.random()*choices.length)];
         g['vipSplit'+sfx]={...base(),split:true,meetAt:p.a,door:p.door,stay:[mine,one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
-      else g['vipBat'+sfx]={...base(),door:p.door,stay:[mine,one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]])]}; } }
+      else {
+        const watch=one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]]);
+        if(mAct==='pretendPitch')watch.sec=mine.sec;
+        g['vipBat'+sfx]={...base(),door:p.door,stay:[mine,watch]};
+        if(mAct==='pretendPitch'){
+          const aw=one(p.m,'look',p.a,[...p.go,[p.m[0],p.m[1]+.25]]);aw.sec=mine.sec;
+          g.vipBat_pretendPitchAvery={...base(),door:p.door,stay:[aw,one(p.a,mAct,[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]};
+        }
+      } } }
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));
   return g;

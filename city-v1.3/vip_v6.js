@@ -11,12 +11,13 @@ import * as THREE from 'three';
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp']);   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
+export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch']);   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
 const clampN=THREE.MathUtils.clamp;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 const yawOf=o=>new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
 export const V6_SECONDS=12;
+export const PITCH_SECONDS=20;
 /* 12-19 16:31 家長：餵鳥加長——小鳥吃完先飛到 Avery 眼前偏前上方、繞三圈，再飛走，Avery 揮手說拜拜（原本 12 秒） */
 export const FEED_SECONDS=17;
 /* 12-19 10:03 家長：揮棒改成揮兩次再收棒 → 揮棒那一段（2.95 秒握好棒～9.32 秒回到握棒姿勢，一模一樣的一輪）做兩次，其他時間點都不動；總長 12＋6.37＝18.37 秒 */
@@ -170,6 +171,64 @@ export function installV6(out,ctx){
     poseHand(rigs[1],top,out_,true); poseHand(rigs[0],bottom,grip,true);
     const actual=body.worldToLocal(rigs[1].palm.getWorldPosition(V()));
     sparks.position.copy(actual); bat.position.copy(actual).addScaledVector(axis,-.035*appear);
+  }
+
+  /* 單人一般：空手假裝投球。沿用同一副骨架、固定手腳長度，原地完成兩次。 */
+  const pitchHips=legs.map(l=>l.position.clone());
+  function pretendPitch(t){
+    const E=(a,b)=>ease(a,b,t), pulse=(a,b,c,d)=>E(a,b)-E(c,d);
+    // 暗號：搖頭兩次、點頭一次；眼睛仍看向正前方。
+    const shake=pulse(3,3.32,4.55,5), nod=pulse(5,5.26,5.64,6);
+    h.rotation.y+=.22*shake*sin((t-3)*PI*2);
+    h.rotation.x+=.16*nod;
+    body.rotation.x+=.07*pulse(.9,2.4,5.7,6.2);
+    // 兩輪使用同樣的關節路徑；第二輪稍短，不改姿勢快慢。
+    const u=t<13.25?t-6:(t-13.25)*1.26;
+    if(u<0||u>4.7||t>=17.0){if(t>10.7&&t<13.25)h.rotation.x+=.11*pulse(11.2,11.5,11.8,12.1);return;}
+    const e=(a,b)=>ease(a,b,u);
+    const ready=e(0,.85)-e(2.35,3.65), lift=e(.85,1.65)-e(1.65,2.13);
+    const stride=e(1.65,2.19)-e(3.15,4.45), pivot=e(1.95,2.5)-e(3.05,4.5);
+    const lean=e(2.13,2.62)-e(2.9,4.35), rear=e(2.24,2.65)-e(3.05,4.25);
+    const w=e(0,.35)-e(3.85,4.65);
+    const yaw=-.77*ready+1.18*pivot, pitch=.23*lean;
+    body.rotation.set(pitch,yaw,0,'YXZ');
+    body.position.set(.018*stride-.015*lift, -.023*ready-.026*stride-.01*lift,.043*stride);
+    h.rotation.set(-pitch*.6,-yaw*.78,0);
+    // 髖、膝、踝均用原長度。支撐腳留在地面，抬腿和退步以平滑足尖路徑完成。
+    legs.forEach((leg,i)=>{
+      const hip=pitchHips[i], side=i?-1:1;
+      leg.position.copy(hip);
+      const foot=V(hip.x+side*.017*w,hip.y-.203+(i===0?.070*lift+.026*sin(PI*stride):.013*rear),i===0?.096*stride+.045*lift:-.018*rear);
+      const pos=hip.clone().applyQuaternion(body.quaternion).add(body.position);
+      const delta=foot.sub(pos), d=clampN(delta.length(),.045,.2028), axis=delta.normalize();
+      const pole=V(0,0,1);pole.addScaledVector(axis,-axis.dot(pole)).normalize();
+      const a=(d*d+.12**2-.083**2)/(2*d);
+      const thigh=axis.clone().multiplyScalar(a).addScaledVector(pole,Math.sqrt(Math.max(0,.12**2-a*a)));
+      const shin=axis.clone().multiplyScalar(d).sub(thigh), down=V(0,-1,0);
+      const tq=new THREE.Quaternion().setFromUnitVectors(down,thigh.normalize());
+      const sq=new THREE.Quaternion().setFromUnitVectors(down,shin.normalize());
+      leg.quaternion.copy(body.quaternion).invert().multiply(tq);
+      knees[i].quaternion.copy(tq).invert().multiply(sq);
+      ankles[i].quaternion.copy(sq).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(i?.30*rear:0,i?.55*pivot:.13*stride,0)));
+    });
+    // 屈肘作暗號後的預備姿勢、於跨步時揮臂、順勢向對側收手。
+    const keys=[
+      [0,-.19,.30,.035,-.8,-.3,0],
+      [.85,-.20,.43,.12,-1,-.2,0],
+      [1.65,-.29,.57,-.025,-1,-.4,-.1],
+      [2.08,-.30,.58,-.065,-1,-.5,0],
+      [2.29,-.22,.64,.095,-1,-.3,-.2],
+      [2.47,-.14,.47,.23,-1,-.2,-.4],
+      [2.78,.045,.33,.19,-1,-.35,.1],
+      [3.25,.045,.32,.16,-1,-.6,0],
+      [4.05,-.19,.30,.035,-1,-.4,0],
+      [4.7,-.19,.30,.035,-1,-.4,0]];
+    let j=keys.findIndex(k=>k[0]>=u);j=Math.max(1,j);
+    const a=keys[j-1],b=keys[j],k=ease(a[0],b[0],u),vals=a.slice(1).map((x,n)=>THREE.MathUtils.lerp(x,b[n+1],k));
+    poseHand(rigs[1],V(...vals.slice(0,3)),w,true,V(...vals.slice(3)));
+    const leftOpen=e(.4,1.45)-e(2.15,2.8);
+    const left=V(.14+.10*leftOpen,.40+.05*leftOpen,.14+.035*leftOpen);
+    poseHand(rigs[0],left,w,true,V(1,-.55,0));
   }
 
   /* ---------- 餵鳥（Avery 的手、小米、小鳥） ---------- */
@@ -331,7 +390,13 @@ export function installV6(out,ctx){
     const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
     if(act!==cur){ if(cur) end(); cur=act; el=0; }
     if(!act){ base(dt,st); return; }
-    el=Math.min(act==='batSwing'?BAT_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    el=Math.min(act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    if(act==='pretendPitch'){
+      const proud=el>=17.0;
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:el>=10.5&&el<13.25?'smile':undefined});
+      if(!proud)pretendPitch(el);
+      return;
+    }
     if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
       base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
     base(dt,act==='hula'?{...st,face:'smile'}:st);

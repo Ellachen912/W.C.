@@ -14,7 +14,7 @@ import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
-import { V6_SECONDS, BAT_SECONDS, FEED_SECONDS } from './vip_v6.js?v=v6d';
+import { V6_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
@@ -34,6 +34,8 @@ const ACTS={
   feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',FEED_SECONDS)},
   bubbleDuo: {label:'一起玩泡泡',kind:'一般',who:'雙人',...pair('bubbleDuo')},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
+  pretendPitch:{label:'練習投球（市長）',kind:'一般',who:'市長單人',...two('pretendPitch','look',PITCH_SECONDS,null,[-.225,0])},
+  pretendPitchAvery:{label:'練習投球（Avery）',kind:'一般',who:'Avery 單人',...two('look','pretendPitch',PITCH_SECONDS,[.225,0],null)},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'摘花送市長',kind:'特殊',who:'雙人',...pair('flower')},
   jupiter:    {label:'木星旅行',kind:'一般',who:'雙人',...pair('jupiter')},
@@ -142,6 +144,10 @@ function frame(){
   cam.fov=cur.funny!==undefined?10:36; cam.updateProjectionMatrix();
   if(key==='jog'){
     const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
+  }
+  if(key==='pretendPitch'||key==='pretendPitchAvery'){
+    const x=key==='pretendPitch'?cur.m.at[0]:cur.a.at[0];
+    ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
   if(key==='bubbleDuo'){
     ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;

@@ -29,7 +29,7 @@ export const FAMILIES=['dog'];
 export const ACT_POOL={
   feedBird:'general', feedHelp:'general', bubbles:'general', stationChat:'general', bubbleDuo:'general',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
   flower:'special', jupiter:'general',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
-  hula:'special', batSwing:'general', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
+  hula:'special', batSwing:'general', pretendPitch:'general', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
   singMayor:'general', singAvery:'general', paintPlanets:'special', readBook:'special',   // 12-19 01:02 家長：唱歌一般、畫八大行星特殊；一起看書是長椅組（特殊）。12-19 15:28 動作已寫進 vip_pair.js，還沒放到任何地點
   picnic:'special',   // 12-19 19:16 家長：草地野餐算特殊（要很大的空地，放哪裡家長決定）
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
@@ -37,6 +37,7 @@ export const ACT_POOL={
 /* ★ 誰做（家長 12-19 00:42 同意、01:02 定）：pair＝雙人（兩人一起做）、mayor＝市長單人、avery＝Avery 單人、either＝兩人都可以單獨做。
    和上面的類別分開標。沒寫的都是雙人。12-19 18:48 起排程照這張表挑單人動作（soloActs，用在 visits/stations.js 的各自做事）。 */
 export const ACT_WHO={
+  pretendPitch:'either',
   batSwing:'mayor',     // 揮棒：一般、市長單人（有「A 之一」的站點 Avery 同時餵鳥或吹泡泡，沒有的站點 Avery 在旁邊觀看）
   feedBird:'avery',     // 餵鳥：一般、Avery 單人
   stationChat:'pair', bubbleDuo:'pair', bubbles:'avery',      // 吹泡泡：一般、Avery 單人（12-19 09:08 拿掉市長那段）

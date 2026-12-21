@@ -255,7 +255,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
 
   /* 12-17 午後花園 V6 的手臂解法（餵鳥、草裙舞、揮棒專用）：和上面 poseHand 的 fixedReach 版只差兩處——
      最短距離 .097、最長 -.0002-.005*weight；手往後伸時肩膀往旁邊打開（back）。原 poseHand 完全沒動，舊動作不受影響。 */
-  function poseHandV6(rig,target,weight) {
+  function poseHandV6(rig,target,weight,_fixed=true,elbowPole=null) {
     const {arm,palm,handY,upper,restY,forearm,side}=rig;
     palm.position.set(0,handY,0);
     palm.quaternion.identity();
@@ -272,7 +272,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     wrist.copy(arm.position).addScaledVector(axis,distance);
     // Hinge follows the shoulder-to-wrist line. A rear reach opens the shoulder laterally.
     const back=THREE.MathUtils.smoothstep(-axis.z,0,.75);
-    const outward=point(side*(.42+.84*back),-axis.z,axis.y);
+    const outward=elbowPole?.clone()??point(side*(.42+.84*back),-axis.z,axis.y);
     outward.addScaledVector(axis,-outward.dot(axis)).normalize();
     const along=(upperLength**2-lowerLength**2+distance**2)/(2*distance);
     const bend=Math.sqrt(Math.max(0,upperLength**2-along**2));
