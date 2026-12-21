@@ -667,7 +667,19 @@ export function initLife(ctx){
     else{mayor.P.anim(dt,{walk:false,ph:mayor.ph,rain:raining});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});}
   }
   function finishFollow(at){handWalk=null;avery.mode='home';avery.anchor=hexAnchor('mayor');avery.rad=5;avery.modeT=25+Math.random()*20;avery.place(at.x,at.z,true);}
-  function previewHandWalk(){if(!mayor||!avery||mayor.vis||avery.vis)return null;avery.mode='follow';avery.modeT=9999;handWalk={side:1,joined:true,weight:1,lastM:null,preview:true};const m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y;const q=diagonalTarget(m.position,y,1);a.position.set(q.x,m.position.y,q.z);a.rotation.y=y;return mayor.P;}
+  function previewHandWalk(){
+    if(!mayor||!avery||mayor.vis||avery.vis)return null;
+    // Preview only: start on the actual sidewalk and suspend automatic activity scheduling.
+    syncLive(); mayor.anchor=hexAnchor('mayor'); mayor.place();
+    const A=WALK.nodes[mayor.a], edge=A.nb.find(e=>!e.cross);
+    if(edge){mayor.edge=edge; mayor.b=edge.to;}
+    const B=WALK.nodes[mayor.b]; mayor.t=.18;
+    mayor.P.obj.rotation.y=Math.atan2(B.x-A.x,B.z-A.z); mayor.update(0,false);
+    startState=2; tripT=Infinity;
+    avery.mode='follow'; avery.modeT=1e9; handWalk={side:1,joined:true,weight:1,lastM:null,preview:true};
+    const m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y,q=diagonalTarget(m.position,y,1);
+    a.position.set(q.x,m.position.y,q.z);a.rotation.y=y;return mayor.P;
+  }
   /* 12-06 家長：晚上市長、Avery、居民都回家（慢慢縮小消失，一個一個走），只有警察留在外面巡邏，晚上再多 3 位巡邏警察；天亮大家再出來 */
   const isCop=w=>w.nightCop||(w.key&&w.key.includes(':警察:'));
   let nightCops=[], nightSpawnT=0;
