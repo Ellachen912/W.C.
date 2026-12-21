@@ -400,7 +400,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         const w=proudWeight??0;
         body.rotation.z*=1-w;
         head.rotation.z*=1-w;
-        head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,-Math.PI/36,w);
+        head.rotation.x=THREE.MathUtils.lerp(head.rotation.x,-Math.PI*8/180,w);
         break;
       }
       case 'proud':
