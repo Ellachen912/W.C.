@@ -252,7 +252,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,face:mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)&&mode-13===j&&t>1.4&&t<12?(sin(12*t)>.12?'laugh':'normal'):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,face:mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?songFace(t,mode-13===j):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -289,7 +289,7 @@ export function installPair(out,ctx){
       if(mode===9&&p.startW&&p.blend<1){ const d=stage.localToWorld(p.obj.position.clone()).distanceTo(p.startW.world); if(d>.02){ const s=Math.sin(PI*p.blend)*Math.min(1,d/.06);
         p.r.legs.forEach((l,i)=>{ l.rotation.x+=(i?-1:1)*.32*s; p.r.knees[i].rotation.x+=.25*s*(i?1:0); }); p.r.body.position.y+=.006*s; } }
       // pose() resets both actors. The caller receives its motion on return.
-      if(mode!==3&&mode!==18&&p.out!==out)p.out.applyBodyMotion?.();
+      if(mode!==13&&mode!==14&&mode!==3&&mode!==18&&p.out!==out)p.out.applyBodyMotion?.();
       applyProxy(p); }
   };
   out.pairActive=()=>cur;
@@ -306,6 +306,16 @@ const BUBBLE_POPS=[{i:1,t:4.9,p:[-.03,.355,.22],yaw:.6},{i:3,t:6.9,p:[-.38,.375,
 export function popFace(t){ return BUBBLE_POPS.some(q=>t>q.t-.12&&t<q.t+.9); }
 
 /* ---------- 測試頁 frame() 的 case 0、3、4、5～9（舞台動作），兩個人一起擺 ---------- */
+function songFace(t,lead){
+  if(t>(lead?12.59:12.37)&&t<(lead?13.83:13.66))return 'laugh';
+  if(!lead)return (t>.42&&t<1.12)||(t>5.15&&t<5.86)||(t>9.47&&t<10.18)?'smile':'normal';
+  if(t<1.4)return t<.94?'smile':'singSoft';
+  if(t>11.96)return 'normal';
+  if((t>8.34&&t<9.05)||(t>11.06&&t<11.83))return 'laugh';
+  if((t>4.21&&t<4.46)||(t>7.74&&t<8.01))return 'normal';
+  const pulse=sin((t-1.4)*PI*3.4+.32*sin(3*t));
+  return pulse>-.12?'singOpen':'singSoft';
+}
 function hopFace(t,avery){
   if(avery&&t>=10.45&&t<12.04)return 'proudSmile';
   if(t>(avery?12.38:12.02)&&t<(avery?14.09:13.87))return 'laugh';
@@ -666,14 +676,25 @@ function pose(mode,t,dt,M,A){
       p.holdHand(sign,V(cx+z*sin(h),y,cz+z*cos(h)),joined);
     }
     break; }
-  case 13: case 14:{   /* 12-19 市長唱歌（13）、Avery 唱歌（14）：草地音樂會 mode 0、1 原樣。一人拿麥克風唱、音符飄起來，另一人轉頭看著拍手打拍子。 */
+  case 13: case 14:{   /* 12-19 市長唱歌（13）、Avery 唱歌（14）：保留草地音樂會節奏。一人拿麥克風唱、音符飄起來，另一人轉頭看著拍手打拍子。 */
     const sm=mode-13, singer=sm?A:M, partner=sm?M:A, {mic,notes}=props.songs[sm];
     const play=W(1,1.55,11.82,12.55), f=(t-1.4)*PI*3.4, hold=W(.32,1.39,12.11,13.45), dir=sm?-1:1;
     hand(singer,sm,.073*dir,.469+.009*sin(f),.193,hold);
-    mic.position.copy(palm(singer,sm)); mic.rotation.set(.34*hold,0,dir*.39*hold); mic.scale.setScalar(Math.max(.001,W(.12,.6,13.26,13.86)));
     hand(singer,1-sm,-dir*.275,.452+.098*sin(f/2),.075,play);
-    singer.r.body.rotation.z=.059*play*sin(f/4); singer.r.head.rotation.x=-.114*play+.056*sin(f)*play;
-    partner.r.head.rotation.y=-dir*.69*k; beat(partner,play,f);
+    const peak=W(7.96,8.43,9.04,9.62)+W(10.51,11.14,11.7,12);
+    const turn=W(11.88,12.58,13.56,14), joy=W(12.43,12.7,13.51,13.92);
+    singer.r.body.rotation.z=.059*play*sin(f/4);
+    singer.r.head.rotation.x=-.114*play+.056*sin(f)*play-.094*peak-.05*W(.72,1.1,1.21,1.45);
+    singer.obj.rotation.y+=dir*.38*turn;
+    singer.r.head.rotation.y=dir*.255*turn;
+    partner.obj.rotation.y-=dir*.25*turn;
+    partner.r.head.rotation.y=-dir*(.48+.16*sin(t*1.46)+.025*turn)*k;
+    beat(partner,play,f);
+    for(const [p,delay] of [[singer,.19],[partner,0]]){
+      p.r.head.rotation.x+=joy*(-.09+.045*sin((t-delay)*15));
+      p.out.applyBodyMotion();
+    }
+    mic.position.copy(palm(singer,sm)); mic.rotation.set(.34*hold,0,dir*.39*hold); mic.scale.setScalar(Math.max(.001,W(.12,.6,13.26,13.86)));
     notes.forEach((o,i)=>{ const u=((t+i*.49)%2.45)/2.45; o.position.set(singer.obj.position.x+dir*(.14+.14*u),.37+.33*u+(sm?-.072:0),.126+.025*sin(f)); o.scale.setScalar(Math.max(.001,play*sin(PI*u))); o.rotation.z=.22*sin(f*.4+i); });
     break; }
   case 15:{   /* 12-19 畫八大行星：草地音樂會 mode 2 原樣（橫的畫布、畫八大行星；畫市民廣場是從這個改的） */
