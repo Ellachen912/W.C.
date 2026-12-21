@@ -16,9 +16,9 @@ import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors
 import { artLv, PLOTS } from './data.js?v=m1211';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
-import { PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
+import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
-import { withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
+import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -565,6 +565,7 @@ export function createVisits(o){
         ex.chatTime=mate?Math.min(v.t,mate.vis.t):v.t;
         ex.funny=(Math.floor(ex.chatTime/CHAT_SECONDS)+Math.abs(v.pid|0))%2===0;
       }
+      if(ex.act==='flower')ex.flowerPlot=plots.get(v.g)?.bed;
       if(ex.act==='stationChat'){
         if(!mate2||mate2.vis.phase!=='stay'||!v.dialog) ex.act='stand';
         else {
@@ -664,7 +665,34 @@ export function createVisits(o){
 
   /* ---------- 每一格：誰要出門去哪裡 ---------- */
   let tick=0;
-  function update(dt){ clock+=dt; updateVisitDoors(dt); tick-=dt;
+  const plots=new WeakMap();
+  let gardenTick=0;
+  function tendPlots(dt){
+    gardenTick-=dt;if(gardenTick>0)return;gardenTick=.1;
+    for(const [pid,r] of Object.entries(curB())){
+      if(r?.t!=='park'&&r?.t!=='mayor')continue;
+      const g=lotGroup(pid); if(!g||g.userData.visitLoading)continue;
+      const spot=flowerSpot(r.t,r.lv),key=spot?.at.join(',');
+      let plot=plots.get(g);
+      if(plot&&plot.key!==key){plot.bed.removeFromParent();plots.delete(g);plot=null;}
+      if(!spot)continue;
+      if(!plot){
+        g.updateMatrixWorld(true);
+        const [x,z]=spot.at, ends=chain(g,[[x-.188,z],[x+.398,z]],SW_Y);
+        const bed=flowerBed(g),origin=ends[0].clone().lerp(ends[1],.188/.586);
+        bed.position.copy(g.worldToLocal(origin));
+        const scale=g.getWorldScale(V()); bed.scale.set(1/scale.x,1/scale.y,1/scale.z);
+        plot={key,bed,height:bed.scale.y};plots.set(g,plot);
+      }
+      const picnic=walkers.some(w=>w.vis?.g===g&&w.vis.act==='picnic');
+      const target=picnic ? .005 : 1;
+      plot.bed.scale.y=plot.height*THREE.MathUtils.clamp(target,plot.bed.scale.y/plot.height-.16,plot.bed.scale.y/plot.height+.16);
+      const pick=plot.bed.children.at(-1);
+      if(pick.scale.x<1&&!walkers.some(w=>w.vis?.g===g&&w.vis.act==='flower'))
+        pick.scale.setScalar(Math.min(1,pick.scale.x+.08));
+    }
+  }
+  function update(dt){ clock+=dt; tendPlots(dt); updateVisitDoors(dt); tick-=dt;
     for(const w of walkers) if(w.vis&&(w.gone||!w.P.obj.parent)){ w.vis=null; }   // 人被移走了（城市變小）
     if(tick>0) return; tick=.5;
     for(const w of walkers){ if(w.vis||isVip(w)||w.gone||w._roadYield) continue; w.vT=(w.vT==null?rnd(5,30):w.vT)-.5;
