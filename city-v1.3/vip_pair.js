@@ -14,9 +14,10 @@ import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫�
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA; // 只增加聊天空檔，吃喝速度不變
+const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
+const BENCH_READ=11.52, BENCH_STRETCH=3.2, BENCH_EAT=(SNACK_END-2.2)/1.25; // 只增加聊天空檔，吃喝速度不變
 const PICNIC_GAP=4.5, PICNIC_EXTRA=3*PICNIC_GAP; // 增加三段聊天時間，保留原本吃喝、小鳥及收尾速度
-const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:20+SNACK_EXTRA,wish:13,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
+const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:13,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
   singMayor:14,singAvery:14,paintPlanets:26,picnic:46.5+PICNIC_EXTRA,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
@@ -24,7 +25,7 @@ const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:20+SNACK_EXTRA,wish:13,flower:
    噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（原 16 秒，12-21 只延長聊天至 24.4 秒）；接續動作 3～4 秒不變。 */
 export const PAIR_SPEED={flower:1.5,hop:1,jupiter:1.5,paintPlaza:1.25,wish:1.25,benchSnack:1.25,paintPlanets:1.25};   // 12-19 畫八大行星和畫市民廣場一樣 1.25 倍   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
 export const PAIR_DUR=Object.fromEntries(Object.entries(RAW_DUR).map(([k,v])=>[k,+(v/(PAIR_SPEED[k]||1)).toFixed(1)]));   // 遊戲裡實際的秒數（排程用）
-export const BENCH_SNACK_SEC=+(1.9+(SNACK_END-2.2)/PAIR_SPEED.benchSnack).toFixed(1);   // 12-18：爬上椅子 1.8 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
+export const BENCH_SNACK_SEC=+(1.9+BENCH_READ+BENCH_STRETCH+BENCH_EAT).toFixed(1);   // 12-18：爬上椅子 1.8 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
 export const READ_SEC=+(1.9+11.52).toFixed(1);   // 12-19 一起看書：坐好後幾秒起身（測試頁 2.2 秒坐好、13.72 秒開始起身）＋坐下
 export const PAIR_ACTS=new Set(Object.keys(RAW_DUR));
 const MODE={bubbleDuo:18,bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11,plazaWalk:12,singMayor:13,singAvery:14,paintPlanets:15,picnic:16,readBook:17};
@@ -238,7 +239,23 @@ export function installPair(out,ctx){
     if(!act){ base(dt,st); return; }
     el+=dt*(PAIR_SPEED[act]||1);   // 12-18 照倍數加快
     const D=RAW_DUR[act], mode=MODE[act];
-    if(act==='benchSnack'){ const t=Math.min(SNACK_END,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:snackState(t,avery?1:0).face}); snack(t,k); return; }   // 新版：測試頁 2.2 秒坐好，SNACK_END 秒開始起身
+    if(act==='benchSnack'){
+      const t=el/PAIR_SPEED.benchSnack;
+      if(t<BENCH_READ){
+        base(dt,{...st,face:t<8.8?'normal':'smile'}); readBook(2.2+t); return;
+      }
+      if(book)book.g.visible=false;
+      if(t<BENCH_READ+BENCH_STRETCH){
+        const u=t-BENCH_READ-(avery?.25:0), stretch=ease(0,.9,u)-ease(1.9,2.8,u);
+        base(dt,{...st,face:stretch>.4?'calm':'smile'});
+        head.rotation.x=-.15*stretch;
+        body.rotation.x=-.07*stretch;
+        for(const i of [0,1])poseHand(rigs[i],V((i?-1:1)*.254,.615,.08),stretch,true);
+        return;
+      }
+      const q=Math.min(SNACK_END,2.2+(t-BENCH_READ-BENCH_STRETCH)*PAIR_SPEED.benchSnack);
+      base(dt,{...st,face:snackState(q,avery?1:0).face}); snack(q,1); return;
+    }
     if(act==='readBook'){ const t=Math.min(13.72,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t<11?'normal':k>.3?'smile':'normal'}); readBook(t); return; }   // 測試頁 2.2 秒坐好，13.72 秒開始起身
     if(act==='wish'){ const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t>6&&t<9?'calm':k>.3?'smile':'normal'}); wish(t,k,st.coin); return; }
     /* 舞台動作：時間跟市長走（兩人同步） */

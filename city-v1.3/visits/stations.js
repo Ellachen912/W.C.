@@ -168,9 +168,7 @@ function pairTests(t,lv,st){
 function benchGroup(groups){
   const B=groups.vipBench; if(!B) return {};
   return {vipBench:{...B,bench:true},
-    vipBenchSnack:{...B,bench:true,pool:undefined,fixed:true,sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC]}))},
-    /* 12-19 19:16 家長：一起看書是長椅組 → 有長椅的地方都放（和坐長椅、長凳點心一起，開始了就整組做完才走） */
-    vipBenchRead:{...B,bench:true,pool:undefined,fixed:true,sec:[READ_SEC,READ_SEC],stay:B.stay.map(s=>({...s,treat:'readBook',sec:[READ_SEC,READ_SEC]}))}};
+    vipBenchSnack:{...B,bench:true,pool:undefined,fixed:true,sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC],stay:B.stay.map(s=>({...s,treat:'benchSnack',sec:[BENCH_SNACK_SEC,BENCH_SNACK_SEC]}))}};
 }
 /* 長椅點心：用場景本來的長椅（原本的 vipBench 坐位），坐下後吃餅乾、喝飲料（vip_pair.js 的 benchSnack） */
 function snackTest(groups){

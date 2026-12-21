@@ -46,8 +46,7 @@ const ACTS={
   paintPlanets:{label:'畫八大行星',kind:'特殊',who:'雙人',...pair('paintPlanets')},
   picnic:     {label:'草地野餐',kind:'待定',who:'雙人',...pair('picnic'),wide:true},
   benchSit:   {label:'坐長椅',kind:'特殊・長椅',who:'雙人',place:'bench',act:null,sit:10.3},
-  benchSnack: {label:'長凳點心',kind:'特殊・長椅',who:'雙人',place:'bench',act:'benchSnack',sit:BENCH_SNACK_SEC},
-  readBook:   {label:'一起看書',kind:'特殊・長椅',who:'雙人',place:'bench',act:'readBook',sit:READ_SEC},
+  benchSnack: {label:'長椅閱讀＋點心',kind:'特殊・長椅',who:'雙人',place:'bench',act:'benchSnack',sit:BENCH_SNACK_SEC},
   wish:       {label:'噴泉許願',kind:'特殊・噴泉',who:'雙人',place:'wish',act:'wish',dur:PAIR_DUR.wish},
   smileEach:  {label:'互看笑一下',kind:'接續',who:'雙人',...pair('smileEach')},
   nodEach:    {label:'微笑點頭',kind:'接續',who:'雙人',...pair('nodEach')},
@@ -177,7 +176,7 @@ $('#reset').onclick=frame; $('#again').onclick=()=>{ cameraSide=chatSide(M.obj.p
 $('#play').onclick=()=>{ if(t>=dur()){ build(key,true); paused=false; } else paused=!paused; $('#play').textContent=paused?'繼續':'暫停'; };
 $('#slow').onclick=()=>$('#slow').classList.toggle('on',slow=!slow);
 $('#seek').oninput=e=>{ paused=true; $('#play').textContent='繼續'; seek(+e.target.value); };
-build(ACTS[location.hash.slice(1)]?location.hash.slice(1):'singMayor');
+build(location.hash==='#readBook'?'benchSnack':ACTS[location.hash.slice(1)]?location.hash.slice(1):'singMayor');
 const clock=new THREE.Clock();
 gl.setAnimationLoop(()=>{ const dt=Math.min(.05,clock.getDelta())*(slow?.35:1); if(!paused&&cur.funny!==undefined&&t>=dur()+1){cameraSide=chatSide(M.obj.position,A.obj.position,cam.position);t=0;}
   if(!paused&&t<dur()+1) step(dt); else for(const f of L.anims) f(t,0);
