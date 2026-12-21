@@ -99,7 +99,7 @@ hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
 const P=(yaw,pitch,rad=HR)=>shapeHeadPoint(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad));
 function onHead(obj,yaw,pitch,rad=HR){ const p=P(yaw,pitch,rad); obj.position.copy(p); obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.clone().normalize()); face.add(obj); return obj; }
 const wrap=(m,rz=0)=>{ const g=new THREE.Group(), i=new THREE.Group(); i.add(m); i.rotation.z=rz; g.add(i); return g; };
-const eyes=[], eyeVariants=[];
+const eyes=[], eyeVariants=[],normalBrows=[];
 const eyeInk=new THREE.MeshBasicMaterial({color:'#302923'}), eyeWhite=new THREE.MeshBasicMaterial({color:'#fff9ec'}), eyeShine=new THREE.MeshBasicMaterial({color:'#ffffff'});
 // Curved patches projected onto the actual spherical face, rather than protruding eyeballs.
 function eyePatch(parent,yaw,pitch,rx,ry,dx,dy,mat,depth,shape='oval'){
@@ -126,7 +126,7 @@ for(const s of [-1,1]){
  const gaze=g.children.slice(2,6);
  eyeVariants.push({eye:g,lid,gaze});
   // 眉毛：細細彎彎的，往外微微下垂，看起來親切
-  const b=new THREE.Mesh(new THREE.TorusGeometry(.06,.0085,12,32,Math.PI*.36),M('#51403a',{roughness:.85})); b.rotation.z=Math.PI/2-Math.PI*.18; b.position.y=-.06; b.scale.z=.6; onHead(wrap(b,s*.1),s*.33,.19,HR*.995);
+  const b=new THREE.Mesh(new THREE.TorusGeometry(.06,.0085,12,32,Math.PI*.36),M('#51403a',{roughness:.85})); b.rotation.z=Math.PI/2-Math.PI*.18; b.position.y=-.06; b.scale.z=.6; normalBrows.push(onHead(wrap(b,s*.1),s*.33,.19,HR*.995));
   const blushCanvas=document.createElement('canvas');blushCanvas.width=blushCanvas.height=128;const ctx=blushCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,4,64,64,62);gradient.addColorStop(0,'rgba(231,122,105,0.36)');gradient.addColorStop(.5,'rgba(231,122,105,0.23)');gradient.addColorStop(1,'rgba(231,122,105,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);const tex=new THREE.CanvasTexture(blushCanvas);tex.colorSpace=THREE.SRGBColorSpace;const k=new THREE.Mesh(new THREE.PlaneGeometry(.087,.052),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));onHead(k,s*.58,-.22,HR*1.002);
   // 耳朵：貼在頭的兩側，立體的耳殼＋裡面的凹
   const ear=new THREE.Group(); ear.position.set(s*HR*1.0,-.035,-.004); ear.rotation.y=s*.28; face.add(ear);
@@ -135,7 +135,7 @@ for(const s of [-1,1]){
 }
 {const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12});const nose=new THREE.Mesh(geo,M('#dc925e'));onHead(nose,0,-.15,HR*.997);}
 const originalMouth=(()=>{const arc=Math.PI*.6,m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
-const {mouths,smileEyes,calmEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
+const {mouths,smileEyes,calmEyes,proudEyes,proudBrows}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
 
 // Smooth continuous sculpted hair shell, including fringe and sideburns.
 const HRH=HR*1.05;
@@ -279,9 +279,9 @@ const shades=new THREE.Group(); face.add(shades);
   if(countdown||newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
-  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
+  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...proudEyes,...proudBrows,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
+  let expr='原版'; const setExpr=e=>{ expr=e; const proud=e==='proudSmile'; for(const b of normalBrows)b.visible=!proud; for(const b of proudBrows)b.visible=proud; for(const m of proudEyes)m.visible=proud; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
   const expressions=expressionController(setExpr);
   let T=0, blinkT=2;
   preserveVipJoints([armL,armR],[legL,legR]);
@@ -301,7 +301,7 @@ const shades=new THREE.Group(); face.add(shades);
     const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid,gaze} of eyeVariants){
       const down=st.planetGaze||0;
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
-      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } };
+      eye.visible=!happy&&!closed&&expr!=='proudSmile'; lid.visible=!happy&&closed; } for(const e of proudEyes)e.visible=expr==='proudSmile'&&!closed; };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:false,expressions,face,headwear,radius:HR});
   const animate=OUT.anim;
