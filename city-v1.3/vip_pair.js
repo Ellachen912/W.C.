@@ -14,15 +14,16 @@ import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫�
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
-const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:20,wish:13,flower:16,hop:16,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
+const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA; // 只增加聊天空檔，吃喝速度不變
+const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:20+SNACK_EXTRA,wish:13,flower:16,hop:16,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:21,paintPlaza:26,plazaWalk:50,
   singMayor:14,singAvery:14,paintPlanets:26,picnic:46.5,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
    撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 16 秒、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.25 倍（26→20.8 秒，家長要畫畫稍微慢一點）；
-   噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（坐著吃，20→16 秒）；接續動作 3～4 秒不變。 */
+   噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（原 16 秒，12-21 只延長聊天至 24.4 秒）；接續動作 3～4 秒不變。 */
 export const PAIR_SPEED={flower:1.5,hop:1,jupiter:1.5,paintPlaza:1.25,wish:1.25,benchSnack:1.25,paintPlanets:1.25};   // 12-19 畫八大行星和畫市民廣場一樣 1.25 倍   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
 export const PAIR_DUR=Object.fromEntries(Object.entries(RAW_DUR).map(([k,v])=>[k,+(v/(PAIR_SPEED[k]||1)).toFixed(1)]));   // 遊戲裡實際的秒數（排程用）
-export const BENCH_SNACK_SEC=+(1.9+15.52/PAIR_SPEED.benchSnack).toFixed(1);   // 12-18：爬上椅子 1.8 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
+export const BENCH_SNACK_SEC=+(1.9+(SNACK_END-2.2)/PAIR_SPEED.benchSnack).toFixed(1);   // 12-18：爬上椅子 1.8 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
 export const READ_SEC=+(1.9+11.52).toFixed(1);   // 12-19 一起看書：坐好後幾秒起身（測試頁 2.2 秒坐好、13.72 秒開始起身）＋坐下
 export const PAIR_ACTS=new Set(Object.keys(RAW_DUR));
 const MODE={bubbleDuo:18,bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11,plazaWalk:12,singMayor:13,singAvery:14,paintPlanets:15,picnic:16,readBook:17};
@@ -137,8 +138,8 @@ export function installPair(out,ctx){
      一手拿飲料、一手拿餅乾，交替喝一口、咬一口三次，吃完互看、點頭微笑。每個人自己做（Avery 晚 0.19 秒），坐下、起身用遊戲原本的坐法。 */
   function snack(t,k){
     const j=avery?1:0, d=j?-1:1, u=t, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
-    const social=snackState(t,j), {sip,bite,chew,talk,listen,yummyAge,yummyNod,laugh,laughAge}=social;
-    const chat=Math.max(talk,listen);
+    const social=snackState(t,j), {sip,bite,chew,talk,listen,gaze,yummyAge,yummyNod,laugh,laughAge}=social;
+    const chat=gaze;
     const nod=a=>.25*sin(PI*F(a,a+.68))+.125*sin(PI*F(a+.67,a+1.22));
     const root=out.obj.parent, yaw=out.obj.rotation.y, R=v=>v.applyAxisAngle(V(0,1,0),yaw);
     const toRoot=w=>root.worldToLocal(w), pw=i=>toRoot(rigs[i].palm.getWorldPosition(V()));
@@ -152,22 +153,22 @@ export function installPair(out,ctx){
       keepAll(cookie); keepAll(cup);
     }
     head.rotation.set(0,0,0);
-    const grip=L(2.25,3.24,16.33,17.48);
-    const sway=L(2.1,3.48,16.7,17.7)*((j?.054:.042)*sin((j?2.17:1.83)*t+j*1.9)+.016*sin(3.26*t+j))*(1-.6*sip);   // 8503b06：上身輕擺
+    const grip=L(2.25,3.24,16.33+SNACK_EXTRA,17.48+SNACK_EXTRA);
+    const sway=L(2.1,3.48,16.7+SNACK_EXTRA,17.7+SNACK_EXTRA)*((j?.054:.042)*sin((j?2.17:1.83)*t+j*1.9)+.016*sin(3.26*t+j))*(1-.6*sip);   // 8503b06：上身輕擺
     body.rotation.z=sway; body.position.x=.26*sin(sway);
-    head.rotation.y=d*(.45*chat+.55*laugh+.32*L(16.98,17.2,17.35,17.69)); head.rotation.z=-.32*sway;
-    head.rotation.x+=.24*bite+.035*sin(15*u)*chew+.045*talk*sin(9*t+j)+.065*listen*sin(7*t+j)+.12*yummyNod-.095*laugh;
+    head.rotation.y=d*(.45*chat+.10*laugh); head.rotation.z=-.32*sway;
+    head.rotation.x+=.24*bite+.035*sin(15*u)*chew+.045*talk*sin(4.5*t+j)+.065*listen*sin(3.5*t+j)+.12*yummyNod-.095*laugh;
     body.rotation.x+=.035*chat; body.position.y+=.005*laugh*(1-cos(12*t+j));
     if(yummyAge>=0&&yummyAge<1.22)out.reaction('yummy',yummyAge);
     if(laughAge>=0&&laughAge<.96)out.reaction('laugh',laughAge);
-    poseHand(rigs[j],V(d*(.152-.111*bite),.363+.166*bite,.142+.046*bite),L(2.25,3.24,15.5,16.28),true);
+    poseHand(rigs[j],V(d*(.152-.111*bite),.363+.166*bite,.142+.046*bite),L(2.25,3.24,15.5+SNACK_EXTRA,16.28+SNACK_EXTRA),true);
     head.updateMatrixWorld(true); rigs[j].palm.updateMatrixWorld(true);
     const lip=toRoot(head.localToWorld(V(.014*d,j?-.067:-.094,.243)));
     cookie.position.copy(pw(j)).add(R(V(-d*.011,.021,.009))).lerp(lip,.38*bite);
     cookie.rotation.set(0,yaw,-d*1.32,'YXZ');
     cookie.scale.setScalar((j?.84:1)*F(2.36,3.08)); cookie.visible=cookie.scale.x>.001;
     cookie.children.forEach((o,n)=>o.visible=t<snackBites[j][Math.floor(n/3)][0]+.75);
-    head.rotation.x+=.132*sip+nod(16.36);
+    head.rotation.x+=.132*sip+nod(16.36+SNACK_EXTRA);
     const reach=grip;
     if(reach>0){
       poseHand(rigs[1-j],V(-d*(.15-.061*sip),.323+.078*sip,.153+.031*sip),reach,true);
@@ -231,7 +232,7 @@ export function installPair(out,ctx){
     if(!act){ base(dt,st); return; }
     el+=dt*(PAIR_SPEED[act]||1);   // 12-18 照倍數加快
     const D=RAW_DUR[act], mode=MODE[act];
-    if(act==='benchSnack'){ const t=Math.min(17.72,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:snackState(t,avery?1:0).face}); snack(t,k); return; }   // 新版：測試頁 2.2 秒坐好，17.72 秒開始起身
+    if(act==='benchSnack'){ const t=Math.min(SNACK_END,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:snackState(t,avery?1:0).face}); snack(t,k); return; }   // 新版：測試頁 2.2 秒坐好，SNACK_END 秒開始起身
     if(act==='readBook'){ const t=Math.min(13.72,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t<11?'normal':k>.3?'smile':'normal'}); readBook(t); return; }   // 測試頁 2.2 秒坐好，13.72 秒開始起身
     if(act==='wish'){ const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t>6&&t<9?'calm':k>.3?'smile':'normal'}); wish(t,k,st.coin); return; }
     /* 舞台動作：時間跟市長走（兩人同步） */
@@ -355,9 +356,10 @@ function picnicSocial(t,j){
   return {face,talk,listen,laughing};
 }
 // 長凳：仍然交替喝、咬三次，錯開手到嘴的時間，空檔沿用聊天嘴形。
-const snackSips=[[[3.35,4.65],[7.65,8.95],[11.8,13.1]],[[4.15,5.45],[8.5,9.8],[12.25,13.55]]];
-const snackBites=[[[4.9,6.3],[9.15,10.55],[13.3,14.7]],[[5.8,7.2],[10,11.4],[14,15.4]]];
-const snackTalk=[[[6.76,7.55],[10.68,11.5],[14.82,15.45]],[[7.72,8.42],[11.55,12.13]]];
+// 第二、三輪整段後移，不拉長手到嘴的時間。
+const snackSips=[[[3.35,4.65],[11.9,13.2],[20.3,21.6]],[[4.15,5.45],[12.75,14.05],[20.75,22.05]]];
+const snackBites=[[[4.9,6.3],[13.4,14.8],[21.8,23.2]],[[5.8,7.2],[14.25,15.65],[22.5,23.9]]];
+const snackTalk=[[[8.02,9.42],[16.48,17.83],[24.70,25.70]],[[9.50,10.96],[17.92,19.35]]];
 function snackState(t,j){
  const W=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t);
  const pulse=(a,b)=>W(a,a+.44,b-.43,b);
@@ -365,18 +367,20 @@ function snackState(t,j){
  const chew=snackBites[j].reduce((v,[a,b])=>v+W(a+.8,a+.92,b,b+.1),0);
  const busy=sip>0||bite>0||chew>0;
  const speech=snackTalk[j].find(([a,b])=>t>=a&&t<b), hear=snackTalk[1-j].find(([a,b])=>t>=a&&t<b);
- const look=s=>s?W(s[0],s[0]+.13,s[1]-.13,s[1]):0;
+ const look=s=>s?W(s[0],s[0]+.25,s[1]-.25,s[1]):0;
+ // 共用的互看時段，不受說話人切換影響；轉頭約 0.56 秒。
+ const gaze=W(7.32,8.02,11.05,11.75)+W(15.78,16.48,19.45,20.15)+W(24.02,24.72,27.52,SNACK_END);
  const talk=busy?0:look(speech), listen=busy?0:look(hear);
  const yummyStart=j?7.24:6.34, yummyAge=(t-yummyStart)/1.25;
  const yummyNod=W(yummyStart,yummyStart+.17,yummyStart+.35,yummyStart+.66);
- const laughStart=j?15.8:15.61, laughEnd=j?17.1:16.92;
+ const laughStart=(j?15.8:15.61)+SNACK_EXTRA, laughEnd=(j?17.1:16.92)+SNACK_EXTRA;
  const laugh=W(laughStart,laughStart+.17,laughEnd-.18,laughEnd);
  let face='normal';
  if(laugh>0)face='laugh';
- else if(speech&&!busy)face=dialogue((j?3.22:.7)+t-speech[0],!!j,false).face;
+ else if(speech&&!busy)face=dialogue((j?3.22:.7)+(t-speech[0])*.62,!!j,false).face;
  else if(chew>0)face=sin(22*t+j)>.6?'sayA':'normal';
- else if(!busy&&(yummyNod>0||hear||t<3.2||t>15.5))face='smile';
- return {sip,bite,chew,talk,listen,yummyAge,yummyNod,laugh,laughAge:(t-laughStart)/1.25,face};
+ else if(!busy&&(yummyNod>0||hear||t<3.2||t>15.5+SNACK_EXTRA))face='smile';
+ return {sip,bite,chew,talk,listen,gaze,yummyAge,yummyNod,laugh,laughAge:(t-laughStart)/1.25,face};
 }
 function hopFace(t,avery){
   if(avery&&t>=10.45&&t<12.04)return 'proudSmile';
