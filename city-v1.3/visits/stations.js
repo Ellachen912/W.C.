@@ -89,16 +89,12 @@ function groupsFor(t,lv){
      （12-19 01:02 揮棒改一般；08:23 各自做事；09:08 吹泡泡回復 Avery 單人） */
   { const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
     for(const mAct of mActs){ const p=pick(st,soloOf(t,lv)), sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
-      if(p.s1&&aActs.length){ const s1=p.s1, choices=mAct==='pretendPitch'?aActs.filter(a=>a!==mAct):aActs, aAct=choices[Math.floor(Math.random()*choices.length)];
+      if(p.s1&&aActs.length){ const s1=p.s1, aAct=aActs[Math.floor(Math.random()*aActs.length)];
         g['vipSplit'+sfx]={...base(),split:true,meetAt:p.a,door:p.door,stay:[mine,one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
       else {
         const watch=one(p.a,'look',p.m,[...p.go,[p.a[0],p.a[1]+.25]]);
         if(mAct==='pretendPitch')watch.sec=mine.sec;
         g['vipBat'+sfx]={...base(),door:p.door,stay:[mine,watch]};
-        if(mAct==='pretendPitch'){
-          const aw=one(p.m,'look',p.a,[...p.go,[p.m[0],p.m[1]+.25]]);aw.sec=mine.sec;
-          g.vipBat_pretendPitchAvery={...base(),door:p.door,stay:[aw,one(p.a,mAct,[p.a[0],p.a[1]+1],[...p.go,[p.a[0],p.a[1]+.25]])]};
-        }
       } } }
   Object.assign(g,pairTests(t,lv,st));
   Object.assign(g,placed(t,lv,st));

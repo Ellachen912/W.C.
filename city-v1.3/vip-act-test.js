@@ -35,7 +35,6 @@ const ACTS={
   bubbleDuo: {label:'一起玩泡泡',kind:'一般',who:'雙人',...pair('bubbleDuo')},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   pretendPitch:{label:'練習投球（市長）',kind:'一般',who:'市長單人',...two('pretendPitch','look',PITCH_SECONDS,null,[-.225,0])},
-  pretendPitchAvery:{label:'練習投球（Avery）',kind:'一般',who:'Avery 單人',...two('look','pretendPitch',PITCH_SECONDS,[.225,0],null)},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'摘花送市長',kind:'特殊',who:'雙人',...pair('flower')},
   jupiter:    {label:'木星旅行',kind:'一般',who:'雙人',...pair('jupiter')},
@@ -145,8 +144,8 @@ function frame(){
   if(key==='jog'){
     const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
   }
-  if(key==='pretendPitch'||key==='pretendPitchAvery'){
-    const x=key==='pretendPitch'?cur.m.at[0]:cur.a.at[0];
+  if(key==='pretendPitch'){
+    const x=cur.m.at[0];
     ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
   if(key==='bubbleDuo'){

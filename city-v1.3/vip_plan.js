@@ -37,7 +37,7 @@ export const ACT_POOL={
 /* ★ 誰做（家長 12-19 00:42 同意、01:02 定）：pair＝雙人（兩人一起做）、mayor＝市長單人、avery＝Avery 單人、either＝兩人都可以單獨做。
    和上面的類別分開標。沒寫的都是雙人。12-19 18:48 起排程照這張表挑單人動作（soloActs，用在 visits/stations.js 的各自做事）。 */
 export const ACT_WHO={
-  pretendPitch:'either',
+  pretendPitch:'mayor',
   batSwing:'mayor',     // 揮棒：一般、市長單人（有「A 之一」的站點 Avery 同時餵鳥或吹泡泡，沒有的站點 Avery 在旁邊觀看）
   feedBird:'avery',     // 餵鳥：一般、Avery 單人
   stationChat:'pair', bubbleDuo:'pair', bubbles:'avery',      // 吹泡泡：一般、Avery 單人（12-19 09:08 拿掉市長那段）
