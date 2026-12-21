@@ -230,7 +230,7 @@ body:has(.tree) .pan{display:none}
 <script type="importmap">
 {
   "imports": {
-    "./life.js?v=chat1220": "./life.js?v=xmasSwing1",
+    "./life.js?v=chat1220": "./life.js?v=handwalkTest1",
     "./visit.js?v=roadYield1220": "./visit.js?v=xmasSwing1",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=flowerBed1221",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=flowerBed1221",
@@ -1175,7 +1175,7 @@ let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).g
 
 if(new URLSearchParams(location.search).get('handwalk')==='1'){
  const leader=LIFE?.previewHandWalk();
- if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.51; follow.yaw=FOLLOW_AZIMUTH; follow.focusHeight=.32; followTick(1); controls.update(); }
+ if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.51; follow.yaw=FOLLOW_AZIMUTH+Math.PI/3; follow.focusHeight=.32; followTick(1); controls.update(); }
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
