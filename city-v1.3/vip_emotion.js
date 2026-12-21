@@ -14,6 +14,16 @@ function icon(kind){
   }
   g.fillStyle='#b84932';g.beginPath();g.ellipse(14,20,14,8,0,0,2*Math.PI);g.fill();
   g.restore();
+ }else if(kind==='yummy'){
+  // 家長確認的美味符號 2D 修正版；128px 共用貼圖，無外部圖片。
+  g.save();g.scale(128/180,128/180);g.translate(-90,-90);
+  dot(87,91,68,'#FFD344');
+  g.save();g.translate(87,91);g.rotate(-7*Math.PI/180);g.translate(-87,-91);
+  g.lineCap='round';g.strokeStyle='#51352B';g.lineWidth=6;
+  g.beginPath();g.moveTo(43,71);g.quadraticCurveTo(54,52,66,69);g.moveTo(100,69);g.quadraticCurveTo(112,50,124,66);g.stroke();
+  g.fillStyle='#EF615A';g.beginPath();g.moveTo(110,111);g.bezierCurveTo(116,100,113,78,124,77);g.bezierCurveTo(138,75,140,91,130,101);g.quadraticCurveTo(122,110,110,111);g.closePath();g.fill();
+  g.beginPath();g.moveTo(40,88);g.bezierCurveTo(59,128,116,136,139,85);g.stroke();g.restore();
+  g.strokeStyle='#EA9E38';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(151,35);g.lineTo(154,46);g.moveTo(165,49);g.lineTo(160,57);g.stroke();g.restore();
  }else if(kind==='flower'){
   for(let i=0;i<5;i++){dot(0,-30,22,'#ff82ad');g.rotate(Math.PI*.4)}
   dot(0,0,17,'#ffda5b');
@@ -35,7 +45,7 @@ export function reactions(head,avery){
  return function(kind,t){
   for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', count=star?5:planet||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const life=star?1.42:1.22,u=t-i*(star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
@@ -51,6 +61,12 @@ export function reactions(head,avery){
     s.material.rotation=(i%2?1:-1)*.12;
     s.position.set(mirror*x*(1+.05*u),y+.035*u,.10);
     s.scale.setScalar(sz*(.88+.24*Math.sin(u*12+i*1.1)));
+    continue;
+   }
+   if(yummy){
+    s.material.rotation=0;
+    s.position.set(side*.33,.26+.06*u,.10);
+    s.scale.setScalar(.20*(.92+.08*Math.sin(u*8)));
     continue;
    }
    if(planet){
