@@ -641,11 +641,32 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   }
   out.jogPose=jog;
   out.reaction=showFx;
+  // 同一套反應可獨立預覽，也可在任意動作指定秒數，保留正在拿道具的手。
+  out.playReaction=(kind,age,free=[0,1])=>{
+    const idea=kind==='idea', end=idea?1.72:1.08;
+    if(age<0||age>end)return;
+    const w=smooth(clamp(age/.21,0,1))*smooth(clamp((end-age)/.32,0,1));
+    showFx(kind,age);
+    head.rotation.x-=w*(.095+.048*Math.sin(Math.min(1,age/.4)*Math.PI));
+    for(const i of free){
+      const side=i?-1:1;
+      const target=idea?point(side*.092,.438,.177):point(side*.302,.361,.066);
+      poseHandV6(rigs[i],target,w,true,point(side,-.8,0));
+    }
+  };
+  let demo=null,demoTime=0;
   const animatePose=out.anim;
   out.anim=(dt,st)=>{
     motionTime+=dt;
     motionApplied=false;
-    animatePose(dt,st);
+    const kind=!st.walk&&['idea','exclaim'].includes(st.act)?st.act:null;
+    if(kind!==demo){demo=kind;demoTime=0;}
+    if(kind){
+      demoTime+=dt;
+      const age=demoTime-.44-(avery?.19:0);
+      animatePose(dt,{...st,act:undefined,face:age>0&&age<(kind==='idea'?1.55:.96)?'singOpen':'normal'});
+      out.playReaction(kind,age);
+    }else animatePose(dt,st);
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
     if(st.walk&&st.stopBlend>0){
       const w=1-st.stopBlend;

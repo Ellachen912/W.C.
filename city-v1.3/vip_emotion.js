@@ -5,7 +5,21 @@ function icon(kind){
  const c=document.createElement('canvas');c.width=c.height=128;
  const g=c.getContext('2d');g.translate(64,64);
  function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- if(kind==='jupiter'){
+ if(kind==='exclaim'){
+  g.fillStyle='#fff06a';g.fillRect(-7,-60,14,120);
+ }else if(kind==='idea'){
+  const orange='#f65022',gold='#ffda24';
+  for(const a of [-.55,0,.55]){
+    g.save();g.translate(0,7);g.rotate(a);g.fillStyle=gold;g.fillRect(-7,-69,14,21);g.restore();
+  }
+  dot(0,45,16,'#85501f');
+  g.fillStyle='#efb426';g.fillRect(-10,46,20,4);g.fillRect(-7,53,14,3);
+  g.beginPath();g.ellipse(0,8,50,30,0,0,Math.PI*2);g.fillStyle='#ffed54';g.fill();
+  g.strokeStyle=orange;g.lineWidth=10;g.stroke();
+  g.beginPath();g.moveTo(-7,37);g.bezierCurveTo(-13,23,-23,8,-7,7);
+  g.bezierCurveTo(10,6,3,25,0,20);g.bezierCurveTo(-7,15,-3,6,8,7);
+  g.bezierCurveTo(22,9,13,25,7,37);g.lineWidth=5;g.stroke();
+ }else if(kind==='jupiter'){
   dot(0,0,58,'#fff5d9');dot(0,0,53,'#bd7952');
   g.save();g.rotate(.14);g.beginPath();g.arc(0,0,49,0,2*Math.PI);g.clip();
   g.fillStyle='#ffdfad';g.fillRect(-50,-50,100,100);
@@ -45,15 +59,29 @@ export function reactions(head,avery){
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=single?1:star?5:planet||yummy||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='exclaim'?7:kind==='idea'?1:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
-   const life=star?1.42:1.22,u=t-i*(star?.10:.24);if(u<0||u>life)continue;
+   const burst=kind==='exclaim', bulb=kind==='idea';
+   const life=burst?1.08:bulb?1.72:star?1.42:1.22,u=t-i*(burst?.014:star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
     head.add(s);sprites[i]=s;
    }
    const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
    s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(life-u)*5);
+   if(burst||bulb){
+    const pop=1-Math.pow(1-Math.min(1,u/.21),3)+.1*Math.sin(Math.PI*Math.min(1,u/.36));
+    const z=avery?.95:1;
+    if(bulb){
+      s.position.set(0,.528+.032*pop,.055);s.material.rotation=0;s.scale.setScalar(.31*z*pop);
+    }else{
+      const a=[.08,-.76,.79,-1.34,1.38,-1.97,2][i],r=(.324+.034*pop+.012*u)*z;
+      s.position.set(Math.sin(a)*r,.145+Math.cos(a)*r,.055);
+      s.material.rotation=-a;
+      s.scale.set(.117*z*pop,(i===0?.15:i%2?.098:.062)*z*pop,1);
+    }
+    continue;
+   }
    if(star){
     // 只增加得意星光；錯落分布在臉旁，不遮住眉眼。
     const layout=[[-.34,.13,.115],[.34,.27,.10],[-.32,.35,.085],[.36,.055,.078],[.06,.43,.074]];
