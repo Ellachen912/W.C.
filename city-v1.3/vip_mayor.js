@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController } from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=v6a';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
@@ -135,7 +135,7 @@ for(const s of [-1,1]){
 }
 {const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12});const nose=new THREE.Mesh(geo,M('#dc925e'));onHead(nose,0,-.15,HR*.997);}
 const originalMouth=(()=>{const arc=Math.PI*.6,m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
-const {mouths,smileEyes,calmEyes,proudEyes,proudBrows}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
+const {mouths,smileEyes,calmEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
 
 // Smooth continuous sculpted hair shell, including fringe and sideburns.
 const HRH=HR*1.05;
@@ -279,10 +279,11 @@ const shades=new THREE.Group(); face.add(shades);
   if(countdown||newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
-  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...proudEyes,...proudBrows,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
+  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; const proud=e==='proudSmile'; for(const b of normalBrows)b.visible=!proud; for(const b of proudBrows)b.visible=proud; for(const m of proudEyes)m.visible=proud; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
   const expressions=expressionController(setExpr);
+  const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows); let proudWeight=0;
   let T=0, blinkT=2;
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
@@ -298,10 +299,11 @@ const shades=new THREE.Group(); face.add(shades);
     armR.rotation.x=wave?-.5:sw*.5; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.18;
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
+    proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
     const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid,gaze} of eyeVariants){
-      const down=st.planetGaze||0;
+      const down=Math.max(st.planetGaze||0,proudWeight);
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
-      eye.visible=!happy&&!closed&&expr!=='proudSmile'; lid.visible=!happy&&closed; } for(const e of proudEyes)e.visible=expr==='proudSmile'&&!closed; };
+      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:false,expressions,face,headwear,radius:HR});
   const animate=OUT.anim;
