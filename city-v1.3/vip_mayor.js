@@ -94,8 +94,9 @@ const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
 const HR=.23;
 const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
 const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1);
-  // 12-22 圓潤下巴（測試中，roundChin:true 才用）：眼睛高度和原本一樣，腮幫子保留一點肉，往下是一整段圓弧，底部不再加寬成方形，也不收尖。
-  if(roundChin){ const full=smoothHead((-ny-.02)/.52), low=smoothHead((-ny-.40)/.60); v.x*=1+.085*full-.025*low; v.z*=1+.04*full; return v; }
+  // 12-22 圓潤臉型（測試中，roundChin:true 才用）：從額頭到下巴用同一條平滑曲線，沒有接縫、沒有凹處；底部不加寬成方形，也不收尖。眼睛不動。
+  if(roundChin){ const flow=x=>{ x=THREE.MathUtils.clamp(x,0,1); return x*x*x*(x*(6*x-15)+10); };
+    v.x*=1+.07*flow((-ny+.35)/1.2); v.z*=1+.035*flow((-ny-.10)/.90); return v; }
   const lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
 const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
 for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
