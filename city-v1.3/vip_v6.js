@@ -452,8 +452,14 @@ export function installV6(out,ctx){
     }
     if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
       base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
-    base(dt,act==='hula'?{...st,face:'smile'}:st);
+    const social=el-(avery?.22:0);
+    const happy=act==='hula'&&[[5.2,7.7],[13.3,15.4],[24.8,27],[34.1,37.4]].some(([a,b])=>social>=a&&social<b);
+    const smiling=act==='hula'&&[[2,5.2],[8.9,12],[16,19],[28.3,31.8]].some(([a,b])=>social>=a&&social<b);
+    base(dt,act==='hula'?{...st,face:happy?(social>34.1?'laugh':'singOpen'):smiling?'smile':'normal'}:st);
     pose(act,el);
+    if(act==='hula')for(const at of [5.6,13.7,25.1,35.2]){
+      if(social>=at&&social<at+1.22)out.reaction('flower',social-at,true);
+    }
   };
   out.v6Active=()=>cur;
 }

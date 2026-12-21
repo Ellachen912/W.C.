@@ -87,8 +87,8 @@ function buildProps(root){
   const squares=Array.from({length:6},(_,i)=>{ const x=.17+(i%2?.034:-.034), z=-.45+i*.18; const cell=group(tiles,x,0,z); box(cell,[0xffae76,0xfde49a,0x8cd2cd][i%3],0,.004,0,.168,.007,.168);
     for(let j=0;j<=i;j++) oval(cell,0xfff7e2,(j%3-1)*.036,.009,(Math.floor(j/3)-.5)*.044,.011,.002,.011); return cell; });
   const doubleSquares=[1,3,5].map(i=>{
-    const g=group(tiles,.17+.083,-0,-.45+i*.18);
-    box(g,0x8cd2cd,0,.004,0,.134,.007,.168);
+    const g=group(tiles,.254,0,-.45+i*.18);
+    box(g,0x8cd2cd,0,.004,0,.168,.007,.168);
     oval(g,0xfff7e2,0,.009,0,.012,.002,.012); return g;
   });
   const easel=makePlazaEasel(st);
@@ -99,8 +99,8 @@ function buildProps(root){
     return {g,mic,notes}; });
   const planetsEasel=makePlanetEasel(st), picnic=makePicnic(st);
   const jupiterFx=group(st);
-  const jstars=Array.from({length:12},(_,i)=>{
-    const o=new THREE.Mesh(new THREE.OctahedronGeometry(.012,0),new THREE.MeshBasicMaterial({color:[0xffda74,0xfff4ce,0xffa86e][i%3]}));
+  const jstars=Array.from({length:24},(_,i)=>{
+    const o=new THREE.Mesh(new THREE.OctahedronGeometry(.022,0),new THREE.MeshBasicMaterial({color:[0xffda74,0xfff4ce,0xffa86e][i%3]}));
     jupiterFx.add(o); return o;
   });
   jupiterFx.visible=false;
@@ -288,7 +288,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,...(mode===15&&!avery?{planetGaze:ease(19.47,19.86,t)-ease(21.03,21.38,t)}:{}),face:mode===11?plazaFace(t,avery):mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?duetFace(t,j):mode===16?picnicSocial(t,j).face:k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,...(mode===15&&!avery?{planetGaze:ease(19.47,19.86,t)-ease(21.03,21.38,t)}:{}),face:mode===11?plazaFace(t,avery):mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===10?jupiterFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?duetFace(t,j):mode===16?picnicSocial(t,j).face:k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -430,10 +430,19 @@ function snackState(t,j){
  else if(!busy&&(yummyNod>0||hear||t<3.2||t>15.5+SNACK_EXTRA))face='smile';
  return {sip,bite,chew,talk,listen,gaze,yummyAge,yummyNod,laugh,laughAge:(t-laughStart)/1.25,face};
 }
+function jupiterFace(t,avery){
+  if(avery&&t>=22.1&&t<23.55)return 'sayB';
+  if(!avery&&t>=18.3&&t<20.65)return 'singOpen';
+  if(t>=(avery?30.4:30.05)&&t<(avery?33.8:33.45)||t>=(avery?47.15:46.8)&&t<(avery?50.25:49.9))return 'laugh';
+  if(!avery&&t>=34.1&&t<36.5)return 'proudSmile';
+  if(avery&&t>=24&&t<29.5||t>=37&&t<44)return 'singOpen';
+  return t>1.1&&t<55.8?'normal':'smile';
+}
 function hopFace(t,avery){
-  if((avery&&t>=12&&t<13.2)||(!avery&&t>=32.5&&t<34.2))return 'proudSmile';
+  if((avery&&t>=12.1&&t<13.3)||(!avery&&t>=32.65&&t<34.3))return 'proudSmile';
   if(t>(avery?34.55:34.3)&&t<(avery?36.2:35.98))return 'laugh';
-  return t>.15&&t<37.75?'smile':'normal';
+  if((avery&&t>32.75&&t<34.3)||(!avery&&t>12.2&&t<13.4))return 'singOpen';
+  return t>.15&&t<37.75?'normal':'smile';
 }
 function duoFace(t,a){
   if(a&&((t>1.92&&t<5)||(t>10.62&&t<13)))return 'blow';
@@ -685,53 +694,71 @@ function pose(mode,t,dt,M,A){
     const show=(g,k)=>{g.visible=k>.001;g.scale.setScalar(Math.max(.001,k));};
     squares.forEach((g,i)=>{
       const k=W(1.31+i*.092,1.5+i*.092,finish+.32+(5-i)*.084,finish+.5+(5-i)*.084);
-      g.position.x=dual?(i%2?.087:.17):x(i);
-      if(i%2&&dual)g.scale.set(.8*k,k,k); else g.scale.setScalar(Math.max(.001,k));g.visible=k>.001;
+      const shift=E(14.6,15.5);
+      g.position.x=THREE.MathUtils.lerp(x(i),i%2?.086:.17,shift);
+      g.scale.setScalar(Math.max(.001,k));g.visible=k>.001;
     });
     props.doubleSquares.forEach((g,i)=>show(g,W(15.5+i*.13,15.85+i*.13,finish+.32,finish+.5)));
-    const spectator=V(.46,0,-.18), start=V(x(0),0,z(0));
+    const spectator=V(.46,0,-.18), start=V(x(0),0,z(0)), escape=V(.46,0,-.56), waiting=V(-.188,0,0);
     function hop(p,q,active,hard,back){
       const n=Math.floor(q),f=q-n,air=4*f*(1-f);
       const center=i=>hard?.17:x(i);
       p.obj.position.set(center(n)+(center(Math.min(5,n+1))-center(n))*f,.01+.096*air,z(q));
       p.obj.rotation.y=PI*back;
       const double=i=>hard&&i%2===1?1:0, spread=double(n)*(1-f)+double(Math.min(5,n+1))*f;
-      const single=.5*(1-cos(PI*q))*active*(1-spread);
+      const single=active*(1-spread)*(.72+.18*air);
+      const raised=n%2;
+      p.obj.position.y-=.203*(1-cos(.45*spread))*p.s;
       p.r.head.rotation.x=.21*active;
       p.r.legs.forEach((l,i)=>{
-        const lift=(i===1?single:0)+.16*air;
-        l.rotation.x=-.4*lift; l.rotation.z=(i?1:-1)*.43*spread;
+        const lift=(i===raised?single*(1-f):0)+(i!==raised?single*f:0)+.16*air;
+        l.rotation.x=-.4*lift; l.rotation.z=Math.sign(p.hips[i].x)*.45*spread;
         p.r.knees[i].rotation.x=1.36*lift; p.r.ankles[i].rotation.set(-.36*lift,0,-l.rotation.z);
         hand(p,i,(i?-1:1)*.309,.41+.08*air,.03,active);
       });
     }
-    function move(p,from,to,a,b){
+    function move(p,from,to,a,b,fromYaw,toYaw){
       const f=E(a,b),d=to.clone().sub(from);
       p.obj.position.copy(from).lerp(to,f);
-      p.obj.rotation.y=Math.atan2(d.x,d.z);
+      const yaw=Math.atan2(d.x,d.z), blendYaw=(a,b,k)=>a+Math.atan2(sin(b-a),cos(b-a))*k;
+      p.obj.rotation.y=blendYaw(fromYaw??yaw,yaw,E(a,a+.35));
+      if(toYaw!=null)p.obj.rotation.y=blendYaw(p.obj.rotation.y,toYaw,E(b-.36,b));
       const walk=W(a,a+.2,b-.2,b)*sin((t-a)*PI*3.2);
       p.r.legs.forEach((l,i)=>{l.rotation.x=(i?1:-1)*.48*walk;p.r.knees[i].rotation.x=Math.max(0,-l.rotation.x)*.48;});
     }
-    M.obj.position.set(-.188,0,0); M.obj.rotation.y=.95;
+    M.obj.position.copy(waiting); M.obj.rotation.y=1.12;
     A.obj.position.copy(start); A.obj.rotation.y=0;
+    const faceA=Math.atan2(waiting.x-start.x,waiting.z-start.z), faceM=Math.atan2(start.x-waiting.x,start.z-waiting.z);
+    const faceEnd=Math.atan2(spectator.x-.17,spectator.z+.45);
     if(t<11.7){
-      hop(A,u,W(1.83,2.26,11.45,11.7),false,E(6.45,7)-E(11.45,11.7));
+      hop(A,u,W(1.83,2.26,11.45,11.7),false,E(6.45,7));
       if(t>1.8)beat(M,W(1.8,2.1,11.45,11.7),9*t);
-      M.r.head.rotation.y=.3*sin(t*.8);
-    }else if(t<14.4){
-      const pride=W(11.7,12.1,13,13.4); A.obj.rotation.y=-.72; A.r.head.rotation.x=-.12*pride;
-      if(pride)A.out.reaction('star',t-12);
-      beat(M,W(11.7,12,13,13.4),9*t);
-      if(t>13.4)move(A,start,V(.17,0,-.72),13.4,14.4);
+      look(M,A.obj.position.clone().add(V(0,.35,0)),1);
+    }else if(t<13.5){
+      const pride=W(11.7,12.1,13,13.4); A.obj.rotation.y=PI+(faceA+PI)*E(11.7,12.1);
+      A.r.head.rotation.x=-.12*pride;
+      if(pride)A.out.reaction('star',t-12.1);
+      M.obj.rotation.y=1.12+Math.atan2(sin(faceM-1.12),cos(faceM-1.12))*E(11.7,12.1);
+      beat(M,W(11.9,12.2,13,13.4),9*t);
     }else if(t<18){
-      move(A,V(.17,0,-.72),spectator,14.4,16.7);
-      move(M,V(-.188,0,0),V(.17,0,-.45),15.9,18);
+      if(t<15.15)move(A,start,escape,13.5,15.15,faceA,0);
+      else move(A,escape,spectator,15.15,16.7,0,-2.32);
+      if(t>=15.85)move(M,waiting,V(.17,0,-.45),15.85,18,faceM,0);
+      else { M.obj.rotation.y=faceM;look(M,A.obj.position.clone().add(V(0,.35,0)),.8); }
+      if(t>16.7){ A.obj.position.copy(spectator);A.obj.rotation.y=-2.32;beat(A,W(16.7,17.1,17.6,18),8*t); }
     }else{
-      A.obj.position.copy(spectator); A.obj.rotation.y=-.95;
-      hop(M,v,W(18,18.4,31.8,32.1),true,E(24.5,25.3)-E(31.8,32.1));
+      A.obj.position.copy(spectator); A.obj.rotation.y=-2.32;
+      hop(M,v,W(18,18.4,31.55,32.1),true,E(24.5,25.3));
       beat(A,W(18,18.3,32,32.4),9*t+.4);
-      if(t>32.1){M.obj.rotation.y=-.7;M.r.head.rotation.x=-.12*W(32.1,32.6,34.1,34.6);
-        if(t>32.6&&t<34.1)M.out.reaction('star',t-32.6);
+      if(t<32.1)look(A,M.obj.position.clone().add(V(0,.4,0)),.85);
+      if(t>32.1){
+        M.obj.rotation.y=PI+(faceEnd-PI)*E(32.1,32.65);
+        const proud=W(32.45,32.75,34.1,34.6);
+        M.r.head.rotation.x=-.12*proud;
+        for(const i of [0,1])hand(M,i,(i?-1:1)*.26,.39,.075,proud);
+        if(t>32.65&&t<34.3)M.out.reaction('star',t-32.65);
+        beat(A,W(32.75,33,34.1,34.5),8*t);
+        if(t>34.3){beat(M,W(34.35,34.65,35.7,36.1),7*t);beat(A,W(34.55,34.8,35.9,36.2),7*t+.5);}
       }
     }
     if(t<1.7||t>=finish)for(const p of [M,A])jump(p,t<1.7?.32:finish);
@@ -752,8 +779,8 @@ function pose(mode,t,dt,M,A){
     const palmLoop=u=>{ const f=(u-3.6)/2.6, a=-PI/2+tau*(f+f*f-f*f*f); return center.clone().add(V(.042*cos(a),.009*sin(a*2),.039*sin(a))); };
     const around=u=>{ const a=PI+tau*(u-9)/3; return V(.26+.206*cos(a),.288+.044*sin(a+.34)+.013*sin(2*a),.194*sin(a)); };
     const rest=u=>center.clone().add(V(0,-.012+.003*cos((u-16.6)*3.7),0));
-    const enlarge=u=>ease(showStart+1,showStart+8,u)-ease(showEnd-8,showEnd-2,u);
-    const showcase=u=>rest(showStart).add(V(0,.055*enlarge(u)+.012*sin((u-showStart)*.7)*enlarge(u),.034*enlarge(u)));
+    const enlarge=u=>ease(21.4,24.3,u)-ease(48.2,52.7,u);
+    const showcase=u=>rest(showStart).add(V(.084*enlarge(u),.17*enlarge(u)+.015*sin((u-showStart)*.7)*enlarge(u),.085*enlarge(u)));
     const flight=time=>{
       function join(a,b,f,g){ const x=(time-a)/(b-a),y=1-x; const vel=(cv,u)=>cv(u+.001).sub(cv(u-.001)).multiplyScalar((b-a)*500);
         return f(a).multiplyScalar(y*y*(1+2*x)).addScaledVector(g(b),x*x*(3-2*x)).addScaledVector(vel(f,a),x*y*y).addScaledVector(vel(g,b),-x*x*y); }
@@ -764,15 +791,16 @@ function pose(mode,t,dt,M,A){
     const pt=flight(t), toPar=v=>par.worldToLocal(stage.localToWorld(v.clone()));
     jup.position.copy(toPar(pt));
     const big=enlarge(t), shimmer=(.5+.5*sin(t*2.1))*show;
-    jup.scale.setScalar(1+.82*big);
-    jup.userData.ball.material.emissiveIntensity=.25+.5*big+.24*shimmer;
+    const flare=W(21.8,23.1,25.4,27.1)+W(37.8,38.5,40.3,41.4);
+    jup.scale.setScalar(1+1.85*big+.12*flare);
+    jup.userData.ball.material.emissiveIntensity=.25+.95*big+.55*flare+.24*shimmer;
     props.jupiterFx.visible=show>.001;
     props.jstars.forEach((o,i)=>{
-      const phase=((t-showStart)*.25+i/12)%1, a=i*PI/6+t*.27;
-      const r=.093+.045*big+.065*phase;
-      o.position.copy(pt).add(V(r*cos(a),.045*sin(a*2)+.055*(phase-.5),r*sin(a)));
+      const phase=((t-showStart)*.32+i/24+2)%1, a=i*PI*(3-Math.sqrt(5))+t*.24;
+      const r=.087+.088*big+(.10+.11*flare)*phase;
+      o.position.copy(pt).add(V(r*cos(a),r*sin(a)*.85,.09*sin(a*2)+.055*(phase-.5)));
       o.rotation.set(a,phase*PI,PI*.25);
-      o.scale.setScalar(Math.max(.001,show*sin(PI*phase)**2*(.65+.5*big)));
+      o.scale.setScalar(Math.max(.001,show*sin(PI*phase)**2*(.5+.65*big+.55*flare)*(i%3===0?1.35:.72)));
     });
     J.orbit.tick(2.1*t/S,t/S,(a,u)=>toPar(flight(t+(a-2.1*t/S)/2.1*S)).toArray());
     const watch=W(.5,2.6,18.1+extra,19.78+extra);
@@ -786,6 +814,19 @@ function pose(mode,t,dt,M,A){
     for(const at of [9.15,11.19,13.27]) if(t>=at&&t<at+1.4) jump(A,at);
     const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);
+    // 真實秒數傳入共用反應；拿木星的手保持原位置。
+    if(t>=18.3&&t<20.88)M.out.playReaction('idea',(t-18.3)/S,[1]);
+    if(t>=22.1&&t<23.72)A.out.playReaction('exclaim',(t-22.1)/S);
+    if(t>=23.9&&t<29.5){beat(A,W(23.9,24.45,28.95,29.5),t*7.1);look(A,pt,1);}
+    if(t>=30&&t<34.1||t>=46.7&&t<50.8){
+      const w=W(30,30.5,33.6,34.1)+W(46.7,47.2,50.3,50.8);
+      look(A,M.obj.position.clone().add(V(0,.46,0)),w);look(M,A.obj.position.clone().add(V(0,.39,0)),w);
+      beat(A,w,t*4.9);hand(M,1,-.12,.43,.16,w*(.7+.3*sin(t*3.1)));
+      if(t<32.1)A.out.reaction('laugh',(t-30.4)/S,true);
+      if(t<32)M.out.reaction('flower',(t-30.05)/S,true);
+    }
+    if(t>=34.1&&t<36.5){M.r.head.rotation.x=-.12*W(34.1,34.5,36.1,36.5);M.out.reaction('star',(t-34.1)/S);}
+    if(t>=37&&t<44){look(M,pt,1);look(A,pt,1);hand(A,0,.12,.56,.13,W(37,37.5,43.5,44));}
     break; }
   case 11:{   /* 畫市民廣場（草地音樂會「畫八大行星」mode 2，畫架打直、畫廣場尖塔） */
     const {stand,brush,paint,planets}=props.easel;
