@@ -252,7 +252,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,face:mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?songFace(t,mode-13===j):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,...(mode===15&&!avery?{planetGaze:ease(19.47,19.86,t)-ease(21.03,21.38,t)}:{}),face:mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?songFace(t,mode-13===j):mode===16&&!avery&&t>38.38&&t<39.86?'laugh':k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -721,7 +721,7 @@ function pose(mode,t,dt,M,A){
     const proud=W(19.12,19.75,21.05,21.56), share=W(21,21.68,22.47,23.24);
     M.obj.rotation.y+=-.87*proud+.12*share;
     M.r.head.rotation.y=.74*work+.22*share;
-    M.r.head.rotation.x=(.29-tip.y)*2*work-.094*proud+.12*share;
+    M.r.head.rotation.x=(.29-tip.y)*2*work-.147*proud+.12*share;
     const lean=W(3.32,4.19,5.16,6.08)+W(9.94,10.75,12.02,12.9)+W(16,16.75,17.34,18.19);
     A.r.body.rotation.x=.105*lean;
     A.r.head.rotation.y=-.4*k-.07*work+.18*applause;
