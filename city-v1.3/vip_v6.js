@@ -210,8 +210,9 @@ export function installV6(out,ctx){
     const wear=pulse(.05,.46,18.8,19.45);
     mitt.visible=wear>0;mitt.scale.setScalar(Math.max(.001,wear));
     const w=pulse(.2,1.6,13,14.8), sign=pulse(2,2.6,4.1,4.8);
-    const set=pulse(5.15,6.9,8.88,9.57), lift=pulse(5.55,6.95,7.2,8.94);
-    const stride=pulse(7.3,8.95,12.1,14.35), rear=pulse(9.26,10.42,11.14,12.8);
+    const set=pulse(5.15,6.9,8.88,9.57), lift=pulse(5.4,6.72,7.38,8.94);
+    const stride=pulse(7.3,8.95,12.1,14.35), rear=pulse(9.26,10.42,10.78,11.98);
+    const step=pulse(10.66,12,12.45,14.35), follow=pulse(9.65,11.85,12.45,14.35);
     const finish=pulse(9.12,9.96,11.5,14), lean=pulse(9.3,10.28,11.45,13.8);
     const yaw=1.01*set-.83*finish, pitch=.085*pulse(1.5,2.3,4.85,5.55)+.49*lean;
     const hipsYaw= .52*pulse(5.15,6.88,8.34,9.14)-.44*pulse(8.82,9.42,11.65,14);
@@ -219,7 +220,7 @@ export function installV6(out,ctx){
     body.rotation.set(pitch,yaw,0,'YXZ');
     const center=V(0,.26,0);
     body.position.copy(center).sub(center.clone().applyQuaternion(body.quaternion))
-      .add(V(.055*lift-.038*finish,-.009*w-.014*set-.033*stride,.095*stride));
+      .add(V(.055*lift-.038*finish+.038*step,-.009*w-.014*set-.033*stride,.095*stride+.075*follow));
     h.rotation.set(-pitch*.72+.17*pulse(4.9,5.16,5.25,5.57),
       -.9*yaw+.24*sign*sin((t-2)*PI*1.65),0);
     // 髖、膝、踝均用原長度。支撐腳留在地面，抬腿和退步以平滑足尖路徑完成。
@@ -227,7 +228,7 @@ export function installV6(out,ctx){
       const hip=pitchHips[i], side=i?-1:1;
       leg.position.copy(hip).sub(center).applyAxisAngle(V(0,1,0),hipsYaw)
         .applyQuaternion(body.quaternion.clone().invert()).add(center);
-      const foot=V(hip.x+side*.017*w,hip.y-.203+(hip.x<0?.114*lift+.016*sin(PI*stride): .111*rear),hip.x<0?.148*stride+.095*lift:-.078*rear);
+      const foot=V(hip.x+side*.017*w,hip.y-.203+(hip.x<0?.151*lift+.016*sin(PI*stride): .111*rear),hip.x<0?.175*stride+.113*lift:-.078*rear+.233*step);
       const pos=leg.position.clone().applyQuaternion(body.quaternion).add(body.position);
       const delta=foot.sub(pos), d=clampN(delta.length(),.045,.2028), axis=delta.normalize();
       const pole=V(0,0,1);pole.addScaledVector(axis,-axis.dot(pole)).normalize();
@@ -242,10 +243,11 @@ export function installV6(out,ctx){
     });
     }
     const open=pulse(7.18,8.6,8.94,9.58);
-    const tuck=pulse(8.95,9.65,11.9,13.75);
+    const tuck=pulse(8.95,9.65,14.8,15);
     const gloveHand=V(-.036,.435,.174).lerp(V(-.199,.49,.207),open)
-      .lerp(V(-.131,.408,.136),tuck);
+      .lerp(V(-.163,.405,.178),tuck);
     const gloveRig=rigs[1];
+    gloveRig.arm.rotation.z-=.23*pulse(12.8,14.1,19.35,19.95);
     poseHand(gloveRig,gloveHand,w,true,V(-1,-.65,0));
     // 先由前臂決定腕口方向，再讓球袋在合手時朝向左掌。
     const axis=gloveRig.palm.position.clone().sub(gloveRig.forearm.position)
@@ -262,7 +264,7 @@ export function installV6(out,ctx){
       [7.12,-.026,.45,.157],[7.57,-.134,.369,.151],[8.02,-.258,.353,.018],
       [8.52,-.292,.445,-.126],[8.97,-.285,.58,-.097],[9.27,-.26,.65,-.046],
       [9.49,-.218,.642,.116],[9.67,-.136,.542,.215],[9.88,-.048,.408,.185],
-      [10.41,.045,.334,.092],[11.42,.045,.334,.092],[12.74,-.132,.303,.118],
+      [10.41,-.026,.366,.177],[11.42,-.026,.366,.177],[12.74,-.132,.312,.151],
       [14.8,-.18,.27,.02],[20,-.18,.27,.02]];
     let j=1;while(j<path.length-1&&path[j][0]<t)j++;
     const a=path[j-1],b=path[j],prev=path[j-2]||a,next=path[j+1]||b;
