@@ -1,5 +1,6 @@
 import { create2027Headband } from './vip_2027_headband.js?v=glow1';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
+import { BAT_LOOP } from './vip_v6.js?v=v6d';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
@@ -279,7 +280,10 @@ const shades=new THREE.Group(); face.add(shades);
   if(countdown||newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
-  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
+  const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,-.307,HR*1.005));
+  const pressed=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPoints),12,.0038,8,false),new THREE.MeshBasicMaterial({color:0x56362c}));
+  pressed.name='Mayor baseball lips'; pressed.visible=false; face.add(pressed);
+  const live=[pressed,...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
   const expressions=expressionController(setExpr);
@@ -307,5 +311,32 @@ const shades=new THREE.Group(); face.add(shades);
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:false,expressions,face,headwear,radius:HR});
   const animate=OUT.anim;
-  OUT.anim=(dt,state)=>{ animate(dt,state); for(const fit of fitDenimKnees) fit(); };
+  const browRest=normalBrows.map(b=>b.quaternion.clone());
+  function baseballFace(){
+    const act=OUT.v6Active();
+    if(act!=='pretendPitch'&&act!=='batSwing')return;
+    const {el}=OUT.v6State(), pitch=act==='pretendPitch';
+    const t=pitch||el<9.32?el:el-BAT_LOOP;
+    const focus=sstep(.25,.85,t)-(pitch?sstep(11.65,12.5,t):sstep(8.4,9.24,t)*(el>9.32?1:0));
+    if(focus<.001)return;
+    const effort=pitch?sstep(5.4,9.55,t)-sstep(10.35,11.8,t):sstep(4.9,5.77,t)-sstep(6.45,7.7,t);
+    const blink=eyeVariants[0].lid.visible;
+    proudPose(effort,blink);
+    normalBrows.forEach((b,i)=>{
+      b.quaternion.copy(browRest[i]);
+      b.rotateZ((i?1:-1)*(.15*focus+.21*effort));
+    });
+    if(focus<.5)return;
+    pressed.visible=true;
+    for(const m of smileEyes)m.visible=false;
+    for(const m of calmEyes)m.visible=false;
+    for(const m of Object.values(mouths))m.visible=false;
+    for(const {eye} of eyeVariants)eye.visible=!blink;
+  }
+  OUT.anim=(dt,state)=>{
+    if(pressed.visible){ pressed.visible=false; setExpr(expr); }
+    animate(dt,state);
+    baseballFace();
+    for(const fit of fitDenimKnees) fit();
+  };
   return OUT; }
