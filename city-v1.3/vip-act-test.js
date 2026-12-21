@@ -69,6 +69,7 @@ const BENCH={lv:2,x:-1.2,z:1.95,yaw:0,seat:.21};
 const benchSeats=()=>{ const {x,z,yaw}=BENCH, fx=Math.sin(yaw), fz=Math.cos(yaw);
   return [-.14,.14].map(o=>{ const at=[x+Math.cos(yaw)*o,z-fx*o]; return {at:new THREE.Vector3(at[0],0,at[1]),face:new THREE.Vector3(at[0]+fx,0,at[1]+fz),stand:new THREE.Vector3(at[0]+fx*.45,0,at[1]+fz*.45)}; }); };
 const FOUNT=[0,2.0,.8,.245];   // 市長的家 Lv5 噴泉：x、z、半徑、水面高度
+let roundChin=true;   // 12-22 市長圓潤下巴測試（只在這一頁；正式遊戲還是舊的，家長確認後才換）
 let lot=null, lotKind=null, M=null, A=null, cur=null, key=null, t=0, paused=false, slow=false, ground=0, seats=null;
 const ray=new THREE.Raycaster();
 function groundAt(x,z){ if(!lot) return 0; ray.set(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)); const h=ray.intersectObject(lot,true).filter(i=>i.object.isMesh&&i.object.visible&&i.face&&i.face.normal.y>.5); return h.length?h[0].point.y:0; }
@@ -89,12 +90,13 @@ for(let j=-12;j<=26;j++)for(const side of [-1,1]){
 const BASE=new Set(scene.children);
 function people(){ for(const p of [M,A]) if(p) scene.remove(p.obj);
   for(const o of [...scene.children]) if(!BASE.has(o)&&o!==lot&&!o.userData.pairStage) scene.remove(o);   // 上一次留下的道具（書、餅乾、杯子、硬幣）
-  M=makeMayor({countdown:false,newYear:false,christmas:false}); A=makeAvery({countdown:false,newYear:false,christmas:false}); scene.add(M.obj,A.obj); resetPairStage(); }
+  M=makeMayor({countdown:false,newYear:false,christmas:false,roundChin}); A=makeAvery({countdown:false,newYear:false,christmas:false}); scene.add(M.obj,A.obj); resetPairStage(); }
 const TURN=.7;   // 長椅：先背對椅子（和 visit.js 一樣），再用「長椅坐法」爬上去
 const SIT_END=()=>TURN+cur.sit-.3;
 const dur=()=>cur.place==='bench'?SIT_END()+1.2:cur.dur;
 function face(p,at,f){ p.obj.rotation.set(0,Math.atan2(f[0]-at[0],f[1]-at[1]),0); }
 let cameraSide=1;
+$('#chin').onclick=()=>{ roundChin=!roundChin; $('#chin').textContent=roundChin?'下巴：新（圓潤）':'下巴：舊'; const keep=t; build(key,true); t=keep; };
 function build(k,keepCamera=false){
   if(key==='jog'){cam.position.z-=M.obj.position.z;ctl.target.z-=M.obj.position.z;}
   key=k; cur=ACTS[k];track.visible=k==='jog';

@@ -17,7 +17,7 @@ import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYea
 
 const daily=MAYOR_DAILY_PALETTE;
 
-export function makeMayor({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()), christmas=countdown||activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
+export function makeMayor({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()), christmas=countdown||activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer']),roundChin=false}={}){
 const mSkin=M('#f6c9ab',{roughness:.82}), mShirt=newYear?newYearFabric('pique'):christmas?mayorKnitMaterial():mayorDailyCotton(),
   mTrim=M(newYear?'#773d48':christmas?'#39482f':daily.trim,{roughness:.55}), mDenim=mayorDenimMaterial(),
   mInk=M('#25212a',{roughness:.48}), mLip=M('#a8523f');
@@ -93,7 +93,10 @@ const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
 const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
 const HR=.23;
 const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
-const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
+const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1);
+  // 12-22 圓潤下巴（測試中，roundChin:true 才用）：眼睛高度和原本一樣，腮幫子保留一點肉，往下是一整段圓弧，底部不再加寬成方形，也不收尖。
+  if(roundChin){ const full=smoothHead((-ny-.02)/.52), low=smoothHead((-ny-.40)/.60); v.x*=1+.085*full-.025*low; v.z*=1+.04*full; return v; }
+  const lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
 const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
 for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
 hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
