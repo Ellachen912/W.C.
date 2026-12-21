@@ -33,17 +33,26 @@ function icon(kind){
 export function reactions(head,avery){
  let sprites=[];
  return function(kind,t){
-  for(const s of sprites)s.visible=false;
+  for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', count=planet||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', count=star?5:planet||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
-   const u=t-i*.24;if(u<0||u>1.22)continue;
+   const life=star?1.42:1.22,u=t-i*(star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
-    head.add(s);sprites.push(s);
+    head.add(s);sprites[i]=s;
    }
    const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
-   s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(1.22-u)*5);
+   s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(life-u)*5);
+   if(star){
+    // 只增加得意星光；錯落分布在臉旁，不遮住眉眼。
+    const layout=[[-.34,.13,.115],[.34,.27,.10],[-.32,.35,.085],[.36,.055,.078],[.06,.43,.074]];
+    const [x,y,sz]=layout[i], mirror=avery?-1:1;
+    s.material.rotation=(i%2?1:-1)*.12;
+    s.position.set(mirror*x*(1+.05*u),y+.035*u,.10);
+    s.scale.setScalar(sz*(.88+.24*Math.sin(u*12+i*1.1)));
+    continue;
+   }
    if(planet){
     s.material.rotation=0;
     s.position.set(-.16,.365+.065*u,-.18);
