@@ -127,3 +127,9 @@ export function makeProudPose(face,eyes,brows,lashes=[]){
     }
   };
 }
+
+/* 12-22 家長：講話時眼睛和嘴巴跳來跳去很不自然 → 全部動作共用這一套嘴形：
+   眼睛不換（一直睜著），嘴巴一個字一個字「小→大→小」，字有長有短，講幾個字停一下。
+   原本是 0.05 秒就換一次，還會和瞇瞇眼的笑臉輪流閃。 */
+const SYL=[[.36,'sayB'],[.30,'sayA'],[.44,'sayC'],[.32,'sayB'],[.34,'sayA'],[.48,'sayB'],[.52,''],[.32,'sayB'],[.42,'sayC'],[.30,'sayA'],[.46,'sayB'],[.40,'']], SYLT=SYL.reduce((a,b)=>a+b[0],0);
+export function talkFace(t){ let u=((t%SYLT)+SYLT)%SYLT; for(const [d,big] of SYL){ if(u<d) return !big?'normal':u<.09||u>d-.10?'sayA':big; u-=d; } return 'normal'; }

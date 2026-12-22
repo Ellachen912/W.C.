@@ -359,7 +359,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const W4=(a,b,c,d,x)=>smooth(clamp((x-a)/(b-a),0,1))-smooth(clamp((x-c)/(d-c),0,1));
     out.mountK=mount;
     out.sitK=climb?smooth(clamp((mount-.42)/.28,0,1)):smooth(mount);   // 腿等撐到椅面高度才往前抬（vip_seat.js 的順序）
-    tipK=climb?W4(.04,.14,.2,.27,mount):0;
+    tipK=climb&&!st.hopSeat?W4(.04,.14,.2,.27,mount):0;
     mountW=climb?W4(.03,.2,.85,.97,mount):0;
     if(out.sitK>0){
       for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,-1.48,out.sitK);
@@ -385,6 +385,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const chest=avery?.45:.46;
     for(const knee of knees) knee.rotation.x=0;
     if(out.sitK>0){ for(const knee of knees) knee.rotation.x=1.45*out.sitK; }   // 12-18 家長：坐著時膝蓋彎下來、小腿垂下（原本腿直直伸在椅面上）
+    /* 12-22 跳上高椅子前先蹲一下、手往後擺（vip_seat.js 的 hopSeat） */
+    if(st.hopSeat&&mount>0&&mount<.62){ const c=(st.sit?W4(.06,.24,.28,.37,mount):0), j=W4(.30,.40,.48,.62,mount), a=.62*c; legs.forEach(l=>l.rotation.x-=a); knees.forEach(q=>q.rotation.x+=2*a); ankles.forEach(q=>q.rotation.x=-a-.22*c); body.position.y-=.203*(1-Math.cos(a)); body.rotation.x+=.22*c; arms.forEach(q=>q.rotation.x+=.75*c-1.0*j); }
     if(dress) dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:0;
     nyHolds=[]; if(avery&&action!=='nyGet') out.nyYaw=0;
     if(action!=='nyGive'){ out.nyTime=null; if(nyGift) nyGift.visible=false; }

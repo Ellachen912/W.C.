@@ -1,6 +1,7 @@
 import * as T from 'three';
+import { talkFace } from './vip_expressions.js';
 const maps=new Map();
-function icon(kind){
+export function icon(kind){
  if(maps.has(kind))return maps.get(kind);
  const c=document.createElement('canvas');c.width=c.height=128;
  const g=c.getContext('2d');g.translate(64,64);
@@ -146,7 +147,6 @@ export function dialogue(time,avery,funny){
  const t=time%CHAT_SECONDS, start=avery?17.38:17.81, laugh=funny&&t>=start&&t<start+1.62;
  const spans=avery?[[3.18,4.96],[7.41,9.66],[12.53,14.82]]:[[.65,2.89],[5.26,6.94],[10.06,12.14],[15.21,17.26]];
  const say=spans.some(([a,b])=>t>a&&t<b);
- const v=Math.sin(t*18+.8*Math.sin(t*5))+.36*Math.cos(t*27);
  const smile=!funny&&!say&&(avery?(t>1.52&&t<2.56||t>6.35&&t<7.32||t>11.05&&t<11.86||t>17.4&&t<18.45||t>18.9&&t<19.73):(t>3.92&&t<4.82||t>7.82&&t<8.67||t>13.43&&t<14.21||t>18.28&&t<19.5));
- return {say,laugh,age:t-start,face:laugh?'laugh':smile?'smile':!say||v<-.68?'normal':v<0?'sayA':v<.85?'sayB':'sayC'};
+ return {say,laugh,age:t-start,face:laugh?'laugh':smile?'smile':say?talkFace(t):'normal'};
 }

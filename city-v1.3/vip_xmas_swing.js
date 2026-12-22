@@ -1,5 +1,6 @@
 // 聖誕鞦韆專用：兩人共用已坐穩後的 40 秒時鐘；平常與新春不呼叫。
 import * as T from 'three';
+import { talkFace } from './vip_expressions.js';
 export const XMAS_SWING_SECONDS=40;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
@@ -8,14 +9,13 @@ export function swingPose(t,avery){
  const speech=avery?[12.25,18.65]:[5.25,11.65];
  const laughStart=avery?19.65:19.25, age=t-laughStart;
  const laugh=age>=0&&age<(avery?2.05:1.85);
- const say=t>=speech[0]&&t<speech[1]&&Math.sin((t-speech[0])*2.45)>-.75;
- const syllable=Math.sin(t*13+.5*Math.sin(t*4));
+ const say=t>=speech[0]&&t<speech[1];
  const catchAt=avery?30.1:32.3;
  const reach=pulse(t,catchAt-2.25,catchAt-1.2,35.0+(avery?0:.25),36.8);
  const up=pulse(t,23+(avery?0:.46),24.1+(avery?0:.46),catchAt-.35,catchAt+.6);
  const down=pulse(t,catchAt,catchAt+.65,34.7,35.8);
  const flowerAt=avery?33.9:Infinity;
- return {say,laugh,age,face:laugh?'laugh':say?(syllable<-.55?'smile':syllable<0?'sayA':syllable<.65?'sayB':'sayC'):'smile',
+ return {say,laugh,age,face:laugh?'laugh':say?talkFace(t):'smile',
   reach,tilt:-.23*up+.16*down,catchAt,flowerAge:t-flowerAt};
 }
 let texture;
@@ -46,14 +46,14 @@ export function swingSnow(actor,palm,pose,t,avery){
   if(i===0){
    const u=clamp((t-(pose.catchAt-3.4))/3.4),after=t-pose.catchAt;
    // 落點每格取真正手掌；接住後只停留在掌心，直到融化。
-   const pos=wp.clone().add(new T.Vector3(.035*Math.sin(Math.PI*u),.027, .025*Math.sin(Math.PI*2*u)));
+   const pos=wp.clone().add(new T.Vector3(.035*Math.sin(Math.PI*u),.027,.025*Math.sin(Math.PI*2*u))).add(new T.Vector3(0,0,.20*(1-u)*(1-u)).applyQuaternion(yaw));
    pos.y=(origin.y+.88)*(1-u)+(wp.y+.027)*u;
    s.position.copy(actor.worldToLocal(pos));show=ease(pose.catchAt-3.4,pose.catchAt-3,t)*(1-ease(pose.catchAt+1.1,pose.catchAt+2.3,t));
    size=.093*(1-.65*ease(pose.catchAt+.9,pose.catchAt+2.3,t));
    s.material.rotation=(1-u)*1.7+after*.10;
   }else{
    const start=23+(avery?.37:0)+(i-1)*.61, q=clamp((t-start)/5.2);
-   const pos=new T.Vector3((i-2)*.13+(avery?.07:-.07)+.03*Math.sin(q*6+i),0,.17+i*.045).applyQuaternion(yaw).add(origin);
+   const pos=new T.Vector3((i-2)*.13+(avery?.07:-.07)+.03*Math.sin(q*6+i),0,.30+i*.045).applyQuaternion(yaw).add(origin);
    pos.y=origin.y+.78-.56*q;
    s.position.copy(actor.worldToLocal(pos));show=ease(start,start+.6,t)*(1-ease(start+4.4,start+5.2,t));size=.05+i*.009;s.material.rotation=q*2.3+i;
   }

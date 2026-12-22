@@ -19,3 +19,7 @@ export function seatHands(c,f,seatTopY,avery,V3){
   const p=seatPoint(c,f,.06), s=avery?.085:.1;
   return [new V3(p.x+f.z*s,seatTopY+.008,p.z-f.x*s),new V3(p.x-f.z*s,seatTopY+.008,p.z+f.x*s)];
 }
+
+/* 12-22 家長：下午茶的椅子很高，原本整個人像電梯一樣從椅子裡面升上去 → 站在椅子旁邊，先蹲一下，跳起來、在空中收腿轉坐，落在椅面上。下來時倒過來跳下。
+   m＝vip_common.js 的 mountK（0～1）；A＝站的地方、B＝坐的地方；ground、sitY＝人物原點的高度 */
+export function hopSeat(A,B,ground,sitY,m){ const u=cl((m-.30)/.34), v=sm(u); return {x:A.x+(B.x-A.x)*v,z:A.z+(B.z-A.z)*v,y:ground+(sitY-ground)*v+1.16*u*(1-u)*Math.max(.12,sitY-ground+.10)}; }

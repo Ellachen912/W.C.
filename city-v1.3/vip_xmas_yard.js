@@ -1,5 +1,6 @@
 /* 12-22 市長家院子的聖誕動作 40 秒版：摸麋鹿＋餵紅蘿蔔（Lv1～5）、薑餅人下午茶（Lv4、5）。引擎在 vip_xmas_acts.js。
    麋鹿是院子裡本來的兩隻（xmas_yard.js 給的 yard.deer(i)，低頭由這裡控制）；茶桌、椅子也是本來的，兩個馬克杯先收起來、換成拿得到的位置。 */
+import { icon } from './vip_emotion.js';
 const PI=Math.PI, {sin,cos,min,max,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, W=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
 
@@ -29,14 +30,11 @@ const deerAct={ cam:1.25, mateCam:1.35, rate:.9,
          a:[[[1.4,2.1,[.105,.300,.105]],[5.3,5.9,null],[17.4,18.0,[.105,.300,.105]],[21.8,21.9,null],[23.3,23.8,[.105,.300,.105]],[25.4,25.9,null]],
             [[1.4,2.3,t=>petP('a',t)],[5.3,5.9,null],[15.2,15.8,()=>mid()],[16.4,16.9,[-.07,.40,.15]],[17.6,18.6,feedHand('a')],[25.3,25.8,null],[30.7,31.3,()=>MZ('a').add(HH().V(.012,-.012,-.004))],[33.7,34.2,null],[37.6,38.0,t=>HH().front('a',-.20+.035*sin(t*13+1),.555,.10)],[39.3,39.8,null]]]},
   build(S,H,K){ const {group,cyl,oval}=K, P={}; P.c=['m','a'].map(()=>{ const g=group(S); g.b=group(g); const c=cyl(g.b,0xff8a2b,0,-LEN/2,0,.0125,LEN,.0045); for(const y of [-.018,-.036,-.054]) cyl(g.b,0xe56f18,0,y,0,.0127+y*.085,.0016); g.lf=group(g); for(let i=0;i<4;i++){ const a=i*1.57+.4, l=oval(g.lf,0x59a24a,.007*cos(a),.014,.007*sin(a),.0035,.017,.0035); l.rotation.set(.35*sin(a),0,-.35*cos(a)); } g.visible=false; return g; });
-    /* 美味符號：麋鹿吃到紅蘿蔔時，頭上冒出「紅蘿蔔＋愛心」 */
-    { const T=K.THREE, c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'), blob=(q,k)=>{ g.fillStyle=q; for(const [x,y,a] of [[128,112,78],[70,120,50],[186,120,50],[96,72,46],[160,72,46],[128,206,14],[128,234,8]]){ g.beginPath(); g.arc(x,y,a+k,0,7); g.fill(); } }; blob('#f0c9a8',6); blob('#ffffff',0);
-      g.save(); g.translate(96,124); g.rotate(.62); for(const a of [-.45,0,.45]){ g.save(); g.translate(0,-38); g.rotate(a); g.fillStyle='#5cad4f'; g.beginPath(); g.ellipse(0,-17,7,20,0,0,7); g.fill(); g.restore(); } g.fillStyle='#ff8d2e'; g.beginPath(); g.moveTo(-21,-32); g.quadraticCurveTo(0,-46,21,-32); g.quadraticCurveTo(18,14,0,50); g.quadraticCurveTo(-18,14,-21,-32); g.fill(); g.strokeStyle='#e06f18'; g.lineWidth=5; g.lineCap='round'; for(const [y,a,b] of [[-14,-14,-2],[4,2,12],[20,-9,0]]){ g.beginPath(); g.moveTo(a,y); g.lineTo(b,y+2); g.stroke(); } g.restore();
-      const hrt=(x,y,k)=>{ g.fillStyle='#ff6f8e'; g.beginPath(); g.moveTo(x,y+k); g.bezierCurveTo(x-1.5*k,y,x-.9*k,y-1.05*k,x,y-.35*k); g.bezierCurveTo(x+.9*k,y-1.05*k,x+1.5*k,y,x,y+k); g.fill(); }; hrt(168,98,30); hrt(196,142,15);
-      const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace; P.yum=['m','a'].map(()=>{ const o=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false})); o.center.set(.5,.05); S.add(o); o.visible=false; return o; }); }
+    /* 美味符號：麋鹿吃到紅蘿蔔時，頭上冒出美味符號（家長確認過的笑臉舔嘴） */
+    { const T=K.THREE, tx=icon('yummy'); P.yum=['m','a'].map(()=>{ const o=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false})); o.center.set(.5,.05); S.add(o); o.visible=false; return o; }); }
     P.crumb=['m','a'].map(()=>K.puff(S,8,(g,i)=>oval(g,0xff9a3e,0,0,0,.0035))); return P; },
   props(t,H,K,P){ const Y=H.yard; if(Y?.deerHold) for(const k of ['m','a']) { const x=deerX(k,t), y=deerY(k,t), d=Y.deer(DI[k]); Y.deerHold[DI[k]]={x,y}; if(d){ d.rotation.y=d.userData.yaw; d.neck.rotation.set(x,y,0); d.updateMatrixWorld(true); } }
-    P.yum.forEach((o,i)=>{ const k=i?'a':'m', w=k==='a'?W(22.2,22.5,25.2,25.5,t):W(27.7,28.0,30.7,31.0,t), d=Y?.deer?.(DI[k]); o.visible=w>.01&&!!d; if(!o.visible) return; const p=H.S.worldToLocal(d.neck.localToWorld(H.V(0,.30,.10))); o.position.set(p.x-.01,p.y+.008*sin(t*3),p.z); o.scale.setScalar(.19*w*(1+.06*sin(t*6))); });
+    P.yum.forEach((o,i)=>{ const k=i?'a':'m', w=k==='a'?W(22.2,22.5,25.2,25.5,t):W(27.7,28.0,30.7,31.0,t), d=Y?.deer?.(DI[k]); o.visible=w>.01&&!!d; if(!o.visible) return; const p=H.S.worldToLocal(d.neck.localToWorld(H.V(0,.30,.10))); o.position.set(p.x-.01,p.y+.008*sin(t*3),p.z); o.scale.setScalar(.115*w*(1+.06*sin(t*6))); });
     ['m','a'].forEach((k,i)=>{ const g=P.c[i], end=BITE[k].at(-1)+.55, own=k==='a'?E(15.75,16.0,t):0; g.visible=t>14.85&&t<end; if(g.visible){ const hm=H.palm('m',k==='a'?0:1).add(H.V(0,.010,0)), p=k==='m'?hm:hm.lerp(H.palm('a',1).add(H.V(0,.008,0)),own); g.position.copy(p); const f=W(k==='a'?17.6:25.6,k==='a'?18.6:26.4,99,100,t), q=H.pos(k); g.rotation.set(-1.45*f+ .25*(1-f),q.yaw,k==='a'&&own<1?.25:0,'YXZ'); const s=left(k,t); g.b.scale.set(1,max(.05,s),1); g.scale.setScalar(E(14.85,15.1,t)*(1-E(end-.25,end,t))+1e-4); }
       const n=BITE[k].findLast?.(b=>t>=b); P.crumb[i].at(n?t-n:-1,P.cp?.[k]||(n?MZ(k):H.V()),{v:.12,g:.9,life:.6}); }); },
   end(H){ if(H.yard?.deerHold) H.yard.deerHold.fill(null); }
@@ -47,10 +45,12 @@ const deerAct={ cam:1.25, mateCam:1.35, rate:.9,
 const EAT={m:[[11.9,'legL'],[14.6,'legR'],[18.6,'armL'],[21.2,'armR'],[35.0,'body'],[36.6,'head']],a:[[13.4,'legL'],[16.0,'legR'],[19.4,'armL'],[20.6,'armR'],[22.2,'body'],[35.8,'head']]};
 const biteW=(k,t)=>{ let s=0; for(const [b] of EAT[k]) s=max(s,W(b-.85,b-.12,b+.18,b+.75,t)); return s; }, chewW=(k,t)=>{ let s=0; for(const [b] of EAT[k]) s=max(s,W(b+.25,b+.45,b+1.35,b+1.7,t)); return s; };
 const sip=(k,t)=>k==='m'?W(25.6,26.4,28.2,29.0,t):W(26.0,26.8,28.5,29.2,t), blow=(k,t)=>k==='m'?W(24.0,24.4,25.2,25.6,t):W(24.2,24.6,25.5,25.9,t);
-const TZ=-.065, side=k=>k==='m'?-1:1, topY=()=>HH().props.top??.325, plate=k=>HH().V(side(k)*.262,topY()+.014,TZ-side(k)*.075), mug=k=>HH().V(side(k)*.262,topY(),TZ+side(k)*.078);
+const TZ=-.065, side=k=>k==='m'?-1:1, topY=()=>HH().props.top??.325, plate=k=>HH().V(side(k)*.228,topY()+.014,TZ-side(k)*.055), mug=k=>HH().V(side(k)*.236,topY(),TZ+side(k)*.070);
 const cookieHand=k=>t=>{ const b=biteW(k,t), d=k==='m'?W(7.4,7.8,10.0,10.5,t):0, sh=k==='a'?W(29.6,30.2,32.6,33.2,t):0, x=-.085+.040*b+d*.035*sin(t*7.5), y=.415+.108*b+d*(.035+.018*abs(sin(t*7.5)))+sh*.055, z=.165+.018*b+sh*.03; return HH().S.worldToLocal(PP()[k].body.localToWorld(HH().V(x,y,z))); };
 const mugHand=k=>t=>{ const s=sip(k,t), b=blow(k,t); return HH().S.worldToLocal(PP()[k].body.localToWorld(HH().V(.075-.030*s,.395+.105*s+.055*b,.165+.012*s))); };
 const reachW=(k,t)=>{ const o=k==='m'?0:.35; return W(4.9+o,5.6+o,6.0+o,6.8+o,t)+W(23.0+o*.5,23.5+o*.5,23.8+o*.5,24.3+o*.5,t)+W(28.9+o*.6,29.3+o*.6,29.6+o*.6,30.0+o*.6,t); };
+/* 薑餅人一直被手指捏著：腳吃掉就捏身體、身體吃掉就捏頭的下緣，不會懸空 */
+const hold=(k,t)=>{ const at=n=>EAT[k].find(q=>q[1]===n)[0], legs=max(at('legL'),at('legR')), z=k==='m'?1.25:1.12; return (.034+(.018-.034)*E(legs+.1,legs+.6,t)+(-.015-.018)*E(at('body')+.1,at('body')+.6,t))*z; };
 const teaAct={ sit:true,
   move:{m:[[-.52,TZ,PI/2]],a:[[.52,TZ,-PI/2]]},
   slide:(k,t)=>(k==='m'?.075:.105)*reachW(k,t)+(k==='m'?.0:.0),
@@ -59,8 +59,9 @@ const teaAct={ sit:true,
   headTilt:{a:[[7.6,8,9.6,10.1,.12],[27.0,27.4,28.4,28.9,.08]],m:[[7.0,7.4,7.8,8.2,-.10]]},
   nod:{m:[[17.9,18.2,18.3,18.6-.2,.10],[20.0,20.3,20.4,20.7,.12]],a:[[17.4,17.7,17.8,18.1,.12],[21.2,21.5,21.6,21.9,.12]]},
   face:{m:[[0,'normal'],[1.4,'smile'],[4.8,'normal'],[6.6,'smile'],[8.0,'talk'],[9.8,'smile'],[11.1,'normal'],[13.0,'smile'],[14.0,'normal'],[16.0,'smile'],[17.2,'talk'],[18.0,'normal'],[19.8,'talk'],[20.6,'normal'],[22.2,'smile'],[23.4,'normal'],[28.2,'smile'],[31.0,'normal'],[33.0,'laugh'],[34.2,'normal'],[37.8,'smile'],[38.6,'smile'],[39.3,'smile']],
-        a:[[0,'normal'],[1.7,'singOpen'],[2.9,'smile'],[5.2,'normal'],[7.0,'smile'],[10.0,'talk'],[11.0,'smile'],[12.6,'normal'],[14.6,'smile'],[15.4,'normal'],[17.0,'smile'],[18.4,'talk'],[18.9,'normal'],[21.8,'normal'],[23.0,'smile'],[24.0,'normal'],[28.6,'smile'],[30.4,'normal'],[32.0,'talk'],[33.0,'laugh'],[34.8,'normal'],[37.0,'smile'],[38.8,'smile']]},
-  fx:{m:[[1.75,'exclaim',[]],[4.4,'flower',null,3],[8.0,'laugh'],[12.6,'flower',null,3],[16.6,'flower',null,3],[20.0,'laugh'],[23.0,'flower',null,3],[28.6,'flower',null,3],[30.6,'startle',[]],[33.3,'laugh'],[37.8,'flower',null,3]],a:[[1.87,'exclaim',[]],[4.52,'flower',null,3],[8.12,'laugh'],[12.72,'flower',null,3],[16.72,'flower',null,3],[20.12,'laugh'],[23.12,'flower',null,3],[28.72,'flower',null,3],[30.72,'startle',[]],[33.42,'laugh'],[37.92,'flower',null,3]]},
+        a:[[0,'normal'],[1.5,'smile'],[3.8,'talk'],[5.2,'normal'],[7.0,'smile'],[10.0,'talk'],[11.0,'smile'],[12.6,'normal'],[14.6,'smile'],[15.4,'normal'],[17.0,'smile'],[18.4,'talk'],[18.9,'normal'],[21.8,'normal'],[23.0,'smile'],[24.0,'normal'],[28.6,'smile'],[30.4,'normal'],[32.0,'talk'],[33.0,'laugh'],[34.8,'normal'],[37.0,'smile'],[38.8,'smile']]},
+  /* 12-22 家長：這裡就是兩個人聊天吃點心，不用驚訝；吃到的那一刻用美味符號 */
+  fx:{m:[[3.0,'flower',null,3],[8.2,'laugh'],[12.05,'yummy'],[18.75,'yummy'],[28.6,'flower',null,3],[33.1,'laugh'],[36.75,'yummy'],[38.4,'flower',null,3]],a:[[3.08,'flower',null,3],[8.28,'laugh'],[13.55,'yummy'],[19.55,'yummy'],[28.68,'flower',null,3],[33.18,'laugh'],[35.95,'yummy'],[38.46,'flower',null,3]]},
   look:{m:[[0,()=>HH().V(0,topY()+.02,0)],[2.0,'mate'],[5.0,()=>plate('m')],[6.0,'mate'],[11.0,null],[12.9,'mate'],[14.0,null],[15.4,'mate'],[20.9,null],[21.7,'mate'],[23.0,()=>mug('m')],[24.2,()=>HH().palm('m',0)],[28.2,'mate'],[30.6,()=>HH().palm('a',1)],[32.4,'mate'],[34.5,null],[37.0,()=>HH().palms('m')],[38.2,'mate']],
         a:[[0,()=>HH().V(0,topY()+.02,0)],[2.4,'mate'],[5.4,()=>plate('a')],[6.4,'mate'],[12.6,null],[14.4,'mate'],[15.4,null],[17.2,'mate'],[21.7,null],[22.8,'mate'],[23.3,()=>mug('a')],[24.4,()=>HH().palm('a',0)],[28.5,'mate'],[29.5,'mate'],[35.2,null],[36.8,()=>HH().palms('a')],[38.3,'mate']]},
   hands:{m:[[[23.0,23.6,()=>mug('m').add(HH().V(-.012,.030,.012))],[23.6,24.2,mugHand('m')],[28.9,29.5,()=>mug('m').add(HH().V(-.012,.030,.012))],[29.7,30.2,null],[37.0,37.3,t=>pat('m',1,t)],[38.5,39.0,null]],
@@ -82,7 +83,7 @@ const teaAct={ sit:true,
     return P; },
   props(t,H,K,P){ ['m','a'].forEach((k,i)=>{ const o=P.set[i], A=PP()[k], yaw=side(k)*-PI/2, V=H.V; if(!A) return;
       /* 薑餅人：盤子上躺著 → 拿在右手，臉朝自己（跳舞時朝對方） */
-      const r=k==='m'?0:.35, g=E(5.65+r,6.1+r,t), hand=H.palm(k,1), fw=V(sin(yaw),0,cos(yaw)), c=hand.clone().add(V(0,.040,0)).addScaledVector(fw,.010); o.cookie.position.copy(plate(k)).lerp(c,g); const d=k==='m'?W(7.4,7.9,10.0,10.5,t):0, sh=k==='a'?W(29.7,30.4,32.6,33.2,t):0, flip=PI*(1-max(d,sh)); o.cookie.rotation.set(-PI/2*(1-g),yaw+flip*g,d*.45*sin(t*7.5),'YXZ'); const last=EAT[k].at(-1)[0]; o.cookie.visible=t<last+.05; o.cookie.scale.setScalar(k==='m'?1.25:1.12);
+      const r=k==='m'?0:.35, g=E(5.65+r,6.1+r,t), hand=H.palm(k,1), fw=V(sin(yaw),0,cos(yaw)), c=hand.clone().add(V(0,hold(k,t),0)).addScaledVector(fw,.010); o.cookie.position.copy(plate(k)).lerp(c,g); const d=k==='m'?W(7.4,7.9,10.0,10.5,t):0, sh=k==='a'?W(29.7,30.4,32.6,33.2,t):0, flip=PI*(1-max(d,sh)); o.cookie.rotation.set(-PI/2*(1-g),yaw+flip*g,d*.45*sin(t*7.5),'YXZ'); const last=EAT[k].at(-1)[0]; o.cookie.visible=t<last+.05; o.cookie.scale.setScalar(k==='m'?1.25:1.12);
       if(biteW(k,t)>.001){ const n=EAT[k].find(q=>t<q[0]+.05); if(n&&n[1]!=='head'&&n[1]!=='body') o.cookie.rotation.z+=biteW(k,t)*(n[1].startsWith('leg')?PI*.92:(n[1]==='armL'?1.35:-1.35)); }
       for(const [b,n] of EAT[k]) o[n].visible=t<b; const nb=EAT[k].filter(q=>t>=q[0]).at(-1); o.crumb.at(nb?t-nb[0]:-1,c.clone().add(V(0,.02,0)),{v:.08,g:.7,life:.6});
       const u=k==='m'?W(23.5,23.9,29.3,29.7,t):W(23.7,24.1,29.5,29.9,t); const at=H.palm(k,0).add(V(0,-.030,0)).addScaledVector(fw,.016); o.mug.position.copy(mug(k)).lerp(at,u); o.mug.rotation.set(0,0,0); o.mug.rotation.order='YXZ'; o.mug.rotation.y=0; o.mug.rotation.z=(k==='m'?1:-1)*.42*sip(k,t);
