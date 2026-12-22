@@ -430,3 +430,8 @@
 - [ ] 市長家每一級（Lv1～5），平常、聖誕、春節各看一次。
 - [ ] 小狗在門口、噴泉前都讓得開，讓完會回到原本的活動。
 - [ ] 臉、符號、說話時間對得上；兩人笑點一致；動作結束後符號都消失。
+
+## 聖誕節雙人動作（2026-12-22，每個 40 秒）
+- 引擎 `vip_xmas_acts.js`；動作 `vip_xmas_plaza.js`（堆小雪人 xSnowman、丟雪球 xSnowball、市長扮聖誕老公公 xSanta）、`vip_xmas_hall.js`（裝飾聖誕樹 xTree、報佳音 xCarol）、`vip_xmas_yard.js`（摸麋鹿＋餵紅蘿蔔 xDeer、薑餅人下午茶 xTea）。位置在 `visits/plaza.js`、`visits/hall.js`、`visits/mayor.js`（共用 `visits/xmas-acts.js`）。
+- 全部用城市裡真正的樹、麋鹿、茶桌；加新動作時在 `review-list.js` 加一行，就能在 `review.html#代號/等級/節慶` 看真正城市裡的樣子。
+- 節慶（聖誕、春節、元宵）輪流：同一棟做 2 個節慶動作（小狗一組算一個）就換另一棟，廣場、市政廳、市長的家沒有優先順序（`visit.js` 的 `festNext`）。

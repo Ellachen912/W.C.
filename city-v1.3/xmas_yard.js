@@ -1,6 +1,6 @@
 import { deerSites, sleighDepthOffset, teaSite, HOUSE_BACK } from './xmas-layout.js?v=back1218';
 import * as T from 'three'
-import create from './xmas_villa.js?v=dogWalk1220c'
+import create from './xmas_villa.js?v=x1'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -87,7 +87,7 @@ for(let side of [-1,1]){
  if(lv>=3)for(const o of g.children)if(!before.has(o)&&o.isMesh&&o.geometry?.type!=='TubeGeometry'&&o.position.z<.5&&o.position.z>-1.5)o.position.z+=HOUSE_BACK;
  await ready
  // Each batch stays in its own local space and keeps its click target.
- const teaProps=[parts.cup,parts.bite,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];
+ const teaProps=[parts.cup,parts.cup2,parts.bite,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];
  const swingProps=[parts.hanger,...parts.sideRails];
  for(const [group,known] of [[tea,teaProps],[swing,swingProps],[seat,[parts.handles]],[sle,[]],...animals.flatMap(animal=>[[animal,[animal.neck]],[animal.neck,[]]])]){
    if(group.visible)bakeLot(group,{known});
@@ -99,9 +99,11 @@ for(let side of [-1,1]){
    part.userData.gardenAction=name
    part.userData.moving=true
  }
- for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.cup])part.userData.moving=true
+ for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.cup,parts.cup2])part.userData.moving=true
  parts.hanger.name='yardSwingHanger'; parts.hanger.userData.seatTop=seat.position.y+.061;   /* 12-20：椅墊頂面在 hanger 裡的高度（visit.js 用） */
  let elapsed=0, swingWeight=0, swingIdle=1;
+ /* 12-22 聖誕動作 40 秒版（vip_xmas_yard.js）：餵紅蘿蔔時由動作決定麋鹿低頭多少；下午茶時收起原本的兩個馬克杯 */
+ api.deer=i=>animals[i]; api.deerHold=[null,null]; api.teaMugs=()=>[parts.cup,parts.cup2];
  api.petTarget=i=>animals[i]?.neck.localToWorld(v(-.044,.08,.178));
  api.tick=(dt,walkers)=>{
    const present=action=>walkers?.some(({vis})=>vis?.phase==='stay'&&vis.g===g.parent&&vis.G.gardenAction===action&&!vis.standing);
@@ -115,6 +117,7 @@ for(let side of [-1,1]){
    balloon.position.y=3.15+.04*Math.sin(elapsed);
    animals.forEach((animal,i)=>{
      animal.rotation.y=animal.userData.yaw+(petting?.05:.135)*Math.sin(1.5*elapsed+i*3);
+     const hold=api.deerHold[i]; if(hold){ animal.rotation.y=animal.userData.yaw; animal.neck.rotation.set(hold.x,hold.y||0,0); return; } animal.neck.rotation.y=0;
      animal.neck.rotation.x=petting?.49+.097*Math.sin(elapsed*2.1+i*2):.048*Math.sin(elapsed*1.6+i*3);
    });
    updates.forEach(f=>f(elapsed,dt));

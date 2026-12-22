@@ -766,7 +766,8 @@ export function initLife(ctx){
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
   // 從選定的建築門口直接前往活動。
     /* 12-17 家長：節慶時間一開場就放在市長的家或市政廳附近 */
-    if(activeFestival()){ const fs=sp.filter(q=>['mayor','hall'].includes(curB()[q.p]?.t)); if(fs.length) sp.splice(0,sp.length,...fs); }
+    /* 12-22 家長：不要優先在市長的家 → 有節慶動作的廣場、市政廳、市長的家機會一樣 */
+    if(activeFestival()){ const fs=sp.filter(q=>q.pool==='festival'); if(fs.length) sp.splice(0,sp.length,...fs); }
     const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=VIS.doorNode(pick.p)||(h.walk&&WALK.nodes[h.walk[4]]), x=nd?nd.x:h.x, z=nd?nd.z:h.z;
     mayor.place(x,z); avery.place(x,z); joinMayor(); tripT=1e9; startState=3; startPid=pick.p; startWait=0; return; }
   function startFirstTrip(dt){ startWait+=dt;
@@ -890,7 +891,7 @@ export function initLife(ctx){
   const bname=pid=>{ const r=curB()[pid]; return r?(r.name||TYPES[r.t]?.name||''):''; };
   const nearName=w=>{ const p=w.P.obj.position, B=curB(); let best=null, bd=1e9; for(const pid in B){ const h=hexOf(pid); if(!h) continue; const d=Math.hypot(h.x-p.x,h.z-p.z); if(d<bd){ bd=d; best=pid; } } return best; };
   const homePid=()=>{ const B=curB(); return Object.keys(B).find(p=>B[p].t==='mayor')||Object.keys(B).find(p=>B[p].t==='hall'); };
-  const NOW_ACT={sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',stationChat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',pretendPitch:'練習投球',bubbles:'吹泡泡',bubbleDuo:'一起玩泡泡',benchSnack:'閱讀和吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'唱歌',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
+  const NOW_ACT={xSnowman:'堆雪人',xSnowball:'丟雪球',xSanta:'扮聖誕老公公',xTree:'裝飾聖誕樹',xCarol:'報佳音',sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',stationChat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',pretendPitch:'練習投球',bubbles:'吹泡泡',bubbleDuo:'一起玩泡泡',benchSnack:'閱讀和吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'唱歌',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
   // Display the actual selected activity, not individual dog choreography steps.
   function plannedMayorActivity(v){
     if(v.bedtime)return '在家睡覺';
@@ -901,7 +902,7 @@ export function initLife(ctx){
     if(v.G.mail)return '收賀卡';
     const garden=v.G.gardenAction;
     if(garden==='tea')return v.st?.treat==='gingerbread'?'吃薑餅人':activeFestival()==='lantern'?'吃湯圓':'下午茶';
-    if(garden)return ({swing:'盪鞦韆',pet:'摸麋鹿',lion:'看舞獅',lantern:'放天燈'})[garden]||null;
+    if(garden)return ({swing:'盪鞦韆',pet:'摸麋鹿',xdeer:'餵麋鹿',lion:'看舞獅',lantern:'放天燈'})[garden]||null;
     return NOW_ACT[v.st?.treat||(v.phase==='go'?v.st?.act||v.act:v.act)]||null;
   }
   function walkingToActivity(v){

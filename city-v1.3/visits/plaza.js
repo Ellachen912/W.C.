@@ -3,6 +3,7 @@
    中間的行星雕塑底座半徑約 0.6，上面的軌道環很高（4 以上），人站在半徑 1.1～1.3 的地方抬頭看。
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
 import { activeFestival, SEASONAL } from '../festival.js?v=1ef';
+import { xmasAct } from './xmas-acts.js?v=x1';
 import { lanternPhase } from '../festival_lantern.js?v=spring13';
 
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];
@@ -33,6 +34,10 @@ const christmas = {
   kids: christmasGroup(regular.kids, [christmasLook(-.62, 2.34, 'crouch'), christmasLook(.66, 2.34, 'crouch')]),
   sweep: christmasGroup(regular.sweep, [christmasLook(.8, 2.28, 'sweep')]),
   vip: christmasGroup(regular.vip, [christmasLook(-.48, 2.2), christmasLook(.48, 2.2)]),
+  /* 12-22 家長：廣場的聖誕動作（右邊、左邊的空地，場景量過沒有東西） */
+  xmasSnowman: xmasAct('xSnowman',[2.05,1.60],{door,go:[[.25,2.95],[1.1,2.35]]}),
+  xmasSnowball: xmasAct('xSnowball',[2.10,1.55],{door,go:[[.25,2.95],[1.1,2.35]]}),
+  xmasSanta: xmasAct('xSanta',[-2.15,1.50],{door,go:[[-.25,2.95],[-1.1,2.35]]}),
 };
 
 export const lanternSite={x:0,y:.065,z:-1.91};
