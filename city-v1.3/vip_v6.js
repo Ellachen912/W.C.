@@ -7,11 +7,13 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
+import { installDribble, dribbleFace, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=dribble1';   // 12-22 市長運球
+export { DRIBBLE_SECONDS };
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch']);   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
+export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble']);   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
 const clampN=THREE.MathUtils.clamp;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
@@ -426,8 +428,11 @@ export function installV6(out,ctx){
     }
     feedBird(t,open);
   }
+  const dribble=avery?null:installDribble({out,body,head:h,legs,knees,ankles,rigs,poseHand,inner});
+  out.dribble=dribble;
   function end(){   // 動作結束或被打斷：道具收好、衣服換回、跳起來的高度歸零
     if(mitt)mitt.visible=false;
+    if(cur==='dribble') dribble.end();
     inner.position.y=0;
     knees.forEach(k=>k.rotation.set(0,0,0)); ankles.forEach(a=>a.rotation.set(0,0,0)); rigs.forEach(r=>r.arm.rotation.set(0,0,0));   // 揮棒用旋轉量直接擺膝蓋、腳踝；手臂用 IK 擺，收尾時全部歸零，不留側歪
     if(hula){ changeClothes(false); if(cur==='hula')inner.rotation.y=0; }
@@ -440,10 +445,16 @@ export function installV6(out,ctx){
   /* ---------- 接在 out.anim 外面：照 garden.js 的順序「先跑基本動畫、再用動作覆蓋姿勢」 ---------- */
   const base=out.anim; let cur=null, el=0;
   out.anim=(dt,st)=>{
-    const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
-    if(act!==cur){ if(cur) end(); cur=act; el=0; }
+    const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='dribble'||!avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
+    if(act!==cur){ if(cur) end(); cur=act; el=0; if(act==='dribble') dribble.start(); }
     if(!act){ base(dt,st); return; }
-    el=Math.min(act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    el=Math.min(act==='dribble'?DRIBBLE_SECONDS:act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    if(act==='dribble'){
+      const proud=el>=DRIBBLE_PROUD[0]&&el<DRIBBLE_PROUD[1];
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:dribbleFace(el)});
+      dribble.pose(el);
+      return;
+    }
     if(act==='pretendPitch'){
       const proud=el>=15&&el<18;
       base(dt,{...st,act:proud?'proudJoy':undefined,face:el>=12.5?'smile':undefined});
