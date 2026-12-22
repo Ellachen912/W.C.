@@ -3,6 +3,7 @@ import { SEASONAL } from './festival.js?v=1ef';
 import { kit } from './s1_kit.js';
 import { installChristmasLights } from './christmas_lights.js?v=19';
 import { brickBeds } from './plaza_brick_beds.js?v=1222';
+import { poinsettias, removeFlatFlowers } from './poinsettia.js?v=1222';
 import { addCuteSanta } from './santa_cute.js?v=11';
 
 const plazaLights = new Map([
@@ -36,6 +37,7 @@ SEASONAL.xmas = (group, base) => {
   base.floor(group);
   base.sculpture();
   brickBeds(group);
+  poinsettias(group);   // 12-22 家長：聖誕紅從上面看太扁 → 立體的
 
   // 尖塔兩側的光束在上半段會合，減緩遠端衰減讓暖光到達塔尖。
   for (const [x, z, height, strength] of [[1.82, 1.58, 6.7, 16], [-1.85, -.86, 6.0, 13]]) {
@@ -75,6 +77,7 @@ SEASONAL.xmas = (group, base) => {
     then: model => {
       // 保留 Blender 對齊的廣場原點和高度。
       model.parent.position.set(0, 0, 0);
+      removeFlatFlowers(model);
       lights.apply(model);
       addCuteSanta(model);
     },
