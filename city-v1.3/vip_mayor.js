@@ -180,18 +180,8 @@ function crownLock(start,mid,end,w,depth){
 crownLock([-.075,.205,.025],[-.085,.251,.016],[-.127,.272,.005],.040,.030);
 crownLock([-.012,.224,.005],[-.024,.270,-.002],[-.065,.294,-.015],.038,.027);
 
-/* ---------- 腳下的小星光（家長 11-19：金色光圈、擴散光環拿掉，只留 8 顆慢慢飄上來的小星光）＋繞著市長轉的小木星 ---------- */
+/* ---------- 繞著市長轉的小木星（12-23 家長：身邊一直飄的小星光不要，特效只配合動作才出現 → 小星光整個拿掉） ---------- */
 function canvasTex(size,draw){ const c=document.createElement('canvas'); c.width=c.height=size; draw(c.getContext('2d'),size); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
-const radial=(stops)=>canvasTex(256,(g,n)=>{ const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); for(const [o,c] of stops) gr.addColorStop(o,c); g.fillStyle=gr; g.fillRect(0,0,n,n); });
-const glow=new THREE.Group(); glow.position.y=.004; person.add(glow);
-const glowMat=(map)=>new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false});
-const disc=new THREE.Mesh(new THREE.CircleGeometry(.5,56),glowMat(radial([[0,'rgba(255,226,120,.95)'],[.4,'rgba(255,200,70,.6)'],[.75,'rgba(255,176,46,.22)'],[1,'rgba(255,170,40,0)']])));
-disc.rotation.x=-Math.PI/2;   // 不再加進場景
-const ringTex=radial([[0,'rgba(255,200,70,0)'],[.7,'rgba(255,200,70,0)'],[.86,'rgba(255,232,140,.95)'],[.94,'rgba(255,196,64,.5)'],[1,'rgba(255,190,50,0)']]);
-const rings=[0,1].map(i=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(.5,56),glowMat(ringTex.clone())); m.material.map.needsUpdate=true; m.rotation.x=-Math.PI/2; m.position.y=.002; return m; });   // 不再加進場景
-const star=canvasTex(64,(g,n)=>{ const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,236,150,.9)'); gr.addColorStop(1,'rgba(255,200,60,0)'); g.fillStyle=gr; g.fillRect(0,0,n,n);
-  g.fillStyle='rgba(255,246,200,.95)'; for(const [w,h] of [[3,60],[60,3]]){ g.beginPath(); g.ellipse(n/2,n/2,w/2,h/2,0,0,7); g.fill(); } });
-const sparks=[]; for(let i=0;i<8;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:star,transparent:true,depthWrite:false,toneMapped:false})); sp.userData={a:rnd()*6.283,r:.24+rnd()*.26,ph:rnd(),sp:.28+rnd()*.25,sz:.035+rnd()*.035}; glow.add(sp); sparks.push(sp); }
 /* 小木星：大約市長頭的一半大，橘白條紋＋大紅斑；在肩膀到頭的高度繞圈（約 3 秒一圈），一邊自轉、一邊輕輕上下浮，後面拖一小段金色亮點；揮手時轉快 */
 const jup=new THREE.Group(); person.add(jup);
 { const cv=document.createElement('canvas'); cv.width=512; cv.height=256; const g=cv.getContext('2d');
@@ -205,7 +195,6 @@ const jup=new THREE.Group(); person.add(jup);
 const classicOrbit=createClassicOrbit(person,jup);
 const lantern=newYear?createJupiterLantern():null;
 if(lantern) jup.userData.ball.add(lantern);
-if(newYear) glow.visible=false;
 function setJupiterStyle(style){
   if(lantern)lantern.visible=style==='lantern';
 }
@@ -219,14 +208,6 @@ function jupTick(dt,t,waving){
   jup.userData.ball.rotation.y+=dt*2.2;
   classicOrbit.tick(jupA,t,jupAt);
 }
-function glowTick(t){
-  disc.scale.setScalar(.9+.07*Math.sin(t*2.4)); disc.material.opacity=.85+.15*Math.sin(t*2.4);
-  rings.forEach((m,i)=>{ const k=((t*.45+i*.5)%1); m.scale.setScalar(.45+k*.95); m.material.opacity=Math.sin(Math.PI*Math.min(1,k*1.05))*.9; });
-  for(const sp of sparks){ const d=sp.userData, k=(t*d.sp+d.ph)%1, a=d.a+t*.5;
-    sp.position.set(Math.cos(a)*d.r,.03+k*.62,Math.sin(a)*d.r); const f=Math.sin(Math.PI*k); sp.scale.setScalar(d.sz*(.4+f)*(1+.25*Math.sin(t*9+d.ph*20))); sp.material.opacity=f; }
-}
-
-
 
 // 戴帽子時：帽簷下面露出一排短短的瀏海
 const CAPFRINGE=[]; // Continuous hair shell already supplies the fringe under the cap.
@@ -315,7 +296,7 @@ const shades=new THREE.Group(); face.add(shades);
   OUT.setJupiterStyle=setJupiterStyle;
   OUT.jupiter={jup,orbit:classicOrbit,at:jupAt,angle:()=>jupA,time:()=>T};   // 12-18 木星旅行（vip_pair.js）要用：原本的木星、光尾、軌道位置（只讀，不改原本的繞圈）
   setJupiterStyle(newYear?'lantern':'classic');
-  OUT.anim=(dt,st)=>{ T+=dt; glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; dogSpace=THREE.MathUtils.damp(dogSpace,st.dogPlay?1:0,10,dt); jupTick(dt,T,wave);
+  OUT.anim=(dt,st)=>{ T+=dt; const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; dogSpace=THREE.MathUtils.damp(dogSpace,st.dogPlay?1:0,10,dt); jupTick(dt,T,wave);
     headwear.userData.animate?.(T,walk);
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?(1-Math.cos(st.ph*2))*.007:Math.sin(T*2)*.003; body.rotation.z=walk?Math.sin(st.ph)*.022:Math.sin(T*1.2)*.004;
