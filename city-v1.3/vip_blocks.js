@@ -1,7 +1,7 @@
 /* Avery 堆木星積木（12-22 家長確認分鏡；Avery 單人，一般動作，約 20 秒，不用場景）
    一開始照草地野餐的坐法坐在地上（腿往前伸、張開），塔在兩腿中間 → 疊第二、三塊 → 站起來放第四塊，塔開始搖 → 停住鬆口氣 → 踮腳放上小木星 → 退一步拍手 → 收起來。
    座標：Avery 自己的比例，原點是兩腳中間、+z 是面向的方向。手腳固定長度，只轉關節；手要真的碰到積木兩側。 */
-import {createSkirt} from './vip_skirt.js?v=blocks5';
+import {createSkirt} from './vip_skirt.js?v=blocks6';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const {sin,cos,PI,max,min,abs,sqrt,exp}=Math, V=(...p)=>new THREE.Vector3(...p);
@@ -14,7 +14,7 @@ const IT=[
   {w:.104,h:.095,c:'#a9d8c4',s:'moon',  a:-1.16,r:.284,on:2,t:[2.45,3.05,4.15,4.50]},   // 右邊三塊疊成一堆，從上面拿
   {w:.100,h:.092,c:'#b9b2ea',s:'cloud', a:-1.16,r:.284,on:3,t:[4.85,5.45,6.65,7.00]},
   {w:.092,h:.160,c:'#f8d38c',s:'star',  a:-1.16,r:.284,  t:[7.35,7.95,9.62,9.92]},      // 高的柱子積木，蹲著才拿得到
-  {w:.078,h:.078,jup:1,base:.118,       a:1.10, r:.240,  t:[12.70,13.35,15.95,16.45]}]; // 小木星放在小底座上
+  {w:.078,h:.078,jup:1,base:.118,       a:1.32, r:.33,  t:[12.70,13.35,15.95,16.45]}]; // 小木星放在小底座上
 { let y=0; const base=q=>q.on?base(IT[q.on])+IT[q.on].h:q.base||0; for(const q of IT){ q.y0=base(q)+q.h/2; q.y1=y+q.h/2; y+=q.h; } }
 const TURN=[.05,-.09,.07,-.04,0];                       // 每塊疊好後歪一點點，才像小朋友疊的
 const SHAKE=9.67, CALM=11.7;
