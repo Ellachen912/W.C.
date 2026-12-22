@@ -43,10 +43,18 @@ body{background:linear-gradient(var(--sky-top),var(--sky-low) 65%);font-family:v
 .city{cursor:pointer}
 .top .cityStack{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;pointer-events:none}
 .cityStack .city{pointer-events:auto}
-#mayorNow{max-width:100%;box-sizing:border-box;background:var(--card);border-radius:13px;padding:5px 10px 7px;box-shadow:0 3px 12px rgba(59,53,80,.12);pointer-events:none;color:var(--ink);font-size:15px;font-weight:700;line-height:1.45}
-#mayorNowLabel{font-size:11px;color:var(--muted);font-weight:500;display:block;margin-bottom:1px}
-#mayorNowText{display:block;white-space:normal}
-@media(max-width:400px){#mayorNow{font-size:13px;padding:4px 8px 6px}#mayorNowLabel{font-size:10px}}
+/* 家長 12-22 23:27：市長和 Avery 分開寫現在在做什麼；按那一列（放大鏡）鏡頭就直接去找他，不再跳大視窗 */
+#vipNow{display:flex;flex-direction:column;gap:2px;width:276px;max-width:calc(100vw - 150px);box-sizing:border-box;background:var(--card);border-radius:16px;padding:4px;box-shadow:0 3px 12px rgba(59,53,80,.14);pointer-events:auto}
+.vn{display:flex;align-items:center;gap:6px;min-height:46px;padding:3px 5px 3px 9px;border:0;border-radius:12px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.vn .vt{flex:1;min-width:0;line-height:1.25}.vn .vw{display:block;font-size:14px;color:var(--muted)}.vn .va{display:block;font-size:19px;font-weight:700}
+.vn .vf{flex:none;width:34px;height:34px;border-radius:50%;background:#f7882a;display:flex;align-items:center;justify-content:center;font-size:17px}
+.vn.on{background:#fff0dc}
+body:has(.sheet.on) #vipNow{display:none}   /* 打開建築卡時先收起來，不和卡片疊在一起 */
+@media(max-width:600px){#vipNow{width:214px}.vn{min-height:40px;padding-left:7px}.vn .vw{font-size:11px}.vn .va{font-size:15px}.vn .vf{width:30px;height:30px;font-size:15px}}
+/* 跟著人走的時候，上面的「離開」；按了才離開，鏡頭就可以自由轉 */
+#leaveB{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#3b3550;color:#fff;font:inherit;font-size:24px;font-weight:700;box-shadow:0 6px 18px rgba(59,53,80,.3);cursor:pointer}
+#leaveB[hidden]{display:none}
+@media(max-width:600px){#leaveB{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 114px);font-size:19px;min-height:46px;padding:0 14px}}
 .city .flag{width:55px;height:34px;border-radius:6px;box-shadow:0 2px 6px rgba(59,53,80,.25);flex:none}
 .city b{font-size:22px;display:block;line-height:1.15}
 .city span{font-size:16px;color:var(--muted)}
@@ -166,16 +174,18 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 #tp .tr{display:flex;flex-direction:column;gap:2px}#tp .tr>div{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
 #tp button{font:inherit;font-size:12px;min-height:30px;min-width:32px;padding:0 6px;border:0;border-radius:10px;background:#f1eef7;color:var(--ink);cursor:pointer}
 .toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:#3b3550;color:#fff;border-radius:16px;padding:10px 18px;font-size:17px;display:none;max-width:90vw;text-align:center}
-#vipB{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 64px);z-index:6;font:inherit;font-size:17px;font-weight:700;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgba(59,53,80,.16);display:flex;align-items:center;justify-content:center;cursor:pointer}
-#vipB .vf{width:30px;height:30px;border-radius:50%;background:#f7882a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
 #tmB{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 116px);font:inherit;font-size:14px;min-height:34px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.88);color:var(--ink);box-shadow:0 4px 12px rgba(59,53,80,.18);cursor:pointer;z-index:6}
 #tmB.on{background:#3b3550;color:#fff}
 #tmW{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 156px);display:none;flex-wrap:wrap;gap:4px;width:150px;justify-content:flex-end;z-index:6}
 #tmW.on{display:flex}#tmW button{font:inherit;font-size:13px;min-height:32px;min-width:44px;border:0;border-radius:10px;background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 2px 6px rgba(59,53,80,.18)}
 .mtag{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.93);color:#3b3550;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;box-shadow:0 2px 7px rgba(59,53,80,.2);pointer-events:none;white-space:nowrap}   /* 家長 11-20 00:05：市長標示不要紅底 */
 .mtag.tapme{pointer-events:auto;cursor:pointer;padding:5px 13px;font-size:13px}   /* 12-05 家長：市長名牌可以點 */
-.talk{position:absolute;transform:translate(-50%,-100%);width:max-content;background:#fff;border-radius:18px;padding:12px 18px;font-size:21px;color:var(--ink);box-shadow:0 6px 16px rgba(59,53,80,.28);max-width:min(78vw,380px);white-space:normal;pointer-events:none;line-height:2.05}   /* 家長 11-20 23:12：點小人說話的窗口放大（字 15→21） */
+.talk{position:absolute;transform:translate(-50%,-100%);width:max-content;background:#fff;border-radius:18px;padding:12px 18px;font-size:21px;color:var(--ink);box-shadow:0 6px 16px rgba(59,53,80,.28);max-width:min(78vw,380px);white-space:normal;pointer-events:auto;line-height:2.05}   /* 家長 11-20 23:12：點小人說話的窗口放大（字 15→21） */
 .talk b{display:block;font-size:15px;color:#7a6fa8;line-height:1.4;margin-bottom:2px}
+/* 家長 12-22 23:27：小朋友讀不完 → 下面兩顆：「還在讀」就一直留著，「讀完了」馬上收起來；橘色的線是剩下的時間 */
+.talk .tb{display:flex;gap:8px;margin-top:6px}.talk .tb button{flex:1;font:inherit;font-size:17px;font-weight:700;min-height:44px;padding:0 10px;border:0;border-radius:14px;white-space:nowrap;cursor:pointer;background:#ffe9cf;color:var(--ink)}.talk .tb .ok{background:var(--accent);color:#fff}
+.talk .tl{height:5px;border-radius:3px;background:#eee9f5;overflow:hidden;margin-top:8px}.talk .tl i{display:block;height:100%;background:#f7882a;transform-origin:left;animation:tl linear forwards}@keyframes tl{to{transform:scaleX(0)}}
+.talk.keep .tl,.talk.keep .more{display:none}
 .talk::after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 #tmc{position:fixed;display:none;align-items:center;gap:6px;background:rgba(255,255,255,.96);border-radius:16px;padding:5px;box-shadow:0 4px 12px rgba(59,53,80,.25);z-index:6;transform:translate(0,-100%)}
 #tmc.on{display:flex}
@@ -223,7 +233,7 @@ body:has(.tree) .pan{display:none}
 .sheet.pw .pwd{margin:4px 0}.sheet.pw .pad{gap:6px;max-width:230px;margin:4px auto}.sheet.pw .pad button{min-height:40px;font-size:19px}
 #musicControls{position:fixed;z-index:5;right:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);padding:6px 8px;gap:7px;display:flex;align-items:center;background:#fffaf2;border:1px solid #c9c6bf;border-radius:11px;color:#243746}
 #musicControls[hidden]{display:none}
-#sndBtn{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 118px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;padding:0}
+#sndBtn{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 66px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;padding:0}
 #musicControls button{font:inherit;border:1px solid #a0b3ad;border-radius:7px;background:#f6fbf8;color:inherit;min-height:38px;padding:3px 7px}
 #musicControls a{color:inherit;font-size:.78rem}
 </style>
@@ -233,13 +243,13 @@ body:has(.tree) .pan{display:none}
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=sleep1222",
+    "./life.js?v=chat1220": "./life.js?v=vipPanel1",
     "./visit.js?v=roadYield1220": "./visit.js?v=sleep1222",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=mergedDuet6",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=pitchMitt2",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=mergedDuet7",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=mergedDuet6",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=soccer1222",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
     "./vip_common.js?v=pair25": "./vip_common.js?v=handWalk1222",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=picnicCalm1221",
     "./vip_expressions.js": "./vip_expressions.js?v=picnicCalm1221",
@@ -262,7 +272,7 @@ body:has(.tree) .pan{display:none}
 <div id="tags"></div>
 <button class="pan" id="panL" type="button" aria-label="往左看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pan" id="panR" type="button" aria-label="往右看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="pan" id="panU" type="button" aria-label="往上看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button class="pan" id="panD" type="button" aria-label="往下看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 <div class="top">
-  <div class="cityStack"><div class="city"><canvas class="flag" id="flagc" width="110" height="68" aria-hidden="true"></canvas><div><b id="cityN">Winston City</b><span id="stage">啟航灣</span></div></div><div id="mayorNow" role="status" aria-live="polite"><span id="mayorNowLabel">市長現在</span><span id="mayorNowText">準備中</span></div></div>
+  <div class="cityStack"><div class="city"><canvas class="flag" id="flagc" width="110" height="68" aria-hidden="true"></canvas><div><b id="cityN">Winston City</b><span id="stage">啟航灣</span></div></div><div id="vipNow"><button class="vn" id="vnM" type="button" aria-label="找市長"><span class="vt"><span class="vw">市長</span><span class="va">準備中</span></span><span class="vf" aria-hidden="true">🔍</span></button><button class="vn" id="vnA" type="button" aria-label="找 Avery"><span class="vt"><span class="vw">Avery</span><span class="va">準備中</span></span><span class="vf" aria-hidden="true">🔍</span></button></div></div>
   <button class="stars" id="bStars" type="button" aria-label="木星，點一下看紀錄或發木星"><img class="jx" id="jTop" alt=""><span id="starN">0</span><i aria-hidden="true">›</i></button>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -270,7 +280,7 @@ body:has(.tree) .pan{display:none}
 <div id="tmW"><button data-n="0" type="button">白天</button><button data-n=".5" type="button">傍晚</button><button data-n="1" type="button">晚上</button><button data-w="sun" type="button">晴</button><button data-w="rainbow" type="button">彩虹</button><button data-w="rain" type="button">雨</button><button id="tmRt" type="button">顯示路線</button><button id="tmGoB" type="button">叫人去這棟</button><button id="tmFace" type="button">表情</button><button id="tmChat" type="button">聊天</button><button id="tmAll" type="button">全部蓋好</button><button id="tmFest" type="button">節慶：自動</button></div>
 <div id="tmc" aria-label="這棟升降級"><button id="tmD" type="button" aria-label="降一級">−</button><b id="tmL"></b><button id="tmU" type="button" aria-label="升一級">＋</button><button id="tmX" type="button" aria-label="拆掉" class="x2">拆</button></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false"></div>
-<button id="vipB" type="button" aria-label="市長和 Avery 在哪裡"><span class="vf">🔍</span></button>
+<button id="leaveB" type="button" hidden>離開</button>
 <nav class="dock" aria-label="主要功能">
   <button class="big main" id="bBuild" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>建造</button>
   <button class="big" id="bMove" type="button">搬家</button>
@@ -289,7 +299,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=dogLie1223';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=city1222';
+import { initUI } from './ui.js?v=short1';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
@@ -953,7 +963,7 @@ canvas.addEventListener('pointerdown',e=>{ touchIds.add(e.pointerId); clearTimeo
 canvas.addEventListener('pointermove',e=>{
   if(pd&&!rot&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8){clearTimeout(lpTimer);lpTimer=0;}
   /* 家長 11-27 20:31：跟隨模式也可以轉鏡頭，轉法跟平常一樣（手指一指拖曳；滑鼠右鍵拖曳），拖曳不會離開跟隨 */
-  if(follow&&followDrag&&!followPinch&&!multiGesture&&touchIds.size===1&&(e.pointerType==='touch'||(e.buttons&2))){ const dx=e.clientX-followDrag.x, dy=e.clientY-followDrag.y; followDrag={x:e.clientX,y:e.clientY};
+  if(follow&&followDrag&&!followPinch&&!multiGesture&&touchIds.size===1&&(e.pointerType==='touch'||(e.buttons&3))){ const dx=e.clientX-followDrag.x, dy=e.clientY-followDrag.y; followDrag={x:e.clientX,y:e.clientY};
     const H=Math.max(1,canvas.clientHeight); follow.yaw-=2*Math.PI*dx/H*controls.rotateSpeed; follow.elev=THREE.MathUtils.clamp(follow.elev+2*Math.PI*dy/H*controls.rotateSpeed,3*Math.PI/180,60*Math.PI/180); return; }
   if(!rot||multiGesture) return; const dx=e.clientX-rot.x, dy=e.clientY-rot.y; rot.x=e.clientX; rot.y=e.clientY; ring.style.left=e.clientX+'px'; ring.style.top=e.clientY+'px';
   const fwd=controls.target.clone().sub(camera.position);fwd.y=0;fwd.normalize();const right=new THREE.Vector3(-fwd.z,0,fwd.x);
@@ -965,11 +975,10 @@ for(const ev of ['pointerup','pointercancel','pointerleave']) canvas.addEventLis
 canvas.addEventListener('pointerup',e=>{
   if(followPinch||multiGesture){pd=null;return;} if(!pd) return; const moved=Math.hypot(e.clientX-pd.x,e.clientY-pd.y), dt=e.timeStamp-pd.t, wasRot=pd.rot; pd=null; if(wasRot||moved>6||dt>500) return;
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
-  /* 家長 11-27 20:31：跟隨模式點兩下才離開；點一下別的地方不離開（點到人照樣換人跟） */
-  if(follow){ const now=e.timeStamp, lt=lastTap;   /* 用事件發生的時間，畫面忙的時候也算得準 */ lastTap={t:now,x:e.clientX,y:e.clientY};
-    if(lt&&now-lt.t<400&&Math.hypot(e.clientX-lt.x,e.clientY-lt.y)<40){ lastTap=null; stopFollow(); UI.toast&&UI.toast('離開跟隨'); return; }
+  /* 家長 12-22 23:27：跟隨時按上面的「離開」才離開；點別的地方不離開（點到人照樣換人跟） */
+  if(follow){
     const per=LIFE&&LIFE.pick(ray); if(per&&per!==follow.p) followPerson(per); return; }
-  { const per=LIFE&&LIFE.pick(ray); if(per){ lastTap=null; followPerson(per); return; } }   // 點到路上的人：說一句話，鏡頭拉近跟著他走（家長 11-19 17:18）
+  { const per=LIFE&&LIFE.pick(ray); if(per){ followPerson(per); return; } }   // 點到路上的人：說一句話，鏡頭拉近跟著他走（家長 11-19 17:18）
   stopFollow();
   const hit=ray.intersectObjects(lotGroups,true)[0];
   if(hit){ let o=hit.object; while(o&&!lotGroups.includes(o)) o=o.parent; const pid=o&&o.userData.pid;
@@ -1061,7 +1070,7 @@ function cardFrameTick(dt){ const sh=document.getElementById('sheet'); const pid
   else { stopFollow(); fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:pose.t,p1:pose.p,k:0}; }
   cf={pid,done:1}; }
 /* ---------- 點到人物：鏡頭拉近、跟著他走（家長 11-19 17:18）；點別的地方、按「看全城」或箭頭就停 ---------- */
-let follow=null, followDrag=null, lastTap=null;
+let follow=null, followDrag=null, vipNowT=0;
 const followTouches=new Map(); let followPinch=false;
 function zoomFollow(factor){if(follow) follow.distance=THREE.MathUtils.clamp(follow.distance*factor,1.2,12);}
 canvas.addEventListener('wheel',e=>{if(follow){e.preventDefault();zoomFollow(Math.exp(e.deltaY*(e.deltaMode===1?.04:.002)));}},{passive:false});
@@ -1071,19 +1080,37 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])canvas.addEventList
 // Character faces local +Z; its anatomical right is local -X.
 const FOLLOW_AZIMUTH=Math.PI/4, FOLLOW_ELEVATION=8*Math.PI/180, FOLLOW_DISTANCE=3.6;   /* 家長 11-27 12:23：跟著小人物的鏡頭低一點、接近平視（原本 25 度） */
 const followTarget=new THREE.Vector3(), followOffset=new THREE.Vector3(), followWant=new THREE.Vector3();
-window.__wcTapPerson=p=>{ if(p){ lastTap=null; followPerson(p); } };
+window.__wcTapPerson=p=>{ if(p) followPerson(p); };
 function followPerson(p){ fly=null; selPid=null; setHi([]);
   if(!follow) follow={p,enabled:controls.enabled,distance:FOLLOW_DISTANCE,yaw:0,elev:FOLLOW_ELEVATION}; else follow.p=p;
   controls.enabled=false; controls.minDistance=.3; controls.maxPolarAngle=1.46;
-  if(UI&&UI.toast) UI.toast('跟隨中：拖曳可以轉鏡頭，點兩下離開');
+  if(UI&&UI.toast) UI.toast('用手指滑可以轉鏡頭');
+  leaveB.hidden=false; vipNowT=0;
 }
-function stopFollow(){ if(follow){ controls.enabled=follow.enabled; follow=null; controls.minDistance=1.2; controls.maxPolarAngle=1.25; } }
+const leaveB=document.getElementById('leaveB'); leaveB.innerHTML=UI.zt('離開');
+function stopFollow(){ if(follow){ controls.enabled=true; follow=null; followDrag=null; controls.minDistance=1.2; controls.maxPolarAngle=1.25; leaveB.hidden=true; vipNowT=0; } }
+/* 按「離開」：鏡頭留在原地，太低或太近的時候慢慢抬高、退後一點（不然一動手指畫面會跳一下） */
+leaveB.onclick=()=>{ if(!follow) return; stopFollow();
+  const t1=controls.target.clone(); t1.x=Math.max(-44,Math.min(44,t1.x)); t1.z=Math.max(-32,Math.min(36,t1.z)); t1.y=Math.max(0,Math.min(2.5,t1.y));
+  const sp=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); sp.radius=Math.max(sp.radius,5); sp.phi=Math.min(sp.phi,1.2);
+  fly={t0:controls.target.clone(),p0:camera.position.clone(),t1,p1:t1.clone().add(new THREE.Vector3().setFromSpherical(sp)),k:0}; };
+/* 左上角按市長、Avery 那一列：直接去找他；在建築裡面就飛到那棟建築 */
+function findVip(k){ const v=LIFE&&LIFE.vipStatus().find(x=>x.key===k); if(!v){ UI.toast('市長還在準備中，等一下再看'); return; }
+  UI.cancelMove(); UI.closeSheet();
+  if(!v.inside&&v.P.obj.visible){ followPerson(v.P); return; }
+  const B=curB(); if(v.pid&&B[v.pid]){ setHi([]); flyTo(plotPos(v.pid,B[v.pid]),B[v.pid].t); } }
+document.getElementById('vnM').onclick=()=>findVip('mayor'); document.getElementById('vnA').onclick=()=>findVip('avery');
 function followTick(dt){
   if(!follow) return false;
   const o=follow.p.obj; if(!o.parent){ stopFollow(); return false; }
   /* 家長 12-02：跟隨的人走進建築（開始淡掉、看不見）時，鏡頭停在門外等，不跟著鑽進建築裡（會變黑）；人走出來再繼續跟 */
   let hidden=!o.visible||!!follow.p._fm; for(let q=o.parent;q&&!hidden;q=q.parent) if(!q.visible) hidden=true;
-  if(hidden) return true;
+  /* 12-22：人在建築裡面的時候，鏡頭停在門外，但一樣可以轉、可以縮放 */
+  if(hidden){ const q=follow.seen||(follow.seen=[follow.yaw,follow.elev,follow.distance]), dy=follow.yaw-q[0], de=follow.elev-q[1], dz=follow.distance/q[2];
+    if(dy||de||dz!==1){ q[0]=follow.yaw; q[1]=follow.elev; q[2]=follow.distance; const sp=new THREE.Spherical().setFromVector3(followOffset.copy(camera.position).sub(controls.target));
+      sp.theta+=dy; sp.phi=THREE.MathUtils.clamp(sp.phi-de,.5,1.46); if(dz!==1) sp.radius=THREE.MathUtils.clamp(sp.radius*dz,2,20); camera.position.copy(controls.target).add(followOffset.setFromSpherical(sp)); }
+    return true; }
+  follow.seen=null;
   o.getWorldPosition(followTarget); followTarget.y+=Math.min(.62,(follow.p.h||.8)*.75);   /* 12-06 家長：居民鏡頭壓低：看的高度跟著人的身高（小孩比較矮，原本固定 .62 會從頭上往下看） */
   /* 家長 12-02：人走進建築的地（去店裡、上台階、坐椅子）時，鏡頭改站在「建築外面那一側」看著他，
      不再站在他前面（他朝門走的時候，前面就是建築裡面，鏡頭會鑽進牆裡變黑）；也抬高一點看得到門口 */
@@ -1119,8 +1146,10 @@ let nearNow=1; function fitNear(){ const d=camera.position.distanceTo(controls.t
 controls.addEventListener('change',()=>{ if(follow) return;   /* 跟著人走的時候不夾範圍，不然人走到邊邊鏡頭會被拉開 */
   const t=controls.target; t.x=Math.max(-44,Math.min(44,t.x)); t.z=Math.max(-32,Math.min(36,t.z)); t.y=Math.max(0,Math.min(2.5,t.y)); });
 
-function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w/h<1?44:32; camera.updateProjectionMatrix(); UI.shiftView(); }
+/* 12-22 家長問畫面會不會被壓扁：一律用畫布「真正顯示的大小」算比例（iPad 轉方向、Safari 工具列縮放時 innerHeight 會慢一拍，那一下畫面可能被拉扁） */
+function resize(){ const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w/h<1?44:32; camera.updateProjectionMatrix(); UI.shiftView(); }
 addEventListener('resize',resize); resize();
+if(window.ResizeObserver) new ResizeObserver(()=>{ const z=renderer.getSize(new THREE.Vector2()); if(Math.abs(z.x-canvas.clientWidth)>1||Math.abs(z.y-canvas.clientHeight)>1) resize(); }).observe(canvas);
 const previewAquarium=new URLSearchParams(location.search).get('aquarium')==='1';
 if(previewAquarium){
   const pid=TEST_LAYOUT.aquarium, button=document.getElementById('tmB');
@@ -1168,7 +1197,8 @@ if(new URLSearchParams(location.search).get('nl')==='1'){
 renderCity();
 let airZ=0, airF=1;
 let SLEIGH=null; try{ SLEIGH=initSleighFlight({scene,curB,plotPos,camera}); }catch(e){ console.warn('sleigh init',e); }
-const mayorNowLabel=document.getElementById('mayorNowLabel'),mayorNowText=document.getElementById('mayorNowText');let mayorNowNext=0;
+const vipRows=[['mayor',document.getElementById('vnM')],['avery',document.getElementById('vnA')]].map(([k,el])=>({k,el,w:el.querySelector('.vw'),a:el.querySelector('.va')}));
+const putHTML=(el,h)=>{ if(el._h!==h){ el._h=h; el.innerHTML=h; } };
 let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={get anims(){ return L.anims; },hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,lotIcon,readyLotIcon,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 
@@ -1248,9 +1278,9 @@ renderer.setAnimationLoop(()=>{
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
   if(LIFE) LIFE.update(dt,t,v3,W,H2);
-  if(t>=mayorNowNext){mayorNowNext=t+.25;const label=UI?.ruby('市長現在')||'市長現在',now=LIFE?.mayorActivity()||'準備中',html=UI?.ruby(now)||now;
-    if(mayorNowLabel.innerHTML!==label)mayorNowLabel.innerHTML=label;
-    if(mayorNowText.innerHTML!==html)mayorNowText.innerHTML=html;}
+  if(t>=vipNowT){ vipNowT=t+.25; const P=follow&&follow.p;
+    for(const r of vipRows){ const now=LIFE?LIFE.vipActivity(r.k):'準備中', go=now.startsWith('走去');   /* 「走去」放在小字那一行，大字只寫要做的事，框才不會忽大忽小 */
+      putHTML(r.w,(r.k==='mayor'?UI.zt('市長'):'Avery ')+UI.zt(go?'走去':'現在')); putHTML(r.a,UI.zt(go?now.slice(2):now)); r.el.classList.toggle('on',!!P&&!!P[r.k]); } }
 
   for(const updateLights of christmasLights) updateLights(window.__wcNight ?? 0);
   tickNightGlow(window.__wcNight ?? 0, window.__wcDusk ?? 0, !!window.__wcRain);
