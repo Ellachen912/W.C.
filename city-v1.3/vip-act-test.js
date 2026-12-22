@@ -13,6 +13,7 @@ forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種�
 import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
+import { splashStart } from './vip_splash.js?v=a40';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
@@ -39,6 +40,9 @@ const ACTS={
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   pretendPitch:{label:'練習投球（市長）',kind:'一般',who:'市長單人',...two('pretendPitch','look',PITCH_SECONDS,null,[-.225,0])},
   blocks:{label:'堆木星積木',kind:'一般',who:'Avery 單人',...two(null,'blocks',BLOCKS_SECONDS)},
+  bunny:{label:'玩兔子布偶',kind:'一般',who:'Avery 單人',...two(null,'bunny',40)},
+  splash:{label:'撥水池的水',kind:'特殊',who:'Avery 單人・市政廳 Lv4',place:'pool',act:'splash',dur:40},
+  trike:{label:'騎三輪車',kind:'一般',who:'Avery 單人',...two(null,'trike',40)},
   dribble:{label:'足球運球（市長）',kind:'一般',who:'市長單人',...two('dribble','look',DRIBBLE_SECONDS,null,[-.225,0])},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'摘花送市長',kind:'特殊',who:'雙人',...pair('flower')},
@@ -81,6 +85,7 @@ function setLot(kind){
   if(kind==='grass') return;
   lot=new THREE.Group(); scene.add(lot); L.setRoot(lot);
   if(kind==='bench'){ L.hexPad('#a9d98a',.42,.004,-.005); BUILDINGS.hall.levels.find(l=>l.lv===BENCH.lv).fn(); }
+  else if(kind==='pool'){ L.hexPad('#a9d98a',.42,.004,-.005); BUILDINGS.hall.levels.find(l=>l.lv===4).fn(); }
   else { L.hexPad('#e9e2d3',.42,.004,-.005); MAYOR.levels.find(l=>l.lv===5).fn(); }
   lot.updateMatrixWorld(true);
 }
@@ -102,9 +107,10 @@ function build(k,keepCamera=false){
   if(key==='jog'){cam.position.z-=M.obj.position.z;ctl.target.z-=M.obj.position.z;}
   key=k; cur=ACTS[k];track.visible=k==='jog';
   if(!keepCamera)cameraSide=1;
-  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'&&k!=='dribble'&&k!=='blocks'; setLot(cur.place); people(); t=0;
+  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'&&k!=='dribble'&&k!=='blocks'&&k!=='bunny'; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
   if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
+  if(cur.place==='pool'){ const s=splashStart(); ground=s.ground; A.obj.position.set(s.at[0],ground,s.at[1]); face(A,s.at,s.face); M.obj.position.set(-.86,ground,1.95); face(M,[-.86,1.95],[-.3,1.6]); }
   if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.3;
     seats=[-1,1].map(sx=>({at:new THREE.Vector3(fx+sx*.188,0,fz+d),face:new THREE.Vector3(fx,0,fz),coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}));
     ground=groundAt(seats[0].at.x,seats[0].at.z); }
@@ -137,6 +143,7 @@ function step(dt){
   }else if(run&&cur.funny!==undefined){
     for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
   } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
+  else if(cur.place==='pool'){ M.anim(dt,{walk:false,ph:t,act:'look',look:{x:A.obj.position.x,z:A.obj.position.z}}); A.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
   for(const f of L.anims) f(t,dt);
@@ -147,8 +154,14 @@ function frame(){
   if(key==='jog'){
     const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
   }
-  if(key==='blocks'){
+  if(key==='blocks'||key==='bunny'){
     ctl.target.set(.18,.19,.03);cam.position.set(.62,.52,Math.max(1.05,1.35/cam.aspect));ctl.update();return;
+  }
+  if(key==='splash'){
+    ctl.target.set(-.33,.27,1.62);cam.position.set(.30,.62,1.62+Math.max(1.25,1.55/cam.aspect));ctl.update();return;
+  }
+  if(key==='trike'){
+    ctl.target.set(.55,.16,.06);cam.position.set(1.05,1.05,Math.max(2.1,2.7/cam.aspect));ctl.update();return;
   }
   if(key==='feedBird'){
     ctl.target.set(.23,.26,.18);cam.position.set(.95,.72,Math.max(1.75,2.1/cam.aspect));ctl.update();return;

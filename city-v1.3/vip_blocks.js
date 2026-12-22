@@ -148,5 +148,5 @@ export function installBlocks(ctx){
   function end(){ snap=null; CUR=IT; if(!root) return; root.visible=false; body.rotation.set(0,0,0); body.position.set(0,0,0); skirt?.restore(); legs.forEach((l,i)=>{ l.position.copy(restLegs[i]); l.rotation.set(0,0,0); }); }
   return {pose,end,debug:{mapT,get CUR(){return CUR},get skirt(){return skirt},IT,where,get items(){return items},SC,TZ}}; }
 const FACES=[[0,'normal'],[.6,'smile'],[2.4,'normal'],[4.2,'smile'],[5.0,'normal'],[7.0,'smile'],[8.0,'normal'],[8.8,'talk'],[9.6,'normal'],[12.3,'laugh'],[14.6,'smile'],[15.1,'talk'],[16.2,'smile'],[17.4,'normal'],[19.1,'smile'],[19.9,'normal'],[21.6,'smile'],[22.6,'normal'],[23.6,'smile'],[25.05,'singOpen'],[26.5,'smile'],[27.6,'normal'],[29.75,'sayB'],[30.4,'normal'],[31.8,'smile'],[33.3,'normal'],[36.4,'smile'],[37.1,'laugh'],[39.1,'smile']];
-const FX=fxTables.blocks=[[FALL+.12,'startle'],[13.0,'laugh'],[24.6,'idea',[0,1]],[29.72,'startle'],[37.3,'flower',null,3]];
+const FX=fxTables.blocks=[[FALL+.12,'startle'],[24.6,'idea',[0,1]],[29.72,'startle'],[37.3,'flower',null,3]];
 export const blocksFace=t=>faceAt(FACES,t), blocksFx=(out,t)=>playFx(out,FX,t);
