@@ -7,13 +7,14 @@ import { activeFestival } from '../festival.js?v=1ef';
 import { DOG_PLAYS, dogPlaySeconds } from '../dog_play.js?v=1';
 /* 12-23 家長：市長、Avery 和小狗一起玩，六組各約 40 秒（動作在 dog_acts_a.js、dog_acts_b.js）。站的位置直接用動作的第一個走位，這裡只寫從大門怎麼走過去
    （避開小狗的起點、水盆、狗屋）。洗澡聖誕期間不排（下雪會冷）。 */
+/* 12-23 家長：路線自己量最好的 → 從大門到站位量過，最短、最多轉一次彎，離對方站的位置 .33 以上（Avery 先進、直直走過去） */
 const DOG_GO={
-  dogFetch:{m:[[.44,3.03]],a:[]},
-  dogSnack:{m:[[.44,3.0]],a:[]},
-  dogTug:{m:[[.20,3.16]],a:[]},
-  dogBath:{m:[[.12,3.14]],a:[[.24,3.26],[.66,3.24]]},
-  dogDig:{m:[[-.18,3.06]],a:[[.13,3.10],[.34,2.92]]},
-  dogHide:{m:[[.44,3.03]],a:[[.40,3.18],[1.14,3.10],[1.40,2.84]]},
+  dogFetch:{a:[],m:[[.76,3.05]]},
+  dogSnack:{a:[],m:[[.70,3.25]]},
+  dogTug:{a:[],m:[[.40,3.25]]},
+  dogBath:{a:[[.58,3.28]],m:[]},
+  dogDig:{a:[[.46,2.95]],m:[]},
+  dogHide:{a:[[1.24,3.05]],m:[]},
 };
 const dogGroups=()=>{ const f=activeFestival(), out={};
   for(const [act,go] of Object.entries(DOG_GO)){ if(act==='dogBath'&&f==='xmas') continue; const sec=dogPlaySeconds(act)+.1;

@@ -438,7 +438,8 @@ export function initLife(ctx){
   function startStroll(pid){ const h=hexOf(pid); if(!h) return false; stroll={pid,t:40+Math.random()*20}; mayor.anchor=()=>({x:h.x,z:h.z}); mayor.rad=4.5; return true; }
   function strollTick(dt){ if(!stroll) return; if(mayor.vis||VISIT||night()>.5){ endStroll(); return; } stroll.t-=dt; if(stroll.t<=0) endStroll(); }
   function endStroll(){ if(!stroll) return; VIS.resetChain(mayor); stroll=null; if(handWalk&&!handWalk.preview) handWalk=null; mayor.anchor=hexAnchor('hall'); mayor.rad=6; tripT=.5; }
-  function tripTick(dt){ if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow') return; if(stroll) return; tripT-=dt; if(tripT>0) return; { const sp=VIS.strollAt(mayor); if(sp&&startStroll(sp)) return; } tripT=.6+Math.random()*1.2; startTrip(); }   /* 家長 12-16：節慶期間走路空檔縮短，小朋友比較容易看到互動 */   /* 12-07 家長：市長和 Avery 活動多一點 */
+  const waitGo=new URLSearchParams(location.search).get('dev')==='1'&&!!new URLSearchParams(location.search).get('vipgo');   // 12-23 測試網址指定了動作：還沒開始之前，平常的出門不要搶先
+  function tripTick(dt){ if(waitGo&&!startState) return; if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow') return; if(stroll) return; tripT-=dt; if(tripT>0) return; { const sp=VIS.strollAt(mayor); if(sp&&startStroll(sp)) return; } tripT=.6+Math.random()*1.2; startTrip(); }   /* 家長 12-16：節慶期間走路空檔縮短，小朋友比較容易看到互動 */   /* 12-07 家長：市長和 Avery 活動多一點 */
   function startVisit(kind){ if(VISIT||!mayor||!avery||mayor.vis||avery.vis) return false; const B=curB(), list=kind?[kind]:Object.keys(COURT);
     const ok=list.filter(k=>{ const p=pidOf(k); return p&&COURT[k].ok(B[p].lv)&&ctx.lotGroup&&ctx.lotGroup(p); });
     if(!ok.length) return false; const k=ok.length>1?ok.find(x=>x!==visitLast)||ok[0]:ok[0], pid=pidOf(k), g=ctx.lotGroup(pid), lv=B[pid].lv, h=hexOf(pid);
