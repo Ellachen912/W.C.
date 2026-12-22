@@ -17,7 +17,7 @@ import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from '
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
-import { demoDog, DOG_DEMO_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=3';
+import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=6';
 
 /* ===== 動作清單：一個動作一行 =====
    label：名字　kind：分類（一般／特殊／節慶／接續）　who：誰做（雙人／市長單人／Avery 單人）
@@ -30,7 +30,7 @@ const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
 const dogSym=(label,dog)=>({label,kind:'小狗',who:'小狗符號（試做，還沒放進遊戲）',place:'grass',m:{at:[-.5,-.16],act:null,face:[-.35,1]},a:{at:[.42,-.06],act:null,face:[.36,1]},dur:DOG_DEMO_SEC,dog});
 const ACTS={
-  dogHeart:dogSym('愛心','heart'), dogBone:dogSym('骨頭','bone'), dogWoof:dogSym('汪汪叫','woof'),
+  dogHeart:dogSym('愛心','heart'), dogBone:dogSym('骨頭','bone'), dogWoof:dogSym('汪汪叫','woof'), dogSleep:{...dogSym('睡覺 Zzz','zzz'),dur:DOG_SLEEP_SEC}, dogOpen:{...dogSym('開心張嘴','open'),who:'小狗表情（試做，還沒放進遊戲）'}, dogEffort:{...dogSym('用力','effort'),who:'小狗表情（試做，還沒放進遊戲）'},
   jog:{label:'雙人小跑步',kind:'互動',who:'走路 → 小跑 → 站定',...two(null,null,JOG_DEMO_SECONDS)},
   quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},
   sharedLaugh:{label:'聊天大笑',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:true},
@@ -143,7 +143,7 @@ function step(dt){
   } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
-  if(cur.dog){ DOG.pose(cur.dog,t,cam); const [k,n]=BESIDE[cur.dog]; if(t>DOG_AT) A.reaction(k,t-DOG_AT,n); }   // Avery 同時出現原本的符號，方便比風格
+  if(cur.dog){ DOG.pose(cur.dog,t,cam); const [k,n]=BESIDE[cur.dog]||[]; if(k&&t>DOG_AT) A.reaction(k,t-DOG_AT,n); }   // Avery 同時出現原本的符號，方便比風格
   for(const f of L.anims) f(t,dt);
 }
 function seek(x){ build(key,true); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
