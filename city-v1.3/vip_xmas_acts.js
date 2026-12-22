@@ -82,7 +82,7 @@ export function installXmasActs(out,ctx){
     const act=!st.walk&&XMAS_ACTS.has(st.act)&&st.stage?st.act:null;
     if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; HS.y=HS.p=HS.vy=HS.vp=HS.ty=HS.tp=0; A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
     if(!act){ base(dt,st); return; }
-    const mate=PP[avery?'m':'a']; A.el=avery&&mate?.on===act?mate.el:min(XMAS_SECONDS,A.el+dt); const t=A.el, H=show, d=H.def, S=H.S; H.t=t;
+    const mate=PP[avery?'m':'a']; A.el=avery&&mate?.on===act?mate.el:min(show.def.seconds||XMAS_SECONDS,A.el+dt); const t=A.el, H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒
     const faces=d.face[k], face=faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), going=!sit&&q.v>.012&&win(d.squat?.[k],t)<.25;
     base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,ph:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     const o=out.obj, jump=win(d.jump?.[k],t)*.10+(d.hop?d.hop(k,t):0);
@@ -117,7 +117,7 @@ export function installXmasActs(out,ctx){
     { const bl=body.rotation.x, max0=d.bow?.(t)?1:(raw==='laugh'?.06:.21), wp=clamp(head.rotation.x+bl,-.42,max0); head.rotation.x=max(-1.05,wp-bl); }
     playFx(out,d.fx[k],t);
     o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
-    if(!avery&&out.jupiter){ const z=1-ease(0,.5,t); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
+    if(!avery&&out.jupiter){ const z=max(1-ease(0,.5,t),d.jupBack?ease(d.jupBack,d.jupBack+.6,t):0); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;
   };
   out.xmasOn=()=>A.on;

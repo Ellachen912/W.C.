@@ -12,7 +12,7 @@ const FX=fxTables.bunny=[[4.0,'flower',null,true],[9.7,'laugh'],[13.7,'idea',[1]
 export const bunnyFace=t=>faceAt(FACES,t), bunnyFx=(out,t)=>playFx(out,FX,t);
 
 function patchTex(){ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#d9ccf6'; g.fillRect(0,0,64,64); g.fillStyle='rgba(255,255,255,.55)'; for(let i=0;i<4;i++){ g.fillRect(i*16,0,8,64); g.fillRect(0,i*16,64,8); } const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
-function makeBunny(){
+export function makeBunny(){
   const g=new THREE.Group(), glow=[], M=(c,o={})=>{ const m=new THREE.MeshStandardMaterial({color:c,roughness:.95,emissive:new THREE.Color(c),emissiveIntensity:0,...o}); glow.push(m); return m; };
   const fur=M('#fffaf4'), pink=M('#f7b7c6'), ink=M('#3a2f3c',{roughness:.35}), bow=M('#b79ae6',{roughness:.7}), nose=M('#ef8ea6'), patch=M('#ffffff',{map:patchTex()});
   const geo=new THREE.SphereGeometry(1,28,20), put=(p,m,x,y,z,a,b=a,c=a,r=[0,0,0])=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.scale.set(a,b,c); o.rotation.set(...r); p.add(o); return o; };
