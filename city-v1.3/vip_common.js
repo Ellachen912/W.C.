@@ -644,6 +644,14 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   // 同一套反應可獨立預覽，也可在任意動作指定秒數，保留正在拿道具的手。
   const shrugOffsets=new Map();
   out.playReaction=(kind,age,free=[0,1])=>{
+    if(kind==='startle'){   // 12-22 小嚇一跳（約 1.2 秒）：表情、縮肩、頭往後一點點；手和腳不動，拿著東西也能用
+      if(age<0||age>1.2)return;
+      const w=smooth(clamp(age/.15,0,1))*smooth(clamp((1.2-age)/.32,0,1));
+      showFx('startle',age-.06); out.startleFace?.(w);
+      head.rotation.x-=w*(.075+.05*Math.sin(Math.PI*Math.min(1,age/.32)));
+      rigs.forEach((r,i)=>{ if(shrugOffsets.has(i))return; const lift=w*(.010+.010*Math.sin(Math.PI*Math.min(1,age/.36))); r.arm.position.y+=lift; shrugOffsets.set(i,lift); });
+      return;
+    }
     const idea=kind==='idea', end=idea?1.72:1.08;
     if(age<0||age>end)return;
     const w=smooth(clamp(age/.21,0,1))*smooth(clamp((end-age)/.32,0,1));
@@ -668,12 +676,12 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     shrugOffsets.clear();
     motionTime+=dt;
     motionApplied=false;
-    const kind=!st.walk&&['idea','exclaim'].includes(st.act)?st.act:null;
+    const kind=!st.walk&&['idea','exclaim','startle'].includes(st.act)?st.act:null;
     if(kind!==demo){demo=kind;demoTime=0;}
     if(kind){
       demoTime+=dt;
       const age=demoTime-.44-(avery?.19:0);
-      animatePose(dt,{...st,act:undefined,face:age>0&&age<(kind==='idea'?1.55:.96)?(kind==='idea'?'singOpen':'sayB'):'normal'});
+      animatePose(dt,{...st,act:undefined,face:kind==='startle'?'normal':age>0&&age<(kind==='idea'?1.55:.96)?(kind==='idea'?'singOpen':'sayB'):'normal'});
       out.playReaction(kind,age);
     }else animatePose(dt,st);
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);

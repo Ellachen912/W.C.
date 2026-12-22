@@ -27,11 +27,11 @@ const calmEyes=[-1,1].map(side=>{
   face.add(line);
   return line;
 });
-for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035],['proudSmile',.037,.006],['blow',.012,.023]]){
+for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035],['proudSmile',.037,.006],['blow',.012,.023],['oh',.017,.030]]){
  const pts=[];
  for(let i=0;i<32;i++){
   const x=Math.cos(i*Math.PI/16),s=Math.sin(i*Math.PI/16);
-  pts.push([w*x,-.042+(name==='blow'?h*s/2:name==='proudSmile'?.018*x*x+.003*s:s>0?.003*s:-h*(-s))]);
+  pts.push([w*x,-.042+(name==='blow'||name==='oh'?h*s/2:name==='proudSmile'?.018*x*x+.003*s:s>0?.003*s:-h*(-s))]);
  }
  mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005);
  if(name.startsWith('say'))mouths[name].add(faceFill(0,mouthPitch,pts.map(([x,y])=>[x*.87,-.044+(y+.042)*.77]),'#e97260',.006));
@@ -39,7 +39,7 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
 return {mouths,smileEyes,calmEyes};
 }
 
-const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
+const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);
@@ -58,6 +58,18 @@ export function expressionController(setExpr){
   };
 }
 
+
+/* 12-22 小嚇一跳：眼睛稍微睜大、眉毛抬高、嘴巴小小的 o。w＝0～1；0 時全部回到原本的表情 */
+export function makeStartleFace({face,eyes,brows,lashes=[],mouths,hide,show,restore}){
+  const rest=eyes.map(e=>e.scale.clone()), axis=new THREE.Vector3(1,0,0), q=new THREE.Quaternion(); let on=false;
+  return w=>{
+    if(w<=.001){ if(on){ on=false; eyes.forEach((e,i)=>e.scale.copy(rest[i])); restore(); } return; }
+    on=true; for(const o of hide())o.visible=false; for(const o of show())o.visible=true;
+    eyes.forEach((e,i)=>e.scale.set(rest[i].x*(1+.12*w),rest[i].y*(1+.17*w),rest[i].z));
+    q.setFromAxisAngle(axis,-.085*w); for(const b of brows){ b.position.applyQuaternion(q); b.quaternion.premultiply(q); }
+    q.setFromAxisAngle(axis,-.020*w); for(const l of lashes){ l.position.applyQuaternion(q); l.quaternion.premultiply(q); }
+    if(w>.25){ for(const m of new Set(Object.values(mouths)))m.visible=false; mouths.oh.visible=true; } };
+}
 
 // 得意：裁去原眼睛上緣，保留原眼睛模型、材質、大小和下緣；眉毛只轉動原本物件。
 export function makeProudPose(face,eyes,brows,lashes=[]){

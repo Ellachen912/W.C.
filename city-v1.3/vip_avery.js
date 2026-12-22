@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController, makeProudPose } from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
@@ -133,6 +133,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'; for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'; for(const m of eyes) m.visible=!happy&&e!=='閉眼'; };
   const expressions=expressionController(setExpr);
   const proudPose=makeProudPose(face,eyes,normalBrows,normalLashes); let proudWeight=0;
+  const startleFace=makeStartleFace({face,eyes,brows:normalBrows,lashes:normalLashes,mouths,hide:()=>[...smileEyes,...calmEyes],show:()=>[...eyes,...normalBrows,...normalLashes],restore:()=>setExpr(expr)});
   const pupilRest=eyes.map(e=>e.children.map(m=>m.position.y));
   let T=0, blinkT=3.47;
   preserveVipJoints([armL,armR],[legL,legR],dress);
@@ -140,12 +141,12 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   mouths.blow.geometry.computeBoundingBox();
   const lipCenter=mouths.blow.geometry.boundingBox.getCenter(new THREE.Vector3());
   OUT.blowPoint=()=>mouths.blow.localToWorld(lipCenter.clone());
-  OUT.react=expressions.react;
+  OUT.react=expressions.react; OUT.startleFace=startleFace;
   OUT.setHeadwear=style=>{
     if(!newYear)return;
     newYearBand.visible=style==='band';newYearClip.visible=style!=='band';
   };
-  OUT.anim=(dt,st)=>{ T+=dt; newYearBand?.userData.animate?.(T,st.walk); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph):0;
+  OUT.anim=(dt,st)=>{ T+=dt; startleFace(0); newYearBand?.userData.animate?.(T,st.walk); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph):0;
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?Math.abs(Math.cos(st.ph))*.02:Math.sin(T*2)*.004; body.rotation.z=walk?Math.sin(st.ph)*.03:0;
     dress.rotation.y=walk?Math.sin(st.ph)*.06:0;
