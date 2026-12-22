@@ -49,6 +49,7 @@ body{background:linear-gradient(var(--sky-top),var(--sky-low) 65%);font-family:v
 .vn .vt{flex:1;min-width:0;line-height:1.25}.vn .vw{display:block;font-size:14px;color:var(--muted)}.vn .va{display:block;font-size:19px;font-weight:700}
 .vn .vf{flex:none;width:34px;height:34px;border-radius:50%;background:#f7882a;display:flex;align-items:center;justify-content:center;font-size:17px}
 .vn.on{background:#fff0dc}
+body:has(.sheet.on) #vipNow{display:none}   /* 打開建築卡時先收起來，不和卡片疊在一起 */
 @media(max-width:600px){#vipNow{width:214px}.vn{min-height:40px;padding-left:7px}.vn .vw{font-size:11px}.vn .va{font-size:15px}.vn .vf{width:30px;height:30px;font-size:15px}}
 /* 跟著人走的時候，上面的「離開」；按了才離開，鏡頭就可以自由轉 */
 #leaveB{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#3b3550;color:#fff;font:inherit;font-size:24px;font-weight:700;box-shadow:0 6px 18px rgba(59,53,80,.3);cursor:pointer}
