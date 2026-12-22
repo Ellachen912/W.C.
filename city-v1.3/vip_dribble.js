@@ -85,18 +85,29 @@ function makeBall(){
 /* ---------- 足球衣：整件包在原本衣服外面，不改原本的衣服 ---------- */
 const OR='#ee8434', NV='#24365f', WH='#fffaf0';
 function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
-function jerseyTex(){ return canvasTex(2048,512,(g,w,h)=>{
+/* 透氣排汗布：一格 32px 裡兩顆交錯的小透氣孔（孔裡暗、孔緣下面一點亮邊），加上極細的針織紋。
+   color＝顏色貼圖用的淡淡明暗；bump＝凹凸貼圖，孔真的凹下去，轉動時會有光影 */
+function meshTile(kind){ return canvasTex(64,64,(g,w,h)=>{ const bump=kind==='bump';
+  g.fillStyle=bump?'#b4b4b4':'#ffffff'; g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=4){ g.fillStyle=bump?'rgba(255,255,255,.20)':'rgba(70,40,20,.05)'; g.fillRect(0,y,w,2); }
+  for(const [x,y] of [[16,16],[48,48],[-16,48],[80,16],[16,80],[48,-16]]){ const a=g.createRadialGradient(x,y,1,x,y,11.5);
+    if(bump){ a.addColorStop(0,'rgba(0,0,0,1)'); a.addColorStop(.62,'rgba(0,0,0,.92)'); a.addColorStop(1,'rgba(0,0,0,0)'); }
+    else{ a.addColorStop(0,'rgba(74,34,12,.50)'); a.addColorStop(.62,'rgba(74,34,12,.40)'); a.addColorStop(1,'rgba(74,34,12,0)'); g.fillStyle='rgba(255,255,255,.55)'; g.beginPath(); g.arc(x,y+3,10.5,0,7); g.fill(); }
+    g.fillStyle=a; g.beginPath(); g.arc(x,y,11.5,0,7); g.fill(); } }); }
+/* 長襪：直的羅紋 */
+function ribTile(bump){ return canvasTex(32,32,(g,w,h)=>{ const a=g.createLinearGradient(0,0,w,0); for(const [o,k] of [[0,0],[.5,1],[1,0]]) a.addColorStop(o,bump?(k?'#ffffff':'#303030'):(k?'#ffffff':'#d9d3c8')); g.fillStyle=a; g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=8){ g.fillStyle='rgba(60,50,40,.07)'; g.fillRect(0,y,w,3); } }); }
+const TILE={}; function tile(kind,u,v){ TILE[kind]??=kind==='rib'?ribTile(false):kind==='ribBump'?ribTile(true):meshTile(kind); const t=TILE[kind].clone(); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(u,v); if(kind==='bump'||kind==='ribBump') t.colorSpace=THREE.NoColorSpace; t.needsUpdate=true; return t; }
+const MU=64, MV=20;   // 上衣一圈 64 格、上下 20 格（顏色和凹凸對齊）
+function jerseyTex(){ return canvasTex(2048,640,(g,w,h)=>{
   g.fillStyle=OR; g.fillRect(0,0,w,h);
-  g.fillStyle='rgba(255,255,255,.07)'; for(let x=0;x<w;x+=64) g.fillRect(x,0,32,h);                           // 球衣淡淡的直條布紋
   for(const c of [.25,.75]){ g.fillStyle=NV; g.fillRect(c*w-46,0,92,h); g.fillStyle=WH; g.fillRect(c*w-56,0,10,h); g.fillRect(c*w+46,0,10,h); }   // 兩側深藍邊條
   const num=(x,y,s)=>{ g.font='900 '+s+'px "Arial Black",Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=s*.13; g.strokeStyle=NV; g.strokeText('7',x,y); g.fillStyle=WH; g.fillText('7',x,y); };
-  num(w*.5,h*.50,300); num(0,h*.50,370); num(w,h*.50,370);
+  num(w*.5,h*.50,340); num(0,h*.50,420); num(w,h*.50,420);
   const bx=w*.5+190, by=h*.30, r=36; g.fillStyle=WH; g.beginPath(); g.arc(bx,by,r+7,0,7); g.fill(); g.save(); g.beginPath(); g.arc(bx,by,r,0,7); g.clip();   // 左胸木星隊徽
   g.fillStyle='#ecc28a'; g.fillRect(bx-r,by-r,2*r,2*r); g.fillStyle='#b8743d'; for(const d of [-26,-4,18]) g.fillRect(bx-r,by+d,2*r,9); g.fillStyle='#c9503a'; g.beginPath(); g.ellipse(bx+12,by+9,11,6,0,0,7); g.fill(); g.restore();
-  g.fillStyle=WH; g.fillRect(0,h-16,w,16); }); }
-function sockTex(){ return canvasTex(32,512,(g,w,h)=>{ // 腿：上面 v=1。短褲蓋住大腿，露出膝蓋，下面是長襪
-  g.fillStyle='#f6c9ab'; g.fillRect(0,0,w,h); }); }
-
+  g.fillStyle=WH; g.fillRect(0,h-18,w,18);
+  const m=meshTile('color').image; g.globalCompositeOperation='multiply'; for(let y=0;y<MV;y++)for(let x=0;x<MU;x++) g.drawImage(m,x*32,y*32,32,32); }); }
 export function installDribble(ctx){
   const {out,body,head,legs,knees,ankles,rigs,poseHand,inner}=ctx;
   let kit=null, swaps=null, on=false, ballRoot=null, ball=null, last=null;
@@ -104,17 +115,20 @@ export function installDribble(ctx){
   const add=(p,geo,mat,x=0,y=0,z=0)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; m.userData.noMerge=1; m.userData.keep=1; m.visible=false; p.add(m); kit.push(m); return m; };
   function build(){
     kit=[]; swaps=[];
-    const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r,side:THREE.DoubleSide}), jersey=new THREE.MeshStandardMaterial({map:jerseyTex(),roughness:.78,side:THREE.DoubleSide}), orange=M(OR), navy=M(NV), white=M(WH), boot=M('#26324f',.5), sole=M('#fff3dc',.6), sock=M(WH,.9), skin=M('#f6c9ab',.82);
+    const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r,side:THREE.DoubleSide}), fab=(c,u,v)=>new THREE.MeshStandardMaterial({color:c,map:tile('color',u,v),bumpMap:tile('bump',u,v),bumpScale:1.6,roughness:.86,side:THREE.DoubleSide}), jersey=new THREE.MeshStandardMaterial({map:jerseyTex(),bumpMap:tile('bump',MU,MV),bumpScale:1.6,roughness:.86,side:THREE.DoubleSide}), orange=M(OR)  , white=M(WH), boot=M('#26324f',.5), sole=M('#fff3dc',.6), sock=new THREE.MeshStandardMaterial({color:WH,map:tile('rib',30,3),bumpMap:tile('ribBump',30,3),bumpScale:1.8,roughness:.95,side:THREE.DoubleSide}), skin=M('#f6c9ab',.82);
     // 上衣：比原本的上衣大一點點，下襬微微張開
     const prof=[[.142,.272],[.1425,.284],[.1415,.32],[.139,.38],[.1355,.44],[.127,.475],[.113,.502],[.092,.519],[.066,.531]], ys=prof.map(p=>p[1]);
-    const jg=new THREE.LatheGeometry(new THREE.SplineCurve(prof.map(p=>new THREE.Vector2(...p))).getPoints(40),64,PI,2*PI); { const p=jg.attributes.position,u=jg.attributes.uv; for(let i=0;i<p.count;i++) u.setY(i,(p.getY(i)-ys[0])/(ys.at(-1)-ys[0])); }
+    const jg=new THREE.LatheGeometry(new THREE.SplineCurve(prof.map(p=>new THREE.Vector2(...p))).getPoints(40),64,PI,2*PI); { const p=jg.attributes.position,u=jg.attributes.uv; for(let i=0;i<p.count;i++){ const y=(p.getY(i)-ys[0])/(ys.at(-1)-ys[0]), a=Math.atan2(p.getX(i),p.getZ(i)); u.setY(i,y);
+      const k=1+(1-ease(.05,.75,y))*(.011*sin(7*a+.6)+.007*sin(12*a+2))+.004*sin(5*a+9*y)*ease(.1,.4,y)*(1-ease(.6,.95,y)); p.setX(i,p.getX(i)*k); p.setZ(i,p.getZ(i)*k); } jg.computeVertexNormals();   // 下襬自然垂墜的皺褶
+      { const n=jg.attributes.normal, row=p.count/65;   // 接縫兩邊法線一樣，不會有一條線
+        for(let q=0;q<row;q++){ const a=q, b=64*row+q; const v=V().fromBufferAttribute(n,a).add(V().fromBufferAttribute(n,b)).normalize(); n.setXYZ(a,v.x,v.y,v.z); n.setXYZ(b,v.x,v.y,v.z); } } }
     add(body,jg,jersey).scale.z=.83;
     const collar=add(body,new THREE.TorusGeometry(.0615,.0105,12,40),white,0,.529,0); collar.rotation.x=PI/2; collar.scale.y=.86;
-    for(const r of rigs){ add(r.arm,new THREE.SphereGeometry(.0525,24,16),orange); add(r.arm,new THREE.CylinderGeometry(.0525,.057,.088,28),orange,0,-.041,0); add(r.arm,new THREE.TorusGeometry(.0545,.0065,10,32),white,0,-.084,0).rotation.x=PI/2; }
+    for(const r of rigs){ add(r.arm,new THREE.SphereGeometry(.0525,28,18),fab(OR,25,12)); add(r.arm,new THREE.CylinderGeometry(.0525,.057,.088,32,6,true),fab(OR,25,6),0,-.041,0); add(r.arm,new THREE.TorusGeometry(.0545,.0065,10,32),white,0,-.084,0).rotation.x=PI/2; }
     // 短褲：腰一圈在身體，褲管跟著大腿
-    const waist=add(body,new THREE.LatheGeometry([[.05,.205],[.100,.206],[.126,.220],[.138,.245],[.1395,.29]].map(p=>new THREE.Vector2(...p)),48),navy); waist.scale.z=.82;
+    const waist=add(body,new THREE.LatheGeometry([[.05,.205],[.100,.206],[.126,.220],[.138,.245],[.1395,.29]].map(p=>new THREE.Vector2(...p)),48),fab(NV,62,6)); waist.scale.z=.82;
     legs.forEach((leg,i)=>{ const s=i?-1:1;
-      add(leg,new THREE.LatheGeometry([[.030,.022],[.058,.018],[.067,0],[.070,-.04],[.0735,-.082],[.0745,-.094],[.0715,-.096],[.055,-.088]].map(p=>new THREE.Vector2(...p)),36),navy).scale.z=.94;
+      add(leg,new THREE.LatheGeometry([[.030,.022],[.058,.018],[.067,0],[.070,-.04],[.0735,-.082],[.0745,-.094],[.0715,-.096],[.055,-.088]].map(p=>new THREE.Vector2(...p)),36),fab(NV,33,11)).scale.z=.94;
       const hem=add(leg,new THREE.TorusGeometry(.0735,.0028,8,36),white,0,-.091,0); hem.rotation.x=PI/2; hem.scale.y=.94;
       add(knees[i],new THREE.SphereGeometry(.0515,24,16),skin).scale.set(1,.72,.92);   // 膝蓋：彎起來也是圓的
       add(knees[i],new THREE.LatheGeometry([[.0495,-.012],[.0535,-.016],[.0525,-.030],[.0515,-.050],[.048,-.072],[.046,-.088]].map(p=>new THREE.Vector2(...p)),32),sock).scale.z=.95;
