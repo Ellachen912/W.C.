@@ -65,7 +65,14 @@ const C=(lv1,maxLv)=>{ const c=U3(maxLv); c[1]=lv1; return c; };
 export const ART_LV={school:[1,3],library:[1,3],observatory:[1,3],pier:[2,3],train:[2,3],home:[1,2]};
 export const artLv=(t,lv)=>ART_LV[t]?ART_LV[t][Math.min(lv,2)-1]:lv;
 export const TYPES={
-  hall:  T('市政廳','civic',{maxLv:5,cost:[0,0,5,5,5,5],fixed:1}),
+  /* 家長 12-22：市政廳每一級要先解決市民的一個需要，不能存夠木星就一路衝到 Lv5。
+     Lv2 有電有水；Lv3 有人住、能上學、買得到菜；Lv4 安全、買賣熱鬧；Lv5 金融商業、對外連通（不卡消防總局、警察總部、好玩的地方）。
+     注意：hallLv:4 的建築不能放進 Lv4 以前的條件、hallLv:5 的（百貨飯店、機場、音樂廳）不能當任何一級的條件，會互相卡死 */
+  hall:  T('市政廳','civic',{maxLv:5,cost:[0,0,5,5,5,5],fixed:1,req:{
+    2:[['power',1],['water',1]],
+    3:[['home',1],['sewage',1],['school',1],['market',1]],
+    4:[['home',2],['market',2],['hospital',1],['firestation',1],['policebox',1]],
+    5:[['bank',2],['market',3],['pier',2],['train',2]]}}),
   mayor: T('市長的家','mayor',{maxLv:5,cost:[0,0,3,3,3,3],cap:'hall',fixed:1}),
   school:T('學校','edu',{maxLv:2,cost:[0,5,4],req:{1:[['hall',2]],2:[['hall',3]]}}),   /* 12-04 家長：改兩級，用原 Lv1、Lv3 外觀 */
   library:T('圖書館','edu',{maxLv:2,cost:[0,5,4],req:{1:[['school',1]],2:[['hall',3]]}}),   /* 12-04：兩級（原 Lv1、Lv3 外觀） */
