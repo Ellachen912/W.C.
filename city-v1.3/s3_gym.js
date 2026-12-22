@@ -210,7 +210,7 @@ function trackRing(x,z,w,d,r,t,c,y){ const mk=(P,hw,hd,rr)=>{ P.moveTo(-hw+rr,-h
   const s=mk(new THREE.Shape(),w/2,d/2,r); s.holes.push(mk(new THREE.Path(),w/2-t,d/2-t,Math.max(.05,r-t))); const g=new THREE.ShapeGeometry(s,16); g.rotateX(-Math.PI/2);
   const m=add(new THREE.Mesh(g,mat(c,{roughness:.95}))); m.position.set(x,y,z); m.castShadow=false; m.userData.noCheck=1; return m; }
 /* 12-22 家長「全部改」：Lv1 右格原本只有一塊草地 → 外面一圈磚紅跑道（白線）、暖身單槓、開花的花圃、飲水台 */
-function rightLawn(){ const x=CB; pad(x); lawn(x,0,5.0,4.7,1.7);
+function rightLawn(){ const x=CB; pad(x); lawn(x,0,5.0,4.7,1.7); ROOT.remove(ROOT.children[ROOT.children.length-1]);   /* 方形的土邊會從跑道外面露出角 → 拿掉 */
   trackRing(x,0,6.1,5.8,2.25,.5,'#cf7f63',.118); for(const o of [.02,.24,.455]) trackRing(x,0,6.1-o*2,5.8-o*2,2.25-o,.022,'#fbf6ec',.124);
   { const g=grp(x+.75,.12,.6,.2); for(const [bx,h] of [[-.55,.62],[0,.8],[.55,.98]]){ cyl(.025,.025,h,'#3d78bf',bx,0,0,8,g); } cyl(.025,.025,.98,'#3d78bf',1.1,0,0,8,g);
     for(const [bx,h] of [[-.275,.6],[.275,.78],[.825,.96]]){ const b=cyl(.017,.017,.56,'#d9dde3',bx,0,0,8,g); b.rotation.z=Math.PI/2; b.position.y=h; } rbox(1.9,.02,.55,'#e9c98f',.27,.005,0,.008,g); }
