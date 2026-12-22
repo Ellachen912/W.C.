@@ -1,7 +1,7 @@
 import {dogXmasHat} from '../dog_hat.js?v=2';
-import {dogHome} from '../dog-home.js?v=sleep1222';
+import {dogHome} from '../dog-home.js?v=lie1223b';
 import {DOG_BOWL, yardDogObstacles, createDogYield, createDogWalk} from '../dog-yield.js?v=dogWalk1220c';
-import {dogGames,playingDog,chaseTail,plantPaws} from '../dog-games.js?v=lie1223';
+import {dogGames,playingDog,chaseTail,plantPaws} from '../dog-games.js?v=lie1223b';
 import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'
@@ -902,7 +902,7 @@ function yardDog(root, anims, height, opts) {
   const st = { x: (Z[0] + Z[1]) / 2, z: (Z[2] + Z[3]) / 2, yaw: 0, goal: rndZ(), mode: 'patrol', t: 0, idle: null, idleT: 0, wait: rnd(1, 3), vip: null, greeted: new Set(), trick: 0 };
   pet.position.set(st.x, 0, st.z);
   // 姿勢參數（每一格往目標慢慢靠近，動作才順）
-  const P = { gait: 0, ph: 0, sit: 0, lie: 0, bow: 0, paw: 0, hop: 0, spin: 0, hp: 0, ht: 0, hy: 0, wag: .22, wagF: 5 }, T = { ...P };
+  const P = { gait: 0, ph: 0, sit: 0, lie: 0, bow: 0, paw: 0, hop: 0, spin: 0, hp: 0, ht: 0, hy: 0, wag: .22, wagF: 5, nap: 0 }, T = { ...P };
   let rig = null;
 
   afterKit('models/ipad-pets/toy-dog.glb?v=dogProfile2', ({ scene }) => {
@@ -1115,7 +1115,7 @@ if (activeFestival() === 'xmas' && rig.head) dogXmasHat(rig.head);   // 12-23 �
     leg(rig.FL, G.FL + fr); leg(rig.FR, G.FR + fr); leg(rig.BL, G.BL + br); leg(rig.BR, G.BR + br);
     plantPaws(rig,P,G);
     if (rig.head) { rig.head.rotation.set(P.hp + pitch*.4 - m.rotation.x, P.hy, P.ht); }
-    if (rig.tail) { tailPh += dt * (3 + P.wagF * .4); rig.tail.rotation.z = Math.sin(tailPh) * Math.min(P.wag, .35); }   // 12-10 家長：尾巴不要搖太快太大（相位累加，換動作時才不會突然甩很快）
+    if (rig.tail) { tailPh += dt * (3 + P.wagF * .4); rig.tail.rotation.z = Math.sin(tailPh) * Math.min(P.wag, .35) + (rig.tailLie || 0); }   // 12-10 家長：尾巴不要搖太快太大（相位累加，換動作時才不會突然甩很快）
   });
   pet.userData.dog = st; window.__yardDog = { st, pet };
   return pet;

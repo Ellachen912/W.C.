@@ -137,7 +137,7 @@ export function dogHome(root,pet,st){
         if(st.napWanted&&age>6){age=6;kind='nap';}   // 他們還在屋裡：一直睡（本來在睡午覺的也接著睡）
         if(wake&&age>.85)age=Math.max(age,end-.8);
         const k=step(age,0,.8)-step(age,end-.8,end);
-        T.lie=k;T.hp=k*(.42+.026*Math.sin(age*2.6));T.ht=.14*k;T.wag=.04;
+        T.lie=k;T.nap=k;T.hp=k*(.10+.02*Math.sin(age*2.6));T.ht=.06*k;T.wag=.04;
         if(age>end)change('exit');
         break;}
       case 'exit':

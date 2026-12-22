@@ -1,5 +1,5 @@
 import {dogXmasHat} from './dog_hat.js?v=2';
-import {dogGames,playingDog,chaseTail} from './dog-games.js?v=lie1223';
+import {dogGames,playingDog,chaseTail} from './dog-games.js?v=lie1223b';
 /* 市長家的小狗（12-10 家長：放棄原本的貓和狗，專心做新的狗；小狗只在「右邊靠樹的空地」活動，市長、Avery 要跟牠玩就走過去那邊）。
    模型：models/ipad-pets/toy-dog.glb（blender/sdf_dog.py 產生；身體、頭、尾巴、四條腿各自一塊）。
    ─ 自己玩：在活動區裡走走停停；停下來隨機坐下、趴下、低頭聞地上、伏地邀玩、歪頭。

@@ -17,7 +17,7 @@ import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from '
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
-import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, DOG_HAT_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=10';
+import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, DOG_HAT_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=11';
 
 /* ===== 動作清單：一個動作一行 =====
    label：名字　kind：分類（一般／特殊／節慶／接續）　who：誰做（雙人／市長單人／Avery 單人）
