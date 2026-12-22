@@ -12,7 +12,8 @@ const HOLD_Z=.176;                                     // 放球、踩球、撿�
 
 /* ---------- 時間表 ---------- */
 const DOWN0=2.15, DOWN1=2.95, UP1=3.6, SOLE0=3.28, SOLE1=3.78, SOLE2=4.12, SOLE3=4.62, GO=4.62;
-const R=.42, LOOP=2*PI*R, TOTAL=LOOP+HOLD_Z, N=16, L=TOTAL/N, SPEED=.357, RA=.7, RB=.6;   // SPEED 換成遊戲座標是每秒 .20（市長平常走路）
+const R=.42, LOOP=2*PI*R, TOTAL=LOOP+HOLD_Z, N=14, L=TOTAL/N, SPEED=.60, RA=.5, RB=.6;   // 輕快小跑（12-22 家長：要輕盈）；遊戲座標每秒 .34，比已確認的小跑步 .50 慢
+const LAND=.30, PUSH=.42;   // 腳落在身體前面一點點就著地，留到身體後面才推離地面；兩段加起來小於 1 步，所以每一步都有短短的騰空
 const MOVE=TOTAL/SPEED+(RA+RB)/2, STOP=GO+MOVE;
 const TAP0=STOP+.12, TAPD=.37, TAPS=4, TAP1=TAP0+TAPS*TAPD+.12;
 const BACK=TAP1, TRAP0=BACK+.66, TRAP1=TRAP0+.50, PROUD=TRAP1-.1;
@@ -36,10 +37,10 @@ const contacts=[];     // 腳碰球：{t,s,lat}
   steps[1].push({t0:SOLE0,t1:SOLE1,x:-.040,z:HOLD_Z-.035,yaw:0,y:2*BR,lift:.03,sole:1},{t0:SOLE2,t1:SOLE3,...rest(1),lift:.02});
   contacts.push({t:0,s:HOLD_Z,lat:0});
   for(let k=1;k<=N+1;k++){ const i=k%2?1:0, last=k>=N, at=min(k,N)*L, lat=(i?-1:1)*(last?.165:.056);
-    const a=k===N+1?(N-.4)*L:(k-1.4)*L, b=k===N+1?N*L:(k-.6)*L, q=path(at,lat);
+    const a=k===N+1?(N-.27)*L:(k-2+PUSH)*L, b=k===N+1?N*L:(k-LAND)*L, q=path(at,lat);
     let t0=k===1?GO+.02:whenAt(max(.002,a)), t1=k===N+1?STOP+.10:whenAt(min(TOTAL-.001,b)); if(t1-t0<.24) t1=t0+.24;
-    steps[i].push({t0,t1,...q,yaw:q.yaw+(i?-.10:.10),y:0,lift:.030,s0:max(0,k-2)*L,s1:at,l0:(i?-1:1)*(k<=2?.064:.056),l1:lat,turn:(i?-.10:.10),out:last,close:k===N+1});
-    if(i&&k<N){ const u=k===1?.04:.90, t=t0+(t1-t0)*u, w=u*u*(3-2*u); contacts.push({t,s:lerp(max(0,k-2)*L,at,w)+.107+.069+(k===1?0:.014),lat:-.045}); }
+    steps[i].push({t0,t1,...q,yaw:q.yaw+(last?(i?-.10:.10):(i?-.04:.04)),y:0,lift:last?.045:.088,run:1,s0:max(0,k-2)*L,s1:at,l0:(i?-1:1)*(k<=2?.064:.056),l1:lat,turn:last?(i?-.10:.10):(i?-.04:.04),out:last,close:k===N+1});
+    if(i&&k<N){ const u=k===1?.04:.90, t=t0+(t1-t0)*u, w=u*u*(3-2*u); contacts.push({t,s:lerp(max(0,k-2)*L,at,w)+.107+.069+(k===1?0:.028),lat:-.045}); }
   }
   contacts[0].s=contacts[1].s=HOLD_Z; contacts[1].lat=0;
   steps[1].push({t0:BACK,t1:BACK+.36,side:1,x:-.070,z:.0,yaw:-.10,y:0,lift:.028});
@@ -51,7 +52,7 @@ function foot(i,t){
   const l=steps[i]; let k=l.length-1; while(k>0&&t<l[k].t0) k--; const c=l[k], p=l[max(0,k-1)]; let o;
   if(t>=c.t1||k===0) o={x:c.x,z:c.z,yaw:c.yaw,y:c.y,air:0};
   else { const u=(t-c.t0)/(c.t1-c.t0), w=u*u*(3-2*u), air=sin(PI*u);
-    if(c.s1!==undefined&&c.s0!==undefined){ const lw=c.close?ease(0,.6,u):c.out?1-(1-u)**2.6:w, q=path(lerp(c.s0,c.s1,c.close?ease(.38,1,u):w),lerp(c.l0,c.l1,lw)); o={x:q.x,z:q.z,yaw:q.yaw+c.turn,y:c.lift*air,air}; }
+    if(c.s1!==undefined&&c.s0!==undefined){ const lw=c.close?ease(0,.6,u):c.out?1-(1-u)**2.6:w, q=path(lerp(c.s0,c.s1,c.close?ease(.38,1,u):w),lerp(c.l0,c.l1,lw)); o={x:q.x,z:q.z,yaw:q.yaw+c.turn,y:c.lift*sin(PI*Math.pow(u,.70)),air,u,run:c.close?.4:1}; }
     else { const hop=c.sole?ease(0,.55,u):p.sole?ease(.56,1,u):w, wz=c.sole?ease(.32,1,u):p.sole?ease(.02,.66,u):c.side?ease(0,.72,u):w, wx=c.side?ease(.45,1,u):wz; o={x:lerp(p.x,c.x,wx),z:lerp(p.z,c.z,wz),yaw:lerp(p.yaw>PI||p.yaw<-PI?p.yaw+2*PI:p.yaw,c.yaw,w),y:lerp(p.y,c.y,hop)+c.lift*air,air}; } }
   if(t>TAP0-.1&&t<TAP1){ const g=i?-1:1; for(let j=0;j<TAPS;j++) if((j%2?0:1)===i){ const d=t-tapAt(j), a=ease(-.17,0,d)-ease(.02,.19,d); if(a>0){ o.x-=g*(j?.0165:.0445)*a; o.y+=.026*a; } } }
   return o; }
@@ -157,13 +158,14 @@ export function installDribble(ctx){
     let rx=pr.x, rz=pr.z*(t>=BACK?1-back:1); const yaw=pr.yaw;
     const stepU=s/L, ph=PI*(stepU-1);   // 每走一步 ph 加 π
     const trap=(ease(SOLE0,SOLE1,t)-ease(SOLE2,SOLE3,t))+(ease(TRAP0,TRAP1,t)-ease(OFF0,OFF0+.50,t));
-    let tapX=0, tapB=0; if(tap>0) for(let k=0;k<TAPS;k++){ const d=t-tapAt(k), g=k%2?-1:1; const a=ease(-.18,0,d)-ease(0,.19,d); tapX+=g*.018*a; tapB+=.009*a; }
+    let tapX=0, tapB=0; if(tap>0) for(let k=0;k<TAPS;k++){ const d=t-tapAt(k), g=k%2?-1:1; const a=ease(-.18,0,d)-ease(0,.19,d); tapX+=g*.018*a; tapB+=.014*a; }
     const lx=-.0+trap*.030+tapX+run*.010*cos(ph);             // 重心移到站著的那隻腳
     rx+=lx*cos(yaw); rz+=-lx*sin(yaw)-.035*crouch;
-    const drop=.203*(1-cos(bend))+.030*run+.026*tap+.010*trap+.108*crouch-.007*run*(1-cos(2*ph))/2-tapB;
-    const pitch=.13*run+.10*tap+.05*trap+1.0*crouch+.03*(ease(1.3,1.7,t)-ease(DOWN0,DOWN1,t)), roll_=(-.05*run*0)-tapX*.7;
+    const drop=.203*(1-cos(bend))+run*(.022+.016*cos(2*PI*(stepU-.06)))+.018*tap+.010*trap+.108*crouch-tapB;
+    const RF=cos(PI*(stepU-.65));   // 1＝右腳在前、-1＝左腳在前
+    const pitch=.15*run+.07*tap+.05*trap+1.0*crouch+.03*(ease(1.3,1.7,t)-ease(DOWN0,DOWN1,t)), roll_=.065*run*ease(GO+.2,GO+.8,t)-tapX*.7;
     inner.position.set(rx*S,.085*air,rz*S); inner.rotation.set(0,yaw,0);
-    body.rotation.set(pitch,run*.07*sin(ph),roll_,'YXZ');
+    body.rotation.set(pitch,-run*.17*RF,roll_,'YXZ');
     const c=V(0,HIP,0); body.position.copy(c).sub(c.clone().applyQuaternion(body.quaternion)).add(V(0,-drop,0));
     /* 腿 */
     const toLocal=p=>{ const x=p.x-rx,z=p.z-rz; return V(x*cos(yaw)-z*sin(yaw),p.y,x*sin(yaw)+z*cos(yaw)); };
@@ -172,8 +174,9 @@ export function installDribble(ctx){
     legs.forEach((leg,i)=>{
       const f=foot(i,t); let fy=wrapA(f.yaw-yaw), ty=ANK+f.y, tip=0; const loc=toLocal({x:f.x,y:0,z:f.z});
       if(air||bend) { ty=ANK; }
-      if(!f.air&&run>0&&loc.z<-.04&&f.y===0){ const h=ease(.04,.12,-loc.z); tip=.42*h; ty+=.034*h; loc.z+=.010*h; }    // 後腳跟先離地
-      if(f.air&&f.y<.09) tip=.16*f.air*(run>0?1:.4);
+      if(!f.air&&run>0&&loc.z<-.04&&f.y===0){ const h=ease(.025,.095,-loc.z); tip=.62*h; ty+=.050*h; loc.z+=.016*h; }    // 後腳跟先離地
+      if(f.run&&f.air){ const u=f.u; tip=f.run*(.62+.45*ease(0,.25,u)-1.22*ease(.25,.80,u)+.15*ease(.86,1,u)); }   // 離地後腳尖朝下，收到前面時勾起來，再放平落地
+      else if(f.air&&f.y<.09) tip=.06*f.air;
       leg.position.copy(restLegs[i]); const hipP=restLegs[i].clone().applyQuaternion(body.quaternion).add(body.position);
       const d0=V(loc.x,ty,loc.z).sub(hipP), len=clamp(d0.length(),.05,.2029), ax=d0.normalize(), fwd=V(sin(fy)+(crouch*(i?-.35:.35)),0,cos(fy)); fwd.addScaledVector(ax,-ax.dot(fwd)).normalize();
       const a=clamp((len*len+A*A-B*B)/(2*len),-A,A), th=ax.clone().multiplyScalar(a).addScaledVector(fwd,sqrt(max(0,A*A-a*a))), sh=ax.clone().multiplyScalar(len).sub(th);
@@ -185,9 +188,9 @@ export function installDribble(ctx){
       feet.push({loc,ty,want:d0.length()});
     });
     /* 頭：多半看球，偶爾抬頭看前面 */
-    const up=(ease(6.5,6.9,t)-ease(7.5,7.9,t))+(ease(9.6,10,t)-ease(10.7,11.1,t)), proud=ease(PROUD,PROUD+.4,t)-ease(PROUD+2.6,PROUD+2.95,t);
+    const up=(ease(GO+.9,GO+1.25,t)-ease(GO+1.9,GO+2.25,t))+(ease(GO+3,GO+3.35,t)-ease(GO+4.1,GO+4.4,t)), proud=ease(PROUD,PROUD+.4,t)-ease(PROUD+2.6,PROUD+2.95,t);
     const seeBall=ease(1.4,1.8,t)-ease(PROUD-.1,PROUD+.3,t)+ease(PROUD+2.7,PICK0+.1,t)-ease(RISE1,GONE,t);
-    if(proud<.5){ head.rotation.set(-pitch*.55+seeBall*(.27-.27*up*run)*(1-crouch*.9),-.10*run*seeBall-body.rotation.y*.7,0); } else head.rotation.x-=pitch*.6;
+    if(proud<.5){ head.rotation.set(-pitch*.55+seeBall*(.27-.07*run-.22*up*run)*(1-crouch*.9),-.08*run*seeBall-body.rotation.y,-roll_*.7); } else head.rotation.x-=pitch*.6;
     /* 球 */
     const carry=t<DOWN1+.08?1:t>PICK1+.05?1:0, show=(ease(1.42,1.8,t))*(1-ease(GONE-.38,GONE,t));
     ballRoot.visible=show>.001; ball.scale.setScalar(max(.001,show));
@@ -206,6 +209,8 @@ export function installDribble(ctx){
       if(air>0){ poseHand(r,V(g*.286,.42,.085),air*air,true); return; }
       if(hold>.001){ const p=V(g*.098,bl.y,bl.z-.012); p.x+=bl.x; poseHand(r,p,hold,true); return; }
       const w=max(run,tap,trap*.75)*(1-ease(PROUD-.1,PROUD+.4,t)*(1-ease(PROUD+2.6,PROUD+3,t)));
+      if(run>.001){ const f=.5+.5*g*RF, far=V(g*(.222+.012*tap),.345+tapB*2,.045);   // 手肘彎著，手在胸前和腰側之間前後擺，和腳相反
+        const p=V(g*lerp(.188,.092,f),lerp(.378,.446,f)-.018*sin(PI*f),lerp(-.012,.138,f)); poseHand(r,p.lerp(far,tap*(1-run)),w,true,V(g*.55,-.30,-1)); return; }
       if(w>.001) poseHand(r,V(g*(.222+.018*trap+.012*tap),.345+.018*abs(sw)+tapB*2,.045-.070*sw),w,true,V(g*.9,-.25,-.75)); });
     return {feet};
   }
@@ -214,4 +219,4 @@ export function installDribble(ctx){
     legs.forEach((l,i)=>{ l.position.copy(restLegs[i]); l.rotation.set(0,0,0); }); }
   return {pose,end,start(){ last=null; ball?.quaternion.identity(); },debug:{foot,ballGround,dist,contacts,steps,BR,S,get ball(){return ball},times:{GO,STOP,TAP0,TAP1,TRAP0,TRAP1,PROUD,PICK0,PICK1,RISE1,GONE,JUMP2,DOWN0,DOWN1,SOLE1,SOLE2}}}; }
 /* 表情：放球、碰球時微笑，運球專心，換裝時開心 */
-export function dribbleFace(t){ if(t<.5) return 'normal'; if(t<3.4) return 'smile'; if(t<7.9&&t>6.7) return 'smile'; if(t<STOP) return 'normal'; if(t<PROUD) return 'smile'; if(t<PROUD+3) return undefined; return 'smile'; }
+export function dribbleFace(t){ if(t<.5) return 'normal'; if(t<3.4) return 'smile'; if(t<7.4&&t>5.9) return 'smile'; if(t<STOP) return 'normal'; if(t<PROUD) return 'smile'; if(t<PROUD+3) return undefined; return 'smile'; }
