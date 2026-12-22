@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { power2, power4, power5, win, door, bolt, rotors, POWER } from './stage1.js';
 import { ROOT, add, rbox, cyl, sphere, mat, glassMat, wallMat, lamp } from './lib.js';
 import { corners, lintel, hood } from './trim_kit.js?v=1222';
-import { pavilion, meadow, walk, hedge, ringRail, CLEAR } from './plant_kit.js?v=1222c';
+import { bed, flowerHedge } from './flowers.js?v=1222d';
+import { pavilion, meadow, walk, ringRail, CLEAR } from './plant_kit.js?v=1222c';
 const Y=POWER.main, G=POWER.roof, W='#fbfaf6', D='#8f8a7d';
 function turbineSet(x,z){                // 發電機：黃色圓筒＋會轉的葉輪
   rbox(.44,.12,.5,'#6d7482',x,.2,z,.006); const b=add(new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.42,22),mat(Y,{roughness:.35}))); b.rotation.x=Math.PI/2; b.position.set(x,.5,z-.04);
@@ -39,8 +40,8 @@ function main(lv){ const cx=-.45, cz=-.55, w=2.4, d=1.6, H=1.25, zf=cz+d/2, T=.1
 function control(lv){ const x=-1.5, z=.93, r=.46; cyl(r+.08,r+.1,.16,'#cfcabd',x,0,z,32); cyl(r,r,.62,wallMat(POWER.wall,2,1),x,.16,z,32); cyl(r+.015,r+.015,.1,D,x,.16,z,32); cyl(r+.06,r+.02,.07,Y,x,.78,z,32); cyl(r-.02,r-.02,.36,mat('#9fd6ea',{roughness:.12,transparent:true,opacity:.72}),x,.85,z,32); for(let k=0;k<12;k++){ const a=k/12*Math.PI*2+.13; cyl(.018,.018,.36,W,x+Math.cos(a)*r,.85,z+Math.sin(a)*r,6); }
   cyl(r+.16,r+.08,.07,W,x,1.21,z,36); cyl(r+.18,r+.18,.05,Y,x,1.28,z,36); cyl(r-.1,r+.02,.06,G,x,1.33,z,32); cyl(.015,.015,.42,'#8d93a3',x,1.38,z,6); sphere(.04,'#ff6b6b',x,1.82,z,{emissive:0xff4040,emissiveIntensity:.5}); const q=add(new THREE.Mesh(new THREE.SphereGeometry(.13,18,8,0,Math.PI*2,0,1.2),mat('#ffffff',{side:THREE.DoubleSide}))); q.rotation.x=2.2; q.position.set(x+.2,1.52,z-.02); cyl(.012,.012,.1,'#8d93a3',x+.2,1.38,z,6);
   const a=-.53, dx=x+Math.sin(a)*r, dz=z+Math.cos(a)*r; door(dx,.16,dz,.28,.5,G,a*.6); hood(dx,.7,dz,.3,Y,a*.6,null,.2); win(x+.2,.36,z+r-.03,.22,.26,.42); }
-function ground(lv){ meadow([[-3.1,-.9],[-2.0,-1.3],[-1.95,.4],[-2.15,1.4],[-2.5,2.0],[-3.0,.9]]); meadow([[-1.35,1.75],[-.95,1.45],[-.95,.55],[.45,.5],[.5,1.25],[-.35,1.3],[-.75,1.75]]);
-  walk([[-1.7,3.1],[-1.7,2.2],[-1.74,1.42]],.36,'#f3eeda','#dcc36a'); walk([[1.6,3.15],[1.6,1.85]],.5,'#f3eeda','#dcc36a'); hedge(-.92,.5,.38,.5,['#ffd166','#ffffff']); hedge(2.2,-.9,2.2,-.55,['#ffd166','#ffffff']); }
+function ground(lv){ const b=bed(5); meadow([[-3.1,-.9],[-2.0,-1.3],[-1.95,.4],[-2.15,1.4],[-2.5,2.0],[-3.0,.9]]); meadow([[-1.35,1.75],[-.95,1.45],[-.95,.55],[.45,.5],[.5,1.25],[-.35,1.3],[-.75,1.75]]);
+  walk([[-1.7,3.1],[-1.7,2.2],[-1.74,1.42]],.36,'#f3eeda','#dcc36a'); walk([[1.6,3.15],[1.6,1.85]],.5,'#f3eeda','#dcc36a'); flowerHedge(b,-.92,.5,.38,.5,['#ffd166','#ffffff']); flowerHedge(b,2.2,-.9,2.2,-.55,['#ffd166','#ffffff']); b.done(); }
 function classroom(x,z){ const y=pavilion(x,z,.54,Y,'能源教室','#fbfaf6','#4a4335'); for(let k=0;k<6;k++){ const g=new THREE.Group(); g.position.set(x,y+.16,z); g.rotation.y=k*Math.PI/3; ROOT.add(g); const p=rbox(.15,.018,.26,mat('#2f4f8f',{roughness:.25,metalness:.3}),0,.03,.2,.004,g); p.rotation.x=-.3; } cyl(.02,.03,.2,'#8d93a3',x,y,z,8); sphere(.07,'#ffd84a',x,y+.2,z,{emissive:0xffc21a,emissiveIntensity:.5});   /* 屋頂上一朵太陽能花 */
   for(const [dx,c] of [[-.25,'#5bc46a'],[.05,'#3d9ad1'],[.28,'#f2c230']]) rbox(.16,.22,.12,c,x+dx,.12,z+.1,.02); }
 const HALL={main,classroom};

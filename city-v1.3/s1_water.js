@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, hip, prism, glassMat, tree, bush, bench, lamp, shade, drops, ripples, canvasTex, spinners, wallMat } from './lib.js';
 import { WATER, waterTop, drop, pool, block, win, door, beam, fence, rotors } from './stage1.js';
-import { vaultRoof, pavilion, meadow, flat, walk, hedge, ringRail, reeds, CLEAR } from './plant_kit.js?v=1222c';
+import { bed, flowerHedge } from './flowers.js?v=1222d';
+import { vaultRoof, pavilion, meadow, flat, walk, ringRail, reeds, CLEAR } from './plant_kit.js?v=1222c';
 import { flatRoof, corners, plinth, hood, lintel, wallText, vent } from './trim_kit.js?v=1222';
 const WHITE='#fbfaf6';
 function pumpHouse(x,z){                 // 取水口抽水站：河邊的小房子＋伸進河裡的取水管
@@ -108,10 +109,10 @@ function waveHall(lv){ const P=WATER, cx=-1.0, cz=-.85, W=1.8, D=1.3, H=lv>=4?2.
 let _mz=null; const mosaic=()=>_mz||(_mz=(()=>{ const t=canvasTex((g,S)=>{ const C=['#2f86bd','#3d9ad1','#5bb2e2','#8fd3f0','#e9f7fc'], n=16,q=S/n; g.fillStyle='#d6e8f0'; g.fillRect(0,0,S,S); for(let i=0;i<n;i++) for(let j=0;j<n;j++){ g.fillStyle=C[(i*7+j*11+(i*j)%5)%5]; g.fillRect(i*q+1,j*q+1,q-2,q-2); } },256); t.repeat.set(6,.6); return new THREE.MeshStandardMaterial({map:t,roughness:.35}); })());
 function basin(x,z,r,h,rail){ const m=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r+.02,h,44,1,true),mosaic())); m.position.set(x,h/2,z); cyl(r+.08,r+.1,.08,'#dfe9ee',x,0,z,44);
   const c=add(new THREE.Mesh(new THREE.TorusGeometry(r-.02,.06,8,52),mat(WHITE))); c.rotation.x=Math.PI/2; c.position.set(x,h,z); const w=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.05,r-.05,.02,44),waterTop())); w.position.set(x,h-.02,z); ripples(x,h+.005,z,r*.8); if(rail) ringRail(x,z,r-.02,h+.04,'#ffffff',18,.16,...rail); }
-function yard(lv){ const P=WATER;
+function yard(lv){ const b=bed(11);
   meadow([[-3.0,-.2],[-2.3,-.9],[-2.2,.3],[-1.55,.35],[-1.5,1.2],[-2.0,1.5],[-2.4,1.45]]); meadow([[-.45,.15],[.0,.3],[.0,1.35],[-.55,1.45],[-.7,.8]]); meadow([[1.75,-2.7],[2.9,-1.9],[3.2,-.3],[2.2,-.3],[1.8,-1.3]]);
   walk([[-2.2,2.95],[-2.15,2.05],[-1.25,1.85],[-1.0,1.0],[-1.0,-.02]],.42,'#eaf3f7','#8fc4de'); if(lv>=3) walk([[-.07,3.55],[-.07,2.36]],.38,'#eaf3f7','#8fc4de');
-  hedge(-1.85,-.02,-1.4,-.02,['#ffffff','#7fc4ff']); hedge(-.62,.02,-.42,.02,['#ffffff','#7fc4ff']); if(lv<5) hedge(.35,1.75,1.2,1.8,['#ffffff','#7fc4ff']); }
+  flowerHedge(b,-1.85,-.02,-1.4,-.02,['#ffffff','#8fb8ff']); flowerHedge(b,-.62,.02,-.42,.02,['#ffffff','#8fb8ff']); if(lv<5) flowerHedge(b,.35,1.75,1.2,1.8,['#ffffff','#8fb8ff']); b.done(); }
 export function water(lv){
   const P=WATER; yard(lv); waveHall(lv);
   // 淨水池（兩座）＋水管

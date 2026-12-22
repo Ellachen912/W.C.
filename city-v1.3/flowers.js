@@ -1,0 +1,50 @@
+/* Winston City 真的花（12-22 家長：污水處理廠的花太粗，要做得像真正的花）。
+   每一朵都有一片片彎彎的花瓣（根部到瓣尖顏色漸層）、花蕊、花莖、葉子；一座建築的花全部併成一個模型，只多一次繪製。
+   用法：const b=bed(); b.daisy(x,y,z,{s,h,c}); … b.done();   座標是目前的 ROOT，y＝土面高度。
+   花的種類：daisy 雛菊、cosmos 波斯菊、tulip 鬱金香、lavender 薰衣草、camellia 山茶（灌木上的重瓣花）、lily 睡蓮、tuft 草叢、bush 有葉子的灌木 */
+import * as THREE from 'three';
+import { add } from './lib.js';
+let _m=null; const MAT=()=>_m||(_m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.75}));
+const C=c=>new THREE.Color(c), V=(x,y,z)=>new THREE.Vector3(x,y,z), {sin,cos,PI,sqrt}=Math;
+export function bed(seed=7){
+  const P=[],N=[],K=[]; let r0=seed; const R=()=>(r0=(r0*16807)%2147483647)/2147483647, rr=(a,b)=>a+(b-a)*R();
+  const tri=(a,b,c,na,nb,nc,ca,cb,cc)=>{ for(const p of [a,b,c]) P.push(p.x,p.y,p.z); for(const n of [na,nb,nc]) N.push(n.x,n.y,n.z); for(const q of [ca,cb,cc]) K.push(q.r,q.g,q.b); };
+  /* 一片花瓣／葉子：從 o 往 yaw 方向長出去，仰角 e0 → e1，長 L、寬 W；shape(u)＝寬度比例；fr＝朋友座標（花頭的傾斜） */
+  function petal(o,yaw,e0,e1,L,W,ca,cb,{seg=3,shape=u=>sin(PI*Math.pow(u,.7)*.93+.08),crease=.18,fr=null,off=0}={}){
+    const d=V(sin(yaw),0,cos(yaw)), s=V(cos(yaw),0,-sin(yaw)); let y=0, h=off; const rows=[];
+    for(let i=0;i<=seg;i++){ const u=i/seg, e=e0+(e1-e0)*u; if(i){ h+=cos(e)*L/seg; y+=sin(e)*L/seg; } const w=W/2*shape(u), up=V(0,cos(e),0).addScaledVector(d,-sin(e)), c=V(0,y,0).addScaledVector(d,h), m=c.clone().addScaledVector(up,-w*crease*2);
+      const pts=[c.clone().addScaledVector(s,-w),m,c.clone().addScaledVector(s,w)], ns=[up.clone().addScaledVector(s,.35).normalize(),up.clone().normalize(),up.clone().addScaledVector(s,-.35).normalize()];
+      if(fr){ pts.forEach(q=>q.applyQuaternion(fr)); ns.forEach(q=>q.applyQuaternion(fr)); } pts.forEach(q=>q.add(o)); rows.push([pts,ns,ca.clone().lerp(cb,u)]); }
+    for(let i=0;i<seg;i++){ const [p,n,c]=rows[i],[q,m,k]=rows[i+1]; for(const j of [0,1]){ if(i<seg-1||shape(1)>.05) tri(p[j],q[j],q[j+1],n[j],m[j],m[j+1],c,k,k); else { tri(p[j],q[1],p[j+1],n[j],m[1],n[j+1],c,k,c); continue; } tri(p[j],q[j+1],p[j+1],n[j],m[j+1],n[j+1],c,k,c); } } }
+  function tube(a,b,ra,rb,c,bend=0,n=4){ const A=[]; for(let i=0;i<=3;i++){ const u=i/3, p=a.clone().lerp(b,u); p.x+=sin(PI*u)*bend; A.push(Array.from({length:n},(_,k)=>{ const t=k/n*PI*2, v=V(cos(t),0,sin(t)); return [p.clone().addScaledVector(v,ra+(rb-ra)*u),v]; })); }
+    for(let i=0;i<3;i++) for(let k=0;k<n;k++){ const [a1,n1]=A[i][k],[a2,n2]=A[i][(k+1)%n],[b1]=A[i+1][k],[b2]=A[i+1][(k+1)%n]; tri(a1,b1,b2,n1,n1,n2,c,c,c); tri(a1,b2,a2,n1,n2,n2,c,c,c); } }
+  /* 花蕊：小圓頂，外圈顏色深一點 */
+  function dome(o,r,h,c1,c2,fr,n=7){ const g=(a,e)=>{ const v=V(cos(a)*cos(e)*r,sin(e)*h,sin(a)*cos(e)*r), q=v.clone().normalize(); if(fr){ v.applyQuaternion(fr); q.applyQuaternion(fr); } return [v.add(o),q]; };
+    for(let k=0;k<n;k++){ const a=k/n*PI*2,b=(k+1)/n*PI*2, p=g(a,0),q=g(b,0),s=g(a,.8),t=g(b,.8),T=g(0,PI/2); tri(p[0],s[0],t[0],p[1],s[1],t[1],c2,c1,c1); tri(p[0],t[0],q[0],p[1],t[1],q[1],c2,c1,c2); tri(s[0],T[0],t[0],s[1],T[1],t[1],c1,c1,c1); } }
+  const G1=C('#5d9f45'), G2=C('#86c465'), GD=C('#3f7f3a'), lean=(a=.35)=>{ const t=rr(0,PI*2), k=rr(.05,a); return new THREE.Quaternion().setFromAxisAngle(V(cos(t),0,sin(t)),k); };
+  const stemTo=(x,y,z,h,q,s)=>{ const top=V(0,h,0).applyQuaternion(q).add(V(x,y,z)); tube(V(x,y-.01,z),top,.0055*s,.0045*s,G1,rr(-.008,.008)); return top; };
+  const wide=u=>u<.12?.35:sin(PI*(.12+.62*u))*(u>.9?.86:1), point=u=>sin(PI*Math.pow(u,.72))*1.0+(u===0?.25:0);
+  const b={ R,rr,
+    daisy(x,y,z,{s=1,h=.15,c='#ffffff',base='#fff3cf',eye='#f7b92e',n=12,leaf=true,q=lean()}={}){ const o=stemTo(x,y,z,h*s,q,s), ca=C(base), cb=C(c), y0=rr(0,1); for(let i=0;i<n;i++) petal(o,y0+i/n*PI*2,.30+rr(-.06,.06),-.12+rr(-.1,.1),.058*s,.024*s,ca,cb,{fr:q,off:.012*s,seg:2,shape:u=>u<.1?.45:u>.95?.5:.6+.4*sin(PI*u)}); dome(o,.020*s,.015*s,C(eye),C(eye).multiplyScalar(.78),q);
+      if(leaf) for(const k of [0,1]) petal(V(x,y+h*s*(.12+.15*k),z),rr(0,6.3),.75,-.05,.075*s,.026*s,G1,G2,{seg:2,shape:point}); },
+    cosmos(x,y,z,{s=1,h=.19,c='#f58fb4',base='#c9417e',eye='#f9c93f',q=lean()}={}){ const o=stemTo(x,y,z,h*s,q,s), y0=rr(0,1); for(let i=0;i<8;i++) petal(o,y0+i/8*PI*2,.38+rr(-.05,.05),-.08+rr(-.08,.08),.066*s,.050*s,C(base),C(c),{fr:q,off:.008*s,shape:u=>u<.05?.22:u>.95?.62:.25+.8*Math.pow(u,.8)}); dome(o,.017*s,.014*s,C(eye),C('#c98a1e'),q);
+      for(let k=0;k<3;k++) petal(V(x,y+h*s*(.1+.2*k),z),rr(0,6.3),.9,.2,.07*s,.010*s,G1,G2,{seg:2,shape:point}); },
+    tulip(x,y,z,{s=1,h=.17,c='#ef5a5f',base='#ffd9a0',q=lean(.16)}={}){ const o=stemTo(x,y,z,h*s,q,s*1.25), y0=rr(0,1); for(const [k,off] of [[0,.006],[1,.009]]) for(let i=0;i<3;i++) petal(o,y0+(i+k*.5)/3*PI*2,.55,1.72+.10*k,.098*s,.070*s,C(base).lerp(C(c),.55),C(c).lerp(C('#ffffff'),k?.20:.05),{fr:q,off:off*s,seg:4,crease:-.16,shape:u=>u===0?.45:u===1?.10:.55+.5*sin(PI*Math.min(1,u*.95+.05))}); dome(o,.012*s,.03*s,C('#ffe08a'),C('#6fae52'),q,5);
+      for(const k of [0,1]) petal(V(x,y,z),y0+k*2.8+rr(-.4,.4),1.45,.75,.15*s,.034*s,C('#4f9a5a'),C('#8fcf8a'),{seg:3,crease:-.3,shape:point}); },
+    lavender(x,y,z,{s=1,h=.2,c='#8d6fd6',q=lean(.22)}={}){ const o=stemTo(x,y,z,h*s,q,s*.8), a=V(x,y,z), ca=C(c).multiplyScalar(.8), cb=C(c).lerp(C('#ffffff'),.35); for(let j=0;j<6;j++){ const p=a.clone().lerp(o,.56+j*.088), w=1-.09*j; for(let i=0;i<4;i++) petal(p,j*.8+i/4*PI*2,.75,.35,.030*s*w,.021*s*w,ca,cb,{seg:2,fr:q,shape:point}); } petal(o,0,1.5,1.5,.028*s,.016*s,ca,cb,{seg:2,shape:point}); for(let k=0;k<3;k++) petal(a,rr(0,6.3),1.25,.75,.09*s,.010*s,C('#7fa27a'),C('#a9c6a0'),{seg:2,shape:point}); },
+    camellia(o,q,{s=1,c='#ff8fb0',base='#d9527f'}={}){ const y0=rr(0,6.3); for(const [n,e0,e1,L,W,k] of [[6,.35,.0,.052,.044,0],[5,.75,.55,.042,.038,.3],[4,1.15,1.25,.030,.030,.55]]) for(let i=0;i<n;i++) petal(o,y0+k+i/n*PI*2,e0,e1,L*s,W*s,C(base),C(c).lerp(C('#ffffff'),k*.5),{fr:q,off:.004*s,seg:2,crease:-.12,shape:u=>u<.05?.3:u>.95?.55:.4+.62*sin(PI*Math.min(1,.15+u*.72))}); dome(o,.010*s,.012*s,C('#ffd45e'),C('#e9a72e'),q,5); },
+    lily(x,y,z,{s=1,c='#ffd3e4',base='#ff8db8'}={}){ const o=V(x,y,z), y0=rr(0,1); for(const [n,e0,e1,L,W,k] of [[9,.12,.42,.090,.036,0],[8,.62,.85,.078,.032,.35],[6,1.05,1.25,.062,.026,.1]]) for(let i=0;i<n;i++) petal(o,y0+k+i/n*PI*2,e0,e1,L*s,W*s,C('#fff4f8'),C(k===0?base:c),{seg:3,crease:-.22,shape:point}); dome(o.clone().add(V(0,.012*s,0)),.016*s,.026*s,C('#ffe27a'),C('#f0a92b'),null,7); for(let i=0;i<9;i++) petal(o.clone().add(V(0,.012*s,0)),i/9*PI*2,1.2,.9,.036*s,.006*s,C('#f5b23a'),C('#ffe894'),{seg:1,shape:()=>1}); },
+    /* 睡蓮葉：有缺口、有葉脈的圓葉 */
+    pad(x,y,z,r,yaw=0){ const n=16, c=V(x,y,z), up=V(0,1,0), a0=yaw+.22, a1=yaw+PI*2-.22, e=C('#7cc265'), m=C('#3f8f49'); for(let i=0;i<n;i++){ const a=a0+(a1-a0)*i/n,b2=a0+(a1-a0)*(i+1)/n, k=i%2, p=(t,q,h)=>V(x+cos(t)*r*q,y+h,z+sin(t)*r*q); tri(c,p(b2,.9,.003),p(a,.9,.003),up,up,up,m,k?e:C('#66b356'),k?C('#66b356'):e); tri(p(a,.9,.003),p(b2,.9,.003),p(b2,1,.012),up,up,up,e,e,C('#a8d98a')); tri(p(a,.9,.003),p(b2,1,.012),p(a,1,.012),up,up,up,e,C('#a8d98a'),C('#a8d98a')); } },
+    tuft(x,y,z,{s=1,n=6,c='#6fb04e'}={}){ for(let i=0;i<n;i++) petal(V(x+rr(-.012,.012),y,z+rr(-.012,.012)),i/n*PI*2+rr(-.4,.4),1.4,rr(.4,.9),rr(.07,.12)*s,.012*s,C(c).multiplyScalar(.8),C(c).lerp(C('#d6ee9a'),.35),{seg:2,shape:u=>1-u*.95}); },
+    /* 灌木：深色的底＋一片片葉子朝外，表面開山茶花 */
+    bush(x,y,z,r,{c=['#ff8fb0','#ffffff'],n=4,leaves=60}={}){ const o=V(x,y+r*.72,z); dome(V(x,y,z),r*.76,r*1.22,GD.clone().lerp(G1,.25),GD,null,10); for(let i=0;i<leaves;i++){ const t=i*2.39996, u=.02+.96*i/leaves, e=Math.asin(1-u*1.5), q=V(cos(t)*cos(e),sin(e),sin(t)*cos(e)), p=o.clone().add(V(q.x*r*.76,q.y*r*.66,q.z*r*.76)); if(p.y<y+.012) p.y=y+.012; petal(p,Math.atan2(q.x,q.z)+rr(-.7,.7),Math.max(.35,e*.8+.45),Math.max(-.5,e*.8-.45),r*.56,r*.34,G1,rr(0,1)<.5?G2:C('#a3d67c'),{seg:2,shape:point,crease:.25}); }
+      for(let i=0;i<n;i++){ const t=i/n*PI*2+rr(-.3,.3)+.5, e=i%3===0?1.0:rr(.35,.75), q=V(cos(t)*cos(e),sin(e),sin(t)*cos(e)), p=o.clone().add(V(q.x*r*1.0,q.y*r*.86,q.z*r*1.0)); b.camellia(p,new THREE.Quaternion().setFromUnitVectors(V(0,1,0),q),{s:r/.13*.92,c:c[i%c.length],base:C(c[i%c.length]).multiplyScalar(.82).lerp(C('#ff7fa0'),.18).getStyle()}); } },
+    done(){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(K,3)); const m=add(new THREE.Mesh(g,MAT())); m.name='花'; m.userData.noBake=1; m.userData.noCheck=1; return m; } };
+  return b; }
+/* 錦鯉：身體有色塊、兩片胸鰭、分叉的尾巴；頭朝 -z */
+export function koi(parent,x,y,z,c1,c2,k=1){ const g=new THREE.Group(); g.position.set(x,y,z); g.scale.setScalar(k); parent.add(g); const e=new THREE.SphereGeometry(.05,14,10), p=e.attributes.position, col=[], a=C(c1), b2=C(c2); for(let i=0;i<p.count;i++){ const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i)/.05, w=1-.45*Math.max(0,Z); p.setXYZ(i,X*.62*w,Y*.5*w,Z*.095); const q=sin(Z*5.5+X*60)+.5*sin(X*90+2)>.15?a:b2; col.push(q.r,q.g,q.b); } e.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); e.computeVertexNormals(); g.add(new THREE.Mesh(e,MAT()));
+  const fin=(pts,c)=>{ const f=new THREE.BufferGeometry(); f.setAttribute('position',new THREE.Float32BufferAttribute(pts,3)); f.computeVertexNormals(); const q=C(c), k2=[]; for(let i=0;i<pts.length/3;i++) k2.push(q.r,q.g,q.b); f.setAttribute('color',new THREE.Float32BufferAttribute(k2,3)); g.add(new THREE.Mesh(f,MAT())); };
+  for(const s of [-1,1]){ fin([0,.004,.085, s*.012,.004,.12, s*.038,.004,.155, 0,.004,.085, s*.038,.004,.155, 0,.004,.125],c1); fin([s*.022,.004,-.035, s*.062,.002,-.012, s*.03,.004,.0],c2==='#ffffff'?'#fff2e6':c2); fin([s*.014,.018,-.072, s*.02,.018,-.066, s*.014,.018,-.062],'#2b2b2b'); } return g; }
+/* 一排開花的灌木 */
+export function flowerHedge(b,x0,z0,x1,z1,c,k=1,y=.09){ const L=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(L/(.2*k))); for(let i=0;i<=n;i++){ const t=i/n; b.bush(x0+(x1-x0)*t,y,z0+(z1-z0)*t,(.125+.012*(i%2))*k,{c,n:4}); } }
