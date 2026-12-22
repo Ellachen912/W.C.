@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {dogXmasHat} from './dog_hat.js?v=2';
 import {dogHome} from './dog-home.js?v=lie1223b';
 import {createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220c';
-import {findYardPath} from './yard-path.js?v=yard1';
+import {findYardPath} from './yard-path.js?v=yard2';
 import {dogFace} from './dog_face.js?v=5';
 import {dogReactions} from './dog_emotion.js?v=6';
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js?v=lie1223b';
@@ -138,20 +138,28 @@ if (xmas && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取�
   /* 12-23 一起玩（dog_play.js）：市長和 Avery 要來玩時先 call 小狗到起點坐好；演出中由 dog_play.js 直接擺姿勢（take／apply／give） */
   let route = null, routeT = 0;
   ctl = pet.userData.control = { pet, st, on: false, idle: 0, rig: () => rig, get ready() { return !!(rig && look); },
-    call(x, z, yaw) { const c = st.called; if (!c || c.x !== x || c.z !== z) { st.called = { x, z, yaw, there: false, t: 0 }; route = null; } st.called.keep = 1.5; },
-    get there() { return !!(st.called && st.called.there); },
+    call(x, z, yaw) { const c = st.called; if (!c || c.away || c.x !== x || c.z !== z) { st.called = { x, z, yaw, there: false, t: 0 }; route = null; } st.called.keep = 1.5; },
+    get there() { return !!(st.called && !st.called.away && st.called.there); },
     take() { this.on = true; this.idle = 0; st.called = null; st.vip = null; st.mode = 'patrol'; st.idle = null; st.homePhase = ''; symKind = null; },
     apply(s, dt) { this.idle = 0; st.x = s.x; st.z = s.z; st.yaw = s.yaw; pet.position.set(s.x, s.y || 0, s.z); pet.rotation.order = 'YXZ'; pet.rotation.set(0, s.yaw, s.roll || 0);
       Object.assign(P, { gait: 0, hop: 0, spin: 0, paw: 0 }, s.P); plantPaws(rig, P, s.G);
       const pt = -.42 * P.sit + .3 * P.bow; rig.head.rotation.set(P.hp + pt * .4 - rig.model.rotation.x, P.hy, P.ht);
       tailPh += (dt || 0) * (3 + s.wagF * .9); if (rig.tail) rig.tail.rotation.z = Math.sin(tailPh) * Math.min(s.wag, .42) + (rig.tailLie || 0);
       look(s.F); sym(s.sym && s.sym[0], s.sym ? s.sym[1] : 0); pet.updateMatrixWorld(true); },
-    give(q) { this.on = false; if (q) { st.x = q.x; st.z = q.z; st.yaw = q.yaw; } pet.rotation.set(0, st.yaw, 0); st.mode = 'patrol'; st.wait = 2.5; st.idle = 'sit'; st.idleT = 2.4; st.goal = rndZ(); look(NOF); sym(null); } };
+    give(q) { this.on = false; if (q) { st.x = q.x; st.z = q.z; st.yaw = q.yaw; } pet.rotation.set(0, st.yaw, 0); st.mode = 'patrol'; st.wait = 2.5; st.idle = 'sit'; st.idleT = 2.4; st.goal = rndZ(); look(NOF); sym(null); if (q) leave(); } };
+  const peopleAt = () => vips().filter(w => visible(w)).map(w => local(w.P.obj)), inside = p => p.z < 3.31 && p.z > .4 && Math.abs(p.x) + p.z / 1.732 < 3.64;   // 不走出庭院
+  const seg = (px, pz, a, b) => { const x = b.x - a.x, z = b.z - a.z, l = x * x + z * z, u = l ? Math.max(0, Math.min(1, ((px - a.x) * x + (pz - a.z) * z) / l)) : 0; return Math.hypot(a.x + x * u - px, a.z + z * u - pz); };
+  /* 找一條不碰到人和庭院東西的路；空間窄時一步一步放寬 */
+  function pathTo(c, people) { const lim = (x, z, r, a) => Math.min(r, Math.hypot(a.x - x, a.z - z) - .002, Math.hypot(c.x - x, c.z - z) - .01);
+    for (const [body, cut] of [[.30, 0], [.26, .04], [.22, .07]]) { const free = (a, b) => (inside(b) || !inside(a)) && obs.every(([x, z, r]) => seg(x, z, a, b) >= lim(x, z, r - cut, a)) && people.every(([x, z]) => seg(x, z, a, b) >= lim(x, z, body, a));
+      const R = findYardPath({ p: { x: st.x, z: st.z }, q: { x: c.x, z: c.z }, m: { x: 99, z: 99 }, valid: free, body: .1, strict: true }); if (R) return R; } return null; }
+  /* 演完：小狗先跑開到離兩人遠一點的空地，人要走的時候才不會擦到牠 */
+  function leave() { const people = peopleAt(), L = [];
+    for (let x = -.4; x < 1.7; x += .15) for (let z = 2.2; z < 3.28; z += .12) { const d = Math.hypot(x - st.x, z - st.z); if (people.every(([a, b]) => Math.hypot(a - x, b - z) > .72) && obs.every(([a, b, r]) => Math.hypot(a - x, b - z) > r + .03) && inside({ x, z })) L.push({ x, z, d }); }
+    L.sort((a, b) => a.d - b.d); for (const c of L.slice(0, 5)) { const R = pathTo(c, people); if (R) { const f = people[0] || [0, 3]; st.called = { x: c.x, z: c.z, yaw: Math.atan2(f[0] - c.x, f[1] - c.z), there: false, t: 0, keep: 3.4, away: true }; route = R; routeT = 9; return; } } }
   function goCalled(dt) { const c = st.called; c.t += dt; const d = Math.hypot(c.x - st.x, c.z - st.z);
-    if (d < .02) { const turn = ang(c.yaw - st.yaw); st.yaw += turn * Math.min(1, dt * 6); c.there = Math.abs(turn) < .06; T.sit = c.there ? 1 : 0; T.wag = .3; T.wagF = 9; return c.there ? 0 : Math.abs(turn) > .12 ? 1 : 0; }
-    const people = vips().filter(w => visible(w)).map(w => local(w.P.obj)), seg = (px, pz, a, b) => { const x = b.x - a.x, z = b.z - a.z, l = x * x + z * z, u = l ? Math.max(0, Math.min(1, ((px - a.x) * x + (pz - a.z) * z) / l)) : 0; return Math.hypot(a.x + x * u - px, a.z + z * u - pz); };
-    const free = (a, b) => obs.every(([x, z, r]) => seg(x, z, a, b) >= Math.min(r, Math.hypot(a.x - x, a.z - z) - .002)) && people.every(([x, z]) => seg(x, z, a, b) >= Math.min(.30, Math.hypot(a.x - x, a.z - z) - .002));
-    if (!route || (routeT -= dt) <= 0) { routeT = .7; route = findYardPath({ p: { x: st.x, z: st.z }, q: { x: c.x, z: c.z }, m: { x: 99, z: 99 }, valid: free, body: .1 }) || [{ x: c.x, z: c.z }]; }
+    if (d < .02) { const turn = ang(c.yaw - st.yaw); st.yaw += turn * Math.min(1, dt * 6); c.there = Math.abs(turn) < .06; T.sit = c.there ? 1 : 0; T.wag = .3; T.wagF = 9; if (c.there && c.away) { st.called = null; route = null; } return c.there ? 0 : Math.abs(turn) > .12 ? 1 : 0; }
+    if (!route || (routeT -= dt) <= 0) { routeT = 2.5; route = pathTo(c, peopleAt()) || [{ x: c.x, z: c.z }]; }
     while (route.length > 1 && Math.hypot(route[0].x - st.x, route[0].z - st.z) < .03) route.shift();
     const q = route[0], dx = q.x - st.x, dz = q.z - st.z, e = Math.hypot(dx, dz) || 1, turn = ang(Math.atan2(dx, dz) - st.yaw), sp = Math.min(e, dt * (.12 + .46 * Math.max(0, Math.cos(turn))));
     st.yaw += turn * Math.min(1, dt * 9); st.x += dx / e * sp; st.z += dz / e * sp; T.wag = .34; T.wagF = 11; return d > .5 ? 2 : 1; }
@@ -164,10 +172,8 @@ if (xmas && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取�
     // 每 .3 秒找最近的市長／Avery
     if ((tick -= dt) <= 0) { tick = .3; near = null; st.expectPlay=false; let best = 1e9;
       for (const w of vips()) { if (!visible(w)) continue;
-        if(w.vis?.gname==='dogPlay'){
+        if(w.vis?.G?.family==='dog'){
           if(w.vis.phase==='go'||w.vis.phase==='stay')st.expectPlay=true;
-          if(w.vis.phase==='stay' && rig?.head)w.P.yardDogHead=rig.head;
-          if(w.vis.dogReady!==undefined && (!w.vis.dogReady || !playingDog(w)))continue;
         }
         if(w.vis && w.vis.phase!=='stay')continue;
         const [x, z] = local(w.P.obj); if (!inYard(x, z)) continue;
@@ -175,7 +181,7 @@ if (xmas && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取�
       for (const w of [...st.greeted]) if (!near || near.w !== w) st.greeted.delete(w);   // 離開了，下次再來還會迎接
       { let mine = false; for (let o = root; o; o = o.parent) if (o.userData && o.userData.pid) { mine = o; break; }
         st.napWanted = vips().some(w => w.vis && w.vis.G && w.vis.G.inside && w.vis.phase === 'inside' && (!mine || w.vis.g === mine));
-        const V=vips(), dark=(globalThis.__wcNight||0)>.5; st.asleepNow = V.some(w => w.vis?.asleep); if (dark && !V.some(w => w.vis?.gname === 'dogPlay')) st.napWanted = true; }   // 12-22 家長：晚上小狗一定在狗屋睡覺，不用等市長和 Avery 走到家   // 12-19 22:28：市長、Avery 在這棟屋子裡休息 → 小狗回狗屋睡
+        const V=vips(), dark=(globalThis.__wcNight||0)>.5; st.asleepNow = V.some(w => w.vis?.asleep); if (dark && !V.some(w => w.vis?.G?.family === 'dog')) st.napWanted = true; }   // 12-22 家長：晚上小狗一定在狗屋睡覺，不用等市長和 Avery 走到家   // 12-19 22:28：市長、Avery 在這棟屋子裡休息 → 小狗回狗屋睡
       if(near && near.w.vis?.gname==='yardTea' && !yuan && near.w.vis.phase==='stay')st.teaVisit=near.w.vis;else st.teaVisit=null;
       if (near && ['patrol', 'watch'].includes(st.mode)) {
         if (playingDog(near.w) && near.d < 1.0 && (!st.greeted.has(near.w) || (playingDog(near.w) && st.lastDogVisit!==near.w.vis))) { if(playingDog(near.w))st.lastDogVisit=near.w.vis; st.mode = 'run'; st.vip = near.w; st.t = 5; st.idle = null; }

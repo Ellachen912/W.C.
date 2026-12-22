@@ -9,7 +9,7 @@ import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
-import { findYardPath } from './yard-path.js?v=yard1';   // 12-22 庭院被對方擋住時找路繞過去
+import { findYardPath } from './yard-path.js?v=yard2';   // 12-22 庭院被對方擋住時找路繞過去
 import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, turnBy, angle } from './hand-walk.js?v=hand2';   // 12-22 走路牽手
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
@@ -475,7 +475,7 @@ export function createVisits(o){
       }
     }
     if(rain&&v.phase==='go'&&!v.G.inside&&isVip(w))retreat(w);
-    if(v.G.family==='dog'&&P.mayor&&!v.dogOn&&(v.phase==='stay'||v.phase==='go'&&v.i>=v.bi)){ const d=DOG_PLAYS[v.act]?.dog.start; if(d) dogOf(v.g)?.call(...d); }   /* 12-23：市長進院子就叫小狗到起點坐好 */
+    if(v.G.family==='dog'&&P.mayor&&!v.dogOn&&v.phase==='stay'&&averyW()?.vis?.phase==='stay'){ const d=DOG_PLAYS[v.act]?.dog.start; if(d) dogOf(v.g)?.call(...d); }   /* 12-23：兩人都站好了，小狗才跑到起點坐好（人還在走的時候小狗照平常讓路，不會互相穿過） */
     v.t+=dt; const sp=(isVip(w)&&v.pool&&averyW()?Math.min(w.speed,averyW().speed):w.speed)*.9;   /* 12-18 23:33 家長：市長和 Avery 一起走，用同一個步速（Avery 的） */
     if(v.bedtime&&v.phase==='go'&&v.t<0)return;
     const anim=(walk,extra={},distance=null)=>{ if(walk) w.ph+=(distance==null?dt*w.speed:distance)*25/w.scale; P.anim(dt,{walk,ph:w.ph,wave:w.wave>0,rain,...extra}); };
@@ -668,6 +668,7 @@ export function createVisits(o){
       let k=start, best=1e9; for(let i=start;i<nv.pts.length;i++){ const d=nv.pts[i].distanceTo(pos); if(d<best){ best=d; k=i; } }
       nv.pts=[pos,...nv.pts.slice(k)]; nv.i=1; nv.bi=0; nv.hop=true; w.P.sitting=false; }
     if(m.P.obj.position.distanceTo(a.P.obj.position)<.25) va.delay=.9;   // 12-19：兩人疊在同一點時，Avery 晚一點出發（市長先走開）
+    if(old[0].G.family==='dog') vm.delay=va.delay=(va.delay||0)+1.5;   // 12-23：和小狗玩完，等小狗先跑開再走
     m.vis=vm; applyPair(m,a,c,vm,va); return true; }
   /* 12-18 接續動作（家長 12-17 23:00 接受的對照表，vip_plan.js 的 needsBridge）：要接的動作做完，兩人在原地隨機做一個接續動作；
      剛做完的動作裡已經在拍手的，不挑「拍手一下」。小狗一起玩的結尾已經有大笑、小花，不接。 */
@@ -696,8 +697,8 @@ export function createVisits(o){
     if(v.phase==='stay'&&v.pool){
       if(w.P.mayor){ if(tryHop(w)) return; }
       else if(w.P.avery){ const mv=mayorW()?.vis; if(mv&&mv.pid===v.pid&&mv.gname===v.gname&&mv.phase==='stay'){ v.left=.3; return; } } }   /* Avery 先演完：等市長決定下一個 */
-    v.phase='out'; v.walked=0;
-    if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=1.4;
+    v.phase='out'; v.walked=0; if(v.G.family==='dog'&&v.st) v.delay=1.5;
+    if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=(v.delay||0)+1.4;
     const back=v.G.inside?[]:(v.st&&v.st.go?[...v.st.go].reverse():[]);
     const backW=back.length?chain(v.g,back,o3.position.y):[];
     if(v.pickup)v.pickup.stop=backW.length+v.pickup.index;

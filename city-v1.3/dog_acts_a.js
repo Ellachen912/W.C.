@@ -102,7 +102,7 @@ const tugAct={ seconds:42.5, leanMax:.42, leanBack:.30,
             [[18.5,19.2,t=>FH().front('a',.030,.385,.195)],[28.25,28.45,t=>FH().front('a',-.10,.42,.24)],[28.9,29.5,null],[34.6,35.0,t=>clapA(-1,t)],[37.4,38.0,null]]]},
   dog:{ start:[1.42,3.12,-1.5],
     move:[[1.42,3.12,-1.5],{t0:.5,t1:2.6,curve:[[1.42,3.12],[1.2,3.10],[.965,3.005]],yaw:-1.70,turn:.10},[4.3,5.1,1.045,3.01,-1.70,1],[6.5,7.2,.985,3.005,-1.68,1],[8.1,8.9,1.075,3.0,-1.68,1],[14.4,16.8,1.225,3.0,-1.68,1],[28.32,28.72,1.36,3.0,-1.68,1],
-      {t0:33.0,t1:40.2,curve:[[1.36,3.0],[1.30,3.20],[1.02,3.285],[.62,3.29],[.18,3.285],[-.07,3.08],[.02,2.72],[.36,2.625],[.76,2.63],[1.02,2.80],[1.03,3.06]],yaw:.05,turn:.07,go:1}],
+      {t0:33.0,t1:40.2,curve:[[1.36,3.0],[1.30,3.20],[1.02,3.262],[.62,3.265],[.18,3.262],[-.07,3.07],[.02,2.72],[.36,2.625],[.76,2.63],[1.02,2.80],[1.03,3.06]],yaw:.05,turn:.07,go:1}],
     look:[[0,'m'],[6.4,t=>RP(.10,t)],[8.2,'m'],[30.6,'m'],[33.0,null],[40.2,null]],
     pose(t,s,H){ const P=s.P, hold=t<3.55||t>7.25&&t<40.6;
       P.sit=1-E(.2,.7,t); P.bow+=.95*W(3.0,3.5,3.8,4.4,t); P.hp+=.60*W(3.0,3.5,3.8,4.4,t); bark(s,t,5.15); s.wag+=.14; s.wagF=10;
@@ -120,7 +120,7 @@ const tugAct={ seconds:42.5, leanMax:.42, leanBack:.30,
       return {R,m,knot}; },
   props(t,H,K,P){ const R=P.R, m=H.mouth(0,.026,.322), dy=H.dog?.yaw||0, sd=V(cos(dy),0,-sin(dy)), fw=V(sin(dy),0,cos(dy)), G=.010, low=(p,y=G)=>{ p.y=max(G,y); return p; };
     /* 叼著走：短的一頭垂在嘴邊，長的一頭拖在旁邊（離腳一段距離） */
-    const carry=()=>{ const o=m.clone(), side=1, w=.012*sin(t*8); return [o.clone().addScaledVector(sd,-.075*side).add(V(0,-.115,0)).addScaledVector(fw,.012+w),o.clone().addScaledVector(sd,-.058*side).add(V(0,-.050,0)).addScaledVector(fw,.012),o.clone().addScaledVector(sd,-.022).add(V(0,-.002,0)),o.clone().addScaledVector(sd,.022).add(V(0,-.002,0)),o.clone().addScaledVector(sd,.082).add(V(0,-.055,0)).addScaledVector(fw,-.012),low(o.clone().addScaledVector(sd,.128).addScaledVector(fw,-.095),.055),low(o.clone().addScaledVector(sd,.140).addScaledVector(fw,-.18)),low(o.clone().addScaledVector(sd,.140).addScaledVector(fw,-.26)),low(o.clone().addScaledVector(sd,.136+w).addScaledVector(fw,-.34))]; };
+    const carry=()=>{ const o=m.clone(), side=1, w=.012*sin(t*8); return [o.clone().addScaledVector(sd,-.075*side).add(V(0,-.115,0)).addScaledVector(fw,.012+w),o.clone().addScaledVector(sd,-.058*side).add(V(0,-.050,0)).addScaledVector(fw,.012),o.clone().addScaledVector(sd,-.022).add(V(0,-.002,0)),o.clone().addScaledVector(sd,.022).add(V(0,-.002,0)),o.clone().addScaledVector(sd,.082).add(V(0,-.055,0)).addScaledVector(fw,-.012),low(o.clone().addScaledVector(sd,.128).addScaledVector(fw,-.095),.055),low(o.clone().addScaledVector(sd,.140).addScaledVector(fw,-.18)),low(o.clone().addScaledVector(sd,.140).addScaledVector(fw,-.26)),low(o.clone().addScaledVector(sd,.136+w).addScaledVector(fw,-.34))].map(p=>{ p.z=min(p.z,3.368); return p; }); };   // 繩子不拖出草地邊緣
     const lie=()=>[[.795,3.03],[.745,3.055],[.70,3.03],[.655,3.0],[.61,2.985],[.57,3.0],[.545,3.02],[.515,3.035],[.47,3.035]].map(([x,z])=>V(x,G,z));
     const mix=(A,B,u)=>A.map((p,i)=>p.clone().lerp(B[i],u));
     /* 拉直：嘴 → 市長兩手 → 往後的尾巴（Avery 來了就被她握住） */
