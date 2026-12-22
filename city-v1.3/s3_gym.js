@@ -132,7 +132,7 @@ function tennis(x,z){ const W=2.1, D=1.85, g=grp(x,.1,z);
   for(let i=1;i<4;i++) for(const s of [-1,1]) cyl(.014,.014,H+.02,CHAR,s*W/2,.04,-D/2+i*D/4,6,g);
   for(const s of [-1,1]) cyl(.014,.014,H*.45+.02,CHAR,s*W/2,.04,D/2,6,g);
   for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const lx=sx*(W/2+.0), lz=sz*(D/2-.25); cyl(.016,.02,1.0,CHAR,lx,.04,lz,8,g); rbox(.2,.03,.08,CHAR,lx-sx*.06,1.04,lz,.006,g); rbox(.17,.01,.06,mat('#ffffff',{emissive:new THREE.Color('#fff6dc'),emissiveIntensity:.7}),lx-sx*.06,1.035,lz,.003,g); } }
-/* 12-22 樣張（家長：市長不會打網球，改成可以踢足球的地方；游泳池留著）：五人制小足球場。
+/* 正面中間的粉紅樹拿掉（會擋住市長踢球），留矮花叢。12-22 樣張（家長：市長不會打網球，改成可以踢足球的地方；游泳池留著）：五人制小足球場。
    W 沿 x（兩個球門在左右兩端）、D 沿 z；正面不放圍網，看得到市長踢球；後面和兩端是矮圍網 */
 const turfTex=canvasTex((g,s)=>{ const n=8; for(let i=0;i<n;i++){ g.fillStyle=i%2?'#7cc266':'#8bcf73'; g.fillRect(i*s/n,0,s/n+1,s); } const R=rnd(13); for(let i=0;i<1500;i++){ g.fillStyle=R()<.5?'rgba(40,110,40,.10)':'rgba(255,255,255,.08)'; g.fillRect(R()*s,R()*s,2,3); } },512);
 function pitchLines(W,D){ return canvasTex((g,s)=>{ g.clearRect(0,0,s,s); const X=v=>v/W*s, Z=v=>v/D*s, lw=.022, m=.09; g.fillStyle='#ffffff'; g.strokeStyle='#ffffff';
@@ -170,7 +170,7 @@ function park(lv){ const x=CA;
   if(lv===1) stripPath(x-1.9,x+3.25,.05,.5);                                       // 一條直步道；Lv2 穿過中間的路，接到棒球場正門（家長 11-27 12:29）
   rbox(.52,.03,lv===1?.48:.38,'#f1eee8',x-.15,.11,lv===1?.54:.589,.01).castShadow=false;                    // 往網球場入口
   if(SMALL){ lawn(x-2.45,.95,.8,1.5,.25); lawn(x+2.3,1.15,.85,1.3,.25); } else for(const q of [-1,1]) lawn(x+q*2.42,.95,.72,1.3,.25); lawn(x,3.12,.9,.62,.25);
-  for(const [dx,dz,k,kind,tint] of [[-2.45,.7,.9,'p12'],[SMALL?2.3:2.45,.8,.9,'city','pink'],[-2.35,-1.15,.85,'p04'],[2.4,-1.2,.85,'p06'],[0,3.15,.8,'p13','pink']]) cityTree(x+dx,dz,{k,kind,tint});
+  for(const [dx,dz,k,kind,tint] of [[-2.45,.7,.9,'p12'],[SMALL?2.3:2.45,.8,.9,'city','pink'],[-2.35,-1.15,.85,'p04'],[2.4,-1.2,.85,'p06']]) cityTree(x+dx,dz,{k,kind,tint});
   for(const [dx,dz] of [[-2.55,1.5],[-2.2,1.6],[2.1,1.65],[2.6,1.45],[-.35,3.05],[.35,3.1]]) cuteBush(x+dx,dz,.75,.115);
   for(const dx of [-1.7,-.6,.6,1.7]) bollard(x+dx,.42);
 }
