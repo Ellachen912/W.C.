@@ -3,12 +3,15 @@
    → 23～31 蹲下撒飼料，小鳥跳到地上啄 → 31～40 站起來，小鳥繞三圈飛走，揮手拜拜。
    小鳥的位置都用 out.obj 的座標（Avery 站在原點、朝 +z）。 */
 import * as THREE from 'three';
-import { createSkirt } from './vip_skirt.js?v=blocks8';
+import { createSkirt } from './vip_skirt.js?v=a40';
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), lerp=(a,b,k)=>a+(b-a)*k;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 export const FEED_SECONDS=40;
-export function feedFace(t){ return t<2.4?'normal':t<4.6?'smile':t<8.5?'normal':t<10.6?'smile':t<15.6?'normal':t<19.9?'smile':t<21.8?'laugh':t<23.4?'smile':t<26?'normal':t<30.3?'smile':t<32?'normal':t<39.2?'smile':'normal'; }
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=a40';
+const FACES=[[0,'normal'],[3.8,'smile'],[5.2,'normal'],[6.9,'talk'],[7.9,'smile'],[9.6,'normal'],[10.4,'smile'],[12.4,'normal'],[13.4,'smile'],[15,'normal'],[15.9,'talk'],[16.6,'smile'],[18.1,'normal'],[18.8,'smile'],[19.95,'laugh'],[21.8,'smile'],[23.4,'normal'],[25.4,'smile'],[27.2,'talk'],[28.2,'smile'],[30.2,'normal'],[31.4,'smile'],[34.3,'laugh'],[35.8,'smile'],[37.2,'talk'],[38.3,'smile'],[39.4,'normal']];
+const FX=fxTables.feedBird=[[2.55,'startle'],[10.45,'flower',null,3],[20.05,'laugh'],[28.3,'flower',null,true],[32.75,'exclaim',[0,1]]];
+export const feedFace=t=>faceAt(FACES,t), feedFx=(out,t)=>playFx(out,FX,t);
 const S=.58, BEAK=.0545;   // 小鳥大小；低頭啄到地上時嘴巴在腳前面多遠
 const EAT=[[4.8,5.5,6.2,11.5,12.9,14.3],[10.8,12.2,13.6,14.95]];      // 在手上吃的時間（輪流）
 const SPOTS=[[[-.15,.46,.75],[-.09,.53,1.9],[-.17,.56,-.6],[-.12,.47,.35]],[[.15,.52,-.9],[.08,.46,-2.0],[.17,.45,.5],[.12,.55,-.5]]];   // 在地上的四個位置：x、z、面向

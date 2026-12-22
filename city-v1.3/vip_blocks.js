@@ -1,13 +1,15 @@
-/* Avery 堆木星積木（12-22 家長確認分鏡；Avery 單人，一般動作，約 20 秒，不用場景）
+/* Avery 堆木星積木（12-22 家長確認分鏡；Avery 單人，一般動作，40 秒，不用場景）
+   40 秒版：坐著疊第二、三塊（第三塊放歪了）→ 塔越搖越大、倒到左邊 → 小嚇一跳、大笑 → 撿回來重新疊好、扶正 → 靈光乍現 → 站起來放第四塊，後面照原樣。
    一開始照草地野餐的坐法坐在地上（腿往前伸、張開），塔在兩腿中間 → 疊第二、三塊 → 站起來放第四塊，塔開始搖 → 停住鬆口氣 → 踮腳放上小木星 → 退一步拍手 → 收起來。
    座標：Avery 自己的比例，原點是兩腳中間、+z 是面向的方向。手腳固定長度，只轉關節；手要真的碰到積木兩側。 */
-import {createSkirt} from './vip_skirt.js?v=blocks8';
+import {createSkirt} from './vip_skirt.js?v=a40';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=a40';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const {sin,cos,PI,max,min,abs,sqrt,exp}=Math, V=(...p)=>new THREE.Vector3(...p);
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const HIP=.26, A=.12, B=.083, ANK=HIP-A-B, SC=.448, TZ=.252;   // TZ：塔離身體多遠
-export const BLOCKS_SECONDS=20;
+export const BLOCKS_SECONDS=40;
 /* 四塊積木＋小木星：寬、高、顏色、一開始放的角度（正前方是 0，正的在她左手邊）、伸手→抓住→放好→放手的時間 */
 const IT=[
   {w:.116,h:.115,c:'#f4b6c6',s:'star',  a:0,    r:TZ,   t:[-2,-1,-.5,0]},               // 第一塊本來就擺好
@@ -18,18 +20,25 @@ const IT=[
 { let y=0; const base=q=>q.on?base(IT[q.on])+IT[q.on].h:q.base||0; for(const q of IT){ q.y0=base(q)+q.h/2; q.y1=y+q.h/2; y+=q.h; } }
 const TURN=[.05,-.09,.07,-.04,0];                       // 每塊疊好後歪一點點，才像小朋友疊的
 const SHAKE=9.67, CALM=11.7;
+/* 40 秒版的時間：el＝實際秒數，t＝原本 20 秒那一套的時間
+   0～7.1 照原樣｜7.1～17 放歪、倒掉、笑（t 停在 2.1：坐著、手放腿上）｜17～21.9 用同一套動作撿回來疊｜21.9～27.1 扶正、想到點子（t 停在 7.0）｜27.1～40 照原樣 */
+const FALL=10.9, RE=17.0, DONE=21.9, GO2=27.1;
+const mapT=el=>el<7.1?el:el<RE?2.1:el<DONE?2.1+el-RE:el<GO2?7.0:7.1+el-GO2;
+/* 倒到左邊以後的位置（撿的時候用） */
+const IT2=IT.map((q,i)=>i===1?{...q,a:.95,r:.325,on:0,y0:q.h/2,g:1}:i===2?{...q,a:1.40,r:.305,on:0,y0:q.h/2,g:1}:q);
+let CUR=IT;
 /* 東西在時間 t 的位置（角度、離身體多遠、高度、轉向） */
-function where(i,t){ const q=IT[i],[,g,p]=q.t; const u=clamp((t-g)/(p-g),0,1);
+function where(i,t){ const q=CUR[i],[,g,p]=q.t; const u=clamp((t-g)/(p-g),0,1);
   if(i===0){ const k=ease(0,1,u); return {a:q.a*(1-k),r:lerp(q.r,TZ,k),y:q.y0,yaw:lerp(.34,TURN[0],k)}; }
   const side=ease(.27,.78,u), top=max(q.y1+.040,q.on?q.y0+.050:0), up=ease(0,.42,u), down=ease(.76,1,u);
-  return {a:q.a*(1-side),r:lerp(q.r,TZ,side)+(i===3?.075*sin(PI*side):0),y:lerp(lerp(q.y0,top,up),q.y1,down),yaw:lerp(q.a,TURN[i],side)}; }
+  return {a:q.a*(1-side),r:lerp(q.r,TZ,side)+(i===3||q.g?.075*sin(PI*side):0),y:lerp(lerp(q.y0,top,up),q.y1,down),yaw:lerp(q.a,TURN[i],side)}; }
 /* 手抓的高度：盡量抓上半部 */
 const grip=(q,y)=>y+min(q.h/2-.020,max(q.jup?0:.010,.150-y));
 /* 眼睛和身體跟著的點 */
 function focus(t){ let prev={t:0,a:0,y:.62};
-  for(let i=0;i<IT.length;i++){ const [s,g,p,e]=IT[i].t; if(t<g){ if(t<IT[1].t[0]-.35) return {a:0,y:.28}; const n=where(i,g), t0=max(prev.t,i===0?.25:s-.60), k=ease(t0,i===4?g-.18:g,t), k2=i===4?ease(lerp(t0,g,.42),g,t):k; return {a:lerp(prev.a,n.a,k),y:lerp(prev.y,grip(IT[i],n.y),k2)+(i<4?.055*sin(PI*k):0)}; }
-    if(t<=p){ const n=where(i,t); return {a:n.a,y:grip(IT[i],n.y)}; } prev={t:e,a:0,y:max(.26,grip(IT[i],IT[i].y1))}; }
-  return {a:0,y:lerp(grip(IT[4],IT[4].y1),.62,ease(16.35,16.95,t))}; }
+  for(let i=0;i<CUR.length;i++){ const [s,g,p,e]=CUR[i].t; if(t<g){ if(t<CUR[1].t[0]-.35) return {a:0,y:.28}; const n=where(i,g), t0=max(prev.t,i===0?.25:s-.60), k=ease(t0,i===4?g-.18:g,t), k2=i===4?ease(lerp(t0,g,.42),g,t):k; return {a:lerp(prev.a,n.a,k),y:lerp(prev.y,grip(CUR[i],n.y),k2)+(i<4?.055*sin(PI*k):0)}; }
+    if(t<=p){ const n=where(i,t); return {a:n.a,y:grip(CUR[i],n.y)}; } prev={t:e,a:0,y:max(.26,grip(CUR[i],CUR[i].y1))}; }
+  return {a:0,y:lerp(grip(CUR[4],CUR[4].y1),.62,ease(16.35,16.95,t))}; }
 /* 手的高度 → 膝蓋彎多少、上身前傾多少（負的膝蓋＝踮腳） */
 const PY=[.150,.195,.28,.36,.42,.51,.62], DROP=[.096,.084,.062,.046,.012,-.022,0], LEAN=[.50,.41,.25,.18,.17,.20,.0];
 /* 坐著（野餐坐法）：屁股離地 .074；手越低上身越往前 */
@@ -48,7 +57,7 @@ function jupiterTex(){ const c=document.createElement('canvas'); c.width=512; c.
 
 export function installBlocks(ctx){
   const {out,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx;
-  let root=null, stand=null, items=[], skirt=null; const restLegs=legs.map(l=>l.position.clone());
+  let drapeNow=null, root=null, stand=null, items=[], skirt=null; const restLegs=legs.map(l=>l.position.clone());
   function build(){ if(dress) skirt=createSkirt(dress); root=new THREE.Group(); root.scale.setScalar(SC); out.obj.add(root);
     for(const q of IT){ const g=new THREE.Group(); root.add(g); g.userData.glow=[];
       const M=(c,o={})=>{ const m=new THREE.MeshStandardMaterial({color:c,roughness:.62,emissive:new THREE.Color(c),emissiveIntensity:0,...o}); g.userData.glow.push(m); return m; };
@@ -59,16 +68,16 @@ export function installBlocks(ctx){
     stand=new THREE.Group(); root.add(stand); { const m=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.040,0],[.041,.010],[.024,.026],[.021,.080],[.034,.104],[.036,.118],[.026,.112],[0,.106]].map(v=>new THREE.Vector2(...v)),40),new THREE.MeshStandardMaterial({color:'#fff3e2',roughness:.65,side:THREE.DoubleSide})); m.castShadow=true; m.userData.noMerge=m.userData.keep=1; stand.add(m); stand.position.set(IT[4].r*sin(IT[4].a),0,IT[4].r*cos(IT[4].a)); }
     root.userData.noMerge=1; root.visible=false; }
   const inv=new THREE.Quaternion(), DOWNX=V();
-  function pose(t){
+  function core(t,el,X){
     if(!root) build();
     const f=focus(t), act=ease(.25,.85,t)*(1-ease(19.5,19.95,t));
     /* 塔搖晃：越上面搖越多，慢慢停下來 */
-    const sh=t-SHAKE, amp=sh>0?.095*ease(0,.35,sh)*(1-ease(1.0,CALM-SHAKE,sh)):0, sway=amp*sin(sh*7.2);
+    const sh=t-SHAKE, amp=sh>0?.095*ease(0,.35,sh)*(1-ease(1.0,CALM-SHAKE,sh)):0, sway=amp*sin(sh*7.2)+X.sway;
     const step=ease(16.75,17.35,t), B1=.036, backZ=-B1*ease(8.45,9.25,t)*(1-ease(19.45,19.95,t))-.055*step*(1-ease(19.45,19.95,t));
-    const breathe=ease(11.75,12.1,t)-ease(12.3,12.75,t), clapK=ease(17.3,17.6,t)-ease(18.9,19.2,t), guard=ease(9.72,10.0,t)-ease(11.6,12.1,t);
+    const breathe=ease(11.75,12.1,t)-ease(12.3,12.75,t), clapK=ease(17.3,17.6,t)-ease(18.9,19.2,t), guard=max(ease(9.72,10.0,t)-ease(11.6,12.1,t),X.guard);
     const sit=sitAt(t); let drop=table(DROP,f.y)*act, lean=table(LEAN,f.y)*act; drop=lerp(drop,HIP-SITH,sit); lean=lerp(lean,seatLean(f.y),sit);
     const bounce=clapK*abs(sin((t-17.3)*PI*2.6))*.010;
-    drop+=-.010*breathe+.012*guard-bounce; lean+=-.06*breathe+.05*guard; if(t<2.6) lean=lerp(.07*sit+.22*sin(PI*sit)*(t<1.2?1:0),lean,ease(2.1,2.65,t));   // 坐下、站起來時上身往前帶一下
+    drop+=-.010*breathe+.012*guard-bounce; lean+=-.06*breathe+.05*guard*(1-X.guard); if(t<2.6) lean=lerp(.07*sit+.22*sin(PI*sit)*(t<1.2?1:0),lean,ease(2.1,2.65,t));   // 坐下、站起來時上身往前帶一下
     const yaw=f.a*.74, hipYaw=f.a*.34*(1-sit), tiltK=[1.35,4.5,7.0].reduce((s,a)=>s+ease(a-.15,a+.2,t)-ease(a+.45,a+.8,t),0);
     body.rotation.set(lean,yaw,0,'YXZ'); const c=V(0,HIP,0), rz=-.022*ease(.3,.9,abs(f.a))*(1-sit)+backZ;
     body.position.copy(c).sub(c.clone().applyQuaternion(body.quaternion)).add(V(.062*sin(f.a)*(1-.75*sit),-drop,rz));
@@ -84,14 +93,15 @@ export function installBlocks(ctx){
       ankles[i].quaternion.copy(sq).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(toe*11-.98*ease(.35,1,sit),fy,0,'YXZ'))); });
     /* 積木 */
     root.visible=t<19.8;
-    items.forEach((g,i)=>{ const q=IT[i], w=where(i,t), born=1.0+i*.10, pop=ease(born,born+.32,t)*(1+.14*sin(PI*clamp((t-born)/.42,0,1))), end=1-ease(19.15+.07*(4-i),19.5+.07*(4-i),t), placed=i<4&&t>=q.t[2];
+    items.forEach((g,i)=>{ const q=CUR[i], w=where(i,t), born=i===4?9.05:1.0+i*.10, pop=ease(born,born+.32,t)*(1+.14*sin(PI*clamp((t-born)/.42,0,1))), end=1-ease(19.15+.07*(4-i),19.5+.07*(4-i),t), placed=i<4&&t>=q.t[2];
       const k=placed?Math.pow(max(0,q.y1-.03)/.40,1.25):0; g.position.set(w.r*sin(w.a)+sway*k,w.y,w.r*cos(w.a)); g.rotation.set(0,w.yaw,placed?-sway*.9*k:0,'ZYX'); if(q.jup&&t>q.t[2]) g.rotation.y=w.yaw+(t-q.t[2])*.55*ease(q.t[3],q.t[3]+.5,t);
+      X.block(g,i,q);
       if(end<1) g.position.y=lerp(0,q.y1,end); g.scale.setScalar(max(.001,pop*end)); const gl=ease(18.55,18.85,t)*(1-ease(19.1,19.4,t)); for(const m of g.userData.glow) m.emissiveIntensity=.55*gl+(q.jup?.22*ease(15.9,16.3,t):0); });
-    skirt?.drape({body,legs,knees,sit,t,things:items.filter((g,i)=>i<4&&g.scale.x>.05).map(g=>{ const q=IT[items.indexOf(g)],k=min(1,g.scale.x); return {p:g.position,r:(q.w*.5+.012)*1.12*k,h:(q.h/2+.004)*k}; })});
-    stand.scale.setScalar(max(.001,ease(1.3,1.6,t)*(1-ease(19.2,19.55,t))));
+    X.after(); drapeNow=()=>skirt?.drape({body,legs,knees,sit,t,things:items.filter((g,i)=>i<4&&g.scale.x>.05).map(g=>{ const q=IT[items.indexOf(g)],k=min(1,g.scale.x); return {p:g.position,r:(q.w*.5+.012)*1.12*k,h:(q.h/2+.004)*k}; })});
+    stand.scale.setScalar(max(.001,ease(8.95,9.3,t)*(1-ease(19.2,19.55,t))));
     /* 手：抓積木兩側；沒拿東西時放在膝蓋前面 */
     rigs.forEach((r,i)=>{ const g=i?-1:1, low=ease(.30,.48,lean), rest=V(g*lerp(.135,.158,low),lerp(.365,.410,low),lerp(.115,.075,low)); const flower=ease(.5,1.1,t)*(1-ease(2.15,2.55,t)); let p=rest.clone().lerp(V(g*.128,.292,.135),max(flower,.0)), w=act;
-      IT.forEach((q,n)=>{ const [a,b,c1,d]=q.t, k=ease(a,b-.03,t)-ease(c1+.02,d,t); if(k<=0) return; const o=where(n,t), half=q.w/2+.031, open=.026*(1-ease(b-.22,b,t))+.022*ease(c1,c1+.2,t), x=g*(half+open);
+      CUR.forEach((q,n)=>{ const [a,b,c1,d]=q.t, k=ease(a,b-.03,t)-ease(c1+.02,d,t); if(k<=0) return; const o=where(n,t), half=q.w/2+.031, open=.026*(1-ease(b-.22,b,t))+.022*ease(c1,c1+.2,t), x=g*(half+open);
         p.lerp(local(V(o.r*sin(o.a)+x*cos(o.yaw),grip(q,o.y)+(q.jup?.03:n===3?.20:.13)*sin(PI*k)*(1-.4*k),o.r*cos(o.a)-x*sin(o.yaw))),k); });
       if(guard>0) p.lerp(local(V(g*(.135+.012*sin(t*9+i)),.37+.012*sin(t*8.1+i*2),TZ-.045)),guard);
       if(clapK>0) p.lerp(V(g*(.037+.050*abs(cos((t-17.3)*PI*2.6))),.405,.165),clapK);
@@ -103,6 +113,40 @@ export function installBlocks(ctx){
     const look=local(V(TZ*sin(f.a),f.y,TZ*cos(f.a))).sub(head.position), dist=sqrt(look.x**2+look.z**2), want=clamp(Math.atan2(-look.y,dist)*.62-.22-lean*.25,-.50,.30), scared=ease(9.6,9.85,t)-ease(11.6,12.0,t);
     const h=act*(1-clapK*.7); head.rotation.set(lerp(head.rotation.x,want-.10*scared,h),lerp(head.rotation.y,clamp(Math.atan2(look.x,look.z),-.5,.5)*.5+.16*sway*8*scared,h),.20*tiltK-.17*(ease(1.8,2.05,t)-ease(2.2,2.5,t))-.10*breathe*0+clapK*.06*sin((t-17.3)*PI*1.3));
     return {}; }
-  function end(){ if(!root) return; root.visible=false; body.rotation.set(0,0,0); body.position.set(0,0,0); skirt?.restore(); legs.forEach((l,i)=>{ l.position.copy(restLegs[i]); l.rotation.set(0,0,0); }); }
-  return {pose,end,debug:{get skirt(){return skirt},IT,where,get items(){return items},SC,TZ}}; }
-export function blocksFace(t){ if(t<2.4) return 'smile'; if(t<4.2) return 'normal'; if(t<5.0) return 'smile'; if(t<6.9) return 'normal'; if(t<7.5) return 'smile'; if(t<SHAKE+.05) return 'normal'; if(t<SHAKE+.75) return 'sayB'; if(t<CALM+.1) return 'normal'; if(t<13.2) return 'smile'; if(t<16.5) return 'normal'; if(t<19.1) return 'laugh'; return 'smile'; }
+  /* 關節快照：兩段動作接起來時慢慢過去，不會跳一下 */
+  const joints=()=>[body,head,...legs,...knees,...ankles,...rigs.flatMap(r=>[r.arm,r.palm,r.forearm,r.upper].filter(Boolean))];
+  let snap=null;
+  const reach=(r,p,w)=>out.easeHand(r,p,w);
+  const take=()=>joints().map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]);
+  const mixIn=w=>{ if(!snap||w>=1) return; for(const [o,p,q,k] of snap){ o.position.lerpVectors(p,o.position.clone(),w); o.quaternion.copy(q.clone().slerp(o.quaternion.clone(),w)); o.scale.lerpVectors(k,o.scale.clone(),w); } };
+  const drop1=[V(0,IT[1].y1,TZ),V(IT2[1].r*sin(IT2[1].a),IT2[1].y0,IT2[1].r*cos(IT2[1].a))], drop2=[V(.02,IT[2].y1,TZ),V(IT2[2].r*sin(IT2[2].a),IT2[2].y0,IT2[2].r*cos(IT2[2].a))];
+  function pose(el){
+    const t=mapT(el), E=(a,b)=>ease(a,b,el), W=(a,b,c,d)=>E(a,b)-E(c,d);
+    CUR=el>=FALL&&el<DONE?IT2:IT;
+    /* 停頓段開始前每一格都記住姿勢，進去以後用 0.8 秒慢慢接過去 */
+    const tipAmp=el>9.4&&el<FALL?.13*((el-9.4)/(FALL-9.4))**1.7:0, laugh=W(12.35,12.65,14.3,14.7), fix=W(21.95,22.5,23.5,24.0), peek=W(7.6,8.1,8.7,9.1), scared=W(FALL-.75,FALL-.25,FALL+.95,FALL+1.5);
+    const X={ sway:tipAmp*sin((el-9.4)*6.3+.2)*(el<FALL?1:0), guard:scared,
+      block(g,i,q){
+        if(i===2&&el>6.3&&el<FALL){ const c=E(6.3,6.65); g.position.x+=.020*c; g.rotation.y+=.36*c; }   // 第三塊放歪
+        if(i===2&&el>=DONE-.3&&el<GO2+13) g.rotation.y+=.22*(1-E(22.5,23.4))*E(DONE-.3,DONE);              // 重疊後扶正
+        if((i===1||i===2)&&el>=FALL&&el<RE){ const [p0,p1]=i===1?drop1:drop2, d=i===1?.10:0, u=clamp((el-FALL-d)/.56,0,1), v=clamp((el-FALL-d-.56)/.30,0,1), top=i===1?.44:.36;
+          g.position.lerpVectors(p0,p1,u); g.position.y=lerp(p0.y,p1.y,u*u)+top*u*(1-u)*.9+.022*sin(PI*v)*(u>=1?1:0);
+          g.rotation.set(0,lerp(TURN[i],q.a,u),-2*PI*(1-(1-u)**1.3)*.985-2*PI*.015*v,'YXZ'); } },
+      after(){
+        if(peek>0){ head.rotation.z+=.17*peek; head.rotation.y+=.05*peek; }
+        head.rotation.z-=.16*W(8.6,9.0,9.4,9.8);
+        if(laugh>.001){ const b=sin((el-12.35)*PI*5.2); head.rotation.x-=.16*laugh; head.rotation.z+=.05*laugh*b; body.position.y+=.005*laugh*abs(b); }
+        const seek=W(14.7,15.2,16.3,16.9); if(seek>0){ head.rotation.y+=seek*(.50*(E(14.7,15.2)-E(15.7,16.2))+.25*E(15.7,16.2)); head.rotation.x+=.10*seek; } } };
+    core(t,el,X);
+    /* 手：大笑時兩手在胸前合起來；疊好以後扶正第三塊 */
+    const inv=body.quaternion.clone().invert(), local=p=>p.sub(body.position).applyQuaternion(inv);
+    if(laugh>.001) rigs.forEach((r,i)=>reach(r,V((i?-1:1)*(.040+.045*abs(cos((el-12.35)*PI*2.6))),.400,.160),laugh));
+    if(fix>.001) rigs.forEach((r,i)=>{ const g=i?-1:1, hold=E(22.2,22.5)-E(23.45,23.75), x=IT[2].w/2+.031+.03*(1-hold); reach(r,local(V(g*x*cos(.22*(1-E(22.5,23.4))),IT[2].y1+.012,TZ-g*x*sin(.22*(1-E(22.5,23.4))))),fix); });
+    if(el>=7.1&&el<7.9) mixIn(E(7.1,7.9)); else if(el>=RE&&el<RE+.01) snap=null;
+    if(el>6.7&&el<7.1) snap=take();
+    drapeNow?.(); }
+  function end(){ snap=null; CUR=IT; if(!root) return; root.visible=false; body.rotation.set(0,0,0); body.position.set(0,0,0); skirt?.restore(); legs.forEach((l,i)=>{ l.position.copy(restLegs[i]); l.rotation.set(0,0,0); }); }
+  return {pose,end,debug:{mapT,get CUR(){return CUR},get skirt(){return skirt},IT,where,get items(){return items},SC,TZ}}; }
+const FACES=[[0,'normal'],[.6,'smile'],[2.4,'normal'],[4.2,'smile'],[5.0,'normal'],[7.0,'smile'],[8.0,'normal'],[8.8,'talk'],[9.6,'normal'],[12.3,'laugh'],[14.6,'smile'],[15.1,'talk'],[16.2,'smile'],[17.4,'normal'],[19.1,'smile'],[19.9,'normal'],[21.6,'smile'],[22.6,'normal'],[23.6,'smile'],[25.05,'singOpen'],[26.5,'smile'],[27.6,'normal'],[29.75,'sayB'],[30.4,'normal'],[31.8,'smile'],[33.3,'normal'],[36.4,'smile'],[37.1,'laugh'],[39.1,'smile']];
+const FX=fxTables.blocks=[[FALL+.12,'startle'],[13.0,'laugh'],[24.6,'idea',[0,1]],[29.72,'startle'],[37.3,'flower',null,3]];
+export const blocksFace=t=>faceAt(FACES,t), blocksFx=(out,t)=>playFx(out,FX,t);

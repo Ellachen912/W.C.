@@ -1,6 +1,5 @@
 import { create2027Headband } from './vip_2027_headband.js?v=glow1';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
-import { BAT_LOOP } from './vip_v6.js?v=v6d';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
@@ -325,8 +324,9 @@ const shades=new THREE.Group(); face.add(shades);
     const act=OUT.v6Active();
     if(act!=='pretendPitch'&&act!=='batSwing')return;
     const {el}=OUT.v6State(), pitch=act==='pretendPitch';
-    const t=pitch||el<9.32?el:el-BAT_LOOP;
-    const focus=sstep(.25,.85,t)-(pitch?sstep(11.65,12.5,t):sstep(8.4,9.24,t)*(el>9.32?1:0));
+    const t=pitch?OUT.pitchTime(el)[0]:OUT.batTime(el);
+    const gate=pitch?1:(1-sstep(15.5,15.9,el)+sstep(23.5,23.9,el))*(1-sstep(27.9,28.15,el));   // 休息、看全壘打時不用專注臉
+    const focus=(sstep(.25,.85,t)-(pitch?sstep(11.65,12.5,t):sstep(8.4,9.24,t)*(el>9.32&&el<15.75?1:0)))*gate;
     if(focus<.001)return;
     const effort=pitch?sstep(5.4,9.55,t)-sstep(10.35,11.8,t):sstep(4.9,5.77,t)-sstep(6.45,7.7,t);
     const blink=eyeVariants[0].lid.visible;

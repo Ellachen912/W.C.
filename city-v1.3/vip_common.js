@@ -643,6 +643,10 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.reaction=showFx;
   // 同一套反應可獨立預覽，也可在任意動作指定秒數，保留正在拿道具的手。
   const shrugOffsets=new Map(), shrugScale=new Set(), IDEA_GAP=avery?.070:.077; let tipped=0;
+  /* 從手現在的位置接到目標，不會先彈回垂手的位置 */
+  const easeHand=(rig,target,w,pole)=>{ if(!rig.forearm.visible) return poseHandV6(rig,target,w,true,pole);
+    const cur=rig.palm.position.clone().applyQuaternion(rig.arm.quaternion).add(rig.arm.position); poseHandV6(rig,cur.lerp(target,w),1,true,pole); };
+  out.easeHand=easeHand;
   out.playReaction=(kind,age,free=[0,1])=>{
     if(kind==='startle'){   // 12-22 小嚇一跳（約 1.2 秒）：表情、縮肩、頭往後一點點；手和腳不動，拿著東西也能用
       if(age<0||age>1.2)return;
@@ -665,7 +669,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
         const side=i?-1:1, fist=i===(both?0:free[0]);
         if(!fist){ rigs[i].palm.scale.set(1+.10*w,1-.42*w,1+.12*w); shrugScale.add(i); }   // 手心朝上攤平
         const target=fist?point(both?0:side*.058,low+gap+.056*(raise-down)-(both?0:.008)*tap,z):point(0,low-.006*tap,z);
-        poseHandV6(rigs[i],target,w,true,point(.9*side,-1,-.1));
+        easeHand(rigs[i],target,w,point(.9*side,-1,-.1));
       }
       return;
     }
@@ -674,7 +678,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     head.rotation.x-=w*.10*E(.05,.3);
     for(const i of free){
       const side=i?-1:1, S=rigs[i].arm.position, from=point(side*.075,.430,.160), to=point(side*(Math.abs(S.x)+.172),S.y+.050,.085);
-      poseHandV6(rigs[i],from.lerp(to,open),w,true,point(side*.25,-1,-.15));
+      easeHand(rigs[i],from.lerp(to,open),w,point(side*.25,-1,-.15));
     }
     if(free.length>1&&Math.abs(body.position.y)<.03&&legs.every(l=>Math.abs(l.rotation.x)<.05)){   // 站著時輕輕踮一下腳
       const toe=.020*E(.16,.40)*(1-E(.82,1.10)); body.position.y+=toe;
