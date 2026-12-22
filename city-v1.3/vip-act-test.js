@@ -14,7 +14,7 @@ import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
-import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS } from './vip_v6.js?v=v6d';
+import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
@@ -37,6 +37,7 @@ const ACTS={
   bubbleDuo: {label:'一起玩泡泡',kind:'一般',who:'雙人',...pair('bubbleDuo')},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   pretendPitch:{label:'練習投球（市長）',kind:'一般',who:'市長單人',...two('pretendPitch','look',PITCH_SECONDS,null,[-.225,0])},
+  blocks:{label:'堆木星積木',kind:'一般',who:'Avery 單人',...two(null,'blocks',BLOCKS_SECONDS)},
   dribble:{label:'足球運球（市長）',kind:'一般',who:'市長單人',...two('dribble','look',DRIBBLE_SECONDS,null,[-.225,0])},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'摘花送市長',kind:'特殊',who:'雙人',...pair('flower')},
@@ -102,7 +103,7 @@ function build(k,keepCamera=false){
   if(key==='jog'){cam.position.z-=M.obj.position.z;ctl.target.z-=M.obj.position.z;}
   key=k; cur=ACTS[k];track.visible=k==='jog';
   if(!keepCamera)cameraSide=1;
-  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'&&k!=='dribble'; setLot(cur.place); people(); t=0;
+  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'&&k!=='dribble'&&k!=='blocks'; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
   if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
   if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.3;
@@ -146,6 +147,9 @@ function frame(){
   cam.fov=cur.funny!==undefined?10:36; cam.updateProjectionMatrix();
   if(key==='jog'){
     const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
+  }
+  if(key==='blocks'){
+    ctl.target.set(.18,.19,.03);cam.position.set(.62,.52,Math.max(1.05,1.35/cam.aspect));ctl.update();return;
   }
   if(key==='dribble'){
     ctl.target.set(-.33,.25,0);cam.position.set(-.18,.80,Math.max(1.75,2.3/cam.aspect));ctl.update();return;
