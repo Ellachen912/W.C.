@@ -92,6 +92,8 @@ export function installBlocks(ctx){
       if(clapK>0) p.lerp(V(g*(.037+.050*abs(cos((t-17.3)*PI*2.6))),.405,.165),clapK);
       if(t>16.5&&t<17.5) p.lerp(V(g*.165,.40,.10),ease(16.45,16.7,t)*(1-ease(17.2,17.5,t))*(1-clapK));
       poseHand(r,p,w,true,V(g*lerp(.42,.22,low),lerp(-.8,-.25,low),lerp(-.6,-1,low))); });
+    /* 小木星捧在兩手正中間（手構不到的那一點點差距，用小木星去配合手，不拉長手） */
+    { const q=IT[4], hk=ease(q.t[1]-.04,q.t[1]+.14,t)-ease(q.t[2]-.25,q.t[2],t); if(hk>0){ const m=V(); for(const r of rigs) m.add(r.palm.position.clone().applyQuaternion(r.arm.quaternion).add(r.arm.position)); m.multiplyScalar(.5).applyQuaternion(body.quaternion).add(body.position); const o=where(4,t); m.y-=grip(q,o.y)-o.y; items[4].position.lerp(m,hk); } }
     /* 頭：看著手上的東西；放好後歪頭看看有沒有歪 */
     const look=local(V(TZ*sin(f.a),f.y,TZ*cos(f.a))).sub(head.position), dist=sqrt(look.x**2+look.z**2), want=clamp(Math.atan2(-look.y,dist)*.62-.22-lean*.25,-.50,.30), scared=ease(9.6,9.85,t)-ease(11.6,12.0,t);
     const h=act*(1-clapK*.7); head.rotation.set(lerp(head.rotation.x,want-.10*scared,h),lerp(head.rotation.y,clamp(Math.atan2(look.x,look.z),-.5,.5)*.5+.16*sway*8*scared,h),.20*tiltK-.17*(ease(1.5,1.8,t)-ease(1.95,2.25,t))-.10*breathe*0+clapK*.06*sin((t-17.3)*PI*1.3));
