@@ -210,14 +210,14 @@ function trackRing(x,z,w,d,r,t,c,y){ const mk=(P,hw,hd,rr)=>{ P.moveTo(-hw+rr,-h
   const s=mk(new THREE.Shape(),w/2,d/2,r); s.holes.push(mk(new THREE.Path(),w/2-t,d/2-t,Math.max(.05,r-t))); const g=new THREE.ShapeGeometry(s,16); g.rotateX(-Math.PI/2);
   const m=add(new THREE.Mesh(g,mat(c,{roughness:.95}))); m.position.set(x,y,z); m.castShadow=false; m.userData.noCheck=1; return m; }
 /* 12-22 家長「全部改」：Lv1 右格原本只有一塊草地 → 外面一圈磚紅跑道（白線）、暖身單槓、開花的花圃、飲水台 */
-function rightLawn(){ const x=CB; pad(x); lawn(x,-.2,4.2,4.0,.8);
-  trackRing(x,-.2,5.5,5.3,1.7,.52,'#cf7f63',.118); for(const o of [.02,.25,.47]) trackRing(x,-.2,5.5-o*2,5.3-o*2,1.7-o,.022,'#fbf6ec',.124);
-  { const g=grp(x+1.0,.12,.75,.25); for(const [bx,h] of [[-.55,.62],[0,.8],[.55,.98]]){ cyl(.025,.025,h,'#3d78bf',bx,0,0,8,g); } cyl(.025,.025,.98,'#3d78bf',1.1,0,0,8,g);
+function rightLawn(){ const x=CB; pad(x); lawn(x,0,5.0,4.7,1.7);
+  trackRing(x,0,6.1,5.8,2.25,.5,'#cf7f63',.118); for(const o of [.02,.24,.455]) trackRing(x,0,6.1-o*2,5.8-o*2,2.25-o,.022,'#fbf6ec',.124);
+  { const g=grp(x+.75,.12,.6,.2); for(const [bx,h] of [[-.55,.62],[0,.8],[.55,.98]]){ cyl(.025,.025,h,'#3d78bf',bx,0,0,8,g); } cyl(.025,.025,.98,'#3d78bf',1.1,0,0,8,g);
     for(const [bx,h] of [[-.275,.6],[.275,.78],[.825,.96]]){ const b=cyl(.017,.017,.56,'#d9dde3',bx,0,0,8,g); b.rotation.z=Math.PI/2; b.position.y=h; } rbox(1.9,.02,.55,'#e9c98f',.27,.005,0,.008,g); }
-  for(const [fx,fz] of [[-.6,.75],[-.2,-1.5]]){ cyl(.36,.38,.09,'#e2e0da',x+fx,.11,fz,24); cyl(.31,.31,.02,'#7a5a3a',x+fx,.195,fz,20); for(let i=0;i<9;i++){ const a=i*2.4, r=.07*Math.sqrt(i)+.02; sphere(.062,i%2?'#69b45f':'#7cc46d',x+fx+Math.cos(a)*r,.24,fz+Math.sin(a)*r); sphere(.04,['#ff8fa3','#ffd166','#ffffff'][i%3],x+fx+Math.cos(a+.3)*r*1.05,.3,fz+Math.sin(a+.3)*r*1.05); } }
+  for(const [fx,fz] of [[-1.0,.8],[-.2,-1.5]]){ cyl(.36,.38,.09,'#e2e0da',x+fx,.11,fz,24); cyl(.31,.31,.02,'#7a5a3a',x+fx,.195,fz,20); for(let i=0;i<9;i++){ const a=i*2.4, r=.07*Math.sqrt(i)+.02; sphere(.062,i%2?'#69b45f':'#7cc46d',x+fx+Math.cos(a)*r,.24,fz+Math.sin(a)*r); sphere(.04,['#ff8fa3','#ffd166','#ffffff'][i%3],x+fx+Math.cos(a+.3)*r*1.05,.3,fz+Math.sin(a+.3)*r*1.05); } }
   { const g=grp(x-1.55,.12,-.9,.8); rbox(.2,.42,.2,'#3d78bf',0,0,0,.03,g); rbox(.28,.05,.24,'#e4e8ee',0,.42,.01,.015,g); cyl(.012,.012,.08,'#c9ced6',.06,.47,-.05,8,g); }
   for(const [dx,dz,k,kind,tint] of [[-1.3,-1.6,1.0,'p12'],[1.0,-2.3,.9,'city','pink'],[2.1,-.3,.95,'p13'],[-.3,1.4,.85,'p04'],[-2.2,.4,.8,'city'],[1.4,1.8,.75,'p06','lime']]) cityTree(x+dx,dz,{k,kind,tint});
-  cuteBush(x+.6,.4,.85,.115); cuteBush(x-1.0,-.2,.8,.115); benchP(x-1.0,1.9,.3); benchP(x+.4,-.6,-.6); lampP(x-.2,2.6); }
+  cuteBush(x+.6,.4,.85,.115); cuteBush(x-1.0,-.2,.8,.115); benchP(x-1.0,1.9,.3); benchP(x+.4,-.6,-.6); lampP(x-.15,2.1); }
 
 function campusWalk(){
   stripPath(CA-1.9,1.42,.05,.70);
