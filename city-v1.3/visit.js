@@ -875,5 +875,6 @@ export function createVisits(o){
     return out; }
   /* 驗收模式（review.js）：把正在做的動作停掉，馬上從頭再做 */
   const reviewStop=w=>{ if(w.vis){ clearCrossing(w); setFade(w.P,1); w.vis=null; } };
-  return { reviewStop, roadPair, startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  const reviewSnap=w=>{ const v=w.vis; if(!v||v.phase!=='go'||v.i>=v.pts.length) return; v.delay=0; w.P.obj.position.copy(v.pts[v.pts.length-1]); v.i=v.pts.length; if(v.faceW) w.P.obj.rotation.y=Math.atan2(v.faceW.x-w.P.obj.position.x,v.faceW.z-w.P.obj.position.z); };   // 驗收：不用走，直接到定位
+  return { reviewStop, reviewSnap, roadPair, startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

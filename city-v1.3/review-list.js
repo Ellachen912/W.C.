@@ -7,7 +7,7 @@ export const LIVE=[
   {k:'deer',label:'摸麋鹿',go:'yardDeer',t:'mayor',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
   {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','cny','lantern']},
   {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','cny','lantern']},
-  {k:'scope',label:'望遠鏡',go:'yardScope',t:'mayor',lv:[5],fest:['none','cny','lantern']},
+  {k:'scope',label:'望遠鏡',go:'yardScope',t:'mayor',lv:[5],f:'m',fest:['none','cny','lantern']},
   {k:'dog',label:'跟小狗玩',go:'dogPlay',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'picnic',label:'草地野餐',go:'v_picnic',t:'mayor',lv:[1,2,3,4,5],fest:['none']},
   {k:'jupiter',label:'木星旅行',go:'v_jupiter',t:'plaza',lv:[1],fest:['none']},

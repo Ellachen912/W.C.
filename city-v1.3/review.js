@@ -25,12 +25,12 @@ const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div clas
   L.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>location.href=x.dataset.u); L.querySelector('#rvX').onclick=()=>L.style.display='none'; }
 $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 /* 狀態 */
-let phase='load', tries=0, doneT=0, focus='b', paused=false, slow=false, picked=false, T0=0, snap=true;
+let phase='load', tries=0, doneT=0, focus=A.f||'b', paused=false, slow=false, picked=false, touched=false, T0=0, snap=true;
 let size='mid', zoom=A.view?.[0]||1.9, az=(A.view?.[1]??-18)*Math.PI/180, el=(A.view?.[2]??17)*Math.PI/180;
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); R.speed=paused?0:slow?.35:1; }; mark();
 ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; fit(); place(true); mark(); });
 ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
-$('#rvTurn').onclick=()=>{ az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ phase='start'; tries=0; paused=false; mark(); };
+document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ phase='start'; tries=0; paused=false; mark(); };
 /* 鏡頭：跟著人移動；手指拖曳、兩指縮放照樣可以用 */
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
 function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; const m=s.m.P.obj.position,a=s.a.P.obj.position; if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
@@ -51,7 +51,7 @@ R.life=(life,dt,t,...rest)=>{
   const s=life.reviewState(); life.setNight?.(0);
   if(phase==='load'){ life.update(dt,t,...rest); if(window.__nlAll?.[A.t]&&s.m&&s.a&&++tries>20){ phase='start'; tries=0; } return; }
   if(phase==='start'){ life.update(dt||.016,t,...rest); if(++tries%12!==1) return; const r=life.reviewStart(A.go); if(r){ const g=window.__wc.groupOf[r.pid]; front=g?g.rotation.y:0; phase='walk'; tries=0; say('快轉到動作開始…'); } else if(tries>500) say('這個動作現在開不起來，請告訴我是哪一個、哪一級'); return; }
-  if(phase==='walk'){ const fast=tries<2500; if(!fast) say('走過去中…'); for(let i=0;i<(fast?45:4);i++){ life.update(1/30,t,...rest); const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; } if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } snap=true; say(''); break; } if(++tries>9000){ say('走不到動作的位置，請告訴我是哪一個、哪一級'); phase='stuck'; break; } } return; }
-  life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; $('#rvS').textContent=T0.toFixed(1)+' 秒';
+  if(phase==='walk'){ if(tries===90&&!q.has('walk')) life.reviewSnap(); const fast=tries<2500; if(!fast) say('走過去中…'); for(let i=0;i<(fast?45:4);i++){ life.update(1/30,t,...rest); const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; } if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } snap=true; say(''); break; } if(++tries>9000){ say('走不到動作的位置，請告訴我是哪一個、哪一級'); phase='stuck'; break; } } return; }
+  life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=T0.toFixed(1)+' 秒';
   const v=life.reviewState(); if((!v.mv||v.mv.phase==='out')&&(!v.av||v.av.phase==='out')){ doneT+=dt; if(doneT>2.2){ doneT=0; phase='start'; tries=0; } } else doneT=0; };
 window.__rv={get phase(){return phase},get T(){return T0},get cam(){return [az,el,zoom]},A,place,set(z,a,e){ zoom=z; az=a; el=e; place(); }};   // 自動檢查用
