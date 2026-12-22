@@ -70,7 +70,10 @@ export function dogHome(root,pet,st){
     change('');st.mode='patrol';st.idle=null;st.wait=1.25;remaining=36+Math.random()*36;
     st.homeDone=kind;if(kind==='tea')kind='';lift=0;
   }
+  let born=0;
   return (dt,T,near)=>{
+    /* 12-22 家長：晚上打開遊戲時，市長和 Avery 已經在家睡覺 → 小狗也直接在狗屋裡睡，不用再走進去 */
+    if(born<20){ born+=dt; if(st.napWanted&&st.asleepNow&&kind!=='nap'&&!pet.userData.visit){ st.mode='home'; st.idle=null; st.vip=null; kind='nap'; st.x=bed[0]; st.z=bed[1]; st.yaw=YAW; lift=.061; change('sleep'); age=6; } }
     if(!st.teaVisit && kind!=='tea')served=false;
     if(st.teaVisit && !served && st.mode!=='home' && !pet.userData.visit){
       kind='tea';served=true;index=0;st.mode='home';st.idle=null;change('teaWalk');

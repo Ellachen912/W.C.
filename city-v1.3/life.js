@@ -741,8 +741,12 @@ export function initLife(ctx){
       else if(w.homeH<1){ if(w.homeH<=0&&!(w.vis&&w.vis.phase==='inside')){ if(w!==mayor&&w!==avery) w.place&&w.place(); o.visible=true; } w.homeH=Math.min(1,w.homeH+dt*.8); o.scale.setScalar(base*Math.max(w.homeH,.001)); if(w.homeH>=1) w.homeDelay=Math.random()*6; } }
     if(dark){ nightSpawnT-=dt; if(nightCops.length<3&&nightSpawnT<=0&&ready){ nightSpawnT=2.5; const w=makeResident('警察',null); w.nightCop=true; w.key='night:警察:'+nightCops.length; nightCops.push(w); } }
     else if(nightCops.length){ for(const w of nightCops) w.gone=true; for(const w of nightCops){ root.remove(w.P.obj); const i=people.indexOf(w.P); if(i>=0) people.splice(i,1); const j=walkers.indexOf(w); if(j>=0) walkers.splice(j,1); } nightCops=[]; } }
-  let bedtimeRetry=0;
+  let bedtimeRetry=0, bedMs=0, awakeT=0;
   function vipBedtime(dt){
+    /* 12-22 家長：晚上（九點半以後）才打開遊戲，或把遊戲放在背景、晚上再打開 → 市長和 Avery 應該已經在家睡覺，不是才在路上走回家。
+       awakeT＝這次打開以後過了幾秒；中間停了 60 秒以上（切到別的 App、螢幕關掉）也算重新打開 */
+    const nowMs=Date.now(); if(!bedMs||nowMs-bedMs>60000) awakeT=0; bedMs=nowMs; if(mayor&&avery&&ready) awakeT+=dt;
+    if(night()>.5&&awakeT<20&&!VISIT&&!lanternRequest){ const home=pidOf('mayor'); if(home) for(const w of [mayor,avery]) if(w&&!w.vis?.asleep&&VIS.startHome(w,home,true)){ w.soc=null; w.wave=0; w.hold=0; if(w===avery)w.mode='trip'; } }
     bedtimeRetry-=dt;
     if(night()<=.5||bedtimeRetry>0||VISIT||lanternRequest)return;
     bedtimeRetry=1;

@@ -1,6 +1,6 @@
 import { deerSites, sleighDepthOffset, teaSite, HOUSE_BACK } from './xmas-layout.js?v=back1218';
 import * as T from 'three'
-import create from './xmas_villa.js?v=dogWalk1220c'
+import create from './xmas_villa.js?v=sleep1222'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -25,8 +25,10 @@ const ctx=cloth.getContext('2d');ctx.fillStyle='#b92336';ctx.fillRect(0,0,512,12
 for(let i=0;i<512;i+=64){ctx.fillStyle='#155342cc';ctx.fillRect(i,0,23,128);ctx.fillRect(0,i,512,23);ctx.fillStyle='#ffd489';ctx.fillRect(i+37,0,3,128);ctx.fillRect(0,i+37,512,3)}
 const pad=box(seat,0xffffff,0,.039,.015,.843,.044,.206)
 pad.material.map=new T.CanvasTexture(cloth);pad.material.map.colorSpace=T.SRGBColorSpace;pad.material.map.anisotropy=4
-for(let j=0;j<24;j++){let a=j*Math.PI/12;ball(g,j%2?green:0x337651,.16*Math.cos(a),.68+.16*Math.sin(a),.005,.047)}
-bow(g,0,.815,.05,.57)
+/* 12-22 家長：門打開時掛圈還留在原地，人好像從掛圈穿過去 → 大門是左右兩扇，掛圈跟著分成兩半，各自固定在門扇上一起開；蝴蝶結跟著右邊那扇 */
+const wreath=[-1,1].map(s=>{const h=new T.Group();h.name='門上掛圈';g.add(h);return h});
+for(let j=0;j<24;j++){let a=(j+.5)*Math.PI/12;ball(wreath[Math.cos(a)<0?0:1],j%2?green:0x337651,.16*Math.cos(a),.68+.16*Math.sin(a),.005,.047)}
+bow(wreath[1],0,.815,.05,.57)
 const deer=(await asset('xmas/garden-deer')).scene
 const sleighOffset=sleighDepthOffset(lv);
 if(tea.visible)tea.position.set(teaSite.x,tea.position.y,teaSite.z);
@@ -85,6 +87,9 @@ for(let side of [-1,1]){
  for(let i=0;i<5;i++){let a=ball(g,0xf3f7fb,side*(.21+i*.148),roofY+.54-.105*i,-.9+.175*i,.235,.037,.153);a.rotation.x=.535}
 }
  if(lv>=3)for(const o of g.children)if(!before.has(o)&&o.isMesh&&o.geometry?.type!=='TubeGeometry'&&o.position.z<.5&&o.position.z>-1.5)o.position.z+=HOUSE_BACK;
+ {const door=g.getObjectByName('Visitor entrance'),hinges=door?door.children.filter(o=>o.userData.moving).sort((a,b)=>a.position.x-b.position.x):[];
+  if(lv>=3)for(const h of wreath)if(HOUSE_BACK)h.position.z+=HOUSE_BACK;
+  if(hinges.length===2){g.updateMatrixWorld(true);wreath.forEach((h,k)=>{hinges[k].attach(h);h.traverse(o=>{o.userData.moving=true;o.userData.noRay=true})})}}
  await ready
  // Each batch stays in its own local space and keeps its click target.
  const teaProps=[parts.cup,parts.bite,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];

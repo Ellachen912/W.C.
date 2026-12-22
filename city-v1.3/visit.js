@@ -307,14 +307,17 @@ export function createVisits(o){
     return door.progress<.85;
   }
 
-  function startHome(w,pid){
+  /* 12-22：asleep＝打開遊戲時已經是晚上 → 直接在屋裡睡覺，不從外面走回家 */
+  function startHome(w,pid,asleep=false){
     const rec=curB()[pid], file=FILES[rec?.t];
     const G=file&&lvOf(file,artLv(rec.t,rec.lv)).groups.vipHome;
     if(!G)return false;
-    const v=build(w,pid,'vipHome',G);
+    if(asleep&&w.vis){ clearCrossing(w); w.vis=null; }
+    const v=build(w,pid,'vipHome',G,asleep);
     if(!v)return false;
     w.vis=v; v.bedtime=true;
-    if(w.P.avery)v.t=-1.4;
+    if(asleep){ w.P.obj.position.copy(v.pts[0]); v.phase='inside'; v.left=1; v.opacity=0; v.asleep=true; setFade(w.P,0); }
+    else if(w.P.avery)v.t=-1.4;
     w.wave=0; w.hold=0; w.st=null;
     return true;
   }

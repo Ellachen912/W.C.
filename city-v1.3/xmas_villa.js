@@ -1,4 +1,4 @@
-import {dogHome} from './dog-home.js?v=dogWalk1220c';
+import {dogHome} from './dog-home.js?v=sleep1222';
 import {DOG_BOWL, yardDogObstacles, createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220c';
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js';
 import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=foyer1';
@@ -1013,7 +1013,8 @@ if (activeFestival() === 'xmas' && rig.head) {
         const d = zDist(x, z); const rank=d-(playingDog(w)?4:w===st.vip&&d<1.5?1.6:0); if (rank < best) { best = rank; near = { w, x, z, d }; } }
       for (const w of [...st.greeted]) if (!near || near.w !== w) st.greeted.delete(w);   // 離開了，下次再來還會迎接
       { let mine = false; for (let o = root; o; o = o.parent) if (o.userData && o.userData.pid) { mine = o; break; }
-        st.napWanted = vips().some(w => w.vis && w.vis.G && w.vis.G.inside && w.vis.phase === 'inside' && (!mine || w.vis.g === mine)); }   // 12-19 22:28：市長、Avery 在這棟屋子裡休息 → 小狗回狗屋睡
+        st.napWanted = vips().some(w => w.vis && w.vis.G && w.vis.G.inside && w.vis.phase === 'inside' && (!mine || w.vis.g === mine));
+        const V=vips(), dark=(window.__wcNight||0)>.5; st.asleepNow = V.some(w => w.vis?.asleep); if (dark && !V.some(w => w.vis?.gname === 'dogPlay')) st.napWanted = true; }   // 12-22 家長：晚上小狗一定在狗屋睡覺，不用等市長和 Avery 走到家   // 12-19 22:28：市長、Avery 在這棟屋子裡休息 → 小狗回狗屋睡
       if(near && near.w.vis?.gname==='yardTea' && !yuan && near.w.vis.phase==='stay')st.teaVisit=near.w.vis;else st.teaVisit=null;
       if (near && ['patrol', 'watch'].includes(st.mode)) {
         if (playingDog(near.w) && near.d < 1.0 && (!st.greeted.has(near.w) || (playingDog(near.w) && st.lastDogVisit!==near.w.vis))) { if(playingDog(near.w))st.lastDogVisit=near.w.vis; st.mode = 'run'; st.vip = near.w; st.t = 5; st.idle = null; }
