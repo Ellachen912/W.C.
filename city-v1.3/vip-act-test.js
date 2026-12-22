@@ -148,7 +148,7 @@ function frame(){
     const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
   }
   if(key==='dribble'){
-    ctl.target.set(-.2,.24,0);cam.position.set(-.62,.85,Math.max(1.75,1.5/cam.aspect));ctl.update();return;
+    ctl.target.set(-.33,.25,0);cam.position.set(-.18,.80,Math.max(1.75,2.3/cam.aspect));ctl.update();return;
   }
   if(key==='pretendPitch'){
     const x=cur.m.at[0];
