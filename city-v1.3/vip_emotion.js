@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { talkFace } from './vip_expressions.js';
+import { isNew, drawNew } from './vip_symbols_new.js?v=x1';   // 12-23 推薦的新符號（還沒放進動作）
 const maps=new Map();
 export function icon(kind){
  if(maps.has(kind))return maps.get(kind);
@@ -54,6 +55,7 @@ export function icon(kind){
   g.strokeStyle='#ffffff';g.lineWidth=9;arms();dot(0,0,24.5,'#ffffff');
   g.fillStyle='#ffb3c4';for(const x of [-15,15]){g.beginPath();g.ellipse(x,5,5,3.4,0,0,7);g.fill();}
   dot(-8.5,-3,3.6,'#3d4a63');dot(8.5,-3,3.6,'#3d4a63');g.strokeStyle='#3d4a63';g.lineWidth=3.2;g.beginPath();g.arc(0,3,6.5,.25,Math.PI-.25);g.stroke();
+ }else if(isNew(kind)){ drawNew(kind,g);
  }else if(kind==='star'){
   g.beginPath();g.moveTo(0,-57);
   for(let i=0;i<4;i++){g.quadraticCurveTo(7,-7,57,0);g.rotate(Math.PI/2)}
@@ -72,7 +74,7 @@ export function reactions(head,avery){
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow'||isNew(kind))&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const burst=kind==='exclaim', bulb=kind==='idea';
    const small=kind==='startle';
@@ -129,12 +131,12 @@ export function reactions(head,avery){
     s.scale.setScalar(.175*(1+.1*Math.sin(5*u)));
     continue;
    }
-   if((kind==='flower'||kind==='snow')&&single===3){
+   if((kind==='flower'||kind==='snow'||isNew(kind))&&single===3){
     const positions=[[-.32,.19,.11],[.32,.31,.096],[.08,.46,.076]];
     const [x,y,size]=positions[i];
     s.position.set(x*(1+.08*u),y+.09*u,.10);
     s.material.rotation=(i-1)*.2;
-    s.scale.setScalar(size*(kind==='snow'?1.42:1)*(1+(kind==='snow'?.08:.14)*Math.sin(u*15)));if(kind==='snow')s.material.rotation=.35*Math.sin(u*3+i*2);
+    s.scale.setScalar(size*(kind==='snow'?1.42:isNew(kind)?1.36:1)*(1+(kind==='snow'?.08:.14)*Math.sin(u*15)));if(kind==='snow')s.material.rotation=.35*Math.sin(u*3+i*2);
     continue;
    }
    s.material.rotation=side<0?Math.PI:0;

@@ -1212,7 +1212,7 @@ function pose(mode,t,dt,M,A){
     for(const [j,p] of [M,A].entries()){
       const d=j?-1:1, s=W(4.52,6.18,42.35+PICNIC_EXTRA,44.23+PICNIC_EXTRA);
       p.obj.rotation.y=d*.32*s;
-      const go=E(1.5,4.5), stride=sin(go*6*PI);
+      const go=E(1.2,4.75), stride=sin(go*6*PI);
       p.obj.position.set(-d*(.229-.032*go),.016*go+.014*Math.abs(stride),-.635+.657*go);
       p.r.legs.forEach((l,i)=>{ l.rotation.x=(i?-1:1)*stride*.44; p.r.rigs[i].arm.rotation.x=(i?1:-1)*stride*.34; });
       if(t<1.4||t>=44.4+PICNIC_EXTRA) jump(p,t<1.4?0:44.4+PICNIC_EXTRA);

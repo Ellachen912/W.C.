@@ -48,7 +48,7 @@ export function installSplash(ctx){
     if(!root) build(); const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d); root.visible=true; rings.forEach(m=>m.visible=false); dk=0;
     const up=UPS.reduce((v,a)=>v+ease(a-.12,a+.16,t)-ease(a+.30,a+.75,t),0), dipU=UPS.reduce((v,a)=>v+ease(a-.62,a-.22,t)-ease(a-.12,a+.05,t),0), bw=(a,b,c,d)=>BOATS.reduce((v,[,,p])=>v+ease(p+a,p+b,t)-ease(p+c,p+d,t),0);
     /* 走過去、最後退回來 */
-    const go=E(.35,2.15)-E(38.35,39.55), mv=W(.35,.6,1.9,2.15)+W(38.35,38.55,39.35,39.55), stride=.40*sin(2*PI*1.55*(t<20?t-.35:t-38.35))*mv; inner.position.set(0,0,BACK*go); inner.rotation.set(0,0,0);
+    const go=E(.35,2.15)-E(37.95,39.8), mv=W(.35,.6,1.9,2.15)+W(37.95,38.2,39.5,39.8), stride=.40*sin(2*PI*1.35*(t<20?t-.35:t-37.95))*mv; inner.position.set(0,0,BACK*go); inner.rotation.set(0,0,0);
     /* 上身：趴著看 → 點水 → 撥水 → 站直 → 放船 */
     const near=W(2.3,3.1,23.2,24.1), low=E(6.2,6.9)*(1-E(23.0,23.9)), boatIn=bw(-1.85,-.95,.45,1.15), q=(t-SW0)*PI*1.62, sw=W(SW0,SW0+.5,SW1,SW1+.5), press=0;
     const lean=.40*near*(1-low)+.56*low+.56*boatIn-.10*up+.05*dipU+.03*sin(t*1.8)*(1-near), twist=.15*sin(q)*sw, shiver=0;

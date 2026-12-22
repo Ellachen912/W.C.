@@ -1,5 +1,6 @@
 /* 12-22 市政廳的聖誕動作：裝飾聖誕樹（用左邊那棵真的樹）、報佳音。引擎在 vip_xmas_acts.js。
    裝飾聖誕樹的舞台原點＝樹的正中央；info＝{R 小火車軌道半徑, h 樹高}（各級不同，寫在 visits/hall.js）。樹和人之間有小火車，所以吊飾是輕輕往樹上一拋，自己掛上去。 */
+import { activeFestival } from './festival.js?v=1ef';
 const PI=Math.PI, {sin,cos,min,max,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); };
 const AM=-.35, AA=.79, AB=.21;
@@ -9,6 +10,7 @@ const AM=-.35, AA=.79, AB=.21;
    0～5 蹲下挑裝飾、站起來給對方看 → 6～12 市長的球、Avery 的球先後飄上樹 → 13～17 再蹲下拿枴杖糖 → 17～25 兩根枴杖糖一起飄起來、互相繞一圈再掛上去
    → 26～30 蹲下一起按開關 → 30～40 燈一圈一圈亮上去，牽手看樹 */
 let GL=null; const ornaments=(K,cb)=>{ GL??=import('three/addons/loaders/GLTFLoader.js').then(m=>new m.GLTFLoader().loadAsync(new URL('./models/civic/hall-christmas-tree.glb',import.meta.url).href)); GL.then(g=>cb(g.scene)).catch(e=>console.warn('聖誕吊飾',e)); };
+if(activeFestival()==='xmas') setTimeout(()=>ornaments(null,()=>{}),5000);   // 12-23 自檢：手機慢的時候，走到樹旁邊吊飾還沒載好、箱子是空的 → 聖誕期間先載好
 function tree({R,h,lv}){
   const AB=lv===4?.62:.21, O=lv===4?.10:AB; let hy=0;   // Lv4 正前方是花叢和石柱，改站到空的那一側；hy＝樹的地面比人站的地方高多少
   const Q=(a,r)=>[r*sin(a),r*cos(a)], tx=cos(O), tz=-sin(O), nx=sin(O), nz=cos(O), C0=lv===4?[1.10,.66]:[nx*(R+.43),nz*(R+.43)], at=(u,r)=>[C0[0]+nx*(r-R-.43)+tx*u,C0[1]+nz*(r-R-.43)+tz*u];   // at：沿著樹前面，u 往右、r 離樹中心多遠

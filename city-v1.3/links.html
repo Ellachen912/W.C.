@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Winston City 動作總目錄</title><link rel="stylesheet" href="board.css?v=x1"></head><body><main>
+<header><h1>動作總目錄</h1><p>「實景」在真的城市裡看；「測試頁」是空白草地，還沒放進城市的動作在這裡看。</p></header>
+<div class="top"><a class="btn lite" href="#xmas">聖誕</a><a class="btn lite" href="#none">平常</a><a class="btn lite" href="#other">春節、元宵</a><a class="btn lite" href="#test">測試頁</a><a class="btn" href="symbols.html">表情符號</a></div>
+<div id="out"></div>
+<script type="module">
+/* 自動列出：實景來自 review-list.js 的 LIVE，測試頁來自 vip-act-test.js 的 ACTS。新動作加在那兩個地方就會出現 */
+import { LIVE, NOTE } from './review-list.js?v=x1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), PLACE={mayor:'市長的家',hall:'市政廳',plaza:'市民廣場',art:'美術館',park:'公園'};
+const live=(L,f)=>L.map(a=>{ const n=NOTE[a.k+(f==='xmas'?'':'')]||NOTE[a.k], fest=f||a.fest[0]; return `<div class="row"><div class="what"><b>${esc(a.label)}</b>${n?'<span class="new">這次改的</span>':''}<small>${PLACE[a.t]||''}${n?'｜'+esc(n):''}</small></div><div class="lv">${a.lv.map(l=>`<a class="btn${a.lv.length>1&&l!==a.lv.at(-1)?' lite':''}" href="review.html#${a.k}/${l}/${fest}">${a.lv.length>1?'Lv'+l:'看動作'}</a>`).join('')}</div></div>`; }).join('');
+let h=''; const X=LIVE.filter(a=>a.fest.includes('xmas')&&a.k!=='dog'), N=LIVE.filter(a=>a.fest.includes('none')), O=LIVE.filter(a=>a.tag&&a.tag!=='聖誕');
+h+='<h2 id="xmas">聖誕（實景）</h2>'+live(X,'xmas')+'<h2 id="none">平常（實景）</h2>'+live(N,'none')+'<h2 id="other">春節、元宵（實景）</h2>'+live(O);
+const src=await fetch('./vip-act-test.js').then(r=>r.text()).catch(()=>''), T=[...src.matchAll(/^  (\w+)\s*:\s*\{label:'([^']+)',kind:'([^']+)',who:'([^']+)'/gm)].map(m=>({k:m[1],label:m[2],kind:m[3],who:m[4]}));
+h+='<h2 id="test">測試頁（空白草地）</h2>'+T.map(a=>`<div class="row"><div class="what"><b>${esc(a.label)}</b>${NOTE['t_'+a.k]?'<span class="new">這次改的</span>':''}<small>${esc(a.kind)}・${esc(a.who)}${NOTE['t_'+a.k]?'｜'+esc(NOTE['t_'+a.k]):''}</small></div><div class="lv"><a class="btn" href="vip-act-test.html#${a.k}">看動作</a></div></div>`).join('');
+document.querySelector('#out').innerHTML=h; if(location.hash) document.querySelector(location.hash)?.scrollIntoView();
+</script></main></body></html>

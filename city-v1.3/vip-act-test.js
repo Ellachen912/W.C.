@@ -16,17 +16,19 @@ import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
 import { splashStart } from './vip_splash.js?v=x1';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS } from './vip_v6.js?v=v6d';
-import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
+import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
    label：名字　kind：分類（一般／特殊／節慶／接續）　who：誰做（雙人／市長單人／Avery 單人）
    場地 place：'grass'（草地）、'bench'（長椅，坐下才開始做）、'wish'（噴泉）
    站法：pair('代號')＝照 vip_pair.js 的 pairStart 站位（兩人一起做的舞台動作）
          two('市長的動作','Avery 的動作',秒數)＝兩人並排各做各的（單人動作另一人寫 'look' 觀看、或 null 站著） */
+import { NEW_SYMBOLS } from './vip_symbols_new.js?v=x1';
 const G=[0,0];   // 草地中心
 const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
+const SYM=[['flower','小花'],['snow','雪花'],['star','星光'],['laugh','大笑'],['yummy','美味'],['exclaim','驚嘆'],['startle','小嚇一跳'],['idea','靈光乍現']];
 const ACTS={
   jog:{label:'雙人小跑步',kind:'互動',who:'走路 → 小跑 → 站定',...two(null,null,JOG_DEMO_SECONDS)},
   quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},
@@ -61,6 +63,8 @@ const ACTS={
   clapShort:  {label:'拍手一下',kind:'接續',who:'雙人',...pair('clapShort')},
   takeHand:   {label:'牽起手',kind:'接續',who:'雙人',...pair('takeHand')},
 };
+/* 表情符號展示（symbols.html 會連到這裡）：現有的和推薦的 */
+for(const [k,label] of [...SYM,...NEW_SYMBOLS.map(q=>[q.k,'推薦：'+q.label])]) ACTS['sym-'+k]={label,kind:'表情符號',who:'雙人展示',...two('look','look',7.2),sym:k};
 /* ===== 以下不用改 ===== */
 
 const $=s=>document.querySelector(s), main=$('main');
@@ -124,11 +128,8 @@ function benchPlace(p,i,dt){
   const fx=s.face.x-s.at.x, fz=s.face.z-s.at.z, fl=Math.hypot(fx,fz)||1, c={x:s.at.x,z:s.at.z}, f={x:fx/fl,z:fz/fl}, yaw=Math.atan2(fx,fz), S=seatPoint(c,f,SEAT_SIT);
   o.rotation.y=yaw+Math.PI*(1-THREE.MathUtils.smoothstep(t,0,TURN));
   const act=cur.act&&sitting&&k0>.8?cur.act:undefined, drop=p.sitDrop??.125;
-  p.anim(dt,{walk:false,ph:t,sit:sitting,act,climb:t<SIT_END(),mountHands:t<SIT_END()&&i===0?seatHands(c,f,BENCH.seat,false,THREE.Vector3):null});
-  const kk=p.sitK??0, m=p.mountK??kk;
-  if(t<SIT_END()){ const q=climbXZ(c,f,m); o.position.set(q.x,climbY(ground,BENCH.seat-drop,m),q.z); return; }
-  const u=1-kk, dx=s.stand.x-S.x, dz=s.stand.z-S.z, d=Math.hypot(dx,dz)||1, mm=Math.min(.16,d)*Math.min(1,u*2);
-  o.position.set(S.x+dx/d*mm,ground+(BENCH.seat-drop-ground)*Math.min(1,kk*2),S.z+dz/d*mm);
+  p.anim(dt,{walk:false,ph:t,sit:sitting,act,climb:t<SIT_END(),hopSeat:true});
+  const kk=p.sitK??0, m=p.mountK??kk, q=hopSeat(seatPoint(c,f,SEAT_FRONT),S,ground,BENCH.seat-drop,BENCH.seat,m); o.position.set(q.x,q.y,q.z);   /* 12-23 和城市裡一樣：跳上去，不穿過坐墊 */
 }
 function step(dt){
   t+=dt; const run=t<dur();
@@ -141,7 +142,8 @@ function step(dt){
     const dz=M.obj.position.z-prev;cam.position.z+=dz;ctl.target.z+=dz;
   }else if(run&&cur.funny!==undefined){
     for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
-  } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
+  } else if(cur.sym){ const u=t%2.4, k=cur.sym, trio=k==='flower'||k==='snow'||NEW_SYMBOLS.some(q=>q.k===k); for(const P of [M,A]){ P.anim(dt,{walk:false,ph:t,face:k==='startle'||k==='ask'?'normal':k==='laugh'||k==='exclaim'?'laugh':'smile'}); if(['startle','exclaim','idea'].includes(k)) P.playReaction(k,u,[0,1]); else P.reaction(k,u,trio?3:false); } }
+  else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='pool'){ M.anim(dt,{walk:false,ph:t,act:'look',look:{x:A.obj.position.x,z:A.obj.position.z}}); A.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
@@ -172,7 +174,7 @@ function frame(){
     const x=cur.m.at[0];
     ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
-  if(key==='idea'||key==='exclaim'||key==='startle'){ctl.target.set(0,.34,0);cam.position.set(0,.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
+  if(key==='idea'||key==='exclaim'||key==='startle'||cur.sym){ctl.target.set(0,.34,0);cam.position.set(0,.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
   if(key==='bubbleDuo'){
     ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
   }
