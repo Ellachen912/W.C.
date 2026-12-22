@@ -213,10 +213,10 @@ export function installV6(out,ctx){
     const j=clampN((el-HOME)/.62,0,1), hop=j>0&&j<1?4*j*(1-j):0;
     inner.position.set(p.x,.085*hop,p.z); inner.rotation.y=yaw;
     if(run>.001) out.jogPose(2*PI*k*L/.21,run,.42);
-    if(hop>0){ legs.forEach((l,i)=>{ l.rotation.x-=.35*hop; knees[i].rotation.x+=.65*hop; }); for(const i of [0,1]) poseHand(rigs[i],V(i?-.27:.27,.50,.09),hop,true); }
+    if(hop>0) legs.forEach((l,i)=>{ l.rotation.x-=.35*hop; knees[i].rotation.x+=.65*hop; });
     /* 回到本壘：雙手握拳往下拉兩下 → 手叉腰、得意 */
-    const cheer=F(26.1,26.45,28.0,28.4), pump=Math.max(0,sin((el-26.4)*PI*2*1.05))*cheer, hips_=F(28.5,29.0,33.0,33.5);
-    if(cheer>.001){ for(const i of [0,1]) poseHand(rigs[i],V((i?-1:1)*.150,.515-.075*pump,.155-.02*pump),cheer,true); body.position.y-=.012*pump; legs.forEach((l,i)=>{ l.rotation.x-=.20*pump; knees[i].rotation.x+=.40*pump; ankles[i].rotation.x-=.20*pump; }); }
+    const cheer=F(25.55,26.0,28.0,28.45), up_=1-ease(25.95,26.35,el), pump=Math.max(0,sin((el-26.4)*PI*2*1.05))*cheer, hips_=F(28.5,29.0,33.0,33.5);
+    if(cheer>.001){ for(const i of [0,1]) { const g=V((i?-1:1)*(.150+.10*up_),.505-.075*pump,.150-.05*up_-.02*pump); cheer<1&&out.easeHand?out.easeHand(rigs[i],g,cheer):poseHand(rigs[i],g,cheer,true); } body.position.y-=.012*pump; legs.forEach((l,i)=>{ l.rotation.x-=.20*pump; knees[i].rotation.x+=.40*pump; ankles[i].rotation.x-=.20*pump; }); }
     if(hips_>.001) for(const i of [0,1]) poseHand(rigs[i],V((i?-1:1)*.172,.300,.045),hips_,true,V((i?-1:1)*1.2,-.10,-.75));
     h.rotation.x-=.10*hips_; h.rotation.y+=.42*F(33.0,33.4,34.2,34.7); h.rotation.x+=.16*F(33.0,33.4,34.2,34.7);
     /* 從揮完的姿勢慢慢接過來 */

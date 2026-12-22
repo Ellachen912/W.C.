@@ -1,60 +1,62 @@
 /* 12-22 市民廣場的聖誕動作：堆小雪人、丟雪球、市長扮聖誕老公公。引擎在 vip_xmas_acts.js。m＝市長、a＝Avery，手 0＝左手、1＝右手。 */
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 import { makeLop, drawLop } from './vip_xmas_toy.js?v=x1';
+import { softPeople } from './people_light.js?v=x1';
 const PI=Math.PI, {sin,cos,min,max}=Math;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); };
 const KNEE=[[.105,.300,.105],[-.105,.300,.105]];
 const LITE=[[.05,.36,.165],[-.05,.36,.165]];   // 兩手在胸前捧東西
 
-/* ===== 1 堆雪人（12-22 家長第二輪大修，47 秒）=====
-   雪人和 Avery 差不多高。地上的雪是廣場本來就有的（festival_xmas.js 的「堆雪人雪地」），不會忽然出現。
-   0～5 蹲下捏雪球 → 5～13 推著雪球真的走一圈，越滾越大 → 13～23 蹲在「頭」旁邊，從籃子拿煤炭當眼睛、紅蘿蔔當鼻子、Avery 用手指畫嘴巴
-   → 23～27 兩人一起抬上去 → 27～32 各撿一根樹枝裝手 → 33～39 市長圍圍巾、Avery 裝釦子 → 39～44 站在旁邊一起看 → 44～47 雪人跳一下消失 */
-const RB=.125, RT=.092, N=[0,.06], NM=.008, HY=NM+RB*1.80+RT*.80, HB=[0,.33], BYE=44.3, GAP=.064;   // HB：頭那顆球在地上裝臉的位置
-const BK={m:[-.205,.465],a:[.205,.415]}, S1=()=>globalThis.__xshow().show;
-const snow1={ mateCam:.80, cam:1.0, seconds:47, rate:.86,
-  move:{m:[[-.25,-.13,.45],{t0:5.9,t1:12.6,curve:[[-.25,-.13],[-.36,-.02],[-.50,-.03],[-.555,-.13],[-.50,-.20],[-.40,-.12],[-.30,.02],[-(RB+GAP),N[1]]],yaw:1.45},{t0:13.5,t1:14.9,curve:[[-(RB+GAP),N[1]],[-.27,.13],[-.28,.26],[-.198,.345]],yaw:1.15},
-          [24.9,26.4,-.215,.015,1.25,1],{t0:27.3,t1:28.6,curve:[[-.215,.015],[-.275,.13],[-.265,.27],[-.180,.36]],yaw:1.10},{t0:29.9,t1:31.3,curve:[[-.180,.36],[-.275,.27],[-.30,.10],[-.185,-.055]],yaw:.55},
-          {t0:32.9,t1:34.2,curve:[[-.185,-.055],[-.30,.06],[-.275,.26],[-.180,.36]],yaw:1.10},{t0:35.9,t1:37.2,curve:[[-.180,.36],[-.275,.27],[-.29,.08],[-.150,-.075]],yaw:.75},[39.4,40.6,-.265,.045,.42]],
-        a:[[.25,-.13,-.45],{t0:5.9,t1:12.6,curve:[[.25,-.13],[.38,-.06],[.50,-.10],[.565,.02],[.52,.17],[.40,.28],[.27,.33],[RT+GAP,HB[1]]],yaw:-1.45},[13.3,13.9,.186,.322,-1.20],
-          [24.9,26.4,.198,.165,-1.25,1],{t0:27.4,t1:28.6,curve:[[.198,.165],[.240,.21],[.225,.27],[.162,.318]],yaw:-1.15},{t0:29.9,t1:31.2,curve:[[.162,.318],[.26,.26],[.285,.10],[.176,-.045]],yaw:-.55},
-          {t0:32.9,t1:34.1,curve:[[.176,-.045],[.285,.06],[.27,.22],[.176,.300]],yaw:-1.45},{t0:39.3,t1:40.6,curve:[[.176,.300],[.24,.27],[.275,.17],[.255,.06]],yaw:-.42}]},
-  squat:{m:[[.2,1.2,6.6,11.4],[14.8,15.6,23.4,24.7],[28.5,29.0,29.4,29.9],[34.1,34.7,35.2,35.8]],a:[[.4,1.4,6.8,12.4],[12.9,13.6,23.4,24.7],[28.5,29.0,29.4,29.9],[34.0,34.6,38.2,39.0]]},
-  lean:{m:[[4.2,5.0,12.6,13.2,.14],[16.6,17.1,22.2,22.7,.05],[24.6,25.0,26.8,27.3,.13],[31.2,31.6,32.0,32.5,.15],[37.2,37.7,38.8,39.3,.14]],a:[[4.2,5.0,12.6,13.2,.14],[16.6,17.1,22.2,22.7,.05],[24.6,25.0,26.8,27.3,.13],[31.2,31.6,32.0,32.5,.15],[35.4,35.8,37.8,38.3,.12]]},
-  toe:(k,t)=>k==='a'?.026*E(24.4,25,t)*(1-E(26.9,27.3,t)):0,
-  hop:(k,t)=>.022*Math.abs(sin((t-41.0)*6.6))*E(41.0,41.2,t)*(1-E(42.1,42.4,t)),
-  nod:{m:[[13.2,13.45,13.55,13.8,.12],[23.0,23.2,23.3,23.5,.12]],a:[[20.3,20.55,20.65,20.95,.12],[23.0,23.2,23.3,23.5,.12]]},
-  face:{m:[[0,'normal'],[1.6,'smile'],[4.0,'normal'],[5.4,'smile'],[8.6,'laugh'],[9.8,'smile'],[13.0,'laugh'],[13.9,'smile'],[16.6,'normal'],[18.0,'smile'],[18.9,'normal'],[20.1,'smile'],[23.4,'normal'],[26.9,'laugh'],[28.0,'smile'],[31.4,'normal'],[32.1,'smile'],[37.4,'normal'],[38.9,'smile'],[41.0,'laugh'],[42.4,'smile'],[BYE+.4,'singOpen'],[BYE+1.3,'smile']],
-        a:[[0,'normal'],[2.0,'smile'],[4.0,'normal'],[5.4,'smile'],[8.7,'laugh'],[9.8,'smile'],[13.0,'laugh'],[13.9,'smile'],[16.4,'normal'],[19.1,'smile'],[21.0,'normal'],[22.3,'smile'],[23.4,'normal'],[26.9,'laugh'],[28.0,'smile'],[31.4,'normal'],[32.1,'smile'],[34.6,'normal'],[38.0,'smile'],[41.0,'laugh'],[42.4,'smile'],[BYE+.4,'singOpen'],[BYE+1.3,'smile']]},
-  /* 同一件事兩個人同一種符號，對準那一刻：球滾好、臉裝好、頭放上去、手裝好、完成、消失 */
-  fx:{m:[[8.6,'laugh'],[13.0,'star'],[22.4,'flower',null,3],[26.85,'star'],[32.2,'laugh'],[39.0,'flower',null,3],[41.1,'laugh'],[BYE+.45,'exclaim',[]]],a:[[8.68,'laugh'],[13.06,'star'],[22.46,'flower',null,3],[26.91,'star'],[32.26,'laugh'],[39.06,'flower',null,3],[41.18,'laugh'],[BYE+.53,'exclaim',[]]]},
+/* ===== 1 堆雪人（12-23 家長第三輪大修，約 50 秒）=====
+   雪人和 Avery 差不多高。地上的雪是聖誕期間固定在廣場的（festival_xmas.js 的「堆雪人雪地」）。所有走路都照平常走路的速度。
+   0～5 蹲下捏雪球 → 5～15 推著雪球慢慢走一圈，越滾越大 → 15～19 Avery 抱起小雪球走過來，兩人一起放到大雪球上（雪人站好了才開始裝臉，不躺著裝）
+   → 20～28 旁邊跳出兩個小籃子：各拿一顆煤炭當眼睛，市長再裝紅蘿蔔鼻子 → 29～33 各拿一根樹枝裝手，籃子跳一下不見 → 34～39 市長圍圍巾、Avery 裝釦子
+   → 39～41 兩人一起輕點雪人臉頰，雪人笑了 → 42～46 雪人搖一搖、大家一起開心 → 46～50 雪人跳一下消失，兩人揮揮手 */
+const RB=.125, RT=.090, N=[0,.03], NM=.008, HY=NM+RB*1.80+RT*.80, HB=[RB+RT+.016,.05], BYE=46.6, GAP=.064;   // HB：小雪球滾到大雪球旁邊的位置
+const MR=[-.225,.085], AR=[.225,.090], MI=[-.176,.190], AI=[.170,.195];   // R：平常站的位置、I：靠近裝臉的位置
+const BK={m:[-.320,.235],a:[.325,.235]}, BK0=19.7, BK1=33.4, S1=()=>globalThis.__xshow().show;   // 籃子：離 Avery、市長走的路遠一點；要用才跳出來，用完跳一下不見
+const snow1={ mateCam:.80, cam:1.0, seconds:50, rate:1,
+  move:{m:[[-.25,-.13,.45],{t0:5.5,t1:14.9,curve:[[-.25,-.13],[-.36,-.02],[-.50,-.03],[-.555,-.13],[-.50,-.20],[-.40,-.14],[-.30,-.03],[-(RB+GAP+.012),N[1]]],yaw:1.45},[19.5,20.4,...MR,-.15,1],
+          [23.0,24.2,...MI,1.45,1],[27.7,28.7,...MR,-.15,1],[31.0,31.9,...MR,1.15,1],[38.6,39.4,-.206,.080,1.45,1],[41.2,42.4,-.262,.105,.42,1]],
+        a:[[.25,-.13,-.45],{t0:5.5,t1:14.4,curve:[[.25,-.13],[.36,-.17],[.50,-.12],[.565,.00],[.53,.11],[HB[0]+RT+GAP,HB[1]]],yaw:-1.5},[16.7,18.3,AR[0]+.012,.055,-1.40,1],[19.5,20.4,...AR,.15,1],
+          [23.0,24.2,...AI,-1.45,1],[26.0,27.0,...AR,-1.0,1],[27.7,28.7,...AR,.15,1],[31.0,31.9,...AR,-1.15,1],[34.6,35.6,.158,.225,-1.75,1],[38.4,39.5,.190,.080,-1.45,1],[41.2,42.4,.255,.105,-.42,1]]},
+  squat:{m:[[.2,1.2,6.4,12.4],[20.5,21.2,22.1,22.9],[28.8,29.4,30.2,30.9]],a:[[.4,1.4,6.6,13.2],[14.7,15.4,15.9,17.0],[20.5,21.2,22.1,22.9],[28.8,29.4,30.2,30.9],[35.5,36.1,37.9,38.5]]},
+  lean:{m:[[4.2,5.0,14.2,14.9,.14],[17.2,17.8,19.0,19.5,.10],[24.2,24.7,27.1,27.6,.14],[32.0,32.4,33.0,33.5,.13],[35.8,36.3,37.4,37.9,.13],[39.5,39.8,40.7,41.1,.13]],
+        a:[[4.2,5.0,13.8,14.5,.14],[14.9,15.4,15.9,16.6,.12],[24.2,24.7,25.5,25.9,.14],[32.0,32.4,33.0,33.5,.13],[36.1,36.4,37.8,38.2,.13],[39.5,39.8,40.7,41.1,.14]]},
+  toe:(k,t)=>k==='a'?.026*E(17.0,17.8,t)*(1-E(18.9,19.3,t)):0,
+  hop:(k,t)=>.022*Math.abs(sin((t-43.0)*6.6))*E(43.0,43.2,t)*(1-E(44.6,44.9,t)),
+  nod:{m:[[15.1,15.35,15.45,15.7,.12]],a:[[27.3,27.55,27.65,27.95,.12]]},
+  face:{m:[[0,'normal'],[1.6,'smile'],[4.0,'normal'],[5.4,'smile'],[9.6,'laugh'],[10.9,'smile'],[15.0,'laugh'],[16.0,'smile'],[17.4,'normal'],[19.1,'laugh'],[20.2,'smile'],[24.4,'normal'],[25.4,'smile'],[26.6,'normal'],[27.5,'smile'],[32.2,'normal'],[33.0,'smile'],[35.8,'normal'],[37.6,'smile'],[40.2,'singOpen'],[41.4,'smile'],[43.0,'laugh'],[44.9,'smile'],[47.5,'smile']],
+        a:[[0,'normal'],[2.0,'smile'],[4.0,'normal'],[5.4,'smile'],[9.7,'laugh'],[10.9,'smile'],[15.0,'laugh'],[16.0,'normal'],[19.1,'laugh'],[20.2,'smile'],[24.4,'normal'],[25.4,'smile'],[32.2,'normal'],[33.0,'smile'],[36.2,'normal'],[38.0,'smile'],[40.2,'singOpen'],[41.4,'smile'],[43.0,'laugh'],[44.9,'smile'],[47.5,'smile']]},
+  /* 同一件事兩個人同一種符號，對準那一刻：雪球滾好、頭放上去、臉裝好、手裝好、雪人笑了、一起開心 */
+  fx:{m:[[9.7,'laugh'],[14.95,'snow',null,3],[19.05,'star'],[27.5,'flower',null,3],[32.95,'laugh'],[40.2,'snow',null,3],[43.2,'laugh'],[BYE+.5,'snow',null,3]],a:[[9.78,'laugh'],[14.95,'snow',null,3],[19.05,'star'],[27.5,'flower',null,3],[33.0,'laugh'],[40.2,'snow',null,3],[43.28,'laugh'],[BYE+.5,'snow',null,3]]},
   /* 雪球大小、位置 */
-  rad:(k,t)=>k==='m'?.018+.028*E(.8,4.2,t)+(RB-.046)*E(5.9,12.4,t):.016+.024*E(1.0,4.2,t)+(RT-.040)*E(5.9,12.4,t),
+  rad:(k,t)=>k==='m'?.018+.028*E(.8,4.2,t)+(RB-.046)*E(5.5,14.4,t):.016+.024*E(1.0,4.2,t)+(RT-.040)*E(5.5,13.8,t),
   bodyC:()=>S1().V(N[0],NM+RB*.92,N[1]),
   head(H,t){ return H.V(N[0],HY,N[1]); },
   ball(H,k,t){ const L=snow1, r=L.rad(k,t), hand=()=>H.palms(k), push=(tt)=>{ const q=H.pos(k,tt); return H.V(q.x+sin(q.yaw)*(r+GAP),NM+r*.92,q.z+cos(q.yaw)*(r+GAP)); };
-    if(t<12.6) return H.track([[0,0,hand],[4.3,5.1,()=>push(t)]],t).p; if(k==='m') return L.bodyC();
-    return H.track([[0,0,()=>H.V(HB[0],NM+RT*.94,HB[1])],[23.5,24.8,()=>H.V(HB[0],HY+.030,HB[1])],[24.9,26.4,()=>H.V(N[0],HY+.030,N[1])],[26.45,26.85,()=>L.head(H,t)]],t).p; },
+    const mine=H.track([[0,0,hand],[4.3,5.1,()=>push(t)]],t).p; if(k==='m') return t<14.9?mine:mine.lerp(L.bodyC(),E(14.9,15.3,t)); if(t<14.4) return mine;
+    /* 小雪球：在旁邊停好 → 兩手從下面抱起來 → 走過去 → 市長扶著，一起放上去 */
+    return H.track([[0,0,()=>mine],[14.4,14.8,()=>H.V(HB[0],NM+RT*.94,HB[1])],[15.8,17.1,()=>H.V(HB[0]-.004,HY+.034,HB[1])],[17.1,18.4,()=>H.V(N[0],HY+.036,N[1])],[18.55,19.0,()=>L.head(H,t)]],t).p; },
   /* 手扶在球靠自己這一側：dn＝扶高一點或托低一點 */
-  on:(k,i,dn)=>t=>{ const H=S1(), c=snow1.ball(H,k==='m'&&t>13?'a':k,t), r=snow1.rad(k==='m'&&t>13?'a':k,t), q=H.pos(k), d=H.V(q.x-c.x,0,q.z-c.z).normalize(), s=i?-1:1; return c.clone().addScaledVector(d,.66*r).add(H.V(s*.60*r*cos(q.yaw),dn*r,-s*.60*r*sin(q.yaw))); },
+  on:(k,i,dn,w='')=>t=>{ const H=S1(), b=w||k, c=snow1.ball(H,b,t), r=snow1.rad(b,t), q=H.pos(k), d=H.V(q.x-c.x,0,q.z-c.z).normalize(), s=i?-1:1; return c.clone().addScaledVector(d,.70*r).add(H.V(s*.60*r*cos(q.yaw),dn*r,-s*.60*r*sin(q.yaw))); },
   /* 籃子裡的東西 */
   inB:(k,x,z,y=.050)=>()=>S1().V(BK[k][0]+x,NM+y,BK[k][1]+z),
   faceP:(ax,ay,d=0)=>S1().V(sin(ax)*cos(ay)*(RT+d),sin(ay)*.96*(RT+d),cos(ax)*cos(ay)*(RT+d)),
   item(t,list){ return S1().track(list,t).p; },
   twigAt:(H,s)=>H.V(N[0]+s*RB*.86,NM+RB*1.32,N[1]+.004),
   btnAt:n=>S1().V(0,NM+RB*.92+sin(n?.02:.36)*RB*.94,N[1]+cos(n?.02:.36)*RB),
-  look:{m:[[0,'mate'],[1.2,t=>L1('m',t)],[2.8,'mate'],[3.8,t=>L1('m',t)],[8.4,'mate'],[9.6,t=>L1('m',t)],[12.8,'mate'],[15.4,t=>L1('a',t)],[16.4,()=>S1().palm('m',1)],[17.2,t=>L1('a',t)],[18.0,'mate'],[18.7,()=>S1().palm('m',1)],[19.6,t=>L1('a',t)],[20.2,'mate'],[21.0,t=>L1('a',t)],[22.3,'mate'],[23.6,t=>L1('a',t)],[27.0,'mate'],[28.6,()=>S1().V(BK.m[0],.05,BK.m[1])],[29.6,'mate'],[30.8,()=>snow1.twigAt(S1(),-1)],[32.1,'mate'],[34.2,()=>S1().palms('m')],[35.4,'mate'],[37.2,()=>S1().V(0,HY-.06,N[1])],[38.9,'mate'],[40.4,()=>S1().V(0,HY,N[1])],[41.0,'mate'],[42.6,()=>S1().V(0,HY,N[1])],[BYE+1.1,'mate'],[46.0,'cam']],
-        a:[[0,'mate'],[1.5,t=>L1('a',t)],[3.0,'mate'],[4.0,t=>L1('a',t)],[8.5,'mate'],[9.8,t=>L1('a',t)],[12.8,'mate'],[14.4,t=>L1('a',t)],[16.2,()=>S1().palm('a',0)],[17.2,t=>L1('a',t)],[18.1,'mate'],[19.4,t=>L1('a',t)],[20.2,'mate'],[21.0,t=>L1('a',t)],[22.4,'mate'],[23.6,t=>L1('a',t)],[27.0,'mate'],[28.6,()=>S1().V(BK.a[0],.05,BK.a[1])],[29.6,'mate'],[30.8,()=>snow1.twigAt(S1(),1)],[32.1,'mate'],[34.2,()=>S1().palm('a',0)],[35.4,()=>snow1.btnAt(0)],[36.4,()=>S1().palm('a',0)],[37.2,()=>snow1.btnAt(1)],[38.2,'mate'],[40.4,()=>S1().V(0,HY,N[1])],[41.0,'mate'],[42.6,()=>S1().V(0,HY,N[1])],[BYE+1.1,'mate'],[46.0,'cam']]},
+  look:{m:[[0,'mate'],[1.2,t=>L1('m',t)],[2.8,'mate'],[3.8,t=>L1('m',t)],[9.4,'mate'],[10.8,t=>L1('m',t)],[14.8,'mate'],[16.0,t=>L1('a',t)],[19.2,'mate'],[20.7,()=>S1().V(BK.m[0],.05,BK.m[1])],[22.6,()=>S1().palm('m',0)],[24.0,()=>FC()],[27.4,'mate'],[28.9,()=>S1().V(BK.m[0],.05,BK.m[1])],[30.8,'mate'],[32.0,()=>snow1.twigAt(S1(),-1)],[33.1,'mate'],[34.3,()=>S1().palms('m')],[35.8,()=>S1().V(0,HY-.06,N[1])],[38.2,'mate'],[39.3,()=>FC()],[41.4,'mate'],[42.6,()=>FC()],[43.2,'mate'],[45.2,()=>FC()],[BYE+1.3,'mate'],[49.0,'cam']],
+        a:[[0,'mate'],[1.5,t=>L1('a',t)],[3.0,'mate'],[4.0,t=>L1('a',t)],[9.5,'mate'],[10.9,t=>L1('a',t)],[14.6,'mate'],[15.4,t=>L1('a',t)],[19.2,'mate'],[20.7,()=>S1().V(BK.a[0],.05,BK.a[1])],[22.6,()=>S1().palm('a',1)],[24.0,()=>FC()],[26.0,'mate'],[28.9,()=>S1().V(BK.a[0],.05,BK.a[1])],[30.8,'mate'],[32.0,()=>snow1.twigAt(S1(),1)],[33.1,'mate'],[34.6,()=>S1().palm('a',1)],[35.8,()=>snow1.btnAt(0)],[37.0,()=>snow1.btnAt(1)],[38.2,'mate'],[39.3,()=>FC()],[41.4,'mate'],[42.6,()=>FC()],[43.2,'mate'],[45.2,()=>FC()],[BYE+1.3,'mate'],[49.0,'cam']]},
   get hands(){ if(this._h) return this._h; const L=this, on=L.on;
     const pack=(s,k)=>t=>{ const h=S1(), r=L.rad(k,t); return h.front(k,s*(r*.8+.012*Math.abs(sin(t*7)))/(k==='m'?.56:.448),(k==='m'?.31:.33)+s*.012*sin(t*7),k==='m'?.17:.16); };
-    const at=(f,x=0,y=0,z=0)=>t=>f(t).clone().add(S1().V(x,y,z)), HC=t=>L.ball(S1(),'a',t), eye=s=>t=>HC(t).add(L.faceP(s*.40,.17,.022)), nose=t=>HC(t).add(L.faceP(0,.02,.050)), draw=s=>t=>{ const a=s*.34*(1-E(21.0,22.2,t))+s*.03; return HC(t).add(L.faceP(a,-.345+.0082*(a/.085)**2,.016)); };
-    const tw=s=>t=>L.twigAt(S1(),s).add(S1().V(s*.040,.018,-.012)), scarf=i=>t=>L.scarfEnd(S1(),t,i);
+    const at=(f,x=0,y=0,z=0)=>t=>f(t).clone().add(S1().V(x,y,z)), eye=s=>()=>FC().add(L.faceP(s*.40,.17,.022)), nose=()=>FC().add(L.faceP(-.10,.02,.052)), cheek=s=>t=>FC().add(L.faceP(s*(.80-.03*E(40.0,40.15,t)),-.20,.012+.030*(1-E(39.8,40.1,t)))), scarf=i=>t=>L.scarfEnd(S1(),t,i), tw=s=>()=>L.twigAt(S1(),s).add(S1().V(s*.040,.016,.006));
     return this._h={
-      m:[[[.4,1.2,pack(1,'m')],[4.2,4.8,on('m',0,.40)],[12.9,13.4,null],[22.9,23.4,on('m',0,-.30)],[27.0,27.5,null],[31.0,31.6,tw(-1)],[32.2,32.7,null],[34.4,35.0,scarf(0)],[38.8,39.3,null],[41.3,41.7,[.20,.40,.13]],[42.7,43.2,null],[BYE+1.2,BYE+1.6,[.17,.55,.10]],[46.3,46.8,null]],
-         [[.4,1.2,pack(-1,'m')],[4.2,4.8,on('m',1,.40)],[12.9,13.4,null],[16.3,16.7,L.inB('m',-.014,.012,.056)],[17.3,17.8,eye(-1)],[18.5,18.9,L.inB('m',.0,.0,.058)],[19.5,20.0,nose],[20.6,21.0,draw(-1)],[22.3,22.8,null],[22.9,23.4,on('m',1,-.30)],[27.0,27.5,null],[28.9,29.3,L.inB('m',.012,-.012,.062)],[29.6,30.0,[-.09,.36,.17]],[31.0,31.5,at(tw(-1),-.030,.0,-.004)],[32.2,32.7,null],[34.4,35.0,scarf(1)],[38.8,39.3,null]]],
-      a:[[[.6,1.4,pack(1,'a')],[4.2,4.8,on('a',0,.40)],[12.9,13.4,null],[16.1,16.5,L.inB('a',-.012,.004,.056)],[17.0,17.5,eye(1)],[18.0,18.5,null],[20.5,21.0,draw(1)],[22.3,22.8,null],[22.9,23.4,on('a',0,-.42)],[27.0,27.5,null],[28.9,29.3,L.inB('a',-.010,-.012,.062)],[29.6,30.0,[.09,.36,.17]],[31.0,31.5,at(tw(1),.022,-.004,-.004)],[32.2,32.7,null],[34.5,34.9,L.inB('a',-.012,-.006,.054)],[35.2,35.5,[.030,.36,.165]],[36.1,36.5,L.inB('a',.010,-.006,.054)],[36.8,37.1,[.030,.36,.165]],[37.7,38.2,null]],
-         [[.6,1.4,pack(-1,'a')],[4.2,4.8,on('a',1,.40)],[12.9,13.4,null],[22.9,23.4,on('a',1,-.42)],[27.0,27.5,null],[31.0,31.6,tw(1)],[32.2,32.7,null],[35.2,35.5,[-.030,.36,.165]],[35.7,36.1,at(()=>L.btnAt(0),.016,.004,.020)],[36.5,36.9,[-.030,.36,.165]],[37.2,37.6,at(()=>L.btnAt(1),.016,.004,.020)],[38.0,38.5,null],[41.3,41.7,[-.20,.42,.13]],[42.7,43.2,null],[BYE+1.2,BYE+1.6,[-.17,.55,.10]],[46.3,46.8,null]]] }; },
-  scarfEnd(H,t,i){ const u=E(37.2,38.7,t), g=E(34.9,35.5,t), hold=H.front('m',i?-.10:.10,.38,.17), bk=H.V(BK.m[0]+(i?-.030:.030),NM+.058,BK.m[1]), wrap=H.V(N[0]+(i?-.092:-.052),HY-RT*.78,N[1]+(i?.040:-.062)); return bk.lerp(hold,g).lerp(wrap,u); },
+      m:[[[.4,1.2,pack(1,'m')],[4.2,4.8,on('m',0,.40)],[14.7,15.3,null],[17.4,17.9,on('m',0,.10,'a')],[19.05,19.5,null],[21.2,21.7,L.inB('m',.012,.010,.058)],[22.3,22.8,[.07,.37,.165]],[24.4,24.9,eye(-1)],[25.4,25.8,[.03,.385,.170]],[26.3,26.9,nose],[27.4,27.9,null],[29.4,29.8,L.inB('m',.012,-.012,.062)],[30.5,31.0,[.09,.36,.17]],[32.0,32.5,tw(-1)],[33.2,33.6,null],[33.9,34.4,scarf(0)],[37.7,38.2,null],[39.5,39.95,cheek(-1)],[40.8,41.2,null]],
+         [[.4,1.2,pack(-1,'m')],[4.2,4.8,on('m',1,.40)],[14.7,15.3,null],[17.4,17.9,on('m',1,.10,'a')],[19.05,19.5,null],[21.2,21.7,L.inB('m',-.012,.006,.058)],[22.3,22.8,[-.07,.37,.165]],[25.4,25.8,[-.015,.375,.170]],[26.1,26.5,null],[33.9,34.4,scarf(1)],[37.7,38.2,null],[BYE+1.0,BYE+1.4,t=>S1().front('m',-.225+.035*sin(t*11),.55,.10)],[49.0,49.6,null]]],
+      a:[[[.6,1.4,pack(1,'a')],[4.2,4.8,on('a',0,.40)],[14.3,14.6,null],[15.2,15.7,on('a',0,-.40)],[19.05,19.5,null],[35.2,35.6,[.035,.36,.165]],[37.9,38.3,null],[39.5,39.95,cheek(1)],[40.8,41.2,null],[BYE+1.0,BYE+1.4,t=>S1().front('a',.225+.035*sin(t*11+1),.55,.10)],[49.0,49.6,null]],
+         [[.6,1.4,pack(-1,'a')],[4.2,4.8,on('a',1,.40)],[14.3,14.6,null],[15.2,15.7,on('a',1,-.40)],[19.05,19.5,null],[21.2,21.7,L.inB('a',-.010,.004,.056)],[22.3,22.8,[-.07,.38,.160]],[24.4,24.9,eye(1)],[25.5,26.0,null],[29.4,29.8,L.inB('a',-.010,-.012,.062)],[30.5,31.0,[-.09,.36,.17]],[32.0,32.5,tw(1)],[33.2,33.6,null],[34.3,34.8,[-.035,.37,.165]],[36.0,36.4,at(()=>L.btnAt(0),.016,.004,.020)],[36.7,37.0,[-.030,.36,.170]],[37.2,37.6,at(()=>L.btnAt(1),.016,.004,.020)],[37.9,38.3,null]]] }; },
+  scarfEnd(H,t,i){ const u=E(35.8,37.4,t), hold=H.front('m',i?-.10:.10,.39,.17), wrap=H.V(N[0]+(i?-.092:-.052),HY-RT*.78,N[1]+(i?.040:-.062)); return hold.lerp(wrap,u); },
   build(S,H,K){ const {group,oval,put,cyl,THREE}=K, P={}; H.lot.getObjectByName('聖誕動作雪人')?.removeFromParent();
     const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='#808080'; g.fillRect(0,0,128,128); let q=7; const rnd=()=>(q=(q*16807)%2147483647)/2147483647; for(let i=0;i<1500;i++){ const v=Math.floor(112+rnd()*36); g.fillStyle=`rgb(${v},${v},${v})`; g.beginPath(); g.arc(rnd()*128,rnd()*128,.6+rnd()*1.1,0,7); g.fill(); } const bt=new THREE.CanvasTexture(c); bt.wrapS=bt.wrapT=THREE.RepeatWrapping; bt.repeat.set(3,2);
     const snow=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xdfeaf7,emissiveIntensity:.20,roughness:.92,bumpMap:bt,bumpScale:.5}), ink=new THREE.MeshStandardMaterial({color:0x1d1f27,roughness:.22}), shine=new THREE.MeshBasicMaterial({color:0xffffff}), sph=new THREE.SphereGeometry(1,56,40), k=RT/.064;
@@ -71,29 +73,31 @@ const snow1={ mateCam:.80, cam:1.0, seconds:47, rate:.86,
     P.NS=NS;
     /* 兩個小藤籃：東西一開始就在裡面，看得到 */
     P.bk=['m','a'].map(k=>{ const G=group(S,BK[k][0],NM*.6,BK[k][1]), mat=new THREE.MeshStandardMaterial({color:0xc08a52,roughness:.9,side:THREE.DoubleSide}); const w=put(G,new THREE.LatheGeometry([[0,.002],[.036,.002],[.042,.014],[.046,.030],[.050,.042]].map(p=>new THREE.Vector2(...p)),28),mat); for(const [y,r,c2] of [[.012,.0415,0xa8743f],[.026,.0450,0xa8743f],[.042,.0500,0xd9a566]]){ const o=put(G,new THREE.TorusGeometry(r,.0038,8,30),c2,0,y,0); o.rotation.x=PI/2; } cyl(G,0xf3e3c8,0,.024,0,.041,.004); return G; });
-    P.puff=K.puff(S,12,(G,i)=>oval(G,snow,0,0,0,.006+.002*(i%3))); P.puff2=K.puff(S,26,(G,i)=>oval(G,snow,0,0,0,.010+.004*(i%3))); P.fl=K.puff(S,16,(G,i)=>K.flake(G,.04+.02*((i*.37)%1))); return P; },
-  props(t,H,K,P){ const L=this, V=H.V, hc=L.ball(H,'a',t), placed=t>12.6;
-    for(const k of ['m','a']){ const g=k==='m'?P.big:P.top, r=L.rad(k,t), c=k==='a'?hc:L.ball(H,k,t); if(!c) continue; g.position.copy(c); g.b.scale.set(r,r*(k==='m'?.92:.94),r); const q=H.pos(k); if(t>5.5&&!placed){ g.b.rotation.order='YXZ'; g.b.rotation.y=q.yaw; g.b.rotation.x=q.len/Math.max(.05,r); g.b.scale.set(r,r*.95,r); } else if(placed) g.b.rotation.set(0,0,0); }
-    /* 眼睛、鼻子、嘴巴：籃子 → 手上 → 按上去 */
-    P.eye.forEach((o,i)=>{ const s=o.s, a=i?16.7:16.5, b=i?17.8:17.5, k=i?'m':'a'; o.position.copy(L.item(t,[[0,0,L.inB(k,i?-.020:-.002,i?.022:.004,i?.052:.036)],[a-.12,a+.05,()=>H.palm(k,i?1:0).add(V(-.010,-.004,.0))],[b-.05,b+.15,()=>hc.clone().add(L.faceP(s*.40,.17,-.0012*1.4))]])); o.rotation.set(t>b?-.17:-1.1,t>b?s*.40:0,0,'YXZ'); });
-    P.carrot.position.copy(L.item(t,[[0,0,L.inB('m',.0,.0,.052)],[18.8,18.95,()=>H.palm('m',1).add(V(.0,.006,.006))],[19.9,20.12,()=>hc.clone().add(L.faceP(0,.02,-.002))]])); { const u=E(18.95,19.6,t); P.carrot.rotation.set(-1.0*(1-u),.5*(1-u),0); }
-    { const u=E(21.0,22.2,t); P.mouth.forEach((o,i)=>{ o.visible=u>.01; if(i<2) o.geometry.setDrawRange(0,Math.ceil(u*24)*48); }); }
+    P.puff=K.puff(S,12,(G,i)=>oval(G,snow,0,0,0,.006+.002*(i%3))); P.cheek=[-1,1].map(q=>{ const v=snow1.faceP(q*.60,-.17,.0002), o=oval(P.top,new THREE.MeshStandardMaterial({color:0xffb3c0,roughness:.9}),v.x,v.y,v.z,.0145,.0095,.0030); o.rotation.y=q*.60; o.s0=o.scale.clone(); o.castShadow=false; return o; }); P.fl=K.puff(S,10,(G,i)=>K.flake(G,.034+.014*((i*.37)%1))); return P; },
+  props(t,H,K,P){ const L=this, V=H.V, hc=L.ball(H,'a',t);
+    for(const k of ['m','a']){ const g=k==='m'?P.big:P.top, r=L.rad(k,t), c=k==='a'?hc:L.ball(H,k,t); if(!c) continue; const rolling=t>5.1&&t<(k==='m'?14.9:14.4), flat=k==='m'?.95-.03*E(14.9,15.3,t):.95-.01*E(14.4,14.8,t); g.position.copy(c); const q=H.pos(k); if(rolling){ g.b.rotation.order='YXZ'; g.b.rotation.y=q.yaw; g.b.rotation.x=q.len/Math.max(.05,r); g.b.scale.set(r,r*.97,r); } else { if(t>=14.4) g.b.rotation.set(0,0,0); g.b.scale.set(r,r*flat,r); } }
+    /* 籃子跳出來、跳走；裡面的東西跟著一起跳 */
+    const bk=K.pop(t,BK0,BK1); P.bk.forEach(g=>{ g.visible=bk.on; g.scale.setScalar(bk.s); g.position.y=NM*.6+bk.y; }); const inBk=(o,pick)=>{ o.visible=t>BK0; const f=t<pick; o.scale.setScalar(f?bk.s:1); if(f) o.position.y+=bk.y; };
+    /* 眼睛（兩人同時）、鼻子：雪人站好了才裝 */
+    P.eye.forEach((o,i)=>{ const s=o.s, k=i?'m':'a'; o.position.copy(L.item(t,[[0,0,L.inB(k,i?.010:-.010,.004,.046)],[21.62,21.78,()=>H.palm(k,i?0:1).add(V(0,-.004,.004))],[24.85,25.02,()=>hc.clone().add(L.faceP(s*.40,.17,-.0017))]])); o.rotation.set(t>24.9?-.17:-1.1,t>24.9?s*.40:0,0,'YXZ'); inBk(o,21.6); });
+    P.carrot.position.copy(L.item(t,[[0,0,L.inB('m',-.012,.0,.052)],[21.62,21.78,()=>H.palm('m',1).add(V(.0,.006,.006))],[25.75,25.95,()=>H.palm('m',0).add(V(.010,.004,.006))],[26.85,27.05,()=>hc.clone().add(L.faceP(0,.02,-.002))]])); { const u=E(25.9,26.8,t); P.carrot.rotation.set(-1.0*(1-u),.5*(1-u),0); inBk(P.carrot,21.6); }
     /* 樹枝手 */
-    P.twig.forEach((g,i)=>{ const s=i?1:-1, k=i?'a':'m', h=i?0:1, at=L.twigAt(H,s), u=E(31.45,31.75,t), up=E(29.2,29.7,t); g.position.copy(L.item(t,[[0,0,L.inB(k,i?-.010:.012,-.018,.022)],[29.15,29.3,()=>H.palm(k,h).add(V(-s*.020,-.010,0))],[31.45,31.75,()=>at]])); g.rotation.z=(s*.95*(1-up)+s*.35*up)*(1-u)+s*.10*Math.sin((t-31.75)*9)*Math.exp(-max(0,t-31.75)*3)*(t>31.75?1:0); });
-    /* 釦子 */
-    P.btn.forEach((o,i)=>{ const a=i?36.5:34.9, b=i?36.9:35.45, d=i?37.6:36.1; o.position.copy(L.item(t,[[0,0,L.inB('a',i?.010:-.012,-.010,.034)],[a-.1,a+.05,()=>H.palm('a',0).add(V(-.008,0,0))],[b-.08,b+.12,()=>H.palm('a',1).add(V(-.008,0,0))],[d-.05,d+.15,()=>L.btnAt(i)]])); o.rotation.x=t>d?-(i?.02:.36):-1.1; });
-    /* 圍巾：摺好放在籃子邊 → 兩手拉開 → 繞一圈 */
-    { const u=E(37.2,38.9,t), un=E(34.9,35.7,t), h0=H.palm('m',0), h1=H.palm('m',1), fwd=V(sin(H.pos('m').yaw),0,cos(H.pos('m').yaw)), ny=HY-RT*.735, R=.080, pts=[], NS=P.NS;
-      const loop=q=>{ if(q<.70){ const a=-.55+q/.70*2*PI; return [V(N[0]+R*sin(a),ny+.005*cos(a*2),N[1]+R*cos(a)),V(sin(a),0,cos(a))]; } const v=(q-.70)/.30, a=-.55, r=R+.030*Math.min(1,v*2.2)+.012*v; return [V(N[0]+R*sin(a)-.010*v,ny+.005-.108*v,N[1]+r*cos(a)+.016*Math.sin(PI*Math.min(1,v))),V(sin(a)*.4,.18,cos(a))]; };
-      const fold=q=>{ const n=6, f=q*n, i=Math.floor(Math.min(f,n-.001)), x=f-i, z=i%2?1-x:x; return [V(BK.m[0]-.034+.068*z,NM+.046+.0085*(i+x*.5)/1.6,BK.m[1]+.020),V(0,1,0)]; };
-      for(let i=0;i<=NS;i++){ const q=i/NS, A=loop(q), F=fold(q), hp=h1.clone().lerp(h0,q).add(V(0,-.070*sin(PI*q)+.004,0)).addScaledVector(fwd,.014), w=E(q*.45,.55+q*.45,u); const p=F[0].lerp(hp,un), n=F[1].lerp(fwd,un); pts.push([p.lerp(A[0],w),n.lerp(A[1],w).normalize()]); }
-      P.setScarf(pts,.0165,.0062); [[0,1],[NS,NS-1]].forEach(([a,b],i)=>{ const G=P.fr[i], p=pts[a][0], d=p.clone().sub(pts[b][0]).normalize(); G.position.copy(p); G.quaternion.setFromUnitVectors(V(0,-1,0),d); G.visible=un>.6; }); P.fr[0].visible=un>.6&&u<.6; }
-    /* 最後：雪人蹲一下、跳起來、變成雪花不見（和其他道具一樣用跳的） */
-    const sq=E(BYE-.45,BYE-.12,t)*(1-E(BYE-.12,BYE+.05,t)), u=Math.min(1,max(0,(t-BYE)/.55)), jy=.20*u*(1.6-u)*(t>BYE?1:0), z=1-E(BYE+.28,BYE+.58,t), wig=.05*sin((t-41)*6.6)*E(41,41.3,t)*(1-E(42.1,42.5,t)); P.all.visible=z>.01; P.all.scale.set(z*(1+.10*sq),z*(1-.16*sq),z*(1+.10*sq)); P.all.rotation.z=wig*.6; P.all.position.set(N[0]*(1-z),jy+.22*(1-z),N[1]*(1-P.all.scale.z));
-    P.bk.forEach((g,i)=>{ const a=E(.05,.45,t), b=E(BYE+.28,BYE+.58,t); g.visible=b<.99; g.scale.setScalar((1-b)+1e-4); g.position.y=NM*.6+.06*sin(PI*E(BYE,BYE+.58,t)); });
-    P.puff.at(t-26.8,V(N[0],HY-RT*.7,N[1]),{v:.20,g:.5,life:.8}); P.puff2.at(t-BYE-.36,V(N[0],.30,N[1]),{v:.42,g:.8,life:1.1,up:.10}); P.fl.at(t-BYE-.36,V(N[0],.38,N[1]),{v:.7,g:.06,life:2.6,up:.35,drag:2.1,sway:.02}); }
+    P.twig.forEach((g,i)=>{ const s=i?1:-1, k=i?'a':'m', h=i?1:0, at=L.twigAt(H,s), u=E(32.45,32.75,t), up=E(29.9,30.6,t); g.position.copy(L.item(t,[[0,0,L.inB(k,i?-.010:.012,-.018,.022)],[29.75,29.9,()=>H.palm(k,h).add(V(-s*.012,-.008,0))],[32.45,32.75,()=>at]])); g.rotation.z=(s*.95*(1-up)+s*.35*up)*(1-u)+s*.10*Math.sin((t-32.75)*9)*Math.exp(-max(0,t-32.75)*3)*(t>32.75?1:0); inBk(g,29.75); });
+    /* 釦子：在 Avery 手上跳出來，一顆一顆按上去 */
+    P.btn.forEach((o,i)=>{ const pz=K.pop(t,34.9,999), list=i?[[0,0,()=>H.palm('a',0).add(V(0,.006,0))],[36.9,37.05,()=>H.palm('a',1).add(V(-.006,.002,0))],[37.55,37.72,()=>L.btnAt(1)]]:[[0,0,()=>H.palm('a',1).add(V(0,.006,0))],[36.35,36.52,()=>L.btnAt(0)]], d=i?37.55:36.35; o.visible=pz.on; if(!pz.on) return; o.position.copy(L.item(t,list)); o.scale.setScalar(pz.s); o.position.y+=pz.y*.5; o.rotation.x=t>d?-(i?.02:.36):-1.1; });
+    /* 圍巾：在市長兩手中間跳出來 → 繞一圈 */
+    { const u=E(35.8,37.6,t), pz=K.pop(t,34.3,999), h0=H.palm('m',0), h1=H.palm('m',1), md=h0.clone().lerp(h1,.5), fwd=V(sin(H.pos('m').yaw),0,cos(H.pos('m').yaw)), ny=HY-RT*.735, R=.080, pts=[], NS=P.NS; P.scarf.visible=pz.on; P.fr.forEach(g=>g.visible=false);
+      if(pz.on){ const loop=q=>{ if(q<.70){ const a=-.55+q/.70*2*PI; return [V(N[0]+R*sin(a),ny+.005*cos(a*2),N[1]+R*cos(a)),V(sin(a),0,cos(a))]; } const v=(q-.70)/.30, a=-.55, r=R+.030*Math.min(1,v*2.2)+.012*v; return [V(N[0]+R*sin(a)-.010*v,ny+.005-.108*v,N[1]+r*cos(a)+.016*Math.sin(PI*Math.min(1,v))),V(sin(a)*.4,.18,cos(a))]; };
+      for(let i=0;i<=NS;i++){ const q=i/NS, A=loop(q), hp=h1.clone().lerp(h0,q).add(V(0,-.070*sin(PI*q)+.004+pz.y*.6,0)).addScaledVector(fwd,.014), w=E(q*.45,.55+q*.45,u), p=md.clone().lerp(hp,min(1,pz.s)), n=fwd.clone(); pts.push([p.lerp(A[0],w),n.lerp(A[1],w).normalize()]); }
+      P.setScarf(pts,.0165*min(1,pz.s),.0062*min(1,pz.s)); if(pz.s>.9){ [[0,1],[NS,NS-1]].forEach(([a,b],i)=>{ const G=P.fr[i], p=pts[a][0], d=p.clone().sub(pts[b][0]).normalize(); G.position.copy(p); G.quaternion.setFromUnitVectors(V(0,-1,0),d); G.visible=true; }); P.fr[0].visible=u<.6; } } }
+    /* 兩人一起輕點臉頰 → 笑了、臉紅紅的 */
+    { const u=E(40.05,40.5,t), c=K.pop(t,40.1,999); P.mouth.forEach((o,i)=>{ o.visible=u>.01; if(i<2) o.geometry.setDrawRange(0,Math.ceil(u*24)*48); }); P.cheek.forEach(o=>{ o.visible=c.on; o.scale.copy(o.s0).multiplyScalar(c.s); }); }
+    /* 最後：雪人蹲一下、跳一下就不見 */
+    const sq=E(BYE-.42,BYE-.12,t)*(1-E(BYE-.12,BYE+.05,t)), u=Math.min(1,max(0,(t-BYE)/.5)), z=1-E(BYE+.22,BYE+.5,t), wig=.05*sin((t-43)*6.6)*E(43,43.3,t)*(1-E(44.6,45.0,t))+.03*Math.sin((t-40.2)*9)*E(40.1,40.3,t)*(1-E(41.0,41.5,t)); P.all.visible=z>.01; P.all.scale.set(z*(1+.10*sq),z*(1-.16*sq),z*(1+.10*sq)); P.all.rotation.z=wig*.6; P.all.position.set(N[0]*(1-z),.17*sin(PI*.62*u)*(t>BYE?1:0)+.12*(1-z),N[1]*(1-z*(1+.10*sq)));
+    P.puff.at(t-19.0,V(N[0],HY-RT*.7,N[1]),{v:.20,g:.5,life:.8}); P.fl.at(t-BYE-.32,V(N[0],.34,N[1]),{v:.42,g:.05,life:1.7,up:.22,drag:2.3,sway:.015}); }
 };
-const L1=(k,t)=>snow1.ball(S1(),k==='m'&&t>13?'a':k,t)||S1().V(0,.15,0);
+const FC=()=>snow1.head(S1());
+const L1=(k,t)=>snow1.ball(S1(),k,t)||S1().V(0,.15,0);
 
 /* ===== 2 丟雪球 ===== */
 const THROW=[ // 誰丟、出手、到達、打到哪裡（舞台座標；null＝躲開，落在後面）
@@ -107,14 +111,14 @@ const snow2={
   /* 雪球打到的那一刻（8.55、22.95 秒）身體馬上縮一下，不等表情 */
   hop:(k,t)=>{ const u=t-(k==='m'?8.52:22.92); return u>0&&u<.3?.022*sin(PI*u/.3):0; },
   mateCam:.72, cam:1.0,
-  move:{m:[[-.50,0,.20],[8.75,9.5,-.50,0,.70],[18.3,18.95,-.50,.13,1.05],[19.7,20.3,-.50,0,.70],[29.4,30.0,-.46,.03,.55],[31.0,33.6,-.165,.05,.25],[37.4,38.2,-.175,.06,.30]],
-        a:[[.50,0,-.10],[.3,.9,.50,0,-.25],[6.2,6.9,.50,0,-.80],[13.9,14.5,.50,.14,-1.15],[15.2,15.8,.50,0,-.80],[29.4,30.0,.46,.03,-.60],[31.0,33.6,.150,.05,-.25],[37.4,38.2,.160,.06,-.30]]},
+  move:{m:[[-.50,0,.20],[8.75,9.5,-.50,0,.70],[18.05,19.15,-.50,.13,1.05],[19.6,20.8,-.50,0,.70],[29.4,30.0,-.46,.03,.55],[31.0,33.6,-.165,.05,.25],[37.4,38.2,-.175,.06,.30]],
+        a:[[.50,0,-.10],[.3,.9,.50,0,-.25],[6.2,6.9,.50,0,-.80],[13.55,14.75,.50,.14,-1.15],[15.1,16.3,.50,0,-.80],[29.4,30.0,.46,.03,-.60],[31.0,33.6,.150,.05,-.25],[37.4,38.2,.160,.06,-.30]]},
   squat:{m:[[11.0,11.7,12.7,13.3],[19.9,20.5,21.4,22.0],[23.9,24.5,26.4,27.1]],a:[[.9,1.6,5.4,6.1],[15.6,16.2,17.4,18.0],[23.9,24.5,26.4,27.1]]},
   lean:{m:[[13.95,14.15,14.5,14.9,.16],[22.15,22.35,22.7,23.1,.16],[27.95,28.15,28.5,28.9,.16],[18.7,18.95,19.4,19.8,-.12],[9.9,10.2,10.5,10.8,.08],[34.9,35.3,36.3,36.8,.05]],a:[[7.75,7.95,8.3,8.7,.16],[18.35,18.55,18.9,19.3,.16],[27.95,28.15,28.5,28.9,.16],[14.25,14.5,15.0,15.4,-.12],[22.82,22.98,23.15,23.6,-.12],[9.3,9.7,10.5,10.9,.10],[34.3,34.8,36.3,36.8,.05]]},
   tilt:{m:[[18.6,18.95,19.5,19.9,-.16]],a:[[14.2,14.55,15.1,15.5,.16]]},
   face:{m:[[0,'normal'],[2.2,'smile'],[4.4,'normal'],[8.5,'normal'],[9.75,'laugh'],[10.9,'smile'],[13.9,'normal'],[14.6,'smile'],[18.9,'smile'],[20.0,'laugh'],[21.2,'smile'],[22.2,'normal'],[23.2,'laugh'],[24.6,'smile'],[25.4,'talk'],[26.4,'smile'],[28.0,'normal'],[28.75,'singOpen'],[30.0,'smile'],[34.6,'smile'],[35.6,'smile'],[37.8,'laugh'],[39.1,'smile']],
         a:[[0,'normal'],[1.2,'smile'],[3.0,'normal'],[4.6,'smile'],[7.6,'normal'],[8.9,'laugh'],[10.8,'smile'],[14.0,'normal'],[15.1,'laugh'],[16.2,'smile'],[18.3,'normal'],[19.3,'laugh'],[21,'smile'],[22.9,'normal'],[24.15,'laugh'],[24.6,'smile'],[28.0,'normal'],[28.75,'singOpen'],[30.0,'smile'],[35.8,'smile'],[36.8,'smile'],[37.8,'laugh'],[39.1,'smile']]},
-  fx:{m:[[8.49,'startle',[]],[9.85,'laugh'],[14.95,'laugh'],[19.35,'laugh'],[24.25,'laugh'],[26.4,'star'],[28.75,'flower',null,3],[33.4,'flower',null,3],[38.0,'laugh']],a:[[9.91,'laugh'],[15.07,'laugh'],[19.47,'laugh'],[22.89,'startle',[]],[24.31,'laugh'],[26.52,'star'],[28.87,'flower',null,3],[33.52,'flower',null,3],[38.12,'laugh']]},
+  fx:{m:[[8.49,'startle',[]],[9.85,'laugh'],[14.95,'laugh'],[19.35,'laugh'],[24.25,'laugh'],[6.8,'snow',null,3],[12.9,'snow',null,3],[26.4,'star'],[28.75,'snow',null,3],[33.4,'snow',null,3],[38.0,'laugh']],a:[[9.91,'laugh'],[15.07,'laugh'],[19.47,'laugh'],[22.89,'startle',[]],[24.31,'laugh'],[6.86,'snow',null,3],[12.96,'snow',null,3],[26.46,'star'],[28.81,'snow',null,3],[33.46,'snow',null,3],[38.12,'laugh']]},
   look:{m:[[0,[-.2,.7,1.6]],[3.2,[.1,.5,1.6]],[5.6,[-.6,.8,1.5]],[8.75,'mate'],[11.6,t=>H2('m')],[12.8,'mate'],[20.4,t=>H2('m')],[21.4,'mate'],[24.4,t=>H2('m')],[25.4,'mate'],[28.6,[0,.42,.02]],[30.2,t=>H2f(t)],[33.6,'mate'],[37.9,'cam']],
         a:[[0,'mate'],[2.0,t=>H2('a')],[3.0,'mate'],[16.1,t=>H2('a')],[17.4,'mate'],[24.4,t=>H2('a')],[25.8,'mate'],[28.6,[0,.42,.02]],[30.2,t=>H2f(t)],[33.6,'mate'],[37.9,'cam']]},
   hands:{ m:[[...armOf('m',0),[30.2,30.9,[.17,.45,.16]],[32.0,32.5,null],[34.0,34.6,t=>HAND2(t)],[37.5,38.0,null]],
@@ -152,14 +156,14 @@ const snow3={ mateCam:.80, cam:1.0, seconds:48, rate:.86, jupBack:46.0,
   hop:(k,t)=>.026*Math.abs(sin((t-40.2)*7))*E(40.2,40.6,t)*(1-E(42.1,42.5,t))+(k==='a'?.022*Math.abs(sin((t-22.5)*6.5))*E(22.6,22.8,t)*(1-E(23.4,23.7,t)):0),
   spin:(k,t)=>k==='a'?2*PI*E(26.4,28.6,t):0,
   toe:(k,t)=>k==='a'?.012*E(26.3,26.6,t)*(1-E(28.4,28.7,t)):0,
-  face:{m:[[0,'normal'],[.9,'smile'],[3.4,'laugh'],[5.0,'smile'],[9.7,'talk'],[10.4,'smile'],[11.8,'normal'],[14.3,'smile'],[16.9,'talk'],[17.9,'smile'],[26.8,'laugh'],[28.2,'smile'],[30.7,'singOpen'],[31.9,'smile'],[33.6,'talk'],[34.5,'smile'],[37.0,'singOpen'],[38.4,'smile'],[40.4,'laugh'],[42.2,'smile'],[CH+.6,'laugh'],[46.0,'smile']],
-        a:[[0,'normal'],[1.5,'smile'],[2.9,'normal'],[3.5,'singOpen'],[4.8,'smile'],[7.7,'talk'],[9.2,'smile'],[11.8,'normal'],[14.6,'smile'],[18.8,'talk'],[19.6,'smile'],[22.5,'singOpen'],[23.8,'smile'],[24.4,'calm'],[25.9,'smile'],[26.6,'laugh'],[28.6,'smile'],[32.4,'talk'],[33.3,'smile'],[37.2,'laugh'],[38.6,'smile'],[40.4,'laugh'],[42.2,'smile'],[CH+.6,'laugh'],[46.0,'smile']]},
+  face:{m:[[0,'normal'],[.9,'smile'],[3.4,'laugh'],[5.0,'smile'],[9.7,'talk'],[10.4,'smile'],[11.8,'normal'],[14.3,'smile'],[16.9,'talk'],[17.9,'smile'],[26.8,'laugh'],[28.2,'smile'],[30.7,'singOpen'],[31.9,'smile'],[33.6,'talk'],[34.5,'smile'],[37.0,'singOpen'],[38.1,'smile'],[38.75,'singOpen'],[39.9,'smile'],[40.4,'laugh'],[42.2,'smile'],[CH+.6,'laugh'],[46.0,'smile']],
+        a:[[0,'normal'],[1.5,'smile'],[2.9,'normal'],[3.5,'singOpen'],[4.8,'smile'],[7.7,'talk'],[9.2,'smile'],[11.8,'normal'],[14.6,'smile'],[18.8,'talk'],[19.6,'smile'],[22.5,'singOpen'],[23.8,'smile'],[24.4,'calm'],[25.9,'smile'],[26.6,'laugh'],[28.6,'smile'],[32.4,'talk'],[33.3,'smile'],[37.2,'laugh'],[38.2,'smile'],[38.8,'singOpen'],[39.9,'smile'],[40.4,'laugh'],[42.2,'smile'],[CH+.6,'laugh'],[46.0,'smile']]},
   /* 同一件事兩個人同一種符號，都對準動作的那一刻 */
-  fx:{m:[[1.0,'idea',[0,1]],[3.3,'star'],[9.9,'flower',null,3],[14.8,'star'],[18.8,'flower',null,3],[22.6,'exclaim',[]],[27.0,'laugh'],[34.0,'flower',null,3],[37.0,'exclaim',[]],[40.7,'laugh'],[CH+.6,'flower',null,3]],
-      a:[[3.36,'star'],[9.96,'flower',null,3],[14.9,'star'],[18.86,'flower',null,3],[22.5,'exclaim',[]],[27.06,'laugh'],[29.1,'idea',[0,1]],[34.06,'flower',null,3],[37.1,'exclaim',[]],[40.76,'laugh'],[CH+.66,'flower',null,3]]},
+  fx:{m:[[1.0,'idea',[0,1]],[3.3,'star'],[9.9,'flower',null,3],[14.8,'star'],[18.8,'flower',null,3],[22.6,'exclaim',[]],[27.0,'laugh'],[34.0,'flower',null,3],[36.95,'flower',null,3],[38.75,'exclaim',[]],[40.7,'laugh'],[CH+.6,'flower',null,3]],
+      a:[[3.36,'star'],[9.96,'flower',null,3],[14.9,'star'],[18.86,'flower',null,3],[22.5,'exclaim',[]],[27.06,'laugh'],[29.1,'idea',[0,1]],[34.06,'flower',null,3],[37.0,'flower',null,3],[38.8,'exclaim',[]],[40.76,'laugh'],[CH+.66,'flower',null,3]]},
   nod:{m:[[9.3,9.55,9.65,9.9,.12],[9.9,10.1,10.2,10.4,.10],[33.7,33.95,34.05,34.35,.12]],a:[[18.9,19.15,19.25,19.55,.12]]},
-  look:{m:[[0,'cam'],[1.8,'mate'],[3.0,'cam'],[4.8,'mate'],[11.0,t=>SK(t)],[12.4,'mate'],[13.1,t=>SK(t)],[14.4,'mate'],[22.4,t=>BN(t)],[23.6,'mate'],[31.0,t=>GIFT2(t)],[32.2,'mate'],[33.0,t=>GIFT2(t)],[33.7,'mate'],[35.4,t=>GIFT2(t)],[36.9,t=>JP(t)],[38.6,'mate'],[CH-.2,'cam'],[45.0,'mate']],
-        a:[[0,'mate'],[17.6,t=>GIFT(t)],[18.6,'mate'],[20.6,t=>GIFT(t)],[22.2,t=>BN(t)],[24.0,'mate'],[29.0,'cam'],[30.0,'mate'],[35.8,t=>GIFT2(t)],[36.9,t=>JP(t)],[38.6,'mate'],[CH+.3,'cam'],[45.2,'mate']]},
+  look:{m:[[0,'cam'],[1.8,'mate'],[3.0,'cam'],[4.8,'mate'],[11.0,t=>SK(t)],[12.4,'mate'],[13.1,t=>SK(t)],[14.4,'mate'],[22.4,t=>BN(t)],[23.6,'mate'],[31.0,t=>GIFT2(t)],[32.2,'mate'],[33.0,t=>GIFT2(t)],[33.7,'mate'],[35.4,t=>GIFT2(t)],[36.9,t=>JP(t)],[38.6,()=>S1().props.sur.position.clone()],[40.0,'mate'],[CH-.2,'cam'],[45.0,'mate']],
+        a:[[0,'mate'],[17.6,t=>GIFT(t)],[18.6,'mate'],[20.6,t=>GIFT(t)],[22.2,t=>BN(t)],[24.0,'mate'],[29.0,'cam'],[30.0,'mate'],[35.8,t=>GIFT2(t)],[36.9,t=>JP(t)],[38.6,()=>S1().props.sur.position.clone()],[40.1,'mate'],[CH+.3,'cam'],[45.2,'mate']]},
   hands:{m:[[[3.2,3.7,[.115,.33,.125]],[5.6,6.1,null],[14.9,15.5,gHand('m',0)],[17.0,17.4,off(GIFT,-.030,-.020,-.012)],[18.4,19.0,null],[32.5,33.1,g2('m',0)],[37.0,37.5,[.15,.42,.15]],[38.7,39.2,null],[39.8,40.3,t=>HUG('m',0,t)],[42.4,43.0,null]],
            [[3.2,3.9,[-.165,.445,.135]],[10.4,11.1,t=>off(SK,0,.105,.02)(t)],[11.5,12.0,t=>RUM(t)],[14.3,14.8,gHand('m',1)],[16.9,17.4,null],[26.6,27.0,[-.05,.42,.15]],[28.2,28.7,null],[32.9,33.4,g2('m',1)],[35.7,36.1,off(GIFT2,0,.045,0)],[37.0,37.5,[-.15,.42,.15]],[38.7,39.2,null],[CH+.6,CH+1.0,[-.17,.55,.10]],[46.1,46.6,null]]],
          a:[[[7.3,7.8,[.075,.42,.150]],[9.5,10.0,[.03,.43,.145]],[10.6,11.1,null],[18.5,19.1,gHand('a',0)],[21.9,22.4,[.13,.40,.15]],[23.2,23.8,HOLD0],[47.2,47.7,null]],
@@ -180,7 +184,12 @@ const snow3={ mateCam:.80, cam:1.0, seconds:48, rate:.86, jupBack:46.0,
       const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace; P.think=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false})); P.think.center.set(.85,.05); S.add(P.think); }
     P.jup=group(S); const c=document.createElement('canvas'); c.width=256; c.height=128; const g=c.getContext('2d'); ['#f7dcb0','#e9a567','#fbe9c8','#d98a4e','#f9dfb4','#e7b27a','#fff0d2','#dd9558','#f4cf9d'].forEach((q,i)=>{ g.fillStyle=q; g.fillRect(0,i*14.3,256,15); }); g.fillStyle='#d2603c'; g.beginPath(); g.ellipse(80,82,19,10,0,0,7); g.fill(); g.fillStyle='#eb8a5e'; g.beginPath(); g.ellipse(80,82,11,5,0,0,7); g.fill(); const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace;
     P.ball=put(P.jup,new THREE.SphereGeometry(.036,28,20),new THREE.MeshStandardMaterial({map:tx,emissiveMap:tx,emissive:0xffffff,emissiveIntensity:.55,roughness:.6})); const halo=new THREE.Mesh(new THREE.SphereGeometry(.049,20,14),new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.24,depthWrite:false})); P.jup.add(halo); P.or=Array.from({length:5},(_,i)=>K.star(P.jup,[0xffe27a,0xffffff,0xffc56b][i%3],.0062));
-    const st=(g,i)=>K.star(g,[0xffe27a,0xffffff,0xff9f6b,0xaee3ff][i%4],.009); P.s1=K.puff(S,20,st); P.s2=K.puff(S,20,st); P.s3=K.puff(S,16,st); P.s4=K.puff(S,16,st); return P; },
+    const st=(g,i)=>K.star(g,[0xffe27a,0xffffff,0xff9f6b,0xaee3ff][i%4],.009); P.s1=K.puff(S,20,st); P.s2=K.puff(S,20,st); P.s3=K.puff(S,16,st); P.s4=K.puff(S,16,st); P.s5=K.puff(S,18,st);
+    P.sur=group(S); { const sat=Math.random()<.5, c=document.createElement('canvas'); c.width=256; c.height=128; const g=c.getContext('2d'), L=sat?['#e9c98d','#f7e3b4','#dcb273','#f3d9a2','#fbeecb','#e0ba7c','#f3dba6','#d9ae70']:['#a9e6ea','#b9eef0','#9fdfe6','#c6f4f3','#aee8ec','#bdf0f1','#a2e1e8','#b4ebee']; L.forEach((q,i)=>{ g.fillStyle=q; g.fillRect(0,i*16,256,17); }); const tx=new THREE.CanvasTexture(c); tx.colorSpace=THREE.SRGBColorSpace;
+      P.surBall=put(P.sur,new THREE.SphereGeometry(.031,28,20),new THREE.MeshStandardMaterial({map:tx,emissiveMap:tx,emissive:0xffffff,emissiveIntensity:.50,roughness:.6})); const ringM=(col,o)=>new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35,side:THREE.DoubleSide,transparent:o<1,opacity:o}), R=group(P.sur);
+      if(sat){ put(R,new THREE.RingGeometry(.040,.052,56),ringM(0xf2d39a,1)); put(R,new THREE.RingGeometry(.0545,.062,56),ringM(0xd9ab6c,1)); R.rotation.set(-1.18,.22,0); } else { put(R,new THREE.TorusGeometry(.046,.0014,8,60),ringM(0xe8ffff,.95)); put(R,new THREE.TorusGeometry(.051,.0009,8,60),ringM(0xbdeff5,.85)); R.rotation.set(.15,1.05,.20); }
+      R.traverse(o=>o.castShadow=false); P.sur.name=sat?'驚喜土星':'驚喜天王星'; P.sur.visible=false; const halo=new THREE.Mesh(new THREE.SphereGeometry(.041,18,12),new THREE.MeshBasicMaterial({color:sat?0xffe2a8:0xb6f5f8,transparent:true,opacity:.22,depthWrite:false})); P.sur.add(halo); }
+    return P; },
   /* 換裝：紅外套、白毛邊、皮帶、聖誕帽、白鬍子 */
   dress(A,H,K){ const {put,oval,M,THREE}=K, {out,rigs,body}=A, kit=[], swaps=[], red=new THREE.MeshStandardMaterial({color:0xc3262b,roughness:.92,side:THREE.DoubleSide}), cream=M(0xfffaf0,.96), black=M(0x25252b,.5), gold=M(0xf2be4c,.35);
     const add=(p,geo,mat,x=0,y=0,z=0)=>{ const m=put(p,geo,mat,x,y,z); m.userData.noMerge=1; m.userData.keep=1; kit.push(m); return m; }, lathe=(p,mat,pts)=>add(p,new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(q=>new THREE.Vector2(...q))).getPoints(36),56),mat);
@@ -201,7 +210,7 @@ const snow3={ mateCam:.80, cam:1.0, seconds:48, rate:.86, jupBack:46.0,
     { const g=new THREE.SphereGeometry(1,112,72), p=g.attributes.position; for(let i=0;i<p.count;i++){ let x=p.getX(i), y=p.getY(i), z=p.getZ(i); const a=Math.atan2(x,z), w=1+.030*sin(a*11)*max(0,-y)+.018*sin(a*19+1)*max(0,-y); let X=x*.196*w, Z=.018+z*.212*w, Y=-.118+y*(y<0?.150+.045*Math.exp(-x*x*5)*max(0,z):.090); const top=-.094+1.15*X*X-.052*Math.exp(-((X/.060)**2)); if(Y>top) Y=top-(Y-top)*.10; /* 鬍子邊緣貼著臉長出來，不會翹起來擋嘴巴 */ if(Z>0){ const L=Math.hypot(X,Y,Z), k=Math.exp(-max(0,top-Y)/.026)*Math.exp(-((X/.11)**2)), n=L+(.2315-L)*k; X*=n/L; Y*=n/L; Z*=n/L; } p.setXYZ(i,X,Y,Z); } g.computeVertexNormals(); const m=new THREE.Mesh(g,cream); m.castShadow=true; b.add(m); }
     /* 12-22 家長：鼻子下面的小鬍子不要，只留下巴的大鬍子；白袖圈也不要（會跑掉） */
     if(old){ const hat=createMayorChristmasHeadwear('santa'); face.add(hat); hat.traverse(o=>{ o.userData.noMerge=1; o.userData.keep=1; }); kit.push(hat); }
-    const wear=v=>{ if(wear.on===v) return; wear.on=v; kit.forEach(m=>m.visible=v); swaps.forEach(([o,a,c])=>o.material=v?c:a); if(old) old.visible=!v; }; kit.forEach(m=>m.visible=false); wear.on=false; return wear; },
+    const wear=v=>{ if(wear.on===v) return; wear.on=v; kit.forEach(m=>m.visible=v); swaps.forEach(([o,a,c])=>o.material=v?c:a); if(old) old.visible=!v; }; kit.forEach(m=>m.visible=false); wear.on=false; softPeople(out.obj,THREE); swaps.forEach(q=>{ if(q[2]?.isMaterial) softPeople({traverse:f=>f({isMesh:true,material:q[2]})},THREE); }); return wear; },
   actor(k,t,A,H,K){ if(k!=='m') return; A.santa??=this.dress(A,H,K); A.santa(t>2.82&&t<CH); },
   actorEnd(k,A){ if(k==='m') A.santa?.(false); },
   props(t,H,K,P){ const PPm=globalThis.__xshow().PP.m, q=H.pos('m');
@@ -210,20 +219,22 @@ const snow3={ mateCam:.80, cam:1.0, seconds:48, rate:.86, jupBack:46.0,
     P.sack.visible=t>2.85&&t<CH; const back=H.S.worldToLocal(PPm.body.localToWorld(V(-.045,.235,-.185))), g=E(10.5,11.4,t); P.sack.position.copy(back).lerp(SK(t),g); P.sack.position.y+=.05*sin(PI*g); P.sack.rotation.set(0,q.yaw,.10*(1-g)); const z=E(2.85,3.1,t)*gone+1e-4; P.sack.scale.set(z*(1+.03*sin(t*9)*E(11.9,12.3,t)*(1-E(13.8,14.2,t))),z,z);
     P.strap.visible=t>3.4&&t<10.6; if(P.strap.visible){ PPm.body.updateMatrixWorld(true); const m=H.S.matrixWorld.clone().invert().multiply(PPm.body.matrixWorld); m.decompose(P.strap.position,P.strap.quaternion,P.strap.scale); }   // 揹袋子的帶子：手抓著、繞過肩膀
     const box=(b,f,t0,tl,td)=>{ b.visible=t>t0&&t<CH; b.position.copy(f(H,t)); b.position.y+=.025*E(td,td+1.1,t); b.rotation.y=.4; b.scale.setScalar(E(t0,t0+.6,t)*gone+1e-4); const o=E(tl,tl+.6,t); b.lid.position.set(-.052*o,.029+.055*sin(PI*o)-.045*E(.6,1,o),0); b.lid.rotation.z=1.9*o; };
-    box(P.gift,this.gift,14.2,21.4,23.2); box(P.gift2,this.gift2,29.5,36.0,37.0);
+    box(P.gift,this.gift,14.2,21.4,23.2); box(P.gift2,this.gift2,29.5,36.0,37.0); P.gift2.rotation.z=.16*sin(t*32)*E(37.9,38.05,t)*(1-E(38.45,38.6,t));
     /* 想像泡泡 */
     { const w=E(7.6,8.0,t)*(1-E(10.6,10.95,t)), p=H.front('a',-.02,.95,0); P.think.visible=w>.01; P.think.position.set(p.x-.05,.475+.006*sin(t*2.2),p.z-.02); P.think.scale.setScalar(.30*w*(1+.10*sin(PI*E(7.7,8.35,t)))+1e-4); }
     /* 小兔子：從盒子裡跳出來 → Avery 抱著（跟著她的身體） */
     { const B=P.bunny, a=globalThis.__xshow().PP.a, u=E(21.7,22.4,t); B.g.visible=t>21.7&&t<47.6; if(B.g.visible){ const p=BN(t); B.g.position.copy(p); const bq=a.body.getWorldQuaternion(new H.S.quaternion.constructor()).premultiply(H.S.quaternion.clone().invert()), e=E(23.0,23.8,t); B.g.quaternion.setFromAxisAngle(V(0,1,0),H.pos('a').yaw+.25).slerp(bq,e); B.g.scale.setScalar(.54*u*(1-E(47.0,47.5,t))+1e-4);
       const w=Math.abs(sin((t-22.5)*6.5))*E(22.4,22.7,t)*(1-E(23.4,23.8,t)), n=.5+.5*sin(t*2.3), hopE=E(40.3,40.6,t)*(1-E(42.2,42.6,t))*sin(t*14); B.ears.forEach(({e:ea,s})=>{ ea.rotation.set(.05*n+.25*hopE,0,s*(.10+.9*w+.10*n+.35*Math.abs(hopE))); }); B.head.rotation.set(-.10,0,.08*sin(t*1.7)); B.arms.forEach((o,i)=>{ const s=i?-1:1; o.rotation.z=s*(.2+1.1*E(22.3,22.6,t)*(1-E(23.6,24.0,t))); }); } }
-    P.jup.visible=t>36.2&&t<46.6; P.jup.position.copy(JP(t)); P.jup.scale.setScalar(E(36.2,37.2,t)*(1+.05*sin(t*3))*(1-E(46.1,46.6,t))+1e-4); P.ball.rotation.y=t*1.1; P.ball.rotation.z=.12; P.or.forEach((s,i)=>{ const a=t*2.4+i*1.2566; s.position.set(.064*cos(a),.016*sin(a*2+i),.064*sin(a)); s.rotation.y=t*3; });
+    P.jup.visible=t>36.2&&t<46.6; P.jup.position.copy(JP(t)); P.jup.scale.setScalar(E(36.2,37.2,t)*(1+.05*sin(t*3))*(1-E(46.1,46.6,t))+1e-4); P.ball.rotation.y=t*1.1; P.ball.rotation.z=.12; /* 12-23 家長：木星之外，再隨機跑出天王星或土星當驚喜：盒子抖兩下 → 跳出來 → 和木星一起在兩人頭上繞圈 → 變回來時跳一下不見 */
+      { const T1=38.55, o=P.sur, u=E(T1,T1+1.5,t), pz=K.pop(t,T1,46.2); o.visible=pz.on; if(pz.on){ const c=t*.95, A0=this.gift2(H,min(t,38.6)).add(V(0,.03,0)), home=V(.105*cos(c),.625+.022*sin(c*2),.13+.075*sin(c)); o.position.copy(A0).lerp(home,u).add(V(0,.13*sin(PI*u)+(t>46?pz.y:0),0)); o.scale.setScalar(pz.s); P.surBall.rotation.y=t*.9; } P.s5.at(t-T1,this.gift2(H,38.6).add(V(0,.04,0)),{v:.30,g:.1,life:1.2,up:.12}); }
+    P.or.forEach((s,i)=>{ const a=t*2.4+i*1.2566; s.position.set(.064*cos(a),.016*sin(a*2+i),.064*sin(a)); s.rotation.y=t*3; });
     const mid=H.front('m',0,.38,.0); P.s1.at(t-2.8,mid,{v:.42,g:.35,life:1.1}); P.s3.at(t-21.7,this.gift(H,min(t,23)).add(V(0,.03,0)),{v:.24,g:.1,life:1.1,up:.1}); P.s4.at(t-36.3,this.gift2(H,min(t,37)).add(V(0,.03,0)),{v:.24,g:.1,life:1.1,up:.1}); P.s2.at(t-CH+.02,mid,{v:.42,g:.35,life:1.1}); }
 };
 const SK=()=>globalThis.__xshow().show.V(-.355,0,.115), RUM=t=>SK().add(globalThis.__xshow().show.V(.012*sin(t*6),.135+.010*sin(t*9),.006*cos(t*7)));
 /* 小兔子的位置（腳底）：盒子裡 → 跳出來 → 抱在 Avery 胸前偏左手那邊 */
 const BN=t=>{ const {show:H,PP}=globalThis.__xshow(); const out=snow3.gift(H,min(t,23.0)).add(H.V(0,.002+.016*E(21.8,22.4,t)+.010*Math.abs(sin((t-22.5)*6.5))*E(22.4,22.6,t)*(1-E(23.0,23.3,t)),0)); const e=E(23.0,23.8,t); if(e<=0) return out; const hug=H.S.worldToLocal(PP.a.body.localToWorld(H.V(.044+.030*E(29.0,29.6,t),.288,.158))); return out.lerp(hug,e); };
 /* 小木星：從市長的盒子裡升起來，停在兩人中間上面；變回來時飛回市長胸前，變成他平常身邊那顆小木星 */
-const JP=t=>{ const H=globalThis.__xshow().show; return H.track([[0,0,()=>snow3.gift2(H,min(t,36.9)).add(H.V(0,.02,0))],[36.3,37.3,()=>H.V(-.075,.30,.27)],[37.35,38.9,()=>H.V(0,.590+.010*sin(t*2),.13)],[44.7,45.7,()=>H.V(-.05,.36,.30)],[45.75,46.5,()=>H.front('m',0,.42,.24)]],t).p; };
+const JP=t=>{ const H=globalThis.__xshow().show; return H.track([[0,0,()=>snow3.gift2(H,min(t,36.9)).add(H.V(0,.02,0))],[36.3,37.3,()=>H.V(-.075,.30,.27)],[37.35,38.9,()=>{ const c=t*.95, w=E(39.2,40.2,t); return H.V(-.105*cos(c)*w,.590+.010*sin(t*2)*(1-w)+.035*w-.022*sin(c*2)*w,.13-.075*sin(c)*w); }],[44.7,45.7,()=>H.V(-.05,.36,.30)],[45.75,46.5,()=>H.front('m',0,.42,.24)]],t).p; };
 const HUG=(k,i,t)=>{ const H=globalThis.__xshow().show, w=E(40.2,40.6,t)*(1-E(42.1,42.5,t)); return H.V(-.020+.014*sin((t-40.2)*7)*w,.208+H.def.hop(k,t),.0+.012*w); };
 
 export const PLAZA={xSnowman:snow1,xSnowball:snow2,xSanta:snow3};

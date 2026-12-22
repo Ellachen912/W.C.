@@ -47,6 +47,13 @@ export function icon(kind){
  }else if(kind==='flower'){
   for(let i=0;i<5;i++){dot(0,-30,22,'#ff82ad');g.rotate(Math.PI*.4)}
   dot(0,0,17,'#ffda5b');
+ }else if(kind==='snow'){   // 12-23 家長：雪花表情（堆雪人、丟雪球、鞦韆接雪花用）：胖胖的六角雪花，中間一張小笑臉
+  g.lineCap='round';g.lineJoin='round';
+  const arms=()=>{g.beginPath();for(let i=0;i<6;i++){g.save();g.rotate(i*Math.PI/3);g.moveTo(0,-16);g.lineTo(0,-50);g.moveTo(-12,-48);g.lineTo(0,-36);g.lineTo(12,-48);g.restore();}g.stroke();};
+  g.strokeStyle='#4fa9e6';g.lineWidth=17;arms();dot(0,0,29,'#4fa9e6');
+  g.strokeStyle='#ffffff';g.lineWidth=9;arms();dot(0,0,24.5,'#ffffff');
+  g.fillStyle='#ffb3c4';for(const x of [-15,15]){g.beginPath();g.ellipse(x,5,5,3.4,0,0,7);g.fill();}
+  dot(-8.5,-3,3.6,'#3d4a63');dot(8.5,-3,3.6,'#3d4a63');g.strokeStyle='#3d4a63';g.lineWidth=3.2;g.beginPath();g.arc(0,3,6.5,.25,Math.PI-.25);g.stroke();
  }else if(kind==='star'){
   g.beginPath();g.moveTo(0,-57);
   for(let i=0;i<4;i++){g.quadraticCurveTo(7,-7,57,0);g.rotate(Math.PI/2)}
@@ -65,7 +72,7 @@ export function reactions(head,avery){
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:kind==='flower'&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const burst=kind==='exclaim', bulb=kind==='idea';
    const small=kind==='startle';
@@ -122,12 +129,12 @@ export function reactions(head,avery){
     s.scale.setScalar(.175*(1+.1*Math.sin(5*u)));
     continue;
    }
-   if(kind==='flower'&&single===3){
+   if((kind==='flower'||kind==='snow')&&single===3){
     const positions=[[-.32,.19,.11],[.32,.31,.096],[.08,.46,.076]];
     const [x,y,size]=positions[i];
     s.position.set(x*(1+.08*u),y+.09*u,.10);
     s.material.rotation=(i-1)*.2;
-    s.scale.setScalar(size*(1+.14*Math.sin(u*15)));
+    s.scale.setScalar(size*(kind==='snow'?1.42:1)*(1+(kind==='snow'?.08:.14)*Math.sin(u*15)));if(kind==='snow')s.material.rotation=.35*Math.sin(u*3+i*2);
     continue;
    }
    s.material.rotation=side<0?Math.PI:0;

@@ -1,4 +1,4 @@
-import {swingPose,swingSnow} from './vip_xmas_swing.js?v=xmasSwing1';
+import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=x1';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
@@ -305,7 +305,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.sitK=0;
   out.anim=(dt,st)=>{
     if(!avery&&out.nyTime!=null){ const w=sstep(out.nyTime,7.84,.5)-sstep(out.nyTime,8.6,.4); if(w>.35) st={...st,wave:true}; }   // 春節發紅包最後，市長揮手（新春場景 a=7.84～8.6）
-    const swing=st.xmasSwing!=null&&st.sit&&!st.walk?swingPose(st.xmasSwing,avery):null;
+    const swing=st.xmasSwing!=null&&st.sit&&!st.walk?swingPose(st.xmasSwing,avery,st.swingKind):null;
     const chat=swing??(st.act==='chat'&&st.chatTime!=null&&!st.dogPlay&&!st.walk?dialogue(st.chatTime,avery,st.funny):null);
     if(chat)st={...st,talk:chat.say,face:chat.face,cover:false};
     
@@ -328,7 +328,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const time=Math.min(elapsed,duration);
     const proud=active&&action==='proudJoy';
     const proudWeight=action==='proudJoy'?smooth(clamp((time-.5)/.5,0,1))*(1-smooth(clamp((time-2.5)/.5,0,1))):undefined;
-    showFx(swing&&swing.flowerAge>=0&&swing.flowerAge<1.5?'flower':chat?.laugh?'laugh':proud&&time>=1&&time<2.9?'star':null,swing&&swing.flowerAge>=0&&swing.flowerAge<1.5?swing.flowerAge:chat?.laugh?chat.age:time-1,!!swing);
+    if(swing) showFx(swing.sym?.kind,swing.sym?.age||0,swing.sym&&(swing.sym.kind==='flower'||swing.sym.kind==='snow')?3:false); else showFx(chat?.laugh?'laugh':proud&&time>=1&&time<2.9?'star':null,chat?.laugh?chat.age:time-1,false);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
@@ -364,7 +364,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     tipK=climb&&!st.hopSeat?W4(.04,.14,.2,.27,mount):0;
     mountW=climb?W4(.03,.2,.85,.97,mount):0;
     if(out.sitK>0){
-      for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,-1.48,fold);
+      for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,st.deepSeat?-1.60:-1.48,fold);
       body.position.y+=.115*fold;
       for(const arm of arms) arm.rotation.x-=.35*fold;
     }
@@ -386,7 +386,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     let handWeight=k;
     const chest=avery?.45:.46;
     for(const knee of knees) knee.rotation.x=0;
-    if(out.sitK>0){ for(const knee of knees) knee.rotation.x=1.45*fold; }   // 12-18 家長：坐著時膝蓋彎下來、小腿垂下（原本腿直直伸在椅面上）
+    if(out.sitK>0){ for(const knee of knees) knee.rotation.x=(st.deepSeat?.16:1.45)*fold; if(st.deepSeat) for(const q of ankles) q.rotation.x=.38*fold;   /* 12-23 鞦韆的椅面很深，腿短：腿往前伸直、腳露在椅墊前面，小腿不會插進椅墊 */ }   // 12-18 家長：坐著時膝蓋彎下來、小腿垂下（原本腿直直伸在椅面上）
     /* 12-22 跳上高椅子前先蹲一下、手往後擺（vip_seat.js 的 hopSeat） */
     if(st.hopSeat&&mount>0&&mount<.62){ const c=(st.sit?W4(.06,.24,.28,.37,mount):0), j=W4(.30,.40,.48,.62,mount), a=.62*c; legs.forEach(l=>l.rotation.x-=a); knees.forEach(q=>q.rotation.x+=2*a); ankles.forEach(q=>q.rotation.x=-a-.22*c); body.position.y-=.203*(1-Math.cos(a)); body.rotation.x+=.22*c; arms.forEach(q=>q.rotation.x+=.75*c-1.0*j); }
     if(dress) dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:0;
@@ -724,14 +724,16 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       out.previewIdle(motionTime,w,true);
       if(w<1)relaxedMotion(motionTime,1-w,true,true);
     }else if(!motionApplied)out.applyBodyMotion();
-    const swing=st.xmasSwing!=null&&st.sit&&!st.walk?swingPose(st.xmasSwing,avery):null;
+    const swing=st.xmasSwing!=null&&st.sit&&!st.walk?swingPose(st.xmasSwing,avery,st.swingKind):null;
     if(swing){
       head.rotation.x+=swing.tilt;
+      if(swing.plain){ body.rotation.x+=swing.lean; legs.forEach((l,i)=>{ l.rotation.x-=swing.lean+.42*swing.kick[i]; knees[i].rotation.x+=.30*swing.kick[i]; }); }
       if(swing.reach>.001){
-        const shoulder=rigs[1].arm.position;
-        poseHand(rigs[1],point(shoulder.x-.035,shoulder.y+.025,shoulder.z+.19),swing.reach,true);
+        const near=swing.plain&&st.swingSide>0?0:1, shoulder=rigs[near].arm.position;
+        poseHand(rigs[near],point(shoulder.x-(near?.035:-.035),shoulder.y+.025-(swing.plain?.055:0),shoulder.z+.19),swing.reach,true);
       }
     }
+    if(avery&&(swing?.plain||out.obj.userData.swingFly))swingButterfly(out.obj,rigs[st.swingSide>0?0:1].palm,swing?.plain?st.xmasSwing:null,st.swingSide>0?1:-1);
     if(swing||out.obj.userData.xmasSwingSnow)swingSnow(out.obj,rigs[1].palm,swing,st.xmasSwing,avery);
   };
 }

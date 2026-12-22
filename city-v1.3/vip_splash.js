@@ -72,7 +72,7 @@ export function installSplash(ctx){
       if(w>.001) poseHand(r,p,w,true,V(s*.85,-.6,-.45)); });
     skirt?.drape({body,legs,knees,sit:0,t,things:go>.5?[{p:V(0,(POOL.top-POOL.ground)/2/SC,CEN+MOVE*(1-go)),r:POOL.base/SC+.004,h:RY/2}]:[]});
     /* 頭：看水、看水波、看小船 */
-    const h=head.rotation, watch=W(28.8,29.4,30.9,31.3)+W(33.6,34.2,37.0,37.6); h.set(.30*W(2.4,3.0,6.0,6.5)-.26*low-.28*boatIn-.10*near*(1-low)+.30*bw(-2.55,-2.15,-1.75,-1.15)+.16*watch-.14*W(24.5,24.8,25.6,26.0)-.10*up-.17*laugh,.34*(W(3.4,3.9,4.3,4.8)-W(4.7,5.2,5.6,6.1))+.30*watch*(t<31.3?E(28.8,31):E(33.6,38))-twist*.5+.42*shiver,.04*laugh*sin(t*12));
+    const h=head.rotation, watch=W(28.8,29.4,30.9,31.3)+W(33.6,34.2,37.0,37.6); h.set(.30*W(2.4,3.0,6.0,6.5)-.26*low-.28*boatIn-.26*near*(1-low)+.30*bw(-2.55,-2.15,-1.75,-1.15)+.16*watch-.14*W(24.5,24.8,25.6,26.0)-.10*up-.17*laugh,.34*(W(3.4,3.9,4.3,4.8)-W(4.7,5.2,5.6,6.1))+.30*watch*(t<31.3?E(28.8,31):E(33.6,38))-twist*.5+.42*shiver,.04*laugh*sin(t*12));
     for(const [at,hand,x] of TAPS) h.y+=(hand?-.10:.12)*(ease(at-.5,at-.1,t)-ease(at+.4,at+.9,t)); h.z+=.12*W(8.8,9.2,9.7,10.1)-.10*W(12.9,13.2,13.6,13.9);
     /* 水波 */
     let k=0; for(const [at,,x,z] of TAPS) for(const d of [0,.22]){ ripple(k++,x,z,(t-at-d)/1.7,.15,.8-.25*(d>0)); if(k>7) k=0; }

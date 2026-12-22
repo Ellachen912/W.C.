@@ -114,7 +114,7 @@ export function installFeed(ctx){
     out.obj.updateMatrixWorld(true);
     const p=birds.map(B=>B.g.getWorldPosition(V()).add(V(0,.02,0))), mix=t<8.6?0:t<15?.5+.32*sin((t-10.8)*PI/1.4+PI/2)*E(10.4,10.9):.5, k2=mix*E(8.6,9.5);
     const at=p[0].clone().lerp(p[1],k2); if(t>1.9&&t<GONE) setLast(at);
-    look(t<GONE?at:null,E(2.0,2.55)*(1-E(38.7,GONE)),.45,lerp(.36,.50,q)); if(t>=38.7){ head.rotation.x*=1-E(38.7,39.5); head.rotation.y*=1-E(38.7,39.5); }
+    look(t<GONE?at:null,E(2.0,2.55)*(1-E(38.7,GONE)),.45,lerp(.22,.27,q)); if(t>=38.7){ head.rotation.x*=1-E(38.7,39.5); head.rotation.y*=1-E(38.7,39.5); }
     const nk=W(8.2,8.7,9.2,9.8); head.rotation.x-=.05*nk; head.rotation.z+=tilt; head.rotation.x-=.13*laugh; head.rotation.z+=.03*laugh*sin(t*10);
   }
   function end(){ if(!birds) return; for(const B of birds) B.g.visible=false; piles.forEach(g=>g.visible=false); ground.forEach(o=>o.visible=false); skirt?.restore(); C=null; body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach(l=>l.rotation.set(0,0,0)); }

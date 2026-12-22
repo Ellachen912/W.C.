@@ -48,7 +48,7 @@ function makeTrike(){
   const pedals=[1,-1].map(s=>{ rod(front,V(s*.038,0,0),V(s*.038,s*CRANK,0),.0055,steel); const p=new THREE.Group(); p.position.set(s*PX,s*CRANK,0); front.add(p); put(p,new RoundedBoxGeometry(.046,.012,.034,3,.004),yel); return p; });
   keep(g); return {g,fork,front,back,pedals,bell}; }
 /* 12-22 家長：忽然長出一朵小花很奇怪 → 改成蝴蝶飛過來，Avery 停下來和牠玩 */
-function makeButterfly(){ const g=new THREE.Group(), M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,side:THREE.DoubleSide,...o}), body=M('#5a4636'), A=M('#ffb347',{emissive:'#ff9a2e',emissiveIntensity:.18}), B=M('#fff1cf'), C=M('#f47a6b'), s=new THREE.SphereGeometry(1,16,12);
+export function makeButterfly(){ const g=new THREE.Group(), M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,side:THREE.DoubleSide,...o}), body=M('#5a4636'), A=M('#ffb347',{emissive:'#ff9a2e',emissiveIntensity:.18}), B=M('#fff1cf'), C=M('#f47a6b'), s=new THREE.SphereGeometry(1,16,12);
   const put=(p,m,x,y,z,a,b,c,r=0)=>{ const o=new THREE.Mesh(s,m); o.position.set(x,y,z); o.scale.set(a,b,c); o.rotation.y=r; p.add(o); return o; };
   put(g,body,0,0,0,.0055,.0055,.024); put(g,body,0,.003,.026,.0075,.0075,.0075); for(const k of [1,-1]){ const an=new THREE.Mesh(new THREE.CylinderGeometry(.0009,.0009,.024,6),body); an.position.set(k*.006,.014,.036); an.rotation.set(.7,0,-k*.35); g.add(an); }
   g.w=[1,-1].map(k=>{ const w=new THREE.Group(); g.add(w); put(w,A,k*.030,0,.012,.030,.0014,.022,k*-.5); put(w,A,k*.024,0,-.016,.022,.0014,.017,k*.4); put(w,B,k*.036,.0010,.015,.012,.0014,.009,k*-.5); put(w,C,k*.027,.0010,-.018,.009,.0014,.007); return w; }); keep(g); return g; }

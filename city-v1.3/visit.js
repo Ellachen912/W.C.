@@ -1,4 +1,4 @@
-import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=xmasSwing1';
+import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=x1';
 import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
    1. 誰去哪裡：照人物表（WORK、FREE），有路線檔（visits/建築代號.js）的建築才會去。
@@ -129,10 +129,11 @@ export function createVisits(o){
     const entry=G.inside?visitDoorFor(g):null;
     if(entry)entry.normal=V(0,0,1).transformDirection(entry.door.entrance.matrixWorld);
     const swing=G.gardenAction==='swing'?g.getObjectByName('yardSwingHanger'):null;
+    let fit=null; if(swing&&seatFront){ const c=toW(g,at[0],at[1]), F=toW(g,seatFront[0],seatFront[1]), d=F.clone().sub(c).setY(0).normalize(); fit=swingFit(swing,c,d,swingTop(swing)); fit={y:fit.y,dx:d.x*fit.f,dz:d.z*fit.f}; }
     return { pid, g, gname, G, st, si, act, entry, swing, kind:curB()[pid].t, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
-      hopW:hopOn?{A:toW(g,st.stand[0],st.stand[1]),B:toW(g,at[0],at[1])}:seatFront?(()=>{ const A=toW(g,seatFront[0],seatFront[1]), c=toW(g,at[0],at[1]); return {A,B:c.clone().lerp(A,SEAT_SIT/SEAT_FRONT)}; })():null,   /* 12-23 長椅、鞦韆也改用跳的，不會切過坐墊 */
-      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:null, handW:handAt?toW(g,handAt[0],handAt[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
+      hopW:hopOn?{A:toW(g,st.stand[0],st.stand[1]),B:toW(g,at[0],at[1])}:seatFront?(()=>{ const A=toW(g,seatFront[0],seatFront[1]), c=toW(g,at[0],at[1]); const B=c.clone().lerp(A,SEAT_SIT/SEAT_FRONT); if(fit){ B.x+=fit.dx; B.z+=fit.dz; A.x+=fit.dx; A.z+=fit.dz; } return {A,B}; })():null,   /* 12-23 長椅、鞦韆也改用跳的，不會切過坐墊 */
+      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:null, handW:handAt?toW(g,handAt[0],handAt[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing)+(fit?.y||0):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
@@ -274,6 +275,10 @@ export function createVisits(o){
     return moved;
   }
   const SWING_F=-.065;   /* 12-22 家長：從側面看兩個人懸空坐在椅墊前面（量過：椅墊前緣 .118，人坐在 .17）→ 往後挪，屁股真的坐在椅墊上、膝蓋剛好在前緣 */   // 鞦韆坐的位置比長椅往前多少（市長、Avery 一樣）
+  /* 12-23：平常、春節的椅墊比聖誕的厚（高 .022）也比較深（前緣多 .035），照同一個數字坐會陷進椅墊、小腿插進前緣 → 用射線量一次真正的椅墊：y＝頂面高度差、f＝坐的位置要再往前多少 */
+  const SEAT_EDGE=.140; function swingFit(h,c,dir,y0){ if(h.userData.seatFit) return h.userData.seatFit; const R=new THREE.Raycaster(); R.camera=o.camera; let front=null,top=null; h.updateMatrixWorld(true);
+    for(let q=.06;q<.32;q+=.005){ R.set(V(c.x+dir.x*q,y0+.12,c.z+dir.z*q),V(0,-1,0)); R.far=.17; const hit=R.intersectObject(h,true).find(x=>!x.object.isSprite); const y=hit?hit.point.y-y0:-1; if(y<-.012) break; front=q; if(q<.13) top=Math.max(top??-1,y); }
+    const fit={y:top!=null&&Math.abs(top)<.05?top:0,f:front!=null?Math.max(-.03,Math.min(.09,front-SEAT_EDGE)):0}; if((h.userData.amp??0)<.012) h.userData.seatFit=fit; return fit; }
   function swingTop(h){ h.updateMatrixWorld(true); if(h.userData.seatTop!=null) return h.localToWorld(V(0,h.userData.seatTop,0)).y; let top=null; const box=new THREE.Box3(), sz=new THREE.Vector3();
     const inv=new THREE.Matrix4().copy(h.matrixWorld).invert(), m=new THREE.Matrix4();
     const flat=[]; let bottom=Infinity; h.traverse(o=>{ if(!o.isMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)); box.getSize(sz); bottom=Math.min(bottom,box.min.y); if(sz.x>.7&&sz.y<.08) flat.push(box.max.y); });
@@ -542,7 +547,7 @@ export function createVisits(o){
       if(sit&&v.hopW&&v.seatY!=null){ const q=hopSeat(v.hopW.A,v.hopW.B,ground,v.seatY-(P.sitDrop??.125),v.seatY,P.mountK??k); o3.position.set(q.x,q.y,q.z); }
       else if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!(v.seatW||v.hopW)||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
-      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.swing,mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
       if(v.gname==='dogPlay'){
         v.dogReady=!waitMate;
         ex.dogPlay=v.dogReady;
@@ -564,14 +569,14 @@ export function createVisits(o){
         else { o3.rotation.x=0; o3.rotation.z=0; }
       } else if(v.swing){ o3.rotation.x=0; o3.rotation.z=0; }
       // 聖誕鞦韆：兩位均坐穩、與椅面黏合後才開始。只由市長推進共用時鐘。
-      const christmasSwing=v.G.xmasSwing&&v.xmasSwingClock&&!v.xmasSwingClock.abort&&activeFestival()==='xmas';
+      const christmasSwing=v.G.xmasSwing&&v.xmasSwingClock&&!v.xmasSwingClock.abort;
       if(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock){
         const clock=v.xmasSwingClock, other=mate2.vis;
         if(P.mayor&&other.phase==='stay'&&(!v.swingLocal||!other.swingLocal)){clock.mountWait+=dt;if(clock.mountWait>12){clock.abort=true;v.left=other.left=0;}}
         if(!clock.abort&&v.swingLocal&&other.swingLocal&&!v.standing&&!other.standing&&!v.swingStop&&!other.swingStop&&!weatherExit){
           if(P.mayor)clock.t=Math.min(XMAS_SWING_SECONDS,clock.t+dt);
-          ex.xmasSwing=clock.t;ex.act='chat';
-          if(clock.t>=5&&clock.t<23||clock.t>=35&&clock.t<37)ex.look=mate2.P.obj.position;
+          ex.xmasSwing=clock.t;ex.swingKind=activeFestival()==='xmas'?'xmas':'plain'; { const q=mate2.P.obj.position, y=o3.rotation.y; ex.swingSide=(q.x-o3.position.x)*Math.cos(y)-(q.z-o3.position.z)*Math.sin(y)>0?1:-1; }   /* 對方在自己的左手邊 1、右手邊 -1 */ex.act='chat';
+          if(ex.swingKind==='plain'?clock.t<23.4||clock.t>=28.2&&clock.t<30||clock.t>=32.8&&clock.t<38.8:clock.t>=5&&clock.t<23||clock.t>=35&&clock.t<37)ex.look=mate2.P.obj.position;
         }
         if(!clock.abort&&!weatherExit&&!v.swingStop&&!v.standing)v.left=Math.max(0,XMAS_SWING_SECONDS-clock.t);
       }
@@ -853,14 +858,15 @@ export function createVisits(o){
      路線檔的組寫 crowd:{ at:[[x,z]…候選位置], look:[x,z], from:幾秒開始有人來, claps:[[幾秒,幾秒]…], sway:[幾秒,幾秒] }。
      用真正的居民：跳一下出現在旁邊；表演完不會消失，一個一個慢慢散會，照平常的樣子走回人行道。 */
   const CROWD=[]; const hopIn=u=>Math.sin(Math.PI*Math.min(1,u*1.25))*.11, popS=u=>u<.6?1.12*(u/.6)*(2-u/.6):1.12-.12*(u-.6)/.4;
+  const crowdClock=m=>{ const C=m?.vis?.G?.crowd; if(!C) return null; if(!C.pair) return xmasShow(); return m.P.pairCur===C.pair?{t:m.P.pairT||0,def:{seconds:C.secs}}:null; };   // 12-23：平常的雙人動作（vip_pair.js）用自己的時間
   function crowdSpots(m){ const v=m.vis, G=v.G, C=G.crowd, base=v.pts[v.pts.length-1].y, S=routeMeshes(v.g), good=[]; for(const [x,z] of C.at){ const ys=[[0,0],[.10,0],[-.10,0],[0,.10],[0,-.10]].map(([a,b])=>probe(S,toW(v.g,x+a,z+b),base,.6)); if(ys.every(y=>Math.abs(y-base)<.055)) good.push([x,z]); if(good.length>=(C.n||6)) break; } return good; }
   function crowdPick(m){ const cam=o.camera, p=V(0,0,0), seen=w=>{ if(!cam) return 0; p.copy(w.P.obj.position).project(cam); return Math.abs(p.x)<1.02&&Math.abs(p.y)<1.05&&p.z<1; };
     return walkers.filter(w=>!w.vis&&!isVip(w)&&!w.gone&&!w.soc&&!w.nightCop&&!(w.hold>0)&&w.P.d&&!w.P.d.push&&role(w)!=='嬰兒車'&&role(w)!=='公車司機'&&w.P.obj.visible&&!seen(w)).sort(()=>Math.random()-.5)[0]||o.spawnResident?.(); }
-  function crowdTick(m,dt){ const v=m.vis, C=v?.G?.crowd, H=C&&xmasShow(); if(C&&v.phase==='stay'&&H&&H.t>C.from&&H.t<(H.def.seconds||40)-8&&night()<=.5){
+  function crowdTick(m,dt){ const v=m.vis, C=v?.G?.crowd, H=C&&crowdClock(m); if(C&&v.phase==='stay'&&H&&H.t>C.from&&H.t<(H.def.seconds||40)-8&&night()<=.5){
       v.crowdAt??=crowdSpots(m); v.crowdT=(v.crowdT||0)-dt; if(v.crowdT<=0&&v.crowdAt.length){ v.crowdT=.55+Math.random()*.5; const at=v.crowdAt.shift(), w=crowdPick(m); if(w){ const G2={who:'*',max:9,sec:[99,99],door:v.G.door,in:[],out:[],stay:[{at,act:'look',face:C.look}]};
         const node=nodeNear(toW(v.g,v.G.door[0],v.G.door[1]),v.pid), N=WALK.nodes[node]; if(N) w.P.obj.position.set(N.x,SW_Y,N.z); const vv=build(w,v.pid,'crowd'+v.crowdAt.length,G2); if(vv){ w.vis=vv; w.hold=0; w.wave=0; w.st=null; w.soc=null; w.crowd=true; w.baseS??=w.P.obj.scale.x; const e=vv.pts[vv.pts.length-1]; w.P.obj.position.copy(e); vv.i=vv.pts.length; vv.phase='stay'; vv.left=99; w.P.obj.rotation.y=Math.atan2(vv.faceW.x-e.x,vv.faceW.z-e.z); w.P.obj.scale.setScalar(1e-3); CROWD.push({w,vv,host:m,C,y:e.y,age:0,ph:Math.random()*6}); } } } } }
   function crowdPose(dt){ for(let i=CROWD.length-1;i>=0;i--){ const c=CROWD[i], {w,vv,C}=c, P=w.P; if(w.vis!==vv||vv.phase!=='stay'){ if(w.vis!==vv||vv.phase==='out'){ P.obj.scale.setScalar(w.baseS); if(w.vis!==vv){ w.crowd=false; CROWD.splice(i,1); } } continue; }
-      c.age+=dt; const u=Math.min(1,c.age/.55), H=xmasShow(), on=H&&c.host.vis?.G?.crowd===C&&c.host.vis.phase==='stay'&&H.t<(H.def.seconds||40)-.3; P.obj.scale.setScalar(w.baseS*Math.max(.001,popS(u)));
+      c.age+=dt; const u=Math.min(1,c.age/.55), H=crowdClock(c.host), on=H&&c.host.vis?.G?.crowd===C&&c.host.vis.phase==='stay'&&H.t<(H.def.seconds||40)-.3; P.obj.scale.setScalar(w.baseS*Math.max(.001,popS(u)));
       if(!on&&!c.bye){ c.bye=true; vv.left=.8+CROWD.filter(q=>q.vv.pid===vv.pid&&q.bye).length*1.3+Math.random()*.8; }   // 慢慢散會
       const t=H?.t??0, W=(a,b)=>THREE.MathUtils.smoothstep(t,a,a+.5)*(1-THREE.MathUtils.smoothstep(t,b-.5,b)), clap=on?Math.max(0,...C.claps.map(([a,b])=>W(a+c.ph*.06,b+c.ph*.08))):0, sway=on&&C.sway?W(C.sway[0],C.sway[1])*(1-clap):0, kid=P.kid?1:.35;
       P.obj.position.y=c.y+hopIn(u)+(clap*kid)*.022*Math.abs(Math.sin(t*6+c.ph));

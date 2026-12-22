@@ -49,6 +49,8 @@ export const K={ V,ease,clamp,M,win,sin,cos,PI,THREE,
     g.items=L; return g; },
   flakeTex(){ if(K._f) return K._f; const c=document.createElement('canvas'); c.width=c.height=96; const g=c.getContext('2d'); g.translate(48,48); g.lineCap='round'; const draw=()=>{ g.beginPath(); for(let i=0;i<6;i++){ g.save(); g.rotate(i*PI/3); g.moveTo(0,0); g.lineTo(0,-36); for(const [y,w] of [[-15,9],[-26,7]]){ g.moveTo(-w,y-7); g.lineTo(0,y); g.lineTo(w,y-7); } g.restore(); } g.stroke(); }; g.strokeStyle='#8cc4ea'; g.lineWidth=8; draw(); g.strokeStyle='#ffffff'; g.lineWidth=4.5; draw(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return K._f=t; },
   flake(p,s=.03){ const o=new THREE.Sprite(new THREE.SpriteMaterial({map:K.flakeTex(),transparent:true,depthWrite:false})); o.scale.setScalar(s); p.add(o); return o; },
+  /* 12-23 家長：道具一律跳一下出現、跳一下不見。a＝幾秒出現、b＝幾秒消失 → {s 大小, y 跳多高, on} */
+  pop(t,a,b){ const u=clamp((t-a)/.45), v=clamp((t-b)/.45), s=(u<.6?1.14*(u/.6)*(2-u/.6):1.14-.14*(u-.6)/.4)*(1-v*v); return {s:s+1e-4,y:.075*sin(PI*clamp(u*1.15))+.075*sin(PI*min(1,v*1.1)),on:t>a&&t<b+.45}; },
   star(p,c,s){ const o=K.put(p,new THREE.OctahedronGeometry(1,0),K.glow(c)); o.scale.set(s,s*1.35,s*.6); o.castShadow=false; return o; },
   gem(p,c,r){ const o=K.oval(p,new THREE.MeshStandardMaterial({color:c,roughness:.22,metalness:.35}),0,0,0,r); return o; } };
 export const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; x.userData.noRay=true; });
@@ -129,4 +131,9 @@ export function installXmasActs(out,ctx){
     A.moving=going;
   };
   out.xmasOn=()=>A.on;
+  /* 12-23 自檢：任何動作換到下一個動作（或開始揮手、走路）的那一格，手和上半身會一下子跳過去 → 記住上一格，花 .3 秒接過去 */
+  { const play=out.anim, J=[body,head,...rigs.flatMap(r=>[r.arm,r.upper,r.forearm,r.palm].filter(Boolean))]; let key=null, snap=null, from=null, T=1;
+    out.anim=(dt,st)=>{ play(dt,st); const k=(st.act||'')+'|'+(st.wave?1:0)+(st.walk?1:0)+(st.sit?1:0); if(k!==key){ if(key!==null&&snap&&!A.on){ from=snap; T=0; } key=k; }
+      if(T<1&&from){ T=min(1,T+dt/.30); const w=ease(0,1,T); J.forEach((o,i)=>{ const [q,p]=from[i]; o.quaternion.copy(q.clone().slerp(o.quaternion,w)); if(i>1||i===0) o.position.lerpVectors(p,o.position.clone(),w); }); out.obj.updateMatrixWorld(true); }
+      snap=J.map(o=>[o.quaternion.clone(),o.position.clone()]); }; }
 }

@@ -1,4 +1,4 @@
-import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=xmasSwing1';
+import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=x1';
 import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
@@ -21,11 +21,11 @@ const courtyardGroups=lv=>{
   if(lv>=3){
     const yaw=lv===5?-.08:-.50, cx=lv===5?1.91:2.12, cz=lv===5?.44:.58;
     const at=dx=>[cx+dx*Math.cos(yaw),cz-dx*Math.sin(yaw)];
-    groups.yardSwing={...common,gardenAction:'swing',...(christmas?{xmasSwing:true,fixed:true}:{}),pool:festival?'festival':'special',   /* 12-17 家長：節慶時盪鞦韆也算節慶・特殊 */stay:[-.16,.16].map(dx=>{
+    groups.yardSwing={...common,gardenAction:'swing',...(christmas||!festival?{xmasSwing:true,fixed:true}:{})   /* 12-23 家長：平常版也 40 秒、有互動（vip_xmas_swing.js 的 plain）；春節版之後再改 */,pool:festival?'festival':'special',   /* 12-17 家長：節慶時盪鞦韆也算節慶・特殊 */stay:[-.16,.16].map(dx=>{
       const seat=at(dx), stand=[seat[0]+Math.sin(yaw)*.63,seat[1]+Math.cos(yaw)*.63];
       return {at:seat,act:'sit',seat:.21,   /* 12-20 家長：鞦韆改低，和長椅一樣高（實際高度 visit.js 量椅墊） */
         face:[seat[0]+Math.sin(yaw),seat[1]+Math.cos(yaw)],stand,
-        go:[[.7,3.05],[1.12,2.66],[1.18,1.9],stand],sec:christmas?[XMAS_SWING_SECONDS,XMAS_SWING_SECONDS]:[11,16]};
+        go:[[.7,3.05],[1.12,2.66],[1.18,1.9],stand],sec:christmas||!festival?[XMAS_SWING_SECONDS,XMAS_SWING_SECONDS]:[11,16]};
     })};
   }
   if(christmas){

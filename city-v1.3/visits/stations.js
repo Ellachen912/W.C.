@@ -127,6 +127,8 @@ const SPOT={picnic:{mayor:{1:{at:[-1.585,2.38],go:[[-.7,3.1]]},2:{at:[-1.585,2.3
 const spotTry=()=>{ try{ const q=new URLSearchParams(location.search).get('pk'); return q?q.split(',').map(Number):null; }catch(e){ return null; } };
 /* 只用某一邊的站點（沒寫＝A、B 隨機）。12-19 19:58 家長：公園的草地野餐只用右邊 B（左邊 A 的墊子會壓到步道） */
 const PLACE_SIDE={picnic:{park:'B'}};
+/* 12-23 家長：合唱要有居民圍過來聽（和報佳音同一套）：站成左右兩邊的半圈，正前方留空 */
+const singCrowd=(C,secs)=>({pair:'singAvery',secs,n:6,from:4.0,look:[C[0],C[1]],claps:[[12.2,14.2],[35.6,40.4]],sway:[15,34.5],at:[[-.92,.78],[.92,.78],[-1.32,.76],[1.32,.76],[-.62,1.00],[.62,1.00],[-1.02,1.05],[1.02,1.05],[-1.70,.80],[1.70,.80],[-1.40,1.02],[1.40,1.02],[-.75,1.24],[.75,1.24]].map(([a,d])=>[+(C[0]+d*Math.sin(a)).toFixed(3),+(C[1]+d*Math.cos(a)).toFixed(3)])});
 function placed(t,lv,st){
   const out={};
   /* 12-18 09:58 家長：噴泉許願（特殊）放市政廳 Lv5（大噴泉）。站位、硬幣落點和測試組 t_wish 一樣 */
@@ -137,7 +139,7 @@ function placed(t,lv,st){
   for(const act of PLACE[t]||[]){ if(PLACE_LV[act]&&!(PLACE_LV[act][t]||[]).includes(lv)) continue;
     const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, duration=act==='stationChat'?CHAT_SECONDS:PAIR_DUR[act], s0=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:pairStart(act), SP=act==='flower'?flowerSpot(t,lv):SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
-    out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[duration,duration],
+    out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[duration,duration],...(act==='singAvery'?{crowd:singCrowd(C,duration)}:{}),
       stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,...(act==='flower'&&q===s0.a?[[C[0]+.25,C[1]+.28],[C[0]+.25,C[1]]]:[[pt(q)[0]+en[0],pt(q)[1]+en[1]]])],sec:[duration,duration]}))};
   }
   return out;
