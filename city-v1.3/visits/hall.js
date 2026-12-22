@@ -50,7 +50,7 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   /* 12-17 家長：郵筒收賀卡（新春場景按鈕「郵筒」）：市長和 Avery 走到郵筒前，郵筒打開、賀卡跳出來（郵筒的動畫在 spring/hall.js 的 mail.open） */
   { const [mx,mz]=[[1.23,2.25],[1.62,2.38],[1.52,2.39],[1.33,2.46],[1.51,2.72]][lv-1], r=-.34, fx=Math.sin(r), fz=Math.cos(r), px=Math.cos(r), pz=-Math.sin(r), cx=mx+fx*.5, cz=mz+fz*.5;
     cny.vipMail={...plaza,pool:'festival',sync:true,fixed:true,mail:true,who:['市長','Avery'],max:2,sec:[12,12],
-      stay:[{at:[cx-px*.13,cz-pz*.13],act:'look',face:[mx,mz]},{at:[cx+px*.13,cz+pz*.13],act:'look',face:[mx,mz]}]}; }
+      stay:[-1,1].map(s=>({at:[mx+s*px*.30+fx*.06,mz+s*pz*.30+fz*.06],act:'look',face:[mx+fx*.10,mz+fz*.10]}))}; }   // 12-22 家長：要有鏡頭意識 → 站在郵筒左右兩側，不背對鏡頭
   /* 12-17 家長：居民相互拜年（新春場景按鈕「居民拜年」）：兩位居民在市政廳門口面對面，雙手抱拳鞠躬拜年，再聊天（時間照新春場景 kind 8） */
   cny.nyResidents={...plaza,nyBow:true,who:'*',no:['市長','Avery','郵差','公車司機'],max:2,sec:[12,16],
     stay:[{at:a,act:'chat',face:b},{at:b,act:'chat',face:a}]};

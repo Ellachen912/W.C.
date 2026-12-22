@@ -67,8 +67,9 @@ export function installXmasActs(out,ctx){
   const {avery,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx, k=avery?'a':'m', s=SC[k];
   const A=PP[k]={out,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0]};
   const base=out.anim; let skirt=null, lookP=null, lookW=0, baseY=0, from=null, extra=null;
-  function look(world,w,yMax=1.0,pMax=.55){ if(!world||w<=.001) return; const par=head.parent; par.updateMatrixWorld(true); const l=par.worldToLocal(world.clone()).sub(head.position).sub(V(0,.1,0));
-    const yaw=clamp(Math.atan2(l.x,l.z),-yMax,yMax), pit=clamp(-Math.atan2(l.y,hypot(l.x,l.z)),-.62,pMax); head.rotation.x+=(pit-head.rotation.x)*w; head.rotation.y+=(yaw-head.rotation.y)*w; }
+  /* 鏡頭意識（12-22 家長）：主鏡頭在正前方，頭最多轉到側面（CAM），不會把後腦勺對著鏡頭；要看後面的東西就用側臉帶過 */
+  function look(world,w,yMax=1.0,pMax=.55,facing=0,CAM=1.3){ if(!world||w<=.001) return; const par=head.parent; par.updateMatrixWorld(true); const l=par.worldToLocal(world.clone()).sub(head.position).sub(V(0,.1,0));
+    const f=near(0,facing), lo=-CAM-f, hi=CAM-f, yaw=clamp(clamp(Math.atan2(l.x,l.z),-yMax,yMax),Math.min(lo,yMax),Math.max(hi,-yMax)), pit=clamp(-Math.atan2(l.y,hypot(l.x,l.z)),-.62,pMax); head.rotation.x+=(pit-head.rotation.x)*w; head.rotation.y+=(yaw-head.rotation.y)*w; }
   function stop(){ if(!A.on) return; A.on=null; A.snap=A.mix=null; A.was=undefined; skirt?.restore(); A.lift=0; if(!avery&&out.jupiter){ out.jupiter.jup.scale.setScalar(1); out.jupiter.orbit.root.visible=true; } out.obj.position.y=baseY; body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach(l=>l.rotation.set(0,0,0)); knees.forEach(q=>q.rotation.set(0,0,0)); ankles.forEach(q=>q.rotation.set(0,0,0)); rigs.forEach(r=>poseHand(r,null,0));
     if(show){ show.def.actorEnd?.(k,A,show,K); show.users.delete(k); if(!show.users.size) close(); } }
   out.anim=(dt,st)=>{
@@ -98,12 +99,12 @@ export function installXmasActs(out,ctx){
     /* 眼睛看哪裡 */
     let L=null; for(const [a,f] of d.look[k]) if(t>=a) L=f; else break;
     const want=L==='mate'?H.front(avery?'m':'a',0,avery?.78:.70,.05):L==='cam'?H.front(k,0,.8,0).add(V(.15*sin(t*.5),.05,1.2)):typeof L==='function'?L(t):L?V(...L):null;
-    lookW+=((want?1:0)-lookW)*(1-Math.exp(-dt*7)); if(want){ const w=S.localToWorld(want); lookP=lookP?lookP.lerp(w,1-Math.exp(-dt*6)):w; } look(lookP,lookW);
+    lookW+=((want?1:0)-lookW)*(1-Math.exp(-dt*7)); if(want){ const w=S.localToWorld(want); lookP=lookP?lookP.lerp(w,1-Math.exp(-dt*6)):w; } look(lookP,lookW,1.0,.55,sit?0:o.rotation.y+twist-S.rotation.y,sit?9:d.cam||1.3);
     let raw='normal'; for(const [a,f] of faces) if(t>=a) raw=f; else break;
     head.rotation.x+=(raw==='talk'?.045*sin(t*5.2):0)+win(d.nod?.[k],t); head.rotation.z+=roll*.6+(raw==='laugh'?.035*sin(t*9):0)+win(d.headTilt?.[k],t); if(raw==='laugh') head.rotation.x-=.07;
     d.actor?.(k,t,A,H,K); playFx(out,d.fx[k],t);
     o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
-    if(!avery&&out.jupiter&&!sit){ const mo=mate?.out.obj.position, near=mo?hypot(mo.x-o.position.x,mo.z-o.position.z):9; const z=ease(.34,.46,near); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 兩人靠近時，胸前繞圈的小木星先縮起來，才不會穿過 Avery
+    if(!avery&&out.jupiter&&!sit){ const z=1-ease(0,.5,t); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;
   };
   out.xmasOn=()=>A.on;

@@ -35,8 +35,8 @@ const christmas = {
   sweep: christmasGroup(regular.sweep, [christmasLook(.8, 2.28, 'sweep')]),
   vip: christmasGroup(regular.vip, [christmasLook(-.48, 2.2), christmasLook(.48, 2.2)]),
   /* 12-22 家長：廣場的聖誕動作（右邊、左邊的空地，場景量過沒有東西） */
-  xmasSnowman: xmasAct('xSnowman',[2.05,1.60],{door,go:[[.25,2.95],[1.1,2.35]]}),
-  xmasSnowball: xmasAct('xSnowball',[2.10,1.55],{door,go:[[.25,2.95],[1.1,2.35]]}),
+  xmasSnowman: xmasAct('xSnowman',[2.05,1.50,-.24],{door,go:[[.25,2.95],[1.1,2.35]]}),
+  xmasSnowball: xmasAct('xSnowball',[2.10,1.55,-.12],{door,go:[[.25,2.95],[1.1,2.35]]}),
   xmasSanta: xmasAct('xSanta',[-2.15,1.50],{door,go:[[-.25,2.95],[-1.1,2.35]]}),
 };
 

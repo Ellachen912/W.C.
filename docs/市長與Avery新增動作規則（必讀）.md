@@ -435,3 +435,9 @@
 - 引擎 `vip_xmas_acts.js`；動作 `vip_xmas_plaza.js`（堆小雪人 xSnowman、丟雪球 xSnowball、市長扮聖誕老公公 xSanta）、`vip_xmas_hall.js`（裝飾聖誕樹 xTree、報佳音 xCarol）、`vip_xmas_yard.js`（摸麋鹿＋餵紅蘿蔔 xDeer、薑餅人下午茶 xTea）。位置在 `visits/plaza.js`、`visits/hall.js`、`visits/mayor.js`（共用 `visits/xmas-acts.js`）。
 - 全部用城市裡真正的樹、麋鹿、茶桌；加新動作時在 `review-list.js` 加一行，就能在 `review.html#代號/等級/節慶` 看真正城市裡的樣子。
 - 節慶（聖誕、春節、元宵）輪流：同一棟做 2 個節慶動作（小狗一組算一個）就換另一棟，廣場、市政廳、市長的家沒有優先順序（`visit.js` 的 `festNext`）。
+
+### 鏡頭意識（12-22 家長）
+- 每個動作都要先想好主鏡頭：主鏡頭在建築正前方（路線檔 `stage` 的 +z 方向），從斜上方看下來。
+- 重點道具放在兩個人前面、正面朝主鏡頭；兩個人站在道具後面兩側，臉要一直看得到，不可以背對鏡頭。
+- 看後面的東西時用側臉帶過（引擎的 `CAM` 會限制頭轉的角度）。
+- 做完用 `review.html` 看，再量每一秒頭有沒有背對主鏡頭。
