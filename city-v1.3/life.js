@@ -3,6 +3,7 @@
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
+import { softPeople } from './people_light.js?v=x1';   // 12-22 人物的地面反光改米白色
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -364,7 +365,7 @@ export function initLife(ctx){
   const hexAnchor=t=>()=>{ const B=curB(), pid=Object.keys(B).find(p=>B[p].t===t), h=pid&&hexOf(pid); return h?{x:h.x,z:h.z}:null; };
   /* Avery 不沿著市場那一格走（家長 11-20 23:12：太靠近市場會卡進建築裡） */
   const marketHex=h=>{ if(!h) return false; const B=curB(); return Object.keys(B).some(p=>B[p].t==='market'&&String(p).slice(0,7)===h.id); };
-  function addPerson(P,opt){ root.add(P.obj); P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=false; });   /* 家長 11-25 23:10：會動的東西影子會閃 → 小人、車子都不投影子 */ const w=new Walker(P,WALK,opt); P.w=w; people.push(P); walkers.push(w); return w; }
+  function addPerson(P,opt){ root.add(P.obj); P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=false; });   /* 家長 11-25 23:10：會動的東西影子會閃 → 小人、車子都不投影子 */ softPeople(P.obj,THREE); const w=new Walker(P,WALK,opt); P.w=w; people.push(P); walkers.push(w); return w; }
   window.__wcPeople=()=>people;   /* 市長的家的貓狗用：附近有人就讓開 */
   try{ const M=makeMayor(); M.tag=tagOf('市長'); mayor=addPerson(M,{speed:.20,anchor:hexAnchor('hall'),rad:6,scale:.56}); mayor.trail=[]; }catch(e){ console.warn('mayor',e); }
   try{ const A=makeAvery(); avery=addPerson(A,{speed:.18,anchor:hexAnchor('mayor'),rad:5,scale:.45,out:.12,avoid:marketHex}); avery.mode='home'; avery.modeT=20+Math.random()*15; }catch(e){ console.warn('avery',e); }

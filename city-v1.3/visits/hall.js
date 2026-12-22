@@ -2,6 +2,7 @@
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
 import { xmasAct } from './xmas-acts.js?v=x1';
+import { splashStart } from '../vip_splash.js?v=x1';
 import { activeFestival } from '../festival.js?v=1ef';
 
 function benchVisit(x,z,yaw,pair='hall-west-bench',doorX=-.20){
@@ -59,6 +60,10 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   const CROWD_AT=[[-.92,.74],[.92,.74],[-1.32,.70],[1.32,.70],[-.62,.96],[.62,.96],[-1.02,1.02],[1.02,1.02],[-1.72,.72],[1.72,.72],[-1.40,.98],[1.40,.98],[-.75,1.22],[.75,1.22]];
   const [tx,tz,h]=[[-1.23,2.00,1.6],[-1.38,2.04,1.9],[-1.23,2.11,2.2],[-1.36,1.75,2.55],[-1.51,1.48,3.144]][lv-1], R=[.568,.573,.493,.606,.697][lv-1];
   const xmas={ xmasTree:xmasAct('xTree',[tx,tz],{door,info:{R,h,lv},go:[[-.25,3.12]]}), xmasCarol:xmasAct('xCarol',[0,gz+.06],{door,go:[],extra:{crowd:{n:6,from:5.2,look:[0,gz+.06],claps:[[17.4,20.0],[36.6,39.8]],sway:[21,35],at:CROWD_AT.map(([a,d])=>[d*Math.sin(a),gz+.06+d*Math.cos(a)])}}}) };
+  /* 12-22 Avery 撥水池的水（只有 Lv4 的水池高度剛好）：市長站在水池左前方看。聖誕期間那裡是聖誕樹，不做。
+     還沒開放給遊戲自己選，只能從看動作的連結叫出來（組名 t_ 開頭），等家長說要放哪裡、什麼時候做 */
+  if(lv===4){ const s=splashStart(); groups.t_splash={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,door,in:[],out:[],sec:[40,40],
+    stay:[{at:[-1.02,2.02],act:'look',face:[-.45,1.55],go:[[-.62,2.85]],sec:[40,40]},{at:s.at,act:'splash',face:s.face,go:[[-.60,2.62],[-.82,2.02]],sec:[40,40]}]}; }
   const withCny=g=>activeFestival()==='cny'?{...g,...cny}:activeFestival()==='xmas'?{...g,...xmas}:g;
   if (!bench) return { get groups() { return withCny(groups); } };
   const { vipBench, ...outdoor } = groups;
