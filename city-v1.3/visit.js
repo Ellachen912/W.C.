@@ -9,6 +9,7 @@ import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
+import { findYardPath } from './yard-path.js?v=yard1';   // 12-22 庭院被對方擋住時找路繞過去
 import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, turnBy, angle } from './hand-walk.js?v=hand2';   // 12-22 走路牽手
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
@@ -172,7 +173,7 @@ export function createVisits(o){
     const mp=m.P.obj.position, rx=mp.x-p.x, rz=mp.z-p.z, d=Math.hypot(rx,rz); if(d>(v.phase==='go'&&v.i<=v.bi&&mv.i<=mv.bi?.30:.6)) return false;
     const ahead=(rx*dx+rz*dz)/dl, side=Math.abs(rx*dz-rz*dx)/dl; if(!(ahead>.05&&side<.3)) return false;
     const mq=mv.pts[mv.i], mdx=mq.x-mp.x, mdz=mq.z-mp.z, ml=Math.hypot(mdx,mdz), same=ml>.02?(mdx*dx+mdz*dz)/(ml*dl):0;
-    if(w.P.avery) return mv.delay>0?false:same>-.3;   // Avery：前面的市長還在走（不是迎面走來）就等
+    if(w.P.avery) return mv.delay>0||mv._letPass?false:same>-.3;   // Avery：前面的市長還在走（不是迎面走來）就等
     return same>.3&&!(mv.delay>0)&&!mv._held; }   // 市長：Avery 走在前面、同方向才等（迎面的交給 detourMate 繞開）；Avery 正在等市長時市長不等，免得兩個人互等卡住
   /* 12-19 22:28 家長：市長、Avery 會互相穿過去 → 下一段路會穿過站著（或迎面走來）的另一人時，先繞到他旁邊 .36 再走（同方向一起走的交給 keepGap 排隊） */
   function detourMate(w,v){ if(!isVip(w)||!v.pool) return; const mate=walkers.find(x=>x!==w&&isVip(x)), mv=mate&&mate.vis; if(!mv||mv.pid!==v.pid||!mate.P.obj.visible) return;
@@ -214,20 +215,19 @@ export function createVisits(o){
     const m=walkers.find(x=>x.P.mayor), w=averyW(), mv=m&&m.vis, v=w&&w.vis;
     if(!mv||!v||mv.phase!=='go'||v.phase!=='go'||mv.hop||v.hop||mv.pid!==v.pid||mv.delay>0||v.delay>0||mv._handSkip||o.rain()) return null;
     if(mv.i>=mv.bi||v.i>=v.bi||!m.P.obj.visible||!w.P.obj.visible) return null;
-    const p=w.P.obj.position, mp=m.P.obj.position, q=mv.pts[mv.i]; if(!q||p.distanceTo(mp)>.95) return null;
+    const p=w.P.obj.position, mp=m.P.obj.position, q=mv.pts[mv.i]; if(!q||p.distanceTo(mp)>(m._handNear?1.15:.95)){ m._handNear=false; return null; } m._handNear=true;
     let ahead=false, j=v.i; while(j<v.bi&&v.pts[j].distanceTo(q)>.025) j++;
     if(j<v.bi) v.i=j; else { let k=mv.i+1; while(k<mv.bi&&mv.pts[k].distanceTo(v.pts[v.i])>.025) k++; if(k>=mv.bi) return null; }
     const hx=WALK.nodes.find(x=>x.hex&&x.i>=0&&Math.hypot(x.x-q.x,x.z-q.z)<.03)?.hex, to=outer(q,hx);
     const dx=to.x-mp.x, dz=to.z-mp.z, len=Math.hypot(dx,dz), yaw=len>.02?Math.atan2(dx,dz):m.P.obj.rotation.y, fy=m.P.obj.rotation.y;
     let s=len>.1&&hx?innerSide(mp,dx/len,dz/len,[hx]):0; if(s) m._handSide=s; s=m._handSide||1;
     if(!m.P.canHoldHand(s)||!w.P.canHoldHand(-s)) return null;
-    if((p.x-mp.x)*Math.sin(yaw)+(p.z-mp.z)*Math.cos(yaw)>.5) ahead=true;   // Avery 走在前面：她停下來等市長走過來
     const t=handSpot(mp,fy,s); return {m,w,side:s,yaw,to,ahead,swap:swapping(mp,fy,s,p),d:Math.hypot(t.x-p.x,t.z-p.z),moving:m._handGo};
   }
   function leadOn(p,v,to,step){ const dx=to.x-p.x, dz=to.z-p.z, d=Math.hypot(dx,dz), y=v.pts[v.i].y, s=Math.min(d,step); if(d<=step+1e-6){ if(step>0){ p.set(to.x,y,to.z); v.i++; } return s; } p.x+=dx/d*s; p.z+=dz/d*s; p.y+=(y-p.y)*s/d; return s; }
   function roadMate(w,v){
     if(!w.P.avery) return null; const r=roadPair(); if(!r) return null; const p=w.P.obj.position, mp=r.m.P.obj.position;
-    if(r.ahead&&r.d>.1) return {x:p.x,y:p.y,z:p.z}; const t=handStep(mp,r.m.P.obj.rotation.y,r.side,p); return {x:t.x,y:mp.y,z:t.z,d:t.d};
+    const t=handStep(mp,r.m.P.obj.rotation.y,r.side,p); return {x:t.x,y:mp.y,z:t.z,d:t.d};
   }
   function moveYard(w,v,budget,dt,mate,end=v.pts.length){
     const road=roadMate(w,v);
@@ -241,11 +241,27 @@ export function createVisits(o){
     // Consume duplicate route points without spending movement; retain height.
     while(v.i<end&&Math.hypot(p.x-v.pts[v.i].x,p.z-v.pts[v.i].z)<1e-6){p.y=v.pts[v.i].y;v.i++;}
     if(v.i>=end)return 0;
-    const q=v.pts[v.i],mq=['go','out','meet'].includes(mv.phase)&&!(mv.delay>0)&&mv.pts[mv.i]?mv.pts[mv.i]:null;
+    const mq=['go','out','meet'].includes(mv.phase)&&!(mv.delay>0)&&mv.pts[mv.i]?mv.pts[mv.i]:null;
+    /* 12-22：對方已經站定，而路上經過的點在他身上 → 這個點永遠走不到，直接往下一個點走 */
+    if(!mq)while(v.i<end-1&&!(v.pickup&&!v.pickup.done&&v.pickup.stop===v.i+1)&&Math.hypot(v.pts[v.i].x-m.x,v.pts[v.i].z-m.z)<.30)v.i++;
+    const q=v.pts[v.i],valid=(a,b)=>yardEdge(v,a,b,p.y),left=Math.hypot(q.x-p.x,q.z-p.z);
+    /* 12-22：一直沒有靠近目標（市長 2.4 秒、Avery 1.4 秒）→ 找一條走得通的路繞過去 */
+    let st=v._yardStuck; if(!st||st.i!==v.i||st.phase!==v.phase||left<st.best-.03)st=v._yardStuck={i:v.i,phase:v.phase,best:left,t:0,path:st?.i===v.i&&st.phase===v.phase?st.path:null}; else st.t+=dt;
+    if(!st.path&&st.t>(w.P.avery?1.4:2.4)&&!(st.next>st.t)){
+      for(const body of [.265,.23,.20]){st.path=findYardPath({p:{x:p.x,z:p.z},q:{x:q.x,z:q.z},m:{x:m.x,z:m.z},valid,body});if(st.path){st.body=body;break;}}
+      st.next=st.t+1.2;
+    }
+    if(st.path){
+      const t=st.path[0],d=Math.hypot(t.x-p.x,t.z-p.z),s=Math.min(d,budget),x=p.x+(d?(t.x-p.x)/d*s:0),z=p.z+(d?(t.z-p.z)/d*s:0),now=Math.hypot(p.x-m.x,p.z-m.z),then=Math.hypot(x-m.x,z-m.z);
+      if(then<Math.min(st.body,.2)-.01&&then<now){st.path=null;st.t=Math.max(st.t,1);st.next=st.t+.6;return 0;}   // 對方走過來了：先停，等一下重找
+      p.x=x;p.z=z;p.y+=(q.y-p.y)*Math.min(1,s/(left||1));
+      if(d<=budget){st.path.shift();if(!st.path.length){p.copy(q);v.i++;v._yardStuck=null;}}
+      return s;
+    }
     if(!v._yardAvoid||v._yardAvoid.i!==v.i||v._yardAvoid.phase!==v.phase)v._yardAvoid={i:v.i,phase:v.phase,wait:0};
     const d=Math.hypot(q.x-p.x,q.z-p.z),x=p.x,z=p.z;
     const r=yardDecision({p,q,m,mq,avery:!!w.P.avery,budget,dt,state:v._yardAvoid,
-      valid:(a,b)=>yardEdge(v,a,b,p.y),final:v.pts.slice(v.i+1,end).every(x=>Math.hypot(x.x-q.x,x.z-q.z)<1e-5),paired:v.gname===mv.gname||v.phase==='meet'});
+      valid,final:v.pts.slice(v.i+1,end).every(x=>Math.hypot(x.x-q.x,x.z-q.z)<1e-5),paired:v.gname===mv.gname||v.phase==='meet'});
     p.x=r.point.x;p.z=r.point.z;
     const moved=Math.hypot(p.x-x,p.z-z);
     if(r.reached){p.copy(q);v.i++;}else if(moved>0&&d>1e-6){
@@ -465,10 +481,13 @@ export function createVisits(o){
       approachVisitDoor(v.entry,o3.position);
       /* 排隊：同一棟、比我早出發、正在走的人就在我前面 0.35 以內，先等一下 */
       const yardMate=yardPair(w,v);
-      const busy=v.i>v.bi&&active().some(x=>x!==w&&x!==yardMate&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
+      const busy=v.i>v.bi&&active().some(x=>x!==w&&x!==yardMate&&!x.vis._letPass&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
       /* 12-17：市長和 Avery 一起去，市長配合 Avery 的步速：Avery 落後超過 1 就先停下來等她 */
       let lag=false; if(P.mayor&&v.pool){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.phase==='go'&&a.P.obj.position.distanceTo(o3.position)>1&&restLen(av,a.P.obj.position)>restLen(v,o3.position)+1) lag=true; }   // 兩人靠很近時不等（不然會和 Avery 的排隊互等卡住）
-      if(!yardMate)detourMate(w,v); v._gapWait=!yardMate&&!(isVip(w)&&roadPair())&&keepGap(w,v); v._held=busy||lag||v._gapWait||waitForDoor(w); const x0=o3.position.x, z0=o3.position.z, rp=isVip(w)?roadPair():null, lead=rp&&P.mayor?rp:null;
+      if(!yardMate)detourMate(w,v); v._gapWait=!yardMate&&!(isVip(w)&&roadPair())&&keepGap(w,v); 
+      /* 12-22 走到建築門口、放開手以後：讓靠裡面的 Avery 先轉進去，市長等她離開 .45 再跟上，兩人不會在轉角疊在一起 */
+      v._letPass=false; if(P.mayor&&v.bi>0&&v.i===v.bi&&(v._passT||0)<4){ const a=averyW(), av=a&&a.vis; if(av&&av.phase==='go'&&av.pid===v.pid&&!(av.delay>0)&&av.i>=av.bi&&a.P.obj.visible&&a.P.obj.position.distanceTo(o3.position)<.45){ v._letPass=true; v._passT=(v._passT||0)+dt; } }
+      v._held=busy||lag||v._gapWait||v._letPass||waitForDoor(w); const x0=o3.position.x, z0=o3.position.z, rp=isVip(w)?roadPair():null, lead=rp&&P.mayor?rp:null;
       let pace=1; if(lead){ const wp=lead.ahead?1:waitPace(lead.d,lead.swap); pace=turnPace(angle(lead.yaw-o3.rotation.y))*wp; v._handWait=wp<.2?(v._handWait||0)+dt:0; if(v._handWait>8) v._handSkip=true; }   // 等太久（8 秒）就不牽了，照平常走
       const y0=o3.rotation.y; let moved=v._held?0:lead?leadOn(o3.position,v,lead.to,sp*dt*pace):moveYard(w,v,sp*dt*pace,dt,yardMate);
       if(lead){ o3.rotation.y=turnBy(y0,lead.yaw,dt); moved+=Math.abs(angle(o3.rotation.y-y0))*.08; w._handGo=moved>dt*.02; }
