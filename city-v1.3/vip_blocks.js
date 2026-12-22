@@ -1,7 +1,7 @@
 /* Avery 堆木星積木（12-22 家長確認分鏡；Avery 單人，一般動作，約 20 秒，不用場景）
    一開始照草地野餐的坐法坐在地上（腿往前伸、張開），塔在兩腿中間 → 疊第二、三塊 → 站起來放第四塊，塔開始搖 → 停住鬆口氣 → 踮腳放上小木星 → 退一步拍手 → 收起來。
    座標：Avery 自己的比例，原點是兩腳中間、+z 是面向的方向。手腳固定長度，只轉關節；手要真的碰到積木兩側。 */
-import {createSkirt} from './vip_skirt.js?v=blocks6';
+import {createSkirt} from './vip_skirt.js?v=blocks8';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const {sin,cos,PI,max,min,abs,sqrt,exp}=Math, V=(...p)=>new THREE.Vector3(...p);

@@ -8,7 +8,7 @@
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
 import { installDribble, dribbleFace, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=dribble4';   // 12-22 市長運球
-import { installBlocks, blocksFace, BLOCKS_SECONDS } from './vip_blocks.js?v=blocks6';   // 12-22 Avery 堆木星積木
+import { installBlocks, blocksFace, BLOCKS_SECONDS } from './vip_blocks.js?v=blocks8';   // 12-22 Avery 堆木星積木
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);

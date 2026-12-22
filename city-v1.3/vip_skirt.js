@@ -1,4 +1,4 @@
-/* 12-22 Avery 的裙子自然垂放（積木動作先用；之後坐著、蹲著的動作都可以用）。
+/* 12-22 Avery 的裙子自然垂放（堆木星積木、草地野餐在用；之後坐著、蹲著的動作都可以用）。
    規則：裙長固定不拉長；每一條布從腰往下走，碰到大腿、小腿就搭在上面，碰到地就攤開。
    站直時和原本的裙子完全相同。 */
 import * as THREE from 'three';
@@ -61,12 +61,12 @@ export function createSkirt(dress){
       let k=1,ac=0; for(let r=top+1;r<H;r++){ const b=(r*nc+c)*3; ac+=seg[r*nc+c]; const want=ac/L*cum; while(k<H-top&&line[k]<want) k++; const u=clamp((want-line[k-1])/Math.max(1e-9,line[k]-line[k-1]),0,1); for(let j=0;j<3;j++) q[j]=P[b+j]+(line3[k*3-3+j]*(1-u)+line3[k*3+j]*u-P[b+j])*w; push(); P[b]=q[0]; P[b+1]=q[1]; P[b+2]=q[2]; }
       for(let r=top+1;r<=H;r++){ const b=(r*nc+c)*3,g=b-nc*3,m=seg[r*nc+c]*1.05,l=Math.hypot(P[b]-P[g],P[b+1]-P[g+1],P[b+2]-P[g+2]); if(l<=m) continue; for(let j=0;j<3;j++) q[j]=P[g+j]+(P[b+j]-P[g+j])*m/l; push(); P[b]=q[0]; P[b+1]=q[1]; P[b+2]=q[2]; } } }   // 不准比原本的裙長長
 
-  /* sit：0 站、1 坐在地上。body 已經擺好、腿的關節也擺好之後再呼叫 */
-  function drape({body,legs,knees,sit=0,t=0,things=[]}){
+  /* sit：0 站、1 坐在地上。body 已經擺好、腿的關節也擺好之後再呼叫。ground＝坐的地方的高度（例如野餐墊） */
+  function drape({body,legs,knees,sit=0,t=0,things=[],ground=0}){
     if(dress.geometry!==geo) dress.geometry=geo;
     dress.morphTargetInfluences[0]=0; dress.scale.z=1;
     const inv=body.quaternion.clone().invert(), g=new THREE.Vector3(0,-1,0).applyQuaternion(inv); gx=g.x; gy=g.y; gz=g.z;
-    floor=body.position.y-.004;   // 世界高度＝body.y －（點・往下）
+    floor=body.position.y-ground-.004;   // 世界高度＝body.y －（點・往下）
     caps.length=0; const K=[],HP=[],A=[];
     legs.forEach((l,i)=>{ const h=l.position.clone(), k=new THREE.Vector3(0,-THIGH,0).applyQuaternion(l.quaternion).add(h), a=new THREE.Vector3(0,-SHIN,0).applyQuaternion(l.quaternion.clone().multiply(knees[i].quaternion)).add(k);
       HP.push(h); K.push(k); A.push(a); cap(h,k,.051); cap(k,a,.054); });

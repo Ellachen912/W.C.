@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
 import { makePlazaEasel } from './vip_paint_plaza.js?v=pp4';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=blocks8';   // 12-22 裙子自然垂放
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
@@ -246,7 +247,7 @@ export function installPair(out,ctx){
   const base=out.anim;
   out.anim=(dt,st)=>{
     const act=!st.walk&&PAIR_ACTS.has(st.act)?st.act:null;
-    if(act!==cur){ if(cur) end(); cur=act; out.pairCur=act; el=0; proxy.startW=null; }
+    if(act!==cur){ if(cur) end(); proxy.skirt?.restore(); cur=act; out.pairCur=act; el=0; proxy.startW=null; }
     if(!act){ base(dt,st); return; }
     el+=dt*(PAIR_SPEED[act]||1);   // 12-18 照倍數加快
     const D=RAW_DUR[act], mode=MODE[act];
@@ -988,9 +989,13 @@ function pose(mode,t,dt,M,A){
     PK.visitor(t-PICNIC_EXTRA); mat.scale.setScalar(W(.55,.98,44.94+PICNIC_EXTRA,45.36+PICNIC_EXTRA)); PK.g.updateMatrixWorld(true);
     const toMat=v=>mat.worldToLocal(stage.localToWorld(v.clone())), toDish=v=>dish.worldToLocal(stage.localToWorld(v.clone()));
     const sitG=(p,s)=>{ const {body,legs,knees,ankles,dress}=p.r;
+      if(dress){   // 12-22 Avery：真的坐到墊子上（腿放平、腳跟著地面滑出去），裙子用 vip_skirt.js 自然垂放，不再硬拉長
+        const matY=(.012-p.obj.position.y)/p.s, hip=.26+(matY+.074-.26)*s, ank=.057+(matY+.022)*s, a=Math.acos(THREE.MathUtils.clamp((hip-ank)/.203,-1,1));
+        body.position.y+=hip-.26;
+        legs.forEach((l,i)=>{ l.rotation.x=-a; l.rotation.z=(i?-1:1)*.29*s; knees[i].rotation.x=0; ankles[i].rotation.x=a-.96*s; }); return; }
       body.position.y+=(.051/p.s-.26)*s;
       legs.forEach((l,i)=>{ l.rotation.x=-1.41*s; l.rotation.z=(i?-1:1)*.29*s; knees[i].rotation.x=.25*s; ankles[i].rotation.x=.22*s; });
-      if(dress){ dress.morphTargetInfluences[0]=s; dress.scale.z=1+.18*s; } };
+      };
     const eat=(p,u,c)=>{ const F=(a,b)=>ease(a,b,u), bite=a=>F(a,a+.69)-F(a+1.05,a+1.62);
       const lift=bite(1)+bite(3.2)+bite(5.4), grip=F(0,.9)-F(6.6,7.52);
       hand(p,0,.133-.073*lift,.335+.157*lift,.146+.039*lift,grip);
@@ -1043,7 +1048,7 @@ function pose(mode,t,dt,M,A){
       head.rotation.x+=.132*sip+nod(32,DF);
       const reach=DL(23.84,24.45,30.97,31.97);
       if(reach>0){
-        hand(p,1-j,-d*(.15-.061*sip-.123*toast),.323+.078*sip+.146*toast,.153+.031*sip,reach);
+        hand(p,1-j,-d*(.15-.061*sip-.123*toast),.323+.078*sip+(.146+(j?.045:0))*toast,.153+.031*sip,reach);
         const target=palm(p,1-j).add(V(d*.026,-.042,.018));
         cup.position.copy(cup.userData.home).lerp(toMat(target),grip);
       } else cup.position.copy(cup.userData.home);
@@ -1057,6 +1062,8 @@ function pose(mode,t,dt,M,A){
         p.holdHand(-d,hold,sip);
         cup.position.lerp(toMat(atLip),sip);
       }
+      if(p.r.dress&&s>0) p.r.legs.forEach(l=>{ l.rotation.x-=body.rotation.x; });   // 彎腰時腿留在墊子上，不跟著上身往下沉
+      if(p.r.dress){ if(s>0) (p.skirt??=createSkirt(p.r.dress)).drape({body,legs:p.r.legs,knees:p.r.knees,sit:s,t,ground:(.012-p.obj.position.y)/p.s*Math.min(1,s*4)}); else p.skirt?.restore(); }
     }
     break; }
   default:
