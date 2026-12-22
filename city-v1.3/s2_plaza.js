@@ -170,23 +170,28 @@ function rigSculpture(model){
 }
 const glowMats=[];
 function nightGlow(){ const k=Math.max(0,Math.min(1,window.__wcNight||0)); for(const m of glowMats) m.emissiveIntensity=k*1.35;   /* 12-10 家長：星球晚上再亮一點（.85→1.35） */ orbitSilver.emissiveIntensity=.6+k*1.9; orbitSilver.emissive.set(k>.3?0xe8f0ff:0xc9d3e0); }
+/* 12-22 家長：行星每 10 秒會閃跳一下。原因：模型的動畫只錄了 10.4 秒，多數行星還沒繞完一圈，播完就跳回起點。
+   改成用算的：照原本動畫量出來的橢圓軌道（中心都在尖塔頂 y=8.08）、方向和平均速度一直繞，不會跳。
+   a、b＝橢圓的長軸、短軸；e＝起點；T＝繞一圈幾秒（負的＝反方向）；其他是自轉，T＝轉一圈幾秒 */
+const ORBITS={
+  '大型行星 D｜星體組':{a:[1.9097, -0.0, -0.2575],b:[-0.2301, -0.0, -1.7066],e:-0.609,T:20.18},
+  '近行星 C｜星體組':{a:[-1.0657, -0.0, 0.027],b:[0.0208, -0.0, 0.8197],e:-0.565,T:14.81},
+  '遠行星 A｜星體組':{a:[3.018, 0.0063, 2.1231],b:[-1.49, 2.0194, 2.112],e:0.527,T:-30.36},
+  '遠行星 B｜星體組':{a:[-2.0711, 0.0059, 1.9868],b:[-1.4663, 1.3253, -1.5325],e:0.404,T:-29.04}};
+const SPINS={'原子核心｜乳白球體':12,'木星珠軌1｜繞行':12,'木星珠軌2｜繞行':6,'木星珠軌3｜繞行':4,'大型行星 D｜自轉樞軸':5,'近行星 C｜自轉樞軸':5,'遠行星 A｜自轉樞軸':5,'遠行星 B｜自轉樞軸':5};
 /* 12-08 家長：廣場正面（+z，朝前面的路）要正對三角柱的一個角 → 整座雕塑轉 30 度（三角柱的角原本在 0、120、240 度，轉完一個角朝正前方） */
 function installSculpture(){
-  let mixer=null;
-  // 先登記更新函式；buildLot 同步擷取地塊動畫清單，模型完成載入後再接上 Blender 動畫。
-  anims.push((_,dt)=>{if(mixer)mixer.update(dt); nightGlow();});
-  kit('models/civic/plaza-orbit.glb',0,0,{h:7.4,y0:.045,rot:Math.PI/6,then:(model,gltf)=>{
+  let rig=null, time=0;
+  // 先登記更新函式；buildLot 同步擷取地塊動畫清單，模型完成載入後再接上。
+  const TAU=Math.PI*2, move=()=>{ for(const [o,q] of rig.orbits){ const E=q.e+time*TAU/q.T, c=Math.cos(E), s=Math.sin(E); o.position.set(q.a[0]*c+q.b[0]*s,8.08+q.a[1]*c+q.b[1]*s,q.a[2]*c+q.b[2]*s); }
+    for(const [o,T] of rig.spins) o.rotation.set(0,(time/T%1)*TAU,0); };
+  anims.push((_,dt)=>{ if(rig){ time+=dt; move(); } nightGlow(); });
+  kit('models/civic/plaza-orbit.glb',0,0,{h:7.4,y0:.045,rot:Math.PI/6,then:model=>{
     rigSculpture(model);
-    if(!gltf.animations?.length) return;
-    mixer=new THREE.AnimationMixer(model);
-    for(const clip of gltf.animations){
-      mixer.clipAction(clip).play();
-      for(const track of clip.tracks){
-        const name=track.name.split('.')[0].replace(/\[.*\]$/,'');
-        const node=model.getObjectByName(name);
-        if(node) node.traverse(o=>{o.userData.moving=true;});
-      }
-    }
+    const find=t=>Object.entries(t).map(([n,q])=>[model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n)),q]).filter(x=>x[0]);
+    rig={orbits:find(ORBITS),spins:find(SPINS)};
+    for(const [o] of [...rig.orbits,...rig.spins]) o.traverse(x=>{ x.userData.moving=true; });
+    move();
   }});
 }
 function plaza(){
