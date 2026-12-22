@@ -13,7 +13,7 @@ forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種�
 import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
-import { splashStart } from './vip_splash.js?v=a40';
+import { splashStart } from './vip_splash.js?v=x1';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）

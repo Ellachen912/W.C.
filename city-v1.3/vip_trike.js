@@ -3,9 +3,9 @@
    路線只在她的前面和左手邊，不往右（市長常站在右邊）。腳真的踩在踏板上，踏板跟著前輪轉（輪子轉多少＝走多遠）。 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createSkirt } from './vip_skirt.js?v=a40';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=a40';
-import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=a40';
+import { createSkirt } from './vip_skirt.js?v=x1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';
+import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI;
 /* 車子尺寸（人的比例）：前輪、後輪半徑，前輪中心在座位前面多遠 */

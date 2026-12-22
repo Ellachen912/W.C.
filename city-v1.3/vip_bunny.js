@@ -2,9 +2,9 @@
    0～6 坐下、抱起兔子互看 → 6～13.6 兔子在腿上跳舞 → 13.7～21 靈光乍現、餵小紅蘿蔔、摸摸頭 → 21～27 低頭聽悄悄話、大笑 → 27～35 抱在胸前、閉眼搖搖哄睡 → 35～40 拉兔子小手揮一揮、站起來、收起來。
    兔子是自己設計的：白色長耳朵、薰衣草色蝴蝶結、格子補丁。 */
 import * as THREE from 'three';
-import { createSkirt } from './vip_skirt.js?v=a40';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=a40';
-import { placeBody, sitLegs, sitDrop, keep } from './vip_pose.js?v=a40';
+import { createSkirt } from './vip_skirt.js?v=x1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';
+import { placeBody, sitLegs, sitDrop, keep } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 export const BUNNY_SECONDS=40;
 const FACES=[[0,'normal'],[.9,'smile'],[2.0,'normal'],[3.3,'smile'],[4.6,'talk'],[5.6,'smile'],[7.6,'singOpen'],[8.9,'smile'],[9.6,'laugh'],[11.3,'smile'],[12.6,'singOpen'],[13.4,'smile'],[14.2,'singOpen'],[15.5,'smile'],[16.4,'normal'],[17.2,'smile'],[18.9,'talk'],[19.8,'smile'],[21.4,'normal'],[22.8,'smile'],[23.5,'normal'],[24.35,'laugh'],[26.3,'smile'],[27.6,'normal'],[28.5,'calm'],[34.2,'normal'],[34.8,'smile'],[35.5,'talk'],[36.6,'smile'],[39.3,'normal']];

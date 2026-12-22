@@ -8,6 +8,7 @@
    座標：兩格中間為原點，x 沿著兩格排列的方向（index.html 的 plotPos 會把群組轉過去），正門朝 +z。
    左格中心 (-4.44,0)、右格中心 (4.44,0)，中間隔一條路；兩格都是「尖頂朝前後」的六角形（頂點在 z=±4.2，左右平邊在中心 ±3.64）。 */
 import * as THREE from 'three';
+import { bakeLot } from './perf.js?v=batch1';
 import { kit, IND } from './s1_kit.js';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, lamp, bench, hexPad, anims, GOLD, glassMat, jupiterTex, tiledGable, ionicCol, texMat, brickTex, stoneTex, canvasTex } from './lib.js';
 
@@ -77,6 +78,10 @@ function obsDome(x,y,z,r,h,ry=0,door=true,parent){ const g=grp(x,y,z,ry,parent);
   for(const a of [-.9,.9,Math.PI-.6,Math.PI+.6]){ const w=rbox(.22,.26,.05,'#a8dcf0',Math.sin(a)*(r-.01),.12+h*.42,Math.cos(a)*(r-.01),.02,g); w.material=glassMat; w.rotation.y=a; const f=rbox(.3,.05,.08,LAV,Math.sin(a)*(r+.01),.12+h*.42-.04,Math.cos(a)*(r+.01),.01,g); f.rotation.y=a; const hd=rbox(.28,.035,.06,LAV,Math.sin(a)*(r+.005),.12+h*.42+.26,Math.cos(a)*(r+.005),.01,g); hd.rotation.y=a; }
   return {g,dg,tg};
 }
+/* 12-22 家長：上方的天文望遠鏡整個轉起來 → 圓頂、開縫、望遠鏡、金球一起水平轉 360 度（約 24 秒一圈），下面的圓牆和門不動。
+   先用 bakeLot 把圓頂裡的零件合併，轉動時不多吃效能。會動的零件不投影子，所以另外放一個看不見的固定半球投影子（圓的，轉了影子也一樣）。 */
+function spinDome({g,dg},r){ bakeLot(dg); dg.name='天文台圓頂'; anims.push(t=>{ dg.rotation.y=(t*Math.PI*2/24)%(Math.PI*2); });
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(r*.97,24,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})); sh.position.y=dg.position.y; sh.castShadow=true; sh.userData.noBake=1; g.add(sh); }
 /* 小屋：Lv1 精緻小木屋（瓦片屋頂、圓窗、小門廊、百葉窗、轉角石、門燈）→ Lv2 高科技研究小屋（二樓玻璃帶、金屬板、屋頂小圓頂、碟形天線、太陽能板、紫色燈條）→ Lv3 研究塔（再加一層、大一點的圓頂、更高的天線） */
 const METAL='#80918c', TRIM='#e5d7ba';
 const redBrick=texMat('astroBrick',brickTex,2,2);
@@ -233,7 +238,7 @@ function astro(lv){
   // 地面：Lv1 只鋪左格，Lv2 起兩格都鋪
   pad(CA); if(lv>=2){ pad(CB); rbox(2.0,.09,4.0,STONE,0,0,0,.03); }   // Lv2 起把兩格中間那段路也鋪起來，變成同一個園區
   // ── 左格：觀測圓頂＋小屋（小屋跟著升級） ──
-  obsDome(CA+.35,.09,-.55,1.0,1.05);
+  spinDome(obsDome(CA+.35,.09,-.55,1.0,1.05),1.0);
   hut(CA-1.75,.55,.35,lv);
   path([[CA+.35,3.5],[CA+.25,2.4],[CA+.4,1.4],[CA+.35,.62]]);
   path([[CA+.25,1.95],[CA-.5,1.6],[CA-1.4,1.35]],.4);

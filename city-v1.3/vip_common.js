@@ -297,6 +297,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.canHoldHand=side=>side>0||!(souvenirLeft>0&&souvenir!==antlers);
   out.holdHand=(side,target,weight)=>{ poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),weight,true); };
 
+  out.glance=(yaw,pitch=0)=>{ head.rotation.y+=yaw; head.rotation.x+=pitch; };   // 12-22 走路牽手：剛牽到時互看一下（每一格重算，不會累加）
+
   // Seat anchor offset in city building units, matching the existing courtyard seats.
   out.sitDrop=avery?.136:.165;   // 12-18 家長：坐長椅時人懸空 → 量過：腿底到人物原點，市長 .165、Avery .136（原本都 .125，市長浮起 .04）
   out.sitK=0;

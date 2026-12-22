@@ -227,25 +227,27 @@ body:has(.tree) .pan{display:none}
 #musicControls button{font:inherit;border:1px solid #a0b3ad;border-radius:7px;background:#f6fbf8;color:inherit;min-height:38px;padding:3px 7px}
 #musicControls a{color:inherit;font-size:.78rem}
 </style>
+<script>/* 驗收模式：網址有 review=動作 才會開（review.html 會帶過來）；正式遊戲不受影響 */
+if(new URLSearchParams(location.search).get('review')){ window.__review={key:new URLSearchParams(location.search).get('review'),speed:1}; document.documentElement.classList.add('review'); }</script>
 <script type="importmap">
 {
   "imports": {
-    "./life.js?v=chat1220": "./life.js?v=mergedDuet6",
-    "./visit.js?v=roadYield1220": "./visit.js?v=pitchMitt2",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=mergedDuet6",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=pitchMitt2",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=a40",
-    "./vip_v6.js?v=v6d": "./vip_v6.js?v=a40",
+    "./life.js?v=chat1220": "./life.js?v=x1",
+    "./visit.js?v=roadYield1220": "./visit.js?v=x1",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=x1",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=x1",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=x1",
+    "./vip_v6.js?v=v6d": "./vip_v6.js?v=x1",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=pitchMitt2",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=a40",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=a40",
-    "./vip_expressions.js": "./vip_expressions.js?v=a40",
-    "./vip_emotion.js": "./vip_emotion.js?v=a40",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=x1",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=x1",
+    "./vip_expressions.js": "./vip_expressions.js?v=x1",
+    "./vip_emotion.js": "./vip_emotion.js?v=x1",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=a40",
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=x1",
     "./people_vip.js?v=pair25": "./people_vip.js?v=picnicCalm1221",
-    "./vip_common.js?v=run1": "./vip_common.js?v=a40"
+    "./vip_common.js?v=run1": "./vip_common.js?v=x1"
   }
 }
 </script>
@@ -297,6 +299,7 @@ import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
+import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
 let FPSN=0,FPST=performance.now(),FPSBOX=null;
@@ -308,7 +311,7 @@ import { buildZoo } from '../zoo-test/site.js?v=4';
 import { buildDinosaurPair } from './dinosaur-park.js?v=exact1';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
-import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=win3';
+import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=spin1';
 import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=batch1';
 import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=lamp2';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
@@ -375,7 +378,8 @@ scene.add(sun);
 
 /* ---------- 六角形街區：像蜂巢一樣邊對邊黏在一起，六角形的邊就是道路 ---------- */
 const R=4.2, H=Math.sqrt(3)*R, STEP=1.5*R;
-/* 家長 11-13：道路拓寬成雙向＋兩邊人行道。六角格大小不變，格子之間空出 GAP 當馬路（整張地圖跟著變大）。
+/* 家長 12-22：馬路改成單行道（車道 1.3）、人行道加寬；GAP 和格子大小都不變。
+   家長 11-13：道路拓寬成雙向＋兩邊人行道。六角格大小不變，格子之間空出 GAP 當馬路（整張地圖跟著變大）。
    RR＝馬路中線那一圈的半徑（三條路交會的路口就在 RR 的頂點）；K＝格子中心距離放大的倍數 */
 const GAP=1.6, K=(H+GAP)/H, RR=R+GAP/Math.sqrt(3), RA=R+2*GAP/Math.sqrt(3);
 function hexShape(r){ const s=new THREE.Shape(); for(let i=0;i<6;i++){ const a=i*Math.PI/3, x=r*Math.cos(a), y=r*Math.sin(a); if(i) s.lineTo(x,y); else s.moveTo(x,y); } s.closePath(); return s; }
@@ -421,7 +425,7 @@ const allHex=[...hexes,...extra];
 
 const SAND='#efe3c4', ROAD='#ece4d4', CURB='#d6ccb8', ASPH='#e6dfd0', WALK='#efe9de';   /* 家長 11-13 13:11：路改成最不明顯的顏色（淡米色，接近原本的路） */
 const land=new THREE.Group(); scene.add(land);
-const soilM=L.mat('#c4925f'), sandM=L.mat(SAND,{roughness:.95}), roadM=L.mat(ASPH,{roughness:.9}), walkM=L.mat(WALK,{roughness:.95});
+const soilM=L.mat('#c4925f'), sandM=L.mat(SAND,{roughness:.95}), roadM=L.mat(ASPH,{roughness:.9}), walkM=L.mat(WALK,{roughness:.95}), curbM=L.mat('#cfc4ae',{roughness:.95});
 const quayM=L.mat('#cfc8ba',{roughness:.95}), quayDM=L.mat('#aba497',{roughness:.95});
 /* 六角形只留後面（z<=zMax）那一塊；Shape 的 y＝-z */
 function hexClip(r,zMax){ const p=[]; for(let i=0;i<6;i++){ const a=i*Math.PI/3; p.push([r*Math.cos(a),-r*Math.sin(a)]); }
@@ -439,7 +443,9 @@ for(const h of allHex){
     continue; }
   land.add(slab(hexShape(R-.12),1.15,-1.45,soilM,.1,h.x,h.z));                       // 土層
   land.add(slab(hexShape(RA),.3,-.275,roadM,0,h.x,h.z));                              // 馬路（格子之間、外圍一圈）
-  land.add(slab(hexShape(R),.26,-.26,walkM,.04,h.x,h.z));                            // 人行道（格子邊緣一圈，比馬路高一階）
+  { const RW=R+WALK_ADD/Math.cos(Math.PI/6), rim=hexShape(RW), hole=hexShape(RW-.055); rim.holes.push(new THREE.Path(hole.getPoints()));   /* 12-22 家長：人行道往馬路那邊加寬 .15（格子大小不變），外緣一圈路緣石 */
+    land.add(slab(hexShape(RW-.055),.3,-.26,walkM,0,h.x,h.z));                          // 人行道（格子邊緣一圈，比馬路高一階）
+    land.add(slab(rim,.306,-.26,curbM,0,h.x,h.z)); }                                    // 路緣石
   land.add(slab(hexShape(R-.3),.22,-.2,L.mat(ZONES[h.key].color,{roughness:.92}),.04,h.x,h.z)); // 各區地面
 }
 /* 碼頭的人行道：從火車站旁邊那一格穿過鐵軌走到碼頭（鐵軌上的平交道在 s2_station.js 畫） */
@@ -448,17 +454,7 @@ for(const h of hexes) if(h.extra&&h.bridgeTo){ const u=hexes.find(x=>x.id===h.br
   m.position.set(u.x,.015,(z0+z1)/2); m.receiveShadow=true; land.add(m);
   for(let z=z0+.4;z<z1-.2;z+=.55){ const d=new THREE.Mesh(new THREE.BoxGeometry(1.4,.012,.14),L.mat('#ffffff',{roughness:.95})); d.position.set(u.x,.045,z); land.add(d); } }
 
-/* 馬路標線：每一段路畫黃色虛線分隔雙向；斑馬線先不畫、不要紅綠燈 */
-{ const mk=new THREE.Group(); land.add(mk); const yM=L.mat('#e9d9a6'), wM=L.mat('#f7f7f2'), seen=new Set();
-  for(const h of allHex){ if(h.extra) continue;   /* 碼頭那一格在海上，沒有馬路、不畫標線 */
-   for(let i=0;i<6;i++){ const a0=i*Math.PI/3, a1=(i+1)*Math.PI/3;
-    const A={x:h.x+RR*Math.cos(a0),z:h.z-RR*Math.sin(a0)}, B={x:h.x+RR*Math.cos(a1),z:h.z-RR*Math.sin(a1)}, k=Math.round((A.x+B.x)*5)+','+Math.round((A.z+B.z)*5);
-    if(seen.has(k)) continue; seen.add(k);
-    const L0=Math.hypot(B.x-A.x,B.z-A.z), ux=(B.x-A.x)/L0, uz=(B.z-A.z)/L0, rot=-Math.atan2(uz,ux);
-    const put=(m,d,off,w,l)=>{ const g=new THREE.Mesh(new THREE.BoxGeometry(l,.012,w),m); g.position.set(A.x+ux*d-uz*off,.031,A.z+uz*d+ux*off); g.rotation.y=rot; g.receiveShadow=true; mk.add(g); };
-    for(let d=1.55;d<L0-1.5;d+=.5) put(yM,d+.15,0,.07,.3);                                      // 中間黃色虛線
-    /* 斑馬線：家長 11-13 13:05 先不畫（要畫時：put(wM,距路口,j*.2,.12,.5)，j=-3..3） */
-  } } }
+/* 馬路標線（家長 12-22）：改成單行道，不畫分隔線；方向箭頭在 life.js 的 syncOneWay 畫（方向由 road-net.js 排） */
 /* 後山的山腳地和左邊的河岸：圓弧形的陸地，不是方形 */
 function ell(cx,cz,rx,rz){ const sh=new THREE.Shape(); for(let i=0;i<=48;i++){ const t=i/48*Math.PI*2, x=cx+rx*Math.cos(t), y=-(cz+rz*Math.sin(t)); if(i) sh.lineTo(x,y); else sh.moveTo(x,y); } return sh; }
 const GREEN=L.mat('#8fd06a',{roughness:.95});
@@ -950,7 +946,7 @@ const endRot=()=>{ clearTimeout(lpTimer); lpTimer=0; if(rot){ rot=null; controls
 canvas.addEventListener('pointerdown',e=>{ touchIds.add(e.pointerId); clearTimeout(lpTimer);
   if(touchIds.size===1){ multiGesture=false; pd={x:e.clientX,y:e.clientY,t:e.timeStamp};
     if(follow) followDrag={x:e.clientX,y:e.clientY};   /* 11-27：跟隨模式拖曳＝轉鏡頭 */
-    lpTimer=setTimeout(()=>{ lpTimer=0; if(!pd||touchIds.size!==1||follow) return;   /* 跟隨模式不平移 */
+    lpTimer=setTimeout(()=>{ lpTimer=0; if(window.__review||!pd||touchIds.size!==1||follow) return;   /* 跟隨模式不平移 */
       stopFollow(); fly=null; rot={x:pd.x,y:pd.y}; pd.rot=true; controls.enabled=false; ring.style.left=pd.x+'px'; ring.style.top=pd.y+'px'; ring.classList.add('on'); },450);
   }else{multiGesture=true;pd=null;endRot();} });
 canvas.addEventListener('pointermove',e=>{
@@ -966,6 +962,7 @@ canvas.addEventListener('pointermove',e=>{
   camera.position.add(next.clone().sub(controls.target));controls.target.copy(next);camera.lookAt(controls.target); });
 for(const ev of ['pointerup','pointercancel','pointerleave']) canvas.addEventListener(ev,e=>{touchIds.delete(e.pointerId);if(!touchIds.size)followDrag=null;if(ev!=='pointerup')pd=null;if(!touchIds.size||ev!=='pointerup')endRot();});
 canvas.addEventListener('pointerup',e=>{
+  if(window.__review){ pd=null; return; }   /* 驗收模式：點建築、點人都不說話、不開卡片 */
   if(followPinch||multiGesture){pd=null;return;} if(!pd) return; const moved=Math.hypot(e.clientX-pd.x,e.clientY-pd.y), dt=e.timeStamp-pd.t, wasRot=pd.rot; pd=null; if(wasRot||moved>6||dt>500) return;
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
   /* 家長 11-27 20:31：跟隨模式點兩下才離開；點一下別的地方不離開（點到人照樣換人跟） */
@@ -1175,9 +1172,11 @@ const mayorNowLabel=document.getElementById('mayorNowLabel'),mayorNowText=docume
 let LIFE=null; window.__life=()=>LIFE; if(new URLSearchParams(location.search).get('dev')==='1') window.__wc={get anims(){ return L.anims; },hexes,THREE,camera,controls,groupOf,plotPos,TM,renderCity,lotIcon,readyLotIcon,get follow(){ return !!follow; }, followP:p=>followPerson(p), followTick:dt=>followTick(dt), get renderer(){ return renderer; }, lotIcon, readyLotIcon, get UI(){ return UI; }, tapBuilding, tapPlot, flyTo, scene, bakeAll:()=>{ bakeSome(1e9); return {left:bakeQ.length, wait:Object.values(lots).filter(o=>o.wait).length}; }};   /* 11-27：測試用（網址加 ?dev=1 才有） */ try{ LIFE=initLife({scene,hexes,R:RR,riverX,camera,sun,hemi,sea,fog:scene.fog,UI:()=>UI,curB,TM,tagsEl,target:()=>controls.target,ver:()=>cityVer,lotGroup:pid=>groupOf[pid]}); }catch(e){ console.error(e); }
 
 
-if(new URLSearchParams(location.search).get('handwalk')==='1'){
- const leader=LIFE?.previewHandWalk();
- if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.51; follow.yaw=FOLLOW_AZIMUTH; follow.focusHeight=.32; followTick(1); controls.update(); }
+if(new URLSearchParams(location.search).get('handwalk')==='1'){   /* 測試用：走路牽手。等市長的家蓋好、人物排好再開始 */
+ let n=0; const iv=setInterval(()=>{ if(++n<200&&!(LIFE&&window.__nlAll?.mayor&&++LIFE._hw>6)){ if(LIFE&&LIFE._hw==null) LIFE._hw=0; return; } clearInterval(iv);
+  const leader=LIFE?.previewHandWalk();
+  if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.4; follow.yaw=FOLLOW_AZIMUTH; follow.focusHeight=.32; followTick(1); controls.update(); }
+ },250);
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
@@ -1200,7 +1199,7 @@ renderer.setAnimationLoop(()=>{
   adaptPR();
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
-  const dt=Math.min(clk.getDelta(),.05), t=clk.elapsedTime;
+  const RV=window.__review; const dt=Math.min(clk.getDelta(),.05)*(RV?.speed??1), t=RV?.clock?RV.clock(dt):clk.elapsedTime;   /* 驗收模式：慢動作、暫停（review.js） */
   followTick(dt);
   flyStep(dt); cardFrameTick(dt); fitNear();
   if(SLEIGH) try{ SLEIGH.update(t,dt); }catch(e){ SLEIGH=null; console.warn('sleigh',e); }   /* 12-12 聖誕飛天雪橇（sleigh_fly.js） */
@@ -1235,7 +1234,7 @@ renderer.setAnimationLoop(()=>{
   { const A=window.__AIR; const want=(A&&A.fly&&!follow&&!fly&&camera.position.distanceTo(A.pos)<70&&camera.position.distanceTo(controls.target)<42)?1:0;
     airZ+=(want-airZ)*Math.min(1,dt*.7); const f=1+.55*airZ, r=f/airF;
     if(Math.abs(r-1)>.0005){ const off=camera.position.clone().sub(controls.target); const L=off.length(); if(r<1||L*r<95){ off.multiplyScalar(r); camera.position.copy(controls.target).add(off); airF=f; } } }
-  controls.update();
+  RV?.frame?.(dt); controls.update();
   /* 家長 11-28 加速：會動的東西（居民、車子、動物、建築裡會動的零件）本來就不投影子，影子只有建築和地形 →
      影子貼圖只在城市改變（蓋好、升級、拆掉、合併完、蓋好時彈一下）時重算，平常不用每 2 格重畫一次整座城 */
   if(bounces.length) shadowDirty=true;
@@ -1248,7 +1247,7 @@ renderer.setAnimationLoop(()=>{
 
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
-  if(LIFE) LIFE.update(dt,t,v3,W,H2);
+  if(LIFE&&RV?.life) RV.life(LIFE,dt,t,v3,W,H2); else if(LIFE) LIFE.update(dt,t,v3,W,H2);
   if(t>=mayorNowNext){mayorNowNext=t+.25;const label=UI?.ruby('市長現在')||'市長現在',now=LIFE?.mayorActivity()||'準備中',html=UI?.ruby(now)||now;
     if(mayorNowLabel.innerHTML!==label)mayorNowLabel.innerHTML=label;
     if(mayorNowText.innerHTML!==html)mayorNowText.innerHTML=html;}
@@ -1260,6 +1259,7 @@ renderer.setAnimationLoop(()=>{
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
 });
 window.__ready=true;
+if(window.__review) import('./review.js?v=x1');
 window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
 </script>
 </body>
