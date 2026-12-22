@@ -8,6 +8,7 @@ import { WATER, waterTop, drop, pool, block, win, door, beam, fence, rotors } fr
 import { bed, flowerHedge } from './flowers.js?v=1222f';
 import { vaultRoof, pavilion, meadow, flat, walk, ringRail, reeds, CLEAR } from './plant_kit.js?v=1222f';
 import { flatRoof, corners, plinth, hood, lintel, wallText, vent } from './trim_kit.js?v=1222';
+import { water as waterV1 } from './s1_water_v1.js?v=1222g';
 const WHITE='#fbfaf6';
 function pumpHouse(x,z){                 // 取水口抽水站：河邊的小房子＋伸進河裡的取水管
   const t=block(x,z,.8,.7,.6,WATER.wall,{base:'#cfd9de'}); vaultRoof(x,z,1.0,.92,t-.02,.3,WATER.main,{axis:'x',ribs:4,end:WATER.wall}); void t;
@@ -134,4 +135,4 @@ export function water(lv){
   tree(2.4,-2.4,.7,'#6fc463');
 }
 export const WATER_MAP=[0,1,3,5];   // 家長 2026-11-11 12:41 改成 3 級：新 Lv1＝舊 Lv1、新 Lv2＝舊 Lv3、新 Lv3＝舊 Lv5
-export const WATER_LV=[1,2,3].map(l=>['water'+(l>1?l:''),'自來水廠 Lv'+l,()=>water(WATER_MAP[l]),'whole']);
+export const WATER_LV=[1,2,3].map(l=>['water'+(l>1?l:''),'自來水廠 Lv'+l,()=>(l<3?waterV1:water)(WATER_MAP[l])   /* 12-22 家長：Lv1、Lv2 第一版，Lv3 新版 */,'whole']);
