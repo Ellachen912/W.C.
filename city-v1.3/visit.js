@@ -15,7 +15,7 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=x1';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS } from './vip_xmas_acts.js?v=x1';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=x1';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
@@ -827,7 +827,23 @@ export function createVisits(o){
   function afterBows(){ for(const {w,k,nod} of AFTER_BOW){ const K=w.P; if(!K.d) continue; K.d.body.rotation.x=.24*nod;
       if(k>0&&K.aimHand) for(const [i,rig] of K.d.armRigs.entries()){ const y=rig.arm.position.y, sign=Math.sign(rig.arm.position.x); K.aimHand(i,new THREE.Vector3(.018*sign,y-.05+.018*sign,.145),k); } }
     AFTER_BOW.length=0; }
-  function afterWalkers(){ afterBows(); if(!AFTER.length){ if(envelope) envelope.visible=false; return; }
+  /* ---------- 12-22 家長：居民聚集來看表演（報佳音；之後小提琴、演講也用這一套） ----------
+     路線檔的組寫 crowd:{ at:[[x,z]…候選位置], look:[x,z], from:幾秒開始有人來, claps:[[幾秒,幾秒]…], sway:[幾秒,幾秒] }。
+     用真正的居民：跳一下出現在旁邊；表演完不會消失，一個一個慢慢散會，照平常的樣子走回人行道。 */
+  const CROWD=[]; const hopIn=u=>Math.sin(Math.PI*Math.min(1,u*1.25))*.11, popS=u=>u<.6?1.12*(u/.6)*(2-u/.6):1.12-.12*(u-.6)/.4;
+  function crowdSpots(m){ const v=m.vis, G=v.G, C=G.crowd, base=v.pts[v.pts.length-1].y, S=routeMeshes(v.g), good=[]; for(const [x,z] of C.at){ const ys=[[0,0],[.10,0],[-.10,0],[0,.10],[0,-.10]].map(([a,b])=>probe(S,toW(v.g,x+a,z+b),base,.6)); if(ys.every(y=>Math.abs(y-base)<.055)) good.push([x,z]); if(good.length>=(C.n||6)) break; } return good; }
+  function crowdPick(m){ const cam=o.camera, p=V(0,0,0), seen=w=>{ if(!cam) return 0; p.copy(w.P.obj.position).project(cam); return Math.abs(p.x)<1.02&&Math.abs(p.y)<1.05&&p.z<1; };
+    return walkers.filter(w=>!w.vis&&!isVip(w)&&!w.gone&&!w.soc&&!w.nightCop&&!(w.hold>0)&&w.P.d&&!w.P.d.push&&role(w)!=='嬰兒車'&&role(w)!=='公車司機'&&w.P.obj.visible&&!seen(w)).sort(()=>Math.random()-.5)[0]||o.spawnResident?.(); }
+  function crowdTick(m,dt){ const v=m.vis, C=v?.G?.crowd, H=C&&xmasShow(); if(C&&v.phase==='stay'&&H&&H.t>C.from&&H.t<(H.def.seconds||40)-8&&night()<=.5){
+      v.crowdAt??=crowdSpots(m); v.crowdT=(v.crowdT||0)-dt; if(v.crowdT<=0&&v.crowdAt.length){ v.crowdT=.55+Math.random()*.5; const at=v.crowdAt.shift(), w=crowdPick(m); if(w){ const G2={who:'*',max:9,sec:[99,99],door:v.G.door,in:[],out:[],stay:[{at,act:'look',face:C.look}]};
+        const node=nodeNear(toW(v.g,v.G.door[0],v.G.door[1]),v.pid), N=WALK.nodes[node]; if(N) w.P.obj.position.set(N.x,SW_Y,N.z); const vv=build(w,v.pid,'crowd'+v.crowdAt.length,G2); if(vv){ w.vis=vv; w.hold=0; w.wave=0; w.st=null; w.soc=null; w.crowd=true; w.baseS??=w.P.obj.scale.x; const e=vv.pts[vv.pts.length-1]; w.P.obj.position.copy(e); vv.i=vv.pts.length; vv.phase='stay'; vv.left=99; w.P.obj.rotation.y=Math.atan2(vv.faceW.x-e.x,vv.faceW.z-e.z); w.P.obj.scale.setScalar(1e-3); CROWD.push({w,vv,host:m,C,y:e.y,age:0,ph:Math.random()*6}); } } } } }
+  function crowdPose(dt){ for(let i=CROWD.length-1;i>=0;i--){ const c=CROWD[i], {w,vv,C}=c, P=w.P; if(w.vis!==vv||vv.phase!=='stay'){ if(w.vis!==vv||vv.phase==='out'){ P.obj.scale.setScalar(w.baseS); if(w.vis!==vv){ w.crowd=false; CROWD.splice(i,1); } } continue; }
+      c.age+=dt; const u=Math.min(1,c.age/.55), H=xmasShow(), on=H&&c.host.vis?.G?.crowd===C&&c.host.vis.phase==='stay'&&H.t<(H.def.seconds||40)-.3; P.obj.scale.setScalar(w.baseS*Math.max(.001,popS(u)));
+      if(!on&&!c.bye){ c.bye=true; vv.left=.8+CROWD.filter(q=>q.vv.pid===vv.pid&&q.bye).length*1.3+Math.random()*.8; }   // 慢慢散會
+      const t=H?.t??0, W=(a,b)=>THREE.MathUtils.smoothstep(t,a,a+.5)*(1-THREE.MathUtils.smoothstep(t,b-.5,b)), clap=on?Math.max(0,...C.claps.map(([a,b])=>W(a+c.ph*.06,b+c.ph*.08))):0, sway=on&&C.sway?W(C.sway[0],C.sway[1])*(1-clap):0, kid=P.kid?1:.35;
+      P.obj.position.y=c.y+hopIn(u)+(clap*kid)*.022*Math.abs(Math.sin(t*6+c.ph));
+      if(P.d){ if(P.d.body) P.d.body.rotation.z=.075*sway*Math.sin(t*5.07+(c.ph>3?.25:0)); if(clap>.02&&P.aimHand&&!P.d.holding) for(const [k,rig] of P.d.armRigs.entries()){ const y=rig.arm.position.y, sg=Math.sign(rig.arm.position.x), g=Math.abs(Math.sin(t*9+c.ph)); P.aimHand(k,new THREE.Vector3(sg*(.012+.040*g),y-.035,.145),clap); } } } }
+  function afterWalkers(dt=.016){ const mm=mayorW(); if(mm?.vis?.G?.crowd) crowdTick(mm,dt); crowdPose(dt); afterBows(); if(!AFTER.length){ if(envelope) envelope.visible=false; return; }
     for(const {host,kid,a} of AFTER){ const H=host.P, K=kid.P, s=(x,d)=>THREE.MathUtils.smoothstep(a,x,x+d), pulse=(x,d)=>Math.sin(Math.PI*s(x,d)), V=(x,y,z)=>new THREE.Vector3(x,y,z);
       /* 靠近一步（市長 .061、小朋友 .098，沿兩人連線）；小朋友最後轉身 */
       const near=s(.18,1)-s(8.45,1.45), closer=s(3.64,.8)-s(7.38,.86);

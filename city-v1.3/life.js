@@ -411,7 +411,7 @@ export function initLife(ctx){
     if(best<0) return null; const out=[]; for(let i=best;i>=0;i=nxt[i]){ out.push(new THREE.Vector3(N[i].x,SW_Y,N[i].z)); if(i===target) break; } return out; }
   /* ---------- 11-27 A-0：人物進建築（visit.js；路線檔在 visits/） ---------- */
   const VIS=createVisits({ camera, curB, lotGroup:pid=>ctx.lotGroup&&ctx.lotGroup(pid), WALK, walkPath, walkers, hexOf, SW_Y, root,
-    isVip:w=>w===mayor||w===avery, night:()=>night(), rain:()=>W.kind==='rain', vipDone:w=>pairDone(w) });
+    isVip:w=>w===mayor||w===avery, night:()=>night(), rain:()=>W.kind==='rain', vipDone:w=>pairDone(w), spawnResident:()=>makeResident(null,null) });
   // 市長和 Avery 在一般站點聊天，路上保持同行。
   let soloT=30+Math.random()*30, tripT=3+Math.random()*3;
   function joinMayor(){ const ap=avery.P.obj.position, mp=mayor.P.obj.position; avery.mode='follow'; avery.modeT=1e9; avery.anchor=()=>mayor.P.obj.position; avery.rad=.3;   /* 12-16：Avery 一直跟著市長，不再回家 */
@@ -552,7 +552,7 @@ export function initLife(ctx){
     return addPerson(P,{speed:(P.kid?.2:.18)+Math.random()*.05,anchor:an,rad:an?6:9,scale:.62}); }
   let rosterT=0, spawnT=0;
   function syncPeople(dt){ rosterT-=dt; spawnT-=dt; if(rosterT>0&&spawnT>0) return; rosterT=1.5;
-    const {n,roles}=roster(), keys=new Set(roles.map(r=>r.key)), res=walkers.filter(w=>w!==mayor&&w!==avery&&!w.nightCop);
+    const {n,roles}=roster(), keys=new Set(roles.map(r=>r.key)), res=walkers.filter(w=>w!==mayor&&w!==avery&&!w.nightCop&&!w.crowd);
     for(const w of res) if(w.key&&!keys.has(w.key)) w.gone=true;                                     // 建築拆掉了，那棟的人離開
     const live=res.filter(w=>!w.gone), civ=live.filter(w=>!w.key);
     if(live.length>n){ const ex=(civ.length?civ:live)[0]; ex.gone=true; }
