@@ -87,7 +87,7 @@ export function installXmasActs(out,ctx){
     if(act!==A.on){ if(A.on) stop(); if(act){ chairSkirt?.restore(); A.on=act; A.el=0; baseY=out.obj.position.y; from=null; HS.y=HS.p=HS.vy=HS.vp=HS.ty=HS.tp=0; A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
     if(!act){ base(dt,st);
       /* 12-22 家長：坐長椅、鞦韆、茶桌時 Avery 的裙子搭在腿上、鋪在椅面上，膝蓋不會穿出來（和草地野餐同一套 vip_skirt.js） */
-      if(dress){ const sk=out.sitK||0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
+      if(dress){ const sk=out.foldK??out.sitK??0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
       return; }
     const mate=PP[avery?'m':'a']; A.el=avery&&mate?.on===act?mate.el:min(show.def.seconds||XMAS_SECONDS,A.el+dt*(show.def.rate||1)); const t=A.el, H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
     const faces=d.face[k], face=faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, going=!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移

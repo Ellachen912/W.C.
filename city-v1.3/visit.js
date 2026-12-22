@@ -131,8 +131,8 @@ export function createVisits(o){
     const swing=G.gardenAction==='swing'?g.getObjectByName('yardSwingHanger'):null;
     return { pid, g, gname, G, st, si, act, entry, swing, kind:curB()[pid].t, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
-      hopW:hopOn?{A:toW(g,st.stand[0],st.stand[1]),B:toW(g,at[0],at[1])}:null,
-      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:seatFront?toW(g,at[0],at[1]):null, handW:handAt?toW(g,handAt[0],handAt[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
+      hopW:hopOn?{A:toW(g,st.stand[0],st.stand[1]),B:toW(g,at[0],at[1])}:seatFront?(()=>{ const A=toW(g,seatFront[0],seatFront[1]), c=toW(g,at[0],at[1]); return {A,B:c.clone().lerp(A,SEAT_SIT/SEAT_FRONT)}; })():null,   /* 12-23 長椅、鞦韆也改用跳的，不會切過坐墊 */
+      faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:null, handW:handAt?toW(g,handAt[0],handAt[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
@@ -531,7 +531,7 @@ export function createVisits(o){
       /* 12-19 23:37 家長：鞦韆先停住才下來 → 時間到了先叫鞦韆停（swingStop），擺幅小到幾乎不動才站起來 */
       if(v.swing&&mate2&&mate2.vis.swingStop) v.left=Math.min(v.left,0);   // 一個人要下來，另一個也一起下來
       const swingStill=!v.swing||(v.swing.userData.amp??0)<.012;
-      if(sit&&(v.left<=0||weatherExit)&&!v.standing){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; } }   // 鞦韆：從現在坐的位置下來，不先跳回別的位置
+      if(sit&&(v.left<=0||weatherExit)&&!v.standing){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; if(v.swing&&v.hopW){ v.hopW.B.x=o3.position.x; v.hopW.B.z=o3.position.z; } } }   // 鞦韆：從現在坐的位置下來，不先跳回別的位置
       const ground=v.pts[v.pts.length-1].y;
       /* 12-10 家長：從椅子站起來時腳會插進椅子 → 先在椅面高度往前（往要站的地方）挪一點，再下來；坐下去不變 */
       if(sit&&v.seatW){ v.seatP??=seatPoint(v.seatW,v.seatDir,SEAT_SIT);   /* 12-18 17:15 家長：爬上高椅子（退到椅邊、手撐、踮腳、撐起跳上去、往後挪），vip_seat.js */
@@ -539,7 +539,7 @@ export function createVisits(o){
       let kY=k; if(sit&&!v.standing&&!v.seatP&&!v.hopW) v.seatP={x:o3.position.x,z:o3.position.z};
       if(sit&&v.standing&&v.seatP&&v.standW){ const u=1-k, dx=v.standW.x-v.seatP.x, dz=v.standW.z-v.seatP.z, d=Math.hypot(dx,dz)||1, s=Math.min(.16,d)*Math.min(1,u*2);
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
-      if(sit&&v.hopW&&v.seatY!=null){ const q=hopSeat(v.hopW.A,v.hopW.B,ground,v.seatY-(P.sitDrop??.125),P.mountK??k); o3.position.set(q.x,q.y,q.z); }
+      if(sit&&v.hopW&&v.seatY!=null){ const q=hopSeat(v.hopW.A,v.hopW.B,ground,v.seatY-(P.sitDrop??.125),v.seatY,P.mountK??k); o3.position.set(q.x,q.y,q.z); }
       else if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!(v.seatW||v.hopW)||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
       const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
@@ -642,7 +642,7 @@ export function createVisits(o){
         if(lantern.hold)for(const hand of [-1,1])P.holdHand?.(hand,lantern.grip(hand),lantern.hold);
       }
       if(!waitMate&&!waitGuest&&!(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock&&!weatherExit)) v.left-=dt;
-      if(sit&&!v.standing&&v.left<=0){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; } }
+      if(sit&&!v.standing&&v.left<=0){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; if(v.swing&&v.hopW){ v.hopW.B.x=o3.position.x; v.hopW.B.z=o3.position.z; } } }
       if(v.standing&&k<=0||!sit&&(v.left<=0||weatherExit))goOut(w);
       return; }
     if(v.phase==='out'){

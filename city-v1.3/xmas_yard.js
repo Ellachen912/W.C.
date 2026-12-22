@@ -79,7 +79,8 @@ for(let j of [-1,1]){
 }
 for(let i=-4;i<=4;i++){let w=lv==5?2.78:2.38;ball(g,0xf9fbff,i*w/9,lv>=3?2.236:1.34,.015,.21,.063+.015*Math.cos(i),.121)}
 for(let j=0;j<3;j++)ball(parts.cup,white,.016*Math.cos(2*j),.053,.013*Math.sin(2*j),.009)
-for(let j of [-1,1])bow(tea,j*.64,.36,-.065,.49)
+/* 12-23 家長：椅背的蝴蝶結穿過椅背、碰到人 → 轉 90 度，貼在椅背外側 */
+for(let j of [-1,1]){const b=new T.Group();b.position.set(j*.668,.36,-.102);b.rotation.y=Math.PI-j*1.34;tea.add(b);bow(b,0,0,0,.49)}
 let roofY=lv>=3?2.16:1.26
 for(let i=-1;i<=1;i++)ball(g,white,i*.3,roofY+.555,-.9,.27,.042,.084)
 

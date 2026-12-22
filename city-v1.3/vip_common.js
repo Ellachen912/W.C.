@@ -354,17 +354,19 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     /* 12-18 17:15 家長：坐上長椅像被椅子吸上去 → 爬上高椅子：背對椅子、手往後撐在椅面、踮腳、撐一下跳上去、往後挪、腿再抬、手回到腿上（st.mountHands 由路線給兩個撐手的位置）
        mount 0～1（上椅子 1.6 秒）：0～.22 往後退到小腿碰椅子、.06～.38 踮腳、.05～.95 手撐椅面、.3～.65 撐起跳上去往後挪、.35～.85 腿往前抬、膝蓋彎 */
     const climb=!!(st.climb&&st.sit);   // Avery 椅面在她肩膀高度，手往後撐會像骨折 → 只有市長手撐（st.mountHands），Avery 踮腳跳上去
-    mount=clamp(mount+(st.sit?dt/(climb?1.8:.9):-dt/.9),0,1);
+    mount=clamp(mount+(st.sit?dt/(climb?1.8:.9):-dt/(st.hopSeat?1.5:.9)),0,1);
     sit=mount;
     const W4=(a,b,c,d,x)=>smooth(clamp((x-a)/(b-a),0,1))-smooth(clamp((x-c)/(d-c),0,1));
     out.mountK=mount;
-    out.sitK=climb?smooth(clamp((mount-.42)/.28,0,1)):smooth(mount);   // 腿等撐到椅面高度才往前抬（vip_seat.js 的順序）
+    out.sitK=st.hopSeat?smooth(clamp((mount-.42)/.36,0,1)):climb?smooth(clamp((mount-.42)/.28,0,1)):smooth(mount);
+    const fold=out.foldK=st.hopSeat?smooth(clamp((mount-.42)/.20,0,1)):out.sitK;   // 12-23 跳上椅子：腿在半空中先收好，才往椅子上移（vip_seat.js 的 hopSeat）
+   // 腿等撐到椅面高度才往前抬（vip_seat.js 的順序）
     tipK=climb&&!st.hopSeat?W4(.04,.14,.2,.27,mount):0;
     mountW=climb?W4(.03,.2,.85,.97,mount):0;
     if(out.sitK>0){
-      for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,-1.48,out.sitK);
-      body.position.y+=.115*out.sitK;
-      for(const arm of arms) arm.rotation.x-=.35*out.sitK;
+      for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,-1.48,fold);
+      body.position.y+=.115*fold;
+      for(const arm of arms) arm.rotation.x-=.35*fold;
     }
 
     let direction=0;
@@ -384,7 +386,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     let handWeight=k;
     const chest=avery?.45:.46;
     for(const knee of knees) knee.rotation.x=0;
-    if(out.sitK>0){ for(const knee of knees) knee.rotation.x=1.45*out.sitK; }   // 12-18 家長：坐著時膝蓋彎下來、小腿垂下（原本腿直直伸在椅面上）
+    if(out.sitK>0){ for(const knee of knees) knee.rotation.x=1.45*fold; }   // 12-18 家長：坐著時膝蓋彎下來、小腿垂下（原本腿直直伸在椅面上）
     /* 12-22 跳上高椅子前先蹲一下、手往後擺（vip_seat.js 的 hopSeat） */
     if(st.hopSeat&&mount>0&&mount<.62){ const c=(st.sit?W4(.06,.24,.28,.37,mount):0), j=W4(.30,.40,.48,.62,mount), a=.62*c; legs.forEach(l=>l.rotation.x-=a); knees.forEach(q=>q.rotation.x+=2*a); ankles.forEach(q=>q.rotation.x=-a-.22*c); body.position.y-=.203*(1-Math.cos(a)); body.rotation.x+=.22*c; arms.forEach(q=>q.rotation.x+=.75*c-1.0*j); }
     if(dress) dress.morphTargetInfluences[0]=action==='crouch'||action==='pat'?k:0;

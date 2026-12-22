@@ -22,4 +22,8 @@ export function seatHands(c,f,seatTopY,avery,V3){
 
 /* 12-22 家長：下午茶的椅子很高，原本整個人像電梯一樣從椅子裡面升上去 → 站在椅子旁邊，先蹲一下，跳起來、在空中收腿轉坐，落在椅面上。下來時倒過來跳下。
    m＝vip_common.js 的 mountK（0～1）；A＝站的地方、B＝坐的地方；ground、sitY＝人物原點的高度 */
-export function hopSeat(A,B,ground,sitY,m){ const u=cl((m-.30)/.34), v=sm(u); return {x:A.x+(B.x-A.x)*v,z:A.z+(B.z-A.z)*v,y:ground+(sitY-ground)*v+1.16*u*(1-u)*Math.max(.12,sitY-ground+.10)}; }
+/* 12-23 家長：跳上椅子、鞦韆時身體和腳還是會穿過椅子（邊往後移邊升高，一定會切過坐墊前緣）→ 順序分開：
+   先原地往上跳，腳底高過椅面 → 在椅面上方收好腿、往後（或往旁邊）移 → 最後才往下坐。下來時照原路倒回去。top＝椅面的高度 */
+export const HOP0=.30, HOP1=.76;
+export function hopSeat(A,B,ground,sitY,top,m){ const u=cl((m-HOP0)/(HOP1-HOP0)), v=sm(cl((u-.30)/.42)), H=Math.max(top,sitY)+.030, up=Math.sin(Math.PI/2*cl(u/.42)), dn=cl((u-.70)/.30), y=u<.70?ground+(H-ground)*up:H+(sitY-H)*(1-Math.cos(Math.PI/2*dn));
+  return {x:A.x+(B.x-A.x)*v,z:A.z+(B.z-A.z)*v,y}; }

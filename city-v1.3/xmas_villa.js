@@ -1518,7 +1518,8 @@ if(yuan){
  setRoot(tea)
 }
 else {
-plate(.137,-.113,.081);cookie(.116,.347,-.12,.87,.25);cookie(.164,.362,-.10,.84,-.35)
+{const X=festive?0:-.207,Z=festive?0:.228;   /* 12-23 家長：薑餅人的盤子移到桌子前面空的地方 */
+plate(.137+X,-.113+Z,.081);cookie(.116+X,.347,-.12+Z,.87,.25);cookie(.164+X,.362,-.10+Z,.84,-.35)}
 }
 let jar=festive?ivory:mat('#bee7ed',{opacity:.59,transparent:true})
 oval(0,.389,-.197,.064,.063,.059,jar)
