@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { power2, power4, power5, win, door, bolt, rotors, POWER } from './stage1.js';
 import { ROOT, add, rbox, cyl, sphere, mat, glassMat, wallMat, lamp } from './lib.js';
-import { corners, lintel, hood } from './trim_kit.js?v=1222';
+import { corners, lintel, hood, plinth } from './trim_kit.js?v=1222';
 import { bed, flowerHedge } from './flowers.js?v=1222f';
 import { pavilion, meadow, walk, ringRail, CLEAR } from './plant_kit.js?v=1222f';
 const Y=POWER.main, G=POWER.roof, W='#fbfaf6', D='#8f8a7d';
@@ -44,6 +44,11 @@ function ground(lv){ const b=bed(5); meadow([[-3.1,-.9],[-2.0,-1.3],[-1.95,.4],[
   walk([[-1.7,3.1],[-1.7,2.2],[-1.74,1.42]],.36,'#f3eeda','#dcc36a'); walk([[1.6,3.15],[1.6,1.85]],.5,'#f3eeda','#dcc36a'); flowerHedge(b,-.92,.5,.38,.5,['#ffd166','#ffffff']); flowerHedge(b,2.2,-.9,2.2,-.55,['#ffd166','#ffffff']); b.done(); }
 function classroom(x,z){ const y=pavilion(x,z,.54,Y,'能源教室','#fbfaf6','#4a4335'); for(let k=0;k<6;k++){ const g=new THREE.Group(); g.position.set(x,y+.16,z); g.rotation.y=k*Math.PI/3; ROOT.add(g); const p=rbox(.15,.018,.26,mat('#2f4f8f',{roughness:.25,metalness:.3}),0,.03,.2,.004,g); p.rotation.x=-.3; } cyl(.02,.03,.2,'#8d93a3',x,y,z,8); sphere(.07,'#ffd84a',x,y+.2,z,{emissive:0xffc21a,emissiveIntensity:.5});   /* 屋頂上一朵太陽能花 */
   for(const [dx,c] of [[-.25,'#5bc46a'],[.05,'#3d9ad1'],[.28,'#f2c230']]) rbox(.16,.22,.12,c,x+dx,.12,z+.1,.02); }
-const HALL={main,classroom};
+/* 12-22 家長「全部改」：能源教室像白盒子 → 加橘黃收邊屋頂、轉角柱、字牌；主廠房和控制室補背面窗、轉角壁柱、深色牆腳（只加零件，原本的不動） */
+function trims(){ const W='#fbfaf6', D='#8f8a7d';
+  plinth(-.45,-.55,2.4,1.6,.16,D,.1); corners(-.45,-.55,2.4,1.6,.16,1.2,'#f1eee6',.12);
+  for(const x of [-1.2,-.45,.3]){ win(x,.5,-1.36,.34,.38,Math.PI); lintel(x,.92,-1.36,.34,W,Math.PI); } for(const x of [.1,.55]) lintel(x,.92,.26,.34,W);
+  plinth(-1.5,.95,1.0,.75,.16,D,.08); corners(-1.5,.95,1.0,.75,.16,.7,'#f1eee6',.09); hood(-1.75,.7,1.33,.28,POWER.main,0,null,.18); }
+const HALL={main,classroom}, V1=fn=>()=>{ fn(); trims(); };   // 12-22 家長：Lv1、Lv2 用第一版（原本的廠房＋收邊），Lv3 才換新版，升級才有新鮮感
 export const POWER_MAP=[0,2,4,5];          // 新等級 → 舊 power(lv)
-export const POWER_LV=[['power','發電廠 Lv1',()=>power2(HALL),'whole'],['power2','發電廠 Lv2',()=>power4(HALL),'whole'],['power3','發電廠 Lv3',()=>power5(HALL),'whole']];
+export const POWER_LV=[['power','發電廠 Lv1',V1(power2),'whole'],['power2','發電廠 Lv2',V1(power4),'whole'],['power3','發電廠 Lv3',()=>power5(HALL),'whole']];

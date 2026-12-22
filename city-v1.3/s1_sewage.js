@@ -8,10 +8,12 @@ import { ROOT, add, rbox, cyl, sphere, mat, hip, glassMat, tree, bush, lamp, spi
 import { SEWAGE, waterTop, pool, block, win, door, beam, solar, rotors } from './stage1.js';
 import { kit, IND } from './s1_kit.js';
 import { vaultRoof, pavilion, meadow, flat, walk, ringRail, reeds, CLEAR, grassM, dot } from './plant_kit.js?v=1222f';
-import { bed, flowerHedge, koi } from './flowers.js?v=1222f';
+import { bed, koi } from './flowers.js?v=1222f';
 import { flatRoof, corners, plinth, hood, lintel, wallText, vent } from './trim_kit.js?v=1222';
 const WHITE='#fbfaf6', P=SEWAGE, PURPLE='#9b72d0';
-export const sewBlink=[];                 // 會閃的指示燈（遊戲迴圈裡讓它們亮暗）
+import { aeration } from './aeration.js?v=1222g';
+import { sewage as sewageV1, sewBlink } from './s1_sewage_v1.js?v=1222g';
+export { sewBlink };                      // 會閃的指示燈（遊戲迴圈裡讓它們亮暗；兩版共用）
 const led=(c,hex)=>mat(c,{emissive:hex,emissiveIntensity:.8});
 function sensor(x,z){                     // 水質感測器：藍色小柱子＋綠燈
   cyl(.05,.06,.5,P.roof,x,0,z,10); rbox(.16,.12,.1,WHITE,x,.42,z,.02); sewBlink.push(sphere(.04,led('#5bdc6a',0x3cff5a),x,.6,z));
@@ -31,12 +33,6 @@ function screenHouse(x,z){                // Lv2 兩層樓攔污柵機房（平�
   for(let i=0;i<7;i++) rbox(.02,.34,.02,'#7b8191',x+.5-i*.045,.1,cz,.004); rbox(.36,.04,.06,'#7b8191',x+.38,.44,cz,.006);
   beam([x+.7,.2,cz],[x+1.2,.2,cz],.08,P.roof,12);            // 從城市流進來的污水管
   return t;
-}
-function aeration(cx,cz,w,d){             // Lv3 曝氣池：長方形，水面一直冒泡泡
-  rbox(w,.32,d,'#e6eaee',cx,0,cz,.04); rbox(w-.14,.02,d-.14,mat('#93a86a',{roughness:.25}),cx,.31,cz,.006);
-  rbox(.05,.06,d-.1,'#dfe4e8',cx,.3,cz,.006);
-  const bm=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.3});
-  for(let i=0;i<40;i++){ const a=((i%10)+.5+.35*Math.sin(i*12.9898))/10, b=((Math.floor(i/10))+.5+.35*Math.sin(i*78.233))/4; const bb=dot(.05+.05*((i*.37)%1),bm,cx-w/2+.14+a*(w-.28),.33,cz-d/2+.12+b*(d-.24)); bb.scale.y=.6; }
 }
 function blowerHouse(x,z,tx,tz){         // Lv3 鼓風機房：一層小樓＋兩根大風管接到曝氣池
   const t=block(x,z,.85,.7,.75,P.wall,{base:'#9fb0c4'}); flatRoof(x,z,.85,.7,t-.1,WHITE,P.roof,{out:.08,up:.05});
@@ -91,16 +87,14 @@ function ecoHouse(lv){ const cx=-1.35, cz=-1.25, W=1.5, D=1.1, H=lv>=4?1.35:1.05
 function ecoPond(x,z,r){ const pts=k=>Array.from({length:9},(_,i)=>{ const a=i/9*Math.PI*2, q=r*k*(1+.1*Math.sin(a*2+.6)+.05*Math.cos(a*3)); return [x+Math.cos(a)*q,z+Math.sin(a)*q*.94]; });
   flat(pts(1.02),mat('#c9bd9f'),.13); flat(pts(.86),mat('#5cc4e2',{roughness:.08,metalness:.1,emissive:0x2a8fb0,emissiveIntensity:.25}),.02,.125);
   for(let i=0;i<20;i++){ const a=i/20*Math.PI*2+.1, q=r*.96*(1+.1*Math.sin(a*2+.6)+.05*Math.cos(a*3)); const s=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.07+.03*((i*7)%4)/4,0),mat(['#d9dbe0','#c3c7cf','#e8e4da','#b5bcc8'][i%4]))); s.position.set(x+Math.cos(a)*q,.14,z+Math.sin(a)*q*.94); s.scale.y=.7; s.rotation.y=i; }
-  for(const [dx,dz,k,yw,fl] of [[-.33,-.22,1.15,.4,1],[-.13,-.36,.8,2.2,0],[.31,.27,1.1,4,2],[.40,.02,.75,1,0],[-.42,.06,.7,5,0],[.12,.42,.7,3,0]]){ const X=x+dx*r/.72, Z=z+dz*r/.72; FB.pad(X,.152,Z,.105*k,yw); if(fl) FB.lily(X+.01,.166,Z,{s:1.05,c:fl===1?'#ffd3e4':'#ffffff',base:fl===1?'#ff8db8':'#ffe3ee'}); }
-  for(const [dx,dz,t] of [[-.98,-.42,'d'],[-.82,-.68,'c'],[.55,.86,'d'],[.78,.66,'l'],[.2,1.02,'c'],[-.1,1.04,'d'],[-1.08,.02,'l'],[.68,-.78,'d']]){ const X=x+dx*r/.9, Z=z+dz*r/.9; if(t==='d'){ FB.daisy(X,.1,Z); FB.daisy(X+.07,.1,Z+.03,{s:.85,h:.11}); } else if(t==='c'){ FB.cosmos(X,.1,Z); FB.cosmos(X+.06,.1,Z-.04,{s:.9,h:.15,c:'#ffffff',base:'#f7b3cc'}); } else for(const q of [-.04,0,.04]) FB.lavender(X+q,.1,Z+q*.5); FB.tuft(X-.05,.1,Z+.04); }
+  for(const [dx,dz,k,yw,fl] of [[-.33,-.22,1.15,.4,1],[-.13,-.36,.8,2.2,0],[.31,.27,1.1,4,2],[.40,.02,.75,1,0],[-.42,.06,.7,5,0],[.12,.42,.7,3,0]]){ const X=x+dx*r/.72, Z=z+dz*r/.72; FB.pad(X,.152,Z,.105*k,yw); void fl; }
+  // 12-22 家長：花太多，只留屋頂的 → 池邊、門口、後面、前面的花都拿掉
   for(const [rad,a0,c,sp] of [[.38,0,'#f5863c',1],[.42,2.2,'#ffffff',1],[.3,4.2,'#f04f3e',1]]){ const g=new THREE.Group(); g.position.set(x,.162,z); g.rotation.y=a0; ROOT.add(g); spinners.push(g); const R=rad*r/.72; koi(g,R,-.004,0,c==='#ffffff'?'#f5863c':c,'#ffffff',1.05); void sp; }
   reeds(x-r*.98,z+r*.3,8); reeds(x-r*.55,z+r*.88,7); reeds(x+r*.95,z-r*.35,6); }
 /* 白鷺鷥：站在水邊，表示水很乾淨 */
 function egret(x,z,ry){ const g=new THREE.Group(); g.position.set(x,.1,z); g.rotation.y=ry; ROOT.add(g); for(const s of [-1,1]) cyl(.006,.006,.17,'#4d4a4a',s*.022,0,0,5,g); const b=sphere(.06,'#ffffff',0,.21,0,{},g); b.scale.set(.75,.8,1.45); const n=cyl(.014,.022,.15,'#ffffff',0,.23,.07,8,g); n.rotation.x=.25; sphere(.03,'#ffffff',0,.39,.09,{},g); const k=add(new THREE.Mesh(new THREE.ConeGeometry(.009,.08,6),mat('#f2b53c')),g); k.rotation.x=Math.PI/2; k.position.set(0,.387,.15); }
 function grounds(lv){ meadow([[-2.0,1.85],[-1.95,.75],[-1.35,.12],[-.3,.05],[.15,.75],[-.05,1.6],[-.9,1.75]]); meadow([[-.45,-2.9],[.8,-2.75],[2.1,-2.2],[1.9,-1.7],[.4,-2.1],[-.4,-2.0]]); meadow([[1.7,2.0],[2.8,1.9],[2.6,2.35],[1.75,2.55]]);
-  walk([[-3.1,2.35],[-3.0,1.6],[-2.25,.8],[-1.95,.4],[-1.5,.0],[-1.35,-.62]],.4,'#e9edf3','#9fb0c6'); flowerHedge(FB,-2.02,-.55,-1.72,-.55,['#ff8fb0','#ffffff']); flowerHedge(FB,-.98,-.55,-.68,-.55,['#ffffff','#ff8fb0']);
-  flowerHedge(FB,-.2,-2.55,1.0,-2.55,['#ffffff','#ff8fb0','#ffd9e4']); for(let i=0;i<9;i++) FB[i%3===1?'cosmos':'daisy'](-.2+i*.15,.1,-2.32+.05*(i%2),i%3===2?{c:'#ffd24d',base:'#ff9d3c',eye:'#8a5426'}:{});
-  if(lv>=3) for(let i=0;i<8;i++) FB.tulip(1.85+i*.1,.1,2.12+.07*(i%2),{c:['#ef5a5f','#ffc93c','#f58fb4','#ffffff'][i%4],base:['#ffd9a0','#ff9d3c','#fff0f4','#e6f2c4'][i%4]}); }
+  walk([[-3.1,2.35],[-3.0,1.6],[-2.25,.8],[-1.95,.4],[-1.5,.0],[-1.35,-.62]],.4,'#e9edf3','#9fb0c6'); }
 export function sewage(lv){ FB=bed(7); sewageBody(lv); FB.done(); FB=null; }
 function sewageBody(lv){
   grounds(lv); ecoHouse(lv);
@@ -129,4 +123,4 @@ function sewageBody(lv){
   if(lv>=2&&lv<5) tree(2.6,-1.9,.7);
 }
 export const SEWAGE_MAP=[0,1,3,5];   // 家長 2026-11-11 12:41 改成 3 級：新 Lv1＝舊 Lv1、新 Lv2＝舊 Lv3、新 Lv3＝舊 Lv5
-export const SEWAGE_LV=[1,2,3].map(l=>['sewage'+(l>1?l:''),'污水處理廠 Lv'+l,()=>sewage(SEWAGE_MAP[l]),'whole']);
+export const SEWAGE_LV=[1,2,3].map(l=>['sewage'+(l>1?l:''),'污水處理廠 Lv'+l,()=>(l<3?sewageV1:sewage)(SEWAGE_MAP[l])   /* 12-22 家長：Lv1、Lv2 第一版，Lv3 新版 */,'whole']);
