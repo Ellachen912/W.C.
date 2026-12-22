@@ -2,10 +2,9 @@
    彩虹＝一道大的，從左畫到右；咦＝一個大問號盪進來；拉炮＝頭兩邊真的拉炮，砰！碎片往外噴、翻轉著飄下來。
    都不從臉前面經過。呼叫：fx=symbolFx(頭,是不是Avery); fx(代號,開始後幾秒)；代號不是新符號就全部收起來。 */
 import * as T from 'three';
-import { goldStars, GOLD } from './vip_star_fx.js?v=x1';
 import { faceCam } from './vip_face_cam.js?v=x1';
 import { drawNew, isNew } from './vip_symbols_new.js?v=x1';
-export const NEW_LEN={rainbow:3.0,ask:2.1,cheer:3.0,heart:2.0,note:2.4,sun:2.6,phew:1.9,paw:2.2,gift:2.4,gold:GOLD};   // gold＝黃色星光：不是符號，是圍著全身的特效
+export const NEW_LEN={rainbow:3.0,ask:2.1,cheer:3.0,heart:2.0,note:2.4,sun:2.6,phew:1.9,paw:2.2,gift:2.4};
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();
 function tex(key,w,h,draw){ if(cache.has(key)) return cache.get(key); const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; cache.set(key,t); return t; }
@@ -29,14 +28,14 @@ const lidT=()=>tex('lidT',256,160,g=>{ g.fillStyle='#a92a35'; g.beginPath(); g.r
 const CONF=[0xff5f8f,0xffd23f,0x4fb4f5,0x6fce7d,0xff9a3c,0xb388ff], NC=96, rnd=(i,k)=>{ const x=Math.sin(i*127.1+k*311.7)*43758.5453; return x-Math.floor(x); };
 
 export function symbolFx(head,avery){
-  let G=null, pool=[], n=0, conf=null, burst=null; const z=avery?.95:1, side=avery?1:-1, M=new T.Matrix4(), Q=new T.Quaternion(), E=new T.Euler(), P=new T.Vector3(), S=new T.Vector3();
+  let G=null, pool=[], n=0, conf=null; const z=avery?.95:1, side=avery?1:-1, M=new T.Matrix4(), Q=new T.Quaternion(), E=new T.Euler(), P=new T.Vector3(), S=new T.Vector3();
   const make=()=>{ G=new T.Group(); G.name='表情符號（新）'; head.add(G); };
   function sp(map,x,y,zz,w,h=w,rot=0,op=1){ if(op<=.01||w<=1e-4||h<=1e-4) return; let s=pool[n]; if(!s){ s=pool[n]=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false})); s.userData.keep=s.userData.noMerge=1; faceCam(s,head); G.add(s); } n++; s.visible=true; if(s.material.map!==map){ const fresh=!s.material.map; s.material.map=map; if(fresh) s.material.needsUpdate=true; } s.material.opacity=op; s.material.rotation=rot; s.position.set(x*z,y*z,zz); s.scale.set(w*z,h*z,1); s.renderOrder=n; }
   const D={
-    rainbow(u,L){ const out=cl((L-u)*2.6), go=sm((u-.18)/.85), k=Math.min(ARC-1,Math.floor(go*ARC)), rise=.03*sm(u/L), w=.90, h=w*280/512, y=.045+rise;
+    rainbow(u,L){ const out=cl((L-u)*2.6), go=sm((u-.18)/.85), k=Math.min(ARC-1,Math.floor(go*ARC)), rise=.03*sm(u/L), w=1.13, h=w*280/512, y=.045+rise;
       if(u>.18) sp(arc(k),0,y+h/2,-.16,w,h,0,out*.97);
-      const c0=back(u/.30), c1=back((u-.95)/.30); if(c0>0) sp(cloud(),-.345,y+.028,-.12,.24*c0,.16*c0,0,out); if(u>.95) sp(cloud(),.345,y+.028+.012*Math.sin(u*4),-.12,.24*c1,.16*c1,0,out);
-      for(let i=0;i<4;i++){ const a=PI*(.86-.24*i), v=u-(1.15+i*.22); if(v>0&&v<.8) sp(twinkle(),.42*Math.cos(a),y+.03+.42*Math.sin(a),-.10,.085*Math.sin(PI*v/.8),undefined,v*1.4,out); } },
+      const c0=back(u/.30), c1=back((u-.95)/.30); if(c0>0) sp(cloud(),-.433,y+.028,-.12,.24*c0,.16*c0,0,out); if(u>.95) sp(cloud(),.433,y+.028+.012*Math.sin(u*4),-.12,.24*c1,.16*c1,0,out);
+      for(let i=0;i<4;i++){ const a=PI*(.86-.24*i), v=u-(1.15+i*.22); if(v>0&&v<.8) sp(twinkle(),.53*Math.cos(a),y+.03+.53*Math.sin(a),-.10,.085*Math.sin(PI*v/.8),undefined,v*1.4,out); } },
     ask(u,L){ const out=cl((L-u)*5), pop=back(u/.24), sw=.42*Math.exp(-u*2.1)*Math.cos(u*8.2)+.07*Math.sin(u*2.6), y=.325, hgt=.36*pop, hx=.02*side;
       sp(hook(),hx-Math.sin(sw)*.13,y+.055+Math.cos(sw)*.13,.09,hgt,hgt,sw,out);
       const v=u-.22, b=v>0?Math.abs(Math.sin(v*7.4))*.055*Math.exp(-v*1.9):0; if(v>0) sp(qdot(),hx,y+.018+b,.10,.078*back(v/.16),.078*back(v/.16)*(1-.18*Math.exp(-b*90)*Math.exp(-v*3)),0,out); },
@@ -46,9 +45,9 @@ export function symbolFx(head,avery){
       if(v<=0||v>L-BANG){ conf.visible=false; return; } conf.visible=true;
       for(let i=0;i<NC;i++){ const s=i%2?1:-1, a=-.10+1.15*rnd(i,1), sp0=.95+1.25*rnd(i,2), dr=2.3+.8*rnd(i,3), q=(1-Math.exp(-dr*v))/dr, long=i%5===0;
         const x=s*(.425+Math.sin(a)*sp0*q+.030*Math.sin(v*4+i)), zz=.14+(rnd(i,4)-.62)*.75*q, y=.39+Math.cos(a)*sp0*1.05*q-(.40+.16*rnd(i,5))*Math.max(0,v-.10)*Math.min(1,v*1.4);
-        /* 往中間飄的留在頭的上面，不落到臉前面 */
-        const mid=rnd(i,6)<.30, X=mid?s*(.425-(.37*rnd(i,7)+.03)*sm(v/.6)):x, Y=mid?Math.max(y+.10,.46+.03*rnd(i,8)):y, k=(long?.023:.034)*z*Math.min(1,v*14)*out;
-        E.set(v*(5+5*rnd(i,9))+i,v*(3+4*rnd(i,10)),v*(2+3*rnd(i,11))+i*2); Q.setFromEuler(E); M.compose(P.set(X*z,Y*z,zz),Q,S.set(k,k*(long?3.6:1.35),k)); conf.setMatrixAt(i,M); }
+        /* 往中間飄的從頭「後面」落下去，被頭擋住，不會落到臉前面，也不會卡在頭上排成一條（12-23 06:59 家長截圖） */
+        const mid=rnd(i,6)<.30, X=mid?s*(.425-(.37*rnd(i,7)+.03)*sm(v/.6)):x, Y=y, k=(long?.023:.034)*z*Math.min(1,v*14)*out;
+        E.set(v*(5+5*rnd(i,9))+i,v*(3+4*rnd(i,10)),v*(2+3*rnd(i,11))+i*2); Q.setFromEuler(E); M.compose(P.set(X*z,Y*z,mid?-.30-.25*rnd(i,4):zz),Q,S.set(k,k*(long?3.6:1.35),k)); conf.setMatrixAt(i,M); }
       conf.instanceMatrix.needsUpdate=true; },
     heart(u,L){ const out=cl((L-u)*4), b=t=>{ const q=u-t; return q>0&&q<.42?.20*Math.sin(PI*q/.42)*(1-q):0; }, k=back(u/.26)*(1+b(.42)+b(.66)+b(1.14)+b(1.38)), y=.43+.02*sm(u/L); for(const a of [.50,1.22]){ const v=(u-a)/.55; if(v>0&&v<1) sp(ring(),0,y,.08,.25*(1+.75*v),undefined,0,(1-v)*.9); } sp(big('heart'),0,y,.09,.25*k,undefined,.06*Math.sin(u*5),out); },
     note(u){ for(let i=0;i<3;i++){ const v=(u-i*.42)/1.5; if(v<=0||v>=1) continue; sp(big('note'),side*(.27+.20*v+.035*Math.sin(v*9)),.02+.50*v,.11,(.15+.03*(i%2))*back(v/.18),undefined,.28*Math.sin(v*10+i),cl((1-v)*5)); } },
@@ -57,7 +56,7 @@ export function symbolFx(head,avery){
     paw(u,L){ const out=cl((L-u)*4); for(let i=0;i<5;i++){ const v=u-i*.24; if(v<=0) continue; const a=side*(-1.02+.51*i), R=i%2?.40:.465; sp(big('paw'),R*Math.sin(a),.03+R*Math.cos(a),.09,.105*(1+.55*Math.exp(-v*16)),undefined,-a-side*PI/2*.55,out*cl(v*14)*cl(1.35-v*.35)); } },
     gift(u,L){ const out=cl((L-u)*4), OPEN=1.05, dr=u<.26?(1-u/.26)**2*.30:0, sh=u>.45&&u<OPEN?.13*Math.sin(u*38):0, v=u-OPEN, y=.40+dr, w=.23*(u<.12?u/.12:1); if(v>0) for(let i=0;i<5;i++){ const a=-1.1+i*.55, q=cl(v/.9); sp(twinkle(),Math.sin(a)*.30*q,y+.06+Math.cos(a)*.26*q-.06*q*q,.08,.085*Math.sin(PI*Math.min(1,v/1.0)),undefined,v*2+i); } sp(boxT(),0,y,.09,w,undefined,sh,out); const lift=v>0?.13*(1-Math.exp(-v*6)):0; sp(lidT(),v>0?side*.05*sm(v/.4):-Math.sin(sh)*.08,y+.062+lift,.10,w,w*.625,sh+(v>0?-side*.35*sm(v/.3):0),out); },
   };
-  return (k,u)=>{ if(k==='gold') burst??=goldStars(head); burst?.(k==='gold'?u:-1); const on=k&&isNew(k)&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
+  return (k,u)=>{ const on=k&&isNew(k)&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
     if(k==='cheer'&&!conf){ conf=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),NC); faceCam(conf,head); conf.userData.keep=conf.userData.noMerge=1; conf.raycast=()=>{}; const c=new T.Color(); for(let i=0;i<NC;i++) conf.setColorAt(i,c.set(CONF[i%CONF.length])); G.add(conf); } if(conf) conf.visible=false;
     D[k](u,NEW_LEN[k]); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
 }

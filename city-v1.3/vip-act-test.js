@@ -29,7 +29,7 @@ const G=[0,0];   // 草地中心
 const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
-const SYM=[['flower','小花'],['snow','雪花'],['star','星光'],['laugh','大笑'],['yummy','美味'],['exclaim','驚嘆'],['startle','小嚇一跳'],['idea','靈光乍現']];
+const SYM=[['flower','小花'],['snow','雪花'],['star','黃色星光'],['laugh','大笑'],['yummy','美味'],['exclaim','驚嘆'],['startle','小嚇一跳'],['idea','靈光乍現']];
 const ACTS={
   jog:{label:'雙人小跑步',kind:'互動',who:'走路 → 小跑 → 站定',...two(null,null,JOG_DEMO_SECONDS)},
   quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},
@@ -65,7 +65,7 @@ const ACTS={
   takeHand:   {label:'牽起手',kind:'接續',who:'雙人',...pair('takeHand')},
 };
 /* 表情符號展示（symbols.html 會連到這裡）：現有的和推薦的 */
-for(const [k,label] of [...SYM,...NEW_SYMBOLS.map(q=>[q.k,'新：'+q.label]),['gold','特效：黃色星光']]) ACTS['sym-'+k]={label,kind:'表情符號',who:'雙人展示',...two('look','look',10.5),sym:k};
+for(const [k,label] of [...SYM,...NEW_SYMBOLS.map(q=>[q.k,'新：'+q.label])]) ACTS['sym-'+k]={label,kind:'表情符號',who:'雙人展示',...two('look','look',10.5),sym:k};
 /* ===== 以下不用改 ===== */
 
 const $=s=>document.querySelector(s), main=$('main');
@@ -175,7 +175,7 @@ function frame(){
     const x=cur.m.at[0];
     ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
-  if(key==='idea'||key==='exclaim'||key==='startle'||cur.sym){ctl.target.set(0,cur.sym==='gold'?.24:cur.sym?.40:.34,0);cam.position.set(0,cur.sym?.45:.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
+  if(key==='idea'||key==='exclaim'||key==='startle'||cur.sym){ctl.target.set(0,cur.sym?.40:.34,0);cam.position.set(0,cur.sym?.45:.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
   if(key==='bubbleDuo'){
     ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
   }

@@ -75,7 +75,7 @@ export function reactions(head,avery){
  let sprites=[], extra=null;
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
-  if(isNew(kind)||kind==='gold'){ (extra??=symbolFx(head,avery))(kind,t); return; }
+  if(isNew(kind)){ (extra??=symbolFx(head,avery))(kind,t); return; }
   extra?.(null,0);
   if(!kind)return;
   const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
@@ -115,7 +115,7 @@ export function reactions(head,avery){
     continue;
    }
    if(star){
-    // 只增加得意星光；錯落分布在臉旁，不遮住眉眼。
+    // 黃色星光（12-23 07:03 家長：獨立出來，開心、得意、驚喜都能用，不只得意）；錯落分布在臉旁，不遮住眉眼。
     const layout=[[-.34,.13,.115],[.34,.27,.10],[-.32,.35,.085],[.36,.055,.078],[.06,.43,.074]];
     const [x,y,sz]=layout[i], mirror=avery?-1:1;
     s.material.rotation=(i%2?1:-1)*.12;
