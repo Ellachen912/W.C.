@@ -234,6 +234,24 @@ function orrery(x,z){ const g=grp(x,0,z);
     const d=(dt||.016)*.9; for(const [a,w] of arms) a.rotation.y+=d*w; sun.rotation.y+=d; });
   return g; }
 
+/* 12-22 家長「全部改」：Lv1 右格原本是空空的一片 → 觀星草地：整格草坪、中間一塊畫著星座的圓形石地、小望遠鏡、野餐墊、一圈小地燈 */
+function starLawn(){ const lawnT=canvasTex((g,s)=>{ g.fillStyle='#93cf74'; g.fillRect(0,0,s,s); let r=11; const R=()=>(r=(r*16807)%2147483647)/2147483647; for(let i=0;i<900;i++){ g.fillStyle=R()<.5?'rgba(60,130,50,.15)':'rgba(255,255,255,.12)'; g.fillRect(R()*s,R()*s,2,4); } },256); lawnT.repeat.set(.6,.6);
+  const g=grp(CB,0,0,Math.PI/6); g.add(hexPad(new THREE.MeshStandardMaterial({map:lawnT,roughness:.95}),.42,.09));
+  const X=CB+.15, Z=.15;
+  const sky=canvasTex((c,s)=>{ const gr=c.createRadialGradient(s/2,s/2,10,s/2,s/2,s/2); gr.addColorStop(0,'#4a5f9a'); gr.addColorStop(1,'#2f3f73'); c.fillStyle=gr; c.fillRect(0,0,s,s); let r=5; const R=()=>(r=(r*16807)%2147483647)/2147483647;
+    for(let i=0;i<120;i++){ c.fillStyle=`rgba(255,255,255,${.35+R()*.5})`; c.beginPath(); c.arc(R()*s,R()*s,1+R()*1.8,0,7); c.fill(); }
+    const L=pts=>{ c.strokeStyle='rgba(255,226,150,.75)'; c.lineWidth=3; c.beginPath(); pts.forEach(([x,y],i)=>i?c.lineTo(x*s,y*s):c.moveTo(x*s,y*s)); c.stroke(); pts.forEach(([x,y])=>{ c.fillStyle='#ffe9a8'; c.beginPath(); c.arc(x*s,y*s,7,0,7); c.fill(); }); };
+    L([[.2,.34],[.31,.29],[.4,.33],[.5,.36],[.53,.46],[.66,.45],[.67,.33],[.5,.36]]);   // 北斗七星
+    L([[.3,.62],[.38,.74],[.47,.64],[.56,.76],[.66,.66]]); },512);                         // 仙后座（W）
+  cyl(1.28,1.3,.05,'#e6e0d2',X,.1,Z,48); const d=add(new THREE.Mesh(new THREE.CircleGeometry(1.14,48),new THREE.MeshStandardMaterial({map:sky,roughness:.8}))); d.rotation.x=-Math.PI/2; d.position.set(X,.162,Z); d.castShadow=false; d.userData.noCheck=1;
+  for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+.39; cyl(.035,.045,.2,LAVD,X+Math.cos(a)*1.4,.1,Z+Math.sin(a)*1.4,10); sphere(.05,'#fff3c4',X+Math.cos(a)*1.4,.33,Z+Math.sin(a)*1.4,{emissive:0xffe08a,emissiveIntensity:.4}); }
+  path([[CB+.15,3.45],[CB+.1,2.5],[CB+.15,1.4]],.5);
+  { const t=grp(X-.1,.16,Z-.35,.5); for(let i=0;i<3;i++){ const a=i*Math.PI*2/3, A=new THREE.Vector3(Math.sin(a)*.2,0,Math.cos(a)*.2), B=new THREE.Vector3(0,.6,0), l=add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,A.distanceTo(B),6),mat('#4d4a63')),t); l.position.copy(A).add(B).multiplyScalar(.5); l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize()); }
+    const s=grp(0,.6,0,0,t); s.rotation.x=.8; cyl(.06,.075,.6,'#fbfaf6',0,-.2,0,14,s); cyl(.08,.08,.05,LAV,0,.3,0,14,s); cyl(.07,.07,.03,GOLD,0,.38,0,14,s); }
+  { const m=grp(CB+1.75,.1,1.5,-.5), cl=canvasTex((c,s)=>{ const n=6,q=s/n; for(let i=0;i<n;i++) for(let j=0;j<n;j++){ c.fillStyle=(i+j)%2?'#fdf8ec':(i%2?'#7f9ad0':'#93abd9'); c.fillRect(i*q,j*q,q+1,q+1); } },256);
+    const q=add(new THREE.Mesh(new THREE.BoxGeometry(.9,.02,.7),new THREE.MeshStandardMaterial({map:cl,roughness:.95})),m); q.position.y=.035; rbox(.26,.15,.18,'#b98455',.24,.045,-.15,.03,m); const h=add(new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,16,Math.PI),mat('#a06f43')),m); h.position.set(.24,.19,-.15); rbox(.3,.05,.16,'#f0e6d2',-.24,.045,.1,.02,m); }
+  bush(CB-2.3,.9,.8,'#ffd166'); bush(CB-.9,-2.35,.8,'#ff8fa3'); }
+
 function astro(lv){
   // 地面：Lv1 只鋪左格，Lv2 起兩格都鋪
   pad(CA); if(lv>=2){ pad(CB); rbox(2.0,.09,4.0,STONE,0,0,0,.03); }   // Lv2 起把兩格中間那段路也鋪起來，變成同一個園區
@@ -247,8 +265,8 @@ function astro(lv){
   monument(lv>=3?'木星天文科學館':'木星天文台',CA-1.05,2.35,1.25);   // 家長 11-18：石牌往內收，不要太出來
   tree(CA-1.4,-1.9,1.05,'#5aa957'); tree(CA+2.15,-1.4,.95,'#62b955'); tree(CA-2.55,-.6,.9,'#5aa957'); bush(CA+2.4,.15,.9,'#c9b6f0');
   if(lv===1){   // 右格先是草地和小樹，之後長成天文館
-    tree(CB-1.2,-1.6,1.1,'#62b955'); tree(CB+.9,-2.3,.95,'#5aa957'); tree(CB+2.2,-.4,1.0,'#62b955'); tree(CB-.2,1.5,.85,'#5aa957'); bush(CB+1.3,1.6,.9,'#c9b6f0');
-    benchOn(CB-1.4,.35,-1.2); }
+    tree(CB-1.2,-1.6,1.1,'#62b955'); tree(CB+.9,-2.3,.95,'#5aa957'); tree(CB+2.2,-.4,1.0,'#62b955'); tree(CB-1.5,2.0,.85,'#5aa957'); bush(CB+1.15,2.45,.9,'#c9b6f0');
+    benchOn(CB-1.4,.35,-1.2); starLawn(); }
   if(lv>=2){
     planetarium(CB-.15,-.9,1.75);   // 家長 11-18：往內、往後收，入口大廳不要跑到路上                       // 星象館（右格）
     path([[CB-.15,3.5],[CB-.15,2.3]],.8);

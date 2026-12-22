@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { pack } from './s1_kit.js';   /* 11-19 22:3x：火車和公車的模型搬到 models_data2.js 之後，這裡還在讀 models_data.js，所以遊戲裡看不到火車 */
-import { ROOT, add, rbox, cyl, sphere, mat, prism, hip, tree, bush, lamp, bench, clock, textPlate, anims, glassMat } from './lib.js';
+import { ROOT, add, rbox, cyl, sphere, mat, prism, hip, tree, bush, lamp, bench, clock, textPlate, anims, glassMat, canvasTex } from './lib.js';
 
 export const STN={ fixT:null, rail:null, riverPath:null, riverZ:[0,0], coastZ:null, dz:8.6 };   // dz：車站格子中心到南邊鐵軌的距離（index 每次畫之前填）
 const WOOD='#6e4b33', WOODL='#8a6244', CREAMW='#f3e6cc', TRIM='#7a5236', SLATE='#4d5563', BRICK='#9c4a3a', PLAT='#d9d2c4', SKY='#5bb8ec', SKYD='#2f8fcf';
@@ -261,6 +261,13 @@ function lv2(){ const C=P(), LTRIM=C.trim; const dz=STN.dz, pz=dz-1.85;
   rbox(.9,.7,.9,C.wall,0,2.9,.1,.04,g); hip(1.1,1.1,.6,C.roof,0,3.6,.1,g); sphere(.08,C.top,0,4.25,.1,{metalness:.5,roughness:.3},g);
   clock(.3,g,0,3.25,.56); sign('木星車站',1.15,.3,C.sbg,C.stx,0,1.75,.92,0,g);
   { rbox(.92,1.25,.05,C.trim,0,.14,.88,.02,g); for(const s of [-1,1]) rbox(.38,1.05,.04,'#a8dcf0',s*.21,.2,.915,.015,g).material=glassMat; rbox(.05,1.05,.05,C.trim,0,.2,.93,.01,g); } rbox(1.6,.06,.7,C.roof,0,1.35,1.2,.02,g); for(const x of [-.7,.7]) cyl(.05,.05,1.2,LTRIM,x,.16,1.48,8,g);
+  /* 12-22：背面和兩側原本整片空白 → 補窗、後門、背面的鐘；屋簷下加線腳、牆腳加深色台基 */
+  const bw=(x,y,z,ry)=>{ const b=grp(x,y,z,ry,g); rbox(.36,.42,.04,LTRIM,0,0,0,.02,b); rbox(.28,.34,.03,'#a8dcf0',0,.04,.02,.02,b).material=glassMat; rbox(.44,.045,.09,'#cfd5dc',0,-.035,.03,.006,b); rbox(.025,.34,.04,LTRIM,0,.04,.03,.004,b); };
+  for(const x of [-1.6,1.6]){ rbox(2.06,.12,1.86,'#8b93a0',x,.14,0,.015,g); rbox(2.08,.06,1.88,LTRIM,x,1.76,0,.015,g);
+    for(const wx of [-.5,.5]) for(const wy of [.35,1.1]){ bw(x+wx,wy,-.91,Math.PI); rbox(.44,.045,.09,'#cfd5dc',x+wx,wy-.035,.94,.006,g); }
+    for(const wz of [-.4,.4]) for(const wy of [.35,1.1]) bw(x+Math.sign(x)*1.01,wy,wz,Math.sign(x)*Math.PI/2); }
+  { const b=grp(0,0,-.71,Math.PI,g); rbox(.8,1.05,.05,LTRIM,0,.14,0,.02,b); for(const s of [-1,1]) rbox(.32,.88,.04,'#a8dcf0',s*.18,.2,.03,.015,b).material=glassMat; rbox(1.1,.06,.42,C.roof,0,1.26,.2,.02,b);
+    clock(.3,b,0,3.25,-.34+.0); }
   // 站前（後面）廣場：公車、花圃、旗子
   rbox(5.6,.04,1.8,'#e6dfd0',0,.02,-2.1,.02); bus(-1.0,-2.15); bush(1.9,-2.0,.9,'#ff8fa3'); bush(2.6,-2.3,.8,'#ffd166'); tree(-3.0,-.9,.9); tree(3.1,-.7,.85,'#58b06a');
   lamp(2.4,1.9); lamp(-2.4,1.9);   /* 12-11 家長：檢查放在路上的路燈 → 原本 ±2.9 壓到人行道，往內收（二級以上站前的 ±3.0 在馬路上，也改成 ±2.5） */
@@ -269,14 +276,55 @@ function lv2(){ const C=P(), LTRIM=C.trim; const dz=STN.dz, pz=dz-1.85;
   for(const x of [-3.6,3.6]) bench(x,pz-.25,Math.PI);                                            // 月台長椅（原本第二月台和天橋的位置改放座位）
   for(const x of [-2.2,2.2]) lamp(x,pz-.55);
 }
-function lv3(){ const dz=STN.dz, pz=dz-1.85;
-  // 玻璃大廳：白框、玻璃牆、弧形屋頂
-  const g=grp(0,0,.8); rbox(6.0,.14,2.6,'#e4e6ea',0,0,0,.03,g);
-  const gl=rbox(5.0,1.7,2.0,'#a8dcf0',0,.14,0,.04,g); gl.material=mat('#a8dcf0',{roughness:.12,metalness:.15,transparent:true,opacity:.75,emissive:0x1d4a5c,emissiveIntensity:.2});
-  for(let x=-2.5;x<=2.5;x+=.625) rbox(.06,1.7,2.04,'#f6f7f9',x,.14,0,.01,g);
-  const roof=new THREE.Mesh(new THREE.CylinderGeometry(3.0,3.0,5.6,32,1,false,Math.PI/2-.55,1.1),mat('#f6f7f9',{side:THREE.DoubleSide})); roof.rotation.z=Math.PI/2; roof.position.set(0,1.92-3.0*Math.cos(.55),0); add(roof,g);
-  rbox(6.0,.1,2.6,'#f6f7f9',0,1.84,0,.03,g); sign('木星高鐵站',1.9,.34,ORG,'#ffffff',0,2.05,1.31,0,g); rbox(5.1,.12,2.1,ORG,0,1.72,0,.02,g); for(const x of [-2.6,2.6]) rbox(.16,1.6,.16,ORG,x,.14,1.0,.03,g);
-  { rbox(1.34,1.4,.06,'#f6f7f9',0,.14,1.0,.02,g); for(const sd of [-1,1]) rbox(.56,1.18,.05,'#a8dcf0',sd*.31,.2,1.035,.015,g).material=glassMat; rbox(.07,1.18,.06,ORG,0,.2,1.045,.01,g); }   /* 玻璃自動門，不要一塊黑的 */
+const ROOF_TOP=Math.PI/2, shadeO='#d9761a';
+function lv3(){ const dz=STN.dz, pz=dz-1.85, WH='#f6f7f9', GR='#dfe3e8', DK='#6b7280';
+  /* 12-22 家長「全部改」：原本是矮矮的白弧頂玻璃盒（比 Lv1 還矮）→ 挑高大廳：高拱頂＋一根根鋼肋、兩端拱形玻璃、
+     橘色大門框、右邊鐘塔；玻璃看得到裡面的閘門和時刻表。大門位置（x 0、z 1.8）和站前走道不變 */
+  const g=grp(0,0,.8), GW=5.0, GD=2.0, GH=2.35;
+  rbox(6.0,.09,2.6,'#cfd3d9',0,0,0,.03,g); rbox(5.8,.06,2.44,'#eceef1',0,.09,0,.02,g);
+  const GLS=mat('#a8dcf0',{roughness:.12,metalness:.15,transparent:true,opacity:.5,emissive:0x1d4a5c,emissiveIntensity:.2});
+  for(const s of [-1,1]){ rbox(GW,GH,.05,GLS,0,.15,s*(GD/2-.03),.006,g); rbox(.05,GH,GD-.1,GLS,s*(GW/2-.03),.15,0,.006,g); }
+  // 玻璃牆的直框、橫框
+  for(let x=-2.5;x<=2.51;x+=.625) for(const s of [-1,1]) if(Math.abs(x)>.7) rbox(.06,GH,.1,WH,x,.15,s*(GD/2-.02),.006,g);
+  for(const z of [-.5,0,.5]) for(const s of [-1,1]) rbox(.1,GH,.06,WH,s*(GW/2-.02),.15,z,.006,g);
+  for(const sx of [-1,1]) for(const sz of [-1,1]) rbox(.16,GH,.16,ORG,sx*(GW/2-.03),.15,sz*(GD/2-.03),.02,g);
+  for(const y of [.15,1.0,1.75]) for(const s of [-1,1]){ rbox(GW,.055,.08,y<.2?DK:WH,0,y,s*(GD/2-.015),.006,g); rbox(.08,.055,GD,y<.2?DK:WH,s*(GW/2-.015),y,0,.006,g); }
+  // 大廳裡：地板、四座閘門、時刻表
+  rbox(GW-.15,.03,GD-.15,'#e9e4da',0,.15,0,.005,g);
+  for(const x of [-1.75,-1.35,1.35,1.75]){ rbox(.09,.3,.5,GR,x,.18,-.1,.02,g); rbox(.07,.02,.4,ORG,x,.48,-.1,.005,g); }
+  { const b=grp(0,1.32,-.45,0,g); rbox(1.7,.42,.06,'#2b3140',0,0,0,.02,b);
+    const tx=canvasTex((c,S)=>{ c.fillStyle='#232936'; c.fillRect(0,0,S,S); c.textBaseline='middle'; c.font=`bold ${S*.17}px "PingFang TC","Noto Sans CJK TC",sans-serif`;
+      [['往 台北','準點'],['往 花蓮','準點'],['往 高雄','進站']].forEach(([a,d],i)=>{ c.fillStyle='#ffd27a'; c.textAlign='left'; c.fillText(a,S*.06,S*(.2+i*.3)); c.fillStyle=i===2?'#ff9d5c':'#9be8a8'; c.textAlign='right'; c.fillText(d,S*.94,S*(.2+i*.3)); }); });
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.36),new THREE.MeshStandardMaterial({map:tx,emissiveMap:tx,emissive:0xffffff,emissiveIntensity:.35,roughness:.6})); m.position.set(0,.21,.035); add(m,g===b?g:b); m.castShadow=false; }
+  // 屋簷大樑＋橘色飾帶
+  const EY=.15+GH; rbox(5.5,.12,2.5,WH,0,EY,0,.03,g); rbox(5.54,.05,2.54,ORG,0,EY+.03,0,.015,g); rbox(5.4,.04,2.4,'#b9bec7',0,EY-.04,0,.006,g);
+  // 高拱頂：圓弧屋面、鋼肋、屋脊採光帶、兩端拱形玻璃
+  const RA=1.0, RR=1.24/Math.sin(RA), RL=5.3, cy=EY+.12-RR*Math.cos(RA);
+  const vault=(a0,a1,r,m)=>{ const geo=new THREE.CylinderGeometry(r,r,RL,28,1,true,a0,a1-a0); geo.rotateZ(Math.PI/2); const o=add(new THREE.Mesh(geo,m),g); o.position.y=cy; return o; };
+  /* rotateZ 之後 θ=π/2 在正上方（y 最高），往兩邊是 +z／-z */
+  const RM=mat(WH,{side:THREE.DoubleSide,roughness:.5}), LM=mat('#a8dcf0',{side:THREE.DoubleSide,roughness:.12,metalness:.15,transparent:true,opacity:.62,emissive:0x1d4a5c,emissiveIntensity:.2});
+  const T0=ROOF_TOP; vault(T0-RA,T0-.2,RR,RM); vault(T0+.2,T0+RA,RR,RM); vault(T0-.2,T0+.2,RR-.005,LM);
+  const rib=(x,r,t,m,a=RA)=>{ const geo=new THREE.TorusGeometry(r,t,6,28,a*2); const o=add(new THREE.Mesh(geo,m),g); o.rotation.set(0,Math.PI/2,0); o.position.set(x,cy,0); o.geometry.rotateZ(Math.PI/2-a); return o; };
+  for(let x=-2.12;x<=2.2;x+=.53) rib(x,RR+.012,.022,mat('#cdd2d9'));
+  for(const s of [-1,1]){ rib(s*RL/2,RR,.06,mat(WH)); rib(s*(RL/2+.02),RR-.075,.028,mat(ORG),RA*.97);
+    const sh=new THREE.Shape(), N=24; for(let i=0;i<=N;i++){ const a=-RA+2*RA*i/N, X=Math.sin(a)*(RR-.03), Y=Math.cos(a)*(RR-.03); i?sh.lineTo(X,Y):sh.moveTo(X,Y); } sh.closePath();
+    const f=add(new THREE.Mesh(new THREE.ShapeGeometry(sh),LM),g); f.rotation.y=Math.PI/2; f.position.set(s*(RL/2-.06),cy,0);
+    for(const z of [-.62,-.31,0,.31,.62]){ const hh=Math.sqrt((RR-.03)**2-z*z)-RR*Math.cos(RA); rbox(.05,hh,.04,WH,s*(RL/2-.05),EY+.12,z,.008,g); } }
+  rbox(RL,.035,.09,'#cdd2d9',0,cy+RR-.005,0,.006,g);   // 屋脊蓋板
+  // 正面橘色大門框、玻璃雨棚、招牌；背面（公車那邊）同一套，門小一點
+  for(const [ry,z,front] of [[0,1.0,true],[Math.PI,-1.0,false]]){ const e=grp(0,0,z,ry,g);
+    for(const s of [-1,1]) rbox(.16,2.62,.3,ORG,s*.92,.1,.06,.03,e); rbox(2.16,.62,.34,ORG,0,2.42,.08,.04,e); rbox(2.24,.05,.4,shadeO,0,3.04,.08,.015,e);
+    rbox(1.68,.06,.1,WH,0,1.42,.02,.006,e);
+    for(const s of [-1,1]) rbox(.56,1.2,.05,'#a8dcf0',s*.31,.17,.035,.015,e).material=glassMat;   /* 玻璃自動門 */
+    rbox(.07,1.2,.06,ORG,0,.17,.045,.006,e); for(const s of [-1,1]) rbox(.05,1.24,.08,WH,s*.61,.15,.035,.006,e); rbox(1.27,.06,.08,WH,0,1.37,.035,.006,e);
+    rbox(2.0,.045,.62,mat('#cfeaf5',{transparent:true,opacity:.55,roughness:.1}),0,1.56,.34,.006,e); rbox(2.06,.07,.05,WH,0,1.55,.65,.006,e); for(const s of [-1,1]) rbox(.05,.07,.6,WH,s*1.0,1.55,.36,.006,e);
+    sign(front?'木星高鐵站':'木星高鐵',1.78,.4,ORG,'#ffffff',0,2.5,.275,0,e); }
+  // 右邊鐘塔：白塔身、橘色直條、四面鐘裡做前後兩面，全站最高
+  { const T=grp(2.92,0,-.55,0,g); rbox(.6,.16,.6,'#cfd3d9',0,0,0,.03,T); rbox(.42,3.85,.42,WH,0,.16,0,.03,T); for(const s of [-1,1]) rbox(.12,3.3,.02,ORG,0,.4,s*.212,.004,T);
+    rbox(.5,.06,.5,ORG,0,3.32,0,.015,T); rbox(.56,.56,.52,WH,0,3.72,0,.05,T); rbox(.64,.06,.6,'#cdd2d9',0,4.28,0,.02,T); rbox(.4,.07,.38,ORG,0,4.34,0,.02,T);
+    clock(.2,T,0,4.0,.28); clock(.2,T,0,4.0,-.28,Math.PI); }
+  // 站前兩座長花台
+  for(const s of [-1,1]){ rbox(.95,.17,.26,GR,s*1.72,.03,2.42,.03); rbox(.87,.04,.18,'#7a5a3a',s*1.72,.18,2.42,.01); for(let i=0;i<6;i++) sphere(.07,i%2?'#69b45f':'#7cc46d',s*1.72-.35+i*.14,.25,2.42); for(let i=0;i<4;i++) sphere(.03,i%2?'#ffb066':'#ffffff',s*1.72-.27+i*.18,.32,2.45); }
   // 站前廣場：公車兩台、樹、路燈
   rbox(6.2,.04,1.6,'#e6dfd0',0,.02,-2.25,.02); bus(-1.12,-2.22); bus(1.28,-2.22,'#f6f7f9');   /* 12-06：兩台公車往中間停，不要壓到人行道 */ tree(-3.2,-.6,.9); tree(3.3,-.6,.9,'#58b06a'); lamp(2.5,2.0); lamp(-2.5,2.0);
   // 月台（灰白）＋白色拱形玻璃頂罩住兩個月台和軌道
@@ -297,4 +345,4 @@ function bus(x,z,c=SKY){ const g=grp(x,0,z); const p='models/transport/Bus.obj';
   return g; }
 
 export const STATION_LV=[[1,'小車站',lv1,'whole'],[2,'大車站',lv2,'whole'],[3,'高鐵站',lv3,'whole']];
-export const STATION_TOP=[0,2.6,4.4,3.0];
+export const STATION_TOP=[0,2.6,4.4,4.9];

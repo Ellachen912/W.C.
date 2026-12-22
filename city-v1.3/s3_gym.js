@@ -1,6 +1,6 @@
 /* Winston City：運動中心（2 格；家長 11-27 給的 Blender 檔「Winston_City_Park_Civic_Edition_26.blend」改成我們的風格）
    Lv1 運動公園（左格）：戶外游泳池（6 水道、木平台、木棚架、躺椅、跳台）、兩面網球場（綠色外圈、藍色場地、圍網）、
-       兒童戲水池（會噴水）、兩台小推車（熱狗堡、紀念品）、步道、長椅、路燈、樹。右格先是草地和小樹。
+       12-22 兩面網球場改成五人制足球場；兒童戲水池（會噴水）、兩台小推車（熱狗堡、紀念品）、步道、長椅、路燈、樹。右格先是草地和小樹。
    Lv2 木星棒球場（右格）：半開放圓頂球場：奶油色外牆＋拱窗、藍綠色環形屋頂（中間開口看得到球場）、
        藍色四層看台、內野紅土、外野條紋草皮、白線和壘包、休息區、背後的計分板、四座照明燈塔、
        正門（羅馬柱＋雨棚＋招牌＋屋頂上的大棒球放在短柱上）、門前球迷廣場（海報、市旗）。兩格共用單色地基。
@@ -132,6 +132,27 @@ function tennis(x,z){ const W=2.1, D=1.85, g=grp(x,.1,z);
   for(let i=1;i<4;i++) for(const s of [-1,1]) cyl(.014,.014,H+.02,CHAR,s*W/2,.04,-D/2+i*D/4,6,g);
   for(const s of [-1,1]) cyl(.014,.014,H*.45+.02,CHAR,s*W/2,.04,D/2,6,g);
   for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const lx=sx*(W/2+.0), lz=sz*(D/2-.25); cyl(.016,.02,1.0,CHAR,lx,.04,lz,8,g); rbox(.2,.03,.08,CHAR,lx-sx*.06,1.04,lz,.006,g); rbox(.17,.01,.06,mat('#ffffff',{emissive:new THREE.Color('#fff6dc'),emissiveIntensity:.7}),lx-sx*.06,1.035,lz,.003,g); } }
+/* 正面中間的粉紅樹拿掉（會擋住市長踢球），留矮花叢。12-22 家長：市長不會打網球，改成可以踢足球的地方；游泳池留著（原本的 tennis() 留在上面備查）：五人制小足球場。
+   W 沿 x（兩個球門在左右兩端）、D 沿 z；四面都不放圍網（12-22 家長：要開放的感覺） */
+const turfTex=canvasTex((g,s)=>{ const n=8; for(let i=0;i<n;i++){ g.fillStyle=i%2?'#7cc266':'#8bcf73'; g.fillRect(i*s/n,0,s/n+1,s); } const R=rnd(13); for(let i=0;i<1500;i++){ g.fillStyle=R()<.5?'rgba(40,110,40,.10)':'rgba(255,255,255,.08)'; g.fillRect(R()*s,R()*s,2,3); } },512);
+function pitchLines(W,D){ return canvasTex((g,s)=>{ g.clearRect(0,0,s,s); const X=v=>v/W*s, Z=v=>v/D*s, lw=.022, m=.09; g.fillStyle='#ffffff'; g.strokeStyle='#ffffff';
+  const box=(x0,z0,x1,z1)=>{ g.fillRect(X(x0),Z(z0),X(x1-x0),Z(lw)); g.fillRect(X(x0),Z(z1-lw),X(x1-x0),Z(lw)); g.fillRect(X(x0),Z(z0),X(lw),Z(z1-z0)); g.fillRect(X(x1-lw),Z(z0),X(lw),Z(z1-z0)); };
+  box(m,m,W-m,D-m); g.fillRect(X(W/2-lw/2),Z(m),X(lw),Z(D-2*m)); const bw=D*.56, bd=W*.13; box(m,D/2-bw/2,m+bd,D/2+bw/2); box(W-m-bd,D/2-bw/2,W-m,D/2+bw/2);
+  const el=(x,z,r,fill)=>{ g.save(); g.translate(X(x),Z(z)); g.scale(s/W,s/D); g.beginPath(); g.arc(0,0,r,0,7); g.lineWidth=lw; fill?g.fill():g.stroke(); g.restore(); }; el(W/2,D/2,D*.17); el(W/2,D/2,.03,1); for(const q of [m+bd*.72,W-m-bd*.72]) el(q,D/2,.022,1); },1024); }
+function goal(x,z,ry,w=.86,h=.5,d=.28){ const g=grp(x,.05,z,ry), c='#ffffff'; for(const q of [-1,1]){ cyl(.02,.02,h,c,q*w/2,0,0,10,g); const b=cyl(.011,.011,Math.hypot(h,d),'#c9ced6',q*w/2,0,-d/2,6,g); b.position.y=h/2; b.rotation.x=Math.atan2(d,h); rbox(.014,.014,d,'#c9ced6',q*w/2,0,-d/2,.003,g); }
+  const t=cyl(.02,.02,w+.04,c,0,0,0,10,g); t.rotation.z=Math.PI/2; t.position.y=h; rbox(w,.014,.014,'#c9ced6',0,0,-d,.003,g);
+  const nt=canvasTex((q,s)=>{ q.clearRect(0,0,s,s); q.strokeStyle='rgba(255,255,255,.95)'; q.lineWidth=5; for(let i=0;i<=4;i++){ q.beginPath(); q.moveTo(i*s/4,0); q.lineTo(i*s/4,s); q.moveTo(0,i*s/4); q.lineTo(s,i*s/4); q.stroke(); } },128);
+  const net=(ww,hh)=>{ const q=nt.clone(); q.needsUpdate=true; q.repeat.set(ww*4.5,hh*4.5); return new THREE.Mesh(new THREE.PlaneGeometry(ww,hh),new THREE.MeshStandardMaterial({map:q,transparent:true,alphaTest:.25,side:THREE.DoubleSide,roughness:.8})); };
+  const b=net(w,Math.hypot(h,d)); b.position.set(0,h/2,-d/2); b.rotation.x=Math.atan2(d,h); g.add(b);
+  for(const q of [-1,1]){ const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(d,0); sh.lineTo(0,h); sh.closePath(); const e=new THREE.ShapeGeometry(sh), n=net(1,1); n.geometry=e; n.rotation.y=Math.PI/2; n.position.set(q*w/2,0,0); g.add(n); } }
+function soccer(x,z,W,D){ const g=grp(x,.1,z); rbox(W+.1,.04,D+.1,'#d6d4ce',0,0,0,.02,g);
+  const tm=turfTex.clone(); tm.needsUpdate=true; const p=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:tm,roughness:.95})); p.rotation.x=-Math.PI/2; p.position.y=.052; p.receiveShadow=true; p.userData.noCheck=1; g.add(p);
+  const l=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:pitchLines(W,D),transparent:true,roughness:.9})); l.rotation.x=-Math.PI/2; l.position.y=.058; l.receiveShadow=true; l.userData.noCheck=1; g.add(l);
+  goal(x-W/2+.09,z,Math.PI/2,1.0,.54,.24); goal(x+W/2-.09,z,-Math.PI/2,1.0,.54,.24); for(const q of ROOT.children.slice(-2)) q.position.y=.155;
+  // 12-22 家長：黑色圍網看起來不開放 → 全部拿掉，四面都是開的
+  for(const [a,b,c] of [[-1,1,'#f08a3c'],[1,1,'#f08a3c'],[-1,-1,'#3d78bf'],[1,-1,'#3d78bf']]){ const fx=a*(W/2-.09), fz=b*(D/2-.09); cyl(.008,.008,.3,'#ffffff',fx,.05,fz,6,g); const f=add(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.3,0),new THREE.Vector3(-a*.11,.255,0),new THREE.Vector3(0,.21,0)]),mat(c,{side:THREE.DoubleSide})),g); f.geometry.computeVertexNormals(); f.position.set(fx,.05,fz); }
+  { const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.2),signM('木星足球場','#2f7d4a')); m.position.set(-1.1,.30,-D/2-.08); g.add(m); rbox(.86,.25,.03,'#ffffff',-1.1,.175,-D/2-.105,.012,g); for(const q of [-1,1]) rbox(.035,.16,.035,'#ffffff',-1.1+q*.33,.03,-D/2-.105,.006,g); }   // 名牌自己站在場邊左後方，不擋泳池樓梯
+  for(const q of [-1,1]){ const lx=q*W/2, lz=-D/2; cyl(.018,.024,1.15,CHAR,lx,.04,lz,8,g); rbox(.24,.035,.1,CHAR,lx-q*.08,1.18,lz+.03,.006,g); rbox(.2,.012,.075,mat('#ffffff',{emissive:new THREE.Color('#fff6dc'),emissiveIntensity:.7}),lx-q*.08,1.172,lz+.04,.003,g); } }
 /* 柱狀樹（現代感，跟美術館一樣）、清水模長椅、地燈 */
 /* 可愛的樹（家長 11-27 11:27：柱狀樹太醜，要可愛的）：短短的圓樹幹＋三顆圓滾滾的光滑樹冠，有的開粉紅花、有的結橘色小果子 */
 /* 樹：用共用的 trees.js（家長 11-27 12:39：公園四種樹＋Blender 城市樹混著種，可以改顏色，有粉紅花樹） */
@@ -143,13 +164,9 @@ function stripPath(x0,x1,z,w=.5){ rbox(Math.abs(x1-x0),.03,w,'#f1eee8',(x0+x1)/2
 function park(lv){ const x=CA;
   pad(x);
   proPool(x-.1,-1.75);
-  tennis(x-.15,1.5);
+  soccer(x,1.55,4.2,2.42);                                                          // 12-22 家長：再加大加長（寬 4.2、深 2.42，再大會超出這一格）；旁邊的樹、樹叢、草地、地燈會擋到，拿掉
   if(lv===1) stripPath(x-1.9,x+3.25,.05,.5);                                       // 一條直步道；Lv2 穿過中間的路，接到棒球場正門（家長 11-27 12:29）
-  rbox(.52,.03,lv===1?.48:.38,'#f1eee8',x-.15,.11,lv===1?.54:.589,.01).castShadow=false;                    // 往網球場入口
-  lawn(x-2.45,.95,.8,1.5,.25); lawn(x+2.3,1.15,.85,1.3,.25); lawn(x,3.05,.9,.7,.25);
-  for(const [dx,dz,k,kind,tint] of [[-2.45,.7,1,'p12'],[2.3,.95,1,'city','pink'],[-2.35,-1.15,.85,'p04'],[2.4,-1.2,.85,'p06'],[0,3.15,.8,'p13','pink']]) cityTree(x+dx,dz,{k,kind,tint});
-  for(const [dx,dz] of [[-2.55,1.5],[-2.2,1.6],[2.1,1.65],[2.6,1.45],[-.35,3.05],[.35,3.1]]) cuteBush(x+dx,dz,.75,.115);
-  for(const dx of [-1.7,-.6,.6,1.7]) bollard(x+dx,.42);
+  for(const [dx,dz,k,kind] of [[-2.35,-1.15,.85,'p04'],[2.4,-1.2,.85,'p06']]) cityTree(x+dx,dz,{k,kind});   // 只留泳池兩邊的樹
 }
 
 /* ================= 右格：木星棒球場 ================= */
@@ -205,13 +222,23 @@ function ballpark(){ const x=CB, Y=.1, front=BP.face==='front', S=front?.9:1, R=
   { const [px,py,pz]=P(0,7.03,.427); put(scoreRows(),px,py,pz); }
 }
 /* Lv1 時右格：草地、小樹、長椅（之後長成棒球場） */
-function rightLawn(){ const x=CB; pad(x); lawn(x,-.2,4.2,4.0,.8);
+/* 圓角跑道環（貼地） */
+function trackRing(x,z,w,d,r,t,c,y){ const mk=(P,hw,hd,rr)=>{ P.moveTo(-hw+rr,-hd); P.lineTo(hw-rr,-hd); P.absarc(hw-rr,-hd+rr,rr,-Math.PI/2,0,false); P.lineTo(hw,hd-rr); P.absarc(hw-rr,hd-rr,rr,0,Math.PI/2,false); P.lineTo(-hw+rr,hd); P.absarc(-hw+rr,hd-rr,rr,Math.PI/2,Math.PI,false); P.lineTo(-hw,-hd+rr); P.absarc(-hw+rr,-hd+rr,rr,Math.PI,Math.PI*1.5,false); return P; };
+  const s=mk(new THREE.Shape(),w/2,d/2,r); s.holes.push(mk(new THREE.Path(),w/2-t,d/2-t,Math.max(.05,r-t))); const g=new THREE.ShapeGeometry(s,16); g.rotateX(-Math.PI/2);
+  const m=add(new THREE.Mesh(g,mat(c,{roughness:.95}))); m.position.set(x,y,z); m.castShadow=false; m.userData.noCheck=1; return m; }
+/* 12-22 家長「全部改」：Lv1 右格原本只有一塊草地 → 外面一圈磚紅跑道（白線）、暖身單槓、開花的花圃、飲水台 */
+function rightLawn(){ const x=CB; pad(x); lawn(x,0,5.0,4.7,1.7); ROOT.remove(ROOT.children[ROOT.children.length-1]);   /* 方形的土邊會從跑道外面露出角 → 拿掉 */
+  trackRing(x,0,6.1,5.8,2.25,.5,'#cf7f63',.118); for(const o of [.02,.24,.455]) trackRing(x,0,6.1-o*2,5.8-o*2,2.25-o,.022,'#fbf6ec',.124);
+  { const g=grp(x+.75,.12,.6,.2); for(const [bx,h] of [[-.55,.62],[0,.8],[.55,.98]]){ cyl(.025,.025,h,'#3d78bf',bx,0,0,8,g); } cyl(.025,.025,.98,'#3d78bf',1.1,0,0,8,g);
+    for(const [bx,h] of [[-.275,.6],[.275,.78],[.825,.96]]){ const b=cyl(.017,.017,.56,'#d9dde3',bx,0,0,8,g); b.rotation.z=Math.PI/2; b.position.y=h; } rbox(1.9,.02,.55,'#e9c98f',.27,.005,0,.008,g); }
+  for(const [fx,fz] of [[-1.0,.8],[-.2,-1.5]]){ cyl(.36,.38,.09,'#e2e0da',x+fx,.11,fz,24); cyl(.31,.31,.02,'#7a5a3a',x+fx,.195,fz,20); for(let i=0;i<9;i++){ const a=i*2.4, r=.07*Math.sqrt(i)+.02; sphere(.062,i%2?'#69b45f':'#7cc46d',x+fx+Math.cos(a)*r,.24,fz+Math.sin(a)*r); sphere(.04,['#ff8fa3','#ffd166','#ffffff'][i%3],x+fx+Math.cos(a+.3)*r*1.05,.3,fz+Math.sin(a+.3)*r*1.05); } }
+  { const g=grp(x-1.55,.12,-.9,.8); rbox(.2,.42,.2,'#3d78bf',0,0,0,.03,g); rbox(.28,.05,.24,'#e4e8ee',0,.42,.01,.015,g); cyl(.012,.012,.08,'#c9ced6',.06,.47,-.05,8,g); }
   for(const [dx,dz,k,kind,tint] of [[-1.3,-1.6,1.0,'p12'],[1.0,-2.3,.9,'city','pink'],[2.1,-.3,.95,'p13'],[-.3,1.4,.85,'p04'],[-2.2,.4,.8,'city'],[1.4,1.8,.75,'p06','lime']]) cityTree(x+dx,dz,{k,kind,tint});
-  cuteBush(x+.6,.4,.85,.115); cuteBush(x-1.0,-.2,.8,.115); benchP(x-1.0,1.9,.3); benchP(x+.4,-.6,-.6); lampP(x-.2,2.6); }
+  cuteBush(x+.6,.4,.85,.115); cuteBush(x-1.0,-.2,.8,.115); benchP(x-1.0,1.9,.3); benchP(x+.4,-.6,-.6); lampP(x-.15,2.1); }
 
 function campusWalk(){
   stripPath(CA-1.9,1.42,.05,.70);
-  for(const x of [CA+.98,-1.78,-.82,.14]){
+  for(const x of [-1.78,-.82,.14]){   // 12-22 CA+.98 那組會壓到加大的足球場，拿掉
     for(const z of [-.68,.74]){
       rbox(.68,.10,.29,'#c4bba5',x,.10,z,.12);
       cuteBush(x-.17,z,.47,.18);

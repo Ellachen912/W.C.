@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { slim } from './perf.js?v=flk1';
 import { ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, bench, lamp, flag, anims, prism, hexPad, roofUV, tileMat, texMat, stoneTex, wallMat, canvasTex } from './lib.js';
 import { kit } from './s1_kit.js';
+import { flatRoof, corners, plinth, hood, lintel, wallText, vent, textTexture } from './trim_kit.js?v=1222';
 import { TEMPLE_OFFSET as OZ, TEMPLE_FIT } from './data.js?v=m1211';
 
 const WHITE='#f6f3ec';
@@ -26,7 +27,7 @@ function plate(tex,w,h,x,y,z,ry=0,parent,o={}){ const p=new THREE.Mesh(new THREE
 function halfPad(color,inset=.18,y=0,h=.09){ const R=4.2, Hh=Math.sqrt(3)*R, oz=-Hh*.24, s=new THREE.Shape(); const hw=z=>R-(z-oz)/(Hh/2)*(R/2);
   const z0=oz+inset, z1=oz+Hh/2-inset; [[-(hw(z0)-inset),z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-(hw(z1)-inset),z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
   const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.02,bevelSize:.03,bevelSegments:2}); g.rotateX(-Math.PI/2);
-  const m=add(new THREE.Mesh(g,mat(color))); m.position.y=y; m.receiveShadow=true; return m; }
+  const m=add(new THREE.Mesh(g,color&&color.isMaterial?color:mat(color))); m.position.y=y; m.receiveShadow=true; return m; }
 function win(x,y,z,w,h,frame=WHITE,parent,windowGlass=glass){ rbox(w+.08,h+.08,.04,frame,x,y-.04,z,.01,parent); rbox(w,h,.03,windowGlass,x,y,z+.015,.008,parent); rbox(.025,h,.04,frame,x,y,z+.03,.004,parent); }
 
 /* ======================= 派出所 ======================= */
@@ -327,8 +328,17 @@ function gacha(x,z,c,parent){ const g=grp(x,0,z,0,parent); rbox(.34,.42,.3,shelf
   const dome=rbox(.32,.36,.28,shelfMat('#e8f6ff',{transparent:true,opacity:.45,roughness:.1}),0,.52,0,.06,g);
   ['#ff6b6b','#ffd166','#6fd3ff','#9be38a','#c79bff','#ff9ed2'].forEach((cc,i)=>sphere(.055,shelfMat(cc),-.08+(i%3)*.08,.6+Math.floor(i/3)*.09,(i%2?.04:-.04),{},g));
   rbox(.36,.05,.32,shelfMat(c),0,.88,0,.02,g); }
+let _stPave=null;
+function stPave(){ if(_stPave) return _stPave;
+  const t=canvasTex((g,S)=>{ g.fillStyle='#cfc6b2'; g.fillRect(0,0,S,S); const n=8,q=S/n, C=['#efe8d8','#eae1cf','#f2ecdf','#e6dcc8'], A={'1,2':'#bcd3ea','5,6':'#f3c9c4','6,1':'#f4dfae','2,5':'#c9e2c3'};
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++){ g.fillStyle=A[i+','+j]||C[(i*3+j*5)%4]; g.fillRect(i*q+1.5,j*q+1.5,q-3,q-3); } },512);
+  t.repeat.set(.5,.5); return _stPave=new THREE.MeshStandardMaterial({map:t,roughness:.92}); }
+/* 小遮雨棚：條紋、前緣小荷葉邊 */
+function miniAwning(x,y,z,w,c,ry=0){ const g=grp(x,y,z,ry), n=6, sw=w/n; for(let i=0;i<n;i++){ const cc=i%2?'#fdfaf2':c, sx=-w/2+(i+.5)*sw; const s=rbox(sw,.025,.24,cc,sx,0,.1,.005,g); s.rotation.x=.55; rbox(sw,.06,.02,cc,sx,-.115,.205,.006,g); } }
+function flowerBox(x,y,z,w,ry=0){ const g=grp(x,y,z,ry); rbox(w,.09,.12,'#b98455',0,0,.06,.012,g); for(let i=0;i<5;i++){ const fx=-w/2+.05+i*(w-.1)/4; sphere(.042,'#6cb562',fx,.1,.065,{},g); sphere(.026,['#ff8fa3','#ffd166','#ffffff','#c79bff','#ff9d5c'][i],fx+.012,.135,.085,{},g); } }
 function stationery(){
-  halfPad(ST.pad); const Y=.1, W=2.6, D=1.5, cx=-.2, cz=-.6, fz=cz+D/2, gf=1.05, arc=.45, ff=.8;
+  /* 12-22 家長「全部改」：地面鋪彩色小方磚、二樓加高一點，窗上彩色遮雨棚、窗下花箱，背面和兩側補窗 */
+  halfPad(stPave()); const Y=.1, W=2.6, D=1.5, cx=-.2, cz=-.6, fz=cz+D/2, gf=1.05, arc=.45, ff=1.02;
   // 門洞對齊學生走進店裡的路線，兩旁保留展示架。
   const sf=fz-arc, doorX=.172, doorW=.55, doorH=.82, doorDepth=.39, floor=Y+.05;
   const left=doorX-doorW/2, right=doorX+doorW/2;
@@ -373,9 +383,15 @@ function stationery(){
   rbox(W,ff,D,wallMat(ST.wall,W,ff),cx,y2+.04,cz,.03); const sign=shopSign('stationery',cx,y2+.02,fz+.052,1.45);   // 招牌（12-02 商標）
   sign.position.z+=.025; Object.assign(sign.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}); sign.material.needsUpdate=true;
   const upperGlass=mat('#a8dcf0',{roughness:.15,metalness:.1,userData:{night:true,nightStrength:.78}});
-  for(const x of [cx-.75,cx+.05,cx+.85]) win(x,y2+.47,fz+.005,.42,.28,'#ffffff',undefined,upperGlass);
+  [cx-.78,cx,cx+.78].forEach((x,i)=>{ win(x,y2+.6,fz+.005,.46,.3,'#ffffff',undefined,upperGlass); miniAwning(x,y2+.98,fz+.02,.6,[ST.red,'#f0b43c','#58a86a'][i]); flowerBox(x,y2+.47,fz+.02,.54); });
+  // 轉角石、樓層線；兩側和背面的窗（原本是空白牆）
+  for(const sx of [-1,1]) for(const zz of [fz-.05,cz-D/2+.05]) for(let k=0;k<6;k++) rbox(k%2?.1:.15,.13,k%2?.15:.1,'#f3ead8',cx+sx*(W/2-.03),y2+.08+k*.155,zz,.01);
+  { const w2=(x,y,z,ry)=>{ const g=grp(x,y,z,ry); win(0,0,0,.42,.32,'#ffffff',g,upperGlass); rbox(.56,.04,.1,'#ffffff',0,-.08,.03,.01,g); };
+    for(const x of [cx-.78,cx,cx+.78]) w2(x,y2+.42,cz-D/2-.005,Math.PI);
+    for(const s of [-1,1]) for(const z of [cz-.36,cz+.3]) w2(cx+s*(W/2+.005),y2+.42,z,s*Math.PI/2);
+    for(const x of [cx-.6,cx+.6]) w2(x,Y+.42,cz-D/2-.005,Math.PI); }
   // 二樓陽台小花盆、屋頂女兒牆＋大鉛筆
-  const top=y2+.04+ff; rbox(W+.08,.06,D+.08,'#ffffff',cx,top,cz,.01);
+  const top=y2+.04+ff; rbox(W+.08,.06,D+.08,'#ffffff',cx,top,cz,.01); rbox(W+.16,.06,D+.16,'#f3ead8',cx,top-.03,cz,.015);
   for(const sz of [-1,1]) rbox(W+.08,.14,.07,ST.blue,cx,top+.06,cz+sz*(D/2),.01); for(const sx of [-1,1]) rbox(.07,.14,D,ST.blue,cx+sx*(W/2),top+.06,cz,.01);
   pencil(cx+.9,top+.5,cz+.1,1.5,Math.PI/2);                                                   // 屋頂橫躺的大鉛筆（架在兩個支架上）
   for(const x of [cx+.45,cx-.45]){ rbox(.08,.34,.08,'#9aa0ab',x,top+.06,cz+.1,.01); rbox(.26,.05,.12,'#9aa0ab',x,top+.36,cz+.1,.01); }
@@ -387,4 +403,4 @@ function stationery(){
 
 export const POLICE_LV=[['policebox','派出所 Lv1',policebox,'half']], POLICE_TOP=[0,2.97];
 export const TEMPLE_LV=[['temple','台灣傳統廟 Lv1',legacyHalf=>temple(1,legacyHalf),'whole'],['temple2','台灣傳統廟 Lv2',()=>temple(2),'whole']], TEMPLE_TOP=[0,2.6,3.8];
-export const STATIONERY_LV=[['stationery','文具店 Lv1',stationery,'half']], STATIONERY_TOP=[0,3.6];
+export const STATIONERY_LV=[['stationery','文具店 Lv1',stationery,'half']], STATIONERY_TOP=[0,3.8];
