@@ -131,7 +131,7 @@ export function createVisits(o){
     return { pid, g, gname, G, st, si, act, entry, swing, kind:curB()[pid].t, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
       faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:seatFront?toW(g,at[0],at[1]):null, handW:handAt?toW(g,handAt[0],handAt[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
-      pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
+      pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, gate:2+path.length+(curb?1:0), outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
     const L=lvOf(file,artLv(r.t,r.lv)); if(!L) return false; const rain=o.rain();
@@ -885,6 +885,11 @@ export function createVisits(o){
     for(const c of cands){ const f=c.G.family; if(!f){ out.push(c); continue; } const k=c.p+':family:'+f; let e=fam.get(k); if(!e){ e={p:c.p,gn:c.gn,G:c.G,pool:c.pool,d:c.d,type:c.type,key:k,members:[]}; fam.set(k,e); out.push(e); } e.members.push(c); }
     return out; }
   /* 測試用：網址 ?vipgo=組名（例如 yardLion、vipRedEnvelope、yardTea），開遊戲就讓市長和 Avery 直接去做那一組 */
+  /* 12-23 家長：測試頁直接快轉到快開始 → 馬路和人行道都不走，兩人直接站在大門口（Avery 在前面），接著照平常走進去（只有測試網址 ?clean=1 會用） */
+  function skipWalk(m,a){ for(const w of [m,a]){ const v=w.vis; if(!v||v.phase!=='go'||!(v.bi>0)) continue;
+      const j=v.gate+1, n=v.pts[j-1], q=v.pts[j];   // gate＝大門口那一點
+      if(!n||!q) continue; const d=n.distanceTo(q)||1, p=w===a?n.clone().lerp(q,Math.min(.8,.42/d)):n.clone();
+      v.pts=[p.clone(),n.clone(),...v.pts.slice(j)]; v.bi=1; v.i=2; w.P.obj.position.copy(p); w.P.obj.rotation.y=Math.atan2(q.x-n.x,q.z-n.z); } }
   function findGroup(m,a,gn){ const B=curB(); for(const p of Object.keys(B)){ if(!FILES[B[p].t]) continue; if(pairGroups(p,m,a,false).some(([n])=>n===gn)) return p; } return null; }
   let longOnce=false;   /* 剛開遊戲後的第一個特殊動作停久一點（家長 12-17） */
   function spots(m,a){ const B=curB(), rain=o.rain(), fest=!!activeFestival(), out=[];
@@ -892,5 +897,5 @@ export function createVisits(o){
       const pools=pairGroups(p,m,a,rain).filter(([,G])=>!G.actionOnly).map(([gn,G])=>poolOf(B[p].t,gn,G,fest));
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
-  return { roadPair, startSolo, startPair, startHome, spots, findGroup, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { roadPair, startSolo, startPair, startHome, spots, findGroup, skipWalk, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

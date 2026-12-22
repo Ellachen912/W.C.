@@ -1137,7 +1137,7 @@ function followTick(dt){
   followOffset.applyAxisAngle(THREE.Object3D.DEFAULT_UP,o.rotation.y);
   }
   followWant.copy(followTarget).add(followOffset);
-  const k=1-Math.exp(-dt*6);
+  const k=CLEAN&&(follow.n=(follow.n||0)+1)<4?1:1-Math.exp(-dt*6);   // 測試畫面一開始直接到位，不用等鏡頭飛過去
   controls.target.lerp(followTarget,k); camera.position.lerp(followWant,k);
   return true;
 }

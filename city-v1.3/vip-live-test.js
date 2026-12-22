@@ -29,7 +29,7 @@ function render(){
   mk($('liveFest'),Object.entries(FEST),S.fest,v=>{ if(!S.a.fest.includes(v)) return; S.fest=v; run(); },v=>!S.a.fest.includes(v));
   mk($('liveLv'),[1,2,3,4,5].map(n=>[n,'Lv'+n]),S.lv,v=>{ if(!S.a.lv.includes(v)) return; S.lv=v; run(); },v=>!S.a.lv.includes(v));
   $('liveBriefT').textContent='目前：'+S.a.label+' · '+FEST[S.fest]+' · Lv'+S.lv+'（按右上「展開清單」換動作）';
-  $('liveInfo').textContent=S.a.handwalk?'Avery 從後面走上來牽手，兩人沿著人行道一直走（會轉彎、過馬路）。鏡頭可以拖、可以捏。':'「'+S.a.label+'」· '+FEST[S.fest]+' · Lv'+S.lv+'（灰色的選項這個動作沒有）。鏡頭會自動跟著他們，手指可以轉、可以縮放。他們要先走過去，會花一點時間。';
+  $('liveInfo').textContent=S.a.handwalk?'Avery 從後面走上來牽手，兩人沿著人行道一直走（會轉彎、過馬路）。鏡頭可以拖、可以捏。':'「'+S.a.label+'」· '+FEST[S.fest]+' · Lv'+S.lv+'（灰色的選項這個動作沒有）。鏡頭會自動跟著他們，手指可以轉、可以縮放。一打開兩人就在門口，走進去就開始。';
 }
 function run(){
   render();

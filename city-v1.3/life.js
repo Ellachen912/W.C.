@@ -767,7 +767,7 @@ export function initLife(ctx){
     if(only){ const pid=VIS.findGroup(mayor,avery,only); if(!pid){ if(++startFail>90) startState=2; return; }   // 12-23：載入慢也等，不改做別的
      
       const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
-      if(startTrip(pid,null,only)){ startState=1; return; } if(++startFail>90) startState=2; return; }
+      if(startTrip(pid,null,only)){ startState=1; if(new URLSearchParams(location.search).get('clean')==='1') VIS.skipWalk(mayor,avery); return; } if(++startFail>90) startState=2; return; }
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
   // 從選定的建築門口直接前往活動。
     /* 12-17 家長：節慶時間一開場就放在市長的家或市政廳附近 */
