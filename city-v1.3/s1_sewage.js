@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, hip, glassMat, tree, bush, lamp, spinners } from './lib.js';
 import { SEWAGE, waterTop, pool, block, win, door, beam, solar } from './stage1.js';
 import { kit, IND } from './s1_kit.js';
+import { flatRoof, corners, plinth, hood, lintel, wallText, vent } from './trim_kit.js?v=1222';
 const WHITE='#fbfaf6', P=SEWAGE, PURPLE='#9b72d0';
 export const sewBlink=[];                 // 會閃的指示燈（遊戲迴圈裡讓它們亮暗）
 const led=(c,hex)=>mat(c,{emissive:hex,emissiveIntensity:.8});
@@ -14,7 +15,11 @@ function sensor(x,z){                     // 水質感測器：藍色小柱子�
   cyl(.05,.06,.5,P.roof,x,0,z,10); rbox(.16,.12,.1,WHITE,x,.42,z,.02); sewBlink.push(sphere(.04,led('#5bdc6a',0x3cff5a),x,.6,z));
 }
 function screenHouse(x,z){                // Lv2 兩層樓攔污柵機房（平屋頂）＋前面的沉砂池
-  const t=block(x,z,1.0,.9,1.45,P.wall,{base:'#c4ccd6'}); rbox(1.0,.08,.9,'#c9d1dc',x,t,z,.02);
+  const t=block(x,z,1.0,.9,1.45,P.wall,{base:'#9fb0c4'}); const rt=flatRoof(x,z,1.0,.9,t-.1,WHITE,P.roof,{out:.1,up:.14});
+  /* 12-22 收邊：三間小房子原本長得一樣 → 這間加深藍樓層帶、轉角壁柱、屋頂機房和通風機 */
+  corners(x,z,1.0,.9,.16,1.4,'#eef1f5',.1); plinth(x,z,1.0,.9,.16,P.roof,.1); rbox(1.05,.1,.95,P.roof,x,.79,z,.012);
+  rbox(.46,.3,.4,P.wall,x-.12,rt,z-.12,.02); rbox(.54,.05,.48,P.roof,x-.12,rt+.3,z-.12,.012); for(let i=0;i<4;i++) rbox(.34,.025,.02,'#8fa3bf',x-.12,rt+.06+i*.055,z+.085,.003); vent(x+.32,rt,z-.2,'#c9d1dc',.07);
+  hood(x-.25,.7,z+.455,.28,P.roof,0,null); for(const dx of [-.22,.22]){ lintel(x+dx,1.31,z+.455,.26,WHITE); for(const y of [.36,.98]) win(x+dx,y,z-.455,.26,.3,Math.PI); } win(x+.505,.98,z,.26,.3,Math.PI/2);
   rbox(1.06,.06,.96,WHITE,x,.86,z,.02);
   door(x-.25,.16,z+.455,.28,.5,P.roof); win(x+.22,.36,z+.455,.26,.3); win(x-.22,.98,z+.455,.26,.3); win(x+.22,.98,z+.455,.26,.3);
   win(x-.505,.98,z,.26,.3,-Math.PI/2);
@@ -31,7 +36,9 @@ function aeration(cx,cz,w,d){             // Lv3 曝氣池：長方形，水面�
   for(let i=0;i<40;i++){ const a=((i%10)+.5+.35*Math.sin(i*12.9898))/10, b=((Math.floor(i/10))+.5+.35*Math.sin(i*78.233))/4; const bb=sphere(.05+.05*((i*.37)%1),bm,cx-w/2+.14+a*(w-.28),.33,cz-d/2+.12+b*(d-.24)); bb.scale.y=.6; }
 }
 function blowerHouse(x,z,tx,tz){         // Lv3 鼓風機房：一層小樓＋兩根大風管接到曝氣池
-  const t=block(x,z,.85,.7,.75,P.wall,{base:'#c4ccd6'}); rbox(.85,.08,.7,'#c9d1dc',x,t,z,.02);
+  const t=block(x,z,.85,.7,.75,P.wall,{base:'#9fb0c4'}); flatRoof(x,z,.85,.7,t-.1,WHITE,P.roof,{out:.08,up:.05});
+  corners(x,z,.85,.7,.16,.7,'#eef1f5',.09); plinth(x,z,.85,.7,.16,P.roof,.08); hood(x-.15,.66,z+.355,.26,P.roof,0,null,.2);
+  { const f=add(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.05,24),mat('#eef1f5'))); f.rotation.x=Math.PI/2; f.position.set(x,.56,z-.36); const f2=add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.06,24),mat('#59677c'))); f2.rotation.x=Math.PI/2; f2.position.set(x,.56,z-.36); for(let k=0;k<4;k++){ const b=rbox(.05,.22,.02,'#aeb9c8',x,.45,z-.395,.005); b.rotation.z=k*Math.PI/4; } }   // 背面大排風扇
   door(x-.15,.16,z+.355,.26,.46,P.roof); for(let i=0;i<3;i++) rbox(.04,.22,.02,'#7b8191',x+.22+i*.06,.4,z+.36,.005);
   for(const dz of [-.15,.15]){ beam([x+.42,.55,z+dz],[x+.7,.55,z+dz],.09,'#8fa3bf',12); beam([x+.7,.55,z+dz],[tx,.42,tz+dz],.09,'#8fa3bf',12); }
   return t;
@@ -62,6 +69,9 @@ function membraneTower(x,z){             // Lv5 膜過濾塔：透明外殼，�
 export function sewage(lv){
   // 控制房（Lv1 起）
   const top=block(-1.35,-1.25,1.4,1.1,.95,P.wall,{base:'#c4ccd6'});
+  plinth(-1.35,-1.25,1.4,1.1,.16,P.roof,.1); corners(-1.35,-1.25,1.4,1.1,.16,.95,'#eef1f5',.11); rbox(1.56,.05,1.26,'#a9b8cb',-1.35,top-.02,-1.25,.012);
+  for(const x of [-1.8,-1.35,-.9]) { win(x,.42,-1.81,.24,.3,Math.PI); lintel(x,.75,-1.81,.24,WHITE,Math.PI); } win(-2.06,.42,-1.25,.26,.3,-Math.PI/2); win(-.64,.42,-1.25,.26,.3,Math.PI/2);
+  hood(-1.35,.84,-.69,.38,P.roof,0,null); for(const x of [-1.85,-.85]) lintel(x,.75,-.69,.24,WHITE);
   hip(1.65,1.35,.5,P.roof,-1.35,top,-1.25);
   if(lv>=4) solar(-1.35,top+.18,-1.05,3,1,.36);              // Lv4 屋頂太陽能板（前面那片坡）
   door(-1.35,.16,-.69,.38,.6,P.roof);

@@ -267,6 +267,10 @@ function hospital(lv){ hexPad('#e3e1da'); scaled(1.3,()=>{
       });
     }});
   }
+  /* 12-22：Lv1 前面原本很空 → 急診車道（和 Lv2 同一種）、圓形花圃、長椅 */
+  if(lv===1){ const z0=.12, L=1.62; rbox(.62,.085,L,mat('#7b808a',{userData:{keep:true,noNightGlow:true}}),1.15,0,z0+L/2,.01); for(let z=z0+.2;z<z0+L-.1;z+=.3) rbox(.04,.09,.15,'#ffffff',1.15,0,z,.004); rbox(.62,.09,.04,'#f2c230',1.15,0,z0+.62,.004);
+    cyl(.3,.32,.17,'#d6d0c4',1.86,.02,.5,28); cyl(.25,.25,.03,'#7a5a3a',1.86,.18,.5,24); bush(1.86,.5,.62,'#ff8fa3'); ROOT.children.slice(-4).forEach(m=>{ m.position.y+=.14; });
+    rbox(.72,.085,.34,'#ece4d4',1.84,0,1.02,.02); bench(1.84,1.02,0); ROOT.children[ROOT.children.length-1].position.y=.08; }
   // 正門步道：從正門一路鋪到前面的路，兩邊小花（家長 23:34）
   const pz0=fz+.05, pz1=2.15; rbox(.72,.08,pz1-pz0,'#c9bda6',M.x,0,(pz0+pz1)/2,.02); rbox(.62,.1,pz1-pz0,'#ece4d4',M.x,0,(pz0+pz1)/2,.02);
   for(let z=pz0+.25;z<pz1;z+=.3) rbox(.62,.105,.025,'#c9bda6',M.x,0,z,.005);
@@ -314,13 +318,23 @@ function arcadeRow(x0,x1,z,h,c){ for(let x=x0;x<=x1+.01;x+=.6) rbox(.12,h,.12,c,
 const MK={brick:'#b5533c', brick2:'#9e4532', cream:'#e6cc98', trim:'#d6b67c', wood:'#a8703f', win:'#f1e3c2'};   // 家長 00:09：白色太白，改土黃色
 function inRot(x,z,rot,fn){ const prev=ROOT, g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; prev.add(g); setRoot(g); fn(); setRoot(prev); }
 const brickMat=()=>texMat('mkbrick',stoneTex(MK.brick,'rgba(255,236,214,.38)'),5,3);
+const mkPave=()=>texMat('mkpave1222',canvasTex(brickTiles('#c98a6d','#e0cdb8')),4,1.4);
 const marketRoofTiles=stoneTex('#a97959','rgba(79,51,38,.32)');
 const marketRoofMat=()=>texMat('marketRoofTerracotta',marketRoofTiles,3,1);
+/* 拱窗：窗框、拱心石、窗台（背面和側面用） */
+function mkWin(x,y,z,rot,h=.4){ const w=archWin(.26,h,null,x,y,z,rot,MK.win); [.0,.047,.063,.060,.071,.071,.047].forEach((zz,i)=>{ if(w.children[i]) w.children[i].position.z=zz; }); rbox(.1,.1,.06,MK.cream,0,h+.12,.05,.01,w); return w; }
 function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                            // 水泥地改成貼合六角格
   const S=(x,z,w,items)=>flatStall(x,z,w,MK.brick,MK.cream,items);           // 帆布棚全部磚紅＋奶油白；g＝沒桌子、菜籃放地上
   if(lv===1){ // 露天早市
     S(-1.05,-.85,1.1,['FruitBox_Tomato',['#8fd36a',0],['#ff8c3a',1]]); S(.15,-.85,1.1,[['#ffd23a',0],'FruitBox_Orange',['#c77dff',1]]); S(1.3,-.85,1.0,['FruitBox_Apples','FruitBox_Eggplant']);
     S(-.6,.45,1.1,[['#ef4f43',1],'FruitBox_Eggplant',['#8fd36a',0]]); S(.75,.45,1.1,['FruitBox_Orange',['#fff6e2',0],['#5bb04f',1]]);
+    /* 12-22：前面地面原本很空 → 一條紅磚走道、兩座木花箱、三角旗串（不放標示牌） */
+    rbox(2.7,.022,.62,mkPave(),.05,.098,1.05,.004); rbox(.62,.022,1.05,mkPave(),-.1,.099,1.85,.004);
+    for(const [x,z] of [[-1.42,1.98],[1.38,1.98]]){ rbox(.44,.16,.24,'#a8703f',x,.09,z,.015); rbox(.38,.03,.17,'#6b4a32',x,.235,z,.005); for(let i=0;i<5;i++){ sphere(.075,i%2?'#69b45f':'#7cc46d',x-.15+i*.075,.29,z); sphere(.03,['#ff8fa3','#ffd166','#ffffff','#ff9d5c','#c79bff'][i],x-.14+i*.07,.36,z+.04); } }
+    { const C=['#e5484d','#ffd166','#4d9f6a','#5b9bd5','#f08a3c'], A=new THREE.Vector3(-1.62,1.5,1.0), B=new THREE.Vector3(1.62,1.5,1.0);
+      for(const p of [A,B]){ cyl(.03,.035,1.5,'#8a8f98',p.x,.08,p.z,8); cyl(.08,.09,.05,'#6f7680',p.x,.08,p.z,12); sphere(.045,MK.cream,p.x,1.6,p.z); }
+      const pt=k=>new THREE.Vector3(A.x+(B.x-A.x)*k,1.5-.22*4*k*(1-k),A.z); for(let i=0;i<12;i++) beam(pt(i/12).toArray(),pt((i+1)/12).toArray(),.007,'#6f7680',4);
+      for(let i=0;i<13;i++){ const p=pt((i+.5)/13), sh=new THREE.Shape(); sh.moveTo(-.07,0); sh.lineTo(.07,0); sh.lineTo(0,-.15); sh.closePath(); const m=add(new THREE.Mesh(new THREE.ShapeGeometry(sh),mat(C[i%5],{side:THREE.DoubleSide}))); m.position.copy(p); } }
     /* 門口的木頭門牌和兩根柱子拿掉（家長 11-19 00:05：不用木星市場的標示） */ }
   else if(lv===2){ // 有屋頂的市場：磚紅牆、奶油白飾帶、前面開放
     const W=3.4, D=1.6, z0=-.75; rbox(W+.08,.12,D+.08,'#ece0c4',0,.08,z0,.02);   /* 家長 11-13 破圖：地板比牆大一圈、牆蓋在地板上面，面不再重疊 */
@@ -330,7 +344,15 @@ function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                    
     rbox(W+.24,.06,D+.24,MK.trim,0,1.47,z0,.01);
     rbox(W-.12,.024,D-.12,marketRoofMat(),0,1.532,z0,.006);
     for(const sx of [-1,1]) rbox(W+.24,.18,.08,MK.cream,0,1.53,z0+sx*(D/2+.08),.01); for(const sx of [-1,1]) rbox(.08,.18,D+.24,MK.cream,sx*(W/2+.08),1.53,z0,.01);   // 女兒牆
-    woodSign(0,1.38,z0+D/2+.12,1.0,.32);
+    /* 12-22：跟 Lv3 接得起來——牆角石、背面和兩側拱窗、柱頭柱腳、屋簷齒飾，中間高起來的階梯山牆放招牌 */
+    for(const sx of [-1,1]) for(const [zz,n] of [[z0-D/2+.02,7],[z0+D/2-.02,7]]) for(let k=0;k<n;k++) rbox(k%2?.12:.18,.13,k%2?.18:.12,MK.cream,sx*(W/2-.01),.2+k*.16,zz,.01);
+    for(const x of [-1.2,-.4,.4,1.2]) mkWin(x,.52,z0-D/2-.012,Math.PI); for(const sx of [-1,1]) for(const zz of [z0-.32,z0+.28]) mkWin(sx*(W/2+.012),.52,zz,sx*Math.PI/2);
+    rbox(W+.06,.09,.05,'#8f7a66',0,.2,z0-D/2-.02,.01); for(const sx of [-1,1]) rbox(.05,.09,D,'#8f7a66',sx*(W/2+.02),.2,z0,.01);
+    for(let x=-W/2+.06;x<=W/2;x+=.6){ rbox(.19,.07,.19,MK.cream,x,.2,z0+D/2-.06,.012); rbox(.2,.08,.2,MK.cream,x,1.22,z0+D/2-.06,.012); }
+    for(let x=-W/2;x<=W/2+.01;x+=.17) for(const s of [-1,1]) if(s<0||Math.abs(x)>.72) rbox(.07,.06,.06,MK.cream,x,1.41,z0+s*(D/2+.12),.006);
+    rbox(1.5,.42,.12,brickMat(),0,1.5,z0+D/2+.08,.02); rbox(1.6,.06,.18,MK.cream,0,1.92,z0+D/2+.08,.015); rbox(.86,.16,.12,brickMat(),0,1.96,z0+D/2+.08,.02); rbox(.96,.06,.18,MK.cream,0,2.12,z0+D/2+.08,.015);
+    for(const sx of [-1,1]){ rbox(.14,.5,.17,MK.cream,sx*.73,1.5,z0+D/2+.08,.012); sphere(.075,MK.cream,sx*.73,2.06,z0+D/2+.08); }
+    woodSign(0,1.71,z0+D/2+.17,1.12,.3);
     ['FruitBox_Tomato','FruitBox_Apples','FruitBox_Orange','FruitBox_Eggplant','FruitBox_Orange'].forEach((b,i)=>{ crate(b,-1.15+i*.6,z0-.2,.34,0,.2); basket(-1.15+i*.6,.2,z0+.2,VEG[i%6]); });   // 沒有攤台，放地上
     for(const x of [-1.2,0,1.2]) sphere(.06,mat('#fff3c4',{emissive:0xffcf5a,emissiveIntensity:.6}),x,1.18,z0);
     for(const x of [-1.1,-.75]){ cyl(.16,.16,.36,MK.cream,x,1.53,z0-.35,16); cyl(.17,.17,.04,MK.trim,x,1.89,z0-.35,16); }   // 屋頂水塔
@@ -354,6 +376,8 @@ function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                    
     rbox(1.4,.3,.7,TR,0,top,z0,.02); for(const sz of [-1,1]){ const r=rbox(1.5,.04,.42,MK.brick2,0,top+.38,z0+sz*.18,.01); r.rotation.x=sz*.35; }   // 屋頂通風天窗
     for(let i=0;i<5;i++) rbox(.18,.12,.02,glassMat,-.5+i*.25,top+.1,z0+.36,.005);
     for(const dx of [-1.35,1.35]) kit(CITY,dx,z0-.3,{node:'1286_Air_Conditioner005',w:.32,y0:top});
+    for(const x of [-1.3,-.65,0,.65,1.3]) for(const y of [.45,1.3]) mkWin(x,y,z0-D/2-.012,Math.PI,.46); for(const sx of [-1,1]) for(const zz of [z0-.4,z0+.25]) for(const y of [.45,1.3]) mkWin(sx*(W/2+.012),y,zz,sx*Math.PI/2,.46);   /* 12-22：背面、側面補拱窗 */
+    for(const sx of [-1,1]) for(let y=.25;y<2.1;y+=.3) rbox(.14,.16,.14,TR,sx*W/2,y,z0-D/2,.01);
     const az=z0+D/2+.55;
     arcadeRow(-1.65,1.65,az,1.0,MK.brick);
     rbox(W+.1,.12,.7,marketRoofMat(),0,1.08,az-.3,.02);
@@ -550,16 +574,15 @@ const martBand=rectTex(1024,128,(g,w,h)=>{
   g.fillStyle=MART_CORAL; g.fillRect(0,h-12,w,12);
   martOrbit(g,w*.19,h*.46,h*.42);
   g.fillStyle=MART_CREAM;
-  g.textAlign='center'; g.textBaseline='middle'; g.font='bold 79px Arial,sans-serif';
-  g.fillText('JUPITER MART',w*.57,h*.48,w*.65);
+  g.textAlign='center'; g.textBaseline='middle'; g.font='bold 88px "PingFang TC","Noto Sans CJK TC",sans-serif'; g.letterSpacing='22px';
+  g.fillText('木星超商',w*.57,h*.48,w*.65);   /* 12-22 招牌全部改中文 */
 });
 const martPylon=rectTex(256,256,(g,w,h)=>{
   g.fillStyle=MART_GREEN; g.fillRect(0,0,w,h);
   g.fillStyle=MART_CORAL; g.fillRect(0,h-17,w,17);
   martOrbit(g,w/2,h*.32,54);
   g.fillStyle=MART_CREAM; g.textAlign='center'; g.textBaseline='middle';
-  g.font='bold 34px Arial,sans-serif'; g.fillText('JUPITER',w/2,h*.66);
-  g.font='bold 28px Arial,sans-serif'; g.fillText('MART',w/2,h*.81);
+  g.font='bold 52px "PingFang TC","Noto Sans CJK TC",sans-serif'; g.fillText('木星超商',w/2,h*.74);
 });
 function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄荷綠色調、不用太多台灣特色——一層樓的現代店面
   const MINT=MART_MINT, MINT2=MART_GREEN;
@@ -587,6 +610,7 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
     rbox(.08,.3,D+.06,MART_GREEN,cx+sx*(W/2),h-.05,cz,.01);
     rbox(.084,.028,D+.06,MART_CORAL,cx+sx*(W/2),h-.05,cz,.004);
   }
+  rbox(W+.06,.3,.07,MART_GREEN,cx,h-.05,cz-D/2,.01); rbox(W+.06,.028,.075,MART_CORAL,cx,h-.05,cz-D/2,.004);   /* 12-22 補上背面的店招帶：原本屋頂和後牆之間有一條縫 */
   rbox(W+.12,.06,D+.12,MART_CREAM,cx,h+.25,cz,.01);
   rbox(1.2,.04,.45,MART_CREAM,cx,.98,fz+.22,.01);
   rbox(1.22,.03,.47,MINT,cx,1.02,fz+.22,.005);

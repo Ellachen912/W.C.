@@ -3,17 +3,21 @@
    → Lv5 玻璃淨水高塔、小水壩、水資源教室、發光水滴、粗大水管加閥門和流動藍光。（家長 11:51：不要噴泉廣場；12:11：不要水塔；12:11 定稿）
    自來水廠在西北上游，河在建地西邊（x≈-3.7）。 */
 import * as THREE from 'three';
-import { ROOT, add, rbox, cyl, sphere, mat, hip, glassMat, tree, bush, bench, lamp, shade, drops, ripples } from './lib.js';
+import { ROOT, add, rbox, cyl, sphere, mat, hip, prism, glassMat, tree, bush, bench, lamp, shade, drops, ripples } from './lib.js';
 import { WATER, waterTop, drop, pool, block, win, door, beam, fence, rotors } from './stage1.js';
+import { flatRoof, corners, plinth, hood, lintel, wallText, vent } from './trim_kit.js?v=1222';
 const WHITE='#fbfaf6';
 function pumpHouse(x,z){                 // 取水口抽水站：河邊的小房子＋伸進河裡的取水管
   const t=block(x,z,.8,.7,.6,WATER.wall,{base:'#cfd9de'}); hip(1.0,.9,.35,WATER.main,x,t,z);
-  door(x+.4+.005,.16,z,.24,.42,WATER.main,Math.PI/2);
+  door(x+.4+.005,.16,z,.24,.42,WATER.main,Math.PI/2); hood(x+.405,.66,z,.24,WATER.main,Math.PI/2,null,.18);
+  corners(x,z,.8,.7,.16,.6,WHITE,.08); plinth(x,z,.8,.7,.16,'#a9c3d2',.07); win(x,.36,z-.355,.24,.24,Math.PI); win(x,.36,z+.355,.22,.24);
   for(let i=0;i<2;i++){ const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,20),mat('#6d7a88'))); w.rotation.z=Math.PI/2; w.position.set(x+.5,.24+i*.0,z+.2-i*.4); }
   beam([x-.4,.18,z],[x-1.1,.02,z],.07,WATER.main,12);
 }
 function lab(x,z){                      // 水質實驗室：白色小屋＋屋頂燒瓶標誌
-  const t=block(x,z,.95,.7,.65,WHITE,{base:'#d9d6ce',trim:WATER.main}); rbox(.95,.06,.7,'#e6ecef',x,t,z,.02);
+  const t=block(x,z,.95,.7,.65,WHITE,{base:'#d9d6ce',trim:WHITE}); const rt=flatRoof(x,z,.95,.7,t-.1,WHITE,WATER.main,{out:.08,up:.1});
+  corners(x,z,.95,.7,.16,.62,'#dbe9f0',.08); plinth(x,z,.95,.7,.16,'#a9c3d2',.07); hood(x-.22,.66,z+.355,.24,WATER.main,0,null,.18); lintel(x+.2,.66,z+.355,.24,WATER.main);
+  for(const s of [-.22,.22]) win(x+s,.38,z-.355,.24,.24,Math.PI); vent(x+.3,rt,z-.15,'#cfd9de',.06); void rt;
   door(x-.22,.16,z+.355,.24,.42,WATER.main); win(x+.2,.38,z+.355,.24,.22);
   const g=sphere(.14,mat('#bfeefa',{roughness:.1,transparent:true,opacity:.85}),x,t+.2,z); cyl(.04,.05,.18,'#e6f6fb',x,t+.3,z,10);
   sphere(.1,mat('#5fc6e8',{roughness:.2}),x,t+.17,z);
@@ -28,7 +32,10 @@ function dam(x,z){                      // 河上游的小水壩：白色壩體�
 function classroom(x,z){
   rbox(1.2,.12,.8,'#e6ecef',x,0,z,.03); rbox(1.1,.6,.7,glassMat,x,.12,z,.02);
   for(const dx of [-.55,0,.55]) rbox(.05,.6,.05,WHITE,x+dx,.12,z+.35,.01);
-  rbox(1.22,.08,.82,WATER.main,x,.72,z,.02); rbox(1.3,.05,.9,WHITE,x,.8,z,.02); drop(x,1.0,z,.5,WATER.light);
+  for(const sx of [-1,1]) for(const sz of [-1,1]) rbox(.08,.6,.08,WHITE,x+sx*.55,.12,z+sz*.35,.012);
+  for(const s of [-1,1]) rbox(1.1,.1,.04,'#a9c3d2',x,.12,z+s*.35,.008);
+  flatRoof(x,z,1.1,.7,.72,WHITE,WATER.main,{out:.1,up:.1});
+  wallText('水資源教室',.82,.17,x,.86,z+.47,{bg:WATER.main,fg:'#ffffff'}); drop(x,1.06,z,.5,WATER.light);
   for(const [dx,c] of [[-.25,'#8fd3f0'],[.05,'#3d9ad1'],[.3,'#bfeefa']]) cyl(.07,.07,.24,c,x+dx,.12,z,12);
 }
 function settleCyl(x,z){               // Lv2 高高的圓筒沉澱槽：中間一圈玻璃窗看得到混濁的水
@@ -79,13 +86,20 @@ export function water(lv){
   if(lv>=4){ // Lv4 廠房加蓋二樓
     rbox(1.8,.9,1.3,P.wall,-1.0,top,-.85,.04); rbox(1.92,.1,1.42,WHITE,-1.0,top+.9,-.85,.03);
     for(const x of [-1.6,-1.0,-.4]) win(x,top+.25,-.195,.28,.34); win(-.09,top+.25,-.85,.28,.34,Math.PI/2); top+=1.0; }
+  /* 12-22 收邊：深色牆腳、轉角壁柱、屋簷線腳、背面和側面補窗 */
+  plinth(-1.0,-.85,1.8,1.3,.16,'#a9c3d2',.11); corners(-1.0,-.85,1.8,1.3,.16,1.1,WHITE,.11); rbox(1.98,.05,1.48,'#b9d2de',-1.0,top-.02,-.85,.012);
+  for(const x of [-1.6,-1.0,-.4]){ win(x,.45,-1.51,.3,.38,Math.PI); lintel(x,.86,-1.51,.3,WHITE,Math.PI); }
+  if(lv>=4){ corners(-1.0,-.85,1.8,1.3,top-1.0,.9,WHITE,.11); for(const x of [-1.6,-1.0,-.4]){ win(x,top-.75,-1.51,.28,.34,Math.PI); lintel(x,top-.75+.37,-.195,.28,WHITE); } win(-1.91,top-.75,-.85,.28,.34,-Math.PI/2); }
   hip(2.1,1.6,.6,P.main,-1.0,top,-.85);
   door(-1.0,.16,-.19,.42,.66,P.main);
-  for(const x of [-1.6,-.4]) win(x,.45,-.19,.3,.38);
+  for(const x of [-1.6,-.4]){ win(x,.45,-.19,.3,.38); lintel(x,.86,-.19,.3,WHITE); } hood(-1.0,.9,-.19,.42,P.main,0,null);
   // 屋頂前緣的大水滴（Lv5 發光）
-  rbox(.62,.62,.06,WHITE,-1.0,top+.02,-.08,.12);
-  if(lv>=5){ const g=sphere(.24,mat(P.main,{emissive:0x3db8ff,emissiveIntensity:.6,roughness:.3}),-1.0,top+.25,-.02); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.22,.36,24),g.material)); c.position.set(-1.0,top+.51,-.02); }
-  else drop(-1.0,top+.25,-.02,1.05);
+  /* 12-22：原本水滴貼在一塊白方板上、插在屋頂 → 改成屋頂前面長出來的小山牆，水滴嵌在圓牌上 */
+  rbox(1.0,.3,.62,P.wall,-1.0,top,-.4,.02); prism(1.22,.8,.52,P.main,-1.0,top+.3,-.4,'z'); rbox(1.06,.05,.68,WHITE,-1.0,top+.27,-.4,.006);
+  for(const s of [-1,1]){ const b=rbox(.8,.06,.07,WHITE,-1.0+s*.305,top+.53,.01,.006); b.rotation.z=-s*Math.atan2(.52,.61); }
+  { const d=add(new THREE.Mesh(new THREE.CylinderGeometry(.27,.29,.06,32),mat(WHITE))); d.rotation.x=Math.PI/2; d.position.set(-1.0,top+.35,.035); }
+  { const m=lv>=5?mat(P.main,{emissive:0x3db8ff,emissiveIntensity:.6,roughness:.3}):mat(P.main,{roughness:.35}); const d=new THREE.Group(); d.position.set(-1.0,top+.29,.07); d.scale.z=.5; ROOT.add(d);
+    sphere(.125,m,0,0,0,{},d); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.113,.24,24),m),d); c.position.y=.165; }
   // 淨水池（兩座）＋水管
   pool(.95,.65,.85,waterTop()); pool(1.05,-1.25,.6,waterTop()); ripples(.95,.322,.65,.72); ripples(1.05,.322,-1.25,.48);   // 水面波紋
   cyl(.05,.05,.3,'#cfd6dc',.95,.3,.65,10);
