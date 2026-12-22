@@ -9,7 +9,7 @@ import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
 import { animals, ROOT, setRoot, add, rbox, cyl, sphere, mat, tree, bush, prism, canvasTex, textPlate, anims, butterfly } from './lib.js';
 import { GARDEN, FARM, scarecrow, chicken, beam, awning } from './stage1.js?v=matte1';
-import { rotors } from './s1_power_all.js?v=1222d';
+import { rotors } from './s1_power_all.js?v=1222f';
 import { kit, FARMB, FOOD, ANIMAL, pendingLen, pendingFrom } from './s1_kit.js';
 const FT=n=>`models/ft/${n}.glb`;
 // ---------- 共用 ----------

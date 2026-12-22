@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, hip, prism, glassMat, tree, bush, bench, lamp, shade, drops, ripples, canvasTex, spinners, wallMat } from './lib.js';
 import { WATER, waterTop, drop, pool, block, win, door, beam, fence, rotors } from './stage1.js';
-import { bed, flowerHedge } from './flowers.js?v=1222d';
-import { vaultRoof, pavilion, meadow, flat, walk, ringRail, reeds, CLEAR } from './plant_kit.js?v=1222c';
+import { bed, flowerHedge } from './flowers.js?v=1222f';
+import { vaultRoof, pavilion, meadow, flat, walk, ringRail, reeds, CLEAR } from './plant_kit.js?v=1222f';
 import { flatRoof, corners, plinth, hood, lintel, wallText, vent } from './trim_kit.js?v=1222';
 const WHITE='#fbfaf6';
 function pumpHouse(x,z){                 // 取水口抽水站：河邊的小房子＋伸進河裡的取水管
@@ -100,15 +100,15 @@ function waveHall(lv){ const P=WATER, cx=-1.0, cz=-.85, W=1.8, D=1.3, H=lv>=4?2.
   // 屋頂上的立體大水滴
   { const m=mat('#4fb4ea',{roughness:.12,metalness:.1,emissive:0x2a9de0,emissiveIntensity:lv>=5?.55:.18}), dx=-1.45, dz=-.58, R=lv>=3?.27:.23, y0=T+.30; cyl(R*.62,R*.75,.2,WHITE,dx,y0-.12,dz,24);
     const th=2.12, a=Math.PI-th, pr=[]; for(let i=0;i<=16;i++){ const q=th*i/16; pr.push(new THREE.Vector2(Math.sin(q)*R,R-Math.cos(q)*R)); } const ex=Math.sin(th)*R, ey=R-Math.cos(th)*R, tip=R*3.0; for(let i=1;i<=8;i++){ const t=i/8; pr.push(new THREE.Vector2(ex*(1-t)*(1-t*.35),ey+(tip-ey)*t)); } void a;   // 圓肚子＋尖尖的頭
-    const d=add(new THREE.Mesh(new THREE.LatheGeometry(pr,28),m)); d.position.set(dx,y0+.05,dz); const hl=sphere(R*.16,'#ffffff',dx-R*.45,y0+.05+R*1.25,dz+R*.78); hl.scale.set(1,1.7,.5); }
+    const d=add(new THREE.Mesh(new THREE.LatheGeometry(pr,18),m)); d.position.set(dx,y0+.05,dz); const hl=sphere(R*.16,'#ffffff',dx-R*.45,y0+.05+R*1.25,dz+R*.78); hl.scale.set(1,1.7,.5); }
   // 轉角的玻璃水塔：水和泡泡
   if(lv>=3){ const x=.04, z=-.3, h=T-.02; cyl(.29,.32,.16,'#b7ccd8',x,0,z,24); cyl(.2,.2,h-.2,mat('#6fd0f2',{roughness:.15,emissive:0x2fa8dd,emissiveIntensity:.3}),x,.16,z,20); cyl(.25,.25,h-.16,CLEAR('#dff6fd',.32),x,.16,z,24);
-    for(let y=.2;y<h;y+=.5){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.252,.022,6,26),mat(WHITE))); r.rotation.x=Math.PI/2; r.position.set(x,y,z); } cyl(.29,.27,.08,P.main,x,h,z,24); const c=add(new THREE.Mesh(new THREE.SphereGeometry(.27,20,8,0,Math.PI*2,0,Math.PI/2),mat(P.main))); c.position.set(x,h+.08,z); c.scale.y=.7; sphere(.05,WHITE,x,h+.3,z);
+    for(let y=.2;y<h;y+=.5){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.252,.022,5,18),mat(WHITE))); r.rotation.x=Math.PI/2; r.position.set(x,y,z); } cyl(.29,.27,.08,P.main,x,h,z,24); const c=add(new THREE.Mesh(new THREE.SphereGeometry(.27,20,8,0,Math.PI*2,0,Math.PI/2),mat(P.main))); c.position.set(x,h+.08,z); c.scale.y=.7; sphere(.05,WHITE,x,h+.3,z);
     const bm=mat('#ffffff',{transparent:true,opacity:.8,roughness:.2}); for(let k=0;k<4;k++){ const b=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),bm); ROOT.add(b); const a=k*1.7; drops.push({d:b,curve:new THREE.LineCurve3(new THREE.Vector3(x+Math.cos(a)*.215,.3,z+Math.sin(a)*.215),new THREE.Vector3(x+Math.cos(a)*.215,h-.1,z+Math.sin(a)*.215)),o:k/4}); } } }
 /* 新版水池：藍色馬賽克池壁、白池緣、池邊欄杆；後面那池高一階，水從水槽流到前面那池 */
 let _mz=null; const mosaic=()=>_mz||(_mz=(()=>{ const t=canvasTex((g,S)=>{ const C=['#2f86bd','#3d9ad1','#5bb2e2','#8fd3f0','#e9f7fc'], n=16,q=S/n; g.fillStyle='#d6e8f0'; g.fillRect(0,0,S,S); for(let i=0;i<n;i++) for(let j=0;j<n;j++){ g.fillStyle=C[(i*7+j*11+(i*j)%5)%5]; g.fillRect(i*q+1,j*q+1,q-2,q-2); } },256); t.repeat.set(6,.6); return new THREE.MeshStandardMaterial({map:t,roughness:.35}); })());
-function basin(x,z,r,h,rail){ const m=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r+.02,h,44,1,true),mosaic())); m.position.set(x,h/2,z); cyl(r+.08,r+.1,.08,'#dfe9ee',x,0,z,44);
-  const c=add(new THREE.Mesh(new THREE.TorusGeometry(r-.02,.06,8,52),mat(WHITE))); c.rotation.x=Math.PI/2; c.position.set(x,h,z); const w=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.05,r-.05,.02,44),waterTop())); w.position.set(x,h-.02,z); ripples(x,h+.005,z,r*.8); if(rail) ringRail(x,z,r-.02,h+.04,'#ffffff',18,.16,...rail); }
+function basin(x,z,r,h,rail){ const m=add(new THREE.Mesh(new THREE.CylinderGeometry(r,r+.02,h,36,1,true),mosaic())); m.position.set(x,h/2,z); cyl(r+.08,r+.1,.08,'#dfe9ee',x,0,z,44);
+  const c=add(new THREE.Mesh(new THREE.TorusGeometry(r-.02,.06,6,36),mat(WHITE))); c.rotation.x=Math.PI/2; c.position.set(x,h,z); const w=add(new THREE.Mesh(new THREE.CylinderGeometry(r-.05,r-.05,.02,44),waterTop())); w.position.set(x,h-.02,z); ripples(x,h+.005,z,r*.8); if(rail) ringRail(x,z,r-.02,h+.04,'#ffffff',18,.16,...rail); }
 function yard(lv){ const b=bed(11);
   meadow([[-3.0,-.2],[-2.3,-.9],[-2.2,.3],[-1.55,.35],[-1.5,1.2],[-2.0,1.5],[-2.4,1.45]]); meadow([[-.45,.15],[.0,.3],[.0,1.35],[-.55,1.45],[-.7,.8]]); meadow([[1.75,-2.7],[2.9,-1.9],[3.2,-.3],[2.2,-.3],[1.8,-1.3]]);
   walk([[-2.2,2.95],[-2.15,2.05],[-1.25,1.85],[-1.0,1.0],[-1.0,-.02]],.42,'#eaf3f7','#8fc4de'); if(lv>=3) walk([[-.07,3.55],[-.07,2.36]],.38,'#eaf3f7','#8fc4de');
