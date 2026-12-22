@@ -278,7 +278,7 @@ export function createVisits(o){
   /* 12-23：平常、春節的椅墊比聖誕的厚（高 .022）也比較深（前緣多 .035），照同一個數字坐會陷進椅墊、小腿插進前緣 → 用射線量一次真正的椅墊：y＝頂面高度差、f＝坐的位置要再往前多少 */
   const SEAT_EDGE=.140; function swingFit(h,c,dir,y0){ if(h.userData.seatFit) return h.userData.seatFit; const R=new THREE.Raycaster(); R.camera=o.camera; let front=null,top=null; h.updateMatrixWorld(true);
     for(let q=.06;q<.32;q+=.005){ R.set(V(c.x+dir.x*q,y0+.12,c.z+dir.z*q),V(0,-1,0)); R.far=.17; const hit=R.intersectObject(h,true).find(x=>!x.object.isSprite); const y=hit?hit.point.y-y0:-1; if(y<-.012) break; front=q; if(q<.13) top=Math.max(top??-1,y); }
-    const fit={y:top!=null&&Math.abs(top)<.05?top:0,f:front!=null?Math.max(-.03,Math.min(.09,front-SEAT_EDGE)):0}; if((h.userData.amp??0)<.012) h.userData.seatFit=fit; return fit; }
+    const fit={y:(top!=null&&Math.abs(top)<.05?top:0)-.011,f:front!=null?Math.max(-.03,Math.min(.09,front-SEAT_EDGE)):0}; if((h.userData.amp??0)<.012) h.userData.seatFit=fit; return fit; }
   function swingTop(h){ h.updateMatrixWorld(true); if(h.userData.seatTop!=null) return h.localToWorld(V(0,h.userData.seatTop,0)).y; let top=null; const box=new THREE.Box3(), sz=new THREE.Vector3();
     const inv=new THREE.Matrix4().copy(h.matrixWorld).invert(), m=new THREE.Matrix4();
     const flat=[]; let bottom=Infinity; h.traverse(o=>{ if(!o.isMesh) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)); box.getSize(sz); bottom=Math.min(bottom,box.min.y); if(sz.x>.7&&sz.y<.08) flat.push(box.max.y); });
@@ -742,7 +742,7 @@ export function createVisits(o){
         g.updateMatrixWorld(true);
         const [x,z]=spot.at, ends=chain(g,[[x-.188,z],[x+.398,z]],SW_Y);
         const bed=flowerBed(g),origin=ends[0].clone().lerp(ends[1],.188/.586);
-        bed.position.copy(g.worldToLocal(origin));
+        origin.y-=.014; /* 12-23 06:15 家長截圖：花莖懸空在草地上（路面高度多留了 .01）→ 莖插進土裡 */ bed.position.copy(g.worldToLocal(origin));
         const scale=g.getWorldScale(V()); bed.scale.set(1/scale.x,1/scale.y,1/scale.z);
         plot={key,bed,height:bed.scale.y};plots.set(g,plot);
       }

@@ -24,6 +24,7 @@ import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';  
    站法：pair('代號')＝照 vip_pair.js 的 pairStart 站位（兩人一起做的舞台動作）
          two('市長的動作','Avery 的動作',秒數)＝兩人並排各做各的（單人動作另一人寫 'look' 觀看、或 null 站著） */
 import { NEW_SYMBOLS } from './vip_symbols_new.js?v=x1';
+import { NEW_LEN } from './vip_symbols_fx.js?v=x1';
 const G=[0,0];   // 草地中心
 const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
@@ -64,7 +65,7 @@ const ACTS={
   takeHand:   {label:'牽起手',kind:'接續',who:'雙人',...pair('takeHand')},
 };
 /* 表情符號展示（symbols.html 會連到這裡）：現有的和推薦的 */
-for(const [k,label] of [...SYM,...NEW_SYMBOLS.map(q=>[q.k,'推薦：'+q.label])]) ACTS['sym-'+k]={label,kind:'表情符號',who:'雙人展示',...two('look','look',7.2),sym:k};
+for(const [k,label] of [...SYM,...NEW_SYMBOLS.map(q=>[q.k,'新：'+q.label]),['magic','特效：變身星光']]) ACTS['sym-'+k]={label,kind:'表情符號',who:'雙人展示',...two('look','look',10.5),sym:k};
 /* ===== 以下不用改 ===== */
 
 const $=s=>document.querySelector(s), main=$('main');
@@ -142,7 +143,7 @@ function step(dt){
     const dz=M.obj.position.z-prev;cam.position.z+=dz;ctl.target.z+=dz;
   }else if(run&&cur.funny!==undefined){
     for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
-  } else if(cur.sym){ const u=t%2.4, k=cur.sym, trio=k==='flower'||k==='snow'||NEW_SYMBOLS.some(q=>q.k===k); for(const P of [M,A]){ P.anim(dt,{walk:false,ph:t,face:k==='startle'||k==='ask'?'normal':k==='laugh'||k==='exclaim'?'laugh':'smile'}); if(['startle','exclaim','idea'].includes(k)) P.playReaction(k,u,[0,1]); else P.reaction(k,u,trio?3:false); } }
+  } else if(cur.sym){ const k=cur.sym, u=t%((NEW_LEN[k]||1.9)+.5), trio=k==='flower'||k==='snow'||NEW_SYMBOLS.some(q=>q.k===k); for(const P of [M,A]){ P.anim(dt,{walk:false,ph:t,face:k==='startle'||k==='ask'?'normal':k==='laugh'||k==='exclaim'?'laugh':'smile'}); if(['startle','exclaim','idea'].includes(k)) P.playReaction(k,u,[0,1]); else P.reaction(k,u,trio?3:false); } }
   else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='pool'){ M.anim(dt,{walk:false,ph:t,act:'look',look:{x:A.obj.position.x,z:A.obj.position.z}}); A.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
@@ -174,7 +175,7 @@ function frame(){
     const x=cur.m.at[0];
     ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
-  if(key==='idea'||key==='exclaim'||key==='startle'||cur.sym){ctl.target.set(0,.34,0);cam.position.set(0,.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
+  if(key==='idea'||key==='exclaim'||key==='startle'||cur.sym){ctl.target.set(0,cur.sym==='magic'?.24:cur.sym?.40:.34,0);cam.position.set(0,cur.sym?.45:.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
   if(key==='bubbleDuo'){
     ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
   }

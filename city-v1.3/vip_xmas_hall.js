@@ -31,7 +31,7 @@ function tree({R,h,lv}){
   const magic=(k,i)=>[[.150,.455,.150],[-.150,.455,.150]][i];   // 手掌打開往上送
   const press=k=>t=>HH().V(SW[0]+(k==='m'?-.014:.014)*tx,.062+gy[1]-.010*E(29.5,29.7,t)*(1-E(29.8,30.0,t))+.03*(1-E(29.0,29.4,t)),SW[1]+(k==='m'?-.014:.014)*tz);
   const hug=t=>HH().V(at(.004,r0+.02)[0],.205+hopY(t),at(-.008,r0+.02)[1]), hopY=t=>.022*abs(sin((t-37)*6.6))*E(37,37.2,t)*(1-E(38.1,38.4,t));
-  return { cam:1.15, mateCam:.85, rate:.88,
+  return { cam:1.15, mateCam:.85, rate:.88, pre:1.45, hopEnd:39.1, seconds:41,
     move:{m:[[...mS,O+.95],[5.0,6.2,...mW,O+.75,1],[13.0,14.1,...mS,O+.95,1],[16.6,17.8,...mW,O+.70,1],[25.6,26.8,...at(-.212,rb+.05),O+.80,1],[31.3,32.6,...at(-.170,r0+.03),O+1.15,1],[38.2,39.0,...at(-.170,r0+.03),O+.25]],
           a:[[...aS,O-.95],[5.1,6.3,...aW,O-.75,1],[13.1,14.2,...aS,O-.95,1],[16.7,17.9,...aW,O-.70,1],[25.7,26.9,...at(.186,rb+.05),O-.80,1],[31.4,32.7,...at(.155,r0+.03),O-1.15,1],[38.2,39.0,...at(.155,r0+.03),O-.25]]},
     squat:{m:[[.4,1.3,2.7,3.6],[14.0,14.7,15.6,16.4],[27.0,27.7,30.3,31.1]],a:[[.6,1.5,2.6,3.5],[14.1,14.8,15.5,16.3],[26.9,27.6,30.4,31.2]]},
@@ -40,7 +40,7 @@ function tree({R,h,lv}){
     nod:{m:[[4.4,4.65,4.75,5.0,.12],[28.0,28.25,28.3,28.55,.10],[28.6,28.85,28.9,29.15,.10]],a:[[4.5,4.75,4.85,5.1,.12],[28.0,28.25,28.3,28.55,.10],[28.6,28.85,28.9,29.15,.10]]},
     face:{m:[[0,'normal'],[2.8,'smile'],[6.8,'normal'],[7.6,'singOpen'],[9.0,'smile'],[14.0,'normal'],[15.6,'smile'],[18.8,'normal'],[19.8,'singOpen'],[21.6,'smile'],[23.7,'laugh'],[25.2,'smile'],[28.4,'normal'],[30.2,'smile'],[33.6,'singOpen'],[35.2,'smile'],[37.1,'laugh'],[38.4,'smile']],
           a:[[0,'normal'],[3.0,'smile'],[7.4,'singOpen'],[8.3,'normal'],[9.2,'singOpen'],[10.6,'smile'],[14.0,'normal'],[15.6,'smile'],[18.8,'normal'],[19.8,'singOpen'],[21.6,'smile'],[23.7,'laugh'],[25.2,'smile'],[28.4,'normal'],[30.2,'smile'],[33.6,'singOpen'],[35.2,'smile'],[37.1,'laugh'],[38.4,'smile']]},
-    fx:{m:[[4.0,'flower',null,3],[9.45,'star'],[16.3,'flower',null,3],[23.75,'laugh'],[34.1,'exclaim',[]],[37.1,'flower',null,3]],a:[[4.08,'flower',null,3],[11.05,'star'],[16.38,'flower',null,3],[23.82,'laugh'],[34.18,'exclaim',[]],[37.18,'flower',null,3]]},
+    fx:{m:[[4.0,'flower',null,3],[9.45,'star'],[16.3,'flower',null,3],[23.75,'laugh'],[34.1,'exclaim',[]],[36.7,'cheer']],a:[[4.08,'flower',null,3],[11.05,'star'],[16.38,'flower',null,3],[23.82,'laugh'],[34.18,'exclaim',[]],[36.7,'cheer']]},
     look:{m:[[0,'mate'],[1.2,()=>HH().V(b[0],.05,b[1])],[3.0,'mate'],[6.6,t=>orn(0,t)],[9.8,t=>orn(1,t)],[11.3,'mate'],[14.0,()=>HH().V(b[0],.05,b[1])],[15.4,'mate'],[18.7,t=>orn(3,t)],[23.8,'mate'],[29.0,()=>HH().V(SW[0],.05,SW[1])],[30.4,t=>HH().V(0,ringY(min(8,max(0,(t-30.2)/.44))),R*.5)],[35.0,'mate'],[36.0,()=>HH().V(0,hy+h*.7,0)],[37.0,'mate'],[38.4,'cam']],
           a:[[0,'mate'],[1.4,()=>HH().V(b[0],.05,b[1])],[3.2,()=>HH().palms('a')],[4.0,'mate'],[7.0,t=>orn(0,t)],[8.3,t=>orn(1,t)],[11.3,'mate'],[14.0,()=>HH().V(b[0],.05,b[1])],[15.4,'mate'],[18.7,t=>orn(2,t)],[23.8,'mate'],[29.0,()=>HH().V(SW[0],.05,SW[1])],[30.4,t=>HH().V(0,ringY(min(8,max(0,(t-30.2)/.44))),R*.5)],[35.1,'mate'],[36.1,()=>HH().V(0,hy+h*.7,0)],[37.0,'mate'],[38.4,'cam']]},
     hands:{m:[0,1].map(i=>[[1.2,1.8,box('m',i)],[2.3,3.0,HOLD('m',i)],[6.9,7.5,magic('m',i)],[9.2,9.8,null],[14.0,14.6,box('m',i)],[15.1,15.8,HOLD('m',i)],[18.9,19.5,magic('m',i)],[23.4,24.0,null],...(i?[]:[[28.5,29.0,press('m')],[30.1,30.6,null],[35.9,36.5,hug],[38.4,39.0,null]])]),
@@ -49,7 +49,7 @@ function tree({R,h,lv}){
       { const rc=new THREE.Raycaster(); [b,SW].forEach((q,i)=>{ rc.set(S.localToWorld(H.V(q[0],.25,q[1])),H.V(0,-1,0)); rc.far=.3; const c=[]; H.lot.traverse(o=>{ if(o.name==='市政廳積雪') c.push(o); }); const g=rc.intersectObjects(c,false)[0]; gy[i]=g?max(0,.25-g.distance):0; }); }   // 有積雪的地方，箱子和開關放在雪上面
       P.box=group(S,b[0],gy[0],b[1]); P.box.rotation.y=O; bx(P.box,0xb52b33,0,.006,0,.17,.012,.115); for(const z of [-1,1]) bx(P.box,0xc8353c,0,.034,z*.0545,.17,.056,.007); for(const x of [-1,1]) bx(P.box,0xc8353c,x*.0815,.034,0,.007,.056,.109); for(const z of [-1,1]) bx(P.box,0xf4c24f,0,.034,z*.0585,.022,.057,.002);
       /* 開關：小木座＋紅按鈕，有電線接到樹下 */
-      P.sw=group(S,SW[0],gy[1],SW[1]); P.sw.rotation.y=O; bx(P.sw,0x8a5a36,0,.013,0,.074,.026,.056); bx(P.sw,0xf3e3c8,0,.0275,0,.062,.004,.046); P.btn=cyl(P.sw,0xe03a3a,0,.036,0,.0185,.016); { const c=[[SW[0]+.037*tx,.010,SW[1]+.037*tz],[...at(.12,rb+.10)],[...at(.20,rb-.02)],[...at(.19,R+.10)],[...at(.12,R-.06)],[...at(.0,R*.55)]].map(q=>q.length===3?H.V(...q):H.V(q[0],.006,q[1])); const o=put(S,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c),70,.0032,6),0x2f6b4a); o.castShadow=false; P.wire=o; }
+      P.sw=group(S,SW[0],gy[1],SW[1]); P.sw.rotation.y=O; bx(P.sw,0x8a5a36,0,.013,0,.074,.026,.056); bx(P.sw,0xf3e3c8,0,.0275,0,.062,.004,.046); P.btn=cyl(P.sw,0xe03a3a,0,.036,0,.0185,.016); { const c=[[SW[0]+.037*tx,.010,SW[1]+.037*tz],[...at(.085,rb+.07)],[...at(.11,rb-.02)],[...at(.12,R+.10)],[...at(.10,R-.06)],[...at(.0,R*.55)]].map(q=>q.length===3?H.V(...q):H.V(q[0],.006,q[1])); const o=put(S,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c),70,.0032,6),0x2f6b4a); o.castShadow=false; P.wire=o; }
       H.lot.getObjectByName('聖誕動作吊飾')?.removeFromParent(); P.keep=group(H.lot); P.keep.name='聖誕動作吊飾'; P.keep.position.copy(S.position); H.lot.worldToLocal(P.keep.position); P.keep.rotation.y=0;
       P.orn=T0.map(()=>{ const g=group(P.keep); g.visible=false; return g; }); P.fill=[];
       /* 樹上原本的吊飾，同一個模型、同一種箔 */
@@ -67,16 +67,16 @@ function tree({R,h,lv}){
       T0.forEach((f,i)=>{ const o=P.orn[i], c=orn(i,t); o.visible=!!c; if(!c) return; o.position.copy(c); const fly=E(f.t1,f.t1+.4,t)*(1-E(f.t2-.4,f.t2,t)); o.rotation.y=fly*sin((t-f.t1)*2.2)*.6; o.rotation.z=t>f.t2?.26*sin((t-f.t2)*7)*Math.exp(-(t-f.t2)*1.5):.10*fly*sin(t*4); P.tw[i].at(t-f.t2,c,{v:.18,g:.05,life:1.0});
         /* 後面拖著一小串亮光 */ P.tr[i].forEach((q,n)=>{ const d=.06+n*.075, tt=t-d, on2=tt>f.t1&&tt<f.t2+.05; q.visible=on2&&t<f.t2+.7; if(!q.visible) return; const p=orn(i,tt); q.position.set(p.x+.012*sin(n*2.4+t*3),p.y-.012-.006*n*.4+.010*cos(n*1.9),p.z+.012*cos(n*2.4)); q.scale.setScalar(.0070*(1-n/13)*(.75+.25*sin(t*14+n))); q.scale.y*=1.35; }); });
       P.btn.position.y=.036-.008*E(29.55,29.7,t)*(1-E(29.85,30.05,t));
-      [[P.box,.12,18.1],[P.sw,26.3,31.7]].forEach(([o,a,b],i)=>{ const q=K.pop(t,a,b); o.visible=q.on; o.scale.setScalar(q.s); o.position.y=gy[i]+q.y; }); P.wire.visible=t>26.6&&t<31.8;   /* 12-23 家長：道具跳一下出來、用完跳一下不見 */
+      { const z=K.show(t,this); for(const o of [P.box,P.sw]){ o.visible=z>.01; o.scale.setScalar(z+1e-4); } P.wire.visible=z>.6; }   /* 12-23 06:15 家長：開始、結束兩個人各跳一下，道具就出現、不見（道具自己不跳） */
       P.topS.at(t-34.1,H.V(0,hy+h*.99,0),{v:.45,g:.16,life:1.7,drag:1.2});
-      const on=t>30.1&&!P.todo.length; P.im.visible=P.halo.visible=on; if(on){ const m=new K.THREE.Matrix4(), q=new K.THREE.Quaternion(), fade=1-E(39.0,39.95,t); P.lamps.forEach(([i,a],j)=>{ const r=P.R[j], u=E(ringT(i),ringT(i)+.3,t), pop=1+.7*sin(PI*min(1,max(0,(t-ringT(i))/.5))), tw=.86+.14*sin(t*4+j*1.7), s=.0125*u*pop*tw*fade*(.8+.12*h)+1e-5, p=H.V(r*sin(a),ringY(i),r*cos(a)); P.im.setMatrixAt(j,m.compose(p,q,H.V(s,s,s))); const z=s*2.1; P.halo.setMatrixAt(j,m.compose(p,q,H.V(z,z,z))); }); P.im.instanceMatrix.needsUpdate=P.halo.instanceMatrix.needsUpdate=true; } }
+      const on=t>30.1&&!P.todo.length; P.im.visible=P.halo.visible=on; if(on){ const m=new K.THREE.Matrix4(), q=new K.THREE.Quaternion(), fade=1-E(39.55,39.95,t); P.lamps.forEach(([i,a],j)=>{ const r=P.R[j], u=E(ringT(i),ringT(i)+.3,t), pop=1+.7*sin(PI*min(1,max(0,(t-ringT(i))/.5))), tw=.86+.14*sin(t*4+j*1.7), s=.0125*u*pop*tw*fade*(.8+.12*h)+1e-5, p=H.V(r*sin(a),ringY(i),r*cos(a)); P.im.setMatrixAt(j,m.compose(p,q,H.V(s,s,s))); const z=s*2.1; P.halo.setMatrixAt(j,m.compose(p,q,H.V(z,z,z))); }); P.im.instanceMatrix.needsUpdate=P.halo.instanceMatrix.needsUpdate=true; } }
   };
 }
 
 /* ===== 報佳音 ===== */
 const sing=(a,b)=>{ const L=[]; for(let t=a,i=0;t<b-.2;i++){ L.push([t,['sayB','singOpen','sayC','singOpen','sayA','sayB','singOpen','sayC'][i%8]]); t+=[.42,.62,.36,.78,.30,.46,.88,.40][i%8]; if(i%8===7){ L.push([t,'smile']); t+=.42; } } L.push([b,'smile']); return L; };
 const BEAT=.62, bell=t=>(E(4.6,5.0,t)*(1-E(17.8,18.3,t))+E(29.8,30.2,t)*(1-E(35.0,35.4,t)))*sin((t-5)*2*PI/(BEAT*2));
-const carol={ mateCam:.70, cam:.8, bow:t=>t>35.6&&t<37.5,
+const carol={ mateCam:.70, cam:.8, pre:1.45, hopEnd:39.1, seconds:41, bow:t=>t>35.6&&t<37.5,
   move:{m:[[-.19,0,.16],[17.6,18.4,-.19,0,.62],[29.4,30.2,-.19,0,.2],[38.0,38.7,-.19,0,.75]],a:[[.19,0,-.16],[5.0,5.8,.19,0,-.45],[17.2,18.0,.19,0,-.12],[29.4,30.2,.19,0,-.2],[38.0,38.7,.19,0,-.75]]},
   lean:{m:[[35.6,36.3,36.8,37.5,.46]],a:[[35.6,36.3,36.8,37.5,.44]]},
   tilt:{m:swayW(5,35,.05),a:swayW(5,35,-.055)},
@@ -86,10 +86,10 @@ const carol={ mateCam:.70, cam:.8, bow:t=>t>35.6&&t<37.5,
   fx:{m:[[2.6,'flower',null,3],[9.4,'flower',null,3],[14.6,'flower',null,3],[18.2,'laugh'],[23.6,'flower',null,3],[28.2,'flower',null,3],[32.6,'flower',null,3],[38.5,'laugh']],a:[[2.72,'flower',null,3],[7.4,'laugh'],[9.52,'flower',null,3],[14.72,'flower',null,3],[18.32,'laugh'],[23.72,'flower',null,3],[28.32,'flower',null,3],[32.72,'flower',null,3],[38.62,'laugh']]},
   look:{m:[[0,'mate'],[1.4,()=>BOOK()],[2.2,'mate'],[4.4,()=>BOOK()],[5.6,'cam'],[7.6,'mate'],[10.4,()=>BOOK()],[11.4,'cam'],[13.4,'mate'],[21.8,'cam'],[23.0,'mate'],[30.4,'cam'],[31.8,'mate'],[35.6,null],[37.4,'mate']],
         a:[[0,()=>HH().palm('a',1)],[1.0,'mate'],[4.4,()=>HH().palm('a',1)],[5.4,'mate'],[11.4,'cam'],[13.0,'mate'],[18.4,'cam'],[21.0,'mate'],[26.4,'cam'],[28.0,'mate'],[31.6,'cam'],[33.0,'mate'],[35.6,null],[37.4,'mate']]},
-  hands:{m:[[[.1,.6,[.064,.300,.170]],[17.6,18.2,[.085,.345,.145]],[29.6,30.2,[.064,.300,.170]],[35.2,35.7,[.075,.335,.14]],[39.2,39.75,null]],
+  hands:{m:[[[.1,.6,[.064,.300,.170]],[17.6,18.2,[.085,.345,.145]],[29.6,30.2,[.064,.300,.170]],[35.2,35.7,[.075,.335,.14]],[39.95,40.4,null]],
             [[.1,.6,[-.064,.300,.170]],[17.6,18.2,t=>{ const a=(t-18)*2*PI/(BEAT*2); return HH().front('m',-.14-.045*sin(a),.44+.045*abs(cos(a)),.165); }],[29.6,30.2,[-.064,.300,.170]],[35.2,35.7,[-.10,.30,.09]],[37.5,38.0,null]]],
          a:[[[17.6,18.2,[.045,.38,.15]],[29.6,30.1,[.045,.38,.15]],[35.2,35.7,null]],
-            [[.1,.5,[-.09,.42,.15]],[4.4,4.9,t=>{ const b=bell(t); return HH().front('a',-.135,.455+.02*abs(b),.15+.018*b); }],[17.6,18.2,[-.045,.385,.155]],[29.6,30.1,t=>{ const b=bell(t); return HH().front('a',-.135,.455+.02*abs(b),.15+.018*b); }],[35.2,35.7,[-.12,.33,.09]]]]},
+            [[.1,.5,[-.09,.42,.15]],[4.4,4.9,t=>{ const b=bell(t); return HH().front('a',-.135,.455+.02*abs(b),.15+.018*b); }],[17.6,18.2,[-.045,.385,.155]],[29.6,30.1,t=>{ const b=bell(t); return HH().front('a',-.135,.455+.02*abs(b),.15+.018*b); }],[35.2,35.7,[-.12,.33,.09]],[39.95,40.4,null]]]},
   build(S,H,K){ const {group,oval,box,cyl,put,M,THREE}=K, P={};
     /* 歌本：兩片可以打開、合起來 */
     P.book=group(S); P.lf=[1,-1].map(s=>{ const g=group(P.book); box(g,0xb52b33,s*.033,0,0,.066,.092,.004); box(g,0xfffaf0,s*.031,.0,.0035,.058,.082,.004); for(let i=0;i<4;i++) box(g,0x8f8a84,s*.031,.026-i*.017,.0058,.044,.0016,.0006); for(let i=0;i<5;i++) oval(g,0x3a3a42,s*.031-.018+.009*i,.022-.017*(i%4)+.003,.006,.0024,.0019,.0008); const h=put(g,new THREE.TorusGeometry(.012,.0022,6,22),0xf4c24f,s*.033,0,-.003); h.scale.z=.4; return g; });
@@ -98,8 +98,8 @@ const carol={ mateCam:.70, cam:.8, bow:t=>t>35.6&&t<37.5,
     P.fl=Array.from({length:12},(_,i)=>K.flake(S,.026+.012*(i%3))); return P; },
   props(t,H,K,P){ const A=PP().m, a=PP().a, S=H.S, V=H.V;
     const q=H.pos('m'), op=E(.4,1.0,t)*(1-E(17.4,17.9,t))+E(29.9,30.5,t)*(1-E(34.9,35.5,t)), two=H.palms('m'), one=H.palm('m',0);   /* 手掌托在書的下緣，不會穿過書 */ P.book.position.copy(one).lerp(two,op); P.book.position.y+=.050; const back=A.on?H.front('m',0,0,1).sub(H.front('m',0,0,0)).normalize():V(); P.book.position.addScaledVector(back,.012*op); P.book.rotation.set(-.34*op,q.yaw+PI+(1-op)*1.25,0,'YXZ'); P.lf.forEach((g,i)=>{ g.rotation.y=(i?1:-1)*(1.56*(1-op)+.20*op); g.position.x=(i?-1:1)*.0075*(1-op); });   /* 合起來時有樂譜的那一面往內折，外面是封面 */
-    { const pz=K.pop(t,0,39.0); P.book.scale.setScalar(.82*pz.s); P.book.position.y+=t>39?pz.y*.6:0; }   /* 書拿低一點、小一點，不會遮住市長的臉 */
-    const b=bell(t); P.bell.position.copy(H.palm('a',1)); P.bell.rotation.set(0,H.pos('a').yaw,0); P.bell.rotateX(-.55*b); P.clap.position.x=.010*sin((t-5)*2*PI/(BEAT*2)+1); P.bell.scale.setScalar(K.pop(t,0,39.0).s);
+    { P.book.scale.setScalar(.82*K.show(t,this)+1e-4); }   /* 書拿低一點、小一點，不會遮住市長的臉 */
+    const b=bell(t); P.bell.position.copy(H.palm('a',1)); P.bell.rotation.set(0,H.pos('a').yaw,0); P.bell.rotateX(-.55*b); P.clap.position.x=.010*sin((t-5)*2*PI/(BEAT*2)+1); P.bell.scale.setScalar(K.show(t,this)+1e-4);
     /* 音符從唱歌的人嘴邊飄出來 */
     P.notes.forEach((g,i)=>{ const T0=5.6+i*2.45, u=(t-T0)/3.4; g.visible=u>0&&u<1; if(!g.visible) return; const k=T0<17.6?'m':T0<29.4?'a':i%2?'m':'a', s=k==='m'?-1:1; g.position.copy(H.front(k,0,.74,.16,T0)).add(V(s*(.17+.10*u)+.018*sin(u*7+i),.27*u,.04+.05*u)); g.scale.setScalar(E(0,.12,u)*(1-E(.78,1,u))*(1+.15*sin(t*5+i))+1e-4); g.rotation.z=.25*sin(t*2.4+i); });
     P.fl.forEach((o,i)=>{ const T0=29.6+(i%6)*.55, u=((t-T0)/5.2); o.visible=u>0&&u<1; o.position.set(-.42+.077*i+.03*sin(t*1.3+i),.72-.60*u,(i%2?.30:-.26)+.03*sin(i*2.1)); o.material.opacity=min(E(0,.12,u),1-E(.82,1,u)); o.material.rotation=t*.4+i; }); }

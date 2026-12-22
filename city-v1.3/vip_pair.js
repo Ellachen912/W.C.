@@ -63,8 +63,10 @@ export function flowerBed(parent,planted=true){
     cyl(f,0x51884d,0,h/2,0,.003,h);
     oval(f,0x83bb55,.011,.032,0,.018,.006,.008).rotation.z=.6;
     flowerM(f,0,h,0,h*.19,c).rotation.x=-.65;
+    if(planted) tuft(bed,x,z,.9+h*3);
   }
   if(planted){
+    tuft(bed,.4595,.144,1.15);
     const pick=group(bed,.475,.043,.144);
     pick.rotation.z=-.36;
     addStem(pick);
@@ -72,6 +74,10 @@ export function flowerBed(parent,planted=true){
   bed.traverse(o=>{o.userData.noRay=true;});
   return bed;
 }
+/* 12-23 06:15 家長截圖「懸空」：花莖直直切在草地上、沒有根，看起來浮著 → 每朵花腳下一小叢草和一小塊陰影，真的長在地上（花床往下沉 .014，所以從 .016 開始） */
+const SHADE=new THREE.MeshBasicMaterial({color:0x55803c,transparent:true,opacity:.55,depthWrite:false});
+function tuft(bed,x,z,k){ const g=group(bed,x,.0155,z); g.scale.setScalar(k); oval(g,SHADE,0,0,0,.020,.0006,.015).userData.shade=1;
+  for(let i=0;i<7;i++){ const a=i*.9+x*20, o=group(g,.006*Math.sin(a),0,.005*Math.cos(a)); o.rotation.set(Math.cos(a)*.55,0,-Math.sin(a)*.55); oval(o,i%2?0x6da548:0x5a9140,0,.011+.002*(i%3),0,.0030,.0130+.002*(i%3),.0022); } }
 function addStem(stem){
   cyl(stem,0x468449,0,.008,0,.004,.104); flowerM(stem,0,.064,0,.023,0xff7798); oval(stem,0x79b649,.012,.02,0,.02,.008,.006).rotation.z=.5;
 }
@@ -572,7 +578,7 @@ function duoLate(t,M,A,look,palm,world,hand){
   look(M,V(.05+.35*sin((t-30)*.55),.60,.45),w(29.6,30.4,36.6,37.2)*.9); look(A,up2_,w(34.8,35.7,36.6,37.2)*.8);
   if(t>=27&&t<28.2) for(const p of [M,A]) p.out.playReaction('startle',t-27,p===M?[0]:[1]);
   if(t>=28.0&&t<29.22) for(const p of [M,A]) p.out.reaction('laugh',t-28.0);
-  if(t>=36.6&&t<38.06) for(const p of [M,A]) p.out.reaction('flower',t-36.6,3);
+  if(t>=36.4&&t<39.4) for(const p of [M,A]) p.out.reaction('rainbow',t-36.4);
 }
 function duoMany(t,hp,forward){
   if(!DL.g||DL.g.parent!==props.bub){ const g=DL.g=group(props.bub), geo=new THREE.SphereGeometry(1,20,14);
@@ -711,7 +717,7 @@ function jupLate(t,M,A,{J,jup,par,look,hand,palm,world}){
   for(const [j,p] of [M,A].entries()){ const m=at[j].wk; p.r.head.rotation.y=THREE.MathUtils.clamp(p.r.head.rotation.y,-1.25+.55*m,1.25-.55*m); }
   look(M,ah,each*.8,.2); look(A,mh,each*.8,.2);
   if(s>=26.15&&s<27.7) for(const p of [M,A]) p.out.reaction('flower',s-26.15,3);
-  if(s>=39.8&&s<41.3) for(const p of [M,A]) p.out.reaction('flower',s-39.8,3);
+  if(s>=39.8&&s<42.8) for(const p of [M,A]) p.out.reaction('joyjup',s-39.8);
 }
 
 /* 12-22 Avery 吹泡泡 40 秒版（家長同意的分鏡）：0～13 秒照原樣 → 15～23 吹一顆特別大的 → 23～31 飄到面前、伸手戳破 → 31～40 沾泡泡水、轉身揮出一整排 */
@@ -1149,7 +1155,7 @@ function pose(mode,t,dt,M,A){
       });
       if(t>15+i*.16&&t<16.2+i*.16)p.out.reaction('flower',t-15-i*.16,3);
       if(t>29+i*.19&&t<30.2+i*.19)p.out.reaction('flower',t-29-i*.19,3);
-      if(t>39.4&&t<40.86)p.out.reaction('flower',t-39.4,3);
+      if(t>38.5&&t<41.5)p.out.reaction('cheer',t-38.5);
       if(t>35.65+i*.18&&t<36.6+i*.18)p.out.reaction('laugh',t-35.65-i*.18);
     }
     singPetals(t);

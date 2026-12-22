@@ -15,7 +15,7 @@ const TAPS=[[6.95,1,-.060,.055],[8.25,1,.005,.085],[9.60,0,.070,.050],[10.85,1,-
 const SW0=14.0, SW1=18.4, UPS=[19.35,20.75,22.15], IDEA=24.4, BOATS=[[26.4,28.1,28.9],[31.25,32.95,33.75]];   // 往上潑三次；兩艘船：[出現、放到水面、推]
 const PUT=32.95, PUSH=33.75;
 const FACES=[[0,'normal'],[2.4,'smile'],[5.5,'smile'],[6.6,'normal'],[7.3,'smile'],[9.2,'normal'],[10.0,'smile'],[12.0,'singOpen'],[13.2,'smile'],[15.2,'laugh'],[17.0,'smile'],[18.2,'singOpen'],[19.4,'laugh'],[20.6,'smile'],[20.9,'laugh'],[22.0,'singOpen'],[22.9,'smile'],[24.35,'normal'],[24.9,'singOpen'],[26.2,'smile'],[27.6,'normal'],[28.5,'smile'],[29.4,'singOpen'],[30.6,'smile'],[32.3,'normal'],[33.3,'smile'],[34.3,'singOpen'],[35.4,'smile'],[37.4,'laugh'],[38.4,'smile'],[39.5,'normal']];
-const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[21.0,'flower',null,3],[IDEA,'idea',[1]],[29.5,'flower',null,3],[34.4,'flower',null,3]];
+const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[20.9,'rainbow'],[IDEA,'idea',[1]],[29.5,'flower',null,3],[34.4,'flower',null,3]];
 export const splashFace=t=>faceAt(FACES,t), splashFx=(out,t)=>playFx(out,FX,t);
 export const SPLASH={POOL,TAPS};
 

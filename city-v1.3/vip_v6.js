@@ -44,9 +44,9 @@ function flower(p,x,y,z,s,c){ const g=group(p,x,y,z);
 const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
 
 const PITCH_FACES=[[0,'normal'],[5.4,'smile'],[7.0,'normal'],[13.0,'smile'],[15.0,'normal'],[23.0,'smile'],[25.4,'normal'],[29.6,'smile'],[31.0,'normal'],[37.2,'singOpen'],[38.8,'laugh'],[40.4,'smile'],[44.4,'normal']];
-const PITCH_FX=fxTables.pretendPitch=[[13.1,'flower',null,3],[23.1,'flower',null,3],[37.3,'exclaim',[]]];   // 41 起是得意星光（proudJoy 自己會出星星）
+const PITCH_FX=fxTables.pretendPitch=[[2.3,'ask'],[13.1,'flower',null,3],[23.1,'flower',null,3],[27.0,'ask'],[37.3,'exclaim',[]]];   // 41 起是得意星光（proudJoy 自己會出星星）
 const BAT_FACES=[[0,'normal'],[6.9,'smile'],[9.4,'normal'],[12.3,'singOpen'],[14.6,'laugh'],[16.2,'smile'],[20.6,'singOpen'],[22.0,'smile'],[25.8,'laugh'],[27.8,'smile'],[28.9,'proudSmile'],[31.6,'smile'],[35.5,'normal']];
-const BAT_FX=fxTables.batSwing=[[6.0,'startle'],[12.35,'exclaim',[]],[20.7,'flower',null,3],[25.9,'flower',null,3],[29.3,'star']];
+const BAT_FX=fxTables.batSwing=[[6.0,'startle'],[12.35,'exclaim',[]],[20.7,'flower',null,3],[25.8,'cheer'],[29.3,'star']];
 /* ctx：{avery, body, head, legs, knees, ankles, rigs, dress, poseHand（V6 版手臂，三個動作專用）} */
 export function installV6(out,ctx){
   const {avery,body,head:h,legs,knees,ankles,rigs,dress,poseHand}=ctx;
@@ -203,14 +203,14 @@ export function installV6(out,ctx){
     /* 球棒離手：往左邊輕輕拋、轉半圈、落地彈一下，躺在地上 */
     if(!loose){ loose=bat.clone(true); keepAll(loose); out.obj.add(loose); }
     if(!tossQ){ for(const [o,p,q,k] of snapB||[]){ o.position.copy(p); o.quaternion.copy(q); o.scale.copy(k); } bat.scale.setScalar(1); out.obj.updateMatrixWorld(true); const inv=out.obj.matrixWorld.clone().invert().multiply(bat.matrixWorld), sc=V(); tossP=V(); tossQ=new THREE.Quaternion(); inv.decompose(tossP,tossQ,sc); loose.scale.copy(sc); loose.userData.s=sc.x; }
-    const u=clampN((el-TOSS)/.80,0,1), v=clampN((el-TOSS-.80)/.28,0,1), lie=new THREE.Quaternion().setFromEuler(new THREE.Euler(PI/2,0,-1.05)), end=V(.30,.022,-.20), bye=ease(33.6,34.1,el), hopB=sin(PI*ease(33.5,34.1,el));
-    loose.visible=bye<.99; loose.position.copy(tossP).lerp(end,u); loose.position.y=tossP.y*(1-u)+end.y*u+.62*u*(1-u)*.55+.030*sin(PI*v)*(u>=1?1:0)+.13*hopB; loose.quaternion.copy(tossQ).slerp(lie,ease(0,1,u)); loose.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up,-2.2*PI*(1-u)*u*1.2)); loose.scale.setScalar(loose.userData.s*Math.max(.001,1-bye));
+    const u=clampN((el-TOSS)/.80,0,1), v=clampN((el-TOSS-.80)/.28,0,1), lie=new THREE.Quaternion().setFromEuler(new THREE.Euler(PI/2,0,-1.05)), end=V(.30,.022,-.20), bye=ease(33.98,34.2,el);   // 12-23 家長：跳的是人不是道具：人跳起來的時候球棒不見
+    loose.visible=bye<.99; loose.position.copy(tossP).lerp(end,u); loose.position.y=tossP.y*(1-u)+end.y*u+.62*u*(1-u)*.55+.030*sin(PI*v)*(u>=1?1:0); loose.quaternion.copy(tossQ).slerp(lie,ease(0,1,u)); loose.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up,-2.2*PI*(1-u)*u*1.2)); loose.scale.setScalar(loose.userData.s*Math.max(.001,1-bye));
     bat.visible=sparks.visible=false;
     /* 跑一小圈：慢慢起步、踩過一壘二壘三壘、最後大步跳回本壘 */
     const s=clampN((el-RUN0)/(RUN1-RUN0),0,1), k=.75*s+.25*s*s*(3-2*s), p=BASES.getPointAt(k), T=BASES.getTangentAt(clampN(k,.002,.998)), L=BASES.getLength(), run=F(RUN0-.05,RUN0+.55,RUN1-.55,RUN1-.05);
     body.rotation.set(0,0,0); body.position.set(0,0,0); h.rotation.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(pitchHips[i]); l.rotation.set(0,0,0); knees[i].rotation.set(0,0,0); ankles[i].rotation.set(0,0,0); });
     let yaw=Math.atan2(T.x,T.z); if(yaw>.2) yaw-=2*PI; yaw=lerpN(0,yaw,ease(RUN0-.45,RUN0+.25,el)); yaw=lerpN(yaw,-2*PI,ease(RUN1-.75,RUN1-.05,el));
-    const j=clampN((el-HOME)/.62,0,1), hop=j>0&&j<1?4*j*(1-j):0;
+    const j=clampN((el-(el>30?33.75:HOME))/.62,0,1), hop=j>0&&j<1?4*j*(1-j):0;
     inner.position.set(p.x,.085*hop,p.z); inner.rotation.y=yaw;
     if(run>.001) out.jogPose(2*PI*k*L/.21,run,.42);
     if(hop>0) legs.forEach((l,i)=>{ l.rotation.x-=.35*hop; knees[i].rotation.x+=.65*hop; });
