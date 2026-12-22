@@ -389,16 +389,6 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   { const bb=$('bBuild'); bb.innerHTML=bb.querySelector('svg').outerHTML+zt('建造'); $('bHome').innerHTML=zt('看全城'); $('bMove').innerHTML=zt('搬家'); }   /* 家長 11-14：主畫面按鈕加注音 */
   $('bBuild').onclick=()=>{ cancelMove(); menuCats(); };
   $('bMove').onclick=()=>pickMove();
-  /* 12-07 家長：右上角「市長在哪裡」：點了看市長和 Avery 現在在哪裡、在做什麼；按鈕可以飛過去看（在建築裡面就飛到那棟建築） */
-  const vipSay=v=>v.who+(v.text.startsWith('在')?'正':v.text.startsWith('正')?'':'現在')+v.text;   /* 市長正在⋯／市長正要去⋯／市長現在和⋯ */
-  function vipView(){ const LF=window.__life&&window.__life(); if(!LF||!LF.vipStatus){ toast('市長還在準備中，等一下再看'); return; }
-    const st=LF.vipStatus(), B=S.b;
-    openSheet(`<h2>${zt('市長和 Avery 在哪裡？')}</h2>`+st.map((v,i)=>`<div class="vipRow"><p class="vipT">${zt(vipSay(v))}</p>`
-      +`<button class="go" type="button" data-vip="${i}">${zt(v.inside?'去那裡看看':(v.who==='市長'?'去找市長':'去找 Avery'))}</button></div>`).join(''));
-    sheet.querySelectorAll('[data-vip]').forEach(b=>b.onclick=()=>{ const v=st[+b.dataset.vip]; closeSheet();
-      if(!v.inside&&v.P.obj.visible&&window.__wcTapPerson) window.__wcTapPerson(v.P);
-      else if(v.pid&&B[v.pid]){ setHi([]); flyTo(plotPos(v.pid,B[v.pid]),B[v.pid].t); toast(vipSay(v)); } }); }
-  $('vipB').onclick=()=>{ cancelMove(); vipView(); };
   $('bHome').onclick=()=>{ closeSheet(); setHi([]); flyTo(null); };
 
   /* ---- 測試模式：點空地，選一種已經畫好的建築試蓋（不管前置、上限、木星） ---- */
@@ -506,5 +496,5 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   $('bStars').onclick=openStars;
   $('flagc').parentElement.onclick=()=>openLog();
 
-  return { needView, toast, ruby, refreshTop, tapFx, closeSheet, openCard, openPlot, testPlace, shiftView, pendingType:()=>pending, moveTap, moveTapPlot, isMoving:()=>!!moving||picking, cancelMove, setTestPlace:f=>{ testPlaceFn=f; } };
+  return { needView, toast, ruby, zt, refreshTop, tapFx, closeSheet, openCard, openPlot, testPlace, shiftView, pendingType:()=>pending, moveTap, moveTapPlot, isMoving:()=>!!moving||picking, cancelMove, setTestPlace:f=>{ testPlaceFn=f; } };
 }
