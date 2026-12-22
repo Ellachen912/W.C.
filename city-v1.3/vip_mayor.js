@@ -17,7 +17,7 @@ import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYea
 
 const daily=MAYOR_DAILY_PALETTE;
 
-export function makeMayor({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()), christmas=countdown||activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer']),roundChin=false}={}){
+export function makeMayor({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()), christmas=countdown||activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
 const mSkin=M('#f6c9ab',{roughness:.82}), mShirt=newYear?newYearFabric('pique'):christmas?mayorKnitMaterial():mayorDailyCotton(),
   mTrim=M(newYear?'#773d48':christmas?'#39482f':daily.trim,{roughness:.55}), mDenim=mayorDenimMaterial(),
   mInk=M('#25212a',{roughness:.48}), mLip=M('#a8523f');
@@ -91,16 +91,9 @@ const armL=arm(.138), armR=arm(-.138);
 // 頭
 const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
 const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
-if(roundChin){ face.scale.set(1.0,.98,1); face.position.y=.026; }   // 12-22 測試：臉不要那麼扁寬，並露出一點脖子
 const HR=.23;
 const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
-const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1);
-  // 12-22 圓潤臉型（測試中，roundChin:true 才用）：臉稍長、臉頰飽滿、嘴和下巴往前有厚度；整條是連續的圓弧，不方不尖。眼睛高度以上不動。
-  if(roundChin){ const flow=x=>{ x=THREE.MathUtils.clamp(x,0,1); return x*x*x*(x*(6*x-15)+10); };
-    const front=Math.max(0,v.z/HR), jaw=flow((-ny-.08)/.60);
-    v.x*=1+.085*flow((-ny+.35)/1.05); v.y*=1+.045*flow((-ny-.10)/.90);
-    v.z*=1+.02*flow((-ny-.10)/.90); v.z+=HR*.105*jaw*front*(2-front); return v; }
-  const lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
+const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
 const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
 for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
 hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
@@ -142,12 +135,7 @@ for(const s of [-1,1]){
   add(ear,new THREE.SphereGeometry(1,12,10),M('#e6b196'),[s*.013,.002,.002],[0,0,0],[.005,.028,.02]);
 }
 {const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12});const nose=new THREE.Mesh(geo,M('#dc925e'));onHead(nose,0,-.15,HR*.997);}
-const originalMouth=(()=>{const arc=Math.PI*.6;
-  if(roundChin){   // 新臉型：同一條微笑弧線，順著臉的弧度貼上去（原本是平的，會陷進臉裡）
-    const c=new THREE.Vector3(0,Math.sin(-.27),Math.cos(.27)).multiplyScalar(HR), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),c.clone().normalize());
-    const pts=Array.from({length:17},(_,i)=>{ const u=(i/16-.5)*arc, d=new THREE.Vector3(.046*Math.sin(u),-.046*Math.cos(u),0).applyQuaternion(q).add(c).normalize(); return P(Math.atan2(d.x,d.z),Math.asin(d.y),HR*1.001); });
-    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.0055,8,false),mLip), g=wrap(m,0); face.add(g); return g; }
-  const m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
+const originalMouth=(()=>{const arc=Math.PI*.6,m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
 const {mouths,smileEyes,calmEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
 
 // Smooth continuous sculpted hair shell, including fringe and sideburns.
