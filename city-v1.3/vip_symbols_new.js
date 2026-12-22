@@ -1,4 +1,4 @@
-/* 12-23 表情符號推薦（家長：風格跟目前一致）。這裡只有「推薦」的新符號，已選的四個（彩虹、咦、拉炮、開心木星）已放進動作，其他還沒有；家長選好以後，在動作的符號表寫代號就能用；怎麼動寫在 vip_symbols_fx.js，一個符號一種演法。
+/* 12-23 表情符號推薦（家長：風格跟目前一致）。這裡只有「推薦」的新符號，已選的三個（彩虹、咦、拉炮）已放進動作，其他還沒有；家長選好以後，在動作的符號表寫代號就能用；怎麼動寫在 vip_symbols_fx.js，一個符號一種演法。
    共同規則：128 格畫布、粗外框、扁平色塊、圓角、最多三種顏色；看縮圖也認得出來。全部自己畫的。
    tags＝適合哪一類動作（review-list.js 的 tags 對得上就會自動列出來）。 */
 const TAU=Math.PI*2;
@@ -18,7 +18,6 @@ const DRAW={
   cheer(g){ for(const [a,c] of [[-1.1,'#ff82ad'],[-.55,'#ffda24'],[0,'#6fc7f0'],[.55,'#7fd18b'],[1.1,'#ff902b']]){ g.save(); g.translate(0,34); g.rotate(a); line(g,17,'#fff6e2',()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); line(g,11,c,()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); dot(g,0,-86,7.5,c); g.restore(); } g.fillStyle='#c8691a'; g.beginPath(); g.moveTo(-29,20); g.lineTo(29,20); g.lineTo(6,60); g.lineTo(-6,60); g.closePath(); g.fill(); g.fillStyle='#ffb347'; g.beginPath(); g.moveTo(-20,26); g.lineTo(20,26); g.lineTo(2,54); g.lineTo(-2,54); g.closePath(); g.fill(); },
 };
 export const NEW_SYMBOLS=[
-  {k:'joyjup',label:'開心木星',why:'一顆木星掉到頭頂，蹦三下、壓扁、彈出小星星，再轉一圈跳走',tags:['木星','慶祝','完成']},
   {k:'heart',label:'愛心',why:'一顆大愛心，跳兩下',tags:['送禮','牽手','動物','親近']},
   {k:'note',label:'音符',why:'音符一個接一個飄出來',tags:['唱歌','跳舞']},
   {k:'rainbow',label:'彩虹',why:'一道大彩虹從左邊畫到右邊，兩頭有雲',tags:['泡泡','水','許願']},

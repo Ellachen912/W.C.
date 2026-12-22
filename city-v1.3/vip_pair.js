@@ -717,7 +717,7 @@ function jupLate(t,M,A,{J,jup,par,look,hand,palm,world}){
   for(const [j,p] of [M,A].entries()){ const m=at[j].wk; p.r.head.rotation.y=THREE.MathUtils.clamp(p.r.head.rotation.y,-1.25+.55*m,1.25-.55*m); }
   look(M,ah,each*.8,.2); look(A,mh,each*.8,.2);
   if(s>=26.15&&s<27.7) for(const p of [M,A]) p.out.reaction('flower',s-26.15,3);
-  if(s>=39.8&&s<42.8) for(const p of [M,A]) p.out.reaction('joyjup',s-39.8);
+  if(s>=39.8&&s<41.3) for(const p of [M,A]) p.out.reaction('flower',s-39.8,3);
 }
 
 /* 12-22 Avery 吹泡泡 40 秒版（家長同意的分鏡）：0～13 秒照原樣 → 15～23 吹一顆特別大的 → 23～31 飄到面前、伸手戳破 → 31～40 沾泡泡水、轉身揮出一整排 */

@@ -65,7 +65,7 @@ const ACTS={
   takeHand:   {label:'牽起手',kind:'接續',who:'雙人',...pair('takeHand')},
 };
 /* 表情符號展示（symbols.html 會連到這裡）：現有的和推薦的 */
-for(const [k,label] of [...SYM,...NEW_SYMBOLS.map(q=>[q.k,'新：'+q.label]),['magic','特效：變身星光']]) ACTS['sym-'+k]={label,kind:'表情符號',who:'雙人展示',...two('look','look',10.5),sym:k};
+for(const [k,label] of [...SYM,...NEW_SYMBOLS.map(q=>[q.k,'新：'+q.label]),['gold','特效：黃色星光']]) ACTS['sym-'+k]={label,kind:'表情符號',who:'雙人展示',...two('look','look',10.5),sym:k};
 /* ===== 以下不用改 ===== */
 
 const $=s=>document.querySelector(s), main=$('main');
@@ -175,7 +175,7 @@ function frame(){
     const x=cur.m.at[0];
     ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
-  if(key==='idea'||key==='exclaim'||key==='startle'||cur.sym){ctl.target.set(0,cur.sym==='magic'?.24:cur.sym?.40:.34,0);cam.position.set(0,cur.sym?.45:.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
+  if(key==='idea'||key==='exclaim'||key==='startle'||cur.sym){ctl.target.set(0,cur.sym==='gold'?.24:cur.sym?.40:.34,0);cam.position.set(0,cur.sym?.45:.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
   if(key==='bubbleDuo'){
     ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
   }

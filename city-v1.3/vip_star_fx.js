@@ -1,7 +1,6 @@
-/* 12-23 06:09 家長：市長扮聖誕老公公變身時的星光特效不錯，獨立出來 → 共用特效「變身星光」。
-   四種顏色的菱形星光從身體中間往四面八方散開，1.1 秒，慢慢落下。聖誕老公公變身、變回來、打開禮物用的就是這一份。
-   用法一（表情系統，圍著人）：out.reaction('magic', 開始後幾秒)，動作的符號表寫 [幾秒,'magic']。
-   用法二（放在任何地方）：const b=starBurst(父物件,20); 每一格 b.at(開始後幾秒, 位置, BODY 或 SMALL)。 */
+/* 變身碎片 starBurst：聖誕老公公變身、打開禮物時四種顏色的小碎片（只有那個動作用）。
+   黃色星光 goldStars：12-23 06:46 家長要獨立出來的是這個——市長扮聖誕老公公時身邊那種金黃色、會發光的星光（和 vip_mayor.js 腳邊的小星光同一種樣子）。
+   從腳邊慢慢飄上來、一閃一閃，圍著整個人。市長、Avery 都能用：out.reaction('gold', 開始後幾秒)，一次 3 秒。 */
 import * as THREE from 'three';
 const PI=Math.PI, sm=(a,b,t)=>{ const x=Math.max(0,Math.min(1,(t-a)/(b-a))); return x*x*(3-2*x); };
 export const COLORS=[0xffe27a,0xffffff,0xff9f6b,0xaee3ff];
@@ -11,3 +10,10 @@ export function puff(parent,n,make){ const g=new THREE.Group(); parent.add(g); c
   g.items=L; return g; }
 const geo=new THREE.OctahedronGeometry(1,0), mats=COLORS.map(c=>new THREE.MeshBasicMaterial({color:c}));
 export function starBurst(parent,n=20,size=.009){ const g=puff(parent,n,(p,i)=>{ const o=new THREE.Mesh(geo,mats[i%4]); o.scale.set(size,size*1.35,size*.6); o.castShadow=false; o.userData.noMerge=o.userData.keep=1; o.raycast=()=>{}; p.add(o); return o; }); g.name='變身星光'; return g; }
+
+let goldMap=null; const goldTex=()=>{ if(goldMap) return goldMap; const c=document.createElement('canvas'), n=128; c.width=c.height=n; const g=c.getContext('2d'), gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,236,150,.9)'); gr.addColorStop(1,'rgba(255,200,60,0)'); g.fillStyle=gr; g.fillRect(0,0,n,n); g.fillStyle='rgba(255,246,200,.95)'; for(const [w,h] of [[6,120],[120,6]]){ g.beginPath(); g.ellipse(n/2,n/2,w/2,h/2,0,0,7); g.fill(); } goldMap=new THREE.CanvasTexture(c); goldMap.colorSpace=THREE.SRGBColorSpace; return goldMap; };
+export const GOLD=3.0;
+/* 掛在頭上（頭的座標：地板約 -1.02），頭點頭、轉頭時不跟著歪 */
+export function goldStars(head){ const g=new THREE.Group(); g.name='黃色星光'; head.add(g); const h=(i,n)=>{ const x=Math.sin(i*127.1+n*311.7)*43758.5453; return x-Math.floor(x); };
+  const L=Array.from({length:22},(_,i)=>{ const o=new THREE.Sprite(new THREE.SpriteMaterial({map:goldTex(),transparent:true,depthWrite:false,toneMapped:false})); o.userData.keep=o.userData.noMerge=1; o.raycast=()=>{}; g.add(o); return o; }); g.visible=false;
+  return u=>{ g.visible=u>0&&u<GOLD; if(!g.visible) return; g.quaternion.copy(head.quaternion).invert(); L.forEach((o,i)=>{ const t0=i*.068, life=1.45, k=(u-t0)/life; o.visible=k>0&&k<1; if(!o.visible) return; const a=i*2.4, r=.32+.20*h(i,1); o.position.set(Math.cos(a)*r,-.98+.10*h(i,2)+k*(Math.sin(a)>.1?.48:.85+.55*h(i,3)),Math.sin(a)*r); const f=Math.sin(PI*k); o.scale.setScalar((.115+.075*h(i,5))*(.4+.6*f)*(1+.25*Math.sin(u*9+i*3))); o.material.opacity=f; }); }; }

@@ -1,10 +1,11 @@
 /* 12-23 06:03 家長：新符號不要每個都「很多小的一起冒出來」→ 一個符號一種演法（位置都是頭的座標：頭的中心在 0，半徑 .23，+z 是臉的方向）。
-   彩虹＝一道大的，從左畫到右；咦＝一個大問號盪進來；拉炮＝頭兩邊真的拉炮，砰！碎片往外噴、翻轉著飄下來；開心木星＝一顆木星在頭頂蹦三下。
+   彩虹＝一道大的，從左畫到右；咦＝一個大問號盪進來；拉炮＝頭兩邊真的拉炮，砰！碎片往外噴、翻轉著飄下來。
    都不從臉前面經過。呼叫：fx=symbolFx(頭,是不是Avery); fx(代號,開始後幾秒)；代號不是新符號就全部收起來。 */
 import * as T from 'three';
-import { starBurst, BODY } from './vip_star_fx.js?v=x1';
+import { goldStars, GOLD } from './vip_star_fx.js?v=x1';
+import { faceCam } from './vip_face_cam.js?v=x1';
 import { drawNew, isNew } from './vip_symbols_new.js?v=x1';
-export const NEW_LEN={rainbow:3.0,ask:2.1,cheer:3.0,joyjup:3.0,heart:2.0,note:2.4,sun:2.6,phew:1.9,paw:2.2,gift:2.4,magic:1.1};   // magic＝變身星光：不是符號，是圍著全身的特效
+export const NEW_LEN={rainbow:3.0,ask:2.1,cheer:3.0,heart:2.0,note:2.4,sun:2.6,phew:1.9,paw:2.2,gift:2.4,gold:GOLD};   // gold＝黃色星光：不是符號，是圍著全身的特效
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();
 function tex(key,w,h,draw){ if(cache.has(key)) return cache.get(key); const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; cache.set(key,t); return t; }
@@ -27,12 +28,10 @@ const boxT=()=>tex('boxT',256,256,g=>{ g.fillStyle='#a92a35'; g.beginPath(); g.r
 const lidT=()=>tex('lidT',256,160,g=>{ g.fillStyle='#a92a35'; g.beginPath(); g.roundRect(32,88,192,56,14); g.fill(); g.fillStyle='#ff8088'; g.fillRect(43,98,170,36); g.fillStyle='#ffe259'; g.fillRect(108,98,40,36); for(const s of [-1,1]){ g.save(); g.translate(128,88); g.rotate(s*.62); stroke(g,34,'#d18b12',()=>g.ellipse(s*34,-14,27,15,0,0,TAU)); stroke(g,16,'#ffe259',()=>g.ellipse(s*34,-14,27,15,0,0,TAU)); g.restore(); } dot(g,128,86,21,'#d18b12'); dot(g,128,86,12,'#ffe259'); });
 const CONF=[0xff5f8f,0xffd23f,0x4fb4f5,0x6fce7d,0xff9a3c,0xb388ff], NC=96, rnd=(i,k)=>{ const x=Math.sin(i*127.1+k*311.7)*43758.5453; return x-Math.floor(x); };
 
-/* 變身星光掛在頭下面，換成頭的大小：身體中間在頭下面 .36，地板約 -1.02 */
-const KS=1.8, CENTER=new T.Vector3(0,-.36,0);
 export function symbolFx(head,avery){
   let G=null, pool=[], n=0, conf=null, burst=null; const z=avery?.95:1, side=avery?1:-1, M=new T.Matrix4(), Q=new T.Quaternion(), E=new T.Euler(), P=new T.Vector3(), S=new T.Vector3();
   const make=()=>{ G=new T.Group(); G.name='表情符號（新）'; head.add(G); };
-  function sp(map,x,y,zz,w,h=w,rot=0,op=1){ if(op<=.01||w<=1e-4||h<=1e-4) return; let s=pool[n]; if(!s){ s=pool[n]=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false})); s.userData.keep=s.userData.noMerge=1; G.add(s); } n++; s.visible=true; if(s.material.map!==map){ const fresh=!s.material.map; s.material.map=map; if(fresh) s.material.needsUpdate=true; } s.material.opacity=op; s.material.rotation=rot; s.position.set(x*z,y*z,zz); s.scale.set(w*z,h*z,1); s.renderOrder=n; }
+  function sp(map,x,y,zz,w,h=w,rot=0,op=1){ if(op<=.01||w<=1e-4||h<=1e-4) return; let s=pool[n]; if(!s){ s=pool[n]=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false})); s.userData.keep=s.userData.noMerge=1; faceCam(s,head); G.add(s); } n++; s.visible=true; if(s.material.map!==map){ const fresh=!s.material.map; s.material.map=map; if(fresh) s.material.needsUpdate=true; } s.material.opacity=op; s.material.rotation=rot; s.position.set(x*z,y*z,zz); s.scale.set(w*z,h*z,1); s.renderOrder=n; }
   const D={
     rainbow(u,L){ const out=cl((L-u)*2.6), go=sm((u-.18)/.85), k=Math.min(ARC-1,Math.floor(go*ARC)), rise=.03*sm(u/L), w=.90, h=w*280/512, y=.045+rise;
       if(u>.18) sp(arc(k),0,y+h/2,-.16,w,h,0,out*.97);
@@ -42,21 +41,15 @@ export function symbolFx(head,avery){
       sp(hook(),hx-Math.sin(sw)*.13,y+.055+Math.cos(sw)*.13,.09,hgt,hgt,sw,out);
       const v=u-.22, b=v>0?Math.abs(Math.sin(v*7.4))*.055*Math.exp(-v*1.9):0; if(v>0) sp(qdot(),hx,y+.018+b,.10,.078*back(v/.16),.078*back(v/.16)*(1-.18*Math.exp(-b*90)*Math.exp(-v*3)),0,out); },
     cheer(u,L){ const BANG=.42, out=cl((L-u)*3.2), v=u-BANG;
-      for(const s of [-1,1]){ const pop=back(u/.24), pull=u<BANG?.022*sm((u-.2)/.2)+.010*Math.sin(u*46)*sm((u-.2)/.1):-.05*Math.exp(-v*9), gone=cl((1.75-u)*5), tilt=-s*.52, bx=s*.385, by=.02; const w=.125*pop*(u<BANG?1-.10*sm((u-.2)/.2):1+.14*Math.exp(-v*12));
+      for(const s of [-1,1]){ const pop=back(u/.24), pull=u<BANG?.022*sm((u-.2)/.2)+.010*Math.sin(u*46)*sm((u-.2)/.1):-.05*Math.exp(-v*9), gone=cl((1.75-u)*5), tilt=-s*.52, bx=s*.335, by=.25; const w=.125*pop*(u<BANG?1-.10*sm((u-.2)/.2):1+.14*Math.exp(-v*12));
         sp(popper(),bx-s*pull*.5,by-pull,.11,w,.175*pop,tilt,gone); if(v>0&&v<.22) sp(flash(),bx+s*.092,by+.150,.13,.20*(.6+.4*v/.22),undefined,tilt,1-v/.22); }
       if(v<=0||v>L-BANG){ conf.visible=false; return; } conf.visible=true;
       for(let i=0;i<NC;i++){ const s=i%2?1:-1, a=-.10+1.15*rnd(i,1), sp0=.95+1.25*rnd(i,2), dr=2.3+.8*rnd(i,3), q=(1-Math.exp(-dr*v))/dr, long=i%5===0;
-        const x=s*(.475+Math.sin(a)*sp0*q+.030*Math.sin(v*4+i)), zz=.14+(rnd(i,4)-.62)*.75*q, y=.16+Math.cos(a)*sp0*1.05*q-(.40+.16*rnd(i,5))*Math.max(0,v-.10)*Math.min(1,v*1.4);
+        const x=s*(.425+Math.sin(a)*sp0*q+.030*Math.sin(v*4+i)), zz=.14+(rnd(i,4)-.62)*.75*q, y=.39+Math.cos(a)*sp0*1.05*q-(.40+.16*rnd(i,5))*Math.max(0,v-.10)*Math.min(1,v*1.4);
         /* 往中間飄的留在頭的上面，不落到臉前面 */
-        const mid=rnd(i,6)<.30, X=mid?s*(.475-(.42*rnd(i,7)+.03)*sm(v/.6)):x, Y=mid?Math.max(y+.10,.36+.03*rnd(i,8)):y, k=(long?.023:.034)*z*Math.min(1,v*14)*out;
+        const mid=rnd(i,6)<.30, X=mid?s*(.425-(.37*rnd(i,7)+.03)*sm(v/.6)):x, Y=mid?Math.max(y+.10,.46+.03*rnd(i,8)):y, k=(long?.023:.034)*z*Math.min(1,v*14)*out;
         E.set(v*(5+5*rnd(i,9))+i,v*(3+4*rnd(i,10)),v*(2+3*rnd(i,11))+i*2); Q.setFromEuler(E); M.compose(P.set(X*z,Y*z,zz),Q,S.set(k,k*(long?3.6:1.35),k)); conf.setMatrixAt(i,M); }
       conf.instanceMatrix.needsUpdate=true; },
-    joyjup(u,L){ /* 從上面掉下來 → 在頭頂蹦三下（落下時壓扁、旁邊彈出小星星）→ 轉一圈往上跳走 */
-      const T0=.34, B=[[0,.60,-.10,.16],[.60,.56,.10,.12],[1.16,.52,-.02,.08]], base=.29; let x=-.20*side, y=base, sq=0, rot=0, s=1; const m=side;
-      if(u<T0){ const q=u/T0; x=m*(-.26+.16*q); y=base+.34*(1-q*q); s=back(u/.2); rot=.6*(1-q); }
-      else { const v=u-T0; let k=B.findIndex(([a,d])=>v<a+d); if(k<0){ const q=(v-1.68)/(L-T0-1.68); x=m*.06; const up=q<.18?0:(q-.18)/.82; sq=q<.18?.30*Math.sin(PI*q/.18):0; y=base+.36*(1-(1-up)**2); rot=-TAU*sm(up); s=1-sm((up-.70)/.30); } else { const [a,d,x0,h]=B[k], x1=k<2?B[k+1][2]:.06, q=(v-a)/d; x=m*(x0+(x1-x0)*q); y=base+h*4*q*(1-q); rot=(k%2?1:-1)*.30*Math.sin(PI*q)*m; sq=.34*Math.max(0,1-q/.16)+.26*Math.max(0,1-(1-q)/.12); } }
-      for(const [j,a] of [T0,T0+.60,T0+1.16].entries()){ const v=u-a, x0=m*B[j][2]; if(v>0&&v<.55) for(const d of [-1,1]) sp(twinkle(),x0+d*(.10+.20*v),base-.045+.30*v-.34*v*v,.11,.075*Math.sin(PI*v/.55),undefined,d*v*3); }
-      const w=.235*s; sp(big('joyjup'),x,y+w*(.40-.5*sq*.5),.10,w*(1+.62*sq),w*(1-.55*sq),rot); },
     heart(u,L){ const out=cl((L-u)*4), b=t=>{ const q=u-t; return q>0&&q<.42?.20*Math.sin(PI*q/.42)*(1-q):0; }, k=back(u/.26)*(1+b(.42)+b(.66)+b(1.14)+b(1.38)), y=.43+.02*sm(u/L); for(const a of [.50,1.22]){ const v=(u-a)/.55; if(v>0&&v<1) sp(ring(),0,y,.08,.25*(1+.75*v),undefined,0,(1-v)*.9); } sp(big('heart'),0,y,.09,.25*k,undefined,.06*Math.sin(u*5),out); },
     note(u){ for(let i=0;i<3;i++){ const v=(u-i*.42)/1.5; if(v<=0||v>=1) continue; sp(big('note'),side*(.27+.20*v+.035*Math.sin(v*9)),.02+.50*v,.11,(.15+.03*(i%2))*back(v/.18),undefined,.28*Math.sin(v*10+i),cl((1-v)*5)); } },
     sun(u,L){ const out=cl((L-u)*3), r=back(u/.55), y=.10+.30*r; sp(rays(),0,y,-.20,.52,undefined,u*.7,out*cl(u*4)); sp(sunface(),0,y,-.19,.31*(1+.03*Math.sin(u*7)),undefined,.06*Math.sin(u*3),out); },
@@ -64,7 +57,7 @@ export function symbolFx(head,avery){
     paw(u,L){ const out=cl((L-u)*4); for(let i=0;i<5;i++){ const v=u-i*.24; if(v<=0) continue; const a=side*(-1.02+.51*i), R=i%2?.40:.465; sp(big('paw'),R*Math.sin(a),.03+R*Math.cos(a),.09,.105*(1+.55*Math.exp(-v*16)),undefined,-a-side*PI/2*.55,out*cl(v*14)*cl(1.35-v*.35)); } },
     gift(u,L){ const out=cl((L-u)*4), OPEN=1.05, dr=u<.26?(1-u/.26)**2*.30:0, sh=u>.45&&u<OPEN?.13*Math.sin(u*38):0, v=u-OPEN, y=.40+dr, w=.23*(u<.12?u/.12:1); if(v>0) for(let i=0;i<5;i++){ const a=-1.1+i*.55, q=cl(v/.9); sp(twinkle(),Math.sin(a)*.30*q,y+.06+Math.cos(a)*.26*q-.06*q*q,.08,.085*Math.sin(PI*Math.min(1,v/1.0)),undefined,v*2+i); } sp(boxT(),0,y,.09,w,undefined,sh,out); const lift=v>0?.13*(1-Math.exp(-v*6)):0; sp(lidT(),v>0?side*.05*sm(v/.4):-Math.sin(sh)*.08,y+.062+lift,.10,w,w*.625,sh+(v>0?-side*.35*sm(v/.3):0),out); },
   };
-  return (k,u)=>{ const mg=k==='magic'&&u>0&&u<BODY.life; if(mg&&!burst) burst=starBurst(head,20,.009*KS); if(burst){ burst.visible=false; if(mg) burst.at(u,CENTER,{...BODY,v:BODY.v*KS,g:BODY.g*KS,floor:-1.02}); } const on=k&&isNew(k)&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
-    if(k==='cheer'&&!conf){ conf=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),NC); conf.frustumCulled=false; conf.userData.keep=conf.userData.noMerge=1; conf.raycast=()=>{}; const c=new T.Color(); for(let i=0;i<NC;i++) conf.setColorAt(i,c.set(CONF[i%CONF.length])); G.add(conf); } if(conf) conf.visible=false;
+  return (k,u)=>{ if(k==='gold') burst??=goldStars(head); burst?.(k==='gold'?u:-1); const on=k&&isNew(k)&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
+    if(k==='cheer'&&!conf){ conf=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),NC); faceCam(conf,head); conf.userData.keep=conf.userData.noMerge=1; conf.raycast=()=>{}; const c=new T.Color(); for(let i=0;i<NC;i++) conf.setColorAt(i,c.set(CONF[i%CONF.length])); G.add(conf); } if(conf) conf.visible=false;
     D[k](u,NEW_LEN[k]); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
 }

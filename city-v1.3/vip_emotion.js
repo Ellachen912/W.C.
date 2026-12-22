@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { talkFace } from './vip_expressions.js';
 import { isNew, drawNew } from './vip_symbols_new.js?v=x1';   // 12-23 新符號的圖
+import { faceCam } from './vip_face_cam.js?v=x1';
 import { symbolFx } from './vip_symbols_fx.js?v=x1';          // 新符號的演法（一個符號一種，不是三個小的一起冒）
 const maps=new Map();
 export function icon(kind){
@@ -74,7 +75,7 @@ export function reactions(head,avery){
  let sprites=[], extra=null;
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
-  if(isNew(kind)||kind==='magic'){ (extra??=symbolFx(head,avery))(kind,t); return; }
+  if(isNew(kind)||kind==='gold'){ (extra??=symbolFx(head,avery))(kind,t); return; }
   extra?.(null,0);
   if(!kind)return;
   const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
@@ -84,7 +85,7 @@ export function reactions(head,avery){
    const life=small?1.05:burst?1.08:bulb?1.72:star?1.42:1.22,u=t-i*(small?.045:burst?.014:star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
-    head.add(s);sprites[i]=s;
+    faceCam(s,head);head.add(s);sprites[i]=s;
    }
    const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
    s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(life-u)*5);
