@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { power2, power4, power5, win, door, bolt, rotors, POWER } from './stage1.js';
 import { ROOT, add, rbox, cyl, sphere, mat, glassMat, wallMat, lamp } from './lib.js';
 import { corners, lintel, hood } from './trim_kit.js?v=1222';
-import { bed, flowerHedge } from './flowers.js?v=1222d';
-import { pavilion, meadow, walk, ringRail, CLEAR } from './plant_kit.js?v=1222c';
+import { bed, flowerHedge } from './flowers.js?v=1222f';
+import { pavilion, meadow, walk, ringRail, CLEAR } from './plant_kit.js?v=1222f';
 const Y=POWER.main, G=POWER.roof, W='#fbfaf6', D='#8f8a7d';
 function turbineSet(x,z){                // 發電機：黃色圓筒＋會轉的葉輪
   rbox(.44,.12,.5,'#6d7482',x,.2,z,.006); const b=add(new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.42,22),mat(Y,{roughness:.35}))); b.rotation.x=Math.PI/2; b.position.set(x,.5,z-.04);

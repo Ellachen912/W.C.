@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, hip, glassMat, tree, bush, lamp, spinners, shade, wallMat } from './lib.js';
 import { SEWAGE, waterTop, pool, block, win, door, beam, solar, rotors } from './stage1.js';
 import { kit, IND } from './s1_kit.js';
-import { vaultRoof, pavilion, meadow, flat, walk, ringRail, reeds, CLEAR, grassM, dot } from './plant_kit.js?v=1222c';
-import { bed, flowerHedge, koi } from './flowers.js?v=1222d';
+import { vaultRoof, pavilion, meadow, flat, walk, ringRail, reeds, CLEAR, grassM, dot } from './plant_kit.js?v=1222f';
+import { bed, flowerHedge, koi } from './flowers.js?v=1222f';
 import { flatRoof, corners, plinth, hood, lintel, wallText, vent } from './trim_kit.js?v=1222';
 const WHITE='#fbfaf6', P=SEWAGE, PURPLE='#9b72d0';
 export const sewBlink=[];                 // 會閃的指示燈（遊戲迴圈裡讓它們亮暗）
