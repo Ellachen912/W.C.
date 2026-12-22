@@ -83,7 +83,8 @@ function ecoHouse(lv){ const cx=-1.35, cz=-1.25, W=1.5, D=1.1, H=lv>=4?1.35:1.05
   // 綠屋頂：大圓弧、長滿草、小花；深藍邊
   vaultRoof(cx,cz,W+.36,D+.34,T,.5,'#8fcf72',{axis:'x',ribs:1,edge:P.roof,end:'#c3d2e3',thick:.11,map:GR()});
   { const b=FB, S=(D+.34)/2, RR=(S*S+.25)/1, top=v=>Math.sqrt((RR+.11)**2-(v*S)**2)-RR+.5;   // 屋頂草原：一叢叢雛菊、波斯菊、薰衣草，中間有草
-    for(let i=0;i<42;i++){ const u=((.5+i*.569840)%1*2-1)*.94, v=((.5+i*.754878)%1*2-1)*.86; if(lv>=3&&Math.abs(Math.abs(cx+u*(W/2+.06)-cx)-.42)<.16&&Math.abs(v)<.32) continue; const x=cx+u*(W/2+.06), z=cz+v*S, y=T+top(v)-.008, k=i%5;
+    for(let i=0;i<46;i++){ const u=((.5+i*.569840)%1*2-1)*.94, v=Math.sin(((.5+i*.754878)%1*1.86-.88)*Math.asin(S/RR))*(RR+.11)/S;   // 照圓弧平均撒，前面斜坡也有花
+      if(lv>=3&&Math.abs(Math.abs(cx+u*(W/2+.06)-cx)-.42)<.16&&Math.abs(v)<.32) continue; const x=cx+u*(W/2+.06), z=cz+v*S, y=T+top(v)-.008, k=i%5;
       if(k===0){ b.cosmos(x,y,z,{s:1.05,h:.13}); b.cosmos(x+.07,y,z+.04,{s:.9,h:.10,c:'#ffd0e0',base:'#f07fa8'}); } else if(k===1){ b.daisy(x,y,z,{s:1.1,h:.10}); b.daisy(x-.07,y,z+.05,{s:.95,h:.08}); b.daisy(x+.05,y,z+.08,{s:.85,h:.07}); } else if(k===2){ for(const q of [-.04,0,.045]) b.lavender(x+q,y,z+q*.6,{s:.95,h:.15}); } else if(k===3) b.daisy(x,y,z,{s:1.05,h:.10,c:'#ffd24d',base:'#ff9d3c',eye:'#8a5426',n:13}); else b.tuft(x,y,z,{s:.9}); b.tuft(x+.05,y,z-.05,{s:.7,n:4}); } }
   if(lv>=3) for(const s of [-1,1]){ const g=cyl(.13,.15,.16,'#f3f5f8',cx+s*.42,T+.55,cz,20); void g; const d=add(new THREE.Mesh(new THREE.SphereGeometry(.13,18,8,0,Math.PI*2,0,Math.PI/2),CLEAR('#bfe6f5',.75))); d.position.set(cx+s*.42,T+.71,cz); } }
 /* 生態池：石頭圍邊、睡蓮、蘆葦、錦鯉游圈圈 */
