@@ -176,15 +176,16 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     const B=S.b, r=B[pid]; if(!r) return; const ty=TYPES[r.t], lv=r.lv, max=ty.maxLv, next=lv<max?ty.cost[lv+1]:0;
     const w0=whyNoUp(B,pid), low=!w0&&S.stars<next, why=lv>=max?'':(w0||(low?'木星還不夠，還差 '+(next-S.stars)+' 顆':''));
     const fact=textOf(r.t,'fact',lv), now=textOf(r.t,'lv',lv);
-    openSheet(`<h2>${nameHtml(B,pid)} <button class="upb${lv>=max?' max':why?' soft':''}" id="goBtn" type="button" aria-label="升級">${UPI}</button> <button class="pen" id="pen" type="button" aria-label="改名字">✎</button></h2><div class="sub">${zt(r.t==='hall'?STAGES[lv]:'第 '+lv+' 級')}${r.name?'・本來叫'+esc(nameOfT(r.t)):''}</div><div class="lvs" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`
+    openSheet(`<h2>${nameHtml(B,pid)} ${lv>=max?'':`<button class="upb${why?' soft':''}" id="goBtn" type="button" aria-label="升級">${UPI}</button> `}<button class="pen" id="pen" type="button" aria-label="改名字">✎</button></h2><div class="sub">${zt(r.t==='hall'?STAGES[lv]:'第 '+lv+' 級')}${r.name?'・本來叫'+esc(nameOfT(r.t)):''}</div><div class="lvs" aria-hidden="true">${Array.from({length:max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>`
       
+      /* 12-22 家長：已經最高級的不放升級符號（灰的、綠的都不要） */
       /* 12-08 家長：名字旁的「Lv1」拿掉（下面已經寫第幾級），改成升級圖示，點了就跟原本的升級按鈕一樣；大的升級按鈕不要 */
       +`<p>${ruby(textOf(r.t,'intro'))}</p>`+(now?`<p class="now">${ruby(now)}</p>`:'')+(fact?`<div class="fact"><b>${ruby('城市小知識')}</b><br>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+(r.t==='mayor'?dogCardHtml(r):'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
     { const W=innerWidth,H=innerHeight, land=W>=700&&W>H*1.05; sheet.dataset.pid=pid; sheet.classList.add(land?(ty.size===2?'wide':'side'):'lotc');
       if(land&&ty.size===2){ const A=document.createElement('div'), Bc=document.createElement('div'); for(const el of [...sheet.children]){ if(el.matches('.x,.back')) continue; (el.matches('h2,.sub,.lvs,.why')||(el.matches('.go')&&!el.matches('.alt'))?A:Bc).appendChild(el); } sheet.append(A,Bc); }   // 橫的卡片：左欄名字和升級，右欄介紹
       fitSheet(); }   /* 12-08 家長：卡片不擋建築——橫螢幕靠左；佔兩格的在下面、橫的 */
     if($('exploreBtn')) $('exploreBtn').onclick=()=>exploreView(r.t,()=>openCard(pid,back)); $('exploreLog').onclick=()=>exploreLog(()=>openCard(pid,back));
-    const gb=$('goBtn'); if(gb) gb.onclick=()=>lv>=max?toast('已經升到最高級了'):why?needView(r.t,lv+1,pid):askLot(pid,r.t,back,true);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
+    const gb=$('goBtn'); if(gb) gb.onclick=()=>why?needView(r.t,lv+1,pid):askLot(pid,r.t,back,true);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
     $('pen').onclick=()=>renameView(pid,()=>openCard(pid,back));
     if($('dogAdopt')) $('dogAdopt').onclick=()=>adoptView(pid,()=>openCard(pid,back));
     if($('dogRename')) $('dogRename').onclick=()=>dogNameView(pid,()=>openCard(pid,back),true);
