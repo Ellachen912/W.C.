@@ -150,6 +150,9 @@ function frame(){
   if(key==='blocks'){
     ctl.target.set(.18,.19,.03);cam.position.set(.62,.52,Math.max(1.05,1.35/cam.aspect));ctl.update();return;
   }
+  if(key==='feedBird'){
+    ctl.target.set(.23,.26,.18);cam.position.set(.95,.72,Math.max(1.75,2.1/cam.aspect));ctl.update();return;
+  }
   if(key==='dribble'){
     ctl.target.set(-.33,.25,0);cam.position.set(-.18,.80,Math.max(1.75,2.3/cam.aspect));ctl.update();return;
   }

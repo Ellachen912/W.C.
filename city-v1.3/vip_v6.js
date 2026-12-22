@@ -14,6 +14,7 @@ export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
+import { installFeed, feedFace, FEED_SECONDS } from './vip_feed.js?v=feed1';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks']);   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
 const clampN=THREE.MathUtils.clamp;
@@ -23,7 +24,7 @@ export const V6_SECONDS=12;
 export const HULA_SECONDS=38;
 export const PITCH_SECONDS=20;
 /* 12-19 16:31 家長：餵鳥加長——小鳥吃完先飛到 Avery 眼前偏前上方、繞三圈，再飛走，Avery 揮手說拜拜（原本 12 秒） */
-export const FEED_SECONDS=17;
+export { FEED_SECONDS };   // 12-22 家長：40 秒版在 vip_feed.js；下面舊的 17 秒寫法留著參考，不再播放
 /* 12-19 10:03 家長：揮棒改成揮兩次再收棒 → 揮棒那一段（2.95 秒握好棒～9.32 秒回到握棒姿勢，一模一樣的一輪）做兩次，其他時間點都不動；總長 12＋6.37＝18.37 秒 */
 export const BAT_LOOP=9.32-2.95, BAT_SECONDS=+(V6_SECONDS+BAT_LOOP).toFixed(2);
 
@@ -433,10 +434,13 @@ export function installV6(out,ctx){
   out.dribble=dribble;
   const blocks=avery?installBlocks({out,body,head:h,legs,knees,ankles,rigs,dress,poseHand}):null;
   out.blocks=blocks;
+  const feedAct=avery?installFeed({out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,group,oval,keepAll,look,setLast:v=>{ lastBird=v; }}):null;
+  out.feedAct=feedAct;
   function end(){   // 動作結束或被打斷：道具收好、衣服換回、跳起來的高度歸零
     if(mitt)mitt.visible=false;
     if(cur==='dribble') dribble.end();
     if(cur==='blocks') blocks.end();
+    if(cur==='feedBird') feedAct.end();
     inner.position.y=0;
     knees.forEach(k=>k.rotation.set(0,0,0)); ankles.forEach(a=>a.rotation.set(0,0,0)); rigs.forEach(r=>r.arm.rotation.set(0,0,0));   // 揮棒用旋轉量直接擺膝蓋、腳踝；手臂用 IK 擺，收尾時全部歸零，不留側歪
     if(hula){ changeClothes(false); if(cur==='hula')inner.rotation.y=0; }
@@ -457,6 +461,12 @@ export function installV6(out,ctx){
       base(dt,{...st,act:undefined,face:blocksFace(el)});
       blocks.pose(el);
       if(el>=17.5&&el<18.72) out.reaction('flower',el-17.5,true);
+      return;
+    }
+    if(act==='feedBird'){
+      base(dt,{...st,act:undefined,face:feedFace(el)});
+      feedAct.pose(el);
+      if(el>=20.05&&el<21.25) out.reaction('laugh',el-20.05);
       return;
     }
     if(act==='dribble'){
