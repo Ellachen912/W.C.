@@ -61,13 +61,15 @@ export function lawnPad(x,z,w,d,r=.1){ rbox(w,.1,d,new THREE.MeshStandardMateria
 export const POWER={wall:'#e6e3dc', main:'#f2c230', roof:'#7b8191'};
 export function bolt(s){ const p=[[.05,.5],[-.22,-.02],[-.02,-.02],[-.1,-.5],[.24,.08],[.04,.08],[.18,.5]]; const sh=new THREE.Shape(); p.forEach(([x,y],i)=>i?sh.lineTo(x*s,y*s):sh.moveTo(x*s,y*s)); sh.closePath();
   return new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1}); }
-function pylon(x,z,h=2.2){
-  const leg=.28, top=.07;
-  for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]) beam([x+sx*leg,0,z+sz*leg],[x+sx*top,h,z+sz*top],.025,'#8d93a3',6);
-  for(let k=1;k<4;k++){ const y=h*k/4, w=leg-(leg-top)*k/4; rbox(w*2+.06,.04,.04,'#8d93a3',x,y,z+w,.01); rbox(w*2+.06,.04,.04,'#8d93a3',x,y,z-w,.01); }
-  for(const y of [h*.78,h]){ rbox(1.0,.06,.06,'#8d93a3',x,y,z,.01); for(const s of [-1,1]) cyl(.035,.035,.12,'#ffffff',x+s*.45,y-.12,z,8); }
-  return [[x-.45,h-.12,z],[x+.45,h-.12,z],[x-.45,h*.78-.12,z],[x+.45,h*.78-.12,z]];
-}
+/* 電塔（12-22 家長：原本的電線桿有點醜 → 重做）：白色細鋼架、下寬上窄有腰身、四面交叉斜撐，三層黃色尖尖的橫臂，掛一串串白色絕緣礙子；回傳六個掛線點（左三、右三，由下往上） */
+function pylon(x,z,h=2.2){ const S='#eef1f4', A=POWER.main, yw=h*.60, w=y=>y<yw?.25-(.25-.085)*y/yw:.085-(.085-.045)*(y-yw)/(h-yw), P=(sx,sz,y)=>[x+sx*w(y),y,z+sz*w(y)], C=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  for(const [sx,sz] of C){ rbox(.13,.12,.13,'#cfcabd',x+sx*.25,.06,z+sz*.25,.006); beam(P(sx,sz,.12),P(sx,sz,yw),.017,S,5); beam(P(sx,sz,yw),P(sx,sz,h),.013,S,5); beam(P(sx,sz,h),[x,h+.17,z],.011,S,4); }
+  const Y=[.14,h*.24,h*.43,yw,h*.74,h*.87,h]; for(let k=0;k<6;k++) for(let c=0;c<4;c++){ const a=C[c], b=C[(c+1)%4]; if(k) beam(P(...a,Y[k]),P(...b,Y[k]),.009,S,4); beam(P(...a,Y[k]),P(...b,Y[k+1]),.008,S,4); beam(P(...b,Y[k]),P(...a,Y[k+1]),.008,S,4); }
+  const L=[], R=[]; for(const [y,len] of [[yw,.46],[h*.77,.54],[h*.94,.40]]) for(const s of [-1,1]){ const t=[x+s*len,y+.015,z]; for(const q of [-1,1]) beam(P(s,q,y),t,.012,A,4); beam([x+s*w(y+.1),y+.10,z],t,.012,A,4); sphere(.02,A,...t);
+    for(let k=0;k<3;k++) cyl(.026,.032,.022,'#ffffff',t[0],y-.045-k*.036,z,8); cyl(.007,.007,.15,'#6d7482',t[0],y-.13,z,5); (s<0?L:R).push([t[0],y-.135,z]); }
+  sphere(.028,'#ff6b6b',x,h+.19,z,{emissive:0xff4040,emissiveIntensity:.5}); return [L,R]; }
+/* 垂下來的電線：中間自然往下彎，兩端都接在東西上 */
+function wire(a,b,sag=.12,n=6){ const p=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t]; for(let i=0;i<n;i++) beam(p(i/n),p((i+1)/n),.0065,'#4a4f5a',4); }
 export function solar(cx,y,cz,nx,nz,s=.42){        // 太陽能板：一排排往前斜的深藍板子
   for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){ const x=cx+(i-(nx-1)/2)*s*1.05, z=cz+(j-(nz-1)/2)*s*.95;
     const p=rbox(s,.035,s*.62,'#2f4f8f',x,y+.12,z,.01); p.rotation.x=-.45; p.material=mat('#2f4f8f',{roughness:.25,metalness:.3});
@@ -154,9 +156,10 @@ function power(lv,hall){
   // 變電場：電塔＋變壓器＋圍籬（Lv2 起三個變壓器）
   rbox(1.5,.08,1.5,'#d8d2c4',1.35,0,.75,.03);
   for(const [x,z] of lv>=2?[[1.0,.4],[1.0,.85],[1.0,1.3]]:[[1.0,.45],[1.0,1.15]]){ rbox(.36,.36,.3,'#a7adbb',x,.08,z,.03); for(const dx of [-.1,0,.1]) cyl(.03,.03,.16,'#ffffff',x+dx,.44,z,6); rbox(.38,.05,.32,P.main,x,.28,z,.01); }
-  const tips=pylon(1.6,.8,2.1);
-  beam(tips[0],[.55,top+.02,-.1],.012,DARK,4); beam(tips[2],[.55,top-.3,-.1],.012,DARK,4);
-  beam(tips[1],[2.3,1.6,.8],.012,DARK,4); beam(tips[3],[2.3,1.3,.8],.012,DARK,4);
+  { const [L,R]=pylon(1.6,.8,2.15);
+    // 左邊三條接到廠房側牆的接線架；右邊三條接到地上的電纜頭（從這裡走地下送進城市）——原本的電線斷在半空中
+    rbox(.03,.07,.62,P.main,.775,1.09,-.09,.006); L.forEach((a,i)=>{ const z=.12-i*.21; cyl(.022,.028,.09,'#ffffff',.83,1.10,z,8); wire(a,[.83,1.19,z],.10); });
+    const ex=1.99, ez=[1.02,1.18,1.34]; for(const z of [1.02,1.34]) rbox(.05,.42,.05,'#eef1f4',ex,.08,z,.006); rbox(.08,.05,.46,P.main,ex,.50,1.18,.008); ez.forEach((z,i)=>{ for(let k=0;k<3;k++) cyl(.022,.03,.035,'#ffffff',ex,.55+k*.036,z,8); wire(R[2-i],[ex,.66,z],.05); }); }
   fence(.62,1.52,1.46,true,'#b9bcc6',.28);
   // Lv2：屋頂太陽能板、前面小控制室
   if(lv>=2&&!hall){ for(const x of [-1.0,.1]) kit(IND('solar-panel-landscape-group'),x,-.55,{w:1.05,y0:top+.1,rot:Math.PI});   // Kenney 太陽能板
