@@ -4,15 +4,22 @@ const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
 import { activeFestival } from '../festival.js?v=1ef';
-import { DOG_PLAY } from '../mayor_pets.js?v=n1210b';
-// The two walkers reserve different spots. Only the pat slot handles the toy.
-const dogPlay=lv=>{
-  const p={at:[.91,2.74],face:[1.36,2.74],go:[[.44,3.03]]};
-  return {family:'dog',pool:activeFestival()?'festival':'special',fixed:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[
-    {at:p.at,act:'pat',face:p.face,go:p.go,sec:[13,15]},
-    {at:[.52,2.96],act:'look',face:p.face,go:[[.47,3.04]],sec:[13,15]}
-  ]};
+import { DOG_PLAYS, dogPlaySeconds } from '../dog_play.js?v=1';
+/* 12-23 家長：市長、Avery 和小狗一起玩，六組各約 40 秒（動作在 dog_acts_a.js、dog_acts_b.js）。站的位置直接用動作的第一個走位，這裡只寫從大門怎麼走過去
+   （避開小狗的起點、水盆、狗屋）。洗澡聖誕期間不排（下雪會冷）。 */
+const DOG_GO={
+  dogFetch:{m:[[.44,3.03]],a:[]},
+  dogSnack:{m:[[.44,3.0]],a:[]},
+  dogTug:{m:[[.20,3.16]],a:[]},
+  dogBath:{m:[[.12,3.14]],a:[[.24,3.26],[.66,3.24]]},
+  dogDig:{m:[[-.18,3.06]],a:[[.13,3.10],[.34,2.92]]},
+  dogHide:{m:[[.44,3.03]],a:[[.40,3.18],[1.14,3.10],[1.40,2.84]]},
 };
+const dogGroups=()=>{ const f=activeFestival(), out={};
+  for(const [act,go] of Object.entries(DOG_GO)){ if(act==='dogBath'&&f==='xmas') continue; const sec=dogPlaySeconds(act)+.1;
+    const stay=k=>{ const [x,z,yaw]=DOG_PLAYS[act].move[k][0]; return {at:[x,z],act,face:[x+.5*Math.sin(yaw),z+.5*Math.cos(yaw)],go:go[k],sec:[sec,sec]}; };
+    out[act]={family:'dog',pool:f?'festival':'special',fixed:true,sync:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[stay('m'),stay('a')]}; }
+  return out; };
 const courtyardGroups=lv=>{
   const festival=activeFestival(), christmas=festival==='xmas';
   /* 12-17 家長：春節、元宵的庭院鞦韆、茶座也要接進城裡（各節慶使用與一般版相同的分級鞦韆座標；茶座 -1.76,1.935）。舞獅在城裡沒有動畫，先不接。 */
@@ -62,7 +69,7 @@ const courtyardGroups=lv=>{
   return groups;
 };
 const withYard=(lv,base)=>({ get groups(){
-  const out={...base.groups,...courtyardGroups(lv),...(lv>=3&&window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
+  const out={...base.groups,...courtyardGroups(lv),...(lv>=3&&window.__wcMayorDog?dogGroups():{})};
   /* 12-18 23:26 家長：取消 12-16「聖誕期間不進屋」——市長他們也要進屋休息 */
   /* 12-18 23:16 家長：聖誕節、春節（元宵同一個新春庭院）Lv3 起，市長的家站點取消（見 visits/stations.js FEST_ST），院子裡只剩節慶動作（接續動作照常，23:20 家長）；進屋休息、Avery 等門、望遠鏡照留 */
   if(['xmas','cny','lantern'].includes(activeFestival())&&lv>=3){

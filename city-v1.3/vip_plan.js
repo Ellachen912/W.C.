@@ -20,7 +20,7 @@ export const SPECIAL_ACTS=new Set(['icecream','pray','pat','gingerbread']);   //
 /* 節慶時間，這些建築裡的活動都算節慶動作（廣場、市政廳有節慶布置） */
 export const FEST_TYPES=new Set(['plaza','hall','mayor']);
 
-/* 家族（family）：路線檔的組寫 family:'dog'，同一建築裡同家族的組整組算一個選項（visit.js 的 groupFamilies）。小狗互動以後不管加幾種，都只佔一個選項。 */
+/* 家族（family）：路線檔的組寫 family:'dog'，同一建築裡同家族的組整組算一個選項（visit.js 的 groupFamilies）。小狗互動以後不管加幾種，都只佔一個選項（12-23：撿球、點心、拔河、洗澡、挖寶、躲貓貓；平常算特殊、節慶期間算節慶，寫在 visits/mayor.js 的 pool，不列在下面的分類表）。 */
 export const FAMILIES=['dog'];
 
 /* ★ 動作分類表（家長 12-18 07:03）：每個動作是一般、特殊還是接續，只寫在這裡一次。
