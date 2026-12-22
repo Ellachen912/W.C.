@@ -642,7 +642,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.jogPose=jog;
   out.reaction=showFx;
   // 同一套反應可獨立預覽，也可在任意動作指定秒數，保留正在拿道具的手。
-  const shrugOffsets=new Map();
+  const shrugOffsets=new Map(), shrugScale=new Set(), IDEA_GAP=avery?.070:.077; let tipped=0;
   out.playReaction=(kind,age,free=[0,1])=>{
     if(kind==='startle'){   // 12-22 小嚇一跳（約 1.2 秒）：表情、縮肩、頭往後一點點；手和腳不動，拿著東西也能用
       if(age<0||age>1.2)return;
@@ -652,21 +652,33 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       rigs.forEach((r,i)=>{ if(shrugOffsets.has(i))return; const lift=w*(.010+.010*Math.sin(Math.PI*Math.min(1,age/.36))); r.arm.position.y+=lift; shrugOffsets.set(i,lift); });
       return;
     }
-    const idea=kind==='idea', end=idea?1.72:1.08;
+    /* 12-22 家長改：靈光乍現＝拳頭往下敲在攤平的手心上；驚嘆＝雙手往兩旁打開「哇！」，輕輕踮腳 */
+    const idea=kind==='idea', end=idea?2.05:1.30;
     if(age<0||age>end)return;
-    const w=smooth(clamp(age/.21,0,1))*smooth(clamp((end-age)/.32,0,1));
-    showFx(kind,age);
-    head.rotation.x-=w*(.095+.048*Math.sin(Math.min(1,age/.4)*Math.PI));
-    for(const i of free){
-      const side=i?-1:1;
-      // Each fist touches the centre plane at its inner edge.
-      if(!idea && !shrugOffsets.has(i)){
-        const lift=w*(.009+.008*Math.sin(Math.PI*Math.min(1,age/.42)));
-        rigs[i].arm.position.y+=lift;
-        shrugOffsets.set(i,lift);
+    const E=(a,b)=>smooth(clamp((age-a)/(b-a),0,1)), w=E(0,.21)*(1-E(end-.34,end));
+    if(idea){
+      const HIT=.46, raise=E(.14,.34), down=clamp((age-.34)/(HIT-.34),0,1)**2, tap=Math.sin(Math.PI*clamp((age-HIT)/.20,0,1));
+      if(age>=HIT-.03)showFx('idea',age-HIT+.03);
+      head.rotation.x+=w*(-.13*E(0,.22)+.19*down+.05*tap-.10*E(HIT+.1,HIT+.4));
+      const both=free.length>1, low=avery?.392:.386, gap=IDEA_GAP, z=avery?.150:.158;
+      for(const i of free){
+        const side=i?-1:1, fist=i===(both?0:free[0]);
+        if(!fist){ rigs[i].palm.scale.set(1+.10*w,1-.42*w,1+.12*w); shrugScale.add(i); }   // 手心朝上攤平
+        const target=fist?point(both?0:side*.058,low+gap+.056*(raise-down)-(both?0:.008)*tap,z):point(0,low-.006*tap,z);
+        poseHandV6(rigs[i],target,w,true,point(.9*side,-1,-.1));
       }
-      const target=idea?point(side*.092,.438,.177):point(side*(avery?.036:.034),.438,.166);
-      poseHandV6(rigs[i],target,w,true,idea?point(side,-.8,0):point(.45*side,-1,0));
+      return;
+    }
+    showFx(kind,age);
+    const open=E(.10,.36)+.10*Math.sin(Math.PI*clamp((age-.30)/.30,0,1));
+    head.rotation.x-=w*.10*E(.05,.3);
+    for(const i of free){
+      const side=i?-1:1, S=rigs[i].arm.position, from=point(side*.075,.430,.160), to=point(side*(Math.abs(S.x)+.172),S.y+.050,.085);
+      poseHandV6(rigs[i],from.lerp(to,open),w,true,point(side*.25,-1,-.15));
+    }
+    if(free.length>1&&Math.abs(body.position.y)<.03&&legs.every(l=>Math.abs(l.rotation.x)<.05)){   // 站著時輕輕踮一下腳
+      const toe=.020*E(.16,.40)*(1-E(.82,1.10)); body.position.y+=toe;
+      ankles.forEach(a=>{ a.rotation.x+=toe*11; }); tipped+=toe*11;
     }
   };
   let demo=null,demoTime=0;
@@ -674,6 +686,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.anim=(dt,st)=>{
     for(const [i,lift] of shrugOffsets)rigs[i].arm.position.y-=lift;
     shrugOffsets.clear();
+    for(const i of shrugScale)rigs[i].palm.scale.set(1,1,1); shrugScale.clear();
+    if(tipped){ ankles.forEach(a=>{ a.rotation.x-=tipped; }); tipped=0; }
     motionTime+=dt;
     motionApplied=false;
     const kind=!st.walk&&['idea','exclaim','startle'].includes(st.act)?st.act:null;
@@ -681,7 +695,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(kind){
       demoTime+=dt;
       const age=demoTime-.44-(avery?.19:0);
-      animatePose(dt,{...st,act:undefined,face:kind==='startle'?'normal':age>0&&age<(kind==='idea'?1.55:.96)?(kind==='idea'?'singOpen':'sayB'):'normal'});
+      animatePose(dt,{...st,act:undefined,face:kind==='startle'?'normal':age>0&&(kind==='idea'?age>.44&&age<1.85:age<1.12)?'singOpen':'normal'});
       out.playReaction(kind,age);
     }else animatePose(dt,st);
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);

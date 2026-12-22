@@ -432,8 +432,8 @@ function snackState(t,j){
  return {sip,bite,chew,talk,listen,gaze,yummyAge,yummyNod,laugh,laughAge:(t-laughStart)/1.25,face};
 }
 function jupiterFace(t,avery){
-  if(avery&&t>=22.1&&t<23.55)return 'sayB';
-  if(!avery&&t>=18.3&&t<20.65)return 'singOpen';
+  if(avery&&t>=22.1&&t<23.8)return 'singOpen';
+  if(!avery&&t>=18.96&&t<21.1)return 'singOpen';
   if(t>=(avery?30.4:30.05)&&t<(avery?33.8:33.45)||t>=(avery?47.15:46.8)&&t<(avery?50.25:49.9))return 'laugh';
   if(!avery&&t>=34.1&&t<36.5)return 'proudSmile';
   if(avery&&t>=24&&t<29.5||t>=37&&t<44)return 'singOpen';
@@ -857,8 +857,8 @@ function pose(mode,t,dt,M,A){
     const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);
     // 真實秒數傳入共用反應；拿木星的手保持原位置。
-    if(t>=18.3&&t<20.88)M.out.playReaction('idea',(t-18.3)/S,[1]);
-    if(t>=22.1&&t<23.72)A.out.playReaction('exclaim',(t-22.1)/S);
+    if(t>=18.3&&t<21.4)M.out.playReaction('idea',(t-18.3)/S,[1]);
+    if(t>=22.1&&t<24.05)A.out.playReaction('exclaim',(t-22.1)/S);
     if(t>=23.9&&t<29.5){beat(A,W(23.9,24.45,28.95,29.5),t*7.1);look(A,pt,1);}
     if(t>=30&&t<34.1||t>=46.7&&t<50.8){
       const w=W(30,30.5,33.6,34.1)+W(46.7,47.2,50.3,50.8);
