@@ -2,6 +2,7 @@
    做法：直接開真正的遊戲（index.html?dev=1…&vipgo=組名），讓市長和 Avery 馬上去做那一組；用的就是遊戲裡的程式，沒有另一份。
    新增：在下面 LIVE 加一行（組名＝visits/*.js 裡的 groups 名稱）。 */
 const LIVE=[
+  {k:'handWalk',label:'走路牽手',handwalk:true,t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},   // 12-22
   {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'xmasSwing',label:'聖誕盪鞦韆・接雪花',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['xmas']},
   {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','xmas','cny','lantern']},
@@ -15,18 +16,19 @@ const LIVE=[
 ];
 const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 const $=id=>document.getElementById(id);
-const S={a:LIVE[0],fest:'none',lv:3};
+const S={a:LIVE[1],fest:'none',lv:3};
 const mk=(box,items,cur,on,dis)=>{ box.innerHTML=''; for(const [v,label] of items){ const b=document.createElement('button'); b.textContent=label; if(String(v)===String(cur)) b.className='on'; if(dis&&dis(v)) b.classList.add('dis'); b.onclick=()=>on(v); box.appendChild(b); } };
 function render(){
   mk($('liveActs'),LIVE.map(a=>[a.k,a.label+(a.tag?'（'+a.tag+'）':'')]),S.a.k,k=>{ S.a=LIVE.find(x=>x.k===k); if(!S.a.fest.includes(S.fest)) S.fest=S.a.fest[0]; if(!S.a.lv.includes(S.lv)) S.lv=S.a.lv.includes(5)&&S.lv>=5?5:S.a.lv[0]; run(); });
   mk($('liveFest'),Object.entries(FEST),S.fest,v=>{ if(!S.a.fest.includes(v)) return; S.fest=v; run(); },v=>!S.a.fest.includes(v));
   mk($('liveLv'),[1,2,3,4,5].map(n=>[n,'Lv'+n]),S.lv,v=>{ if(!S.a.lv.includes(v)) return; S.lv=v; run(); },v=>!S.a.lv.includes(v));
   $('liveBriefT').textContent='目前：'+S.a.label+' · '+FEST[S.fest]+' · Lv'+S.lv+'（按右上「展開清單」換動作）';
-  $('liveInfo').textContent='「'+S.a.label+'」· '+FEST[S.fest]+' · Lv'+S.lv+'（灰色的選項這個動作沒有）。市長和 Avery 從門口走出來去做，會花一點時間；鏡頭可以拖、可以捏。';
+  $('liveInfo').textContent=S.a.handwalk?'Avery 從後面走上來牽手，兩人沿著人行道一直走（會轉彎、過馬路）。鏡頭可以拖、可以捏。':'「'+S.a.label+'」· '+FEST[S.fest]+' · Lv'+S.lv+'（灰色的選項這個動作沒有）。市長和 Avery 從門口走出來去做，會花一點時間；鏡頭可以拖、可以捏。';
 }
 function run(){
   render();
-  const q=new URLSearchParams({dev:'1',nl:'all',types:S.a.t,nllv:S.lv,festival:S.fest,dog:'1',vipgo:S.a.go,_:Date.now()});
+  const q=new URLSearchParams({dev:'1',nl:'all',types:S.a.t,nllv:S.lv,festival:S.fest,dog:'1',_:Date.now()});
+  if(S.a.handwalk) q.set('handwalk','1'); else q.set('vipgo',S.a.go);
   const fr=$('liveFrame'); fr.src='./index.html?'+q;
   /* 強制白天（遊戲晚上市長會去睡覺），遊戲載入好之後設一次 */
   let n=0; const iv=setInterval(()=>{ try{ const w=fr.contentWindow, L=w.__life&&w.__life(); if(L&&L.setNight){ L.setNight(0); if(++n>8) clearInterval(iv); } }catch(e){} if(++n>200) clearInterval(iv); },1500);

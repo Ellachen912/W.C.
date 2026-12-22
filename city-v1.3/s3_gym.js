@@ -1,6 +1,6 @@
 /* Winston City：運動中心（2 格；家長 11-27 給的 Blender 檔「Winston_City_Park_Civic_Edition_26.blend」改成我們的風格）
    Lv1 運動公園（左格）：戶外游泳池（6 水道、木平台、木棚架、躺椅、跳台）、兩面網球場（綠色外圈、藍色場地、圍網）、
-       兒童戲水池（會噴水）、兩台小推車（熱狗堡、紀念品）、步道、長椅、路燈、樹。右格先是草地和小樹。
+       12-22 兩面網球場改成五人制足球場；兒童戲水池（會噴水）、兩台小推車（熱狗堡、紀念品）、步道、長椅、路燈、樹。右格先是草地和小樹。
    Lv2 木星棒球場（右格）：半開放圓頂球場：奶油色外牆＋拱窗、藍綠色環形屋頂（中間開口看得到球場）、
        藍色四層看台、內野紅土、外野條紋草皮、白線和壘包、休息區、背後的計分板、四座照明燈塔、
        正門（羅馬柱＋雨棚＋招牌＋屋頂上的大棒球放在短柱上）、門前球迷廣場（海報、市旗）。兩格共用單色地基。
@@ -132,7 +132,7 @@ function tennis(x,z){ const W=2.1, D=1.85, g=grp(x,.1,z);
   for(let i=1;i<4;i++) for(const s of [-1,1]) cyl(.014,.014,H+.02,CHAR,s*W/2,.04,-D/2+i*D/4,6,g);
   for(const s of [-1,1]) cyl(.014,.014,H*.45+.02,CHAR,s*W/2,.04,D/2,6,g);
   for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const lx=sx*(W/2+.0), lz=sz*(D/2-.25); cyl(.016,.02,1.0,CHAR,lx,.04,lz,8,g); rbox(.2,.03,.08,CHAR,lx-sx*.06,1.04,lz,.006,g); rbox(.17,.01,.06,mat('#ffffff',{emissive:new THREE.Color('#fff6dc'),emissiveIntensity:.7}),lx-sx*.06,1.035,lz,.003,g); } }
-/* 正面中間的粉紅樹拿掉（會擋住市長踢球），留矮花叢。12-22 樣張（家長：市長不會打網球，改成可以踢足球的地方；游泳池留著）：五人制小足球場。
+/* 正面中間的粉紅樹拿掉（會擋住市長踢球），留矮花叢。12-22 家長：市長不會打網球，改成可以踢足球的地方；游泳池留著（原本的 tennis() 留在上面備查）：五人制小足球場。
    W 沿 x（兩個球門在左右兩端）、D 沿 z；正面不放圍網，看得到市長踢球；後面和兩端是矮圍網 */
 const turfTex=canvasTex((g,s)=>{ const n=8; for(let i=0;i<n;i++){ g.fillStyle=i%2?'#7cc266':'#8bcf73'; g.fillRect(i*s/n,0,s/n+1,s); } const R=rnd(13); for(let i=0;i<1500;i++){ g.fillStyle=R()<.5?'rgba(40,110,40,.10)':'rgba(255,255,255,.08)'; g.fillRect(R()*s,R()*s,2,3); } },512);
 function pitchLines(W,D){ return canvasTex((g,s)=>{ g.clearRect(0,0,s,s); const X=v=>v/W*s, Z=v=>v/D*s, lw=.022, m=.09; g.fillStyle='#ffffff'; g.strokeStyle='#ffffff';
@@ -148,7 +148,7 @@ function goal(x,z,ry,w=.86,h=.5,d=.28){ const g=grp(x,.05,z,ry), c='#ffffff'; fo
 function soccer(x,z,W,D){ const g=grp(x,.1,z); rbox(W+.1,.04,D+.1,'#d6d4ce',0,0,0,.02,g);
   const tm=turfTex.clone(); tm.needsUpdate=true; const p=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:tm,roughness:.95})); p.rotation.x=-Math.PI/2; p.position.y=.052; p.receiveShadow=true; p.userData.noCheck=1; g.add(p);
   const l=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:pitchLines(W,D),transparent:true,roughness:.9})); l.rotation.x=-Math.PI/2; l.position.y=.058; l.receiveShadow=true; l.userData.noCheck=1; g.add(l);
-  const k=W<2.5?.78:1; goal(x-W/2+.09,z,Math.PI/2,.86*k,.5,.24*k); goal(x+W/2-.09,z,-Math.PI/2,.86*k,.5,.24*k); for(const q of ROOT.children.slice(-2)) q.position.y=.155;
+  goal(x-W/2+.09,z,Math.PI/2,.86,.5,.24); goal(x+W/2-.09,z,-Math.PI/2,.86,.5,.24); for(const q of ROOT.children.slice(-2)) q.position.y=.155;
   const H=.46, side=(len,px,pz,ry)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(len,H),fenceMat(len,H)); m.position.set(px,.04+H/2,pz); m.rotation.y=ry; g.add(m); const t=rbox(len,.02,.02,CHAR,0,0,0,.004,g); t.position.set(px,.04+H,pz); t.rotation.y=ry; };
   side(W,0,-D/2,0); for(const q of [-1,1]) side(D*.5,q*W/2,-D*.25,Math.PI/2); const n=Math.round(W/.5); for(let i=0;i<=n;i++) cyl(.014,.014,H+.02,CHAR,-W/2+i*W/n,.04,-D/2,6,g); for(const q of [-1,1]) cyl(.014,.014,H+.02,CHAR,q*W/2,.04,0,6,g);
   for(const [a,b,c] of [[-1,1,'#f08a3c'],[1,1,'#f08a3c'],[-1,-1,'#3d78bf'],[1,-1,'#3d78bf']]){ const fx=a*(W/2-.09), fz=b*(D/2-.09); cyl(.008,.008,.3,'#ffffff',fx,.05,fz,6,g); const f=add(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.3,0),new THREE.Vector3(-a*.11,.255,0),new THREE.Vector3(0,.21,0)]),mat(c,{side:THREE.DoubleSide})),g); f.geometry.computeVertexNormals(); f.position.set(fx,.05,fz); }
@@ -165,12 +165,10 @@ function stripPath(x0,x1,z,w=.5){ rbox(Math.abs(x1-x0),.03,w,'#f1eee8',(x0+x1)/2
 function park(lv){ const x=CA;
   pad(x);
   proPool(x-.1,-1.75);
-  const SMALL=globalThis.__pitchSmall;   /* 樣張比較用：1＝原本網球場大小 */
-  if(SMALL) soccer(x-.15,1.5,2.1,1.85); else soccer(x,1.62,3.5,2.15);
+  soccer(x,1.62,3.5,2.15);                                                          // 12-22 家長選 B（加寬）
   if(lv===1) stripPath(x-1.9,x+3.25,.05,.5);                                       // 一條直步道；Lv2 穿過中間的路，接到棒球場正門（家長 11-27 12:29）
-  rbox(.52,.03,lv===1?.48:.38,'#f1eee8',x-.15,.11,lv===1?.54:.589,.01).castShadow=false;                    // 往網球場入口
-  if(SMALL){ lawn(x-2.45,.95,.8,1.5,.25); lawn(x+2.3,1.15,.85,1.3,.25); } else for(const q of [-1,1]) lawn(x+q*2.42,.95,.72,1.3,.25); lawn(x,3.12,.9,.62,.25);
-  for(const [dx,dz,k,kind,tint] of [[-2.45,.7,.9,'p12'],[SMALL?2.3:2.45,.8,.9,'city','pink'],[-2.35,-1.15,.85,'p04'],[2.4,-1.2,.85,'p06']]) cityTree(x+dx,dz,{k,kind,tint});
+  for(const q of [-1,1]) lawn(x+q*2.42,.95,.72,1.3,.25); lawn(x,3.12,.9,.62,.25);
+  for(const [dx,dz,k,kind,tint] of [[-2.45,.7,.9,'p12'],[2.45,.8,.9,'city','pink'],[-2.35,-1.15,.85,'p04'],[2.4,-1.2,.85,'p06']]) cityTree(x+dx,dz,{k,kind,tint});
   for(const [dx,dz] of [[-2.55,1.5],[-2.2,1.6],[2.1,1.65],[2.6,1.45],[-.35,3.05],[.35,3.1]]) cuteBush(x+dx,dz,.75,.115);
   for(const dx of [-1.7,-.6,.6,1.7]) bollard(x+dx,.42);
 }
