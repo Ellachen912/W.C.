@@ -133,7 +133,7 @@ function tennis(x,z){ const W=2.1, D=1.85, g=grp(x,.1,z);
   for(const s of [-1,1]) cyl(.014,.014,H*.45+.02,CHAR,s*W/2,.04,D/2,6,g);
   for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const lx=sx*(W/2+.0), lz=sz*(D/2-.25); cyl(.016,.02,1.0,CHAR,lx,.04,lz,8,g); rbox(.2,.03,.08,CHAR,lx-sx*.06,1.04,lz,.006,g); rbox(.17,.01,.06,mat('#ffffff',{emissive:new THREE.Color('#fff6dc'),emissiveIntensity:.7}),lx-sx*.06,1.035,lz,.003,g); } }
 /* 正面中間的粉紅樹拿掉（會擋住市長踢球），留矮花叢。12-22 家長：市長不會打網球，改成可以踢足球的地方；游泳池留著（原本的 tennis() 留在上面備查）：五人制小足球場。
-   W 沿 x（兩個球門在左右兩端）、D 沿 z；正面不放圍網，看得到市長踢球；後面和兩端是矮圍網 */
+   W 沿 x（兩個球門在左右兩端）、D 沿 z；四面都不放圍網（12-22 家長：要開放的感覺） */
 const turfTex=canvasTex((g,s)=>{ const n=8; for(let i=0;i<n;i++){ g.fillStyle=i%2?'#7cc266':'#8bcf73'; g.fillRect(i*s/n,0,s/n+1,s); } const R=rnd(13); for(let i=0;i<1500;i++){ g.fillStyle=R()<.5?'rgba(40,110,40,.10)':'rgba(255,255,255,.08)'; g.fillRect(R()*s,R()*s,2,3); } },512);
 function pitchLines(W,D){ return canvasTex((g,s)=>{ g.clearRect(0,0,s,s); const X=v=>v/W*s, Z=v=>v/D*s, lw=.022, m=.09; g.fillStyle='#ffffff'; g.strokeStyle='#ffffff';
   const box=(x0,z0,x1,z1)=>{ g.fillRect(X(x0),Z(z0),X(x1-x0),Z(lw)); g.fillRect(X(x0),Z(z1-lw),X(x1-x0),Z(lw)); g.fillRect(X(x0),Z(z0),X(lw),Z(z1-z0)); g.fillRect(X(x1-lw),Z(z0),X(lw),Z(z1-z0)); };
@@ -149,10 +149,9 @@ function soccer(x,z,W,D){ const g=grp(x,.1,z); rbox(W+.1,.04,D+.1,'#d6d4ce',0,0,
   const tm=turfTex.clone(); tm.needsUpdate=true; const p=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:tm,roughness:.95})); p.rotation.x=-Math.PI/2; p.position.y=.052; p.receiveShadow=true; p.userData.noCheck=1; g.add(p);
   const l=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:pitchLines(W,D),transparent:true,roughness:.9})); l.rotation.x=-Math.PI/2; l.position.y=.058; l.receiveShadow=true; l.userData.noCheck=1; g.add(l);
   goal(x-W/2+.09,z,Math.PI/2,1.0,.54,.24); goal(x+W/2-.09,z,-Math.PI/2,1.0,.54,.24); for(const q of ROOT.children.slice(-2)) q.position.y=.155;
-  const H=.46, side=(len,px,pz,ry)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(len,H),fenceMat(len,H)); m.position.set(px,.04+H/2,pz); m.rotation.y=ry; g.add(m); const t=rbox(len,.02,.02,CHAR,0,0,0,.004,g); t.position.set(px,.04+H,pz); t.rotation.y=ry; };
-  side(W,0,-D/2,0); for(const q of [-1,1]) side(D*.5,q*W/2,-D*.25,Math.PI/2); const n=Math.round(W/.5); for(let i=0;i<=n;i++) cyl(.014,.014,H+.02,CHAR,-W/2+i*W/n,.04,-D/2,6,g); for(const q of [-1,1]) cyl(.014,.014,H+.02,CHAR,q*W/2,.04,0,6,g);
+  // 12-22 家長：黑色圍網看起來不開放 → 全部拿掉，四面都是開的
   for(const [a,b,c] of [[-1,1,'#f08a3c'],[1,1,'#f08a3c'],[-1,-1,'#3d78bf'],[1,-1,'#3d78bf']]){ const fx=a*(W/2-.09), fz=b*(D/2-.09); cyl(.008,.008,.3,'#ffffff',fx,.05,fz,6,g); const f=add(new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,.3,0),new THREE.Vector3(-a*.11,.255,0),new THREE.Vector3(0,.21,0)]),mat(c,{side:THREE.DoubleSide})),g); f.geometry.computeVertexNormals(); f.position.set(fx,.05,fz); }
-  { const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.2),signM('木星足球場','#2f7d4a')); m.position.set(0,.34,-D/2+.02); g.add(m); }
+  { const m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.2),signM('木星足球場','#2f7d4a')); m.position.set(-1.1,.30,-D/2-.08); g.add(m); rbox(.86,.25,.03,'#ffffff',-1.1,.175,-D/2-.105,.012,g); for(const q of [-1,1]) rbox(.035,.16,.035,'#ffffff',-1.1+q*.33,.03,-D/2-.105,.006,g); }   // 名牌自己站在場邊左後方，不擋泳池樓梯
   for(const q of [-1,1]){ const lx=q*W/2, lz=-D/2; cyl(.018,.024,1.15,CHAR,lx,.04,lz,8,g); rbox(.24,.035,.1,CHAR,lx-q*.08,1.18,lz+.03,.006,g); rbox(.2,.012,.075,mat('#ffffff',{emissive:new THREE.Color('#fff6dc'),emissiveIntensity:.7}),lx-q*.08,1.172,lz+.04,.003,g); } }
 /* 柱狀樹（現代感，跟美術館一樣）、清水模長椅、地燈 */
 /* 可愛的樹（家長 11-27 11:27：柱狀樹太醜，要可愛的）：短短的圓樹幹＋三顆圓滾滾的光滑樹冠，有的開粉紅花、有的結橘色小果子 */
@@ -239,7 +238,7 @@ function rightLawn(){ const x=CB; pad(x); lawn(x,0,5.0,4.7,1.7); ROOT.remove(ROO
 
 function campusWalk(){
   stripPath(CA-1.9,1.42,.05,.70);
-  for(const x of [CA+.98,-1.78,-.82,.14]){
+  for(const x of [-1.78,-.82,.14]){   // 12-22 CA+.98 那組會壓到加大的足球場，拿掉
     for(const z of [-.68,.74]){
       rbox(.68,.10,.29,'#c4bba5',x,.10,z,.12);
       cuteBush(x-.17,z,.47,.18);
