@@ -16,7 +16,8 @@ import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
 import { seenKeys } from './vip_plan.js?v=plan60';
 import { createVisits } from './visit.js?v=roadYield1220';
-import { OUT, handStep, handSpot, innerSide, handTick, turnPace, waitPace, swapping, angle } from './hand-walk.js?v=hand1';   /* 12-22 走路牽手 */
+import { WALK_ADD, orient, stepsTo } from './road-net.js?v=road1';   /* 12-22 單行道 */
+import { OUT, handStep, handSpot, innerSide, handTick, turnPace, waitPace, swapping, angle } from './hand-walk.js?v=hand2';   /* 12-22 走路牽手 */
 import { residentRadius, yieldDecision } from './road-yield.js?v=roadYield1220';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
@@ -76,7 +77,7 @@ function zebraMesh(W,hexIds){ const N=W.nodes, gs=[], bar=new THREE.BoxGeometry(
   for(const h of new Set(hexIds)) for(const i of [4,5]){ const n=N[h.walk[i]], id=h.walk[i];
     for(const cr of n.j.cross){ if(cr.a!==id&&cr.b!==id) continue; cr.zebra=true;
       const A=N[cr.a], B=N[cr.b], len=Math.hypot(B.x-A.x,B.z-A.z), dx=(B.x-A.x)/len, dz=(B.z-A.z)/len, mx=(A.x+B.x)/2, mz=(A.z+B.z)/2;
-      for(let k=-3;k<=3;k++){ const g=bar.clone(); g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(-dz,dx)).setPosition(mx+dx*k*.2,ROAD_Y,mz+dz*k*.2)); gs.push(g); } } }
+      for(let k=-2;k<=2;k++){ const g=bar.clone(); g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(-dz,dx)).setPosition(mx+dx*k*.24,ROAD_Y,mz+dz*k*.24)); gs.push(g); } } }
   if(!gs.length) return null; const m=new THREE.Mesh(mergeGeometries(gs),L.mat('#efe9dc',{roughness:.95})); m.receiveShadow=true; return m; }
 
 /* 走在人行道上的人：anchor 是常待的地方（離太遠就往回走）；有斑馬線的路口比較常過馬路 */
@@ -127,10 +128,10 @@ class Walker{
     if(this.t>=1){ this.t=0; this.prev=this.a; this.a=this.b;
       if(!this.P.mayor&&!this.P.avery&&liveDist(N[this.a])>LIVE_R*2){ this.place(); return this.update(0,rain,pace,paired); }          // 離城市太遠（離開畫面外）就直接挪回有建築的那一區
       this.pick(); if(!this.edge||!this.edge.cross) if(Math.random()<.18) this.wait=1+Math.random()*2.5; return this.update(0,rain,pace,paired); }
-    const ux=dx/len, uz=dz/len, cross=this.edge&&this.edge.cross, side=cross||paired?0:.05;
+    const ux=dx/len, uz=dz/len, cross=this.edge&&this.edge.cross, side=cross||paired?0:.05, cy=cross&&this.t>.13&&this.t<.87?ROAD_Y:SW_Y;
     let px=A.x+dx*this.t-uz*side, pz=A.z+dz*this.t+ux*side;
     if(this.out&&!cross&&A.hex){ const ox=px-A.hex.x, oz=pz-A.hex.z, l=Math.hypot(ox,oz)||1; px+=ox/l*this.out; pz+=oz/l*this.out; }   // 往馬路那一側偏，離建築遠一點
-    if(paired){const d=Math.hypot(px-o.position.x,pz-o.position.z),f=d?Math.min(1,dt*pace/d):0;o.position.x+=(px-o.position.x)*f;o.position.z+=(pz-o.position.z)*f;o.position.y=cross?ROAD_Y:SW_Y;}else o.position.set(px,cross?ROAD_Y:SW_Y,pz);
+    if(paired){const d=Math.hypot(px-o.position.x,pz-o.position.z),f=d?Math.min(1,dt*pace/d):0;o.position.x+=(px-o.position.x)*f;o.position.z+=(pz-o.position.z)*f;o.position.y=cy;}else o.position.set(px,cy,pz);
     let yaw=Math.atan2(ux,uz); if((this.wave>0||this.hold>0)&&this.face) yaw=Math.atan2(this.face.x-o.position.x,this.face.z-o.position.z);
     let d=yaw-o.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); o.rotation.y+=paired?THREE.MathUtils.clamp(d,-dt*.5,dt*.5):d*Math.min(1,dt*8);
     if(paired)return;
@@ -143,25 +144,31 @@ class Walker{
 /* ---------- 走路／開車的東西 ---------- */
 class Mover{
   constructor(obj,nodes,{speed=.5,side=.32,allow=null,kind='walk',p=null}={}){ Object.assign(this,{obj,nodes,speed,side,allow,kind,p});
-    const all=nodes.map((n,i)=>i).filter(i=>nodes[i].nb.size);
+    const all=nodes.map((n,i)=>i).filter(i=>kind==='car'?nodes[i].out.length:nodes[i].nb.size);
     let ok=all.filter(i=>this.okNode(i));                                           // 先找「有建築的區域＋自己的範圍」
     if(!ok.length) ok=all.filter(i=>!this.allow||this.allow(nodes[i]));             // 沒有就放寬成只看自己的範圍
     if(!ok.length) ok=all;                                                          // 再沒有就隨便一個（不然 this.a 會是 undefined）
     this.a=ok[Math.floor(Math.random()*ok.length)]; this.prev=-1; this.pick(); this.t=Math.random(); this.ph=Math.random()*9; this.wait=0; }
   okNode(i){ return (!this.allow||this.allow(this.nodes[i]))&&nearLive(this.nodes[i]); }
-  pick(){ const me=this.nodes[this.a]; if(!me){ this.a=0; this.b=0; return; } const nb=[...me.nb]; if(!nb.length){ this.b=this.a; return; }
+  /* 12-22 單行道：只能照箭頭方向開。先留在有建築的那一區；出去了就走最近的路繞回來 */
+  pickOneWay(){ const out=this.nodes[this.a]?.out||[]; if(!out.length){ this.b=this.a; return; }
+    const inside=out.filter(i=>this.okNode(i)); let c=inside;
+    if(!inside.length){ const d=stepsTo(this.nodes,i=>this.okNode(i)), m=Math.min(...out.map(i=>d[i])); c=out.filter(i=>d[i]===m); }
+    this.b=c[Math.floor(Math.random()*c.length)]; }
+  pick(){ if(this.kind==='car') return this.pickOneWay(); const me=this.nodes[this.a]; if(!me){ this.a=0; this.b=0; return; } const nb=[...me.nb]; if(!nb.length){ this.b=this.a; return; }
     let c; const inside=nb.filter(i=>this.okNode(i));                              // okNode 已經包含「在有建築的那一區」
     if(inside.length){ const c2=inside.filter(i=>i!==this.prev); c=c2.length?c2:inside; }
     else { let m=nb[0], md=1e9; for(const i of nb){ const d=liveDist(this.nodes[i]); if(d<md){ md=d; m=i; } } c=[m]; }
     this.b=c[Math.floor(Math.random()*c.length)]; }
   update(dt){ const A=this.nodes[this.a], B=this.nodes[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1;
     /* 12-19 21:17 家長：車子遇到人會停，等人過了再走。block 回傳 true＝前面馬路上有人 → 慢慢煞車停住；沒人了再慢慢開 */
-    this.ux=dx/len; this.uz=dz/len; if(this.sideT!=null) this.side+=(this.sideT-this.side)*Math.min(1,dt*3);
+    this.ux=dx/len; this.uz=dz/len;
     if(this.block){ let stop=this.block(this,A,B,dx/len,dz/len); this.held=stop?(this.held||0)+dt:0; if(this.held>12) stop=false;   /* 保險：等超過 12 秒就慢慢開走，不會卡死 */
       const want=stop?0:1, g=this.go??1; this.go=g+(want-g)*Math.min(1,dt*(want?1.2:7)); if(this.go<.02&&!want) this.go=0; }
     if(this.wait>0){ this.wait-=dt; } else this.t+=dt*this.speed*(this.go??1)/len;
+    if(this.a===this.b&&this.kind==='car'){ this.pick(); if(this.a===this.b){ this.t=0; return; } }
     if(this.t>=1){ this.t-=1; this.prev=this.a; this.a=this.b;
-      if(liveDist(this.nodes[this.a])>LIVE_R*2){ const ok=this.nodes.map((n,i)=>i).filter(i=>this.okNode(i)&&this.nodes[i].nb.size); if(ok.length){ this.a=ok[Math.floor(Math.random()*ok.length)]; this.prev=-1; } }   // 開太遠就挪回城市
+      if(this.kind!=='car'&&liveDist(this.nodes[this.a])>LIVE_R*2){ const ok=this.nodes.map((n,i)=>i).filter(i=>this.okNode(i)&&this.nodes[i].nb.size); if(ok.length){ this.a=ok[Math.floor(Math.random()*ok.length)]; this.prev=-1; } }   // 開太遠就挪回城市
       this.pick(); if(this.kind==='walk'&&Math.random()<.25) this.wait=1+Math.random()*2; return this.update(0); }
     const ux=dx/len, uz=dz/len, x=A.x+dx*this.t+uz*-this.side, z=A.z+dz*this.t-ux*-this.side;
     this.obj.position.set(x,0,z); const yaw=Math.atan2(ux,uz); let d=yaw-this.obj.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); this.obj.rotation.y+=d*Math.min(1,dt*8);
@@ -201,8 +208,8 @@ const AVERY_MORE=['我最喜歡跟市長一起出門！','你看！這是我們�
 export function initLife(ctx){
   const { scene, hexes, R, riverX, camera, sun, hemi, sea, fog, UI, curB, TM, tagsEl } = ctx;
   const nodes=buildRoads(hexes,R,riverX), root=new THREE.Group(); scene.add(root);
+  orient(nodes,hexes,Math.sqrt(3)*HEXR);
   const movers=[], people=[]; let mayor=null, avery=null, ready=false;
-  let pairOut=false;   // 市長和 Avery 正並肩走在人行道上（12-22）
   const WALK=buildWalks(hexes,R,riverX), walkers=[];
   WALK.orig=WALK.nodes.map(n=>n.nb.slice());   // 12-03：機場取消馬路時要能還原
   /* 12-03 繞過機場的人行道（碼頭 ↔ 城市）：跟橋一樣的淺色窄路；蓋了機場才顯示（syncAirportStreets 控制） */
@@ -309,6 +316,20 @@ export function initLife(ctx){
     for(const w of walkers){ if(w.vis||w.a==null) continue; const A=WALK.nodes[w.a]; if(!A.nb.length||(w.a!==w.b&&!A.nb.some(e=>e.to===w.b))) w.place(); }   // 蓋機場時剛好走在被拿掉的人行道上的人：挪到別的地方，不要穿過機場
     for(const mover of movers){ if(nodes[mover.a].nb.has(mover.b)) continue; if(mover.t>.5) mover.a=mover.b; mover.prev=-1; mover.t=0; mover.pick();
       if(!nodes[mover.a].nb.size){ const ok=nodes.map((n,i)=>i).filter(i=>nodes[i].nb.size&&mover.okNode(i)); if(ok.length){ mover.a=ok[Math.floor(Math.random()*ok.length)]; mover.t=0; mover.pick(); } } } }   // 路被拿掉時車子正好在那個路口：挪到別的路口（不然會停在機場跑道上不動）
+  /* 12-22 單行道：蓋了機場或兩格的大建築、馬路有變的時候，重新排方向、重畫箭頭 */
+  let oneVer, oneKey='', arrowM=null;
+  function syncOneWay(){ const v=ver(); if(oneVer===v) return; oneVer=v;
+    const k=streetEdges.map(e=>nodes[e.a].nb.has(e.b)?1:0).join(''); if(k===oneKey) return; oneKey=k;
+    const net=orient(nodes,hexes,Math.sqrt(3)*HEXR); if(!net.ok) console.warn('單行道有路開不到',net);
+    for(const m of movers){ if(m.kind!=='car') continue; const A=nodes[m.a]; if(A.out.includes(m.b)) continue;
+      if(nodes[m.b]?.out.includes(m.a)&&m.a!==m.b){ const a=m.a; m.a=m.b; m.b=a; m.t=1-m.t; continue; }
+      if(!A.out.length){ const ok=nodes.map((n,i)=>i).filter(i=>nodes[i].out.length&&m.okNode(i)), any=ok.length?ok:nodes.map((n,i)=>i).filter(i=>nodes[i].out.length); if(any.length) m.a=any[Math.floor(Math.random()*any.length)]; }
+      m.t=0; m.pick(); }
+    if(arrowM){ root.remove(arrowM); arrowM.geometry.dispose(); arrowM=null; }
+    const sh=new THREE.Shape([[-.035,-.32],[.035,-.32],[.035,.06],[.13,.06],[0,.3],[-.13,.06],[-.035,.06]].map(p=>new THREE.Vector2(p[0],p[1]))), base=new THREE.ShapeGeometry(sh); base.rotateX(-Math.PI/2);   // 箭頭平貼在路面上，朝 -z
+    const gs=[]; for(const [a,b] of net.flow){ const A=nodes[a], B=nodes[b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz);
+      for(const s of [-1.25,0,1.25]){ const g=base.clone(), t=.5+s/len; g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(-dx,-dz)).setPosition(A.x+dx*t,.036,A.z+dz*t)); gs.push(g); } }
+    if(gs.length){ arrowM=new THREE.Mesh(mergeGeometries(gs),L.mat('#f7f7f2',{roughness:.95})); arrowM.receiveShadow=true; root.add(arrowM); } base.dispose(); }
   let campusC=[]; const campusShut=(x,z)=>campusC.some(([cx,cz])=>Math.hypot(cx-x,cz-z)<.08);
   const nearType=t=>n=>[...n.hex].some(k=>k===t);
   /* 載入 */
@@ -318,14 +339,12 @@ export function initLife(ctx){
       'models/car3/delivery.glb','models/car3/garbage-truck.glb','models/car3/tractor.glb','models/car3/ambulance.glb'].map(p=>glb(p).catch(e=>{ console.warn(p,e); return null; })));
     // 車：一般車沿路開（靠右）；工作車有自己的範圍
     /* 12-19 21:17 家長：車子遇到人會停、等人過了再走。
-       「有人擋路」＝有人站在馬路上（離馬路中線 .75 以內；人行道在 .93 外面，走人行道的人不算），而且在車頭前面 1.2 以內、左右 .85 以內。
-       馬路寬 1.6（建築格子中間的空隙），車子靠一邊開（離中線 .4）。 */
-    const carBlock=(m,A,B,ux,uz)=>{ const c=m.obj.position, len=Math.hypot(B.x-A.x,B.z-A.z); m.sideT=.4;
-      /* 12-22 走路牽手：市長走在外側、靠近馬路邊，車子經過時往路中間靠一點（.4→.2），不用停 */
-      if(pairOut&&mayor){ const q=mayor.P.obj.position, rx=q.x-c.x, rz=q.z-c.z, al=rx*ux+rz*uz; if(al>-1&&al<2.2&&Math.abs(rx*uz-rz*ux)<.7) m.sideT=.2; }
+       「有人擋路」＝有人站在馬路上（離馬路中線 .6 以內；12-22 人行道加寬後從 .65 開始，走人行道的人不算），而且在車頭前面 1.2 以內、左右 .85 以內。
+       12-22 單行道：車道寬 1.3，車子開在正中間。 */
+    const carBlock=(m,A,B,ux,uz)=>{ const c=m.obj.position, len=Math.hypot(B.x-A.x,B.z-A.z);
       for(const w of walkers){ const o=w.P&&w.P.obj; if(!o||!o.visible||o.parent!==root) continue; const p=o.position;
         const rx=p.x-c.x, rz=p.z-c.z, ahead=rx*ux+rz*uz, side=Math.abs(rx*uz-rz*ux); if(ahead<.25||ahead>1.2||side>.85) continue;
-        const ax=p.x-A.x, az=p.z-A.z, along=ax*ux+az*uz, off=Math.abs(ax*uz-az*ux); if(w===mayor&&pairOut&&off>.62) continue; if(off<.75&&along>-.9&&along<len+.9) return true; }
+        const ax=p.x-A.x, az=p.z-A.z, along=ax*ux+az*uz, off=Math.abs(ax*uz-az*ux); if(off<.6&&along>-.9&&along<len+.9) return true; }
       /* 12-19 21:39 家長：車子和車子也不要疊在一起。
          同方向、同車道：前面那台車太近（車頭前 1.3 以內）就停下來排隊，前車走了再跟上。
          路口橫向或對向：對方的車身就擋在我車頭前面（.9 以內、左右 .45 以內）就讓它先過；兩台互相擋到時，排在清單後面的那台讓。 */
@@ -337,7 +356,7 @@ export function initLife(ctx){
     const car=(gl,len,opt={})=>{ if(!gl) return; const o=gl.scene.clone(true); o.traverse(m=>{ if(m.isMesh){ m.castShadow=false; if(opt.soft){ m.material=m.material.clone(); m.material.color.lerp(new THREE.Color('#ffffff'),.12); } } });
       const w=new THREE.Group(), inner=new THREE.Group(); inner.add(o); w.add(inner); const b=new THREE.Box3().setFromObject(o), s=b.getSize(new THREE.Vector3()), k=len/Math.max(s.x,s.z);
       inner.scale.setScalar(k); inner.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k); if(s.x>s.z) inner.rotation.y=opt.yaw||Math.PI/2; else inner.rotation.y=opt.yaw0||0;
-      root.add(w); const m=new Mover(w,nodes,{speed:opt.speed||1.4,side:.4,kind:'car',allow:opt.allow});   /* 雙向道：車子靠一邊的車道開 */ m.need=opt.need; m.block=carBlock; movers.push(m); return m; };
+      root.add(w); const m=new Mover(w,nodes,{speed:opt.speed||1.4,side:0,kind:'car',allow:opt.allow});   /* 單行道：車子開在車道正中間 */ m.need=opt.need; m.block=carBlock; movers.push(m); return m; };
     for(const [c,sp] of [[C1,1.5],[C2,1.3],[C3,1.4],[C4,1.6],]) car(c,.95,{speed:sp});
     car(C5,.95,{speed:1.5,need:'police'});   // 警車：有警察局才出現
     car(KD,1.0,{speed:1.2,soft:1,need:'market'}); car(KG,1.05,{speed:.9,soft:1,need:'trash'}); car(KT,.8,{speed:.6,soft:1,allow:nearType('farm'),need:'garden'}); // 拖拉機：有菜園才出現；垃圾車要垃圾處理中心、救護車要醫院、送貨車要市場
@@ -680,7 +699,6 @@ export function initLife(ctx){
   function holdHands(dt,raining){
     if(!mayor||!avery) return; const M=mayor.P,A=avery.P,mv=mayor.vis,av=avery.vis,rp=VIS.roadPair?.();
     const walking=!VISIT&&M.obj.visible&&A.obj.visible&&!raining&&!mayor.soc&&!avery.soc&&!(mayor.cheer>0)&&!(avery.cheer>0)&&(!mv||mv.phase==='go'||mv.phase==='out')&&(!av||av.phase==='go'||av.phase==='out');
-    pairOut=walking&&!!(rp||handWalk&&!mv&&!av);
     if(!walking){HOLD.w=0;handTick(HOLD,M,A,0,{near:false});return;}
     let near=false,side=HOLD.side;
     if(rp){side=rp.side;near=rp.d<(HOLD.w>0?.1:.03);} else if(handWalk&&!mv&&!av){side=handWalk.side;near=handWalk.joined;}
@@ -794,7 +812,7 @@ export function initLife(ctx){
     { const tg=ctx.target&&ctx.target(), far=!!tg&&camera.position.distanceTo(tg)>60;   // 看全城時居民影子先不畫
       if(far!==farView){ farView=far; } }
     // 車和人：工作車沒有對應建築時不出現
-    syncLive(); syncCampusStreets(); syncAirportStreets(); syncZebra(); syncPeople(dt); const raining=W.kind==='rain';
+    syncLive(); syncCampusStreets(); syncAirportStreets(); syncOneWay(); syncZebra(); syncPeople(dt); const raining=W.kind==='rain';
     VIS.update(dt); VIS.social(dt,raining,farView); VIS.faceTick(dt); VIS.refresh(ver());
     lanternRequestTick(); vipBedtime(dt); prepareHandWalk();
     VIS.afterReset();

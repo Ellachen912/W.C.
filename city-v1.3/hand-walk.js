@@ -1,8 +1,8 @@
 /* 市長和 Avery 走路牽手（家長 2026-12-22 確認分鏡）。散步（life.js）和從一棟走去另一棟（visit.js）共用這一份。
-   Avery 走在市長旁邊、只後面一點點（旁 .27、後 .08），兩隻手掌才碰得到；她走靠建築那一側，不會走到馬路上。
+   Avery 走在市長旁邊、只後面一點點（旁 .28、後 .08），兩隻手掌才碰得到；她走靠建築那一側，不會走到馬路上。
    人行道靠建築那邊有樹叢，所以兩人一起走時，Avery 走人行道中間（平常的路線），市長走在她外側（馬路那邊）。
    只管站位、步調和手的目標點；手臂長度固定（vip_common.js 的 holdHand）。 */
-export const HAND_SIDE=.27, HAND_BACK=.08, HAND_Y=.19, TURN=.5, OUT=.21;
+export const HAND_SIDE=.28, HAND_BACK=.08, HAND_Y=.19, TURN=.5, OUT=.22;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const local=(p,yaw,a)=>{const x=a.x-p.x,z=a.z-p.z,c=Math.cos(yaw),s=Math.sin(yaw);return {lat:x*c-z*s,fwd:x*s+z*c};};
