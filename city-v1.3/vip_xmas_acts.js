@@ -4,6 +4,7 @@
    ・兩個人共用同一個時鐘（以市長為準）。人走路用遊戲本來的走路；手、腿長度固定（poseHandV6、固定腿長），不會伸長。
    ・手的目標寫 [x,y,z] ＝自己身體的座標（跟著身體彎）；寫函式＝舞台座標（跟著道具）。 */
 import * as THREE from 'three';
+import { placeBody, legTo, ANK } from './vip_pose.js?v=x1';
 import { createSkirt } from './vip_skirt.js?v=x1';
 import { faceAt, playFx } from './vip_act_fx.js?v=x1';
 import { PLAZA } from './vip_xmas_plaza.js?v=x1';
@@ -14,12 +15,12 @@ const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b
 export const XMAS_SECONDS=40;
 export const XDEF={...PLAZA,...HALL,...YARD};
 export const XMAS_ACTS=new Set(Object.keys(XDEF));
-const SC={m:.56,a:.448};
+const SC={m:.56,a:.448}, DEEP=.145;   // DEEP：蹲下時身體往下多少（自己的比例）
 
 /* 走位：[從幾秒, 到幾秒, x, z, 面向]。走遠一點時先轉向要走的方向，到了再轉回來 */
 export function where(list,t){ let [x,z,yaw]=list[0], len=0, v=0;
   for(let i=1;i<list.length;i++){ const [t0,t1,X,Z,Y0]=list[i]; if(t<=t0) break; const Y=near(yaw,Y0), u=clamp((t-t0)/(t1-t0)), D=hypot(X-x,Z-z), far=D>.16&&!list[i][5], e=far?ease(.14,.90,u):ease(0,1,u);
-    let y=yaw+(Y-yaw)*e; if(far){ const go=near(yaw,Math.atan2(X-x,Z-z)), Yb=near(go,Y); y=u<.5?yaw+(go-yaw)*ease(0,.24,u):go+(Yb-go)*ease(.78,1,u); }
+    let y=yaw+(Y-yaw)*e; if(far){ const go=near(yaw,Math.atan2(X-x,Z-z)), Yb=near(go,Y); y=u<.5?yaw+(go-yaw)*ease(0,.42,u):go+(Yb-go)*ease(.52,1,u); }
     len+=D*e; if(u<1){ const e2=far?ease(.14,.90,u+.01):ease(0,1,u+.01); v=D*abs(e2-e)/(.01*(t1-t0)); }
     x+=(X-x)*e; z+=(Z-z)*e; yaw=u<1?y:Y; if(u<1) break; }
   return {x,z,yaw,len,v}; }
@@ -66,43 +67,55 @@ globalThis.__xshow=()=>({show,PP});
 export function installXmasActs(out,ctx){
   const {avery,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx, k=avery?'a':'m', s=SC[k];
   const A=PP[k]={out,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0]};
-  const base=out.anim; let skirt=null, lookP=null, lookW=0, baseY=0, from=null, extra=null;
-  /* 鏡頭意識（12-22 家長）：主鏡頭在正前方，頭最多轉到側面（CAM），不會把後腦勺對著鏡頭；要看後面的東西就用側臉帶過 */
-  function look(world,w,yMax=1.0,pMax=.55,facing=0,CAM=1.3){ if(!world||w<=.001) return; const par=head.parent; par.updateMatrixWorld(true); const l=par.worldToLocal(world.clone()).sub(head.position).sub(V(0,.1,0));
-    const f=near(0,facing), lo=-CAM-f, hi=CAM-f, yaw=clamp(clamp(Math.atan2(l.x,l.z),-yMax,yMax),Math.min(lo,yMax),Math.max(hi,-yMax)), pit=clamp(-Math.atan2(l.y,hypot(l.x,l.z)),-.62,pMax); head.rotation.x+=(pit-head.rotation.x)*w; head.rotation.y+=(yaw-head.rotation.y)*w; }
-  function stop(){ if(!A.on) return; A.on=null; A.snap=A.mix=null; A.was=undefined; skirt?.restore(); A.lift=0; if(!avery&&out.jupiter){ out.jupiter.jup.scale.setScalar(1); out.jupiter.orbit.root.visible=true; } out.obj.position.y=baseY; body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach(l=>l.rotation.set(0,0,0)); knees.forEach(q=>q.rotation.set(0,0,0)); ankles.forEach(q=>q.rotation.set(0,0,0)); rigs.forEach(r=>poseHand(r,null,0));
+  const base=out.anim; const legRest=legs.map(l=>l.position.clone()); let skirt=null, baseY=0, from=null, extra=null;
+  /* 12-22 家長：頭不能像一顆球直接掛在身體上轉。做法：
+     ① 先左右轉、再上下（YXZ），轉頭時低頭才不會變成歪頭；② 起步慢、停下來也慢（彈簧），不會突然甩；
+     ③ 上半身跟著轉一點（約 28%）、低頭抬頭時脖子跟著往前往後；④ 轉到一半時頭微微低一下，像真的在轉。
+     鏡頭意識：主鏡頭在正前方，頭最多轉到側面，不會把後腦勺對著鏡頭 */
+  const hr=head.position.clone(), HS={y:0,p:0,vy:0,vp:0}; let turnShare=0;
+  function lookTarget(world,yMax,facing,CAM){ if(!world) return [0,0]; const l=out.obj.worldToLocal(world.clone()).sub(V(0,(.60-.145*A.sq)*s,0)).applyAxisAngle(V(0,1,0),-A.tw||0);
+    const f=near(0,facing), y=clamp(clamp(Math.atan2(l.x,l.z),-yMax,yMax),min(-CAM-f,yMax),max(CAM-f,-yMax)), p=clamp(-Math.atan2(l.y,hypot(l.x,l.z))*.55,-.42,.19); return [y,p]; }
+  const spring=(k,v,to,w,dt)=>{ const n=max(1,Math.ceil(dt/.012)), h=dt/n; for(let i=0;i<n;i++){ HS[v]+=(w*w*(to-HS[k])-2*w*.92*HS[v])*h; HS[k]+=HS[v]*h; } };
+  function stop(){ if(!A.on) return; A.on=null; head.rotation.order='XYZ'; head.position.copy(hr); A.snap=A.mix=null; A.was=undefined; skirt?.restore(); A.lift=0; if(!avery&&out.jupiter){ out.jupiter.jup.scale.setScalar(1); out.jupiter.orbit.root.visible=true; } out.obj.position.y=baseY; body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach((l,i)=>{ l.rotation.set(0,0,0); l.position.copy(legRest[i]); }); knees.forEach(q=>q.rotation.set(0,0,0)); ankles.forEach(q=>q.rotation.set(0,0,0)); rigs.forEach(r=>poseHand(r,null,0));
     if(show){ show.def.actorEnd?.(k,A,show,K); show.users.delete(k); if(!show.users.size) close(); } }
   out.anim=(dt,st)=>{
     const act=!st.walk&&XMAS_ACTS.has(st.act)&&st.stage?st.act:null;
-    if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; lookP=null; lookW=0; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
+    if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; HS.y=HS.p=HS.vy=HS.vp=HS.ty=HS.tp=0; A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
     if(!act){ base(dt,st); return; }
     const mate=PP[avery?'m':'a']; A.el=avery&&mate?.on===act?mate.el:min(XMAS_SECONDS,A.el+dt); const t=A.el, H=show, d=H.def, S=H.S; H.t=t;
     const faces=d.face[k], face=faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), going=!sit&&q.v>.012&&win(d.squat?.[k],t)<.25;
     base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,ph:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     const o=out.obj, jump=win(d.jump?.[k],t)*.10+(d.hop?d.hop(k,t):0);
     if(!sit){ let p=S.localToWorld(V(q.x,0,q.z)), yaw=S.rotation.y+q.yaw; if(!from) from={p:o.position.clone(),yaw:o.rotation.y}; const b=ease(0,.45,t); p=from.p.clone().lerp(p,b); o.position.set(p.x,baseY+jump,p.z); o.rotation.y=from.yaw+(near(from.yaw,yaw)-from.yaw)*b+(d.spin?d.spin(k,t):0); A.lift=jump; }
-    /* 身體：蹲（跟小狗玩的蹲法）、前傾、側歪 */
-    const sq=win(d.squat?.[k],t), lean=win(d.lean?.[k],t), roll=win(d.tilt?.[k],t), twist=win(d.twist?.[k],t);
-    if(sit){ body.rotation.x+=lean; body.rotation.y+=twist; if(d.slide) out.obj.children[0].position.z=d.slide(k,t); legs.forEach(l=>{ l.rotation.x-=lean; l.rotation.y-=twist; }); }
-    else if(!going){ const a=.77*sq,a2=.78*sq,c0=V(0,.26,0), breath=.012*sin(t*1.9+(avery?1:0))*(1-sq); body.rotation.set(lean+.105*sq+breath*.5,twist,roll,'YXZ'); body.position.copy(c0).sub(c0.clone().applyQuaternion(body.quaternion)).add(V(0,-(.203-.12*cos(a)-.083*cos(a2)),-(.12*sin(a)-.083*sin(a2))));
-      const inv=body.quaternion.clone().invert(); legs.forEach((l,i)=>{ l.quaternion.copy(inv).multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),-a)); knees[i].rotation.set(a+a2,0,0); ankles[i].rotation.set(-a2+(d.toe?d.toe(k,t)*11:0),0,0); }); body.position.y+=d.toe?d.toe(k,t):0; }
-    else { body.rotation.x+=lean; }
-    head.rotation.set(0,0,0); o.updateMatrixWorld(true);
+    /* 眼睛看哪裡 → 頭和上半身要轉多少 */
+    o.updateMatrixWorld(true); let L=null; for(const [a,f] of d.look[k]) if(t>=a) L=f; else break;
+    const want=L==='mate'?H.front(avery?'m':'a',0,avery?.60:.62,.05):L==='cam'?H.front(k,0,.62,0).add(V(.12*sin(t*.5),0,1.2)):typeof L==='function'?L(t):L?V(...L):null;
+    const [ty,tp]=lookTarget(want&&S.localToWorld(want),sit?1.25:1.12,sit?0:o.rotation.y-S.rotation.y,sit?9:d.cam||1.3); { const g=1-Math.exp(-dt*11); HS.ty=(HS.ty||0)+(ty-(HS.ty||0))*g; HS.tp=(HS.tp||0)+(tp-(HS.tp||0))*g; } spring('y','vy',HS.ty,6.4,dt); spring('p','vp',HS.tp,6.6,dt); A.tw=.28*HS.y;
+    /* 身體：真的蹲、一點點前傾；手搆東西時重心移過去（腳不動） */
+    const sq=win(d.squat?.[k],t), lean0=win(d.lean?.[k],t), lean=d.bow?.(t)?lean0:clamp(lean0,-.14,d.leanMax||.15), roll=clamp(win(d.tilt?.[k],t)+.45*clamp(win(d.headTilt?.[k],t),-.12,.12),-.06,.06),   /* 歪頭時身體也跟著斜一點 */ twist=win(d.twist?.[k],t)+A.tw; A.sq=sq; { const g=1-Math.exp(-dt*7); /* 兩個人的頭不可以碰在一起：太近就不再往對方那邊移 */
+      const mp=mate?.on===act&&mate.head?mate.head.getWorldPosition(V()):null; if(mp&&!sit){ const hp=head.getWorldPosition(V()), dx=mp.x-hp.x, dz=mp.z-hp.z, dd=hypot(dx,dz); if(dd<.30){ const v=V(dx/dd,0,dz/dd).applyAxisAngle(V(0,1,0),-o.rotation.y), to=A.need[0]*v.x+A.need[1]*v.z, back=(.30-dd)*1.6; const cut=max(0,to)*min(1,(.30-dd)/.03)+(dd<.275?back:0); A.need[0]-=v.x*cut; A.need[1]-=v.z*cut; } }
+      for(const j of [0,1]) A.sh[j]+=(clamp(A.sh[j]*.985+A.need[j],-.075,.075)-A.sh[j])*g; }
+    if(sit){ body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.6; body.position.z+=A.sh[1]*.6; if(d.slide) out.obj.children[0].position.z=d.slide(k,t); legs.forEach(l=>{ l.rotation.x-=lean; l.rotation.y-=twist; }); }
+    else if(!going){   /* 12-22 家長：要真的蹲下來（屁股坐低、膝蓋彎起來往兩旁、背挺直），不是站著彎腰 */
+      const drop=DEEP*sq, breath=.012*sin(t*1.9+(avery?1:0))*(1-sq), step=sq>.3&&q.v>.012?1:0, ph=q.len*42, inv=placeBody(body,{lean:lean+.05*sq+breath*.5,yaw:twist,roll,drop:drop-.006*step*abs(sin(ph))+.5*(A.sh[0]**2+A.sh[1]**2)/.2*(1-sq),x:A.sh[0],z:-.040*sq+A.sh[1]});
+      for(const i of [0,1]){ const g=i?-1:1, up=step*max(0,sin(ph+(i?PI:0)))*.020; legTo(ctx,i,V(g*(.045+.036*sq)+0,ANK+up,.006*sq),{fwd:V(g*.62*sq,.25*sq,1),yaw:g*.42*sq,rest:legRest}); if(d.toe&&!sq) ankles[i].rotation.x+=d.toe(k,t)*11; } body.position.y+=d.toe?d.toe(k,t):0; }
+    else { body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.5; }
+    o.updateMatrixWorld(true);
     /* 開始走、停下來的那一刻：從上一格的姿勢接過去，手腳不會跳 */
-    if(going!==A.was&&A.snap){ A.mixT=t; A.mix=A.snap; } A.was=going; const mixW=A.mix&&!sit?1-ease(A.mixT,A.mixT+.34,t):0; const parts=[rigs[0].arm,rigs[1].arm,...legs,...knees,...ankles];
-    if(mixW>.001) parts.forEach((p,i)=>p.quaternion.slerp(A.mix[i],mixW)); A.snap=parts.map(p=>p.quaternion.clone());
+    if(going!==A.was&&A.snap){ A.mixT=t; A.mix=A.snap; } A.was=going; const mixW=A.mix&&!sit?1-ease(A.mixT,A.mixT+.34,t):0; const parts=[body,rigs[0].arm,rigs[1].arm,...legs,...knees,...ankles];
+    if(mixW>.001) { parts.forEach((p,i)=>p.quaternion.slerp(A.mix[i],mixW)); body.position.lerp(A.mix.bp,mixW); } A.snap=parts.map(p=>p.quaternion.clone()); A.snap.bp=body.position.clone();
     /* 手 */
     const toBody=f=>typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
-    for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); A.err[i]=0; if(!h.p||h.w<.001) continue; out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,V((i?-1:1)*.75,-1,-.25)):poseHand(rigs[i],h.p,h.w,true,V((i?-1:1)*.75,-1,-.25)); if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
+    A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); A.err[i]=0; if(!h.p||h.w<.001) continue; out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,V((i?-1:1)*.75,-1,-.25)):poseHand(rigs[i],h.p,h.w,true,V((i?-1:1)*.75,-1,-.25)); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
     if(skirt&&!sit){ if(going) skirt.restore(); else skirt.drape({body,legs,knees,sit:0,t}); }
     o.updateMatrixWorld(true);
-    /* 眼睛看哪裡 */
-    let L=null; for(const [a,f] of d.look[k]) if(t>=a) L=f; else break;
-    const want=L==='mate'?H.front(avery?'m':'a',0,avery?.78:.70,.05):L==='cam'?H.front(k,0,.8,0).add(V(.15*sin(t*.5),.05,1.2)):typeof L==='function'?L(t):L?V(...L):null;
-    lookW+=((want?1:0)-lookW)*(1-Math.exp(-dt*7)); if(want){ const w=S.localToWorld(want); lookP=lookP?lookP.lerp(w,1-Math.exp(-dt*6)):w; } look(lookP,lookW,1.0,.55,sit?0:o.rotation.y+twist-S.rotation.y,sit?9:d.cam||1.3);
     let raw='normal'; for(const [a,f] of faces) if(t>=a) raw=f; else break;
-    head.rotation.x+=(raw==='talk'?.045*sin(t*5.2):0)+win(d.nod?.[k],t); head.rotation.z+=roll*.6+(raw==='laugh'?.035*sin(t*9):0)+win(d.headTilt?.[k],t); if(raw==='laugh') head.rotation.x-=.07;
-    d.actor?.(k,t,A,H,K); playFx(out,d.fx[k],t);
+    const bq=body.rotation; head.rotation.set(HS.p-bq.x,HS.y-bq.y*0-A.tw,-bq.z*.7); head.rotation.x-=.035*min(1,abs(HS.vy)/2.2)*-1; head.position.copy(hr).add(V(.010*sin(HS.y),-.006*min(1,abs(HS.vy)/2.5),.016*HS.p));
+    head.rotation.x+=(raw==='talk'?.045*sin(t*5.2):0)+win(d.nod?.[k],t); head.rotation.z+=clamp((raw==='laugh'?.03*sin(t*9):0)+win(d.headTilt?.[k],t)*.7,-.09,.09); if(raw==='laugh') head.rotation.x-=.07;
+    d.actor?.(k,t,A,H,K);
+    /* 12-22 家長：頭不可以太低，要平視、互相對看（和測試頁一樣）。身體往前彎時頭要抬起來補回去；低頭最多 12 度，只有鞠躬例外 */
+    { const bl=body.rotation.x, max0=d.bow?.(t)?1:(raw==='laugh'?.06:.21), wp=clamp(head.rotation.x+bl,-.42,max0); head.rotation.x=max(-1.05,wp-bl); }
+    playFx(out,d.fx[k],t);
     o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
     if(!avery&&out.jupiter&&!sit){ const z=1-ease(0,.5,t); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;
