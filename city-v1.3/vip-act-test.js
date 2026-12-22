@@ -143,7 +143,7 @@ function step(dt){
     const dz=M.obj.position.z-prev;cam.position.z+=dz;ctl.target.z+=dz;
   }else if(run&&cur.funny!==undefined){
     for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
-  } else if(cur.sym){ const k=cur.sym, u=t%((NEW_LEN[k]||1.9)+.5), trio=k==='flower'||k==='snow'||NEW_SYMBOLS.some(q=>q.k===k); for(const P of [M,A]){ P.anim(dt,{walk:false,ph:t,face:k==='startle'||k==='ask'?'normal':k==='laugh'||k==='exclaim'?'laugh':'smile'}); if(['startle','exclaim','idea'].includes(k)) P.playReaction(k,u,[0,1]); else P.reaction(k,u,trio?3:false); } }
+  } else if(cur.sym){ const k=cur.sym, u=t%((NEW_LEN[k]||1.9)+.5), trio=k==='flower'||k==='snow'||NEW_SYMBOLS.some(q=>q.k===k); for(const P of [M,A]){ P.anim(dt,{walk:false,ph:t,face:k==='startle'||k==='ask'?'normal':k==='laugh'||k==='exclaim'?'laugh':'smile'}); if(['startle','exclaim','idea','ask'].includes(k)) P.playReaction(k,u,[0,1]); else P.reaction(k,u,trio?3:false); } }
   else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='pool'){ M.anim(dt,{walk:false,ph:t,act:'look',look:{x:A.obj.position.x,z:A.obj.position.z}}); A.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }

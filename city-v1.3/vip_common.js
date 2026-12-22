@@ -664,6 +664,10 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       rigs.forEach((r,i)=>{ if(shrugOffsets.has(i))return; const lift=w*(.010+.010*Math.sin(Math.PI*Math.min(1,age/.36))); r.arm.position.y+=lift; shrugOffsets.set(i,lift); });
       return;
     }
+    if(kind==='ask'){   // 12-23 07:56 咦？：問號忽然蹦出來，頭同時歪一下；手和腳不動
+      if(age<0||age>1.5)return; showFx('ask',age);
+      const w=smooth(clamp(age/.14,0,1))*smooth(clamp((1.5-age)/.30,0,1)); head.rotation.z+=(avery?-1:1)*.13*w; head.rotation.x-=.05*w; return;
+    }
     /* 12-22 家長改：靈光乍現＝拳頭往下敲在攤平的手心上；驚嘆＝雙手往兩旁打開「哇！」，輕輕踮腳 */
     const idea=kind==='idea', end=idea?2.05:1.30;
     if(age<0||age>end)return;

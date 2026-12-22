@@ -7,5 +7,5 @@ const LEN={startle:1.2,exclaim:1.3,idea:2.05,laugh:1.22,flower:1.46,snow:1.46,st
 export function faceAt(list,t){ let f='normal'; for(const [a,v] of list) if(t>=a) f=v; else break;
   return f==='talk'?talkFace(t):f; }
 export function playFx(out,list,t){ for(const [a,kind,free,n] of list){ const u=t-a; if(u<0||u>=(LEN[kind]||1.2)) continue;
-    if(kind==='startle'||kind==='exclaim'||kind==='idea') out.playReaction(kind,u,free||[]); else out.reaction(kind,u,n||false); return; } }
+    if(kind==='startle'||kind==='exclaim'||kind==='idea'||kind==='ask') out.playReaction(kind,u,free||[]); else out.reaction(kind,u,n||false); return; } }
 export const fxTables={};   // 檢查用：動作代號 → 符號表
