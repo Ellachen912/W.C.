@@ -45,7 +45,7 @@ SEASONAL.xmas = (group, base) => {
     decay: .85,
   });
 
-  kit('models/civic/plaza-christmas2.glb?v=cute1', 0, 0, {
+  kit('models/civic/plaza-christmas2.glb?v=lowpot2', 0, 0, {
     parent: group,
     then: model => {
       // 保留 Blender 對齊的廣場原點和高度。
