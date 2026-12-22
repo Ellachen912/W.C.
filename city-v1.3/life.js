@@ -16,7 +16,8 @@ import { hallChristmasActive } from './festival_hall_xmas.js?v=7train';
 import { activeFestival } from './festival.js?v=1ef';
 import { seenKeys } from './vip_plan.js?v=plan60';
 import { createVisits } from './visit.js?v=roadYield1220';
-import { diagonalTarget, residentRadius, yieldDecision } from './road-yield.js?v=roadYield1220';   /* 11-27 A-0：人物進建築 */
+import { OUT, handStep, handSpot, innerSide, handTick, turnPace, waitPace, swapping, angle } from './hand-walk.js?v=hand1';   /* 12-22 走路牽手 */
+import { residentRadius, yieldDecision } from './road-yield.js?v=roadYield1220';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 
 const loader=new GLTFLoader();
@@ -126,7 +127,7 @@ class Walker{
     if(this.t>=1){ this.t=0; this.prev=this.a; this.a=this.b;
       if(!this.P.mayor&&!this.P.avery&&liveDist(N[this.a])>LIVE_R*2){ this.place(); return this.update(0,rain,pace,paired); }          // 離城市太遠（離開畫面外）就直接挪回有建築的那一區
       this.pick(); if(!this.edge||!this.edge.cross) if(Math.random()<.18) this.wait=1+Math.random()*2.5; return this.update(0,rain,pace,paired); }
-    const ux=dx/len, uz=dz/len, cross=this.edge&&this.edge.cross, side=cross?0:.05;
+    const ux=dx/len, uz=dz/len, cross=this.edge&&this.edge.cross, side=cross||paired?0:.05;
     let px=A.x+dx*this.t-uz*side, pz=A.z+dz*this.t+ux*side;
     if(this.out&&!cross&&A.hex){ const ox=px-A.hex.x, oz=pz-A.hex.z, l=Math.hypot(ox,oz)||1; px+=ox/l*this.out; pz+=oz/l*this.out; }   // 往馬路那一側偏，離建築遠一點
     if(paired){const d=Math.hypot(px-o.position.x,pz-o.position.z),f=d?Math.min(1,dt*pace/d):0;o.position.x+=(px-o.position.x)*f;o.position.z+=(pz-o.position.z)*f;o.position.y=cross?ROAD_Y:SW_Y;}else o.position.set(px,cross?ROAD_Y:SW_Y,pz);
@@ -155,7 +156,7 @@ class Mover{
     this.b=c[Math.floor(Math.random()*c.length)]; }
   update(dt){ const A=this.nodes[this.a], B=this.nodes[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1;
     /* 12-19 21:17 家長：車子遇到人會停，等人過了再走。block 回傳 true＝前面馬路上有人 → 慢慢煞車停住；沒人了再慢慢開 */
-    this.ux=dx/len; this.uz=dz/len;
+    this.ux=dx/len; this.uz=dz/len; if(this.sideT!=null) this.side+=(this.sideT-this.side)*Math.min(1,dt*3);
     if(this.block){ let stop=this.block(this,A,B,dx/len,dz/len); this.held=stop?(this.held||0)+dt:0; if(this.held>12) stop=false;   /* 保險：等超過 12 秒就慢慢開走，不會卡死 */
       const want=stop?0:1, g=this.go??1; this.go=g+(want-g)*Math.min(1,dt*(want?1.2:7)); if(this.go<.02&&!want) this.go=0; }
     if(this.wait>0){ this.wait-=dt; } else this.t+=dt*this.speed*(this.go??1)/len;
@@ -201,6 +202,7 @@ export function initLife(ctx){
   const { scene, hexes, R, riverX, camera, sun, hemi, sea, fog, UI, curB, TM, tagsEl } = ctx;
   const nodes=buildRoads(hexes,R,riverX), root=new THREE.Group(); scene.add(root);
   const movers=[], people=[]; let mayor=null, avery=null, ready=false;
+  let pairOut=false;   // 市長和 Avery 正並肩走在人行道上（12-22）
   const WALK=buildWalks(hexes,R,riverX), walkers=[];
   WALK.orig=WALK.nodes.map(n=>n.nb.slice());   // 12-03：機場取消馬路時要能還原
   /* 12-03 繞過機場的人行道（碼頭 ↔ 城市）：跟橋一樣的淺色窄路；蓋了機場才顯示（syncAirportStreets 控制） */
@@ -318,10 +320,12 @@ export function initLife(ctx){
     /* 12-19 21:17 家長：車子遇到人會停、等人過了再走。
        「有人擋路」＝有人站在馬路上（離馬路中線 .75 以內；人行道在 .93 外面，走人行道的人不算），而且在車頭前面 1.2 以內、左右 .85 以內。
        馬路寬 1.6（建築格子中間的空隙），車子靠一邊開（離中線 .4）。 */
-    const carBlock=(m,A,B,ux,uz)=>{ const c=m.obj.position, len=Math.hypot(B.x-A.x,B.z-A.z);
+    const carBlock=(m,A,B,ux,uz)=>{ const c=m.obj.position, len=Math.hypot(B.x-A.x,B.z-A.z); m.sideT=.4;
+      /* 12-22 走路牽手：市長走在外側、靠近馬路邊，車子經過時往路中間靠一點（.4→.2），不用停 */
+      if(pairOut&&mayor){ const q=mayor.P.obj.position, rx=q.x-c.x, rz=q.z-c.z, al=rx*ux+rz*uz; if(al>-1&&al<2.2&&Math.abs(rx*uz-rz*ux)<.7) m.sideT=.2; }
       for(const w of walkers){ const o=w.P&&w.P.obj; if(!o||!o.visible||o.parent!==root) continue; const p=o.position;
         const rx=p.x-c.x, rz=p.z-c.z, ahead=rx*ux+rz*uz, side=Math.abs(rx*uz-rz*ux); if(ahead<.25||ahead>1.2||side>.85) continue;
-        const ax=p.x-A.x, az=p.z-A.z, along=ax*ux+az*uz, off=Math.abs(ax*uz-az*ux); if(off<.75&&along>-.9&&along<len+.9) return true; }
+        const ax=p.x-A.x, az=p.z-A.z, along=ax*ux+az*uz, off=Math.abs(ax*uz-az*ux); if(w===mayor&&pairOut&&off>.62) continue; if(off<.75&&along>-.9&&along<len+.9) return true; }
       /* 12-19 21:39 家長：車子和車子也不要疊在一起。
          同方向、同車道：前面那台車太近（車頭前 1.3 以內）就停下來排隊，前車走了再跟上。
          路口橫向或對向：對方的車身就擋在我車頭前面（.9 以內、左右 .45 以內）就讓它先過；兩台互相擋到時，排在清單後面的那台讓。 */
@@ -648,26 +652,52 @@ export function initLife(ctx){
   function prepareHandWalk(){
     /* Follow mode is road-only; visits use their own planned routes. */   /* 12-16 取消牽手散步；12-17 家長：同一棟做滿 5 個動作後，在那棟附近牽手散步 */
     const ok=avery&&mayor&&avery.mode==='follow'&&!VISIT&&!mayor.vis&&!avery.vis&&mayor.wave<=0&&!mayor.soc&&!avery.soc&&!(mayor.cheer>0)&&!(avery.cheer>0)&&W.kind!=='rain';
-    if(!ok){handWalk=null;return;} if(handWalk)return;
+    if(!ok){handWalk=null;mayor&&(mayor.out=0);return;} if(handWalk){mayor.out=OUT;return;}
     const m=mayor.P.obj,a=avery.P.obj; if(m.position.distanceTo(a.position)>1.25||mayor.edge?.cross)return;
     const y=m.rotation.y; let side=Math.sign((a.position.x-m.position.x)*Math.cos(y)-(a.position.z-m.position.z)*Math.sin(y))||1;
     if(!mayor.P.canHoldHand(side)||!avery.P.canHoldHand(-side))side=-side;
     if(!mayor.P.canHoldHand(side)||!avery.P.canHoldHand(-side))return;
-    handWalk={side,joined:false,weight:0,lastM:null};
+    handWalk={side,joined:false,d:1,lastM:null};
   }
-  function handWalkPace(){if(!handWalk?.joined)return 0;const a=WALK.nodes[mayor.a],b=WALK.nodes[mayor.b],q=Math.atan2(b.x-a.x,b.z-a.z)-mayor.P.obj.rotation.y;return Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.06?0:avery.speed;}
+  /* 12-22 家長：走路牽手（站位、轉彎、等 Avery、伸手放手都在 hand-walk.js） */
+  const HOLD={w:0};
+  const  walkHexes=[...new Set(WALK.nodes.map(n=>n.hex))].filter(Boolean);
+  const walkDir=()=>{const a=WALK.nodes[mayor.a],b=WALK.nodes[mayor.b],l=Math.hypot(b.x-a.x,b.z-a.z)||1;return {x:(b.x-a.x)/l,z:(b.z-a.z)/l};};
+  function handWalkPace(){if(!handWalk)return 0;const u=walkDir();return avery.speed*turnPace(angle(Math.atan2(u.x,u.z)-mayor.P.obj.rotation.y))*waitPace(handWalk.d,swapping(mayor.P.obj.position,mayor.P.obj.rotation.y,handWalk.side,avery.P.obj.position));}
   function stepHandWalk(dt,raining){
-    const h=handWalk,m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y,{x:tx,z:tz}=diagonalTarget(m.position,y,h.side);
-    const dx=tx-a.position.x,dz=tz-a.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*avery.speed);
-    if(h.joined&&d>.08){h.joined=false;h.weight=0;} if(d>.006){a.position.x+=dx/d*step;a.position.z+=dz/d*step;a.position.y=m.position.y;}
-    if(d<=Math.max(.012,step+.003)){a.position.set(tx,m.position.y,tz);h.joined=true;}
-    const turn=Math.atan2(Math.sin(y-a.rotation.y),Math.cos(y-a.rotation.y));a.rotation.y+=turn*Math.min(1,dt*8);
-    const moved=h.lastM?Math.hypot(m.position.x-h.lastM.x,m.position.z-h.lastM.z):0;h.lastM={x:m.position.x,z:m.position.z};const walking=moved>dt*.025;if(walking)mayor.ph+=moved*25/avery.scale;
-    if(h.joined){const ph=mayor.ph||0;mayor.P.anim(dt,{walk:walking,ph,rain:raining,stride:.8});avery.ph+=(h.joined?moved:step)*25/avery.scale;avery.P.anim(dt,{walk:h.joined?walking:step>dt*.025,ph:avery.ph,rain:raining});handTarget.set((m.position.x+a.position.x)/2,m.position.y+.201,(m.position.z+a.position.z)/2);mayor.P.holdHand(h.side,handTarget,h.weight);avery.P.holdHand(-h.side,handTarget,h.weight);h.weight=Math.min(1,h.weight+dt*4);}
-    else{mayor.P.anim(dt,{walk:false,ph:mayor.ph,rain:raining});avery.ph+=step*25/avery.scale;avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});}
+    const h=handWalk,m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y,u=walkDir();
+    const s=mayor.edge?.cross?0:innerSide(m.position,u.x,u.z,walkHexes);   // Avery 走靠建築那一側；過馬路時照原來那一側
+    if(s&&mayor.P.canHoldHand(s)&&avery.P.canHoldHand(-s)) h.side=s;
+    const n=handStep(m.position,y,h.side,a.position),dx=n.x-a.position.x,dz=n.z-a.position.z,d=Math.hypot(dx,dz),step=Math.min(d,dt*avery.speed);
+    if(d>1e-6){a.position.x+=dx/d*step;a.position.z+=dz/d*step;} a.position.y=m.position.y;
+    const q=handSpot(m.position,y,h.side); h.d=Math.hypot(q.x-a.position.x,q.z-a.position.z); h.joined=h.d<(h.joined?.1:.03);
+    const face=h.joined||step<dt*.02?y:Math.atan2(dx,dz); a.rotation.y+=angle(face-a.rotation.y)*Math.min(1,dt*8);
+    const L=h.lastM||{x:m.position.x,z:m.position.z,y}, go=Math.hypot(m.position.x-L.x,m.position.z-L.z)+Math.abs(angle(y-L.y))*.08; h.lastM={x:m.position.x,z:m.position.z,y};
+    mayor.ph=(mayor.ph||0)+go*25/avery.scale; avery.ph+=step*25/avery.scale; h.moving=go>dt*.025;
+    mayor.P.anim(dt,{walk:h.moving,ph:mayor.ph,rain:raining,stride:.8}); avery.P.anim(dt,{walk:step>dt*.025,ph:avery.ph,rain:raining});
+  }
+  /* 兩人的動作都更新完之後才擺手 */
+  function holdHands(dt,raining){
+    if(!mayor||!avery) return; const M=mayor.P,A=avery.P,mv=mayor.vis,av=avery.vis,rp=VIS.roadPair?.();
+    const walking=!VISIT&&M.obj.visible&&A.obj.visible&&!raining&&!mayor.soc&&!avery.soc&&!(mayor.cheer>0)&&!(avery.cheer>0)&&(!mv||mv.phase==='go'||mv.phase==='out')&&(!av||av.phase==='go'||av.phase==='out');
+    pairOut=walking&&!!(rp||handWalk&&!mv&&!av);
+    if(!walking){HOLD.w=0;handTick(HOLD,M,A,0,{near:false});return;}
+    let near=false,side=HOLD.side;
+    if(rp){side=rp.side;near=rp.d<(HOLD.w>0?.1:.03);} else if(handWalk&&!mv&&!av){side=handWalk.side;near=handWalk.joined;}
+    if(!(mayor.wave<=0)||HOLD.w>0&&side!==HOLD.side||!M.canHoldHand(side)||!A.canHoldHand(-side)) near=false;
+    handTick(HOLD,M,A,dt,{near,side,ph:mayor.ph||0,moving:rp?!!rp.moving:!!handWalk?.moving,target:handTarget});
   }
   function finishFollow(at){handWalk=null;avery.mode='home';avery.anchor=hexAnchor('mayor');avery.rad=5;avery.modeT=25+Math.random()*20;avery.place(at.x,at.z,true);}
-  function previewHandWalk(){if(!mayor||!avery||mayor.vis||avery.vis)return null;avery.mode='follow';avery.modeT=9999;handWalk={side:1,joined:true,weight:1,lastM:null,preview:true};const m=mayor.P.obj,a=avery.P.obj,y=m.rotation.y;const q=diagonalTarget(m.position,y,1);a.position.set(q.x,m.position.y,q.z);a.rotation.y=y;return mayor.P;}
+  /* 測試頁用（?handwalk=1）：在市長的家前面的人行道上，Avery 從後面走上來牽手，一直走 */
+  function previewHandWalk(){
+    if(!mayor||!avery||mayor.vis||avery.vis)return null;
+    W.kind='sun'; W.rainLeft=0;   // 下雨撐傘不牽手，測試頁固定晴天
+    syncLive(); mayor.anchor=hexAnchor('mayor'); mayor.rad=4.5; mayor.place();
+    const A=WALK.nodes[mayor.a], edge=A.nb.find(e=>!e.cross&&nearLive(WALK.nodes[e.to]))||mayor.edge; mayor.edge=edge; mayor.b=edge.to; mayor.t=.05; mayor.wait=0; mayor.rejoin=false;
+    const u=walkDir(), m=mayor.P.obj, a=avery.P.obj; mayor.update(0,false); m.rotation.y=Math.atan2(u.x,u.z);
+    startState=2; tripT=Infinity; avery.mode='follow'; avery.modeT=1e9; handWalk=null;
+    a.position.set(m.position.x-u.x*.75,m.position.y,m.position.z-u.z*.75); a.rotation.y=m.rotation.y; return mayor.P;
+  }
   /* 12-06 家長：晚上市長、Avery、居民都回家（慢慢縮小消失，一個一個走），只有警察留在外面巡邏，晚上再多 3 位巡邏警察；天亮大家再出來 */
   const isCop=w=>w.nightCop||(w.key&&w.key.includes(':警察:'));
   let nightCops=[], nightSpawnT=0;
@@ -770,17 +800,6 @@ export function initLife(ctx){
     VIS.afterReset();
     const roadVIPs=[mayor,avery].filter(w=>w&&w.P.obj.visible&&roadActor(w)&&!VISIT).map(w=>({p:w.P.obj.position,dir:roadDirection(w),r:w===mayor?.145:.12}));
     for(const w of walkers){ if(w!==mayor&&w!==avery&&yieldResident(w,roadVIPs,dt,raining))continue; if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else if(w===mayor&&avery&&avery.mode==='follow') w.update(dt,raining,avery.speed); else w.update(dt,raining); }
-    // Hold existing fixed-length hands only when both are actually in diagonal formation on the same road.
-    if(mayor?.vis&&avery?.vis&&!raining){
-      const m=mayor.P.obj,a=avery.P.obj,mv=mayor.vis,av=avery.vis,side=av._roadSide;
-      if(mv.phase==='go'&&av.phase==='go'&&mv.i<mv.bi&&av.i<av.bi&&mv.pts[mv.i]&&av.pts[av.i]&&mv.pts[mv.i].distanceTo(av.pts[av.i])<.025&&side&&m.visible&&a.visible){
-        const q=diagonalTarget(m.position,m.rotation.y,side),d=Math.hypot(q.x-a.position.x,q.z-a.position.z);
-        if(d<.075&&mayor.P.canHoldHand?.(side)&&avery.P.canHoldHand?.(-side)){
-          handTarget.set((m.position.x+a.position.x)/2,m.position.y+.201,(m.position.z+a.position.z)/2);
-          mayor.P.holdHand(side,handTarget,1-d/.075);avery.P.holdHand(-side,handTarget,1-d/.075);
-        }
-      }
-    }
     VIS.afterWalkers(dt);   /* 12-17 春節：市長發紅包給小朋友（手、紅包在人物動作之後才擺） */
     globalThis.__wcAfterWalkers?.(dt);   /* 12-17 元宵吃湯圓：手和碗要在人物動作更新之後才擺 */
     if(mayor&&avery){ visitTick(dt); if(!paused){ startPlace(dt); vipStats(dt); strollTick(dt); tripTick(dt); soloTick(dt); } }
@@ -799,6 +818,7 @@ export function initLife(ctx){
           if(dist>.008){ap.x+=dx/dist*step;ap.z+=dz/dist*step;moved=step;const o=avery.P.obj,yaw=Math.atan2(dx,dz),delta=yaw-o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*9));} ap.y+=(q.y-ap.y)*(1-Math.exp(-dt*10));}
         const moving=moved>dt*.025; if(moving) avery.ph+=moved*25/avery.scale; if(avery.cheer>0) avery.cheer-=dt; avery.P.anim(dt,{walk:moving,ph:avery.ph,wave:!moving&&mayor.wave>0&&!(avery.cheer>0),rain:raining,cheer:!moving&&avery.cheer>0});
         if(avery.modeT<0) finishFollow(ap); } }
+    holdHands(dt,raining);   /* 12-22 走路牽手 */
     if(ready) for(const m of movers){ if(m.need){ const on=built(m.need); /* 測試模式也一樣：要有那棟建築才出現 */ m.obj.visible=on; if(!on) continue; } m.update(dt); }
     nightTick(dt);
     // 動物
