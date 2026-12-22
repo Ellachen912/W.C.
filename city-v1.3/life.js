@@ -761,7 +761,8 @@ export function initLife(ctx){
     if(!Object.keys(curB()).length) return;
     const only=new URLSearchParams(location.search).get('vipgo');   // 測試：?vipgo=yardLion 直接去做那一組
     if(only){ const pid=VIS.findGroup(mayor,avery,only); if(!pid){ if(++startFail>15) startState=2; return; }
-      const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
+      liveVer=-1; syncLive();   // 12-22 測試頁：先更新「有建築的範圍」，才不會從很遠的地方走過來
+      const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); if(nd){ mayor.P.obj.position.set(nd.x,mayor.P.obj.position.y,nd.z); avery.P.obj.position.set(nd.x-.35,avery.P.obj.position.y,nd.z); } joinMayor();
       if(startTrip(pid,null,only)){ startState=1; return; } if(++startFail>15) startState=2; return; }
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
   // 從選定的建築門口直接前往活動。

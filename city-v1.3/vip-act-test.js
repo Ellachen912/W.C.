@@ -13,8 +13,9 @@ forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種�
 import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
+import { splashStart } from './vip_splash.js?v=a40';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
-import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS } from './vip_v6.js?v=v6d';
+import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js?v=seat2';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
@@ -32,11 +33,17 @@ const ACTS={
   sharedLaugh:{label:'聊天大笑',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:true},
   exclaim:{label:'驚嘆',kind:'互動',who:'雙人展示',...two('exclaim','exclaim',2.6)},
   idea:{label:'靈光乍現',kind:'互動',who:'雙人展示',...two('idea','idea',3.2)},
+  startle:{label:'小嚇一跳',kind:'互動',who:'雙人展示',...two('startle','startle',2.4)},
   proudJoy:{label:'得意星光',kind:'互動',who:'雙人展示',...two('proudJoy','proudJoy',3)},
   feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',FEED_SECONDS)},
   bubbleDuo: {label:'一起玩泡泡',kind:'一般',who:'雙人',...pair('bubbleDuo')},
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   pretendPitch:{label:'練習投球（市長）',kind:'一般',who:'市長單人',...two('pretendPitch','look',PITCH_SECONDS,null,[-.225,0])},
+  blocks:{label:'堆木星積木',kind:'一般',who:'Avery 單人',...two(null,'blocks',BLOCKS_SECONDS)},
+  bunny:{label:'玩兔子布偶',kind:'一般',who:'Avery 單人',...two(null,'bunny',40)},
+  splash:{label:'撥水池的水',kind:'特殊',who:'Avery 單人・市政廳 Lv4',place:'pool',act:'splash',dur:40},
+  trike:{label:'騎三輪車',kind:'一般',who:'Avery 單人',...two(null,'trike',40)},
+  dribble:{label:'足球運球（市長）',kind:'一般',who:'市長單人',...two('dribble','look',DRIBBLE_SECONDS,null,[-.225,0])},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   flower:     {label:'摘花送市長',kind:'特殊',who:'雙人',...pair('flower')},
   jupiter:    {label:'木星旅行',kind:'一般',who:'雙人',...pair('jupiter')},
@@ -69,7 +76,6 @@ const BENCH={lv:2,x:-1.2,z:1.95,yaw:0,seat:.21};
 const benchSeats=()=>{ const {x,z,yaw}=BENCH, fx=Math.sin(yaw), fz=Math.cos(yaw);
   return [-.14,.14].map(o=>{ const at=[x+Math.cos(yaw)*o,z-fx*o]; return {at:new THREE.Vector3(at[0],0,at[1]),face:new THREE.Vector3(at[0]+fx,0,at[1]+fz),stand:new THREE.Vector3(at[0]+fx*.45,0,at[1]+fz*.45)}; }); };
 const FOUNT=[0,2.0,.8,.245];   // 市長的家 Lv5 噴泉：x、z、半徑、水面高度
-let roundChin=true;   // 12-22 市長圓潤臉型測試（只在這一頁；正式遊戲還是舊的，家長確認後才換）
 let lot=null, lotKind=null, M=null, A=null, cur=null, key=null, t=0, paused=false, slow=false, ground=0, seats=null;
 const ray=new THREE.Raycaster();
 function groundAt(x,z){ if(!lot) return 0; ray.set(new THREE.Vector3(x,5,z),new THREE.Vector3(0,-1,0)); const h=ray.intersectObject(lot,true).filter(i=>i.object.isMesh&&i.object.visible&&i.face&&i.face.normal.y>.5); return h.length?h[0].point.y:0; }
@@ -79,6 +85,7 @@ function setLot(kind){
   if(kind==='grass') return;
   lot=new THREE.Group(); scene.add(lot); L.setRoot(lot);
   if(kind==='bench'){ L.hexPad('#a9d98a',.42,.004,-.005); BUILDINGS.hall.levels.find(l=>l.lv===BENCH.lv).fn(); }
+  else if(kind==='pool'){ L.hexPad('#a9d98a',.42,.004,-.005); BUILDINGS.hall.levels.find(l=>l.lv===4).fn(); }
   else { L.hexPad('#e9e2d3',.42,.004,-.005); MAYOR.levels.find(l=>l.lv===5).fn(); }
   lot.updateMatrixWorld(true);
 }
@@ -90,20 +97,20 @@ for(let j=-12;j<=26;j++)for(const side of [-1,1]){
 const BASE=new Set(scene.children);
 function people(){ for(const p of [M,A]) if(p) scene.remove(p.obj);
   for(const o of [...scene.children]) if(!BASE.has(o)&&o!==lot&&!o.userData.pairStage) scene.remove(o);   // 上一次留下的道具（書、餅乾、杯子、硬幣）
-  M=makeMayor({countdown:false,newYear:false,christmas:false,roundChin}); A=makeAvery({countdown:false,newYear:false,christmas:false}); scene.add(M.obj,A.obj); resetPairStage(); }
+  M=makeMayor({countdown:false,newYear:false,christmas:false}); A=makeAvery({countdown:false,newYear:false,christmas:false}); scene.add(M.obj,A.obj); resetPairStage(); }
 const TURN=.7;   // 長椅：先背對椅子（和 visit.js 一樣），再用「長椅坐法」爬上去
 const SIT_END=()=>TURN+cur.sit-.3;
 const dur=()=>cur.place==='bench'?SIT_END()+1.2:cur.dur;
 function face(p,at,f){ p.obj.rotation.set(0,Math.atan2(f[0]-at[0],f[1]-at[1]),0); }
 let cameraSide=1;
-$('#chin').onclick=()=>{ roundChin=!roundChin; $('#chin').textContent=roundChin?'臉型：新（圓潤）':'臉型：舊'; const keep=t; build(key,true); t=keep; };
 function build(k,keepCamera=false){
   if(key==='jog'){cam.position.z-=M.obj.position.z;ctl.target.z-=M.obj.position.z;}
   key=k; cur=ACTS[k];track.visible=k==='jog';
   if(!keepCamera)cameraSide=1;
-  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'; setLot(cur.place); people(); t=0;
+  for(const id of ['camM','camA'])document.getElementById(id).hidden=cur.funny===undefined&&k!=='proudJoy'&&k!=='dribble'&&k!=='blocks'&&k!=='bunny'; setLot(cur.place); people(); t=0;
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
   if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
+  if(cur.place==='pool'){ const s=splashStart(); ground=s.ground; A.obj.position.set(s.at[0],ground,s.at[1]); face(A,s.at,s.face); M.obj.position.set(-.86,ground,1.95); face(M,[-.86,1.95],[-.3,1.6]); }
   if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.3;
     seats=[-1,1].map(sx=>({at:new THREE.Vector3(fx+sx*.188,0,fz+d),face:new THREE.Vector3(fx,0,fz),coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}));
     ground=groundAt(seats[0].at.x,seats[0].at.z); }
@@ -136,6 +143,7 @@ function step(dt){
   }else if(run&&cur.funny!==undefined){
     for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
   } else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
+  else if(cur.place==='pool'){ M.anim(dt,{walk:false,ph:t,act:'look',look:{x:A.obj.position.x,z:A.obj.position.z}}); A.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
   else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
   for(const f of L.anims) f(t,dt);
@@ -146,11 +154,26 @@ function frame(){
   if(key==='jog'){
     const z=M.obj.position.z;ctl.target.set(0,.29,z);cam.position.set(.89,.56,z+1.25);ctl.update();return;
   }
+  if(key==='blocks'||key==='bunny'){
+    ctl.target.set(.18,.19,.03);cam.position.set(.62,.52,Math.max(1.05,1.35/cam.aspect));ctl.update();return;
+  }
+  if(key==='splash'){
+    ctl.target.set(-.33,.27,1.62);cam.position.set(.30,.62,1.62+Math.max(1.25,1.55/cam.aspect));ctl.update();return;
+  }
+  if(key==='trike'){
+    ctl.target.set(.55,.16,.06);cam.position.set(1.05,1.05,Math.max(2.1,2.7/cam.aspect));ctl.update();return;
+  }
+  if(key==='feedBird'){
+    ctl.target.set(.23,.26,.18);cam.position.set(.95,.72,Math.max(1.75,2.1/cam.aspect));ctl.update();return;
+  }
+  if(key==='dribble'){
+    ctl.target.set(-.33,.25,0);cam.position.set(-.18,.80,Math.max(1.75,2.3/cam.aspect));ctl.update();return;
+  }
   if(key==='pretendPitch'){
     const x=cur.m.at[0];
     ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
-  if(key==='idea'||key==='exclaim'){ctl.target.set(0,.34,0);cam.position.set(0,.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
+  if(key==='idea'||key==='exclaim'||key==='startle'){ctl.target.set(0,.34,0);cam.position.set(0,.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
   if(key==='bubbleDuo'){
     ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
   }

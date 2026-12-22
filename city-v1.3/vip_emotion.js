@@ -5,7 +5,11 @@ function icon(kind){
  const c=document.createElement('canvas');c.width=c.height=128;
  const g=c.getContext('2d');g.translate(64,64);
  function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- if(kind==='exclaim'){
+ if(kind==='startle'){   // 小嚇一跳：上寬下窄的圓角驚嘆號（自己畫的，和燈泡、星光同一組黃＋橘邊）
+  g.lineJoin='round';g.beginPath();g.moveTo(-19,-50);g.lineTo(19,-50);g.lineTo(9,14);g.lineTo(-9,14);g.closePath();
+  g.lineWidth=20;g.strokeStyle='#f07a1c';g.stroke();dot(0,42,18,'#f07a1c');
+  g.lineWidth=8;g.strokeStyle=g.fillStyle='#ffd93b';g.stroke();g.fill();dot(0,42,11.5,'#ffd93b');
+ }else if(kind==='exclaim'){
   g.fillStyle='#e99a17';g.fillRect(-24,-61,48,122);
   g.fillStyle='#ffed51';g.fillRect(-18,-56,36,112);
  }else if(kind==='idea'){
@@ -60,10 +64,11 @@ export function reactions(head,avery){
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='exclaim'?7:kind==='idea'?1:kind==='flower'&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:kind==='flower'&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const burst=kind==='exclaim', bulb=kind==='idea';
-   const life=burst?1.08:bulb?1.72:star?1.42:1.22,u=t-i*(burst?.014:star?.10:.24);if(u<0||u>life)continue;
+   const small=kind==='startle';
+   const life=small?1.05:burst?1.08:bulb?1.72:star?1.42:1.22,u=t-i*(small?.045:burst?.014:star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
     head.add(s);sprites[i]=s;
@@ -82,6 +87,17 @@ export function reactions(head,avery){
       s.material.rotation=-a;
       s.scale.set((length>.15?.148:.108)*z*pop,length*z*pop,1);
     }
+    continue;
+   }
+   if(small){
+    // 只在頭的一側放兩個驚嘆號（一大一小）；不加短光芒，才不會和聊天大笑的三道線混在一起
+    const pop=1-Math.pow(1-Math.min(1,u/.18),3)+.16*Math.sin(Math.PI*Math.min(1,u/.30));
+    const shake=Math.sin(u*34)*.085*Math.exp(-u*4.2), m=avery?1:-1;
+    const [a,r,w,h]=[[.62,.385,.150,.215],[.93,.385,.112,.160]][i];
+    const d=r+.022*pop;
+    s.position.set(m*Math.sin(a)*d,.045+Math.cos(a)*d,.09);
+    s.material.rotation=-m*a*.62+shake;
+    s.scale.set(w*pop,h*pop,1);
     continue;
    }
    if(star){

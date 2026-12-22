@@ -7,22 +7,31 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=a40';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=a40';   // 12-22 Avery 堆木星積木
+export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch']);   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=a40';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=a40';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=a40';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=a40';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=a40';   // 12-22 Avery 餵鳥 40 秒版
+export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
+const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
 const clampN=THREE.MathUtils.clamp;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 const yawOf=o=>new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
 export const V6_SECONDS=12;
 export const HULA_SECONDS=38;
-export const PITCH_SECONDS=20;
+export const PITCH_SECONDS=40;
 /* 12-19 16:31 家長：餵鳥加長——小鳥吃完先飛到 Avery 眼前偏前上方、繞三圈，再飛走，Avery 揮手說拜拜（原本 12 秒） */
-export const FEED_SECONDS=17;
+export { FEED_SECONDS };   // 12-22 家長：40 秒版在 vip_feed.js；下面舊的 17 秒寫法留著參考，不再播放
 /* 12-19 10:03 家長：揮棒改成揮兩次再收棒 → 揮棒那一段（2.95 秒握好棒～9.32 秒回到握棒姿勢，一模一樣的一輪）做兩次，其他時間點都不動；總長 12＋6.37＝18.37 秒 */
-export const BAT_LOOP=9.32-2.95, BAT_SECONDS=+(V6_SECONDS+BAT_LOOP).toFixed(2);
+export const BAT_LOOP=9.32-2.95, BAT_SECONDS=40;   // 12-22 家長：40 秒，揮三次（第三次全壘打）
 
 function group(p,x=0,y=0,z=0){ const g=new THREE.Group(); p.add(g); g.position.set(x,y,z); return g; }
 function oval(p,c,x,y,z,a,b=a,d=a,geo=sphere){
@@ -34,6 +43,10 @@ function flower(p,x,y,z,s,c){ const g=group(p,x,y,z);
 /* perf.js 不要把這些道具合併掉 */
 const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
 
+const PITCH_FACES=[[0,'normal'],[12.5,'smile'],[14.6,'normal'],[15.3,'smile'],[17.2,'normal'],[18.4,'smile'],[19.6,'normal'],[30.6,'singOpen'],[32.0,'smile'],[32.9,'laugh'],[34.2,'smile'],[37.4,'smile'],[39.3,'normal']];
+const PITCH_FX=fxTables.pretendPitch=[[12.9,'flower',null,true],[30.75,'exclaim',[]]];   // 34.4 起是得意星光（proudJoy 自己會出星星）
+const BAT_FACES=[[0,'normal'],[9.0,'smile'],[9.8,'normal'],[15.5,'smile'],[16.6,'normal'],[18.2,'smile'],[21.4,'talk'],[22.4,'smile'],[23.6,'normal'],[28.2,'singOpen'],[30.2,'laugh'],[31.8,'smile'],[34.3,'proudSmile'],[37.0,'smile'],[39.4,'normal']];
+const BAT_FX=fxTables.batSwing=[[15.6,'flower',null,true],[28.35,'exclaim',[]],[35.0,'star']];
 /* ctx：{avery, body, head, legs, knees, ankles, rigs, dress, poseHand（V6 版手臂，三個動作專用）} */
 export function installV6(out,ctx){
   const {avery,body,head:h,legs,knees,ankles,rigs,dress,poseHand}=ctx;
@@ -174,6 +187,27 @@ export function installV6(out,ctx){
     sparks.position.copy(actual); bat.position.copy(actual).addScaledVector(axis,-.035*appear);
   }
 
+  /* 12-22 40 秒版：揮兩次（照原樣）→ 球棒靠肩、看遠方、扭扭腰 → 第三次用力揮，揮完停住看球 → 手舉到臉旁遮陽望遠、得意 → 收棒 */
+  function batTime(el){ if(el<9.32) return el; if(el<15.69) return el-BAT_LOOP; if(el<23.9) return 2.95; const u=el-23.9;
+    if(u<1.95) return 2.95+u; if(u<2.75) return 4.90; if(u<4.45) return 4.90+u-2.75; if(u<6.6) return 6.60; if(u<9.32) return 6.60+u-6.6; if(el<37.32) return 9.32; return 9.32+el-37.32; }
+  function batting(el){ baseball(batTime(el));
+    const F=(a,b,c,d)=>ease(a,b,el)-ease(c,d,el), rest=F(15.75,16.7,22.9,23.85), wag=F(26.0,26.2,26.45,26.65), far=F(27.95,28.4,30.2,30.9), last=F(33.3,34.1,36.4,37.25), carry=Math.max(rest,last);
+    if(far>.001){ h.rotation.x=.0-.22*far; }
+    if(wag>.001){ bat.rotateZ(.10*sin(el*22)*wag); }   // 揮之前球棒晃兩下
+    if(carry>.001){   // 右手拿棒靠在肩膀外側
+      const grip0=bat.position.clone(), q0=bat.quaternion.clone(), wrist=V(-.172,.425,.115);
+      const twist=.34*sin((el-17.6)*PI*.92)*F(17.6,18.1,22.0,22.7);
+      const L0=rigs[0].palm.position.clone().applyQuaternion(rigs[0].arm.quaternion).add(rigs[0].arm.position);
+      poseHand(rigs[1],rigs[1].palm.position.clone().applyQuaternion(rigs[1].arm.quaternion).add(rigs[1].arm.position).lerp(wrist,carry),1,true);
+      const hip=V(.158,.300,.060), brow=V(.218,.622,.118), sight=F(34.0,34.6,36.0,36.5);
+      poseHand(rigs[0],L0.lerp(hip.lerp(brow,sight),carry),1,true);
+      const actual=body.worldToLocal(rigs[1].palm.getWorldPosition(V()));
+      bat.position.copy(grip0).lerp(actual,carry); bat.quaternion.copy(q0).slerp(new THREE.Quaternion().setFromUnitVectors(up,V(-.50,.72,-.48).normalize()),carry);
+      const yaw=twist*rest; if(Math.abs(yaw)>1e-4){ const r=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),-yaw); body.rotation.y+=yaw; for(const l of legs){ l.position.applyQuaternion(r); l.quaternion.premultiply(r); } h.rotation.y-=yaw*.5; }
+      const gaze=F(16.4,17.0,17.8,18.4); h.rotation.x=(1-carry)*h.rotation.x-.16*gaze*rest-.20*last+.0; h.rotation.y=(1-carry)*h.rotation.y+.30*gaze*rest+.25*last*(1-.5*sight)-yaw*.5; }
+  }
+  out.batTime=batTime;
+
   // 左投，右手套。局部 +Y 指尖、+X 拇指、-Z 接球面。
   let mitt;
   const pitchHips=legs.map(l=>l.position.clone());
@@ -205,17 +239,21 @@ export function installV6(out,ctx){
     for(let i=-2;i<=2;i++)pad(lace,.015*i,-.022,.052-.002*i*i,.004,.0016,.002);
     keepAll(g);return g;
   }
-  function pretendPitch(t){
+  /* 12-22 40 秒版：投第一球（照原樣）→ 甩手、轉肩膀 → 第二球抬腿更高、更用力 → 看球飛遠、握拳、得意星光、脫手套。
+     el 是實際秒數，t 是原本那一輪的時間；第二球跳過搖頭點頭（那段的姿勢完全一樣，接得起來） */
+  const P2=19.6, PW=[P2+2.3,P2+2.3+10], PROUD2=34.4;
+  function pitchTime(el){ if(el<14.8) return [el,1]; if(el<P2) return [14.8,1]; if(el<P2+2.3) return [el-P2,2]; if(el<PW[1]) return [4.8+el-PW[0],2]; if(el<PROUD2) return [14.8,2]; return [15+el-PROUD2,2]; }
+  function pretendPitch(el){ const [t,round]=pitchTime(el), hard=round===2?1:0;
     if(!mitt)mitt=makeMitt();
     const E=(a,b)=>ease(a,b,t), pulse=(a,b,c,d)=>E(a,b)-E(c,d);
-    const wear=pulse(.05,.46,18.8,19.45);
+    const wear=ease(.05,.46,el)-ease(38.2,38.85,el);
     mitt.visible=wear>0;mitt.scale.setScalar(Math.max(.001,wear));
-    const w=pulse(.2,1.6,13,14.8), sign=pulse(2,2.6,4.1,4.8);
+    const w=pulse(.2,1.6,13,14.8), sign=pulse(2,2.6,4.1,4.8)*(1-hard);
     const set=pulse(5.15,6.9,8.88,9.57), lift=pulse(5.4,6.72,7.38,8.94);
     const stride=pulse(7.3,8.95,12.1,14.35), rear=pulse(9.26,10.42,10.78,11.98);
     const step=pulse(10.66,12,12.45,14.35), follow=pulse(9.65,11.85,12.45,14.35);
     const finish=pulse(9.12,9.96,11.5,14), lean=pulse(9.3,10.28,11.45,13.8);
-    const yaw=1.01*set-.83*finish, pitch=.085*pulse(1.5,2.3,4.85,5.55)+.49*lean;
+    const yaw=1.01*set-.83*finish, pitch=.085*pulse(1.5,2.3,4.85,5.55)+(.49+.07*hard)*lean;
     const hipsYaw= .52*pulse(5.15,6.88,8.34,9.14)-.44*pulse(8.82,9.42,11.65,14);
     if(t<14.8){
     body.rotation.set(pitch,yaw,0,'YXZ');
@@ -229,7 +267,7 @@ export function installV6(out,ctx){
       const hip=pitchHips[i], side=i?-1:1;
       leg.position.copy(hip).sub(center).applyAxisAngle(V(0,1,0),hipsYaw)
         .applyQuaternion(body.quaternion.clone().invert()).add(center);
-      const foot=V(hip.x+side*.017*w,hip.y-.203+(hip.x<0?.151*lift+.016*sin(PI*stride): .111*rear),hip.x<0?.175*stride+.113*lift:-.078*rear+.233*step);
+      const foot=V(hip.x+side*.017*w,hip.y-.203+(hip.x<0?(.151+.020*hard)*lift+.016*sin(PI*stride): .111*rear),hip.x<0?.175*stride+.113*lift:-.078*rear+.233*step);
       const pos=leg.position.clone().applyQuaternion(body.quaternion).add(body.position);
       const delta=foot.sub(pos), d=clampN(delta.length(),.045,.2028), axis=delta.normalize();
       const pole=V(0,0,1);pole.addScaledVector(axis,-axis.dot(pole)).normalize();
@@ -248,7 +286,7 @@ export function installV6(out,ctx){
     const gloveHand=V(-.036,.435,.174).lerp(V(-.199,.49,.207),open)
       .lerp(V(-.163,.405,.178),tuck);
     const gloveRig=rigs[1];
-    gloveRig.arm.rotation.z-=.23*pulse(12.8,14.1,19.35,19.95);
+    gloveRig.arm.rotation.z-=.23*(ease(12.8,14.1,el)-ease(P2,P2+1.4,el)+ease(31.0,32.2,el)-ease(38.9,39.6,el));
     poseHand(gloveRig,gloveHand,w,true,V(-1,-.65,0));
     // 先由前臂決定腕口方向，再讓球袋在合手時朝向左掌。
     const axis=gloveRig.palm.position.clone().sub(gloveRig.forearm.position)
@@ -275,7 +313,19 @@ export function installV6(out,ctx){
       return a[i]+(b[i]-a[i])*u*u*(3-2*u)+span*u*(1-u)*((1-u)*slope(prev,a,b)-u*slope(a,b,next));
     });
     poseHand(rigs[0],V(-xyz[0],xyz[1],xyz[2]),pulse(.28,1.18,12.9,14.8),true,V(1,-.72+1.05*open,-.4*open));
+    const F=(a,b,c,d)=>ease(a,b,el)-ease(c,d,el);
+    /* 中間休息：甩甩左手、轉轉肩膀 */
+    const shake=F(14.7,15.2,16.5,16.9), roll=F(16.8,17.3,19.1,19.6), ra=(el-16.8)*PI*1.65;
+    if(shake>.001) poseHand(rigs[0],V(.205+.018*sin(el*24),.365+.012*sin(el*24+1),.115),shake,true);
+    if(roll>.001){ poseHand(rigs[0],V(.215+.02*cos(ra),.425+.050*sin(ra),.075+.050*cos(ra)),roll,true); body.rotation.y=.10*sin(ra)*roll; legs.forEach(l=>{ l.rotation.y=-.10*sin(ra)*roll; }); h.rotation.z=.07*sin(ra)*roll; }
+    if(shake>.001) h.rotation.x=.12*shake;
+    /* 第二球投完：抬頭看球飛遠，握拳用力拉一下 */
+    const watch=F(30.6,31.5,33.9,34.5), fist=F(32.5,32.85,33.9,34.3), pull=ease(32.95,33.15,el);
+    if(watch>.001){ h.rotation.x=lerpN(h.rotation.x,-.20+.10*pull,watch); h.rotation.y=lerpN(h.rotation.y,.22,watch); }
+    if(fist>.001) poseHand(rigs[0],V(.15,.505-.085*pull,.165-.02*pull),fist,true);
   }
+  const lerpN=(a,b,k)=>a+(b-a)*k;
+  out.pitchTime=pitchTime;
 
   /* ---------- 餵鳥（Avery 的手、小米、小鳥） ---------- */
   function feedBird(t,open){
@@ -409,7 +459,7 @@ export function installV6(out,ctx){
     if(dress){ dress.scale.z=1; dress.morphTargetInfluences[0]=0; }
     if(hula) changeClothes(dance&&t>=.85&&t<HULA_SECONDS-1.6);
     if(bat) bat.visible=sparks.visible=false;
-    if(mode===3){ baseball(t<9.32?t:t-BAT_LOOP); return; }   // 9.32 秒回到握棒姿勢後，再從 2.95 秒那一輪揮第二次，揮完照原本收棒
+    if(mode===3){ batting(t); return; }
     h.rotation.set(mode?.065*c*active:.34*open, mode?.3*s*active:-.45*open, mode?-.14*s*active:.075*open);
     if(mode){
       const turn=E(11,12)*(1-E(24,25)), yaw=2*PI*E(11,25);
@@ -426,8 +476,20 @@ export function installV6(out,ctx){
     }
     feedBird(t,open);
   }
+  const dribble=avery?null:installDribble({out,body,head:h,legs,knees,ankles,rigs,poseHand,inner});
+  out.dribble=dribble;
+  const blocks=avery?installBlocks({out,body,head:h,legs,knees,ankles,rigs,dress,poseHand}):null;
+  out.blocks=blocks;
+  const feedAct=avery?installFeed({out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,group,oval,keepAll,look,setLast:v=>{ lastBird=v; }}):null;
+  out.feedAct=feedAct;
+  const cx={out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,inner}, solo=avery?{bunny:installBunny(cx),trike:installTrike(cx),splash:installSplash(cx)}:{};
+  out.solo40=solo;
   function end(){   // 動作結束或被打斷：道具收好、衣服換回、跳起來的高度歸零
     if(mitt)mitt.visible=false;
+    if(cur==='dribble') dribble.end();
+    if(cur==='blocks') blocks.end();
+    if(cur==='feedBird') feedAct.end();
+    if(solo[cur]) solo[cur].end();
     inner.position.y=0;
     knees.forEach(k=>k.rotation.set(0,0,0)); ankles.forEach(a=>a.rotation.set(0,0,0)); rigs.forEach(r=>r.arm.rotation.set(0,0,0));   // 揮棒用旋轉量直接擺膝蓋、腳踝；手臂用 IK 擺，收尾時全部歸零，不留側歪
     if(hula){ changeClothes(false); if(cur==='hula')inner.rotation.y=0; }
@@ -440,18 +502,39 @@ export function installV6(out,ctx){
   /* ---------- 接在 out.anim 外面：照 garden.js 的順序「先跑基本動畫、再用動作覆蓋姿勢」 ---------- */
   const base=out.anim; let cur=null, el=0;
   out.anim=(dt,st)=>{
-    const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
-    if(act!==cur){ if(cur) end(); cur=act; el=0; }
+    const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='dribble'||!avery)&&(st.act!=='blocks'||avery)&&(!SOLO40[st.act]||avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
+    if(act!==cur){ if(cur) end(); cur=act; el=0; if(act==='dribble') dribble.start(); }
     if(!act){ base(dt,st); return; }
-    el=Math.min(act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    el=Math.min(SOLO40[act]?40:act==='dribble'?DRIBBLE_SECONDS:act==='blocks'?BLOCKS_SECONDS:act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    if(act==='blocks'){
+      base(dt,{...st,act:undefined,face:blocksFace(el)});
+      blocks.pose(el);
+      blocksFx(out,el);
+      return;
+    }
+    if(SOLO40[act]){ const [face,fx]=SOLO40[act];
+      base(dt,{...st,act:undefined,face:face(el)}); solo[act].pose(el,st); fx(out,el); return; }
+    if(act==='feedBird'){
+      base(dt,{...st,act:undefined,face:feedFace(el)});
+      feedAct.pose(el);
+      feedFx(out,el);
+      return;
+    }
+    if(act==='dribble'){
+      const proud=el>=DRIBBLE_PROUD[0]&&el<DRIBBLE_PROUD[1];
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:dribbleFace(el)});
+      dribble.pose(el); dribbleFx(out,el);
+      return;
+    }
     if(act==='pretendPitch'){
-      const proud=el>=15&&el<18;
-      base(dt,{...st,act:proud?'proudJoy':undefined,face:el>=12.5?'smile':undefined});
-      pretendPitch(el);
+      const proud=el>=34.4&&el<37.4;
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:faceAt(PITCH_FACES,el)});
+      pretendPitch(el); playFx(out,PITCH_FX,el);
       return;
     }
     if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
       base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
+    if(act==='batSwing'){ base(dt,{...st,act:undefined,face:faceAt(BAT_FACES,el)}); pose(act,el); playFx(out,BAT_FX,el); return; }
     const social=el-(avery?.22:0);
     const happy=act==='hula'&&[[5.2,7.7],[13.3,15.4],[24.8,27],[34.1,37.4]].some(([a,b])=>social>=a&&social<b);
     const smiling=act==='hula'&&[[2,5.2],[8.9,12],[16,19],[28.3,31.8]].some(([a,b])=>social>=a&&social<b);

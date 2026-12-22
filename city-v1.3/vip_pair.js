@@ -11,13 +11,15 @@ import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
 import { makePlazaEasel } from './vip_paint_plaza.js?v=pp4';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=a40';   // 12-22 裙子自然垂放
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=a40';
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
 const BENCH_READ=11.52, BENCH_STRETCH=3.2, BENCH_EAT=(SNACK_END-2.2)/1.25; // 只增加聊天空檔，吃喝速度不變
 const PICNIC_GAP=4.5, PICNIC_EXTRA=3*PICNIC_GAP; // 增加三段聊天時間，保留原本吃喝、小鳥及收尾速度
-const RAW_DUR={bubbleDuo:20,bubbles:15,benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:13,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:57,paintPlaza:26,plazaWalk:50,
+const RAW_DUR={bubbleDuo:20,bubbles:40,benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:13,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:57,paintPlaza:26,plazaWalk:50,
   singMayor:38,singAvery:38,paintPlanets:26,picnic:46.5+PICNIC_EXTRA,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
@@ -246,7 +248,7 @@ export function installPair(out,ctx){
   const base=out.anim;
   out.anim=(dt,st)=>{
     const act=!st.walk&&PAIR_ACTS.has(st.act)?st.act:null;
-    if(act!==cur){ if(cur) end(); cur=act; out.pairCur=act; el=0; proxy.startW=null; }
+    if(act!==cur){ if(cur) end(); proxy.skirt?.restore(); cur=act; out.pairCur=act; el=0; proxy.startW=null; }
     if(!act){ base(dt,st); return; }
     el+=dt*(PAIR_SPEED[act]||1);   // 12-18 照倍數加快
     const D=RAW_DUR[act], mode=MODE[act];
@@ -275,8 +277,7 @@ export function installPair(out,ctx){
     /* 12-19 09:08 家長：吹泡泡回復單人，把市長那段拿掉 → Avery 自己做（舞台只用 Avery 的位置算；泡泡全部自己飄走，不拍破；最後不轉頭看市長） */
     if(act==='bubbles'&&avery&&!both){
       const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t);
-      const blowing=(t>=1.88&&t<5.91)||(t>=8&&t<11.63);
-      base(dt,{...st,face:blowing?'blow':t>=12&&t<14?'laugh':t<1.15?'smile':'normal'});
+      base(dt,{...st,face:faceAt(BUBBLE_FACES,t)});
       if(!A) return;
       if(stageAct!==act||!stage){ const root=out.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
         for(const b of props.bursts)b.visible=false;
@@ -284,7 +285,7 @@ export function installPair(out,ctx){
         const yaw=new THREE.Euler().setFromQuaternion(out.obj.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y-ry+.25;   // 測試頁 Avery 轉 -.25：舞台跟著她現在面向
         const o=root.worldToLocal(aw).sub(V(.188,0,0).applyAxisAngle(V(0,1,0),yaw)); stage.position.copy(o); stage.rotation.set(0,yaw,0); stage.updateMatrixWorld(true);
         A.startW={world:aw}; stageAct=act; props.all.forEach((g,i)=>g.visible=i===0); stage.visible=true; }
-      A.blend=ease(0,.4,t); pose(0,t,dt,null,A); applyProxy(A); return; }
+      A.blend=ease(0,.4,t); pose(0,t,dt,null,A); applyProxy(A); playFx(out,BUBBLE_FX,t); return; }
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
@@ -342,6 +343,51 @@ const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; }
 const BUBBLE_POPS=[{i:1,t:4.9,p:[-.03,.355,.22],yaw:.6},{i:3,t:6.9,p:[-.38,.375,.2],yaw:-.35},{i:5,t:8.9,p:[-.17,.33,.33],yaw:.1}];
 export function popFace(t){ return BUBBLE_POPS.some(q=>t>q.t-.12&&t<q.t+.9); }
 
+/* 吹泡泡後半段：手的位置、轉身、看哪裡 */
+function bubbleLate(t,A,W,E,hand,look){
+  const dip=W(31.75,32.35,32.75,33.2), sweep=W(33.1,33.9,36.6,37.8), blow=W(15,16,20.4,21.3);
+  /* 先往左轉一點，再往右把泡泡揮出去，最後轉回來；轉身時兩腳輪流踏一下 */
+  const turn=.85*E(33.0,33.95)-2.15*E(34.0,36.3)+1.05*E(37.2,38.5), mv=W(33.05,33.3,33.7,33.95)+W(34.05,34.4,35.9,36.3)+W(37.25,37.6,38.1,38.5);
+  A.obj.rotation.y=.35+turn; const st=.30*sin(2*PI*1.55*(t-33.05))*mv; A.r.legs[0].rotation.x=st; A.r.legs[1].rotation.x=-st; A.r.body.position.y+=.006*Math.abs(sin(2*PI*1.55*(t-33.05)))*mv;
+  A.r.body.rotation.z=-.06*sweep*sin(PI*E(34,36.3)); A.r.body.rotation.x=.06*W(26,26.6,26.95,27.15)-.05*W(27.0,27.12,27.5,28.1);
+  A.r.head.rotation.set(.16*blow-.03*W(16.4,17,19.2,19.6),-.39*blow,0);
+  const h=V(-.091,.46,.21).lerp(V(-.085,.500,.150),E(31.0,31.8)).lerp(V(-.262,.470,.085),E(33.1,33.9)); h.y+=.045*sweep*sin((t-34)*PI*1.75);
+  /* 看：大泡泡 → 瓶子 → 一整排泡泡 */
+  const big=props.allBubbles[12].position, up=V(0,0,0);
+  look(A,big,W(20.2,20.8,27.05,27.7),.42);
+  if(props.bottle) look(A,props.bottle.position,W(31.3,31.8,32.9,33.3)*.8,.42);
+  const o=V(-.02,.42,.30).applyAxisAngle(V(0,1,0),A.obj.rotation.y).add(A.obj.position); look(A,o,W(34.4,35.2,38.6,39.4)*.85);
+  A.r.head.rotation.x+=-.14*W(28.3,28.6,29.9,30.2)+.05*W(28.3,28.6,29.9,30.2)*sin(t*11);
+  /* 左手：伸出去戳泡泡 → 嚇一跳縮回來 → 拿瓶子 */
+  const poke=W(25.7,26.75,27.05,27.45), hold=W(30.9,31.6,33.2,33.9);
+  if(poke>.001) hand(A,0,.075,.505+.02*E(26.75,27.0),.150+.050*E(26.3,27.0),poke);
+  if(hold>.001) hand(A,0,.055,.385,.165,hold);
+  return {h,dip,sweep}; }
+function bubbleBottle(t,A,W,palm){
+  if(!props.bottle){ const g=props.bottle=group(props.bub); cyl(g,0x7fd3e8,0,.010,0,.017,.042); cyl(g,0xffffff,0,.012,0,.0174,.016); cyl(g,0xf89b47,0,.034,0,.0135,.008); oval(g,0xff8fb8,0,.012,.0172,.005,.005,.002); keepAll(g); }
+  const s=W(30.95,31.45,33.3,33.75); props.bottle.visible=s>.01; props.bottle.scale.setScalar(Math.max(.001,s)); props.bottle.position.copy(palm(A,0)).add(V(0,.012,0).applyAxisAngle(V(0,1,0),A.obj.rotation.y)); }
+function bubbleFly(t,A,hp,forward,palm,lip){
+  const E=(a,b)=>ease(a,b,t), all=props.allBubbles, big=all[12];
+  all.forEach((o,i)=>{ if(i<12) o.visible=false; });
+  /* 前面第六到九顆還在飄 */
+  for(let i=5;i<9;i++){ const o=all[i], u=(t-8.1-(i-5)*.86)/3.1; if(u<=0||u>=1||!o.userData.a0) continue; const a=o.userData.a0.clone(), end=a.clone().add(V(-.1+.1*cos(i*1.7),.36+.06*sin(i),.12+.05*sin(i*2.3))); o.visible=true; o.position.copy(a).addScaledVector(o.userData.dir,.115*ease(0,.26,u)).lerp(end,ease(0,1,u)); o.position.y+=.045*sin(PI*u); o.scale.setScalar(Math.max(.001,(.8+.23*sin(i))*ease(0,.17,u)*(1-ease(.93,1,u)))); }
+  /* 特別大的那顆：黏在圈圈上慢慢變大 → 離開、往上飄 → 飄回面前 → 被戳破 */
+  const k=ease(...BIG.grow,t), R=BIG.r0+(BIG.r1-BIG.r0)*k, wob=.05*sin(t*7.5)*(.4+.6*k)*(t<BIG.off?1:Math.exp(-(t-BIG.off)*1.1)+.35);
+  const yaw=A.obj.rotation.y, at=(x,y,z)=>V(x,y,z).applyAxisAngle(V(0,1,0),yaw).add(A.obj.position);
+  big.visible=t>=BIG.grow[0]&&t<BIG.pop;
+  if(big.visible){ const f=R/.038; big.scale.set(f*(1+wob),f*(1-wob),f*(1+.5*wob));
+    if(t<BIG.off){ big.position.copy(hp).addScaledVector(forward,R*.93); big.userData.from=big.position.clone(); }
+    else { const p0=big.userData.from||hp, top=at(.05,.50,.33), face=at(.035,.262,.176), u1=E(BIG.off,22.8), u2=E(22.4,26.6);
+      big.position.copy(p0).lerp(top,u1).lerp(face,u2); big.position.x+=.014*sin(t*1.9)*u1*(1-u2); big.position.y+=.010*sin(t*2.6)*u1; } big.userData.at=big.position.clone(); }
+  const b=props.bursts[0], e=(t-BIG.pop)/.42; b.visible=e>0&&e<1;
+  if(b.visible){ b.position.copy(big.userData.at||hp); b.drops.forEach((d,j)=>{ const a=j*PI/4+.3, r=.05+.085*ease(0,1,e); d.position.set(r*cos(a),r*sin(a)*.9-.05*e*e,.03*sin(a*2)); d.scale.setScalar(.0095*(1-e)+.0005); }); }
+  /* 揮出來的一整排 */
+  for(let i=0;i<12;i++){ const o=all[i], born=34.12+i*.175, age=t-born; if(i>=5&&t<14) continue; if(age<0){ o.userData.w=null; continue; }
+    if(!o.userData.w) o.userData.w={p:hp.clone(),d:hp.clone().sub(A.obj.position).setY(0).normalize()};
+    const u=age/(3.4+.3*(i%3)), {p,d}=o.userData.w; if(u>=1) continue; o.visible=true;
+    o.position.copy(p).addScaledVector(d,.20*(1-(1-Math.min(1,u*1.6))**2)); o.position.y+=.30*ease(0,1,u)+.012*sin(t*3+i); o.position.x+=.02*sin(t*1.7+i*2)*u;
+    o.scale.setScalar(Math.max(.001,(.42+.34*((i*7)%5)/4)*ease(0,.10,u)*(1-ease(.90,1,u)))); }
+}
 /* ---------- 測試頁 frame() 的 case 0、3、4、5～9（舞台動作），兩個人一起擺 ---------- */
 function duetFace(t,j){
   if(t>35.3+j*.17&&t<37.4+j*.12)return 'laugh';
@@ -431,8 +477,8 @@ function snackState(t,j){
  return {sip,bite,chew,talk,listen,gaze,yummyAge,yummyNod,laugh,laughAge:(t-laughStart)/1.25,face};
 }
 function jupiterFace(t,avery){
-  if(avery&&t>=22.1&&t<23.55)return 'sayB';
-  if(!avery&&t>=18.3&&t<20.65)return 'singOpen';
+  if(avery&&t>=22.1&&t<23.8)return 'singOpen';
+  if(!avery&&t>=18.96&&t<21.1)return 'singOpen';
   if(t>=(avery?30.4:30.05)&&t<(avery?33.8:33.45)||t>=(avery?47.15:46.8)&&t<(avery?50.25:49.9))return 'laugh';
   if(!avery&&t>=34.1&&t<36.5)return 'proudSmile';
   if(avery&&t>=24&&t<29.5||t>=37&&t<44)return 'singOpen';
@@ -524,8 +570,12 @@ function fly(t,origin,forward,M,palm){
   });
 }
 
+/* 12-22 Avery 吹泡泡 40 秒版（家長同意的分鏡）：0～13 秒照原樣 → 15～23 吹一顆特別大的 → 23～31 飄到面前、伸手戳破 → 31～40 沾泡泡水、轉身揮出一整排 */
+const BUBBLE_FACES=[[0,'smile'],[1.15,'normal'],[1.88,'blow'],[5.91,'smile'],[7.2,'normal'],[8,'blow'],[11.63,'smile'],[12.2,'laugh'],[13.7,'smile'],[15.0,'normal'],[16.3,'blow'],[19.6,'normal'],[20.3,'singOpen'],[21.7,'smile'],[23.6,'talk'],[24.6,'smile'],[25.9,'normal'],[28.25,'laugh'],[30.2,'smile'],[31.2,'normal'],[33.2,'smile'],[34.0,'singOpen'],[36.2,'smile'],[37.4,'laugh'],[38.8,'smile']];
+const BUBBLE_FX=fxTables.bubbles=[[12.3,'flower',null,true],[20.35,'exclaim',[0]],[27.0,'startle'],[37.3,'flower',null,3]];
+const BIG={r0:.012,r1:.074,grow:[16.45,19.5],off:19.6,pop:27.0};
 function pose(mode,t,dt,M,A){
-  const D=[15,20,13,16,38,3,3,3.6,3,4,57,26,50,38,38,26,46.5+PICNIC_EXTRA,16,20][mode];
+  const D=[40,20,13,16,38,3,3,3.6,3,4,57,26,50,38,38,26,46.5+PICNIC_EXTRA,16,20][mode];
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
@@ -566,8 +616,9 @@ function pose(mode,t,dt,M,A){
       const h=W(.5,2,13.4,14.6), walkW=duo?0:W(6.1,6.35,7.35,7.6), wk=duo?0:E(6.1,7.6), up2=duo?E(9.63,10.54):E(7.3,8.1);
       A.obj.position.set(.188+.1*wk,0,.11*wk); A.obj.rotation.y=-.25+.6*wk;
       const sw=.38*sin(2*PI*1.5*(t-6.1))*walkW; A.r.legs[0].rotation.x=sw; A.r.legs[1].rotation.x=-sw; A.r.body.position.y+=.004*Math.abs(sin(2*PI*1.5*(t-6.1)))*walkW;
-      const aim=duo?W(1,1.9,4.97,5.64)+W(9.77,10.61,12.96,13.65):W(1.05,1.86,5.91,6.42)+W(7.32,7.98,11.64,12.45);
-      const raise=duo?W(.42,1.74,5.03,5.86)+W(9.5,10.53,13,13.79):W(.42,1.74,11.7,12.65);
+      const aim=duo?W(1,1.9,4.97,5.64)+W(9.77,10.61,12.96,13.65):W(1.05,1.86,5.91,6.42)+W(7.32,7.98,11.64,12.45)+W(15.5,16.3,19.7,20.6);
+      const late=!duo&&t>13, B=late?bubbleLate(t,A,W,E,hand,look):null;
+      const raise=duo?W(.42,1.74,5.03,5.86)+W(9.5,10.53,13,13.79):W(.42,1.74,11.7,12.65)+W(15,16.1,20.9,22.0)+W(31.1,31.9,38.4,39.4);
       A.r.head.rotation.set(h*(.16*(1-up2)-.42*up2)+.23*E(11.8,13.65)*h,h*(-.39*(1-up2)+.08*up2),0);
       if(duo){
         A.obj.position.set(.32,0,0);
@@ -582,9 +633,11 @@ function pose(mode,t,dt,M,A){
       const rot=stage.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(A.r.head.getWorldQuaternion(new THREE.Quaternion()));
       const forward=V(0,0,1).applyQuaternion(rot);
       const target=lip.clone().addScaledVector(forward,.036);
-      hand(A,1,-.091+.05*up2,.46+.155*up2-.16*walkW,.21+.01*up2,raise);
-      const grip=palm(A,1), size=Math.max(.001,duo?W(.3,.94,18.87,19.65):W(.3,.94,13.86,14.72));
-      const tip=grip.clone().add(V(-.012,.082,.052).applyAxisAngle(V(0,1,0),A.obj.rotation.y)).lerp(target,aim);
+      if(late) hand(A,1,B.h.x,B.h.y,B.h.z,raise); else hand(A,1,-.091+.05*up2,.46+.155*up2-.16*walkW,.21+.01*up2,raise);
+      const grip=palm(A,1), size=Math.max(.001,duo?W(.3,.94,18.87,19.65):W(.3,.94,39.0,39.7));
+      if(late) bubbleBottle(t,A,W,palm);
+      const tip=grip.clone().add(V(-.012,.082,.052).lerp(V(-.088,.045,.012),late?B.sweep:0).applyAxisAngle(V(0,1,0),A.obj.rotation.y)).lerp(target,aim);
+      if(late&&B.dip>0) tip.lerp(props.bottle.position.clone().add(V(0,.034+.05*(1-B.dip),0)),Math.min(1,B.dip*1.6));
       const rim=grip.clone().sub(tip);
       rim.addScaledVector(forward,-rim.dot(forward)).normalize();
       const joint=tip.clone().addScaledVector(rim,.023);
@@ -598,6 +651,7 @@ function pose(mode,t,dt,M,A){
       stage.updateMatrixWorld(true);
       const hp=world(hoop);
       if(!duo)for(let i=9;i<props.allBubbles.length;i++)props.allBubbles[i].visible=false;
+      if(late){ bubbleFly(t,A,hp,forward,palm,lip); break; }
       if(duo){fly(t,hp,forward,M,palm); break;}
       bubbles.forEach((o,i)=>{ const born=i<5?2+i*.86:8.1+(i-5)*.86, age=t-born, u=age/3.1; o.visible=u>0&&u<1;
         if(age<0){ o.userData.a0=null; return; } if(!o.userData.a0){o.userData.a0=hp.clone();o.userData.dir=forward.clone();}   // 從吹出來的地方飄走（人走開了泡泡不跟著走）
@@ -856,8 +910,8 @@ function pose(mode,t,dt,M,A){
     const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);
     // 真實秒數傳入共用反應；拿木星的手保持原位置。
-    if(t>=18.3&&t<20.88)M.out.playReaction('idea',(t-18.3)/S,[1]);
-    if(t>=22.1&&t<23.72)A.out.playReaction('exclaim',(t-22.1)/S);
+    if(t>=18.3&&t<21.4)M.out.playReaction('idea',(t-18.3)/S,[1]);
+    if(t>=22.1&&t<24.05)A.out.playReaction('exclaim',(t-22.1)/S);
     if(t>=23.9&&t<29.5){beat(A,W(23.9,24.45,28.95,29.5),t*7.1);look(A,pt,1);}
     if(t>=30&&t<34.1||t>=46.7&&t<50.8){
       const w=W(30,30.5,33.6,34.1)+W(46.7,47.2,50.3,50.8);
@@ -988,9 +1042,13 @@ function pose(mode,t,dt,M,A){
     PK.visitor(t-PICNIC_EXTRA); mat.scale.setScalar(W(.55,.98,44.94+PICNIC_EXTRA,45.36+PICNIC_EXTRA)); PK.g.updateMatrixWorld(true);
     const toMat=v=>mat.worldToLocal(stage.localToWorld(v.clone())), toDish=v=>dish.worldToLocal(stage.localToWorld(v.clone()));
     const sitG=(p,s)=>{ const {body,legs,knees,ankles,dress}=p.r;
+      if(dress){   // 12-22 Avery：真的坐到墊子上（腿放平、腳跟著地面滑出去），裙子用 vip_skirt.js 自然垂放，不再硬拉長
+        const matY=(.012-p.obj.position.y)/p.s, hip=.26+(matY+.074-.26)*s, ank=.057+(matY+.022)*s, a=Math.acos(THREE.MathUtils.clamp((hip-ank)/.203,-1,1));
+        body.position.y+=hip-.26;
+        legs.forEach((l,i)=>{ l.rotation.x=-a; l.rotation.z=(i?-1:1)*.29*s; knees[i].rotation.x=0; ankles[i].rotation.x=a-.96*s; }); return; }
       body.position.y+=(.051/p.s-.26)*s;
       legs.forEach((l,i)=>{ l.rotation.x=-1.41*s; l.rotation.z=(i?-1:1)*.29*s; knees[i].rotation.x=.25*s; ankles[i].rotation.x=.22*s; });
-      if(dress){ dress.morphTargetInfluences[0]=s; dress.scale.z=1+.18*s; } };
+      };
     const eat=(p,u,c)=>{ const F=(a,b)=>ease(a,b,u), bite=a=>F(a,a+.69)-F(a+1.05,a+1.62);
       const lift=bite(1)+bite(3.2)+bite(5.4), grip=F(0,.9)-F(6.6,7.52);
       hand(p,0,.133-.073*lift,.335+.157*lift,.146+.039*lift,grip);
@@ -1043,7 +1101,7 @@ function pose(mode,t,dt,M,A){
       head.rotation.x+=.132*sip+nod(32,DF);
       const reach=DL(23.84,24.45,30.97,31.97);
       if(reach>0){
-        hand(p,1-j,-d*(.15-.061*sip-.123*toast),.323+.078*sip+.146*toast,.153+.031*sip,reach);
+        hand(p,1-j,-d*(.15-.061*sip-.123*toast),.323+.078*sip+(.146+(j?.045:0))*toast,.153+.031*sip,reach);
         const target=palm(p,1-j).add(V(d*.026,-.042,.018));
         cup.position.copy(cup.userData.home).lerp(toMat(target),grip);
       } else cup.position.copy(cup.userData.home);
@@ -1057,6 +1115,8 @@ function pose(mode,t,dt,M,A){
         p.holdHand(-d,hold,sip);
         cup.position.lerp(toMat(atLip),sip);
       }
+      if(p.r.dress&&s>0) p.r.legs.forEach(l=>{ l.rotation.x-=body.rotation.x; });   // 彎腰時腿留在墊子上，不跟著上身往下沉
+      if(p.r.dress){ if(s>0) (p.skirt??=createSkirt(p.r.dress)).drape({body,legs:p.r.legs,knees:p.r.knees,sit:s,t,ground:(.012-p.obj.position.y)/p.s*Math.min(1,s*4)}); else p.skirt?.restore(); }
     }
     break; }
   default:

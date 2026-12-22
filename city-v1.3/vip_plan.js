@@ -111,10 +111,10 @@ export function chooseNear(cands,{fest,lastKey,recent=[],cur=null}={}){
 export const seenKeys=()=>[...seen.entries()].map(([k,e])=>k+'×'+e.n);   // 測試統計面板用
 
 /* 12-17 22:37 家長：市長、Avery 會去的區塊（只有這些地方）。同一組的建築：這一棟做完才走去同一組的下一棟；整組做完就在附近牽手散步，散步完回到同一棟再做一輪。不同組之間不走路（只有剛開遊戲、或這一棟完全沒有動作可做時才換）。 */
-export const BLOCKS={ plaza:['plaza'], hall:['hall'], mayor:['mayor'], culture:['music','art','aquarium'], animal:['zoo','dino'], park:['park'],
+export const BLOCKS={ plaza:['plaza'], hall:['hall'], mayor:['mayor'], culture:['music','art','aquarium'], animal:['zoo','dino'], park:['park'], gym:['gym'],
   food:['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot'] };
 /* 12-17 23:13 家長：音樂廳美術館海生館、動物園恐龍館、美食區還沒開放（動作太少），先不去；站點保留，開放時把區塊名稱加進 OPEN */
-export const OPEN=new Set(['plaza','hall','mayor']);   // 12-17 23:23 家長：公園也先不開放
+export const OPEN=new Set(['plaza','hall','mayor','gym']);   // 12-22 家長：運動中心開放（足球場踢球）   // 12-17 23:23 家長：公園也先不開放
 export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OPEN.has(k)).flatMap(([k,ts])=>ts.map(t=>[t,k])));
 /* 12-17 23:00 家長接受：動作做完要不要接「接續動作」（接續動作的姿勢由另一個 AI 做，還沒進遊戲；進來後 visit.js 在動作結束時播）。
    原則：結束時換場景或換姿勢（進出建築、上下屋頂、從椅子／鞦韆起身、散步）＝不接；結束時兩人站在原地＝要接。 */

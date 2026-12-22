@@ -11,9 +11,14 @@ const pool={who:['大人','小孩'],no:['嬰兒車','遛狗'],max:2,stairs:true,
 /* 12-22 網球場改足球場（x -6.19～-2.69、z .55～2.7，後面和兩側有圍網，正面沒有）：居民從前面的人行道進來，站在場邊看 */
 const soccer={who:['大人','小孩'],max:2,sec:[8,15],door:[-2.95,3.08],in:[],out:[],
   stay:[{at:[-3.25,2.95],act:'look',face:[-4.2,1.6]},{at:[-3.62,3.0],act:'look',face:[-4.5,1.6]}]};
+/* 12-22 家長：市長在足球場踢足球（vip_dribble.js，40 秒），Avery 在場邊看；踢完市長揮手，Avery 走過去會合。
+   市長站 (-4.99,1.47) 面向 +x：運球、繞三角錐、挑球都在場內（量過腳和球的範圍 .64×1.21） */
+const vipSoccer={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,split:true,pool:'special',meetAt:[-4.99,1.93],sec:[40,40],door:[-3.54,3.1],in:[],out:[],
+  stay:[{at:[-4.99,1.47],act:'dribble',face:[-3.99,1.47],go:[[-3.75,2.4],[-5.25,1.75]],sec:[40,40]},{at:[-4.94,2.52],act:'look',face:[-4.6,1.4],go:[[-3.75,2.5]],sec:[40,40]}]};
 const yaw=.3, fx=Math.sin(yaw), fz=Math.cos(yaw);
 const bench={who:['大人','小孩'],max:2,door:[1.25,2.3],in:[],out:[],
   stay:[-.14,.14].map(o=>{ const x=3.44+Math.cos(yaw)*o, z=1.9-fx*o, sx=x+fx*.45, sz=z+fz*.45;
     return {at:[x,z],seat:.30,act:'sit',pair:'gym-bench',face:[x+fx,z+fz],stand:[sx,sz],go:[[sx-.3,sz+.05],[sx,sz]],sec:[10,16]}; })};
 const ballpark={who:['大人','小孩'],no:['遛狗'],max:2,inside:true,sec:[8,20],door:[-.6,0],in:[[.8,0],[1.25,0]],out:[[.8,0]]};
-export default {t:'gym',lv:{1:{groups:{pool,soccer,bench}},2:{groups:{pool,soccer,ballpark}}}};
+/* vipSoccer 放第一個：剛開遊戲時市長和 Avery 從這一組的門口（球場前面）開始 */
+export default {t:'gym',lv:{1:{groups:{vipSoccer,pool,soccer,bench}},2:{groups:{vipSoccer,pool,soccer,ballpark}}}};

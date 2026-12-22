@@ -1,0 +1,97 @@
+/* 12-22 Avery 騎三輪小腳踏車（家長同意的分鏡；Avery 單人，一般動作，40 秒，不用場景，但前面和左手邊要有空地）
+   0～5 車子出現、跳上車、按鈴 → 5～15 騎一個大圈 → 15～24 八字形 → 停在小花前彎腰聞一聞 → 按鈴再騎一小圈回來 → 跳下車、收起來。
+   路線只在她的前面和左手邊，不往右（市長常站在右邊）。腳真的踩在踏板上，踏板跟著前輪轉（輪子轉多少＝走多遠）。 */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { createSkirt } from './vip_skirt.js?v=a40';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=a40';
+import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=a40';
+const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
+const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI;
+/* 車子尺寸（人的比例）：前輪、後輪半徑，前輪中心在座位前面多遠 */
+const RF=.082, RB=.050, FZ=.128, BZ=-.075, CRANK=.028, SEAT=.166, HIPY=.222, PX=.060;
+const X0=.34;   // 車子出現在她左手邊
+/* 路線：大圈＋八字形，停在小花前；再一小圈回到原位 */
+function track(pts){ const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>V(x,0,z)),false,'centripetal'), n=2600, out=[], a=1/(pts.length-1), b=1-a; let l=0,prev=null,yaw=0;
+  for(let i=0;i<=n;i++){ const u=a+(b-a)*i/n, q=c.getPoint(u), d=c.getTangent(u); if(prev) l+=q.distanceTo(prev); prev=q; yaw+=wrapA(Math.atan2(d.x,d.z)-yaw); out.push([l,q.x,q.z,yaw]); } return out; }
+const BR=.54, circle=Array.from({length:11},(_,i)=>{ const a=(i+1)/12*2*PI; return [BR-BR*cos(a),BR*sin(a)]; });
+const T1=track([[0,-.2],[0,0],...circle,[0,0],[.03,.26],[.17,.53],[.44,.66],[.72,.54],[.79,.27],[.60,.02],[.32,-.20],[.17,-.46],[.32,-.72],[.62,-.72],[.79,-.46],[.66,-.16],[.42,.08],[.24,.32],[.17,.58],[.17,.76],[.17,.96]]);
+const T2=track([[.17,.56],[.17,.76],[.27,.98],[.52,1.04],[.74,.88],[.82,.56],[.76,.18],[.56,-.16],[.30,-.36],[.08,-.24],[0,0],[0,.2]]);
+const L1=T1.at(-1)[0], L2=T2.at(-1)[0], GO1=5.1, ST1=23.2, GO2=29.4, ST2=35.9, YA=T1.at(-1)[3];
+const FLOWER=V(.17+.0,0,.76+.405);
+const along=(t,a,b,ra,rb)=>{ const D=b-a, v=1/(D-ra/2-rb/2), u=t-a; if(u<=0) return 0; if(u>=D) return 1; if(u<ra) return v*u*u/(2*ra); if(u<D-rb) return v*(u-ra/2); const w=D-u; return 1-v*w*w/(2*rb); };
+const at=(T,s)=>{ let a=0,b=T.length-1; while(b-a>1){ const m=(a+b)>>1; T[m][0]<=s?a=m:b=m; } const p=T[a],q=T[b],u=clamp((s-p[0])/max(1e-9,q[0]-p[0]),0,1); return {x:lerp(p[1],q[1],u),z:lerp(p[2],q[2],u),yaw:lerp(p[3],q[3],u)}; };
+function where(t){ if(t<GO2){ const s=L1*along(t,GO1,ST1,1.1,1.4); return {...at(T1,s),s,k:(at(T1,min(L1,s+.05)).yaw-at(T1,max(0,s-.05)).yaw)/.1}; }
+  const s=L2*along(t,GO2,ST2,.9,1.2), p=at(T2,s); return {x:p.x,z:p.z,yaw:p.yaw+YA,s:L1+s,k:(at(T2,min(L2,s+.05)).yaw-at(T2,max(0,s-.05)).yaw)/.1}; }
+const FACES=[[0,'normal'],[.8,'smile'],[3.6,'singOpen'],[4.6,'smile'],[6.4,'normal'],[7.6,'smile'],[10.4,'laugh'],[12.0,'smile'],[13.6,'singOpen'],[14.8,'smile'],[17.0,'laugh'],[18.8,'smile'],[21.0,'talk'],[22.0,'smile'],[23.3,'singOpen'],[24.6,'normal'],[25.4,'calm'],[27.1,'laugh'],[28.5,'smile'],[31.0,'singOpen'],[32.2,'smile'],[36.2,'laugh'],[37.8,'smile'],[39.5,'normal']];
+const FX=fxTables.trike=[[10.5,'flower',null,true],[17.1,'laugh'],[23.4,'exclaim',[]],[27.2,'flower',null,3],[36.4,'star']];
+export const trikeFace=t=>faceAt(FACES,t), trikeFx=(out,t)=>playFx(out,FX,t);
+
+function makeTrike(){
+  const g=new THREE.Group(), M=(c,r=.45,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o}), red=M('#ef6f7f',.35), cream=M('#fff4df',.6), tyre=M('#4a4450',.85), steel=M('#d6dbe2',.3,{metalness:.35}), yel=M('#ffd36b',.4), lav=M('#b79ae6',.6);
+  const put=(p,geo,m,x=0,y=0,z=0,r=[0,0,0])=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(...r); p.add(o); return o; };
+  const rod=(p,a,b,r,m)=>{ const d=b.clone().sub(a), o=put(p,new THREE.CylinderGeometry(r,r,d.length(),16),m); o.position.copy(a).lerp(b,.5); o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize()); return o; };
+  const wheel=(p,R,w,x)=>{ const q=new THREE.Group(); q.position.x=x; p.add(q); put(q,new THREE.TorusGeometry(R-w*.5,w*.5,14,40),tyre,0,0,0,[0,PI/2,0]); put(q,new THREE.CylinderGeometry(R-w*.9,R-w*.9,w*.42,36),cream,0,0,0,[0,0,PI/2]); for(const s of [1,-1]){ put(q,new THREE.SphereGeometry(.012,16,12),yel,s*w*.25,0,0); for(let i=0;i<5;i++){ const a=i*2*PI/5; put(q,new THREE.SphereGeometry(R*.13,12,8),red,s*w*.20,R*.5*cos(a),R*.5*sin(a)).scale.x=.18; } } return q; };
+  /* 後面：軸、兩個小輪、座椅、站板 */
+  const rear=new THREE.Group(); rear.position.set(0,RB,BZ); g.add(rear); const back=[wheel(rear,RB,.024,.098),wheel(rear,RB,.024,-.098)]; put(rear,new THREE.CylinderGeometry(.008,.008,.196,14),steel,0,0,0,[0,0,PI/2]);
+  put(g,new RoundedBoxGeometry(.112,.014,.060,3,.006),red,0,RB+.012,BZ);
+  rod(g,V(0,RB+.012,BZ+.01),V(0,SEAT-.022,-.012),.0105,red); rod(g,V(0,SEAT-.034,-.010),V(0,.176,FZ-.030),.0115,red);
+  const seat=put(g,new THREE.SphereGeometry(1,28,18),lav,0,SEAT-.012,-.012); seat.scale.set(.052,.014,.056); const rest=put(g,new RoundedBoxGeometry(.088,.046,.012,3,.006),lav,0,SEAT+.022,-.066); rest.rotation.x=-.16;
+  /* 前叉：把手、前輪、踏板、鈴鐺 */
+  const fork=new THREE.Group(); fork.position.set(0,0,FZ); g.add(fork);
+  for(const s of [1,-1]) rod(fork,V(s*.022,RF,0),V(s*.020,.176,-.026),.0065,red); rod(fork,V(0,.170,-.026),V(0,.300,-.036),.0095,red); put(fork,new RoundedBoxGeometry(.058,.014,.020,3,.005),red,0,.176,-.026);
+  const guard=put(fork,new THREE.TorusGeometry(RF+.012,.007,10,30,PI*.62),cream,0,RF,0); guard.rotation.set(0,PI/2,0); guard.rotation.order='YXZ'; guard.rotation.z=PI*.16; guard.scale.z=2.6;
+  const bar=new THREE.CatmullRomCurve3([V(.100,.312,-.052),V(.070,.316,-.038),V(0,.300,-.034),V(-.070,.316,-.038),V(-.100,.312,-.052)]); put(fork,new THREE.TubeGeometry(bar,36,.0072,12),steel);
+  for(const s of [1,-1]){ rod(fork,V(s*.082,.314,-.043),V(s*.112,.309,-.058),.0105,lav); for(let i=0;i<4;i++) rod(fork,V(s*.112,.309,-.058),V(s*(.121+.004*i),.285-.006*(i%2),-.066+.010*i),.0016,[red,yel,cream,lav][i]); }
+  const bell=new THREE.Group(); bell.position.set(-.052,.322,-.030); fork.add(bell); put(bell,new THREE.SphereGeometry(.0165,20,12,0,2*PI,0,PI/2),yel); put(bell,new THREE.SphereGeometry(.004,10,8),steel,0,.017,0);
+  const front=new THREE.Group(); front.position.set(0,RF,0); fork.add(front); wheel(front,RF,.026,0); put(front,new THREE.CylinderGeometry(.006,.006,.078,12),steel,0,0,0,[0,0,PI/2]);
+  const pedals=[1,-1].map(s=>{ rod(front,V(s*.038,0,0),V(s*.038,s*CRANK,0),.0055,steel); const p=new THREE.Group(); p.position.set(s*PX,s*CRANK,0); front.add(p); put(p,new RoundedBoxGeometry(.046,.012,.034,3,.004),yel); return p; });
+  keep(g); return {g,fork,front,back,pedals,bell}; }
+function makeFlower(){ const g=new THREE.Group(), M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}), st=M('#6da653'), pet=M('#ff9fbb'), mid=M('#ffd25e'), s=new THREE.SphereGeometry(1,18,12);
+  const stem=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0,0,0),V(.006,.09,-.004),V(0,.19,-.010),V(0,.262,-.026)]),24,.0052,10),st); g.add(stem);
+  for(const [y,a] of [[.07,.8],[.12,-2.2]]){ const l=new THREE.Mesh(s,st); l.scale.set(.036,.005,.014); l.position.set(.03*cos(a),y+.012,.03*sin(a)); l.rotation.set(0,-a,.42); g.add(l); }
+  const h=new THREE.Group(); h.position.set(0,.270,-.034); h.rotation.x=-1.05; g.add(h); for(let i=0;i<7;i++){ const a=i*2*PI/7, p=new THREE.Mesh(s,pet); p.scale.set(.022,.008,.031); p.position.set(.036*sin(a),0,.036*cos(a)); p.rotation.set(-.18,a,0,'YXZ'); h.add(p); } const c=new THREE.Mesh(s,mid); c.scale.set(.021,.012,.021); c.position.y=.006; h.add(c); keep(g); g.headG=h; return g; }
+
+export function installTrike(ctx){
+  const {out,body,head,legs,knees,rigs,dress,poseHand,inner}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, K=null, F=null, skirt=null;
+  function build(){ root=new THREE.Group(); root.scale.setScalar(SC); out.obj.add(root); K=makeTrike(); F=makeFlower(); root.add(K.g,F); F.position.copy(FLOWER).add(V(X0,0,0)); K.g.rotation.order='YXZ'; if(dress) skirt=createSkirt(dress); root.userData.noMerge=1; }
+  const ON=[2.05,2.80], OFF=[36.75,37.50];
+  function pose(t){
+    if(!root) build(); const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), u01=(a,b)=>clamp((t-a)/(b-a),0,1);
+    const P=where(t), ride=t<GO2?W(GO1,GO1+1.1,ST1-1.4,ST1):W(GO2,GO2+.9,ST2-1.2,ST2);
+    const steer=clamp(P.k*.24,-.62,.62)*ease(0,.4,ride+.25);
+    /* 車 */
+    const pop=E(.45,.80)*(1+.10*sin(PI*E(.45,.95)))*(1-E(38.55,39.05)); root.visible=pop>.002||F.scale.x>.01; K.g.visible=pop>.002; K.g.scale.setScalar(max(.001,pop));
+    const land=sin(PI*u01(2.80,3.05))*.006+sin(PI*u01(36.6,36.75))*.004;
+    K.g.position.set(P.x+X0,-land*0,P.z); K.g.rotation.set(0,P.yaw,-.030*clamp(P.k,-2,2)*ride); K.fork.rotation.y=steer;
+    const turn=P.s/RF; K.front.rotation.x=turn; K.back.forEach(w=>w.rotation.x=P.s/RB); K.pedals.forEach(p=>p.rotation.x=-turn);
+    /* 上車、下車：小小跳一下 */
+    const j1=u01(...ON), j2=u01(...OFF), on=ease(0,1,j1)-ease(0,1,j2), air=sin(PI*j1)*(j1<1?1:0)+sin(PI*j2)*(j2>0&&j2<1?1:0);
+    const crouch=W(1.65,1.95,2.05,2.25)+W(2.72,2.82,2.86,3.1)*.4+W(36.4,36.65,36.75,36.95)*.5+W(37.42,37.52,37.6,37.95);
+    const bx=lerp(0,P.x+X0,on), bz=lerp(0,P.z,on), yaw=lerp(0,t>GO2?P.yaw-(YA+T2.at(-1)[3]):P.yaw,on);
+    inner.position.set(bx*SC,0,bz*SC); inner.rotation.set(0,t>30?P.yaw*on+(1-on)*(Math.round(P.yaw/(2*PI))*2*PI):P.yaw,0);
+    const smell=W(24.0,24.9,26.7,27.4), sniff=W(25.2,25.4,25.7,25.9)+W(26.0,26.2,26.5,26.7), bob=.004*sin(turn*2)*ride;
+    const ph=turn, lean=.10*on+.04*ride+.40*smell+.16*crouch-.05*W(27.3,27.6,28.3,28.7);
+    const drop=lerp(0,.26-HIPY,on)-.105*air+.030*crouch*(1-on*.6)-bob, roll=-.055*clamp(P.k,-2,2)*ride+.025*sin(ph)*ride;
+    const local=placeBody(body,{lean,roll,yaw:.30*steer*on+.05*sin(ph)*ride,drop,z:-.012*on-.010*crouch});
+    K.g.updateMatrixWorld(true);
+    /* 腳：踩在踏板上 */
+    const toMe=v=>{ const q=root.worldToLocal(v); q.x-=bx; q.z-=bz; return q.applyAxisAngle(V(0,1,0),-inner.rotation.y); };
+    legs.forEach((_,i)=>{ const g=i?-1:1, p=toMe(K.pedals[i].getWorldPosition(V())).add(V(0,ANK+.006,-.012)); const gnd=V(g*.064,ANK,0), hop=V(g*(.064+.06*sin(PI*on)),0,0);
+      const f=gnd.clone().lerp(p,on); f.y+=.095*air+.03*sin(PI*on); f.x+=g*.045*sin(PI*on); legTo({body,legs,knees,ankles:ctx.ankles},i,f,{fwd:V(g*(.10+.25*on),.55*on,1),pitch:.10*sin(ph+(i?PI:0))*ride+.25*air,yaw:g*.12+steer*.5*on,rest}); });
+    /* 手：握把手；按鈴 */
+    const grip=s=>local(toMe(K.fork.localToWorld(V(s*.098,.330,-.050)))), bellAt=()=>local(toMe(K.bell.getWorldPosition(V()).add(V(0,.022*SC,0)))), ring=W(3.45,3.7,4.5,4.8)+W(28.45,28.7,29.05,29.3)+W(13.5,13.75,14.4,14.7), tap=.012*max(0,sin(t*17));
+    const hands=W(2.55,2.95,36.5,36.85), out1=W(.75,1.05,1.35,1.7);
+    rigs.forEach((r,i)=>{ const s=i?-1:1; if(!i&&out1>0) poseHand(r,V(.255,.440,.110),out1,true);   // 指一下車子
+      if(air>0&&hands<.5) poseHand(r,V(s*.270,.430,.080),air,true);
+      if(hands>.001){ const q=grip(s); if(i) q.lerp(bellAt().add(V(0,.016+tap,0)),ring); out.easeHand(r,q,hands,V(s*.9,-.6,-.35)); } });
+    K.bell.rotation.z=.10*sin(t*46)*ring; K.bell.scale.setScalar(1+.10*ring*abs(sin(t*17)));
+    /* 頭：看車、看前面、看彎道裡面；聞花 */
+    const h=head.rotation, look=W(.6,1.0,1.9,2.4), hap=W(10.4,10.8,11.6,12.0)+W(17.0,17.4,18.4,18.8);
+    h.set(-lean*.55+.13*look+.10*on*(1-ride)*(1-smell)-.10*hap-.12*smell*sniff+.10*smell,.60*look+.30*clamp(P.k,-2,2)*ride*.55-.25*steer*on,-.4*roll+.06*hap*sin(t*7)); h.z+=.10*W(27.2,27.6,28.2,28.6);
+    skirt?.drape({body,legs,knees,sit:0,t});
+    /* 小花：騎八字形的時候長出來 */
+    const fs=E(19.2,20.0)*(1+.12*sin(PI*E(19.2,20.3)))*(1-E(37.9,38.5)); F.visible=fs>.01; F.scale.setScalar(max(.001,fs)); F.rotation.z=.05*sin(t*1.7); F.headG.rotation.z=.10*sin(t*2.1)+.08*sniff*sin(t*20);
+  }
+  function end(){ if(!root) return; root.visible=false; skirt?.restore(); inner.position.set(0,0,0); inner.rotation.set(0,0,0); body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(rest[i]); l.rotation.set(0,0,0); }); }
+  return {pose,end,debug:{get skirt(){return skirt},where,get K(){return K},get F(){return F},L1,L2,SC}}; }

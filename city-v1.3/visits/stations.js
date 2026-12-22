@@ -32,6 +32,7 @@ const S={
   zoo:{1:{door:[0,3.35],A:[-1.1,.6],B:[-.2,.55],goA:[[0,2.95],[0,2.45],[0,1.95],[-.6,1.0]],goB:[[0,2.95],[0,2.45],[0,1.95],[-.1,1.0]]}},   // 12-17 23:09 家長：移進園區裡面（建築前、步道旁草地）
   dino:{1:{door:[-5.28,3.47],A:[-6.2,2.2],B:[1.45,2.8],goA:[[-5.04,3.06],[-5.7,2.6]],goB:null,doorB:[2.72,2.97],goB2:[[2.3,3.15]]}},
   park:{1:{door:[0,3.38],A:[-1.0,2.3],B:[1.0,2.3],goA:[[-.3,3.0]],goB:[[.3,3.0]]},2:{door:[0,3.38],A:[-1.0,2.3],B:[1.0,2.3],goA:[[-.3,3.0]],goB:[[.3,3.0]]}},
+  gym:{1:{door:[-3.54,3.1],A:[-4.66,1.75],goA:[[-3.7,2.5]]}},   // 12-22：左格足球場中間的草地（正面沒有圍網，從前面的人行道進來）
   breakfast:{1:{door:[-1.31,1.6],A:[-2.1,1.7],B:[-1.15,1.7]}},   // 12-17 23:09 家長：往前移，離開座位區
   bakery:{1:{door:[-.1,1.45],A:[-1.45,1.3],B:[.5,1.3]}},
   icecream:{1:{door:[.15,1.53],A:[-.8,1.35],B:[.75,1.3]}},
@@ -65,9 +66,9 @@ function pick(st,solo){
   const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
   return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
 }
-const BAT_SEC=[18.4,18.4];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
-/* 單人動作的秒數：揮棒 18.4、餵鳥 17（vip_v6.js）；舞台動作照 PAIR_DUR；其他 12 */
-const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[17,17],pretendPitch:[20,20]};   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
+const BAT_SEC=[40,40];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
+/* 單人動作的秒數：揮棒 18.4、餵鳥 40（vip_feed.js）；舞台動作照 PAIR_DUR；其他 12 */
+const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:[40,40]};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
 const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
 /* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
 const SOLO_PLACE={};
@@ -87,7 +88,8 @@ function groupsFor(t,lv){
      做完市長轉頭跟 Avery 揮手，Avery 揮手回應、走到市長旁邊會合，再接接續動作（visit.js 的 split、startMeet）。
      沒有「A 之一」的地方：Avery 在旁邊觀看（不拍手）。組名：揮棒照舊叫 vipSplit／vipBat，其他市長單人動作叫 vipSplit_代號／vipBat_代號。
      （12-19 01:02 揮棒改一般；08:23 各自做事；09:08 吹泡泡回復 Avery 單人） */
-  { const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
+  if(t!=='gym'){   /* 運動中心：市長在足球場踢球（visits/gym.js 的 vipSoccer），不在球場上揮棒、投球 */
+    const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
     for(const mAct of mActs){ const p=pick(st,soloOf(t,lv)), sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
       if(p.s1&&aActs.length){ const s1=p.s1, aAct=aActs[Math.floor(Math.random()*aActs.length)];
         g['vipSplit'+sfx]={...base(),split:true,meetAt:p.a,door:p.door,stay:[mine,one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
@@ -107,6 +109,7 @@ const PLACE={
   plaza:['jupiter','hop','paintPlaza','singAvery','stationChat','bubbleDuo'],
   hall:['jupiter','singAvery','stationChat','bubbleDuo'],
   mayor:['flower','singAvery','stationChat','bubbleDuo','picnic'],
+  gym:['jupiter','singAvery','stationChat','bubbleDuo'],   // 12-22 一般動作（每個有站點的區塊都放）；踢球是特殊，寫在 visits/gym.js
   art:['paintPlanets'],
   park:['flower','picnic'],   // 12-19 19:17 家長：畫八大行星（特殊）放美術館那一組（音樂廳＋美術館＋海生館）；這一組還沒開放（vip_plan.js 的 OPEN），開放後才會做   // 市政廳（12-18 09:58）：一般 撿花送市長、木星旅行   // 12-18 09:07 家長：吹泡泡、牽手繞廣場先拿掉，交給其他 AI 重做
     // 12-18 08:15 加：牽手繞廣場散步（特殊）
