@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { faceCam } from './vip_face_cam.js?v=x1';
 import { drawNew, isNew } from './vip_symbols_new.js?v=x1';
-export const NEW_LEN={rainbow:3.0,ask:2.1,cheer:3.0,heart:2.0,note:2.4,sun:2.6,phew:1.9,paw:2.2,gift:2.4};
+export const NEW_LEN={rainbow:3.0,ask:2.1,cheer:3.0,heart:2.8,note:2.4,sun:2.6,phew:1.9,paw:2.2,gift:2.4};
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();
 function tex(key,w,h,draw){ if(cache.has(key)) return cache.get(key); const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; cache.set(key,t); return t; }
@@ -27,6 +27,13 @@ const boxT=()=>tex('boxT',256,256,g=>{ g.fillStyle='#a92a35'; g.beginPath(); g.r
 const lidT=()=>tex('lidT',256,160,g=>{ g.fillStyle='#a92a35'; g.beginPath(); g.roundRect(32,88,192,56,14); g.fill(); g.fillStyle='#ff8088'; g.fillRect(43,98,170,36); g.fillStyle='#ffe259'; g.fillRect(108,98,40,36); for(const s of [-1,1]){ g.save(); g.translate(128,88); g.rotate(s*.62); stroke(g,34,'#d18b12',()=>g.ellipse(s*34,-14,27,15,0,0,TAU)); stroke(g,16,'#ffe259',()=>g.ellipse(s*34,-14,27,15,0,0,TAU)); g.restore(); } dot(g,128,86,21,'#d18b12'); dot(g,128,86,12,'#ffe259'); });
 const CONF=[0xff5f8f,0xffd23f,0x4fb4f5,0x6fce7d,0xff9a3c,0xb388ff], NC=96, rnd=(i,k)=>{ const x=Math.sin(i*127.1+k*311.7)*43758.5453; return x-Math.floor(x); };
 
+/* 手繪愛心（12-23 07:09 家長參考圖的感覺，自己畫的）：紅色蠟筆塗滿、左右不完全一樣、留幾道沒塗到的白，外面一圈奶油色才看得清楚。三種筆觸輪流用 */
+const handHeart=n=>tex('hand'+n,256,256,g=>{ g.translate(128,132); g.scale(2.05,2.05); const w=[0,3,-3][n], p=()=>{ g.moveTo(1+w,45); g.bezierCurveTo(-26,24,-51,2,-45,-23); g.bezierCurveTo(-40,-44,-13,-42,-3,-17); g.bezierCurveTo(5,-45,33,-51,43,-31); g.bezierCurveTo(52,-9,24,24,1+w,45); g.closePath(); };
+  stroke(g,17,'#fff6e2',p); stroke(g,6,'#d81f33',p); g.fillStyle='#e8293c'; g.beginPath(); p(); g.fill(); g.save(); g.beginPath(); p(); g.clip();
+  for(let i=0;i<9;i++) stroke(g,3.4,i%2?'#f0465a':'#d41c30',()=>{ const x=-46+i*11+w; g.moveTo(x,-44+(i%3)*4); g.quadraticCurveTo(x+7,-6,x+19,42); });
+  const S=[[[-34,-24,-29,-6,3.6],[-24,-1,-14,14,3],[27,-34,33,-18,4],[14,8,5,27,2.8]],[[-35,-18,-26,2,4],[22,-36,31,-26,3.2],[27,-12,15,10,3.2]],[[-31,-29,-34,-12,3.4],[-22,6,-8,23,3],[31,-28,24,-4,4]]][n]; for(const [a,b,c,d,k] of S) stroke(g,k,'#fff3ea',()=>{ g.moveTo(a,b); g.quadraticCurveTo((a+c)/2-2,(b+d)/2+2,c,d); }); g.restore(); });
+/* x, y, 大小, 歪的角度, 第幾秒出來：頭上一顆最大，其他大大小小散在兩旁，都不在臉上 */
+const HEARTS=[[.05,.47,.235,.16,0],[-.27,.41,.150,.34,.12],[.40,.30,.185,-.30,.22],[-.37,.17,.105,-.18,.36],[.55,.08,.110,.24,.46],[-.13,.68,.095,-.22,.56],[.31,.60,.080,.30,.66],[.47,-.17,.085,.28,.76]];
 export function symbolFx(head,avery){
   let G=null, pool=[], n=0, conf=null; const z=avery?.95:1, side=avery?1:-1, M=new T.Matrix4(), Q=new T.Quaternion(), E=new T.Euler(), P=new T.Vector3(), S=new T.Vector3();
   const make=()=>{ G=new T.Group(); G.name='表情符號（新）'; head.add(G); };
@@ -49,7 +56,8 @@ export function symbolFx(head,avery){
         const mid=rnd(i,6)<.30, X=mid?s*(.425-(.37*rnd(i,7)+.03)*sm(v/.6)):x, Y=y, k=(long?.023:.034)*z*Math.min(1,v*14)*out;
         E.set(v*(5+5*rnd(i,9))+i,v*(3+4*rnd(i,10)),v*(2+3*rnd(i,11))+i*2); Q.setFromEuler(E); M.compose(P.set(X*z,Y*z,mid?-.30-.25*rnd(i,4):zz),Q,S.set(k,k*(long?3.6:1.35),k)); conf.setMatrixAt(i,M); }
       conf.instanceMatrix.needsUpdate=true; },
-    heart(u,L){ const out=cl((L-u)*4), b=t=>{ const q=u-t; return q>0&&q<.42?.20*Math.sin(PI*q/.42)*(1-q):0; }, k=back(u/.26)*(1+b(.42)+b(.66)+b(1.14)+b(1.38)), y=.43+.02*sm(u/L); for(const a of [.50,1.22]){ const v=(u-a)/.55; if(v>0&&v<1) sp(ring(),0,y,.08,.25*(1+.75*v),undefined,0,(1-v)*.9); } sp(big('heart'),0,y,.09,.25*k,undefined,.06*Math.sin(u*5),out); },
+    heart(u,L){ HEARTS.forEach(([x,y,w,a,t0],i)=>{ const v=u-t0; if(v<=0) return; const out=cl((L-.35+i*.05-u)*4), beat=i?0:[.55,.80,1.45,1.70].reduce((q,b)=>{ const e=u-b; return q+(e>0&&e<.30?.17*Math.sin(PI*e/.30):0); },0), k=back(v/.26)*(1+beat);
+      sp(handHeart(i%3),side*x*(1+.05*v),y+.045*v+.010*Math.sin(u*3.4+i*1.9),.09,w*k,undefined,side*(a+.10*Math.sin(u*3.1+i*2.3)),out); }); },
     note(u){ for(let i=0;i<3;i++){ const v=(u-i*.42)/1.5; if(v<=0||v>=1) continue; sp(big('note'),side*(.27+.20*v+.035*Math.sin(v*9)),.02+.50*v,.11,(.15+.03*(i%2))*back(v/.18),undefined,.28*Math.sin(v*10+i),cl((1-v)*5)); } },
     sun(u,L){ const out=cl((L-u)*3), r=back(u/.55), y=.10+.30*r; sp(rays(),0,y,-.20,.52,undefined,u*.7,out*cl(u*4)); sp(sunface(),0,y,-.19,.31*(1+.03*Math.sin(u*7)),undefined,.06*Math.sin(u*3),out); },
     phew(u,L){ const a=sm(u/.22), v=sm((u-.25)/.75); sp(big('phew'),side*(.245+.05*v),.20-.20*v,.11,.15*a,.15*a*(1+.15*v),side*-.12,cl((1.15-u)*6)); const q=(u-.75)/(L-.75); if(q>0&&q<1) sp(puffT(),side*(.27+.20*q),-.075+.07*q,.13,.11+.10*q,(.11+.10*q)*.75,0,cl(q*8)*cl((1-q)*3)); },
