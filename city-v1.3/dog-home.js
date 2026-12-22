@@ -84,7 +84,7 @@ export function dogHome(root,pet,st){
       kind=st.homeRequest;st.homeRequest='';st.homeDone='';
       st.mode='home';st.idle=null;lift=0;change('approach');
     }
-    const expected=st.expectPlay;
+    const expected=st.expectPlay||!!st.called;
     if(st.mode!=='home'){
       if(!(typeof DOG_PREVIEW!=='undefined' && DOG_PREVIEW) && !near && !expected && st.mode==='patrol' && !pet.userData.visit && (remaining-=dt)<=0){
         kind=restNext?'rest':'drink';restNext=!restNext;st.mode='home';st.idle=null;change('approach');
