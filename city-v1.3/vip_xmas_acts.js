@@ -15,7 +15,7 @@ const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b
 export const XMAS_SECONDS=40;
 export const XDEF={...PLAZA,...HALL,...YARD};
 export const XMAS_ACTS=new Set(Object.keys(XDEF));
-const SC={m:.56,a:.448}, DEEP=.145;   // DEEP：蹲下時身體往下多少（自己的比例）
+const SC={m:.56,a:.448}, DEEP=.172;   // DEEP：蹲下時身體往下多少（自己的比例）
 
 /* 走位：[從幾秒, 到幾秒, x, z, 面向]。走遠一點時先轉向要走的方向，到了再轉回來 */
 export function where(list,t){ let [x,z,yaw]=list[0], len=0, v=0;
@@ -40,7 +40,7 @@ export const K={ V,ease,clamp,M,win,sin,cos,PI,THREE,
   box(p,c,x,y,z,w,h,d){ return K.put(p,new THREE.BoxGeometry(w,h,d),c,x,y,z); },
   glow:(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1}),
   /* 一把散開的小東西（雪花、亮片、雪粉），每次都一樣，不會亂跳 */
-  puff(p,n,make){ const g=K.group(p), L=Array.from({length:n},(_,i)=>{ const o=make(g,i), a=i*2.39996, u=((i*.618)%1)*2-1, r=Math.sqrt(1-u*u); o.dir=V(r*cos(a),u,r*sin(a)); o.k=.6+.4*((i*.377)%1); o.s0=o.scale.clone(); return o; }); g.visible=false;
+  puff(p,n,make){ const g=K.group(p), L=Array.from({length:n},(_,i)=>{ const h=n=>{ const x=sin(i*127.1+n*311.7)*43758.5453; return x-Math.floor(x); }; const o=make(g,i), a=h(1)*2*PI, u=h(2)*2-1, r=Math.sqrt(1-u*u); o.dir=V(r*cos(a),u,r*sin(a)); o.k=.3+.7*h(3); o.s0=o.scale.clone(); return o; }); g.visible=false;
     g.at=(age,pos,{v=.3,g:grav=.5,life=1,up=0,size=1,drag=0,sway=0}={})=>{ g.visible=age>0&&age<life; if(!g.visible) return; const e=drag?(1-Math.exp(-drag*age))/drag:age; L.forEach((o,i)=>{ o.position.set(pos.x+o.dir.x*v*o.k*e+sway*sin(age*2.1+i),max(.004,pos.y+(o.dir.y*v*o.k+up)*e-(drag?grav*age:.5*grav*age*age)),pos.z+o.dir.z*v*o.k*e+sway*cos(age*1.7+i*2)); const z=size*ease(0,.08,age)*(1-ease(life*.72,life,age)); o.scale.copy(o.s0).multiplyScalar(max(1e-4,z)); o.rotation.y=age*2+i; }); };
     g.items=L; return g; },
   flakeTex(){ if(K._f) return K._f; const c=document.createElement('canvas'); c.width=c.height=96; const g=c.getContext('2d'); g.translate(48,48); g.lineCap='round'; const draw=()=>{ g.beginPath(); for(let i=0;i<6;i++){ g.save(); g.rotate(i*PI/3); g.moveTo(0,0); g.lineTo(0,-36); for(const [y,w] of [[-15,9],[-26,7]]){ g.moveTo(-w,y-7); g.lineTo(0,y); g.lineTo(w,y-7); } g.restore(); } g.stroke(); }; g.strokeStyle='#8cc4ea'; g.lineWidth=8; draw(); g.strokeStyle='#ffffff'; g.lineWidth=4.5; draw(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return K._f=t; },
@@ -73,7 +73,7 @@ export function installXmasActs(out,ctx){
      ③ 上半身跟著轉一點（約 28%）、低頭抬頭時脖子跟著往前往後；④ 轉到一半時頭微微低一下，像真的在轉。
      鏡頭意識：主鏡頭在正前方，頭最多轉到側面，不會把後腦勺對著鏡頭 */
   const hr=head.position.clone(), HS={y:0,p:0,vy:0,vp:0}; let turnShare=0;
-  function lookTarget(world,yMax,facing,CAM){ if(!world) return [0,0]; const l=out.obj.worldToLocal(world.clone()).sub(V(0,(.60-.145*A.sq)*s,0)).applyAxisAngle(V(0,1,0),-A.tw||0);
+  function lookTarget(world,yMax,facing,CAM){ if(!world) return [0,0]; const l=out.obj.worldToLocal(world.clone()).sub(V(0,(.60-DEEP*A.sq)*s,0)).applyAxisAngle(V(0,1,0),-A.tw||0);
     const f=near(0,facing), y=clamp(clamp(Math.atan2(l.x,l.z),-yMax,yMax),min(-CAM-f,yMax),max(CAM-f,-yMax)), p=clamp(-Math.atan2(l.y,hypot(l.x,l.z))*.55,-.42,.19); return [y,p]; }
   const spring=(k,v,to,w,dt)=>{ const n=max(1,Math.ceil(dt/.012)), h=dt/n; for(let i=0;i<n;i++){ HS[v]+=(w*w*(to-HS[k])-2*w*.92*HS[v])*h; HS[k]+=HS[v]*h; } };
   function stop(){ if(!A.on) return; A.on=null; head.rotation.order='XYZ'; head.position.copy(hr); A.snap=A.mix=null; A.was=undefined; skirt?.restore(); A.lift=0; if(!avery&&out.jupiter){ out.jupiter.jup.scale.setScalar(1); out.jupiter.orbit.root.visible=true; } out.obj.position.y=baseY; body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach((l,i)=>{ l.rotation.set(0,0,0); l.position.copy(legRest[i]); }); knees.forEach(q=>q.rotation.set(0,0,0)); ankles.forEach(q=>q.rotation.set(0,0,0)); rigs.forEach(r=>poseHand(r,null,0));
@@ -90,11 +90,11 @@ export function installXmasActs(out,ctx){
     /* 眼睛看哪裡 → 頭和上半身要轉多少 */
     o.updateMatrixWorld(true); let L=null; for(const [a,f] of d.look[k]) if(t>=a) L=f; else break;
     const want=L==='mate'?H.front(avery?'m':'a',0,avery?.60:.62,.05):L==='cam'?H.front(k,0,.62,0).add(V(.12*sin(t*.5),0,1.2)):typeof L==='function'?L(t):L?V(...L):null;
-    const [ty,tp]=lookTarget(want&&S.localToWorld(want),sit?1.25:1.12,sit?0:o.rotation.y-S.rotation.y,sit?9:d.cam||1.3); { const g=1-Math.exp(-dt*11); HS.ty=(HS.ty||0)+(ty-(HS.ty||0))*g; HS.tp=(HS.tp||0)+(tp-(HS.tp||0))*g; } spring('y','vy',HS.ty,6.4,dt); spring('p','vp',HS.tp,6.6,dt); A.tw=.28*HS.y;
+    const [ty,tp]=lookTarget(want&&S.localToWorld(want),sit?1.25:1.12,sit?0:o.rotation.y-S.rotation.y,sit?9:L==='mate'?(d.mateCam||1.3):d.cam||1.3);   /* 看對方時臉也要留給鏡頭（mateCam） */ { const g=1-Math.exp(-dt*11); HS.ty=(HS.ty||0)+(ty-(HS.ty||0))*g; HS.tp=(HS.tp||0)+(tp-(HS.tp||0))*g; } spring('y','vy',HS.ty,6.4,dt); spring('p','vp',HS.tp,6.6,dt); A.tw=.28*HS.y;
     /* 身體：真的蹲、一點點前傾；手搆東西時重心移過去（腳不動） */
     const sq=win(d.squat?.[k],t), lean0=win(d.lean?.[k],t), lean=d.bow?.(t)?lean0:clamp(lean0,-.14,d.leanMax||.15), roll=clamp(win(d.tilt?.[k],t)+.45*clamp(win(d.headTilt?.[k],t),-.12,.12),-.06,.06),   /* 歪頭時身體也跟著斜一點 */ twist=win(d.twist?.[k],t)+A.tw; A.sq=sq; { const g=1-Math.exp(-dt*7); /* 兩個人的頭不可以碰在一起：太近就不再往對方那邊移 */
-      const mp=mate?.on===act&&mate.head?mate.head.getWorldPosition(V()):null; if(mp&&!sit){ const hp=head.getWorldPosition(V()), dx=mp.x-hp.x, dz=mp.z-hp.z, dd=hypot(dx,dz); if(dd<.30){ const v=V(dx/dd,0,dz/dd).applyAxisAngle(V(0,1,0),-o.rotation.y), to=A.need[0]*v.x+A.need[1]*v.z, back=(.30-dd)*1.6; const cut=max(0,to)*min(1,(.30-dd)/.03)+(dd<.275?back:0); A.need[0]-=v.x*cut; A.need[1]-=v.z*cut; } }
-      for(const j of [0,1]) A.sh[j]+=(clamp(A.sh[j]*.985+A.need[j],-.075,.075)-A.sh[j])*g; }
+      const mp=mate?.on===act&&mate.head?mate.head.getWorldPosition(V()):null; if(mp&&!sit){ const hp=head.getWorldPosition(V()), dx=mp.x-hp.x, dz=mp.z-hp.z, dd=hypot(dx,dz); if(dd<.30){ const v=V(dx/dd,0,dz/dd).applyAxisAngle(V(0,1,0),-o.rotation.y), to=A.need[0]*v.x+A.need[1]*v.z, back=(.30-dd)*1.6; const cut=max(0,to)*min(1,(.30-dd)/.03)+(dd<.275&&sq>.5?back:0); A.need[0]-=v.x*cut; A.need[1]-=v.z*cut; } }
+      /* 站著時重心只能移一點點、手一放開馬上回正，身體才不會歪歪的站著；蹲著可以移多一點 */ const lim=sit?.075:.016+.055*sq, keepK=Math.exp(-dt*2.2); for(const j of [0,1]) A.sh[j]+=(clamp(A.sh[j]*keepK+A.need[j],-lim,lim)-A.sh[j])*g; }
     if(sit){ body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.6; body.position.z+=A.sh[1]*.6; if(d.slide) out.obj.children[0].position.z=d.slide(k,t); legs.forEach(l=>{ l.rotation.x-=lean; l.rotation.y-=twist; }); }
     else if(!going){   /* 12-22 家長：要真的蹲下來（屁股坐低、膝蓋彎起來往兩旁、背挺直），不是站著彎腰 */
       const drop=DEEP*sq, breath=.012*sin(t*1.9+(avery?1:0))*(1-sq), step=sq>.3&&q.v>.012?1:0, ph=q.len*42, inv=placeBody(body,{lean:lean+.05*sq+breath*.5,yaw:twist,roll,drop:drop-.006*step*abs(sin(ph))+.5*(A.sh[0]**2+A.sh[1]**2)/.2*(1-sq),x:A.sh[0],z:-.040*sq+A.sh[1]});
@@ -117,7 +117,7 @@ export function installXmasActs(out,ctx){
     { const bl=body.rotation.x, max0=d.bow?.(t)?1:(raw==='laugh'?.06:.21), wp=clamp(head.rotation.x+bl,-.42,max0); head.rotation.x=max(-1.05,wp-bl); }
     playFx(out,d.fx[k],t);
     o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
-    if(!avery&&out.jupiter&&!sit){ const z=1-ease(0,.5,t); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
+    if(!avery&&out.jupiter){ const z=1-ease(0,.5,t); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;
   };
   out.xmasOn=()=>A.on;
