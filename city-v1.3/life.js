@@ -150,7 +150,7 @@ class Mover{
     if(!ok.length) ok=all;                                                          // 再沒有就隨便一個（不然 this.a 會是 undefined）
     this.a=ok[Math.floor(Math.random()*ok.length)]; this.prev=-1; this.pick(); this.t=Math.random(); this.ph=Math.random()*9; this.wait=0; }
   okNode(i){ return (!this.allow||this.allow(this.nodes[i]))&&nearLive(this.nodes[i]); }
-  /* 12-22 單行道：只能照箭頭方向開。先留在有建築的那一區；出去了就走最近的路繞回來 */
+  /* 12-22 單行道：只能照排好的方向開。先留在有建築的那一區；出去了就走最近的路繞回來 */
   pickOneWay(){ const out=this.nodes[this.a]?.out||[]; if(!out.length){ this.b=this.a; return; }
     const inside=out.filter(i=>this.okNode(i)); let c=inside;
     if(!inside.length){ const d=stepsTo(this.nodes,i=>this.okNode(i)), m=Math.min(...out.map(i=>d[i])); c=out.filter(i=>d[i]===m); }
@@ -316,20 +316,15 @@ export function initLife(ctx){
     for(const w of walkers){ if(w.vis||w.a==null) continue; const A=WALK.nodes[w.a]; if(!A.nb.length||(w.a!==w.b&&!A.nb.some(e=>e.to===w.b))) w.place(); }   // 蓋機場時剛好走在被拿掉的人行道上的人：挪到別的地方，不要穿過機場
     for(const mover of movers){ if(nodes[mover.a].nb.has(mover.b)) continue; if(mover.t>.5) mover.a=mover.b; mover.prev=-1; mover.t=0; mover.pick();
       if(!nodes[mover.a].nb.size){ const ok=nodes.map((n,i)=>i).filter(i=>nodes[i].nb.size&&mover.okNode(i)); if(ok.length){ mover.a=ok[Math.floor(Math.random()*ok.length)]; mover.t=0; mover.pick(); } } } }   // 路被拿掉時車子正好在那個路口：挪到別的路口（不然會停在機場跑道上不動）
-  /* 12-22 單行道：蓋了機場或兩格的大建築、馬路有變的時候，重新排方向、重畫箭頭 */
-  let oneVer, oneKey='', arrowM=null;
+  /* 12-22 單行道：蓋了機場或兩格的大建築、馬路有變的時候，重新排方向（家長 12-22 22:45：路面不畫箭頭） */
+  let oneVer, oneKey='';
   function syncOneWay(){ const v=ver(); if(oneVer===v) return; oneVer=v;
     const k=streetEdges.map(e=>nodes[e.a].nb.has(e.b)?1:0).join(''); if(k===oneKey) return; oneKey=k;
     const net=orient(nodes,hexes,Math.sqrt(3)*HEXR); if(!net.ok) console.warn('單行道有路開不到',net);
     for(const m of movers){ if(m.kind!=='car') continue; const A=nodes[m.a]; if(A.out.includes(m.b)) continue;
       if(nodes[m.b]?.out.includes(m.a)&&m.a!==m.b){ const a=m.a; m.a=m.b; m.b=a; m.t=1-m.t; continue; }
       if(!A.out.length){ const ok=nodes.map((n,i)=>i).filter(i=>nodes[i].out.length&&m.okNode(i)), any=ok.length?ok:nodes.map((n,i)=>i).filter(i=>nodes[i].out.length); if(any.length) m.a=any[Math.floor(Math.random()*any.length)]; }
-      m.t=0; m.pick(); }
-    if(arrowM){ root.remove(arrowM); arrowM.geometry.dispose(); arrowM=null; }
-    const sh=new THREE.Shape([[-.035,-.32],[.035,-.32],[.035,.06],[.13,.06],[0,.3],[-.13,.06],[-.035,.06]].map(p=>new THREE.Vector2(p[0],p[1]))), base=new THREE.ShapeGeometry(sh); base.rotateX(-Math.PI/2);   // 箭頭平貼在路面上，朝 -z
-    const gs=[]; for(const [a,b] of net.flow){ const A=nodes[a], B=nodes[b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz);
-      for(const s of [-1.25,0,1.25]){ const g=base.clone(), t=.5+s/len; g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(-dx,-dz)).setPosition(A.x+dx*t,.036,A.z+dz*t)); gs.push(g); } }
-    if(gs.length){ arrowM=new THREE.Mesh(mergeGeometries(gs),L.mat('#f7f7f2',{roughness:.95})); arrowM.receiveShadow=true; root.add(arrowM); } base.dispose(); }
+      m.t=0; m.pick(); } }
   let campusC=[]; const campusShut=(x,z)=>campusC.some(([cx,cz])=>Math.hypot(cx-x,cz-z)<.08);
   const nearType=t=>n=>[...n.hex].some(k=>k===t);
   /* 載入 */

@@ -455,7 +455,7 @@ for(const h of hexes) if(h.extra&&h.bridgeTo){ const u=hexes.find(x=>x.id===h.br
   m.position.set(u.x,.015,(z0+z1)/2); m.receiveShadow=true; land.add(m);
   for(let z=z0+.4;z<z1-.2;z+=.55){ const d=new THREE.Mesh(new THREE.BoxGeometry(1.4,.012,.14),L.mat('#ffffff',{roughness:.95})); d.position.set(u.x,.045,z); land.add(d); } }
 
-/* 馬路標線（家長 12-22）：改成單行道，不畫分隔線；方向箭頭在 life.js 的 syncOneWay 畫（方向由 road-net.js 排） */
+/* 馬路標線（家長 12-22）：改成單行道，不畫分隔線、不畫箭頭；方向由 road-net.js 排 */
 /* 後山的山腳地和左邊的河岸：圓弧形的陸地，不是方形 */
 function ell(cx,cz,rx,rz){ const sh=new THREE.Shape(); for(let i=0;i<=48;i++){ const t=i/48*Math.PI*2, x=cx+rx*Math.cos(t), y=-(cz+rz*Math.sin(t)); if(i) sh.lineTo(x,y); else sh.moveTo(x,y); } return sh; }
 const GREEN=L.mat('#8fd06a',{roughness:.95});
