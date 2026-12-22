@@ -11,6 +11,26 @@ const plazaLights = new Map([
   ['Cottage • warm windowlight', 1.5],
 ]);
 
+const FIELD_Y = .074;   // 廣場地面的高度
+function snowField(group) {
+  const n = 72, rings = 9, pos = [], idx = [], R = a => 1 + .045 * Math.sin(a * 3 + .6) + .035 * Math.sin(a * 5 + 2) + .018 * Math.sin(a * 9);
+  pos.push(0, .009, 0);
+  for (let j = 1; j <= rings; j++) for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, u = j / rings, r = u * R(a), edge = Math.min(1, (1 - u) * 5);
+    pos.push(Math.cos(a) * r * .74, .009 * Math.sqrt(edge), Math.sin(a) * r * .60);
+  }
+  for (let i = 0; i < n; i++) idx.push(0, 1 + (i + 1) % n, 1 + i);
+  for (let j = 0; j < rings - 1; j++) for (let i = 0; i < n; i++) {
+    const a = 1 + j * n + i, b = 1 + j * n + (i + 1) % n; idx.push(a, b, a + n, b, b + n, a + n);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf6fafd, roughness: .95 }));
+  m.name = '堆雪人雪地'; m.receiveShadow = true; m.userData.noMerge = 1;
+  m.position.set(2.05 + .06 * Math.sin(-.45), FIELD_Y, 1.50 + .06 * Math.cos(-.45)); m.rotation.y = -.45;
+  group.add(m);
+}
+
 SEASONAL.xmas = (group, base) => {
   const lights = installChristmasLights(plazaLights);
   base.floor(group);
@@ -46,6 +66,9 @@ SEASONAL.xmas = (group, base) => {
     angle: 1.04,
     decay: .85,
   });
+
+  /* 12-22 家長：堆雪人那一塊地一直都有雪，不會做動作時才忽然出現（市長、Avery 堆雪人的舞台在這裡） */
+  snowField(group);
 
   kit('models/civic/plaza-christmas2.glb?v=lowpot3', 0, 0, {
     parent: group,

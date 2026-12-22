@@ -18,12 +18,16 @@ export const XMAS_ACTS=new Set(Object.keys(XDEF));
 const SC={m:.56,a:.448}, DEEP=.172;   // DEEP：蹲下時身體往下多少（自己的比例）
 
 /* 走位：[從幾秒, 到幾秒, x, z, 面向]。走遠一點時先轉向要走的方向，到了再轉回來 */
-export function where(list,t){ let [x,z,yaw]=list[0], len=0, v=0;
-  for(let i=1;i<list.length;i++){ const [t0,t1,X,Z,Y0]=list[i]; if(t<=t0) break; const Y=near(yaw,Y0), u=clamp((t-t0)/(t1-t0)), D=hypot(X-x,Z-z), far=D>.16&&!list[i][5], e=far?ease(.14,.90,u):ease(0,1,u);
+const CV=new WeakMap(); function curveOf(o){ let c=CV.get(o); if(!c){ c=new THREE.CatmullRomCurve3(o.curve.map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=120; c.L=c.getLength(); CV.set(o,c); } return c; }
+/* 走曲線：{t0,t1,curve:[[x,z]…],yaw}（第一點＝現在的位置），面向跟著路轉，最後轉到 yaw */
+export function where(list,t){ let [x,z,yaw]=list[0], len=0, v=0, vx=0, vz=0;
+  for(let i=1;i<list.length;i++){ if(list[i].curve){ const o=list[i]; if(t<=o.t0) break; const C=curveOf(o), u=clamp((t-o.t0)/(o.t1-o.t0)), F=q=>{ q=clamp(q); return .6*ease(0,1,q)+.4*q*q*(3-2*q)*(1)+0; }, e=F(u), p=C.getPointAt(clamp(e)), T=C.getTangentAt(clamp(e,.001,.999)), go=near(yaw,Math.atan2(T.x,T.z)), Yb=near(go,o.yaw);
+      const y=u<.5?yaw+(go-yaw)*ease(0,.16,u):go+(Yb-go)*ease(.84,1,u); len+=C.L*e; if(u<1){ v=C.L*abs(F(u+.01)-e)/(.01*(o.t1-o.t0)); vx=T.x*v; vz=T.z*v; } x=p.x; z=p.z; yaw=u<1?y:o.yaw; if(u<1) break; v=vx=vz=0; continue; }
+    const [t0,t1,X,Z,Y0]=list[i]; if(t<=t0) break; vx=vz=0; const Y=near(yaw,Y0), u=clamp((t-t0)/(t1-t0)), D=hypot(X-x,Z-z), far=D>.16&&!list[i][5], e=far?ease(.14,.90,u):ease(0,1,u);
     let y=yaw+(Y-yaw)*e; if(far){ const go=near(yaw,Math.atan2(X-x,Z-z)), Yb=near(go,Y); y=u<.5?yaw+(go-yaw)*ease(0,.42,u):go+(Yb-go)*ease(.52,1,u); }
-    len+=D*e; if(u<1){ const e2=far?ease(.14,.90,u+.01):ease(0,1,u+.01); v=D*abs(e2-e)/(.01*(t1-t0)); }
-    x+=(X-x)*e; z+=(Z-z)*e; yaw=u<1?y:Y; if(u<1) break; }
-  return {x,z,yaw,len,v}; }
+    len+=D*e; if(u<1){ const e2=far?ease(.14,.90,u+.01):ease(0,1,u+.01); v=D*abs(e2-e)/(.01*(t1-t0)); if(D>1e-5){ vx=(X-x)/D*v; vz=(Z-z)/D*v; } if(u<=0||e<=0) v=v; }
+    x+=(X-x)*e; z+=(Z-z)*e; yaw=u<1?y:Y; if(u<1) break; v=vx=vz=0; }
+  return {x,z,yaw,len,v,vx,vz}; }
 /* 分段目標：[從幾秒, 到幾秒, 目標, 弧線高度]。回傳 {p, w}（w＝有沒有目標） */
 export const win=(list,t)=>{ let s=0; for(const [a,b,c,d,k=1] of list||[]) s+=k*(ease(a,b,t)-ease(c,d,t)); return s; };
 function seg(list,t,at){ let from=null,to=null,k=1,arc=0; for(const s of list||[]){ if(t<s[0]) break; from=to; to=s[2]; k=ease(s[0],s[1],t); arc=s[3]||0; }
@@ -82,8 +86,8 @@ export function installXmasActs(out,ctx){
     const act=!st.walk&&XMAS_ACTS.has(st.act)&&st.stage?st.act:null;
     if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; HS.y=HS.p=HS.vy=HS.vp=HS.ty=HS.tp=0; A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
     if(!act){ base(dt,st); return; }
-    const mate=PP[avery?'m':'a']; A.el=avery&&mate?.on===act?mate.el:min(show.def.seconds||XMAS_SECONDS,A.el+dt); const t=A.el, H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒
-    const faces=d.face[k], face=faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), going=!sit&&q.v>.012&&win(d.squat?.[k],t)<.25;
+    const mate=PP[avery?'m':'a']; A.el=avery&&mate?.on===act?mate.el:min(show.def.seconds||XMAS_SECONDS,A.el+dt*(show.def.rate||1)); const t=A.el, H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
+    const faces=d.face[k], face=faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, going=!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
     base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,ph:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     const o=out.obj, jump=win(d.jump?.[k],t)*.10+(d.hop?d.hop(k,t):0);
     if(!sit){ let p=S.localToWorld(V(q.x,0,q.z)), yaw=S.rotation.y+q.yaw; if(!from) from={p:o.position.clone(),yaw:o.rotation.y}; const b=ease(0,.45,t); p=from.p.clone().lerp(p,b); o.position.set(p.x,baseY+jump,p.z); o.rotation.y=from.yaw+(near(from.yaw,yaw)-from.yaw)*b+(d.spin?d.spin(k,t):0); A.lift=jump; }
@@ -97,8 +101,8 @@ export function installXmasActs(out,ctx){
       /* 站著時重心只能移一點點、手一放開馬上回正，身體才不會歪歪的站著；蹲著可以移多一點 */ const lim=sit?.075:.016+.055*sq, keepK=Math.exp(-dt*2.2); for(const j of [0,1]) A.sh[j]+=(clamp(A.sh[j]*keepK+A.need[j],-lim,lim)-A.sh[j])*g; }
     if(sit){ body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.6; body.position.z+=A.sh[1]*.6; if(d.slide) out.obj.children[0].position.z=d.slide(k,t); legs.forEach(l=>{ l.rotation.x-=lean; l.rotation.y-=twist; }); }
     else if(!going){   /* 12-22 家長：要真的蹲下來（屁股坐低、膝蓋彎起來往兩旁、背挺直），不是站著彎腰 */
-      const drop=DEEP*sq, breath=.012*sin(t*1.9+(avery?1:0))*(1-sq), step=sq>.3&&q.v>.012?1:0, ph=q.len*42, inv=placeBody(body,{lean:lean+.05*sq+breath*.5,yaw:twist,roll,drop:drop-.006*step*abs(sin(ph))+.5*(A.sh[0]**2+A.sh[1]**2)/.2*(1-sq),x:A.sh[0],z:-.040*sq+A.sh[1]});
-      for(const i of [0,1]){ const g=i?-1:1, up=step*max(0,sin(ph+(i?PI:0)))*.020; legTo(ctx,i,V(g*(.045+.036*sq)+0,ANK+up,.006*sq),{fwd:V(g*.62*sq,.25*sq,1),yaw:g*.42*sq,rest:legRest}); if(d.toe&&!sq) ankles[i].rotation.x+=d.toe(k,t)*11; } body.position.y+=d.toe?d.toe(k,t):0; }
+      const drop=DEEP*sq, breath=.012*sin(t*1.9+(avery?1:0))*(1-sq), step=ease(.006,.045,q.v), ph=q.len/s/.17, dl=q.v>1e-4?[(q.vx*cos(q.yaw)-q.vz*sin(q.yaw))/q.v,(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v]:[0,0], inv=placeBody(body,{lean:lean+.05*sq+breath*.5,yaw:twist,roll,drop:drop-.006*step*abs(sin(ph*2*PI))+.5*(A.sh[0]**2+A.sh[1]**2)/.2*(1-sq),x:A.sh[0],z:-.040*sq+A.sh[1]});
+      for(const i of [0,1]){ const g=i?-1:1, f=((ph+(i?.5:0))%1+1)%1, st0=f<.5, w=step*.0425*(st0?1-4*f:-1+4*(f-.5)), up=st0?0:step*sin(2*PI*(f-.5))*.026;   /* 一隻腳踩住不動、另一隻腳抬起來跨過去 */ legTo(ctx,i,V(g*(.045+.036*sq)+dl[0]*w,ANK+up,.006*sq+dl[1]*w),{fwd:V(g*.62*sq,.25*sq,1),yaw:g*.42*sq,rest:legRest}); if(d.toe&&!sq) ankles[i].rotation.x+=d.toe(k,t)*11; } body.position.y+=d.toe?d.toe(k,t):0; }
     else { body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.5; }
     o.updateMatrixWorld(true);
     /* 開始走、停下來的那一刻：從上一格的姿勢接過去，手腳不會跳 */
