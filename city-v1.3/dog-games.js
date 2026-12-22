@@ -154,7 +154,8 @@ function footDepth(leg,a){
 export function plantPaws(rig,P,G){
   const {FL,FR,BL,BR,model}=rig;
   if(!FL?.geometry||!FR||!BL||!BR)return;
-  const front=-1.04*P.bow-1.14*P.lie-.12*P.sit,back=-1.23*P.sit+1.18*P.lie;
+  // 12-23 家長：趴下的姿勢怪怪的（原本後腳往後伸直、肚子懸空）→ 四隻腳都往前收、肚子貼地，後腳靠在身體兩側
+  const front=-1.04*P.bow-1.36*P.lie-.12*P.sit,back=-1.23*P.sit-1.36*P.lie;
   const a=front+G.FL,b=front+G.FR,c=back+G.BL,d=back+G.BR;
   const f=Math.max(footDepth(FL,a),footDepth(FL,b)),r=Math.max(footDepth(FL,c),footDepth(FL,d));
   const pitch=Math.asin(THREE.MathUtils.clamp((r-f)/(FL.position.z-BL.position.z),-.54,.54));
@@ -162,4 +163,10 @@ export function plantPaws(rig,P,G){
   model.position.y=f-FL.position.y*Math.cos(pitch)+FL.position.z*Math.sin(pitch)-model.parent.position.y/model.parent.scale.y;
   model.position.z=-FL.position.y*Math.sin(pitch);
   FL.rotation.x=a-pitch;FR.rotation.x=b-pitch;BL.rotation.x=c-pitch;BR.rotation.x=d-pitch;
+  BL.rotation.z=.30*P.lie;BR.rotation.z=-.30*P.lie;
+  if(rig.head){   // 睡覺（頭低低的）時，頭往下往前靠近前腳；醒著趴的時候頭照樣抬著
+    const h=rig.headBase??=rig.head.position.clone(),k=P.lie*THREE.MathUtils.clamp((P.hp||0)/.42,0,1);
+    rig.head.position.set(h.x,h.y-.055*k,h.z+.045*k);
+  }
+  if(rig.tail)rig.tail.rotation.x=-.95*P.lie;
 }

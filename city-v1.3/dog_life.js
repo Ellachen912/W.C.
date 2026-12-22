@@ -1,4 +1,5 @@
-import {dogGames,playingDog,chaseTail} from './dog-games.js';
+import {dogXmasHat} from './dog_hat.js?v=2';
+import {dogGames,playingDog,chaseTail} from './dog-games.js?v=lie1223';
 /* 市長家的小狗（12-10 家長：放棄原本的貓和狗，專心做新的狗；小狗只在「右邊靠樹的空地」活動，市長、Avery 要跟牠玩就走過去那邊）。
    模型：models/ipad-pets/toy-dog.glb（blender/sdf_dog.py 產生；身體、頭、尾巴、四條腿各自一塊）。
    ─ 自己玩：在活動區裡走走停停；停下來隨機坐下、趴下、低頭聞地上、伏地邀玩、歪頭。
@@ -45,22 +46,8 @@ export function yardDog(root, anims, height, opts) {
     const scaler = new THREE.Group(); scaler.scale.setScalar(k); scaler.position.y = -box.min.y * k; pet.add(scaler); scaler.add(model);
     const n = s => model.getObjectByName(s);
     rig = { model, head: n('head'), tail: n('tail'), body: n('body'), FL: n('legFL'), FR: n('legFR'), BL: n('legBL'), BR: n('legBR') };
-    // 聖誕跨年期間（家長 12-11）：小狗戴聖誕帽、脖子圍紅綠格紋圍巾＋金鈴鐺；都掛在頭上，跟著頭一起動
-    if (activeFestival() === 'xmas' && rig.head) {
-      const H = rig.head, red = new THREE.MeshStandardMaterial({ color: '#c4262e', roughness: .85 }), wh = new THREE.MeshStandardMaterial({ color: '#f6f1e6', roughness: .9 });
-      const hat = new THREE.Group(); hat.name = '小狗聖誕帽'; hat.position.set(0, .285, .0); hat.rotation.x = -.18; H.add(hat);
-      const mk = (g, m, p, r = [0, 0, 0], sc = [1, 1, 1]) => { const o = new THREE.Mesh(g, m); o.position.set(...p); o.rotation.set(...r); o.scale.set(...sc); o.userData.noBake = true; hat.add(o); return o; };
-      mk(new THREE.TorusGeometry(.115, .034, 10, 24), wh, [0, 0, 0], [Math.PI / 2, 0, 0], [1, .92, 1]);
-      mk(new THREE.CylinderGeometry(.06, .105, .15, 18), red, [0, .075, 0]);
-      const tip = new THREE.Group(); tip.position.set(0, .145, 0); tip.rotation.z = -.8; hat.add(tip);
-      const t1 = new THREE.Mesh(new THREE.CylinderGeometry(.012, .06, .14, 14), red); t1.position.y = .055; tip.add(t1);
-      const pom = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8), wh); pom.position.y = .125; tip.add(pom);
-      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); c.fillStyle = '#c4262e'; c.fillRect(0, 0, 64, 64); c.fillStyle = 'rgba(30,110,60,.85)'; c.fillRect(0, 16, 64, 12); c.fillRect(16, 0, 12, 64); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(0, 44, 64, 3); c.fillRect(44, 0, 3, 64);
-      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(5, 1);
-      const sc = new THREE.Mesh(new THREE.TorusGeometry(.125, .036, 10, 28), new THREE.MeshStandardMaterial({ map: tx, roughness: .95 }));
-      sc.name = '小狗圍巾'; sc.position.set(0, .0, -.02); sc.rotation.x = Math.PI / 2; sc.scale.set(1, 1, 1); sc.userData.noBake = true; H.add(sc);
-      const bell = new THREE.Mesh(new THREE.SphereGeometry(.022, 10, 8), new THREE.MeshStandardMaterial({ color: '#e8b53a', metalness: .5, roughness: .35 })); bell.position.set(0, -.04, .115); bell.userData.noBake = true; H.add(bell);
-    }
+    // 聖誕跨年期間（家長 12-11）：小狗戴聖誕小帽（dog_hat.js），掛在頭上跟著頭一起動
+    if (activeFestival() === 'xmas' && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取消，只戴小帽
     for (const key of ['head', 'tail', 'FL', 'FR', 'BL', 'BR']) if (rig[key]) rig[key].userData.base = rig[key].position.clone();
   });
 

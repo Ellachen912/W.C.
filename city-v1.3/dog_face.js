@@ -1,6 +1,6 @@
 /* 小狗的臉部表情（12-23 家長：張開嘴的表情、用力的表情）。
    直接用遊戲的 toy-dog.glb，不換模型：下巴的頂點往下移（真的打開），嘴巴裡面貼著臉的曲面，顏色照市長和 Avery 的開心大笑。
-   用法：const face=dogFace(headMesh); 每一格 face({open:0~1, tongue:0~1, squeeze:0~1, sleep:0~1})；sleep＝閉眼睡覺（彎彎的眼睛）；全部 0＝原本的臉，一個頂點都不動。
+   用法：const face=dogFace(headMesh); 每一格 face({open:0~1, tongue:0~1, squeeze:0~1, sleep:0~1})；sleep＝閉眼睡覺（彎彎的眼睛）；want:0~1＝想吃，眼睛睜大、亮點變大；全部 0＝原本的臉，一個頂點都不動。
    幾何會先複製一份，不會改到別的小狗。 */
 import * as THREE from 'three';
 const LX=[0,.008,.016,.024,.032,.04,.048,.056,.064], LY=[.047,.044,.042,.041,.040,.041,.044,.049,.053];   // 模型原本嘴巴線的高度（頭的座標）
@@ -34,9 +34,10 @@ export function dogFace(head){
   const nap=[-1,1].map(s=>{ const a=[]; for(let i=0;i<=12;i++){ const u=i/6-1, x=.082+.027*u, y=.146+.015*u*u; a.push(new THREE.Vector3(s*x,y,front(s*x,y,B)+.004)); }
     const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(a),24,.0055,7,false),ink); m.visible=false; m.userData.noRay=m.userData.noBake=true; head.add(m); return m; });
   let last='';
-  return ({open=0,tongue:tg=0,squeeze=0,sleep=0}={})=>{ const key=open.toFixed(3)+tg.toFixed(3)+squeeze.toFixed(3)+sleep.toFixed(3); if(key===last) return; last=key; const A=pos.array;
+  return ({open=0,tongue:tg=0,squeeze=0,sleep=0,want=0}={})=>{ const key=open.toFixed(3)+tg.toFixed(3)+squeeze.toFixed(3)+sleep.toFixed(3)+want.toFixed(3); if(key===last) return; last=key; const A=pos.array;
     for(const [i,w] of jaw){ A[i*3+1]=B[i*3+1]-D*w*open; A[i*3+2]=B[i*3+2]-.010*w*open; }
-    const shut=Math.max(squeeze,sleep), shutEye=Math.min(1,shut*2); for(const i of eye){ A[i*3+1]=.154+(B[i*3+1]-.154)*(1-.92*shutEye); A[i*3+2]=B[i*3+2]-(shut>=.5?.07:0); }
-    for(const i of brow){ A[i*3]=B[i*3]*(1-.10*squeeze); A[i*3+1]=B[i*3+1]-.007*squeeze; }
+    const shut=Math.max(squeeze,sleep), shutEye=Math.min(1,shut*2); for(const i of eye){ const s=Math.sign(B[i*3]), lit=part[i]&&col.getZ(i)>.97, g=1+.13*want; let x=B[i*3]*s, y=B[i*3+1]; if(lit){ x=.076+(x-.076)*(1+.30*want); y=.166+(y-.166)*(1+.30*want); }
+      A[i*3]=s*(.082+(x-.082)*g); A[i*3+1]=.154+(y-.154)*g*(1-.92*shutEye); A[i*3+2]=B[i*3+2]+(lit?.003*want:0)-(shut>=.5?.07:0); }
+    for(const i of brow){ A[i*3]=B[i*3]*(1-.10*squeeze); A[i*3+1]=B[i*3+1]-.007*squeeze+.009*want; }
     pos.needsUpdate=true; inside(open); tongue(Math.min(open,tg)); for(const m of squint) m.visible=squeeze>=.5; for(const m of nap) m.visible=sleep>=.5&&squeeze<.5; };
 }

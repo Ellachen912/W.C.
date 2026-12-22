@@ -5,7 +5,7 @@ import { DOG_ZONE } from './mayor_pets.js?v=n1210b';
 import { waterJets } from './water-fx.js?v=w1';
 import { addChristmasGarden } from './festival_mayor_garden.js?v=2';
 import { mayorChristmasActive, addMayorChristmas, sleighPose } from './festival_mayor_xmas.js?v=roof4';
-import { yardDog } from './dog_life.js?v=yard1219';
+import { yardDog } from './dog_life.js?v=dogHat1223';
 import { blockers, ROOT, setRoot, add, rbox, cyl, sphere, mat, hip, archWin, archDoor, GOLDM, column, palm, stoneTex, texMat, anims, tiledHip, tiledCone, ionicCol } from './lib.js';
 
 let LOW=null, HONEY='#e8be72', PLINTH='#d3ab6a', TRIM='#fbf1d9', TERRA='#cf6a3e', TERRA2='#bd5a33', BLUE='#2d6cb5', YEL='#f5c93a';
