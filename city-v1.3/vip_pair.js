@@ -177,7 +177,7 @@ export function installPair(out,ctx){
     const sway=L(2.1,3.48,16.7+SNACK_EXTRA,17.7+SNACK_EXTRA)*((j?.054:.042)*sin((j?2.17:1.83)*t+j*1.9)+.016*sin(3.26*t+j))*(1-.6*sip);   // 8503b06：上身輕擺
     body.rotation.z=sway; body.position.x=.26*sin(sway);
     head.rotation.y=d*(.45*chat+.10*laugh); head.rotation.z=-.32*sway;
-    head.rotation.x+=.24*bite+.035*sin(15*u)*chew+.045*talk*sin(4.5*t+j)+.065*listen*sin(3.5*t+j)+.12*yummyNod-.095*laugh;
+    head.rotation.x+=.24*bite+.030*sin(9.5*u)*chew+.045*talk*sin(4.5*t+j)+.065*listen*sin(3.5*t+j)+.12*yummyNod-.095*laugh;
     body.rotation.x+=.035*chat; body.position.y+=.005*laugh*(1-cos(12*t+j));
     if(yummyAge>=0&&yummyAge<1.22)out.reaction('yummy',yummyAge);
     if(laughAge>=0&&laughAge<.96)out.reaction('laugh',laughAge);
@@ -445,7 +445,7 @@ function picnicSocial(t,j){
   let face='normal';
   if(laugh&&!busy)face='laugh';
   else if(own&&!busy)face=dialogue((j?3.22:.7)+(t-own[0])*.62,!!j,false).face;
-  else if(busy)face=!sip&&sin(22*t+j)>.55?'sayA':'normal';
+  else if(busy)face=!sip&&sin(9.5*t+j)>.35?'sayA':'normal';   // 12-22 家長：嚼得太快 → 放慢
   else if(other||yummyNod>0||inSpan(t,4.6,6.18)||inSpan(t,33.55+PICNIC_EXTRA,34.1+PICNIC_EXTRA)||inSpan(t,40+PICNIC_EXTRA,43.8+PICNIC_EXTRA)||inSpan(t,44.4+PICNIC_EXTRA,45.7+PICNIC_EXTRA))face='smile';
   return {face,talk,listen,gaze,laughing,yummyAge,yummyNod,birdLook:W(laughStart,laughStart+.65,laughEnd-.65,laughEnd)};
 }
@@ -472,7 +472,7 @@ function snackState(t,j){
  let face='normal';
  if(laugh>0)face='laugh';
  else if(speech&&!busy)face=dialogue((j?3.22:.7)+(t-speech[0])*.62,!!j,false).face;
- else if(chew>0)face=sin(22*t+j)>.6?'sayA':'normal';
+ else if(chew>0)face=sin(9.5*t+j)>.35?'sayA':'normal';
  else if(!busy&&(yummyNod>0||hear||t<3.2||t>15.5+SNACK_EXTRA))face='smile';
  return {sip,bite,chew,talk,listen,gaze,yummyAge,yummyNod,laugh,laughAge:(t-laughStart)/1.25,face};
 }
@@ -571,8 +571,8 @@ function fly(t,origin,forward,M,palm){
 }
 
 /* 12-22 Avery 吹泡泡 40 秒版（家長同意的分鏡）：0～13 秒照原樣 → 15～23 吹一顆特別大的 → 23～31 飄到面前、伸手戳破 → 31～40 沾泡泡水、轉身揮出一整排 */
-const BUBBLE_FACES=[[0,'smile'],[1.15,'normal'],[1.88,'blow'],[5.91,'smile'],[7.2,'normal'],[8,'blow'],[11.63,'smile'],[12.2,'laugh'],[13.7,'smile'],[15.0,'normal'],[16.3,'blow'],[19.6,'normal'],[20.3,'singOpen'],[21.7,'smile'],[23.6,'talk'],[24.6,'smile'],[25.9,'normal'],[28.25,'laugh'],[30.2,'smile'],[31.2,'normal'],[33.2,'smile'],[34.0,'singOpen'],[36.2,'smile'],[37.4,'laugh'],[38.8,'smile']];
-const BUBBLE_FX=fxTables.bubbles=[[12.3,'flower',null,true],[20.35,'exclaim',[0]],[27.0,'startle'],[37.3,'flower',null,3]];
+const BUBBLE_FACES=[[0,'smile'],[1.15,'normal'],[1.88,'blow'],[5.91,'smile'],[7.2,'normal'],[8,'blow'],[11.63,'smile'],[12.2,'laugh'],[13.7,'smile'],[15.0,'normal'],[16.3,'blow'],[19.6,'normal'],[20.3,'singOpen'],[21.7,'smile'],[23.6,'smile'],[25.9,'normal'],[28.25,'laugh'],[30.2,'smile'],[31.2,'normal'],[33.2,'smile'],[34.0,'singOpen'],[36.2,'smile'],[37.4,'laugh'],[38.8,'smile']];
+const BUBBLE_FX=fxTables.bubbles=[[12.3,'flower',null,3],[20.35,'exclaim',[0]],[27.0,'startle'],[37.3,'flower',null,3]];
 const BIG={r0:.012,r1:.074,grow:[16.45,19.5],off:19.6,pop:27.0};
 function pose(mode,t,dt,M,A){
   const D=[40,20,13,16,38,3,3,3.6,3,4,57,26,50,38,38,26,46.5+PICNIC_EXTRA,16,20][mode];
@@ -776,9 +776,10 @@ function pose(mode,t,dt,M,A){
     function stepTurn(p,a,b,from,to,spread=0){
       if(t<a||t>b)return;
       const delta=Math.atan2(sin(to-from),cos(to-from));
-      const n=Math.abs(delta)>1.25?4:2, u=THREE.MathUtils.clamp((t-a)/(b-a),0,1);
+      /* 12-22 家長：轉身很奇怪 → 微微蹲低、踮著腳，小碎步噠噠噠噠轉過去；八字腳先收回來再轉 */
+      const u=THREE.MathUtils.clamp((t-a)/(b-a),0,1), n=Math.max(4,Math.min(Math.round(Math.abs(delta)/.38),Math.round((b-a)*8))), K0=ease(0,.14,u)*(1-ease(.86,1,u)); spread*=1-ease(0,.16,u);
       const j=Math.min(n-1,Math.floor(u*n)), f=u*n-j, e=ease(0,1,f);
-      const fractions=n===4?[.35,.67,1,1]:[1,1];
+      const fractions=Array.from({length:n},(_,k)=>Math.min(1,(k+1)/(n-1)));
       const footYaw=[from,from], moveIndex=k=>(k+(delta>0?0:1))%2;
       for(let k=0;k<j;k++)footYaw[moveIndex(k)]=from+delta*fractions[k];
       const swinging=moveIndex(j), previous=footYaw[swinging];
@@ -786,12 +787,12 @@ function pose(mode,t,dt,M,A){
       // 每一步的軀幹角度與踏步一起變化，最後雙腳都朝新方向。
       const yaw=from+delta*(j+e)/n;
       p.obj.rotation.y=yaw;
-      const dip=.026*sin(PI*u)**2;
+      const dip=.046*K0+.005*K0*Math.abs(sin(PI*f));
       p.r.body.position.y=-dip;
       for(const i of [0,1]){
         const l=p.r.legs[i], knee=p.r.knees[i], ankle=p.r.ankles[i], side=Math.sign(p.hips[i].x);
         const r=Math.abs(p.hips[i].x)+.203*sin(spread);
-        const lift=i===swinging?.063*sin(PI*f)**2:0;
+        const lift=(i===swinging?.032*sin(PI*f):0)+.012*K0;
         const target=V(side*r,0,0).applyAxisAngle(V(0,1,0),footYaw[i]-yaw);
         target.x-=p.hips[i].x; target.y=-.203*cos(spread)+dip+lift;
         const distance=THREE.MathUtils.clamp(target.length(),.05,.2029), axis=target.normalize();
@@ -802,8 +803,10 @@ function pose(mode,t,dt,M,A){
         const xx=upper.clone().cross(lower).normalize(), yy=upper.clone().normalize().negate(), zz=xx.clone().cross(yy).normalize();
         l.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,yy,zz));
         knee.rotation.set(Math.acos(THREE.MathUtils.clamp(upper.dot(lower)/(.12*.083),-1,1)),0,0);
-        ankle.quaternion.copy(l.quaternion.clone().multiply(knee.quaternion).invert()).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),footYaw[i]-yaw));
+        ankle.quaternion.copy(l.quaternion.clone().multiply(knee.quaternion).invert()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.24*K0,footYaw[i]-yaw,0,'YXZ')));
+        hand(p,i,(i?-1:1)*(.205+.012*sin(PI*2*(j+f)*.5+i*PI)),.375+.014*sin(PI*(j+f)+i*PI),.075,K0);
       }
+      p.r.body.rotation.x=.07*K0;
     }
     function move(p,from,to,a,b,fromYaw,toYaw){
       const f=E(a,b),d=to.clone().sub(from);
@@ -918,7 +921,7 @@ function pose(mode,t,dt,M,A){
       look(A,M.obj.position.clone().add(V(0,.46,0)),w);look(M,A.obj.position.clone().add(V(0,.39,0)),w);
       beat(A,w,t*4.9);hand(M,1,-.12,.43,.16,w*(.7+.3*sin(t*3.1)));
       if(t<32.1)A.out.reaction('laugh',(t-30.4)/S,true);
-      if(t<32)M.out.reaction('flower',(t-30.05)/S,true);
+      if(t<32)M.out.reaction('flower',(t-30.05)/S,3);
     }
     if(t>=34.1&&t<36.5){M.r.head.rotation.x=-.12*W(34.1,34.5,36.1,36.5);M.out.reaction('star',(t-34.1)/S);}
     if(t>=37&&t<44){look(M,pt,1);look(A,pt,1);hand(A,0,.12,.56,.13,W(37,37.5,43.5,44));}
@@ -996,8 +999,8 @@ function pose(mode,t,dt,M,A){
         o.position.set(p.obj.position.x+dir*(.14+.14*u),.37+.33*u+(i?-.072:0),.126+.025*sin(f));
         o.scale.setScalar(Math.max(.001,play*sin(PI*u)));o.rotation.z=.22*sin(f*.4+n);
       });
-      if(t>15+i*.16&&t<16.2+i*.16)p.out.reaction('flower',t-15-i*.16);
-      if(t>29+i*.19&&t<30.2+i*.19)p.out.reaction('flower',t-29-i*.19);
+      if(t>15+i*.16&&t<16.2+i*.16)p.out.reaction('flower',t-15-i*.16,3);
+      if(t>29+i*.19&&t<30.2+i*.19)p.out.reaction('flower',t-29-i*.19,3);
       if(t>35.65+i*.18&&t<36.6+i*.18)p.out.reaction('laugh',t-35.65-i*.18);
     }
     break; }

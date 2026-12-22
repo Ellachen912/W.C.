@@ -24,9 +24,9 @@ export function makeBunny(){
   const ears=[1,-1].map(s=>{ const e=grp(head,s*.019,.056,-.004), tip=grp(e,0,.036,0); put(e,fur,0,.018,0,.0125,.026,.0075); put(e,pink,0,.020,.0052,.0068,.020,.0036); put(tip,fur,0,.016,0,.0122,.026,.0072); put(tip,pink,0,.013,.0050,.0066,.019,.0034); return {e,tip,s}; });
   const b=grp(g,0,.078,.029); for(const s of [1,-1]) put(b,bow,s*.014,0,0,.0135,.0085,.0055,[0,0,s*.32]); put(b,bow,0,0,.002,.0058);
   keep(g); return {g,glow,head,arms,feet,ears}; }
-function makeCarrot(){ const g=new THREE.Group(), o=new THREE.MeshStandardMaterial({color:'#f58a34',roughness:.7}), l=new THREE.MeshStandardMaterial({color:'#6fb24a',roughness:.8});
-  const pts=[[0,-.034],[.003,-.031],[.0075,-.012],[.0095,.006],[.007,.012],[0,.013]].map(p=>new THREE.Vector2(...p)), c=new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(20),20),o); g.add(c); g.body=c;
-  for(let i=0;i<4;i++){ const q=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),l), a=i*1.57; q.scale.set(.0025,.012,.0025); q.position.set(.005*cos(a),.021,.005*sin(a)); q.rotation.set(.45*sin(a),0,-.45*cos(a)); g.add(q); } keep(g); return g; }
+function makeCarrot(){ const g=new THREE.Group(), o=new THREE.MeshStandardMaterial({color:'#ff7f1f',roughness:.55,emissive:'#ff6a00',emissiveIntensity:.12}), l=new THREE.MeshStandardMaterial({color:'#4fae3a',roughness:.8});
+  const pts=[[0,-.034],[.003,-.031],[.0085,-.012],[.0118,.006],[.0085,.012],[0,.013]].map(p=>new THREE.Vector2(...p)), c=new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(20),20),o); g.add(c); g.body=c;
+  for(let i=0;i<4;i++){ const q=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),l), a=i*1.57; q.scale.set(.0038,.0145,.0038); q.position.set(.006*cos(a),.023,.006*sin(a)); q.rotation.set(.45*sin(a),0,-.45*cos(a)); g.add(q); } keep(g); return g; }
 
 export function installBunny(ctx){
   const {out,body,head,legs,rigs,dress,poseHand}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, B=null, carrot=null, skirt=null;
@@ -65,7 +65,7 @@ export function installBunny(ctx){
       const stand=1-E(37.5,38.4)*0; poseHand(r,local(q),act*stand,true,V(s*.75,-.75,-.25)); }
     skirt?.drape({body,legs,knees:ctx.knees,sit,t,things:t<3.2&&B.g.scale.x>.05?[{p:V(p.x,p.y+.05,p.z),r:.050,h:.05}]:[]});
     /* 兔子：耳朵慢半拍、手腳 */
-    const pop=E(.55,.90)*(1+.14*sin(PI*E(.55,1.0)))*(1-E(38.85,39.35)); g0.scale.setScalar(max(.001,pop)); root.visible=pop>.002;
+    const pop=E(.55,.90)*(1+.14*sin(PI*E(.55,1.0)))*(1-E(38.85,39.35)); g0.scale.setScalar(max(.001,pop)); g0.position.y+=.16*sin(PI*E(38.60,39.35)); root.visible=pop>.002;   /* 最後跳一下不見 */
     const lag=dance*sin(ph-.9), wind=.10*sin(t*2.3);
     for(const {e,tip,s} of B.ears){ e.rotation.set(.16+.12*wind-.18*abs(lag)+.35*W(2.35,2.7,3.0,3.5)+.55*hugK+.30*hush,0,-s*(.20+.25*hugK)-.38*lag); tip.rotation.set(.20+.16*wind+.45*hugK+.55*W(2.4,2.8,3.1,3.7)+.25*hush*(1+sin(t*15)),0,-s*.10-.55*dance*sin(ph-1.5)); }
     B.head.rotation.set(.10*munch*abs(sin(t*9.5))-.12*W(18.9,19.3,20.4,20.8)-.30*W(3.3,3.7,5.3,5.7)+.10*calm,0,-.18*dance*sin(ph-.35)+.24*(W(4.3,4.6,5.0,5.3)));
@@ -75,7 +75,7 @@ export function installBunny(ctx){
     /* 紅蘿蔔：拿出來 → 咬三口 */
     const cs=W(15.45,15.75,18.25,18.5); carrot.visible=cs>.01;
     if(carrot.visible){ const r=rigs[1], w=r.palm.position.clone().applyQuaternion(r.arm.quaternion).add(r.arm.position).applyQuaternion(body.quaternion).add(body.position), eaten=.27*(E(16.7,16.8)+E(17.3,17.4)+E(17.9,18.0));
-      const m=B.head.localToWorld(V(0,.017,.046)); root.worldToLocal(m); const dir=m.clone().sub(w).normalize(), k=E(16.0,16.35); dir.lerp(V(.15,1,.35).normalize(),1-k).normalize(); carrot.quaternion.setFromUnitVectors(V(0,-1,0),dir); carrot.position.copy(w).addScaledVector(dir,.030); carrot.scale.setScalar(cs*1.25); carrot.body.scale.set(1,max(.12,1-eaten),1); carrot.body.position.y=.010*eaten; }
+      const m=B.head.localToWorld(V(0,.017,.046)); root.worldToLocal(m); const dir=m.clone().sub(w).normalize(), k=E(16.0,16.35); dir.lerp(V(.15,1,.35).normalize(),1-k).normalize(); carrot.quaternion.setFromUnitVectors(V(0,-1,0),dir); carrot.position.copy(w).addScaledVector(dir,.046); carrot.scale.setScalar(cs*2.05); carrot.body.scale.set(1,max(.12,1-eaten),1); carrot.body.position.y=.010*eaten; }
   }
   function end(){ if(!root) return; root.visible=false; skirt?.restore(); body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(rest[i]); l.rotation.set(0,0,0); }); }
   return {pose,end,debug:{get skirt(){return skirt},get B(){return B},get root(){return root}}}; }

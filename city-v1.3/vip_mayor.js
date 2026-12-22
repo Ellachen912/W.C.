@@ -325,8 +325,8 @@ const shades=new THREE.Group(); face.add(shades);
     if(act!=='pretendPitch'&&act!=='batSwing')return;
     const {el}=OUT.v6State(), pitch=act==='pretendPitch';
     const t=pitch?OUT.pitchTime(el)[0]:OUT.batTime(el);
-    const gate=pitch?1:(1-sstep(15.5,15.9,el)+sstep(23.5,23.9,el))*(1-sstep(27.9,28.15,el));   // 休息、看全壘打時不用專注臉
-    const focus=(sstep(.25,.85,t)-(pitch?sstep(11.65,12.5,t):sstep(8.4,9.24,t)*(el>9.32&&el<15.75?1:0)))*gate;
+    const gate=pitch?1:1-sstep(6.6,6.95,el)+sstep(9.4,9.8,el)-sstep(12.5,12.75,el);   // 揮空笑一下、打中以後（看球、跑壘、慶祝）不用專注臉
+    const focus=(sstep(.25,.85,t)-(pitch?sstep(11.65,12.5,t):0))*gate;
     if(focus<.001)return;
     const effort=pitch?sstep(5.4,9.55,t)-sstep(10.35,11.8,t):sstep(4.9,5.77,t)-sstep(6.45,7.7,t);
     const blink=eyeVariants[0].lid.visible;

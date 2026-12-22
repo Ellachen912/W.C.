@@ -111,7 +111,7 @@ export function installBlocks(ctx){
     { const q=IT[4], hk=ease(q.t[1]-.04,q.t[1]+.14,t)-ease(q.t[2]-.25,q.t[2],t); if(hk>0){ const m=V(); for(const r of rigs) m.add(r.palm.position.clone().applyQuaternion(r.arm.quaternion).add(r.arm.position)); m.multiplyScalar(.5).applyQuaternion(body.quaternion).add(body.position); const o=where(4,t); m.y-=grip(q,o.y)-o.y; items[4].position.lerp(m,hk); } }
     /* 頭：看著手上的東西；放好後歪頭看看有沒有歪 */
     const look=local(V(TZ*sin(f.a),f.y,TZ*cos(f.a))).sub(head.position), dist=sqrt(look.x**2+look.z**2), want=clamp(Math.atan2(-look.y,dist)*.62-.22-lean*.25,-.50,.30), scared=ease(9.6,9.85,t)-ease(11.6,12.0,t);
-    const h=act*(1-clapK*.7); head.rotation.set(lerp(head.rotation.x,want-.10*scared,h),lerp(head.rotation.y,clamp(Math.atan2(look.x,look.z),-.5,.5)*.5+.16*sway*8*scared,h),.20*tiltK-.17*(ease(1.8,2.05,t)-ease(2.2,2.5,t))-.10*breathe*0+clapK*.06*sin((t-17.3)*PI*1.3));
+    const h=act*(1-clapK*.7), up=min(want,.24-lean);   /* 12-22 家長：頭太低，快親到積木 → 整體低頭不超過 .24（眼睛往下看就好） */ head.rotation.set(lerp(head.rotation.x,up-.10*scared,h),lerp(head.rotation.y,clamp(Math.atan2(look.x,look.z),-.5,.5)*.5+.16*sway*8*scared,h),.20*tiltK-.17*(ease(1.8,2.05,t)-ease(2.2,2.5,t))-.10*breathe*0+clapK*.06*sin((t-17.3)*PI*1.3));
     return {}; }
   /* 關節快照：兩段動作接起來時慢慢過去，不會跳一下 */
   const joints=()=>[body,head,...legs,...knees,...ankles,...rigs.flatMap(r=>[r.arm,r.palm,r.forearm,r.upper].filter(Boolean))];
@@ -127,6 +127,8 @@ export function installBlocks(ctx){
     const tipAmp=el>9.4&&el<FALL?.13*((el-9.4)/(FALL-9.4))**1.7:0, laugh=W(12.35,12.65,14.3,14.7), fix=W(21.95,22.5,23.5,24.0), peek=W(7.6,8.1,8.7,9.1), scared=W(FALL-.75,FALL-.25,FALL+.95,FALL+1.5);
     const X={ sway:tipAmp*sin((el-9.4)*6.3+.2)*(el<FALL?1:0), guard:scared,
       block(g,i,q){
+        /* 12-22 家長：第二、三塊疊好後會自己跑回去又回來 → 停頓的這段它們就乖乖疊在塔上，只跟著塔搖 */
+        if((i===1||i===2)&&el>=7.0&&el<FALL){ const k=Math.pow(max(0,q.y1-.03)/.40,1.25), sw=X.sway; g.position.set(sw*k,q.y1,TZ); g.rotation.set(0,TURN[i],-sw*.9*k,'ZYX'); g.scale.setScalar(1); }
         if(i===2&&el>6.3&&el<FALL){ const c=E(6.3,6.65); g.position.x+=.020*c; g.rotation.y+=.36*c; }   // 第三塊放歪
         if(i===2&&el>=DONE-.3&&el<GO2+13) g.rotation.y+=.22*(1-E(22.5,23.4))*E(DONE-.3,DONE);              // 重疊後扶正
         if((i===1||i===2)&&el>=FALL&&el<RE){ const [p0,p1]=i===1?drop1:drop2, d=i===1?.10:0, u=clamp((el-FALL-d)/.56,0,1), v=clamp((el-FALL-d-.56)/.30,0,1), top=i===1?.44:.36;
@@ -147,6 +149,6 @@ export function installBlocks(ctx){
     drapeNow?.(); }
   function end(){ snap=null; CUR=IT; if(!root) return; root.visible=false; body.rotation.set(0,0,0); body.position.set(0,0,0); skirt?.restore(); legs.forEach((l,i)=>{ l.position.copy(restLegs[i]); l.rotation.set(0,0,0); }); }
   return {pose,end,debug:{mapT,get CUR(){return CUR},get skirt(){return skirt},IT,where,get items(){return items},SC,TZ}}; }
-const FACES=[[0,'normal'],[.6,'smile'],[2.4,'normal'],[4.2,'smile'],[5.0,'normal'],[7.0,'smile'],[8.0,'normal'],[8.8,'talk'],[9.6,'normal'],[12.3,'laugh'],[14.6,'smile'],[15.1,'talk'],[16.2,'smile'],[17.4,'normal'],[19.1,'smile'],[19.9,'normal'],[21.6,'smile'],[22.6,'normal'],[23.6,'smile'],[25.05,'singOpen'],[26.5,'smile'],[27.6,'normal'],[29.75,'sayB'],[30.4,'normal'],[31.8,'smile'],[33.3,'normal'],[36.4,'smile'],[37.1,'laugh'],[39.1,'smile']];
+const FACES=[[0,'normal'],[.6,'smile'],[2.4,'normal'],[4.2,'smile'],[5.0,'normal'],[7.0,'smile'],[8.0,'normal'],[8.8,'smile'],[9.6,'normal'],[12.3,'laugh'],[14.6,'smile'],[16.2,'smile'],[17.4,'normal'],[19.1,'smile'],[19.9,'normal'],[21.6,'smile'],[22.6,'normal'],[23.6,'smile'],[25.05,'singOpen'],[26.5,'smile'],[27.6,'normal'],[30.4,'normal'],[31.8,'smile'],[33.3,'normal'],[36.4,'smile'],[37.1,'laugh'],[39.1,'smile']];
 const FX=fxTables.blocks=[[FALL+.12,'startle'],[24.6,'idea',[0,1]],[29.72,'startle'],[37.3,'flower',null,3]];
 export const blocksFace=t=>faceAt(FACES,t), blocksFx=(out,t)=>playFx(out,FX,t);

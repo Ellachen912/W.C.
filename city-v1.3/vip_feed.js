@@ -9,8 +9,8 @@ const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), lerp=(a,b,k)=>a+(b-a)*k;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 export const FEED_SECONDS=40;
 import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';
-const FACES=[[0,'normal'],[3.8,'smile'],[5.2,'normal'],[6.9,'talk'],[7.9,'smile'],[9.6,'normal'],[10.4,'smile'],[12.4,'normal'],[13.4,'smile'],[15,'normal'],[15.9,'talk'],[16.6,'smile'],[18.1,'normal'],[18.8,'smile'],[19.95,'laugh'],[21.8,'smile'],[23.4,'normal'],[25.4,'smile'],[27.2,'talk'],[28.2,'smile'],[30.2,'normal'],[31.4,'smile'],[34.3,'laugh'],[35.8,'smile'],[37.2,'talk'],[38.3,'smile'],[39.4,'normal']];
-const FX=fxTables.feedBird=[[2.55,'startle'],[10.45,'flower',null,3],[20.05,'laugh'],[28.3,'flower',null,true],[32.75,'exclaim',[0,1]]];
+const FACES=[[0,'normal'],[3.8,'smile'],[5.2,'normal'],[6.9,'smile'],[9.6,'normal'],[10.4,'smile'],[12.4,'normal'],[13.4,'smile'],[15,'normal'],[15.9,'smile'],[18.1,'normal'],[18.8,'smile'],[19.95,'laugh'],[21.8,'smile'],[23.4,'normal'],[25.4,'smile'],[27.2,'smile'],[30.2,'normal'],[31.4,'smile'],[34.3,'laugh'],[35.8,'smile'],[37.2,'smile'],[39.4,'normal']];
+const FX=fxTables.feedBird=[[4.3,'flower',null,3],[10.45,'flower',null,3],[20.05,'laugh'],[28.3,'flower',null,3],[34.4,'laugh']];
 export const feedFace=t=>faceAt(FACES,t), feedFx=(out,t)=>playFx(out,FX,t);
 const S=.58, BEAK=.0545;   // 小鳥大小；低頭啄到地上時嘴巴在腳前面多遠
 const EAT=[[4.8,5.5,6.2,11.5,12.9,14.3],[10.8,12.2,13.6,14.95]];      // 在手上吃的時間（輪流）
@@ -48,8 +48,8 @@ export function installFeed(ctx){
     /* 身體：蹲下（跟小狗玩的那種蹲）、站起來 */
     const q=W(23.05,24.15,30.25,31.25), a=.77*q, a2=.78*q, breath=.012*sin(t*1.9)*(1-q);
     const lean=.105*q+.09*W(24.2,24.6,25.3,26)+.05*W(25.8,26.6,29.6,30.3)+.06*sin(PI*E(23.05,24.15))*(t<27?1:0)+.06*sin(PI*E(30.25,31.25))+breath*.5;
-    const laugh=W(19.95,20.2,21.5,21.85), c0=V(0,.26,0), tilt=.21*W(16.55,16.95,17.75,18.15)-.21*W(18.35,18.75,19.5,19.95);
-    body.rotation.set(lean-.05*laugh,0,.05*tilt); body.position.copy(c0).sub(c0.clone().applyQuaternion(body.quaternion)).add(V(0,-(.203-.12*cos(a)-.083*cos(a2))+.004*laugh*sin(t*21),-(.12*sin(a)-.083*sin(a2))));
+    const laugh=W(19.95,20.2,21.5,21.85), c0=V(0,.26,0), tilt=.11*W(16.55,16.95,17.75,18.15)-.11*W(18.35,18.75,19.5,19.95);   /* 12-22 家長：頭歪太多 → 減半，身體也跟著轉一點 */
+    body.rotation.set(lean-.05*laugh,-.55*tilt,.30*tilt); body.position.copy(c0).sub(c0.clone().applyQuaternion(body.quaternion)).add(V(0,-(.203-.12*cos(a)-.083*cos(a2))+.004*laugh*sin(t*21),-(.12*sin(a)-.083*sin(a2))));
     legs.forEach((l,i)=>{ l.rotation.set(-a-body.rotation.x,0,-body.rotation.z); knees[i].rotation.set(a+a2,0,0); ankles[i].rotation.set(-a2,0,0); });
     head.rotation.set(0,0,0);
     /* 手：右手先伸出來 → 兩手一起捧 → 撒飼料 → 揮手 */
