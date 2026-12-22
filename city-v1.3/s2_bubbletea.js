@@ -131,7 +131,7 @@ function icing(x,y,z,w){
 function sign(){
   const cv=document.createElement('canvas');cv.width=768;cv.height=192;
   const c=cv.getContext('2d');c.textAlign='center';c.lineJoin='round';
-  for(const [word,font,y] of [['珍珠奶茶','900 142px "PingFang TC","Noto Sans CJK TC",sans-serif',146]]){
+  for(const [word,font,y] of [['BOBA TEA','900 103px sans-serif',96],['珍 珠 奶 茶','bold 62px sans-serif',171]]){
     c.font=font;c.strokeStyle='#77432c';c.lineWidth=14;c.strokeText(word,384,y);c.fillStyle='#fff5d7';c.fillText(word,384,y);
   }
   const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;

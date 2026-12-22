@@ -267,10 +267,6 @@ function hospital(lv){ hexPad('#e3e1da'); scaled(1.3,()=>{
       });
     }});
   }
-  /* 12-22：Lv1 前面原本很空 → 急診車道（和 Lv2 同一種）、圓形花圃、長椅 */
-  if(lv===1){ const z0=.12, L=1.62; rbox(.62,.085,L,mat('#7b808a',{userData:{keep:true,noNightGlow:true}}),1.15,0,z0+L/2,.01); for(let z=z0+.2;z<z0+L-.1;z+=.3) rbox(.04,.09,.15,'#ffffff',1.15,0,z,.004); rbox(.62,.09,.04,'#f2c230',1.15,0,z0+.62,.004);
-    cyl(.3,.32,.17,'#d6d0c4',1.86,.02,.5,28); cyl(.25,.25,.03,'#7a5a3a',1.86,.18,.5,24); bush(1.86,.5,.62,'#ff8fa3'); ROOT.children.slice(-4).forEach(m=>{ m.position.y+=.14; });
-    rbox(.72,.085,.34,'#ece4d4',1.84,0,1.02,.02); bench(1.84,1.02,0); ROOT.children[ROOT.children.length-1].position.y=.08; }
   // 正門步道：從正門一路鋪到前面的路，兩邊小花（家長 23:34）
   const pz0=fz+.05, pz1=2.15; rbox(.72,.08,pz1-pz0,'#c9bda6',M.x,0,(pz0+pz1)/2,.02); rbox(.62,.1,pz1-pz0,'#ece4d4',M.x,0,(pz0+pz1)/2,.02);
   for(let z=pz0+.25;z<pz1;z+=.3) rbox(.62,.105,.025,'#c9bda6',M.x,0,z,.005);
@@ -574,15 +570,16 @@ const martBand=rectTex(1024,128,(g,w,h)=>{
   g.fillStyle=MART_CORAL; g.fillRect(0,h-12,w,12);
   martOrbit(g,w*.19,h*.46,h*.42);
   g.fillStyle=MART_CREAM;
-  g.textAlign='center'; g.textBaseline='middle'; g.font='bold 88px "PingFang TC","Noto Sans CJK TC",sans-serif'; g.letterSpacing='22px';
-  g.fillText('木星超商',w*.57,h*.48,w*.65);   /* 12-22 招牌全部改中文 */
+  g.textAlign='center'; g.textBaseline='middle'; g.font='bold 79px Arial,sans-serif';
+  g.fillText('JUPITER MART',w*.57,h*.48,w*.65);
 });
 const martPylon=rectTex(256,256,(g,w,h)=>{
   g.fillStyle=MART_GREEN; g.fillRect(0,0,w,h);
   g.fillStyle=MART_CORAL; g.fillRect(0,h-17,w,17);
   martOrbit(g,w/2,h*.32,54);
   g.fillStyle=MART_CREAM; g.textAlign='center'; g.textBaseline='middle';
-  g.font='bold 52px "PingFang TC","Noto Sans CJK TC",sans-serif'; g.fillText('木星超商',w/2,h*.74);
+  g.font='bold 34px Arial,sans-serif'; g.fillText('JUPITER',w/2,h*.66);
+  g.font='bold 28px Arial,sans-serif'; g.fillText('MART',w/2,h*.81);
 });
 function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄荷綠色調、不用太多台灣特色——一層樓的現代店面
   const MINT=MART_MINT, MINT2=MART_GREEN;

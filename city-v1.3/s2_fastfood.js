@@ -40,7 +40,7 @@ function label(x,y,z,title,color){
   rbox(1.73,.359,.103,color,x,y-.18,z,.04);
   panel(1.66,.302,x,y,z+.053,(c,w,h)=>{
     c.fillStyle=color;c.fillRect(0,0,w,h);c.fillStyle=CREAM;
-    c.font='bold 74px "PingFang TC","Noto Sans CJK TC",sans-serif';c.letterSpacing='14px';c.fillText(title,w/2,h*.53);
+    c.font='bold 69px sans-serif';c.fillText(title,w/2,h*.53);
     for(const a of [24,w-24]){c.beginPath();c.arc(a,h/2,7,0,7);c.fill()}
   });
 }
@@ -226,9 +226,9 @@ function fastfood(){
   rbox(.498,.685,.07,'#8b512e',0,.575,.146,.018);
   panel(.443,.621,0,.916,.183,(c,w,h)=>{
     c.fillStyle='#244638';c.fillRect(0,0,w,h);c.strokeStyle=CREAM;c.lineWidth=8;c.strokeRect(18,18,w-36,h-36);
-    c.fillStyle=gold;c.font='bold 118px "PingFang TC","Noto Sans CJK TC",sans-serif';c.fillText('菜單',256,131);   /* 12-22 招牌全部改中文 */
-    c.fillStyle=CREAM;c.font='bold 82px "PingFang TC","Noto Sans CJK TC",sans-serif';
-    ['披薩','漢堡','薯條','汽水'].forEach((t,i)=>c.fillText(t,256,285+108*i));
+    c.fillStyle=gold;c.font='bold 110px sans-serif';c.fillText('MENU',256,131);
+    c.fillStyle=CREAM;c.font='bold 82px sans-serif';
+    ['PIZZA','BURGER','FRIES','SODA'].forEach((t,i)=>c.fillText(t,256,285+108*i));
   });
   rbox(.59,.195,.257,'#ad5d38',0,.11,.24,.015);
   for(let i=-2;i<=2;i++){
@@ -240,7 +240,7 @@ function fastfood(){
   const stack=grp(1.56,2.016,-.794);stack.userData.foodSign=1;roofBurger(stack);
   cyl(.37,.41,.131,red,1.56,1.85,-.794,24);
   cyl(.54,.405,.054,CREAM,1.56,1.98,-.794,24);
-  label(-1.535,1.643,.251+pizzaShift,'木星披薩',green);label(1.467,1.678,.114,'木星漢堡',red);
+  label(-1.535,1.643,.251+pizzaShift,'PIZZERIA',green);label(1.467,1.678,.114,'BURGER',red);
   for(const x of [-2.232,-.838,2.13]){
     const pizza=x<0,z=pizza?.215+pizzaShift:.047,w=pizza?.848:.704;
     rbox(w,.065,.148,CREAM,x,.469,z,.008);
