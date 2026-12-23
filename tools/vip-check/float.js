@@ -1,0 +1,10 @@
+const T=__T,life=__life(),RV=__review,C=__wc;let R0;RV.life=(l,dt,t,...r)=>{globalThis.__R=r;return 0};RV.frame=()=>{};await new Promise(r=>setTimeout(r,700));
+let tt=0;const out=[];for(let i=0;i<9000&&tt<15;i++){for(const f of C.anims)f(i/30,1/30);life.setNight?.(0);life.update(1/30,i/30,...__R);const s=life.reviewState();if(!(s.mv?.phase==='stay'&&s.av?.phase==='stay'))continue;tt+=1/30;}
+const s=life.reviewState();const scene=(()=>{let o=s.m.P.obj;while(o.parent)o=o.parent;return o})();scene.updateMatrixWorld(true);const ray=new T.Raycaster();ray.camera=C.camera||new T.PerspectiveCamera();
+const isIn=(o,p)=>{while(o){if(o===p)return true;o=o.parent}return false};const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+const meshes=[];scene.traverse(o=>{if(o.isMesh&&vis(o)&&!isIn(o,s.m.P.obj)&&!isIn(o,s.a.P.obj))meshes.push(o)});
+const hit=(x,y,z,far=1)=>{ray.set(new T.Vector3(x,y,z),new T.Vector3(0,-1,0));ray.far=far;return ray.intersectObjects(meshes,false).slice(0,3).map(h=>[+h.point.y.toFixed(3),h.object.name||h.object.parent?.name,h.object.material?.color?.getHexString?.()])};
+for(const w of [s.m,s.a]){const o=w.P.obj,b=o.getWorldPosition(new T.Vector3());const low={};o.traverse(q=>{if(!q.isMesh||!vis(q)||!q.geometry?.attributes?.position)return;const p=q.geometry.attributes.position,v=new T.Vector3();let m=9,at;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(q.matrixWorld);if(Math.hypot(v.x-b.x,v.z-b.z)<.06&&v.y<m){m=v.y}}if(m<9)(low.l??=[]).push([+m.toFixed(3),q.name||q.parent?.name||'']) });low.l?.sort((a,b)=>a[0]-b[0]);out.push(JSON.stringify([b.toArray().map(x=>+x.toFixed(3)),low.l?.slice(0,4),hit(b.x,b.y+.3,b.z)]))}
+let beds=[];scene.traverse(o=>{if(o.isGroup&&o.children.length===7&&o.children[0].children.length===3&&vis(o))beds.push(o)});
+for(const o of beds){for(const c of o.children){const p=c.getWorldPosition(new T.Vector3());out.push('bed '+JSON.stringify([p.toArray().map(x=>+x.toFixed(3)),hit(p.x,p.y+.5,p.z,2).filter(h=>1)]))}}
+return out.join('\n');
