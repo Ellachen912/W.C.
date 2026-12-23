@@ -1,4 +1,4 @@
-import { TEA_TURN } from '../vip_xmas_yard.js?v=x1';
+import { TEA_TURN, TEA_DAY_SEC } from '../vip_xmas_yard.js?v=x1';
 import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=x1';
 import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
@@ -48,12 +48,14 @@ const courtyardGroups=lv=>{
   }
   if(lv>=4){
     var z=christmas?teaSite.z:1.935+HOUSE_BACK;   /* 12-18：茶桌跟著房子往後（只有 Lv4 起有茶桌） */
+    const turn=festival==='lantern'?.75:TEA_TURN;
     groups.yardTea={...common,gardenAction:'tea',pool:(christmas||festival==='lantern')?'festival':'special',   /* 元宵吃湯圓是元宵專屬 */stay:[-.52,.52].map(dx=>{
       const x=teaSite.x+dx, stand=[x,z+.295];
       return {at:[x,z-.065],act:'sit',...(festival==='lantern'?{}:{treat:christmas?'gingerbread':'tea'}),
-        seat:.32,face:festival==='cny'?[teaSite.x,z]:[x+(dx<0?1:-1)*Math.cos(TEA_TURN),z-.065+Math.sin(TEA_TURN)],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
+        seat:.32,face:festival==='cny'?[teaSite.x,z]:[x+(dx<0?1:-1)*Math.cos(turn),z-.065+Math.sin(turn)],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
     })};
   }
+  if(lv>=4&&!christmas&&festival!=='cny'&&festival!=='lantern') Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[TEA_DAY_SEC,TEA_DAY_SEC],stage:[teaSite.x,z]});   // 一般下午茶（xTeaDay）
   if(lv>=4&&christmas) Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[40,40],stage:[teaSite.x,z]});   /* 12-23：腿伸平以後正對桌子會踢到桌子 → 斜斜坐，腿朝鏡頭那邊 */   // 12-22 家長：聖誕下午茶 40 秒版（vip_xmas_yard.js）
   /* 12-17 家長：春節（不是元宵）的茶座照新春場景 teaTime 原樣演 23 秒（喝茶、吃桃花糕、Avery 起身拿點心遞給市長、再回座），由 spring/mayor.js 的 yard.script.teaCny 接手位置和動作 */
   if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};

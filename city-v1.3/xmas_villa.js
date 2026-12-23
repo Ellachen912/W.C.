@@ -1518,7 +1518,7 @@ if(yuan){
  setRoot(tea)
 }
 else {
-{const X=festive?0:-.207,Z=festive?0:.228;   /* 12-23 家長：薑餅人的盤子移到桌子前面空的地方 */
+{const X=festive?0:-.190,Z=festive?0:.228;   /* 12-23 家長：薑餅人的盤子移到桌子前面空的地方 */
 plate(.137+X,-.113+Z,.081);cookie(.116+X,.347,-.12+Z,.87,.25);cookie(.164+X,.362,-.10+Z,.84,-.35)}
 }
 let jar=festive?ivory:mat('#bee7ed',{opacity:.59,transparent:true})
@@ -1548,6 +1548,8 @@ if(j%4===3){oval(x,.056,z,.011,.008,.014,ivory).rotation.y=t;oval(x,.062,z,.006,
 setRoot(tea)
 const cup=group(tea,-.231,.328,.013),bite=group(tea,.177,.335,.099)
 const cup2=group(tea,.222,.328,-.015);parts.cup2=cup2
+/* 12-23 14:32：市長那邊桌上也放一個一樣的薑餅人（盤子裡的他拿不到） */
+const ginger2=group(tea,-.215,.335,.105);parts.ginger2=ginger2;setRoot(ginger2);if(!yuan&&!festive)cookie(0,0,0,1.12)
 for(let mug of yuan?[]:[cup,cup2]){
 setRoot(mug);cyl(.032,.024,.047,ivory,0,0,0,18);loop(0,.046,0,.031,.0025,gold);disk(0,.048,0,.028,festive?'#ad5923':'#69341b');loop(.03,.026,0,.015,.003,ivory,true)}
 setRoot(bite);if(!yuan){if(festive&&lv===1)citrusFruit(0,0,0);else {cookie(0,0,0,1.12);cookie(0,0,0,1.12,0,true);bite.children[1].visible=false}}

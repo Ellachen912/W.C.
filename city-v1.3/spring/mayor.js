@@ -1538,7 +1538,8 @@ if(j%4===2){oval(x,.058,z,.011,.009,.013,i?rose:'#f6ab74');for(let dir of [-1,1]
 if(j%4===3){oval(x,.056,z,.011,.008,.014,ivory).rotation.y=t;oval(x,.062,z,.006,.005,.009,'#9da85a').rotation.y=t}}}
 setRoot(tea)
 const cup=group(tea,-.231,.328,.013),bite=group(tea,.219,.349,.059)
-for(let mug of yuan?[]:[cup,group(tea,.222,.328,-.015)]){
+const cup2=yuan?null:group(tea,.222,.328,-.015)   // Avery 的杯子：下午茶拿的就是這個（vip_xmas_tea.js）
+for(let mug of yuan?[]:[cup,cup2]){
 setRoot(mug);cyl(.032,.024,.047,ivory,0,0,0,18);loop(0,.046,0,.031,.0025,gold);disk(0,.048,0,.028,festive?'#ad5923':'#ffd252');loop(.03,.026,0,.015,.003,ivory,true)}
 setRoot(bite);if(!yuan){if(festive&&lv===1)citrusFruit(0,0,0);else cookie(0,0,0)}
 setRoot(cup)
@@ -2041,6 +2042,7 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
    return true;
   },
  };
+ yard.teaMugs=()=>[cup,cup2];
  yard.advance=(t,dt)=>{
    /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */
    const riders=(globalThis.__life?.()?.walkers||[]).filter(({vis})=>vis&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&vis.phase!=='out');
@@ -2116,7 +2118,7 @@ if(map&&((yuan&&lv>=4)||(festive&&lv>=3))){
  };
 }
 if(map) root.userData.batchSpring=()=>{
-  mergeDecorations(tea,[cup,bite,box,...sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])]);
+  mergeDecorations(tea,[cup,...(cup2?[cup2]:[]),bite,box,...sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])]);
   mergeDecorations(swing,[hanger,...sideRails]);
   mergeDecorations(seat,[handles]);
 };

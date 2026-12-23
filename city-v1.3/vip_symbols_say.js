@@ -4,7 +4,7 @@
 import { drawLop } from './vip_xmas_toy.js?v=x1';
 const path=(g,f,fill,st,w=6)=>{ g.lineJoin=g.lineCap='round'; g.beginPath(); f(); if(fill){g.fillStyle=fill;g.fill();} if(st){g.strokeStyle=st;g.lineWidth=w;g.stroke();} };
 const star=(g,R,r)=>{ for(let i=0;i<10;i++){ const a=i*Math.PI/5,q=i%2?r:R; g.lineTo(q*Math.sin(a),-q*Math.cos(a)); } g.closePath(); };
-const INK='#b07d5c'   /* 12-23 12:55 家長：不要黑色 → 暖暖的奶茶色 */, TAU=Math.PI*2;
+const INK='#e0914f'   /* 12-23 14:39 家長選：焦糖橘 */, TAU=Math.PI*2;
 /* 形狀：k(t) 是每個角度的胖瘦；尾巴從角度 t1～t2 之間伸到 tip */
 const shape=(o)=>{ const {cx=160,cy=132,a=120,b=86,k=()=>1,t1=.90,t2=1.36,tip=[232,272],bend=[8,-6],rot=0}=o,P=[],pt=t=>{const r=k(t),x=a*r*Math.cos(t),y=b*r*Math.sin(t);return [cx+x*Math.cos(rot)-y*Math.sin(rot),cy+x*Math.sin(rot)+y*Math.cos(rot)];}; const q=(A,C,B)=>{for(let i=1;i<=16;i++){const u=i/16,v=1-u;P.push([v*v*A[0]+2*u*v*C[0]+u*u*B[0],v*v*A[1]+2*u*v*C[1]+u*u*B[1]]);}};
   for(let i=0;i<=200;i++) P.push(pt(t2+(TAU-(t2-t1))*i/200)); const s=pt(t1),e=pt(t2),m=(u,v)=>[(u[0]+v[0])/2+bend[0],(u[1]+v[1])/2+bend[1]]; q(s,m(s,tip),tip); q(tip,m(tip,e),e); P.body=pt; return P; };

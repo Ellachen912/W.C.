@@ -559,7 +559,7 @@ export function createVisits(o){
           if(ex.patAge<.86||ex.patAge>3.96)ex.act='look';
         }else if(v.greetOnly || !P.dogGesture)ex.act='look';
       }
-      if(v.st?.treat&&!v.standing&&!waitMate&&k>.8) ex.act=v.st.treat;
+      if(v.st?.treat&&!(v.G.gardenAction==='tea'&&v.G.stage)&&!v.standing&&!waitMate&&k>.8) ex.act=v.st.treat;
       /* 12-19 23:37 家長：鞦韆。原本人跟著鞦韆擺的算法用錯了中心（腳底到吊點的距離算成 .876），一擺小腿就陷進椅墊；而且市長一坐上去鞦韆就開始盪。
          現在：①兩人都坐好、鞦韆停著的那一刻，把人「黏」在鞦韆上（記下人在鞦韆上的位置和方向），之後鞦韆怎麼擺人就跟著一起擺，不會穿進椅墊；
          ②（12-20 改）鞦韆改低到長椅高度，上下照長椅坐法（市長手往後撐、Avery 踮腳跳上去），坐的位置往前 SWING_F；
@@ -636,7 +636,7 @@ export function createVisits(o){
         }
       }
       if(v.G.gardenAction==='tea'&&v.G.stage&&ex.sit&&!waitMate&&(P.sitK??1)>.97&&(mate2?.P.sitK??1)>.97&&!v.teaGo){ v.teaGo=true; v.left=(v.G.sec?.[0]||40)+.1; }   // 12-22：兩個人都坐好了才開始
-      if(v.teaGo&&!v.standing&&v.left>0) ex.act='xTea';
+      if(v.teaGo&&!v.standing&&v.left>0) ex.act=v.st?.treat==='gingerbread'?'xTea':'xTeaDay';
       if(v.G.stage){   /* 12-22 聖誕動作：這個動作在這棟建築裡的位置（路線檔 G.stage [x,z,轉向]），道具和走位都照它 */
         if(XMAS_ACTS.has(ex.act)){ if(!v.stageW){ const [sx,sz,sy=0]=v.G.stage, p=toW(v.g,sx,sz), q=toW(v.g,sx+Math.sin(sy),sz+Math.cos(sy)); v.stageW={key:v.pid+v.gname,x:p.x,y:v.pts[v.pts.length-1].y,z:p.z,yaw:Math.atan2(q.x-p.x,q.z-p.z),info:v.G.stageInfo,lot:v.g,yard:v.g.userData.yard}; } ex.stage=v.stageW; } }
       anim(lantern?.step??false,ex);
