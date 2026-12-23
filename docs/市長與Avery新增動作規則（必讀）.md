@@ -327,6 +327,7 @@
 | `sun` | 小太陽 | 2.6 | `reaction` |
 | `heart` | 愛心，**狗狗專用** | 2.8 | `reaction` |
 | `jupiter` | 沒有環的木星，只給市長 | 1.2 | `reaction` |
+| `say-圖` | 對話框（12-23）：想要什麼、在說什麼 | 3 | `reaction` |
 | `exclaim` | 驚嘆「哇！」：光芒＋雙手打開 | 1.3 | `playReaction` |
 | `idea` | 靈光乍現：燈泡＋拳頭敲手心 | 2 | `playReaction` |
 | `startle` | 小嚇一跳：兩個驚嘆號 | 1.2 | `playReaction` |
@@ -334,6 +335,7 @@
 | `joystar` | 超開心：五顆星在頭上排成一道弧 | 2.6 | `playReaction` |
 
 - `out.reaction(代號, 開始後幾秒)` 只有符號；`out.playReaction(代號, 幾秒, 可以動的手)` 連動作，兩手空 `[0,1]`，兩手都有東西 `[]`。
+- 對話框的圖有 13 種：`say-bunny` 小兔子、`say-gift` 禮物、`say-jupiter` 木星、`say-star` 星星、`say-icecream` 冰淇淋、`say-dog` 小狗、`say-donut` 甜甜圈、`say-balloon` 氣球、`say-book` 書、`say-soccer` 足球、`say-home` 房子、`say-dots` 三個點、`say-sleep` 睡覺。外框是家長選的「胖胖圓」、沒有影子（`vip_symbols_say.js`）。市長的框在左邊、Avery 的在右邊，兩人要站市長左、Avery 右。聖誕老公公那段原本的泡泡不動。
 - 頭旁邊的符號用 `faceCam(符號,頭)`，轉到側面、背面也不能壓到臉。
 - 做新符號：一個符號一種演法，數量少、排整齊；顏色柔和，不要太亮，不要粗白邊。
 

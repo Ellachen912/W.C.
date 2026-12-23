@@ -25,11 +25,12 @@ import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';  
          two('市長的動作','Avery 的動作',秒數)＝兩人並排各做各的（單人動作另一人寫 'look' 觀看、或 null 站著） */
 import { NEW_SYMBOLS } from './vip_symbols_new.js?v=x1';
 import { NEW_LEN } from './vip_symbols_fx.js?v=x1';
+import { SAY_SYMBOLS } from './vip_symbols_say.js?v=x1';
 const G=[0,0];   // 草地中心
 const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
-const SYM=[['flower','小花'],['snow','雪花'],['star','黃色星光'],['laugh','大笑'],['yummy','美味'],['exclaim','驚嘆'],['startle','小嚇一跳'],['idea','靈光乍現'],['joystar','超開心']];
+const SYM=[['flower','小花'],['snow','雪花'],['star','黃色星光'],['laugh','大笑'],['yummy','美味'],['exclaim','驚嘆'],['startle','小嚇一跳'],['idea','靈光乍現'],['joystar','超開心'],...SAY_SYMBOLS.map(s=>[s.k,s.label])];
 const ACTS={
   jog:{label:'雙人小跑步',kind:'互動',who:'走路 → 小跑 → 站定',...two(null,null,JOG_DEMO_SECONDS)},
   quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},

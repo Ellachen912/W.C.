@@ -4,7 +4,8 @@
 import * as T from 'three';
 import { faceCam } from './vip_face_cam.js?v=x1';
 import { drawNew, isNew } from './vip_symbols_new.js?v=x1';
-export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6};
+import { isSay, drawSay, SAY_SYMBOLS, SAY_LEN, SAY_TIP } from './vip_symbols_say.js?v=x1';
+export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6,...Object.fromEntries(SAY_SYMBOLS.map(s=>[s.k,SAY_LEN]))};
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();
 function tex(key,w,h,draw){ if(cache.has(key)) return cache.get(key); const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; cache.set(key,t); return t; }
@@ -46,6 +47,10 @@ export function symbolFx(head,avery){
   let G=null, pool=[], n=0, conf=null; const z=avery?.95:1, side=avery?1:-1, M=new T.Matrix4(), Q=new T.Quaternion(), E=new T.Euler(), P=new T.Vector3(), S=new T.Vector3();
   const make=()=>{ G=new T.Group(); G.name='表情符號（新）'; head.add(G); };
   function sp(map,x,y,zz,w,h=w,rot=0,op=1){ if(op<=.01||w<=1e-4||h<=1e-4) return; let s=pool[n]; if(!s){ s=pool[n]=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false})); s.userData.keep=s.userData.noMerge=1; faceCam(s,head); G.add(s); } n++; s.visible=true; if(s.material.map!==map){ const fresh=!s.material.map; s.material.map=map; if(fresh) s.material.needsUpdate=true; } s.material.opacity=op; s.material.rotation=rot; s.position.set(x*z,y*z,zz); s.scale.set(w*z,h*z,1); s.renderOrder=n; }
+  /* 對話框：從尾巴尖端彈出來 → 輕輕晃 → 一下子縮回去。不淡入淡出 */
+  const sayT=k=>tex('say'+side+k,512,512,g=>{ g.scale(1.6,1.6); drawSay(k,g,side>0); });
+  function say(k,u,L){ const e=L-u, s=.66*(e<.18?cl(e/.18):back(u/.30)), a=.045*Math.sin(u*3.1)+.10*Math.sin(u*22)*Math.exp(-u*7), y=-SAY_TIP[1]*s, tx=side*.165, ty=.215;
+    const X=side*SAY_TIP[0]*s, c=Math.cos(a), q=Math.sin(a); if(s>.01) sp(sayT(k),tx+X*c-y*q,ty+X*q+y*c,.10,s,s,a); }
   const D={
     rainbow(u,L){ const out=cl((L-u)*2.6), go=sm((u-.18)/.85), k=Math.min(ARC-1,Math.floor(go*ARC)), rise=.03*sm(u/L), w=1.13, h=w*280/512, y=.045+rise;
       if(u>.18) sp(arc(k),0,y+h/2,-.16,w,h,0,out*.97);
@@ -77,5 +82,5 @@ export function symbolFx(head,avery){
   };
   return (k,u)=>{ const on=k&&(isNew(k)||k==='joystar')&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
     if(k==='cheer'&&!conf){ conf=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),NC); faceCam(conf,head); conf.userData.keep=conf.userData.noMerge=1; conf.raycast=()=>{}; const c=new T.Color(); for(let i=0;i<NC;i++) conf.setColorAt(i,c.set(CONF[i%CONF.length])); G.add(conf); } if(conf) conf.visible=false;
-    D[k](u,NEW_LEN[k]); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
+    if(isSay(k)) say(k,u,SAY_LEN); else D[k](u,NEW_LEN[k]); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
 }
