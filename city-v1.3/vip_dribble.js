@@ -4,7 +4,7 @@
    座標：地面座標＝市長自己的比例（inner 的 .56 倍以內），原點是開始站的位置、+z 是一開始面向的方向。
    腳用固定長度的 IK：大腿 .12、小腿 .083，只轉關節。球被腳碰到才會加速，之後等減速滾動。 */
 import * as THREE from 'three';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224b';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224d';
 const {sin,cos,PI,min,max,abs,sqrt,hypot}=Math, V=(...p)=>new THREE.Vector3(...p);
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const S=.56, HIP=.26, A=.12, B=.083, ANK=HIP-A-B;   // ANK：站著時腳踝離地高度
@@ -185,7 +185,7 @@ export function installDribble(ctx){
     /* 身體在地面上的位置、方向 */
     const s=dist(t), run=ease(GO-.1,GO+.6,t)-ease(STOP-.5,STOP+.05,t), tap=ease(STOP-.2,STOP+.2,t)-ease(TRAP0-.1,TRAP0+.3,t);   // tap＝頂球這一段
     const pr=path(min(s,TOTAL)), crouch=(ease(DOWN0,DOWN1,t)-ease(DOWN1+.1,UP1,t))+(ease(PICK0,PICK1,t)-ease(PICK1+.12,RISE1,t));
-    let rx=pr.x, rz=pr.z; const yaw=pr.yaw;
+    let rx=pr.x, rz=pr.z; let yaw=pr.yaw; { let q=0,n=0; for(const k of [-.12,-.08,-.04,0,.04,.08,.12]){ const v=s+k; if(v<=.001||v>=TOTAL-.001) continue; const y=path(v).yaw; if(abs(y-pr.yaw)<1.5){ q+=y-pr.yaw; n++; } } if(n) yaw+=q/n*run; }   /* 12-24 繞三角錐時身體轉得圓一點，不會一格轉太多 */
     const stepU=s/L, ph=PI*(stepU-1);   // 每走一步 ph 加 π
     const ready=(ease(3.45,3.7,t)-ease(GO-.25,GO+.05,t))*abs(sin((t-3.45)*PI*2.1)), trap=(ease(TRAP0,TRAP1,t)-ease(OFF0,OFF0+.50,t));
     let chestK=0; for(let q=0;q<RN;q++) chestK+=ease(CS[q]-.32,CS[q]-.02,t)-ease(C2S[q],C2S[q]+.3,t);

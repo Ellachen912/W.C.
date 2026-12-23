@@ -1,4 +1,4 @@
-import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=m1224b';
+import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=m1224d';
 import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
    1. 誰去哪裡：照人物表（WORK、FREE），有路線檔（visits/建築代號.js）的建築才會去。
@@ -16,12 +16,12 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=m1224b';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=m1224d';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
-import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=m1224b';   // 12-23 市長、Avery 和小狗一起玩
+import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=m1224d';   // 12-23 市長、Avery 和小狗一起玩
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=g1';
 
@@ -44,7 +44,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'m1224b':t==='plaza'?'m1224b':t==='mayor'?'m1224b':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'m1224d':t==='plaza'?'m1224d':t==='mayor'?'m1224d':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 

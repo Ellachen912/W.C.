@@ -2,7 +2,7 @@
    vip_pair.js 的 pose() 在 mode 11、15 呼叫；座標是舞台座標：畫布在中間、朝鏡頭（+z），市長左、Avery 右。
    調色盤放在 Avery 右前方的小桌子，畫筆和毛巾放在畫架的木條上。 */
 import * as THREE from 'three';
-import { WP } from './paint_styles.js?v=m1224b';
+import { WP } from './paint_styles.js?v=m1224d';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs,floor}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const keys=(t,K)=>{ let v=K[0][1]; for(let i=1;i<K.length;i++){ const [a,,b=a]=K[i-1], c=K[i]; if(t>=b) v=K[i-1][1]+(c[1]-K[i-1][1])*sm(b,c[0],t); } return v; };   // [到達秒, 值, 離開秒]
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };
@@ -70,7 +70,7 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   const dl=DIP.reduce((s,d)=>s+W(d-.45,d,d+.2,d+.80),0); M.r.body.rotation.x+=.10*dl;
   if(mw>.001){ if(give>.02) M.holdHand(1,giveP,give); if(reachT>.001) M.holdHand(1,tray.clone().add(V(.01,.012,.012)),reachT); if(1-give>.02&&t>6.5) K.brushTo(M,1,mt,min(E(6.5,6.95),mw)*(1-give)); }
   /* Avery 畫花台：先在桌上的調色盤沾粉紅色 */
-  let atip=tip.clone(); const dw=1-E(20.35,20.80); atip.lerp(tb.pal.position.clone().add(V(-.02,.018,0)),dw); const aw=E(19.45,19.9)-E(25.0,25.25), take=W(18.75,19.15,19.40,19.75), rub=W(25.05,25.4,26.0,26.4), back=W(26.6,27.2,27.5,28.0);
+  let atip=tip.clone(); const dw=1-E(20.35,20.80); { const pl=tb.pal.position.clone().add(V(-.02,.018,0)), mid=A.obj.position.clone().add(V(-.10,.34,.24)), u=1-dw; atip=pl.lerp(mid,u).lerp(mid.clone().lerp(tip,u),u); }   /* 12-24 筆從調色盤繞過身體前面再到畫布，不從身體中間穿過去 */ const aw=E(19.45,19.9)-E(25.0,25.25), take=W(18.75,19.15,19.40,19.75), rub=W(25.05,25.4,26.0,26.4), back=W(26.6,27.2,27.5,28.0);
   if(take>.001) A.holdHand(-1,giveP.clone().add(V(.012,-.002,0)),take); if(aw*(1-take)>.001) K.brushTo(A,-1,atip,aw*(1-take));
   if(rub>.001) hand(A,1,-.020+.018*sin((t-25.3)*18)*W(25.35,25.45,25.95,26.05),.505,.212,rub);
   if(back>.001) A.holdHand(-1,V(.030,ez.trayY+.012,TRAY_Z+.022),back);
@@ -95,7 +95,7 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   /* 看哪裡 */
   const paper=V(tip.x*.7,tip.y,-.07), mateM=world(A.r.head), mateA=world(M.r.head);
   const each=W(6.7,6.95,7.05,7.3)+W(18.7,19.0,19.5,19.9)+W(29.2,29.6,30.2,30.6)+W(38.0,38.5,PS-2,PS-1.4);
-  const mp=(E(5.9,6.4)-E(18.4,18.8))+(E(20.3,20.8)-E(26.0,26.4))+(E(32.6,33.0)-E(37.8,38.2)); look(M,paper,cl(mp)*(1-cl(each)),.34); look(M,mateM,max(cl(each),W(26.0,26.4,31.8,32.3)),.34);
+  const mp=(E(5.9,6.4)-E(18.4,18.8))+(E(20.3,20.8)-E(26.0,26.4))+(E(32.6,33.0)-E(37.8,38.2)); look(M,paper,cl(mp)*(1-cl(each)),.24); look(M,mateM,max(cl(each),W(26.0,26.4,31.8,32.3)),.34);
   const ap=(E(6.5,7.0)-E(17.9,18.3))+(E(20.7,21.0)-E(25.0,25.3))+(E(32.6,33.2)-E(37.8,38.2)); look(A,paper,cl(ap)*(1-cl(each)),.34); look(A,mateA,max(cl(each),W(26.4,27.0,28.2,28.5),W(30.2,30.6,31.8,32.2)),.30); if(see>.001) look(A,palm(A,1),see*.9,.40);
   const nod=W(22.2,22.4,24.6,24.9)*sin((t-22.2)*PI*1.9); M.r.head.rotation.x+=.07*nod;
   if(t>=29.4&&t<30.62) for(const p of [M,A]) p.out.reaction('laugh',t-29.4);

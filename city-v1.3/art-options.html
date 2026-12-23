@@ -6,7 +6,7 @@ body{margin:0;background:#f6f1e6;color:#33443c;font-family:"PingFang TC","Noto S
 <h2>B　畫八大行星：水彩</h2><p>八顆行星大小協調，木星不特別大。</p><div class="g w" id="b"></div>
 <h2>C　噴泉許願：水做的小兔子和木星</h2><p>Avery 的願望是兔子，市長的願望是木星，從噴泉的水裡跳出來。</p><div class="g w" id="c"></div>
 </main><script type="module">
-import { plazaRef, plazaTop, oil, planetsWater } from './paint_styles.js?v=m1224b';
+import { plazaRef, plazaTop, oil, planetsWater } from './paint_styles.js?v=m1224d';
 const card=(box,id,name,note,w,h)=>{ const d=document.createElement('div'); d.className='c'; const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.setAttribute('role','img'); cv.setAttribute('aria-label',id+' '+name); d.append(cv); d.insertAdjacentHTML('beforeend',`<h3><b>${id}</b>${name}</h3><p>${note}</p>`); document.getElementById(box).append(d); return cv.getContext('2d'); };
 const ref=plazaRef();
 [['short','短短厚厚','一筆一筆短短的，顏料看起來厚厚的'],['soft','長長柔柔','筆觸長而順，畫面比較平靜'],['dots','一點一點','用圓圓的小點拼起來，亮亮的'],['knife','大色塊','像用刮刀抹上去，筆觸大又粗']].forEach(([k,n,t],i)=>{ const g=card('a','A'+(i+1),n,t,660,900); oil(ref,k,g); plazaTop(g); });

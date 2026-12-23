@@ -13,7 +13,7 @@ export function createActView(){
   function gather(groups,people){ list=[]; const own=new Set(people.map(p=>p.obj)); const walk=o=>{ if(!o.visible||own.has(o)||o.userData.actStage||o.isSprite) return; if(o.isMesh&&!o.isSkinnedMesh){ const m=Array.isArray(o.material)?o.material[0]:o.material; if(m&&m.visible!==false&&!(m.transparent&&m.opacity<.5)) list.push(o); } for(const c of o.children) walk(c); }; groups.forEach(walk);
     /* 平平貼在地上的不會擋人 */ list=list.filter(o=>{ if(!o.geometry) return false; box.setFromObject(o); return box.max.y-groups[0].position.y>.12; }); }
   const pts=[]; function points(people){ pts.length=0; for(const p of people){ const o=p.obj, h=p.mayor?.42:.34, s=Math.sin(o.rotation.y), c=Math.cos(o.rotation.y), q=whereIs(p,new THREE.Vector3());
-      pts.push([q.clone().add(new THREE.Vector3(0,h*.95,0)),2,p],[q.clone().add(new THREE.Vector3(s*.10,h*.50,c*.10)),1.5,p],[q.clone().add(new THREE.Vector3(0,h*.15,0)),.5,p]); } }
+      pts.push([q.clone().add(new THREE.Vector3(0,h*.95,0)),2,p],[q.clone().add(new THREE.Vector3(s*.10,h*.50,c*.10)),1.5,p],[q.clone().add(new THREE.Vector3(c*.07,h*.18,-s*.07)),.6,p],[q.clone().add(new THREE.Vector3(-c*.07,h*.18,s*.07)),.6,p]); } }
   function score(k,at,front,dist){ const y=front+k.y, h=Math.cos(k.e)*dist; eye.set(at.x+Math.sin(y)*h,at.y+Math.sin(k.e)*dist,at.z+Math.cos(y)*h); let see=0, all=0;
     /* 人的左右兩邊也要空，畫面旁邊才不會被柱子、樹叢佔掉 */
     const n0=pts.length; for(const d of [-.42,.42]) pts.push([new THREE.Vector3(at.x+Math.cos(y)*d,at.y,at.z-Math.sin(y)*d),.9]);
@@ -26,7 +26,7 @@ export function createActView(){
     tick(dt,{groups,people,at,front,dist,id}){
       const fresh=key!==id; if(fresh){ key=id; gather(groups,people); cur=0; n=0; bad=0; wait=0; vy=ve=0; for(const k of cand) k.s=-1; }
       points(people);
-      if(fresh){ for(const k of [cand[0],cand[1],cand[2],cand[7]]) score(k,at,front,dist); cur=cand.indexOf([cand[0],cand[1],cand[2],cand[7]].sort((a,b)=>b.s-a.s)[0]); yaw=front+cand[cur].y; el=cand[cur].e; }
+      if(fresh){ const F=cand.slice(0,8); for(const k of F) score(k,at,front,dist); cur=cand.indexOf(F.sort((a,b)=>b.s-a.s)[0]); yaw=front+cand[cur].y; el=cand[cur].e; }
       else if((wait+=dt)>.07){ wait=0; n++; score(n%2?cand[cur]:cand[(n>>1)%cand.length],at,front,dist);
         const c=cand[cur]; let b=cur; for(let i=0;i<cand.length;i++) if(cand[i].s>cand[b].s) b=i;
         /* 被擋住（看不到八成）才換，而且要連續擋一下下；不會動不動就轉 */

@@ -5,9 +5,9 @@
    ・手的目標寫 [x,y,z] ＝自己身體的座標（跟著身體彎）；寫函式＝舞台座標（跟著道具）。 */
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=xm1223';
-import { createSkirt } from './vip_skirt.js?v=m1224b';
+import { createSkirt } from './vip_skirt.js?v=m1224d';
 import { puff } from './vip_star_fx.js?v=xm1223';
-import { faceAt, playFx } from './vip_act_fx.js?v=m1224b';
+import { faceAt, playFx } from './vip_act_fx.js?v=m1224d';
 import { PLAZA } from './vip_xmas_plaza.js?v=xm1223';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
 import { YARD } from './vip_xmas_yard.js?v=xm1223';

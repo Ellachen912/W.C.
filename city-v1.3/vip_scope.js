@@ -8,7 +8,7 @@ const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,hypot}=Math, cl=(x,
 const sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), wr=a=>Math.atan2(sin(a),cos(a)), turn=(a,b,k)=>a+wr(b-a)*k;
 const SP=.235, STEP=25;
 /* 門口的走位（lot 座標） */
-const IN={m:[[0,.45],[0,-.78]],a:[[.24,.41],[.05,.12],[0,-.78]]}, SPOT={m:[.80,1.05],a:[1.165,1.05]};   // 停在噴泉右邊，才不會被噴水擋住臉
+const IN={m:[[0,.45],[0,-.78]],a:[[.275,.41],[.05,.12],[0,-.78]]}, SPOT={m:[.80,1.05],a:[1.165,1.05]};   // 停在噴泉右邊，才不會被噴水擋住臉
 const CX=.982, CZ=1.05;
 const T={am:1.1,roof:6.3,off:20.6,on:21.5,fly:18.6,land:27.0,up:29.6,boom:33.4,end:38.0};
 export const SCOPE_SECONDS=T.end;
@@ -28,7 +28,7 @@ function setup(w,lot){ const v=w.vis, at=v.pts[v.pts.length-1], ray=new THREE.Ra
   const flat=new THREE.ShapeGeometry(sh), tiny=(n,c)=>{ const im=new THREE.InstancedMesh(flat,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}),n); im.frustumCulled=false; im.userData.noMerge=im.userData.keep=1; im.userData.noRay=true; for(let i=0;i<n;i++) im.setColorAt(i,new THREE.Color(c[i%c.length])); im.visible=false; lot.add(im); return im; };
   return {lot,Y,Y0,star,trail:tiny(120,['#ffc834','#ffb01f','#fff0b0','#ffd95e']),fire:tiny(260,['#ffbf2b','#ffa81c','#fff2b8','#ffd34d','#ff9430']),entry:visitDoorFor(lot)}; }
 const headOf=P=>P.pairProxy.r.head;
-function look(P,world,w,down=.42){ if(w<=.001) return; const h=headOf(P), par=h.parent; P.obj.updateMatrixWorld(true); const l=par.worldToLocal(world.clone()).sub(h.position); const y=cl(Math.atan2(l.x,l.z),-1.05,1.05), x=cl(-Math.atan2(l.y,hypot(l.x,l.z)),-.62,down); h.rotation.x+=(x-h.rotation.x)*w; h.rotation.y+=(y-h.rotation.y)*w; h.rotation.z*=1-w; }
+function look(P,world,w,down=.42){ if(w<=.001) return; const h=headOf(P), par=h.parent; P.obj.updateMatrixWorld(true); const l=par.worldToLocal(world.clone()).sub(h.position); const y=cl(Math.atan2(l.x,l.z),-1.05,1.05), x=cl(-Math.atan2(l.y,hypot(l.x,l.z)),-.62,down); h.rotation.x+=(x-h.rotation.x)*w; h.rotation.y+=(y-h.rotation.y)*w; h.rotation.z+=(-Math.atan(Math.tan(x)*sin(y))-h.rotation.z)*w; }   /* 12-24 轉頭又抬頭時會變成歪頭 → 補正，頭保持正的 */
 function bend(P,b){ if(b<=.001) return; const {body,legs,knees,ankles}=P.pairProxy.r; body.position.y-=.203*(1-cos(b)); legs.forEach((l,i)=>{ l.rotation.x-=b; knees[i].rotation.x+=2*b; ankles[i].rotation.x-=b; }); }
 function put(P,par,x,y,z,yaw,worldY){ par.updateWorldMatrix(true,false); const p=par.localToWorld(V(x,y,z)); if(worldY!=null) p.y=worldY; P.obj.parent.worldToLocal(p); P.obj.position.copy(p); const q=par.getWorldQuaternion(new THREE.Quaternion()), e=new THREE.Euler().setFromQuaternion(q,'YXZ'); P.obj.rotation.set(0,yaw+e.y,0); P.obj.updateMatrixWorld(true); }
 const fxAt=(P,t,list)=>{ for(const [a,k,l,free] of list) if(t>=a&&t<a+l){ if(k==='star') P.reaction('star',t-a); else P.playReaction(k,t-a,free||[]); } };
@@ -45,7 +45,7 @@ export function scopeStep(w,dt,{scene,lot,model,roofSpot,scopeSpot}){
   const front=t<T.roof-.2||t>=T.on-.05;
   if(front){   /* 門口：走進去、走出來、面對面看星星 */
     const goIn=t<T.roof;
-    if(goIn){ const path=IN[j], L=len(path), d0=avery?T.am:0, d=gone(L,t-d0), q=along(path,d); put(P,lot,q.x,0,q.z,avery?turn(PI,q.yaw,sm(d0-.2,d0+.3,t)):PI,S.Y(q.z)); if(q.z>-1.1) approachVisitDoor(S.entry,P.obj.getWorldPosition(V())); P.obj.visible=d<L-.01; P.anim(dt,{walk:d>0&&d<L,ph:d*STEP/(avery?.45:.56),face:'smile'}); return true; }
+    if(goIn){ const path=IN[j], L=len(path), d0=avery?T.am:0, d=gone(L,t-d0), q=along(path,d); { const a=along(path,max(0,d-.10)), b=along(path,min(L,d+.10)); if(hypot(b.x-a.x,b.z-a.z)>.02) q.yaw=Math.atan2(b.x-a.x,b.z-a.z); } put(P,lot,q.x,0,q.z,avery?turn(PI,q.yaw,sm(d0-.2,d0+.3,t)):PI,S.Y(q.z)); if(q.z>-1.1) approachVisitDoor(S.entry,P.obj.getWorldPosition(V())); P.obj.visible=d<L-.01; P.anim(dt,{walk:d>0&&d<L,ph:d*STEP/(avery?.45:.56),face:'smile'}); return true; }
     /* 門前：跳一下出現、面對面。星星繞圈時身體跟著慢慢轉 */
     const st=starAt(t), u=(t-T.on)/.62, sg=avery?-1:1, bk=W(30.4,30.9,99,100), c=SPOT[j];
     const land=sm(0,1,cl(u)), hop=.105*(1-land)+.045*sin(PI*cl(u)); let yaw=sg*.62; if(st&&t>22.0&&t<26.6){ const l=lot.worldToLocal(st.clone()), a=Math.atan2(l.x-c[0],l.z-c[1]); S.yw??={}; const goal=yaw+cl(wr(a-yaw),-1.15,1.15)*W(22.1,22.7,25.6,26.5); S.yw[j]=(S.yw[j]??yaw)+(goal-(S.yw[j]??yaw))*Math.min(1,dt*4); yaw=S.yw[j]; } else if(S.yw?.[j]!=null){ S.yw[j]+=(yaw-S.yw[j])*Math.min(1,dt*4); yaw=S.yw[j]; }
@@ -57,7 +57,7 @@ export function scopeStep(w,dt,{scene,lot,model,roofSpot,scopeSpot}){
     /* 星星停在市長手心，Avery 靠過來看 */
     const hold=avery?0:W(26.0,26.7,29.7,30.4), near=avery?W(27.2,27.9,29.3,29.9):0; if(near>.001&&P.bowBody) P.bowBody.rotation.x+=.13*near;
     const mate=globalThis.__life?.()?.walkers.find(x=>avery?x.P.mayor:x.P.avery), each=W(21.9,22.1,22.3,22.6)+W(28.0,28.4,29.2,29.6)+W(36.2,36.6,37.6,38.0);
-    if(st) look(P,st,W(22.3,22.7,33.3,33.8)*(1-each),avery?.30:.30); if(t>33.3) look(P,lot.localToWorld(V(CX,0,CZ+.10)).setY(S.Y(CZ)+1.00-.55*sm(33.6,36.6,t)),W(33.3,33.7,36.2,36.7)*(1-each),.25); if(mate&&each>0) look(P,headOf(mate.P).getWorldPosition(V()),each*.72);
+    if(st) look(P,st,W(22.3,22.7,32.8,33.42)*(1-each),avery?.30:.30); if(t>32.8) look(P,lot.localToWorld(V(CX,0,CZ+.10)).setY(S.Y(CZ)+1.00-.55*sm(33.6,36.6,t)),W(32.8,33.6,36.2,36.7)*(1-each),.25); if(mate&&each>0) look(P,headOf(mate.P).getWorldPosition(V()),each*.72);
     if(hold>.001) for(const s of [-1,1]) P.holdHand(s,palmAt(s),hold);
     const clap=W(33.7,34.1,36.3,36.8); if(clap>.001) for(const s of [-1,1]) r.poseHand(r.rigs[s>0?0:1],V(s*(.026+.060*(.5+.5*cos((t-34)*PI*3.6+(avery?.6:0)))),.44,.165),clap,true);
     if(!avery) starTick(t);

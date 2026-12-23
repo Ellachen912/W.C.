@@ -9,14 +9,14 @@
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224b';   // 12-18 畫市民廣場
-import { makePlanetEasel } from './vip_paint_planets.js?v=m1224b';   // 12-19 畫八大行星
-import { createSkirt } from './vip_skirt.js?v=m1224b';   // 12-22 裙子自然垂放
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224b';
-import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224b';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
-import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224b';   // 12-23 噴泉許願：噴泉把願望變出來
-import { hopMap, hopSeconds } from './vip_hop.js?v=m1224b';   // 12-23 道具出現、收走時人跳一下
-import { makePicnic } from './vip_picnic.js?v=m1224b';   // 12-19 草地野餐
+import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224d';   // 12-18 畫市民廣場
+import { makePlanetEasel } from './vip_paint_planets.js?v=m1224d';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=m1224d';   // 12-22 裙子自然垂放
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224d';
+import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224d';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
+import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224d';   // 12-23 噴泉許願：噴泉把願望變出來
+import { hopMap, hopSeconds } from './vip_hop.js?v=m1224d';   // 12-23 道具出現、收走時人跳一下
+import { makePicnic } from './vip_picnic.js?v=m1224d';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
@@ -910,7 +910,7 @@ function pose(mode,t,dt,M,A){
     }
     /* 12-24 家長：小碎步轉身很奇怪 → 跳到底，原地跳起來、在空中轉半圈，兩腳落地。姿勢加在 hop() 後面 */
     function hopTurn(p,a,b,from,to){ if(t<a||t>b) return; const u=(t-a)/(b-a), F=(x,y)=>ease(x,y,u), k=THREE.MathUtils.clamp((u-.24)/.48,0,1), air=4*k*(1-k), bend=.60*(F(0,.20)-F(.22,.34))+.55*(F(.68,.76)-F(.80,1));
-      p.obj.rotation.y=from+(to-from)*F(.20,.74); p.obj.position.y+=.105*air; p.r.body.position.y-=.203*(1-cos(bend)); p.r.body.rotation.x+=.10*bend;
+      p.obj.rotation.y=from+(to-from)*F(.12,.84); p.obj.position.y+=.105*air; p.r.body.position.y-=.203*(1-cos(bend)); p.r.body.rotation.x+=.10*bend;
       p.r.legs.forEach((l,i)=>{ l.rotation.x-=bend+.42*air; p.r.knees[i].rotation.x+=2*bend+.80*air; p.r.ankles[i].rotation.x-=bend+.10*air; });
       const w=F(0,.18)-F(.84,1); if(w>.001) for(const i of [0,1]) hand(p,i,(i?-1:1)*(.215+.06*air),.36+.10*air,.055,w); }
     /* 轉向對方：平常走路那樣踏兩步 */

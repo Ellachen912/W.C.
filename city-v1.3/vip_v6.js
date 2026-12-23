@@ -7,20 +7,20 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
-import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224b';   // 12-22 市長運球
-import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224b';   // 12-22 Avery 堆木星積木
-import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224b';   // 12-23 道具出現、收走時人跳一下
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224d';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224d';   // 12-22 Avery 堆木星積木
+import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224d';   // 12-23 道具出現、收走時人跳一下
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 export const SOLO_SECONDS={bunny:hopSeconds('bunny'),trike:hopSeconds('trike'),splash:hopSeconds('splash')};
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224b';
-import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224b';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224b';
-import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224b';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224b';   // 12-22 Avery 餵鳥 40 秒版
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224d';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224d';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224d';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224d';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224d';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
 const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
@@ -235,7 +235,7 @@ export function installV6(out,ctx){
     const d=runD(el), P=lapAt(d), run=ease(RUN0-.05,RUN0+.5,el)*(1-ease(RUN1-.50,RUN1-.36,el)), jH=clampN((el-(RUN1-.62))/.62,0,1), jE=clampN((el-HOP2-.32)/.66,0,1), hop=jH<1&&jH>0?4*jH*(1-jH):0, hopE=jE<1&&jE>0?4*jE*(1-jE):0;
     /* 面向：看球（轉向右邊）→ 甩棒轉回前面 → 跑（切線方向）→ 本壘那一跳在空中轉回正面 */
     let y=P.yaw; if(d<lapAt.L*.5&&y>.6) y-=2*PI; if(d>lapAt.L*.5&&y<-.6) y+=2*PI;
-    let yaw=.72*F(WATCH,WATCH+.8,16.0,16.55); yaw=lerpN(yaw,y,ease(RUN0-.45,RUN0+.55,el)); yaw=lerpN(yaw,2*PI,ease(RUN1-.58,RUN1-.02,el)); if(el>RUN1) yaw=0;
+    let yaw=.72*F(WATCH,WATCH+.8,16.0,16.55); yaw=lerpN(yaw,y,ease(RUN0-.45,RUN0+.55,el)); yaw=lerpN(yaw,2*PI,ease(RUN1-.85,RUN1-.02,el)); if(el>RUN1) yaw=0;
     inner.position.set(P.x,.17*hop+.13*hopE,P.z); inner.rotation.y=yaw; if(el>=RUN1) inner.position.x=inner.position.z=0;
     /* 轉身時腳踏步 */
     const st=F(WATCH,WATCH+.15,WATCH+.7,WATCH+.85)+F(15.98,16.1,16.45,16.58)+F(RUN0-.42,RUN0-.3,RUN0-.05,RUN0+.1); if(st>.001) legs.forEach((l,i)=>{ const q=Math.max(0,sin(el*13+(i?PI:0)))*st; l.rotation.x-=.30*q; knees[i].rotation.x+=.60*q; ankles[i].rotation.x-=.30*q; });
@@ -247,7 +247,7 @@ export function installV6(out,ctx){
     if(shade>.001) poseHand(rigs[1],V(-.172,.300,.045),shade,true,V(-1.2,-.10,-.75));   // 另一手叉腰
     if(hold>.001) poseHand(rigs[0],oneHand(el),hold,true);
     out.obj.updateMatrixWorld(true);
-    const eyeW=F(13.3,13.9,16.0,16.5); if(eyeW>.001){ look(out.obj.localToWorld(ballAt(Math.min(el,HIT+3.4))),eyeW*.9,.9,.3); }
+    const eyeW=F(13.3,13.9,16.0,16.5); if(eyeW>.001){ look(out.obj.localToWorld(ballAt(Math.min(el,HIT+3.4))),eyeW*.9,.72,.3); }
     const eyeB=F(TOSS+.05,TOSS+.25,17.4,17.8); if(eyeB>.001&&tossQ) look(loose.getWorldPosition(V()),eyeB*.55,.8,.3);
     /* 球棒：手上 → 離手往上翻兩圈 → 落在右邊、彈一下、躺平 */
     if(el<TOSS){ tossQ=null; loose.visible=false; bat.visible=true; bat.scale.setScalar(1); const p=body.worldToLocal(rigs[0].palm.getWorldPosition(V())), a=ease(16.05,16.38,el), b=ease(16.42,TOSS+.04,el), ax=V(.34,-.90,.30).normalize().lerp(body.worldToLocal(out.obj.localToWorld(ballAt(el))).sub(p).normalize(),aimK(el)).lerp(V(.10,-.75,.75),a).lerp(V(.80,.55,.12),b).normalize(), q=new THREE.Quaternion().setFromUnitVectors(up,ax); bat.quaternion.copy(q); bat.position.copy(p).addScaledVector(ax,-.030);
