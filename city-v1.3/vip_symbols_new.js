@@ -18,7 +18,7 @@ const DRAW={
   cheer(g){ for(const [a,c] of [[-1.1,'#ff82ad'],[-.55,'#ffda24'],[0,'#6fc7f0'],[.55,'#7fd18b'],[1.1,'#ff902b']]){ g.save(); g.translate(0,34); g.rotate(a); line(g,17,'#fff6e2',()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); line(g,11,c,()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); dot(g,0,-86,7.5,c); g.restore(); } g.fillStyle='#c8691a'; g.beginPath(); g.moveTo(-29,20); g.lineTo(29,20); g.lineTo(6,60); g.lineTo(-6,60); g.closePath(); g.fill(); g.fillStyle='#ffb347'; g.beginPath(); g.moveTo(-20,26); g.lineTo(20,26); g.lineTo(2,54); g.lineTo(-2,54); g.closePath(); g.fill(); },
 };
 export const NEW_SYMBOLS=[
-  {k:'heart',label:'愛心',why:'手畫的紅色愛心，一顆大的在頭上跳兩下，其他大大小小、歪歪的散在旁邊',tags:['送禮','牽手','動物','親近']},
+  {k:'heart',label:'愛心',why:'手畫的愛心，柔和的玫瑰紅、沒有白邊，一顆大的在頭上跳兩下，其他大大小小、歪歪的散在旁邊',tags:['送禮','牽手','動物','親近']},
   {k:'note',label:'音符',why:'音符一個接一個飄出來',tags:['唱歌','跳舞']},
   {k:'rainbow',label:'彩虹',why:'一道大彩虹從左邊畫到右邊，兩頭有雲',tags:['泡泡','水','許願']},
   {k:'sun',label:'小太陽',why:'太陽從頭後面升起來，光芒慢慢轉',tags:['休息','戶外','吃東西']},
@@ -26,7 +26,7 @@ export const NEW_SYMBOLS=[
   {k:'phew',label:'呼～',why:'一滴汗滑下來，再呼一口氣',tags:['運動','用力']},
   {k:'paw',label:'腳印',why:'腳印一步一步走過頭頂',tags:['動物']},
   {k:'gift',label:'禮物',why:'禮物掉下來、搖一搖、蓋子打開',tags:['送禮']},
-  {k:'cheer',label:'拉炮',why:'頭兩邊各一支真的拉炮，砰！彩色碎片往外噴，翻轉著飄下來',tags:['完成','慶祝','表演']},
+  {k:'cheer',label:'拉炮',why:'兩支粉紅色拉炮（圓點、荷葉邊、蝴蝶結），砰！粉彩碎片往外噴，翻轉著飄下來',tags:['完成','慶祝','表演']},
 ];
 export const isNew=k=>!!DRAW[k];
 export const drawNew=(k,g)=>DRAW[k](g);
