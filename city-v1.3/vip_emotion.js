@@ -73,9 +73,15 @@ export function icon(kind){
  }
  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;maps.set(kind,m);return m;
 }
+/* 12-23 18:15 家長：大笑的線不可以在市長和 Avery 中間（兩個人的會打架），一定在外側。
+   鞦韆、下午茶兩個人會換邊坐，不能寫死「市長左、Avery 右」→ 看對方現在在畫面的哪一邊，線放另一邊；一次大笑從頭到尾同一邊。 */
+const HEADS=new Set(), hp=new T.Vector3(), mp=new T.Vector3(), rt=new T.Vector3();
+const inScene=o=>{ for(;o;o=o.parent){ if(!o.visible) return false; if(o.isScene) return true; } return false; };
+function outerSide(head,avery,cam){ head.getWorldPosition(hp); rt.setFromMatrixColumn(cam.matrixWorld,0); let best=1.3, x=0; for(const h of HEADS){ if(h.avery===avery||!inScene(h.head)) continue; const d=h.head.getWorldPosition(mp).distanceTo(hp); if(d<best){ best=d; x=mp.sub(hp).dot(rt); } } return Math.abs(x)>.04?(x>0?-1:1):(avery?1:-1); }
 export function reactions(head,avery){
- let sprites=[], extra=null;
+ let sprites=[], extra=null, laughT=null, laughSide=0; HEADS.add({head,avery:!!avery});
  return function(kind,t,single=false){
+  if(kind!=='laugh') laughT=null; else { if(laughT==null||t<laughT) laughSide=0; laughT=t; }
   for(const s of sprites)if(s)s.visible=false;
   if(isNew(kind)||kind==='joystar'){ (extra??=symbolFx(head,avery))(kind,t); return; }
   extra?.(null,0);
@@ -87,9 +93,9 @@ export function reactions(head,avery){
    const life=small?1.05:burst?1.08:bulb?1.72:star?1.42:1.22,u=t-i*(small?.045:burst?.014:star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
-    faceCam(s,head);head.add(s);sprites[i]=s;
+    faceCam(s,head);const draw=s.onBeforeRender;s.onBeforeRender=(r,sc,cam)=>{ if(laughT!=null&&!laughSide){ laughSide=outerSide(head,!!avery,cam); s.position.x=Math.abs(s.position.x)*laughSide; s.material.rotation=laughSide<0?Math.PI:0; s.updateMatrix(); } draw(r,sc,cam); };head.add(s);sprites[i]=s;
    }
-   const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
+   const s=sprites[i],laugh=kind==='laugh',side=laugh&&laughSide?laughSide:(avery?1:-1)*(i?-1:1);
    s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(life-u)*5);
    if(burst||bulb){
     const pop=1-Math.pow(1-Math.min(1,u/.21),3)+.1*Math.sin(Math.PI*Math.min(1,u/.36));
@@ -146,7 +152,7 @@ export function reactions(head,avery){
     continue;
    }
    s.material.rotation=side<0?Math.PI:0;
-   s.position.set(side*((laugh?.375:.32)+.035*u),laugh?-.125+.02*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
+   s.position.set(side*((laugh?.375:.32)+.035*u),laugh?-.125+.02*Math.sin(15*u):.09+.15*u,laugh?(single===2?.12:-.245):.06);   /* single 2：放前面一點，不被鞦韆、椅子的靠枕擋住 */
    s.scale.setScalar((laugh?.235:.109)*(1+.17*Math.sin(u*15)));
   }
  };

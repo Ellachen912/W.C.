@@ -328,7 +328,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const time=Math.min(elapsed,duration);
     const proud=active&&action==='proudJoy';
     const proudWeight=action==='proudJoy'?smooth(clamp((time-.5)/.5,0,1))*(1-smooth(clamp((time-2.5)/.5,0,1))):undefined;
-    if(swing) showFx(swing.sym?.kind,swing.sym?.age||0,swing.sym&&(swing.sym.kind==='flower'||swing.sym.kind==='snow')?3:false); else showFx(chat?.laugh?'laugh':proud&&time>=1&&time<2.9?'star':null,chat?.laugh?chat.age:time-1,false);
+    if(swing) showFx(swing.sym?.kind,swing.sym?.age||0,swing.sym&&(swing.sym.kind==='flower'||swing.sym.kind==='snow')?3:swing.sym?.kind==='laugh'?2:false); else showFx(chat?.laugh?'laugh':proud&&time>=1&&time<2.9?'star':null,chat?.laugh?chat.age:time-1,false);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
