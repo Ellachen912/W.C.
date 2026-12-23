@@ -578,7 +578,7 @@ function duoLate(t,M,A,look,palm,world,hand){
   look(M,V(.05+.35*sin((t-30)*.55),.60,.45),w(29.6,30.4,36.6,37.2)*.9); look(A,up2_,w(34.8,35.7,36.6,37.2)*.8);
   if(t>=27&&t<28.2) for(const p of [M,A]) p.out.playReaction('startle',t-27,p===M?[0]:[1]);
   if(t>=28.0&&t<29.22) for(const p of [M,A]) p.out.reaction('laugh',t-28.0);
-  if(t>=36.4&&t<39.4) for(const p of [M,A]) p.out.reaction('rainbow',t-36.4);
+  if(t>=36.6&&t<38.06) for(const p of [M,A]) p.out.reaction('flower',t-36.6,3);
 }
 function duoMany(t,hp,forward){
   if(!DL.g||DL.g.parent!==props.bub){ const g=DL.g=group(props.bub), geo=new THREE.SphereGeometry(1,20,14);
@@ -1155,7 +1155,7 @@ function pose(mode,t,dt,M,A){
       });
       if(t>15+i*.16&&t<16.2+i*.16)p.out.reaction('flower',t-15-i*.16,3);
       if(t>29+i*.19&&t<30.2+i*.19)p.out.reaction('flower',t-29-i*.19,3);
-      if(t>38.5&&t<41.5)p.out.reaction('cheer',t-38.5);
+      if(t>39.4&&t<40.86)p.out.reaction('flower',t-39.4,3);
       if(t>35.65+i*.18&&t<36.6+i*.18)p.out.reaction('laugh',t-35.65-i*.18);
     }
     singPetals(t);

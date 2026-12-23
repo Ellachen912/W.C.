@@ -650,7 +650,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   out.jogPose=jog;
   out.reaction=showFx;
   // 同一套反應可獨立預覽，也可在任意動作指定秒數，保留正在拿道具的手。
-  const shrugOffsets=new Map(), shrugScale=new Set(), IDEA_GAP=avery?.070:.077; let tipped=0;
+  const shrugOffsets=new Map(), shrugScale=new Set(), IDEA_GAP=avery?.070:.077; let tipped=0; const joySway=[];
   /* 從手現在的位置接到目標，不會先彈回垂手的位置 */
   const easeHand=(rig,target,w,pole)=>{ if(!rig.forearm.visible) return poseHandV6(rig,target,w,true,pole);
     const cur=rig.palm.position.clone().applyQuaternion(rig.arm.quaternion).add(rig.arm.position); poseHandV6(rig,cur.lerp(target,w),1,true,pole); };
@@ -662,6 +662,16 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       showFx('startle',age-.06); out.startleFace?.(w);
       head.rotation.x-=w*(.075+.05*Math.sin(Math.PI*Math.min(1,age/.32)));
       rigs.forEach((r,i)=>{ if(shrugOffsets.has(i))return; const lift=w*(.010+.010*Math.sin(Math.PI*Math.min(1,age/.36))); r.arm.position.y+=lift; shrugOffsets.set(i,lift); });
+      return;
+    }
+    if(kind==='joystar'){   /* 12-23 07:00 超開心：兩手往兩邊打開、上下輕輕揮，身體左右擺，腳往外輕踢（只有兩手都空、站著的時候才擺身體） */
+      if(age<0||age>2.6)return; showFx('joystar',age);
+      const w=smooth(clamp(age/.26,0,1))*smooth(clamp((2.6-age)/.42,0,1)), sw=Math.sin(age*2*Math.PI/1.3)*w;
+      for(const i of free){ const side=i?-1:1, S=rigs[i].arm.position; easeHand(rigs[i],point(side*(Math.abs(S.x)+.168),S.y+.030+.045*Math.sin(age*2*Math.PI/.65),.075),w,point(side*.25,-1,-.15)); }
+      if(free.length>1&&Math.abs(body.position.y)<.03&&legs.every(l=>Math.abs(l.rotation.x)<.05)){
+        const roll=.085*sw; body.rotation.z+=roll; head.rotation.z-=roll*.55; joySway.push([body,roll]);
+        legs.forEach((l,i)=>{ const out_=i?-1:1, kick=Math.max(0,sw*-out_)*.42, a=-roll+out_*kick; l.rotation.z+=a; joySway.push([l,a]); });
+      }
       return;
     }
     if(kind==='ask'){   // 12-23 07:56 咦？：問號忽然蹦出來，頭同時歪一下；手和腳不動
@@ -703,6 +713,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     for(const [i,lift] of shrugOffsets)rigs[i].arm.position.y-=lift;
     shrugOffsets.clear();
     for(const i of shrugScale)rigs[i].palm.scale.set(1,1,1); shrugScale.clear();
+    for(const [o,a] of joySway) o.rotation.z-=a; joySway.length=0;
     if(tipped){ ankles.forEach(a=>{ a.rotation.x-=tipped; }); tipped=0; }
     motionTime+=dt;
     motionApplied=false;

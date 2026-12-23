@@ -44,9 +44,9 @@ function flower(p,x,y,z,s,c){ const g=group(p,x,y,z);
 const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
 
 const PITCH_FACES=[[0,'normal'],[5.4,'smile'],[7.0,'normal'],[13.0,'smile'],[15.0,'normal'],[23.0,'smile'],[25.4,'normal'],[29.6,'smile'],[31.0,'normal'],[37.2,'singOpen'],[38.8,'laugh'],[40.4,'smile'],[44.4,'normal']];
-const PITCH_FX=fxTables.pretendPitch=[[2.3,'ask'],[13.1,'flower',null,3],[23.1,'flower',null,3],[27.0,'ask'],[37.3,'exclaim',[]]];   // 41 起是得意星光（proudJoy 自己會出星星）
+const PITCH_FX=fxTables.pretendPitch=[[13.1,'flower',null,3],[23.1,'flower',null,3],[37.3,'exclaim',[]]];   // 41 起是得意星光（proudJoy 自己會出星星）
 const BAT_FACES=[[0,'normal'],[6.9,'smile'],[9.4,'normal'],[12.3,'singOpen'],[14.6,'laugh'],[16.2,'smile'],[20.6,'singOpen'],[22.0,'smile'],[25.8,'laugh'],[27.8,'smile'],[28.9,'proudSmile'],[31.6,'smile'],[35.5,'normal']];
-const BAT_FX=fxTables.batSwing=[[6.0,'startle'],[12.35,'exclaim',[]],[20.7,'flower',null,3],[25.8,'cheer'],[29.3,'star']];
+const BAT_FX=fxTables.batSwing=[[6.0,'startle'],[12.35,'exclaim',[]],[20.7,'flower',null,3],[25.9,'flower',null,3],[29.3,'star']];
 /* ctx：{avery, body, head, legs, knees, ankles, rigs, dress, poseHand（V6 版手臂，三個動作專用）} */
 export function installV6(out,ctx){
   const {avery,body,head:h,legs,knees,ankles,rigs,dress,poseHand}=ctx;

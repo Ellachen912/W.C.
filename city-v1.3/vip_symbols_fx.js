@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { faceCam } from './vip_face_cam.js?v=x1';
 import { drawNew, isNew } from './vip_symbols_new.js?v=x1';
-export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,note:2.4,sun:2.6,phew:1.9,paw:2.2,gift:2.4};
+export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6};
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();
 function tex(key,w,h,draw){ if(cache.has(key)) return cache.get(key); const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; cache.set(key,t); return t; }
@@ -24,6 +24,8 @@ const popper=()=>tex('popper',224,320,g=>{ g.translate(112,0); g.lineJoin=g.line
   /* 開口：兩層荷葉邊 */ for(const [y,r,c,e,n] of [[60,17,'#f8dfe3','#d99aa7',5],[74,13,'#fff6ee','#d99aa7',6]]){ const w=n*r*1.62/2, P=[]; for(let k=0;k<n;k++) P.push(-w+(k+.5)*2*w/n); for(const x of P) dot(g,x,y,r+3.5,e); for(const x of P) dot(g,x,y,r,c); g.fillStyle=c; g.fillRect(-w+4,y-r*.8,2*w-8,r*1.2); }
   /* 蝴蝶結 */ g.save(); g.translate(0,172); for(const s of [-1,1]){ g.beginPath(); g.moveTo(0,0); g.bezierCurveTo(s*10,-26,s*46,-30,s*44,-4); g.bezierCurveTo(s*46,24,s*12,22,0,0); g.closePath(); g.lineWidth=8; g.strokeStyle='#b9687b'; g.stroke(); g.fillStyle='#e58ea2'; g.fill(); stroke(g,4,'#c9728a',()=>{ g.moveTo(s*10,-3); g.lineTo(s*24,-6); }); } dot(g,0,0,13,'#b9687b'); dot(g,0,0,9.5,'#f0a5b5'); g.restore(); });
 const flash=()=>tex('flash',128,128,g=>{ g.translate(64,112); for(const [a,l] of [[-.85,52],[-.42,78],[0,94],[.42,78],[.85,52]]){ g.save(); g.rotate(a); stroke(g,14,'#dd8fa0',()=>{ g.moveTo(0,-26); g.lineTo(0,-l); }); stroke(g,7,'#fff0dc',()=>{ g.moveTo(0,-26); g.lineTo(0,-l); }); g.restore(); } });
+const glit=n=>tex('glit'+n,96,96,g=>{ g.translate(48,48); const gr=g.createRadialGradient(0,0,0,0,0,46), c=n?'255,170,195':'255,214,110'; gr.addColorStop(0,`rgba(${c},.95)`); gr.addColorStop(1,`rgba(${c},0)`); g.fillStyle=gr; g.fillRect(-48,-48,96,96); g.fillStyle='#fffdf4'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*PI/4, q=i%2?8:42; g.lineTo(q*Math.sin(a),-q*Math.cos(a)); } g.closePath(); g.fill(); });
+const dust=n=>tex('dust'+n,32,32,g=>{ dot(g,16,16,14,['#ffd873','#ffb0c4','#fffaf0'][n]); dot(g,12,12,5,'#ffffff'); });
 const ring=()=>tex('ring',128,128,g=>{ g.translate(64,64); g.scale(.98,.98); const p=()=>{ g.moveTo(0,46); g.bezierCurveTo(-62,4,-48,-46,-20,-42); g.bezierCurveTo(-6,-40,0,-28,0,-22); g.bezierCurveTo(0,-28,6,-40,20,-42); g.bezierCurveTo(48,-46,62,4,0,46); }; stroke(g,6,'#ff8fb0',p); });
 const rays=()=>tex('rays',256,256,g=>{ g.translate(128,128); for(let i=0;i<12;i++){ g.save(); g.rotate(i*TAU/12); const l=i%2?100:116; stroke(g,24,'#ed9419',()=>{ g.moveTo(0,-84); g.lineTo(0,-l+4); }); stroke(g,12,'#ffe259',()=>{ g.moveTo(0,-84); g.lineTo(0,-l+4); }); g.restore(); } });
 const sunface=()=>tex('sunface',256,256,g=>{ g.translate(128,128); dot(g,0,0,112,'#ed9419'); dot(g,0,0,97,'#ffe259'); for(const x of [-33,33]) stroke(g,10,'#51352B',()=>g.arc(x,-8,13,PI*1.12,PI*1.88)); stroke(g,10,'#51352B',()=>g.arc(0,10,27,.3,PI-.3)); g.fillStyle='rgba(255,120,120,.55)'; for(const x of [-60,60]){ g.beginPath(); g.ellipse(x,20,15,10,0,0,TAU); g.fill(); } });
@@ -39,6 +41,7 @@ const handHeart=n=>tex('hand'+n,256,256,g=>{ g.translate(128,132); g.scale(2.05,
   const S=[[[-34,-24,-29,-6,3.6],[-24,-1,-14,14,3],[27,-34,33,-18,4],[14,8,5,27,2.8]],[[-35,-18,-26,2,4],[22,-36,31,-26,3.2],[27,-12,15,10,3.2]],[[-31,-29,-34,-12,3.4],[-22,6,-8,23,3],[31,-28,24,-4,4]]][n]; for(const [a,b,c,d,k] of S) stroke(g,k*.85,'#ecccc6',()=>{ g.moveTo(a,b); g.quadraticCurveTo((a+c)/2-2,(b+d)/2+2,c,d); }); g.restore(); });
 /* x, y, 大小, 歪的角度, 第幾秒出來：頭上一顆最大，其他大大小小散在兩旁，都不在臉上 */
 const HEARTS=[[.05,.47,.235,.16,0],[-.27,.41,.150,.34,.12],[.40,.30,.185,-.30,.22],[-.37,.17,.105,-.18,.36],[.55,.08,.110,.24,.46],[-.13,.68,.095,-.22,.56],[.31,.60,.080,.30,.66],[.47,-.17,.085,.28,.76]];
+const plump=()=>tex('plump',256,256,g=>{ g.translate(128,134); const p=()=>{ g.beginPath(); for(let i=0;i<10;i++){ const a=i*PI/5, q=i%2?44:82; g.lineTo(q*Math.sin(a),-q*Math.cos(a)); } g.closePath(); }; g.lineJoin='round'; for(const [w,c] of [[54,'#e2923a'],[36,'#fbd25c']]){ p(); g.lineWidth=w; g.strokeStyle=c; g.stroke(); } p(); g.fillStyle='#fbd25c'; g.fill(); stroke(g,13,'#fff3b0',()=>g.arc(-4,-2,50,PI*1.12,PI*1.42)); });
 export function symbolFx(head,avery){
   let G=null, pool=[], n=0, conf=null; const z=avery?.95:1, side=avery?1:-1, M=new T.Matrix4(), Q=new T.Quaternion(), E=new T.Euler(), P=new T.Vector3(), S=new T.Vector3();
   const make=()=>{ G=new T.Group(); G.name='表情符號（新）'; head.add(G); };
@@ -54,6 +57,9 @@ export function symbolFx(head,avery){
     cheer(u,L){ const BANG=.42, out=cl((L-u)*3.2), v=u-BANG;
       for(const s of [-1,1]){ const pop=back(u/.24), pull=u<BANG?.022*sm((u-.2)/.2)+.010*Math.sin(u*46)*sm((u-.2)/.1):-.05*Math.exp(-v*9), gone=cl((1.75-u)*5), tilt=-s*.52, bx=s*.335, by=.25; const w=.150*pop*(u<BANG?1-.10*sm((u-.2)/.2):1+.14*Math.exp(-v*12));
         sp(popper(),bx-s*pull*.5,by-pull,.11,w,.214*pop,tilt,gone); if(v>0&&v<.22) sp(flash(),bx+s*.092,by+.150,.13,.20*(.6+.4*v/.22),undefined,tilt,1-v/.22); }
+      /* 12-23 09:05 家長：加亮粉、小星光 → 炮口先閃一下，小星光跟著碎片噴出去，邊飄邊一閃一閃 */
+      if(v>0) for(let i=0;i<34;i++){ const s=i%2?1:-1, a=-.25+1.35*rnd(i,31), q=(1-Math.exp(-2.5*v))/2.5, sp0=.85+1.35*rnd(i,32), big1=i%3===0, life=1.5+.9*rnd(i,33); if(v>life) continue; const x=s*(.40+Math.sin(a)*sp0*q), y=.36+Math.cos(a)*sp0*q-(.20+.14*rnd(i,34))*Math.max(0,v-.1), tw=.35+.65*Math.abs(Math.sin(v*(5+4*rnd(i,35))+i*1.7)), w=(big1?.085:.040)*tw*Math.min(1,v*12)*cl((life-v)*3);
+        sp(big1?glit((i/3|0)%2):dust(i%3),x,y,.16,w,undefined,v*(i%2?1.2:-1.2)); }
       if(v<=0||v>L-BANG){ conf.visible=false; return; } conf.visible=true;
       for(let i=0;i<NC;i++){ const s=i%2?1:-1, a=-.10+1.15*rnd(i,1), sp0=.95+1.25*rnd(i,2), dr=2.3+.8*rnd(i,3), q=(1-Math.exp(-dr*v))/dr, long=i%5===0;
         const x=s*(.425+Math.sin(a)*sp0*q+.030*Math.sin(v*4+i)), zz=.14+(rnd(i,4)-.62)*.75*q, y=.39+Math.cos(a)*sp0*1.05*q-(.40+.16*rnd(i,5))*Math.max(0,v-.10)*Math.min(1,v*1.4);
@@ -63,13 +69,14 @@ export function symbolFx(head,avery){
       conf.instanceMatrix.needsUpdate=true; },
     heart(u,L){ HEARTS.forEach(([x,y,w,a,t0],i)=>{ const v=u-t0; if(v<=0) return; const out=cl((L-.35+i*.05-u)*4), beat=i?0:[.55,.80,1.45,1.70].reduce((q,b)=>{ const e=u-b; return q+(e>0&&e<.30?.17*Math.sin(PI*e/.30):0); },0), k=back(v/.26)*(1+beat);
       sp(handHeart(i%3),side*x*(1+.05*v),y+.045*v+.010*Math.sin(u*3.4+i*1.9),.09,w*k,undefined,side*(a+.10*Math.sin(u*3.1+i*2.3)),out); }); },
-    note(u){ for(let i=0;i<3;i++){ const v=(u-i*.42)/1.5; if(v<=0||v>=1) continue; sp(big('note'),side*(.27+.20*v+.035*Math.sin(v*9)),.02+.50*v,.11,(.15+.03*(i%2))*back(v/.18),undefined,.28*Math.sin(v*10+i),cl((1-v)*5)); } },
-    sun(u,L){ const out=cl((L-u)*3), r=back(u/.55), y=.10+.30*r; sp(rays(),0,y,-.20,.52,undefined,u*.7,out*cl(u*4)); sp(sunface(),0,y,-.19,.31*(1+.03*Math.sin(u*7)),undefined,.06*Math.sin(u*3),out); },
-    phew(u,L){ const a=sm(u/.22), v=sm((u-.25)/.75); sp(big('phew'),side*(.245+.05*v),.20-.20*v,.11,.15*a,.15*a*(1+.15*v),side*-.12,cl((1.15-u)*6)); const q=(u-.75)/(L-.75); if(q>0&&q<1) sp(puffT(),side*(.27+.20*q),-.075+.07*q,.13,.11+.10*q,(.11+.10*q)*.75,0,cl(q*8)*cl((1-q)*3)); },
-    paw(u,L){ const out=cl((L-u)*4); for(let i=0;i<5;i++){ const v=u-i*.24; if(v<=0) continue; const a=side*(-1.02+.51*i), R=i%2?.40:.465; sp(big('paw'),R*Math.sin(a),.03+R*Math.cos(a),.09,.105*(1+.55*Math.exp(-v*16)),undefined,-a-side*PI/2*.55,out*cl(v*14)*cl(1.35-v*.35)); } },
-    gift(u,L){ const out=cl((L-u)*4), OPEN=1.05, dr=u<.26?(1-u/.26)**2*.30:0, sh=u>.45&&u<OPEN?.13*Math.sin(u*38):0, v=u-OPEN, y=.40+dr, w=.23*(u<.12?u/.12:1); if(v>0) for(let i=0;i<5;i++){ const a=-1.1+i*.55, q=cl(v/.9); sp(twinkle(),Math.sin(a)*.30*q,y+.06+Math.cos(a)*.26*q-.06*q*q,.08,.085*Math.sin(PI*Math.min(1,v/1.0)),undefined,v*2+i); } sp(boxT(),0,y,.09,w,undefined,sh,out); const lift=v>0?.13*(1-Math.exp(-v*6)):0; sp(lidT(),v>0?side*.05*sm(v/.4):-Math.sin(sh)*.08,y+.062+lift,.10,w,w*.625,sh+(v>0?-side*.35*sm(v/.3):0),out); },
+    joystar(u,L){ /* 12-23 07:00 家長：開心，也可以做星星的 → 兩圈胖星星從身體後面「啵」地往外散開、邊轉邊飄、最後縮小；中間夾發光的星光。都在人的後面，不會擋到臉 */
+      const cy=-.26, ringOf=(n,t0,r0,r1,w,off)=>{ for(let i=0;i<n;i++){ const v=(u-t0-(i%3)*.05)/1.75; if(v<=0||v>=1) continue; const a=-2.02+4.04*(i+.5)/n+off, q=1-Math.pow(1-Math.min(1,v*1.25),3), r=r0+(r1-r0)*q+.05*v, up=.05*Math.sin(u*4+i*1.7), k=back(v/.22)*(1-sm((v-.72)/.28));
+          sp(plump(),r*1.06*Math.sin(a),cy+r*Math.cos(a)+up,-.34,w*k*(i%2?.82:1.08),undefined,.42*Math.sin(u*3.2+i*2)*(i%2?1:-1)); } };
+      for(let i=0;i<14;i++){ const v=(u-.10-i*.09)/1.1; if(v<=0||v>=1) continue; const a=-2.0+4.0*((i*.618)%1), r=.40+.42*v; sp(twinkle(),r*Math.sin(a),cy+r*Math.cos(a),-.33,.105*Math.sin(PI*v)*(1+.25*Math.sin(u*12+i))); }
+      ringOf(7,.04,.22,.70,.235,0); ringOf(6,.62,.22,.66,.200,0); },
+    sun(u,L){ const out=cl((L-u)*3), r=back(u/.55), y=.14+.44*r; sp(rays(),0,y,-.20,.52,undefined,u*.7,out*cl(u*4)); sp(sunface(),0,y,-.19,.31*(1+.03*Math.sin(u*7)),undefined,.06*Math.sin(u*3),out); },
   };
-  return (k,u)=>{ const on=k&&isNew(k)&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
+  return (k,u)=>{ const on=k&&(isNew(k)||k==='joystar')&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
     if(k==='cheer'&&!conf){ conf=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),NC); faceCam(conf,head); conf.userData.keep=conf.userData.noMerge=1; conf.raycast=()=>{}; const c=new T.Color(); for(let i=0;i<NC;i++) conf.setColorAt(i,c.set(CONF[i%CONF.length])); G.add(conf); } if(conf) conf.visible=false;
     D[k](u,NEW_LEN[k]); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
 }

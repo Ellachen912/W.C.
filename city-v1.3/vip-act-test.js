@@ -29,7 +29,7 @@ const G=[0,0];   // 草地中心
 const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
 const two=(m,a,dur,mFace,aFace)=>({place:'grass',m:{at:[G[0]-.225,G[1]],act:m,face:mFace||[G[0]-.225,G[1]+1]},a:{at:[G[0]+.225,G[1]],act:a,face:aFace||[G[0]+.225,G[1]+1]},dur});
-const SYM=[['flower','小花'],['snow','雪花'],['star','黃色星光'],['laugh','大笑'],['yummy','美味'],['exclaim','驚嘆'],['startle','小嚇一跳'],['idea','靈光乍現']];
+const SYM=[['flower','小花'],['snow','雪花'],['star','黃色星光'],['laugh','大笑'],['yummy','美味'],['exclaim','驚嘆'],['startle','小嚇一跳'],['idea','靈光乍現'],['joystar','超開心']];
 const ACTS={
   jog:{label:'雙人小跑步',kind:'互動',who:'走路 → 小跑 → 站定',...two(null,null,JOG_DEMO_SECONDS)},
   quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},
@@ -143,7 +143,7 @@ function step(dt){
     const dz=M.obj.position.z-prev;cam.position.z+=dz;ctl.target.z+=dz;
   }else if(run&&cur.funny!==undefined){
     for(const [p,other] of [[M,A],[A,M]])p.anim(dt,{walk:false,ph:t,...chatState(t,cur.funny,other.obj.position,(p===M?-1:1)*cameraSide)});
-  } else if(cur.sym){ const k=cur.sym, u=t%((NEW_LEN[k]||1.9)+.5), trio=k==='flower'||k==='snow'||NEW_SYMBOLS.some(q=>q.k===k); for(const P of [M,A]){ P.anim(dt,{walk:false,ph:t,face:k==='startle'||k==='ask'?'normal':k==='laugh'||k==='exclaim'?'laugh':'smile'}); if(['startle','exclaim','idea','ask'].includes(k)) P.playReaction(k,u,[0,1]); else P.reaction(k,u,trio?3:false); } }
+  } else if(cur.sym){ const k=cur.sym, u=t%((NEW_LEN[k]||1.9)+.5), trio=k==='flower'||k==='snow'||NEW_SYMBOLS.some(q=>q.k===k); for(const P of [M,A]){ P.anim(dt,{walk:false,ph:t,face:k==='startle'||k==='ask'?'normal':k==='laugh'||k==='joystar'||k==='exclaim'?'laugh':'smile'}); if(['startle','exclaim','idea','ask','joystar'].includes(k)) P.playReaction(k,u,[0,1]); else P.reaction(k,u,trio?3:false); } }
   else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='pool'){ M.anim(dt,{walk:false,ph:t,act:'look',look:{x:A.obj.position.x,z:A.obj.position.z}}); A.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }

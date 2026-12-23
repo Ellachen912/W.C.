@@ -17,17 +17,15 @@ export function icon(kind){
   g.fillStyle='#e99a17';g.fillRect(-24,-61,48,122);
   g.fillStyle='#ffed51';g.fillRect(-18,-56,36,112);
  }else if(kind==='idea'){
-  const orange='#f65022',gold='#ffda24';
-  for(const a of [-.55,0,.55]){
-    g.save();g.translate(0,7);g.rotate(a);g.fillStyle=gold;g.fillRect(-7,-69,14,21);g.restore();
-  }
-  dot(0,45,16,'#85501f');
-  g.fillStyle='#efb426';g.fillRect(-10,46,20,4);g.fillRect(-7,53,14,3);
-  g.beginPath();g.ellipse(0,8,50,30,0,0,Math.PI*2);g.fillStyle='#ffed54';g.fill();
-  g.strokeStyle=orange;g.lineWidth=10;g.stroke();
-  g.beginPath();g.moveTo(-7,37);g.bezierCurveTo(-13,23,-23,8,-7,7);
-  g.bezierCurveTo(10,6,3,25,0,20);g.bezierCurveTo(-7,15,-3,6,8,7);
-  g.bezierCurveTo(22,9,13,25,7,37);g.lineWidth=5;g.stroke();
+  /* 12-23 09:05 家長：燈泡改成圓的 */
+  const edge='#e8792b',gold='#ffd84a';
+  g.lineCap='round';g.lineJoin='round';
+  for(const a of [-1.45,-.73,0,.73,1.45]){ g.save();g.translate(0,2);g.rotate(a);for(const [w,c] of [[12,edge],[6,gold]]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(0,-48);g.lineTo(0,-55);g.stroke();} g.restore(); }
+  g.beginPath();g.arc(0,2,31,Math.PI*.70,Math.PI*2.30);g.quadraticCurveTo(12,32,11,40);g.lineTo(-11,40);g.quadraticCurveTo(-12,32,-18.2,27);g.closePath();
+  g.lineWidth=11;g.strokeStyle=edge;g.stroke();g.fillStyle='#ffe98a';g.fill();
+  g.strokeStyle=edge;g.lineWidth=4.5;g.beginPath();g.moveTo(-5,37);g.lineTo(-8,16);g.quadraticCurveTo(-3,9,0,16);g.quadraticCurveTo(3,9,8,16);g.lineTo(5,37);g.stroke();
+  g.strokeStyle='#fffbe6';g.lineWidth=6;g.beginPath();g.arc(0,2,21,Math.PI*1.08,Math.PI*1.42);g.stroke();
+  g.fillStyle='#8a5a36';g.beginPath();g.roundRect(-13,42,26,15,5);g.fill();g.fillStyle='#e9b45a';g.fillRect(-13,47,26,3.5);g.fillStyle='#8a5a36';g.beginPath();g.roundRect(-7,55,14,7,3);g.fill();
  }else if(kind==='jupiter'){
   dot(0,0,58,'#fff5d9');dot(0,0,53,'#bd7952');
   g.save();g.rotate(.14);g.beginPath();g.arc(0,0,49,0,2*Math.PI);g.clip();
@@ -65,8 +63,8 @@ export function icon(kind){
  }else{
   g.lineCap='round';
   for(let i=-1;i<=1;i++){
-   g.beginPath();g.moveTo(-37,i*20);g.lineTo(i?28:47,i*48);
-   g.lineWidth=20;g.strokeStyle='#fff9de';g.stroke();g.lineWidth=12;g.strokeStyle='#ff902b';g.stroke()
+   g.beginPath();g.moveTo(-50,i*15);g.lineTo(i?40:54,i*50);   // 12-23 09:05 家長：太小看不清楚，線長一點
+   g.lineWidth=20;g.strokeStyle='#fff9de';g.stroke();g.lineWidth=14.5;g.strokeStyle='#ff902b';g.stroke()
   }
  }
  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;maps.set(kind,m);return m;
@@ -75,7 +73,7 @@ export function reactions(head,avery){
  let sprites=[], extra=null;
  return function(kind,t,single=false){
   for(const s of sprites)if(s)s.visible=false;
-  if(isNew(kind)){ (extra??=symbolFx(head,avery))(kind,t); return; }
+  if(isNew(kind)||kind==='joystar'){ (extra??=symbolFx(head,avery))(kind,t); return; }
   extra?.(null,0);
   if(!kind)return;
   const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
@@ -144,8 +142,8 @@ export function reactions(head,avery){
     continue;
    }
    s.material.rotation=side<0?Math.PI:0;
-   s.position.set(side*(.32+.035*u),laugh?.02+.025*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
-   s.scale.setScalar((laugh?.145:.109)*(1+.17*Math.sin(u*15)));
+   s.position.set(side*((laugh?.375:.32)+.035*u),laugh?.02+.025*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
+   s.scale.setScalar((laugh?.235:.109)*(1+.17*Math.sin(u*15)));
   }
  };
 }
