@@ -6,7 +6,7 @@ import {dogHome} from './dog-home.js?v=lie1223b';
 import {createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220c';
 import {findYardPath} from './yard-path.js?v=yard2';
 import {dogFace} from './dog_face.js?v=5';
-import {dogReactions} from './dog_emotion.js?v=6';
+import {dogReactions} from './dog_emotion.js?v=8';
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js?v=lie1223b';
 export function makeYardDog({afterKit,festive,map,yuan,xmas,window}){
 /* 市長家的小狗（12-10 家長：放棄原本的貓和狗，專心做新的狗；小狗只在「右邊靠樹的空地」活動，市長、Avery 要跟牠玩就走過去那邊）。
@@ -298,7 +298,7 @@ if (xmas && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取�
       for (const k in F) F[k] += (to[k] - F[k]) * Math.min(1, dt * 7); if (look) look(F);
       if (asleep) { if (symKind !== 'zzz') { symKind = 'zzz'; symT = 0; } } else if (symKind === 'zzz') symKind = null;
       if (st.mode === 'watch' && st._was !== 'watch' && Math.random() < .5) say('woof'); st._was = st.mode;
-      symT += dt; if (symKind && symKind !== 'zzz' && symT > 1.5) symKind = null;
+      symT += dt; if (symKind && symKind !== 'zzz' && symT > (symKind === 'heart' ? 2.8 : 1.5)) symKind = null;
       if (sym) sym(symKind, symT, null, asleep && st.homePhase === 'sleep' ? .30 : 0); }
   });
   pet.userData.dog = st; window.__yardDog = { st, pet };

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { isNew, drawNew } from './vip_symbols_new.js?v=x1';   // 12-23 新符號的圖
 import { faceCam } from './vip_face_cam.js?v=x1';
-import { symbolFx } from './vip_symbols_fx.js?v=x1';          // 新符號的演法（一個符號一種，不是三個小的一起冒）
+import { symbolFx } from './vip_symbols_fx.js?v=x3';          // 新符號的演法（一個符號一種，不是三個小的一起冒）
 const maps=new Map();
 export function icon(kind){
  if(maps.has(kind))return maps.get(kind);
