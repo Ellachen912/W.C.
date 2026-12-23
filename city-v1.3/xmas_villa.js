@@ -1250,7 +1250,8 @@ if(yuan){
  setRoot(tea)
 }
 else {
-plate(.137,-.113,.081);cookie(.116,.347,-.12,.87,.25);cookie(.164,.362,-.10,.84,-.35)
+{const X=festive?0:-.190,Z=festive?0:.228;   /* 12-23 家長：薑餅人的盤子移到桌子前面空的地方 */
+plate(.137+X,-.113+Z,.081);cookie(.116+X,.347,-.12+Z,.87,.25);cookie(.164+X,.362,-.10+Z,.84,-.35)}
 }
 let jar=festive?ivory:mat('#bee7ed',{opacity:.59,transparent:true})
 oval(0,.389,-.197,.064,.063,.059,jar)
@@ -1277,8 +1278,12 @@ if(j%4===1){rbox(.019,.014,.023,'#d59b56',x,.05,z,.003).rotation.y=t;sphere(.004
 if(j%4===2){oval(x,.058,z,.011,.009,.013,i?rose:'#f6ab74');for(let dir of [-1,1])oval(x+dir*.013,.058,z,.005,.006,.009,ivory)}
 if(j%4===3){oval(x,.056,z,.011,.008,.014,ivory).rotation.y=t;oval(x,.062,z,.006,.005,.009,'#9da85a').rotation.y=t}}}
 setRoot(tea)
-const cup=group(tea,-.231,.328,.013),bite=group(tea,.177,.335,.099)
-for(let mug of yuan?[]:[cup,group(tea,.222,.328,-.015)]){
+const cup=group(tea,-.231,.328,.013),bite=group(tea,festive?.177:.190,festive?.335:.347,festive?.099:.104)
+const cup2=group(tea,.222,.328,-.015);parts.cup2=cup2
+/* 12-23 14:32：市長那邊桌上也放一個一樣的薑餅人（盤子裡的他拿不到） */
+if(!yuan&&!festive){setRoot(tea);for(const [px,pz] of [[-.213,.110],[.190,.104]])plate(px,pz,.062)}   /* 12-23 15:15 家長：薑餅人要放在盤子上，市長、Avery 各一個 */
+const ginger2=group(tea,-.213,.347,.110);parts.ginger2=ginger2;setRoot(ginger2);if(!yuan&&!festive)cookie(0,0,0,1.12)
+for(let mug of yuan?[]:[cup,cup2]){
 setRoot(mug);cyl(.032,.024,.047,ivory,0,0,0,18);loop(0,.046,0,.031,.0025,gold);disk(0,.048,0,.028,festive?'#ad5923':'#69341b');loop(.03,.026,0,.015,.003,ivory,true)}
 setRoot(bite);if(!yuan){if(festive&&lv===1)citrusFruit(0,0,0);else {cookie(0,0,0,1.12);cookie(0,0,0,1.12,0,true);bite.children[1].visible=false}}
 setRoot(cup)
@@ -1520,7 +1525,8 @@ steam.forEach((m,i)=>{let u=(t*.68+i/3)%1;m.visible=festive&&!yuan;m.position.se
 drift.forEach((m,i)=>{let u=(t*.14+i/12)%1;m.position.set(1.46+.22*Math.sin(i*27)+u*.8,.068+Math.max(0,1-u*1.37)*1.13,1.31+.43*Math.cos(i*4.5)+.21*u);m.rotation.x=u<.73?u*9:0})
 girl.obj.visible=player.obj.visible=false
 for(const rail of sideRails){let fade=false;rail.material.opacity=fade?.18:1;rail.material.depthWrite=!fade}
-if(activity!=='tea'){bite.visible=true;if(bite.children.length===2){bite.children[0].visible=true;bite.children[1].visible=false}bite.rotation.set(0,0,0);cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.set(.177,.335,.099);bite.scale.setScalar(1)}
+/* 12-23 15:14：下午茶正在用桌上的東西（tea.userData.inUse，vip_xmas_tea.js）→ 不要每一格放回原位 */
+if(activity!=='tea'&&!tea.userData.inUse){bite.visible=true;if(bite.children.length===2){bite.children[0].visible=true;bite.children[1].visible=false}bite.rotation.set(0,0,0);cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.set(festive?.177:.190,festive?.335:.347,festive?.099:.104);bite.scale.setScalar(1)}
 handles.visible=false;if(activity!=='swing')hanger.rotation.x=.04*Math.sin(t*2.45)
 if(window.__yardDog){
 let a=activity==='tea'?(snackTime(time)):0

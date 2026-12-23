@@ -1,6 +1,7 @@
 /* buildings.js H1–H5. The three treads are .08, .16, .22 high.
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
+import { xmasAct } from './xmas-acts.js?v=xm1223';
 import { activeFestival } from '../festival.js?v=1ef';
 
 function benchVisit(x,z,yaw,pair='hall-west-bench',doorX=-.20){
@@ -53,7 +54,12 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   /* 12-17 家長：居民相互拜年（新春場景按鈕「居民拜年」）：兩位居民在市政廳門口面對面，雙手抱拳鞠躬拜年，再聊天（時間照新春場景 kind 8） */
   cny.nyResidents={...plaza,nyBow:true,who:'*',no:['市長','Avery','郵差','公車司機'],max:2,sec:[12,16],
     stay:[{at:a,act:'chat',face:b},{at:b,act:'chat',face:a}]};
-  const withCny=g=>activeFestival()==='cny'?{...g,...cny}:g;
+  /* 12-22 家長：聖誕動作。樹的位置、樹高照 festival_hall_xmas.js 的 layouts，R＝樹下小火車軌道半徑（festival_hall_train.js） */
+  /* 居民站成左右兩邊的半圈，正前方留空（不擋住市長和 Avery）：[角度, 離多遠] */
+  const CROWD_AT=[[-.92,.74],[.92,.74],[-1.32,.70],[1.32,.70],[-.62,.96],[.62,.96],[-1.02,1.02],[1.02,1.02],[-1.72,.72],[1.72,.72],[-1.40,.98],[1.40,.98],[-.75,1.22],[.75,1.22]];
+  const [tx,tz,h]=[[-1.23,2.00,1.6],[-1.38,2.04,1.9],[-1.23,2.11,2.2],[-1.36,1.75,2.55],[-1.51,1.48,3.144]][lv-1], R=[.568,.573,.493,.606,.697][lv-1];
+  const xmas={ xmasTree:xmasAct('xTree',[tx,tz],{door,info:{R,h,lv},go:[[-.25,3.12]]}), xmasCarol:xmasAct('xCarol',[0,gz+.06],{door,go:[],extra:{crowd:{n:6,from:5.2,look:[0,gz+.06],claps:[[17.4,20.0],[36.6,39.8]],sway:[21,35],at:CROWD_AT.map(([a,d])=>[d*Math.sin(a),gz+.06+d*Math.cos(a)])}}}) };
+  const withCny=g=>activeFestival()==='cny'?{...g,...cny}:activeFestival()==='xmas'?{...g,...xmas}:g;
   if (!bench) return { get groups() { return withCny(groups); } };
   const { vipBench, ...outdoor } = groups;
   /* 12-18 18:20 家長：「不是還有右邊的長椅嗎？」→ 聖誕期間左邊長椅換成聖誕樹，Lv2、3 改用右邊（東邊）長椅做長椅組；Lv5 聖誕期間兩張都拿掉，沒有長椅組 */

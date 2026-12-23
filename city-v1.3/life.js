@@ -3,6 +3,7 @@
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
+import { softPeople } from './people_light.js?v=xm1223';   // 12-22 人物的地面反光改米白色
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -364,7 +365,7 @@ export function initLife(ctx){
   const hexAnchor=t=>()=>{ const B=curB(), pid=Object.keys(B).find(p=>B[p].t===t), h=pid&&hexOf(pid); return h?{x:h.x,z:h.z}:null; };
   /* Avery 不沿著市場那一格走（家長 11-20 23:12：太靠近市場會卡進建築裡） */
   const marketHex=h=>{ if(!h) return false; const B=curB(); return Object.keys(B).some(p=>B[p].t==='market'&&String(p).slice(0,7)===h.id); };
-  function addPerson(P,opt){ root.add(P.obj); P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=false; });   /* 家長 11-25 23:10：會動的東西影子會閃 → 小人、車子都不投影子 */ const w=new Walker(P,WALK,opt); P.w=w; people.push(P); walkers.push(w); return w; }
+  function addPerson(P,opt){ root.add(P.obj); P.obj.traverse(m=>{ if(m.isMesh) m.castShadow=false; });   /* 家長 11-25 23:10：會動的東西影子會閃 → 小人、車子都不投影子 */ softPeople(P.obj,THREE); const w=new Walker(P,WALK,opt); P.w=w; people.push(P); walkers.push(w); return w; }
   window.__wcPeople=()=>people;   /* 市長的家的貓狗用：附近有人就讓開 */
   try{ const M=makeMayor(); M.tag=tagOf('市長'); mayor=addPerson(M,{speed:.20,anchor:hexAnchor('hall'),rad:6,scale:.56}); mayor.trail=[]; }catch(e){ console.warn('mayor',e); }
   try{ const A=makeAvery(); avery=addPerson(A,{speed:.18,anchor:hexAnchor('mayor'),rad:5,scale:.45,out:.12,avoid:marketHex}); avery.mode='home'; avery.modeT=20+Math.random()*15; }catch(e){ console.warn('avery',e); }
@@ -406,7 +407,7 @@ export function initLife(ctx){
     if(best<0) return null; const out=[]; for(let i=best;i>=0;i=nxt[i]){ out.push(new THREE.Vector3(N[i].x,SW_Y,N[i].z)); if(i===target) break; } return out; }
   /* ---------- 11-27 A-0：人物進建築（visit.js；路線檔在 visits/） ---------- */
   const VIS=createVisits({ camera, curB, lotGroup:pid=>ctx.lotGroup&&ctx.lotGroup(pid), WALK, walkPath, walkers, hexOf, SW_Y, root,
-    isVip:w=>w===mayor||w===avery, night:()=>night(), rain:()=>W.kind==='rain', vipDone:w=>pairDone(w) });
+    isVip:w=>w===mayor||w===avery, night:()=>night(), rain:()=>W.kind==='rain', vipDone:w=>pairDone(w), spawnResident:()=>makeResident(null,null) });
   // 市長和 Avery 在一般站點聊天，路上保持同行。
   let soloT=30+Math.random()*30, tripT=3+Math.random()*3;
   function joinMayor(){ const ap=avery.P.obj.position, mp=mayor.P.obj.position; avery.mode='follow'; avery.modeT=1e9; avery.anchor=()=>mayor.P.obj.position; avery.rad=.3;   /* 12-16：Avery 一直跟著市長，不再回家 */
@@ -530,7 +531,7 @@ export function initLife(ctx){
   const ROLES={trash:['清潔隊員'],policebox:['警察'],police:['警察'],firestation:['消防員'],firedept:['消防員'],clinic:['醫生','護士'],hospital:['醫生','護士'],
     breakfast:['廚師'],bakery:['廚師'],icecream:['廚師'],burger:['廚師'],japanese:['廚師'],orchard:['農夫'],tea:['農夫'],train:['列車長'],pier:['船長'],art:['畫家'],observatory:['太空人'],bank:['背包'],conv:['無'],stationery:['無'],market:['菜籃','廚師'],garden:['農夫'],ranch:['牧場主人'],zoo:['飼育員'],school:['小黃帽＋書包','老師','小黃帽＋書包'],home:['郵差','嬰兒車'],power:['建築工人'],water:['建築工人'],sewage:['建築工人'],library:['背包']};
   const KIDS=['小孩','小女孩'], ADULTS=['阿姨','叔叔','阿姨','叔叔','奶奶','爺爺'];
-  function roster(){ const B=curB(), out=[]; let sum=0;
+  function roster(){ const B=curB(), out=[]; let sum=0; if(globalThis.__review) return {n:0,roles:[]};   // 驗收模式：不要居民
     for(const [pid,r] of Object.entries(B)){ sum+=r.lv; const h=hexOf(pid); if(!h) continue; const roles=r.t==='hall'?(r.lv>=3?['公車司機']:[]):(ROLES[r.t]||[]);
       roles.forEach((role,j)=>{ if(j===0||r.lv>=2) out.push({key:pid+':'+role+':'+j,role,an:{x:h.x,z:h.z}}); }); }
     const n=Math.max(3,Math.min(24,2+sum)); return {n,roles:out.slice(0,n-1)}; }
@@ -548,7 +549,7 @@ export function initLife(ctx){
     return addPerson(P,{speed:(P.kid?.2:.18)+Math.random()*.05,anchor:an,rad:an?6:9,scale:.62}); }
   let rosterT=0, spawnT=0;
   function syncPeople(dt){ rosterT-=dt; spawnT-=dt; if(rosterT>0&&spawnT>0) return; rosterT=1.5;
-    const {n,roles}=roster(), keys=new Set(roles.map(r=>r.key)), res=walkers.filter(w=>w!==mayor&&w!==avery&&!w.nightCop);
+    const {n,roles}=roster(), keys=new Set(roles.map(r=>r.key)), res=walkers.filter(w=>w!==mayor&&w!==avery&&!w.nightCop&&!w.crowd);
     for(const w of res) if(w.key&&!keys.has(w.key)) w.gone=true;                                     // 建築拆掉了，那棟的人離開
     const live=res.filter(w=>!w.gone), civ=live.filter(w=>!w.key);
     if(live.length>n){ const ex=(civ.length?civ:live)[0]; ex.gone=true; }
@@ -772,8 +773,9 @@ export function initLife(ctx){
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
   // 從選定的建築門口直接前往活動。
     /* 12-17 家長：節慶時間一開場就放在市長的家或市政廳附近 */
-    if(activeFestival()){ const fs=sp.filter(q=>['mayor','hall'].includes(curB()[q.p]?.t)); if(fs.length) sp.splice(0,sp.length,...fs); }
-    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=VIS.doorNode(pick.p)||(h.walk&&WALK.nodes[h.walk[4]]), x=nd?nd.x:h.x, z=nd?nd.z:h.z;
+    /* 12-22 家長：不要優先在市長的家 → 有節慶動作的廣場、市政廳、市長的家機會一樣（先抽建築，不是抽動作，才不會動作多的市長家比較容易抽到） */
+    if(activeFestival()){ const fs=sp.filter(q=>q.pool==='festival'); if(fs.length) sp.splice(0,sp.length,...fs); }
+    const ps=[...new Set(sp.map(q=>q.p))], pick={p:ps[Math.floor(Math.random()*ps.length)]}, h=hexOf(pick.p), nd=VIS.doorNode(pick.p)||(h.walk&&WALK.nodes[h.walk[4]]), x=nd?nd.x:h.x, z=nd?nd.z:h.z;
     mayor.place(x,z); avery.place(x,z); joinMayor(); tripT=1e9; startState=3; startPid=pick.p; startWait=0; return; }
   function startFirstTrip(dt){ startWait+=dt;
     if(startWait<2.5) return;
@@ -896,7 +898,7 @@ export function initLife(ctx){
   const bname=pid=>{ const r=curB()[pid]; return r?(r.name||TYPES[r.t]?.name||''):''; };
   const nearName=w=>{ const p=w.P.obj.position, B=curB(); let best=null, bd=1e9; for(const pid in B){ const h=hexOf(pid); if(!h) continue; const d=Math.hypot(h.x-p.x,h.z-p.z); if(d<bd){ bd=d; best=pid; } } return best; };
   const homePid=()=>{ const B=curB(); return Object.keys(B).find(p=>B[p].t==='mayor')||Object.keys(B).find(p=>B[p].t==='hall'); };
-  const NOW_ACT={sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',stationChat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',pretendPitch:'練習投球',bubbles:'吹泡泡',bubbleDuo:'一起玩泡泡',benchSnack:'看書吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'唱歌',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
+  const NOW_ACT={xSnowman:'堆雪人',xSnowball:'丟雪球',xSanta:'扮聖誕老公公',xTree:'裝飾聖誕樹',xCarol:'報佳音',splash:'撥水玩',sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',stationChat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',pretendPitch:'練習投球',bubbles:'吹泡泡',bubbleDuo:'一起玩泡泡',benchSnack:'看書吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'唱歌',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
   // Display the actual selected activity, not individual dog choreography steps.
   function plannedMayorActivity(v,w=mayor){
     if(v.bedtime)return '在家睡覺';
@@ -907,7 +909,7 @@ export function initLife(ctx){
     if(v.G.mail)return '收賀卡';
     const garden=v.G.gardenAction;
     if(garden==='tea')return v.st?.treat==='gingerbread'?'吃薑餅人':activeFestival()==='lantern'?'吃湯圓':'下午茶';
-    if(garden)return ({swing:'盪鞦韆',pet:'摸麋鹿',lion:'看舞獅',lantern:'放天燈'})[garden]||null;
+    if(garden)return ({swing:'盪鞦韆',pet:'摸麋鹿',xdeer:'餵麋鹿',lion:'看舞獅',lantern:'放天燈'})[garden]||null;
     const a=v.st?.treat||(v.phase==='go'?v.st?.act||v.act:v.act); if(w===avery&&(a==='flower'||a==='look')) return a==='flower'?'送花':'在旁邊看';
     return NOW_ACT[a]||null;
   }
@@ -957,5 +959,15 @@ export function initLife(ctx){
       else { pid=nearName(w); text='在'+bname(pid)+'附近走走'; }
       out.push({who,key:w===mayor?'mayor':'avery',text,pid,inside:inside||!w.P.obj.visible,P:w.P}); }
     return out; }
-  return { movers, vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:mayor?.vis?.gname==='v_stationChat'}), talk, WALK, walkers, visits:VIS, vipStatus, vipActivity, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
+  /* 驗收模式（review.js、?review=…）：固定晴天白天，把市長和 Avery 放到那棟建築門口，馬上去做 gn 這一組。回傳 false＝還沒準備好 */
+  function reviewStart(gn){
+    if(!mayor||!avery||!ready) return false;
+    W.kind='sun'; W.rainLeft=0; W.rainbow=0; VISIT=null; stroll=null; lanternRequest=null; handWalk=null;
+    for(const w of [mayor,avery]){ VIS.reviewStop(w); w.soc=null; w.wave=0; w.cheer=0; w.hold=0; w.st=null; w.P.obj.visible=true; }
+    VIS.resetChain(mayor); const pid=VIS.findGroup(mayor,avery,gn); if(!pid) return false;
+    const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); for(const w of [mayor,avery]) w.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
+    startState=2; tripT=1e9; if(!startTrip(pid,null,gn)) return false; tripT=1e9; return {pid}; }
+  const reviewSnap=()=>{ for(const w of [mayor,avery]) if(w?.vis) VIS.reviewSnap(w); };
+  const reviewState=()=>({m:mayor,a:avery,mv:mayor?.vis,av:avery?.vis});
+  return { reviewStart, reviewState, reviewSnap, movers, vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:mayor?.vis?.gname==='v_stationChat'}), talk, WALK, walkers, visits:VIS, vipStatus, vipActivity, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }
