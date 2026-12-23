@@ -17,15 +17,17 @@ export function icon(kind){
   g.fillStyle='#e99a17';g.fillRect(-24,-61,48,122);
   g.fillStyle='#ffed51';g.fillRect(-18,-56,36,112);
  }else if(kind==='idea'){
-  /* 12-23 09:05 家長：燈泡改成圓的 */
-  const edge='#e8792b',gold='#ffd84a';
-  g.lineCap='round';g.lineJoin='round';
-  for(const a of [-1.45,-.73,0,.73,1.45]){ g.save();g.translate(0,2);g.rotate(a);for(const [w,c] of [[12,edge],[6,gold]]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(0,-48);g.lineTo(0,-55);g.stroke();} g.restore(); }
-  g.beginPath();g.arc(0,2,31,Math.PI*.70,Math.PI*2.30);g.quadraticCurveTo(12,32,11,40);g.lineTo(-11,40);g.quadraticCurveTo(-12,32,-18.2,27);g.closePath();
-  g.lineWidth=11;g.strokeStyle=edge;g.stroke();g.fillStyle='#ffe98a';g.fill();
-  g.strokeStyle=edge;g.lineWidth=4.5;g.beginPath();g.moveTo(-5,37);g.lineTo(-8,16);g.quadraticCurveTo(-3,9,0,16);g.quadraticCurveTo(3,9,8,16);g.lineTo(5,37);g.stroke();
-  g.strokeStyle='#fffbe6';g.lineWidth=6;g.beginPath();g.arc(0,2,21,Math.PI*1.08,Math.PI*1.42);g.stroke();
-  g.fillStyle='#8a5a36';g.beginPath();g.roundRect(-13,42,26,15,5);g.fill();g.fillStyle='#e9b45a';g.fillRect(-13,47,26,3.5);g.fillStyle='#8a5a36';g.beginPath();g.roundRect(-7,55,14,7,3);g.fill();
+  const orange='#f65022',gold='#ffda24';
+  for(const a of [-.55,0,.55]){
+    g.save();g.translate(0,7);g.rotate(a);g.fillStyle=gold;g.fillRect(-7,-69,14,21);g.restore();
+  }
+  dot(0,45,16,'#85501f');
+  g.fillStyle='#efb426';g.fillRect(-10,46,20,4);g.fillRect(-7,53,14,3);
+  g.beginPath();g.ellipse(0,8,50,30,0,0,Math.PI*2);g.fillStyle='#ffed54';g.fill();
+  g.strokeStyle=orange;g.lineWidth=10;g.stroke();
+  g.beginPath();g.moveTo(-7,37);g.bezierCurveTo(-13,23,-23,8,-7,7);
+  g.bezierCurveTo(10,6,3,25,0,20);g.bezierCurveTo(-7,15,-3,6,8,7);
+  g.bezierCurveTo(22,9,13,25,7,37);g.lineWidth=5;g.stroke();
  }else if(kind==='jupiter'){
   dot(0,0,58,'#fff5d9');dot(0,0,53,'#bd7952');
   g.save();g.rotate(.14);g.beginPath();g.arc(0,0,49,0,2*Math.PI);g.clip();
