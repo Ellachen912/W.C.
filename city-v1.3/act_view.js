@@ -1,0 +1,33 @@
+/* 12-24 家長：「做動作的時候，要注意鏡頭位置，找不會遮蔽鏡頭的角度」。
+   市長、Avery 做動作時，自動挑一個看得到臉、中間沒有東西擋住的角度；擋住了就慢慢轉開。遊戲的跟隨鏡頭（index.html）和驗收頁（review.js）共用。
+   做法：在建築正前方左右 42 度內試 21 個角度，每次只試一個（很省），記住每個角度看得到幾成；現在的角度被擋住、別的明顯比較好，才換過去。 */
+import * as THREE from 'three';
+const D=Math.PI/180, YAW=[0,-14,14,-28,28,-42,42], EL=[24,33,43], ray=new THREE.Raycaster(), eye=new THREE.Vector3(), dir=new THREE.Vector3(), box=new THREE.Box3();
+const near=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+/* 人真正在哪裡：左右前後看身體，高度看腳 */
+export function whereIs(p,out){ const y=p.obj.getWorldPosition(out).y; if(p.body){ p.body.getWorldPosition(out); out.y=y; } return out; }
+export function createActView(){
+  let key=null, list=[], cur=0, n=0, bad=0, wait=0, yaw=0, el=EL[0]*D, vy=0, ve=0;
+  const cand=[]; for(const e of EL) for(const y of YAW) cand.push({y:y*D,e:e*D,s:-1});
+  /* 會擋住的東西：這棟建築（含院子）裡看得見、不透明的東西，不算兩個人自己和手上的道具 */
+  function gather(groups,people){ list=[]; const own=new Set(people.map(p=>p.obj)); const walk=o=>{ if(!o.visible||own.has(o)||o.userData.actStage||o.isSprite) return; if(o.isMesh&&!o.isSkinnedMesh){ const m=Array.isArray(o.material)?o.material[0]:o.material; if(m&&m.visible!==false&&!(m.transparent&&m.opacity<.5)) list.push(o); } for(const c of o.children) walk(c); }; groups.forEach(walk);
+    /* 平平貼在地上的不會擋人 */ list=list.filter(o=>{ if(!o.geometry) return false; box.setFromObject(o); return box.max.y-groups[0].position.y>.12; }); }
+  const pts=[]; function points(people){ pts.length=0; for(const p of people){ const o=p.obj, h=p.mayor?.42:.34, s=Math.sin(o.rotation.y), c=Math.cos(o.rotation.y), q=whereIs(p,new THREE.Vector3());
+      pts.push([q.clone().add(new THREE.Vector3(0,h*.95,0)),2,p],[q.clone().add(new THREE.Vector3(s*.10,h*.50,c*.10)),1.5,p],[q.clone().add(new THREE.Vector3(0,h*.15,0)),.5,p]); } }
+  function score(k,at,front,dist){ const y=front+k.y, h=Math.cos(k.e)*dist; eye.set(at.x+Math.sin(y)*h,at.y+Math.sin(k.e)*dist,at.z+Math.cos(y)*h); let see=0, all=0;
+    for(const [q,w,p] of pts){ all+=w; dir.copy(q).sub(eye); const l=dir.length(); ray.set(eye,dir.divideScalar(l)); ray.near=.05; ray.far=l-.07; if(!ray.intersectObjects(list,false).length) see+=w; }
+    k.see=see/all; k.s=k.see-.10*Math.abs(k.y)-.10*(k.e-EL[0]*D); return k; }
+  return {
+    get yaw(){ return yaw; }, get el(){ return el; }, get see(){ return cand[cur].see; }, cand,
+    reset(){ key=null; },
+    /* groups 這棟建築和附近的建築、people [{obj,mayor}]、at 看的點、front 正前方角度、dist 距離；回傳要用的角度（世界座標的左右角、高度） */
+    tick(dt,{groups,people,at,front,dist,id}){
+      const fresh=key!==id; if(fresh){ key=id; gather(groups,people); cur=0; n=0; bad=0; wait=0; vy=ve=0; for(const k of cand) k.s=-1; }
+      points(people);
+      if(fresh){ for(const k of [cand[0],cand[1],cand[2],cand[7]]) score(k,at,front,dist); cur=cand.indexOf([cand[0],cand[1],cand[2],cand[7]].sort((a,b)=>b.s-a.s)[0]); yaw=front+cand[cur].y; el=cand[cur].e; }
+      else if((wait+=dt)>.07){ wait=0; n++; score(n%2?cand[cur]:cand[(n>>1)%cand.length],at,front,dist);
+        const c=cand[cur]; let b=cur; for(let i=0;i<cand.length;i++) if(cand[i].s>cand[b].s) b=i;
+        /* 被擋住（看不到八成）才換，而且要連續擋一下下；不會動不動就轉 */
+        bad=c.see<.8&&cand[b].s>c.s+.12?bad+1:0; if(bad>=3){ cur=b; bad=0; } }
+      const ty=near(front+cand[cur].y,yaw), te=cand[cur].e-el, a=1-Math.exp(-dt*5); vy+=(ty*2.2-vy)*a; ve+=(te*2.2-ve)*a; const cap=.6; yaw+=Math.max(-cap,Math.min(cap,vy))*dt; el+=Math.max(-cap,Math.min(cap,ve))*dt;
+      return {yaw,el}; } }; }

@@ -3,7 +3,8 @@
    ④ 點人、點建築都不會說話，其他按鈕和居民都收起來 ⑤ 做完自動重播。
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=m1224a';
+import { createActView, whereIs } from './act_view.js?v=m1224b';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=m1224b';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -33,7 +34,7 @@ ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit
 document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ phase='start'; tries=0; paused=false; mark(); };
 /* 鏡頭：跟著人移動；手指拖曳、兩指縮放照樣可以用 */
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
-function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; const m=s.m.P.obj.position,a=s.a.P.obj.position; if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
+function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; const m=whereIs({obj:s.m.P.obj,body:s.m.P.actBody},new THREE.Vector3()),a=whereIs({obj:s.a.P.obj,body:s.a.P.actBody},new THREE.Vector3()); if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
 /* 遠近：兩個人剛好都放得進畫面；看單人時靠得更近 */
 function fit(){ if(A.view) return; const C=window.__wc, s=window.__life().reviewState(), c=C.camera, k=Math.tan(c.fov*Math.PI/360)*Math.min(1,c.aspect), d=focus==='b'?s.m.P.obj.position.distanceTo(s.a.P.obj.position):0; zoom=Math.min(5,Math.max(focus==='b'?1.45:1.15,(d+.42)/(2*k)*1.12))*({near:.66,mid:1,far:1.7}[size]); }
 /* 自動挑角度：兩個人的臉都看得到、中間沒有東西擋住 */
@@ -44,7 +45,11 @@ function best(){ const C=window.__wc, s=window.__life().reviewState(), g=C.group
     v+=.75*lowF; if(v>top){ top=v; win=[y,E]; } } if(win){ az=win[0]-front; el=win[1]; } }
 let front=0; function place(keep){ const C=window.__wc; if(!C||!mid(want)) return; const c=C.controls; c.enabled=true; c.minDistance=.35; c.maxPolarAngle=1.5; c.minPolarAngle=.15; at.copy(want); last.copy(want); c.target.copy(at);
   const y=front+az, p=1; C.camera.position.set(at.x+Math.sin(y)*Math.cos(el)*zoom*p,at.y+Math.sin(el)*zoom*p,at.z+Math.cos(y)*Math.cos(el)*zoom*p); }
-R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; if(snap){ place(); snap=false; return; } at.lerp(want,1-Math.exp(-(dt||.016)*7)); const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); };
+/* 12-24 家長：鏡頭被東西擋住時自己慢慢轉開（和遊戲的跟隨鏡頭同一份 act_view.js）；手指轉過之後就不再自己轉 */
+const view=createActView();
+function autoTurn(dt,C){ if(phase!=='play'||touched||paused) return; const s=window.__life().reviewState(), v=s.mv||s.av, g=v&&C.groupOf[v.pid]; if(!g||v.G.inside) return; const all=[s.m,s.a].filter(w=>w.P.obj.visible&&(focus==='b'||w===(focus==='m'?s.m:s.a))); if(!all.length) return;
+  const w=view.tick(dt,{groups:[g],people:all.map(q=>({obj:q.P.obj,body:q.P.actBody,mayor:q===s.m})),at:C.controls.target,front,dist:zoom,id:v}); az=w.yaw-front; el=w.el; const t=C.controls.target, z=C.camera.position.distanceTo(t); C.camera.position.set(t.x+Math.sin(w.yaw)*Math.cos(w.el)*z,t.y+Math.sin(w.el)*z,t.z+Math.cos(w.yaw)*Math.cos(w.el)*z); C.camera.lookAt(t); }
+R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; if(snap){ place(); snap=false; return; } at.lerp(want,1-Math.exp(-(dt||.016)*7)); const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); autoTurn(dt||.016,C); };
 /* 遊戲的時間：走路那段快轉，其他照正常 */
 const say=x=>{ $('#rvW').style.display=x?'':'none'; if(x) $('#rvW').textContent=x; };
 R.life=(life,dt,t,...rest)=>{

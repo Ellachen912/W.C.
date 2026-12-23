@@ -7,20 +7,20 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
-import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224a';   // 12-22 市長運球
-import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224a';   // 12-22 Avery 堆木星積木
-import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224a';   // 12-23 道具出現、收走時人跳一下
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224b';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224b';   // 12-22 Avery 堆木星積木
+import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224b';   // 12-23 道具出現、收走時人跳一下
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 export const SOLO_SECONDS={bunny:hopSeconds('bunny'),trike:hopSeconds('trike'),splash:hopSeconds('splash')};
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224a';
-import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224a';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224a';
-import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224a';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224a';   // 12-22 Avery 餵鳥 40 秒版
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224b';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224b';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224b';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224b';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224b';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
 const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
@@ -52,6 +52,7 @@ const BAT_FX=fxTables.batSwing=[[12.35,'exclaim',[]],[20.7,'flower',null,3],[27.
 /* ctx：{avery, body, head, legs, knees, ankles, rigs, dress, poseHand（V6 版手臂，三個動作專用）} */
 export function installV6(out,ctx){
   const {avery,body,head:h,legs,knees,ankles,rigs,dress,poseHand}=ctx;
+  out.actBody=body;   // 12-24 鏡頭跟著真正的身體走（騎車、運球時人會離開原本的站點）
   const inner=out.obj.children[0];            // wrapUp 裡縮小的那層；跳起來移動它
   let costume=null, hula=null, hand=null, feed=null, grains=null, bird=null, chest=null, bhead=null, wings=null, bat=null, sparks=null, up=null;
   let bag=null, pour=null, lastBird=null;
