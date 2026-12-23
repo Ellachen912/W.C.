@@ -31,9 +31,9 @@ const courtyardGroups=lv=>{
   }
   if(christmas){
     const offset=sleighDepthOffset(lv);
-    groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:deerSites.map((deer,i)=>{   // 12-22 的 40 秒版；12-23 家長：只調站位（vip_xmas_deer.js 的 M0、A0）
-      const at=i?[-.855,3.070+offset]:[-.575,2.800+offset];   // 第 0 個市長（後面那隻）、第 1 個 Avery（紅鼻子那隻）
-      return {at,act:'xDeer',face:[deer.x,at[1]],go:i?[[.34,3.10],[-.24,3.14+offset],[-.70,3.14+offset]]:[[.34,3.10],[-.24,2.80+offset]],sec:[44.5,44.5],deer:i};
+    groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:deerSites.map((deer,i)=>{   // 12-22 家長：40 秒版，加餵紅蘿蔔（vip_xmas_yard.js）
+      const z=deer.z+offset, pet=[deer.x+deer.reachX,z+deer.reachZ];
+      return {at:pet,act:'xDeer',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[44.5,44.5],deer:i};
     }),fixed:true,sync:true,byRole:true,sec:[44.5,44.5],stage:[0,offset]};
   }
   if(festival==='cny'&&lv>=3){
