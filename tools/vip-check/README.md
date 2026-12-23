@@ -1,9 +1,12 @@
 # 動作自檢工具（12-23）
+**驗收頁 `review.html` 還沒放進 `main`：要在有這一頁的分支跑（現在是 `avery-blocks-1222`，或從它開的分支），也可以用 `R=那個分支的資料夾` 指定。**
+
 開真的遊戲頁來檢查，放哪裡都能跑。第一次先在這個資料夾 `npm i`（裝 three）；要有 playwright、python3 的 opencv。
 結果放在 `/tmp/v`（用 `OUT=` 改）。專案放別的地方用 `R=` 指定。
 
 | 指令 | 做什麼 |
 |---|---|
+| `python3 std.py deer/5/xmas swing/4/none …` | **先跑這個**：照《動作自檢標準》判斷過不過（❌ 要修、👀 看照片）。`ALL=1` 連通過的也列出來；`NM=` 指定 three 的資料夾 |
 | `printf 'deer 5 xmas\nbat 1 none\n' \| bash chk.sh` | 從頭到尾每 1/30 秒量一次：身體／頭／手有沒有一格跳太遠、走太快、低頭太多、兩人頭的距離、符號時間 |
 | `bash shot.sh 動作 等級 節慶 左右轉 高度角 距離 秒,秒` | 聖誕動作的實景照片（拼成 `sheet.jpg`） |
 | `bash shotn.sh 動作 等級 節慶 左右轉 高度角 距離 秒,秒 [m或a]` | 其他動作的實景照片；最後寫 m 只看市長、a 只看 Avery |
