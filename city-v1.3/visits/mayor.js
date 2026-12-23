@@ -67,7 +67,7 @@ const courtyardGroups=lv=>{
   /* 12-17 家長：春節（不是元宵）的茶座照新春場景 teaTime 原樣演 23 秒（喝茶、吃桃花糕、Avery 起身拿點心遞給市長、再回座），由 spring/mayor.js 的 yard.script.teaCny 接手位置和動作 */
   if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};
   /* 12-24 03:18 家長同意的新分鏡：坐對面，Avery 跳下來把餅乾拿過去給市長，再走回去（vip_tea_day.js）。坐法和薑餅人下午茶一樣 */
-  if(lv>=4&&!christmas&&festival!=='cny'&&festival!=='lantern') Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[TEA_DAY_SEC,TEA_DAY_SEC],stage:[teaSite.x,z]});
+  if(lv>=4&&!christmas&&festival!=='cny'&&festival!=='lantern') Object.assign(groups.yardTea,{stay:groups.yardTea.stay.map((s,i)=>({...s,face:[s.at[0]+(i?-1:1)*Math.cos(TEA_TURN),s.at[1]+Math.sin(TEA_TURN)]})),fixed:true,sync:true,byRole:true,sec:[TEA_DAY_SEC,TEA_DAY_SEC],stage:[teaSite.x,z]});
   /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */
   if(lv>=5&&!christmas) groups.yardScope={who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],pool:'special',script:'scope',sync:true,byRole:true,fixed:true,sec:[16,16],
     stay:[{at:[0,.80+HOUSE_BACK],act:'stand',face:[0,.2+HOUSE_BACK],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[0,.8+HOUSE_BACK]]},

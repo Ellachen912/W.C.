@@ -1270,9 +1270,11 @@ if(j%4===2){oval(x,.058,z,.011,.009,.013,i?rose:'#f6ab74');for(let dir of [-1,1]
 if(j%4===3){oval(x,.056,z,.011,.008,.014,ivory).rotation.y=t;oval(x,.062,z,.006,.005,.009,'#9da85a').rotation.y=t}}}
 setRoot(tea)
 const cup=group(tea,-.231,.328,.013),bite=group(tea,.219,.349,.059)
-/* 12-24 03:58 家長：Avery 拿兩塊餅乾過去，一塊自己吃、一塊市長吃 → 平常的桌上，那塊單獨的餅乾旁邊多放一塊（節慶不動） */
-const bite2=map&&!festive&&lv>=4?group(tea,.226,.349,.115):null
-const cup2=yuan?null:group(tea,.222,.328,-.015)   // Avery 的杯子：下午茶拿的就是這個（vip_tea_day.js）
+/* 12-24 03:58 家長：Avery 拿兩塊餅乾過去，一塊自己吃、一塊市長吃 → 平常的桌上，那塊單獨的餅乾下面多疊一塊（節慶不動） */
+const bite2=map&&!festive&&lv>=4?group(tea,.262,.349,.078):null
+if(bite2)bite.position.set(.258,.3625,.083)   // 兩塊疊著，放在 Avery 坐著拿得到的桌邊
+const BITE0=bite.position.clone()
+const cup2=yuan?null:group(tea,map&&!festive&&lv>=4?.242:.222,.328,-.015)   // Avery 的杯子：下午茶拿的就是這個（vip_tea_day.js）
 for(let mug of yuan?[]:[cup,cup2]){
 setRoot(mug);cyl(.032,.024,.047,ivory,0,0,0,18);loop(0,.046,0,.031,.0025,gold);disk(0,.048,0,.028,festive?'#ad5923':'#ffd252');loop(.03,.026,0,.015,.003,ivory,true)}
 setRoot(bite);if(!yuan){if(festive&&lv===1)citrusFruit(0,0,0);else cookie(0,0,0)}
@@ -1650,7 +1652,7 @@ steam.forEach((m,i)=>{let u=(t*.68+i/3)%1;m.visible=festive&&!yuan;m.position.se
 drift.forEach((m,i)=>{let u=(t*.14+i/12)%1;m.position.set(1.46+.22*Math.sin(i*27)+u*.8,.068+Math.max(0,1-u*1.37)*1.13,1.31+.43*Math.cos(i*4.5)+.21*u);m.rotation.x=u<.73?u*9:0})
 if(map)girl.obj.visible=player.obj.visible=false;
 for(const rail of sideRails){let fade=false;rail.material.opacity=fade?.18:1;rail.material.depthWrite=!fade}
-if(activity!=='tea'&&!tea.userData.inUse){cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.set(.219,.349,.059);bite.scale.setScalar(1)}
+if(activity!=='tea'&&!tea.userData.inUse){cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.copy(BITE0);bite.scale.setScalar(1)}
 handles.visible=false;if(activity!=='swing')hanger.rotation.x=.04*Math.sin(t*2.45)
 if(window.__yardDog){
 let a=activity==='tea'?(time<23?time%23:2.35+(time-23)%20.65):0
