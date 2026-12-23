@@ -21,13 +21,14 @@ function tree({R,h,lv}){
   const SW=at(.0,rb+.058), gy=[0,0]; ornaments(null,()=>{});   // 開關
   const box=(k,i)=>()=>HH().V(b[0]+(k==='m'?-.060:.060)*tx+(i?-1:1)*.022*nx*(k==='m'?-1:1),.110+gy[0],b[1]+(k==='m'?-.060:.060)*tz+(i?-1:1)*.022*nz*(k==='m'?-1:1));
   const spot=i=>{ const f=T0[i], H=HH(); if(f.p) return f.p.clone(); const q=Q(f.a,R*.7); return H.V(q[0],f.y,q[1]); };
-  const inHand=(k,c)=>HH().front(k,0,k==='m'?.40:.41,.205).add(HH().V(0,c?.018:0,0));
+  /* 12-23 12:34 家長：枴杖糖穿過市長的臉 → 枴杖糖比球長，拿低一點、離身體遠一點（量過：頂端在下巴下面） */
+  const inHand=(k,c)=>c?HH().front(k,0,k==='m'?.325:.325,.235).add(HH().V(0,.012,0)):HH().front(k,0,k==='m'?.40:.41,.205);
   /* 飄起來：先從手上浮到鏡頭這側、頭的前面外側（不碰到臉），再彎彎地飛到樹上 */
-  const orn=(i,t)=>{ const f=T0[i], H=HH(); if(t<f.t0-.05) return null; const A=inHand(f.k,f.c); if(t<=f.t1) return H.palms(f.k).add(H.V(0,f.c?.020:.012,0)).lerp(A,E(f.t0+.6,f.t0+1.2,t)); if(t>=f.t2) return spot(i);
-    const u=E(f.t1,f.t2,t), sd=f.k==='m'?-1:1, B=spot(i), mid=f.c?at(0,r0+.10):at(sd*.02,r0+.12), P1=H.V(mid[0],f.c?.44:.36,mid[1]), P2=B.clone().add(H.V(nx*.16,.10,nz*.16)), v=1-u;
+  const orn=(i,t)=>{ const f=T0[i], H=HH(); if(t<f.t0-.05) return null; const A=inHand(f.k,f.c); if(t<=f.t1) return H.palms(f.k).add(H.V(0,f.c?-.028:.012,0)).lerp(A,E(f.t0+.6,f.t0+1.2,t)); if(t>=f.t2) return spot(i);
+    const u=E(f.t1,f.t2,t), sd=f.k==='m'?-1:1, B=spot(i), mid=f.c?at(sd*.01,r0+.18):at(sd*.02,r0+.12), P1=H.V(mid[0],f.c?.30:.36,mid[1]), P2=f.c&&lv===4?H.V(at(.06,r0+.16)[0],.95,at(.06,r0+.16)[1]):B.clone().add(H.V(nx*.16,.10,nz*.16)), v=1-u;
     const p=A.multiplyScalar(v*v*v).addScaledVector(P1,3*v*v*u).addScaledVector(P2,3*v*u*u).addScaledVector(B,u*u*u);
-    if(f.c){ const w=sin(PI*u)*.085, q=u*4*PI+(sd>0?PI:0); p.x+=tx*w*cos(q); p.z+=tz*w*cos(q); p.y+=w*.6*sin(q); } return p; };
-  const HOLD=(k,i)=>t=>{ const c=inHand(k,0), q=HH().pos(k), s=i?-1:1; return c.add(HH().V(s*.032*cos(q.yaw)-.012*sin(q.yaw),-.020,-s*.032*sin(q.yaw)-.012*cos(q.yaw))); };
+    if(f.c){ const w=sin(PI*u)*.085*E(.38,.62,u), q=u*4*PI+(sd>0?PI:0); p.x+=tx*w*cos(q); p.z+=tz*w*cos(q); p.y+=w*.6*sin(q); } return p; };
+  const HOLD=(k,i,cn=0)=>t=>{ const c=inHand(k,cn), q=HH().pos(k), s=i?-1:1; return c.add(HH().V(s*.032*cos(q.yaw)-.012*sin(q.yaw),-.020,-s*.032*sin(q.yaw)-.012*cos(q.yaw))); };
   const magic=(k,i)=>[[.150,.455,.150],[-.150,.455,.150]][i];   // 手掌打開往上送
   const press=k=>t=>HH().V(SW[0]+(k==='m'?-.014:.014)*tx,.062+gy[1]-.010*E(29.5,29.7,t)*(1-E(29.8,30.0,t))+.03*(1-E(29.0,29.4,t)),SW[1]+(k==='m'?-.014:.014)*tz);
   const hug=t=>HH().V(at(.004,r0+.02)[0],.205+hopY(t),at(-.008,r0+.02)[1]), hopY=t=>.022*abs(sin((t-37)*6.6))*E(37,37.2,t)*(1-E(38.1,38.4,t));
@@ -43,8 +44,8 @@ function tree({R,h,lv}){
     fx:{m:[[4.0,'flower',null,3],[9.45,'star'],[16.3,'flower',null,3],[23.75,'laugh'],[34.1,'exclaim',[]],[37.1,'flower',null,3]],a:[[4.08,'flower',null,3],[11.05,'star'],[16.38,'flower',null,3],[23.82,'laugh'],[34.18,'exclaim',[]],[37.18,'flower',null,3]]},
     look:{m:[[0,'mate'],[1.2,()=>HH().V(b[0],.05,b[1])],[3.0,'mate'],[6.6,t=>orn(0,t)],[9.8,t=>orn(1,t)],[11.3,'mate'],[14.0,()=>HH().V(b[0],.05,b[1])],[15.4,'mate'],[18.7,t=>orn(3,t)],[23.8,'mate'],[29.0,()=>HH().V(SW[0],.05,SW[1])],[30.4,t=>HH().V(0,ringY(min(8,max(0,(t-30.2)/.44))),R*.5)],[35.0,'mate'],[36.0,()=>HH().V(0,hy+h*.7,0)],[37.0,'mate'],[38.4,'cam']],
           a:[[0,'mate'],[1.4,()=>HH().V(b[0],.05,b[1])],[3.2,()=>HH().palms('a')],[4.0,'mate'],[7.0,t=>orn(0,t)],[8.3,t=>orn(1,t)],[11.3,'mate'],[14.0,()=>HH().V(b[0],.05,b[1])],[15.4,'mate'],[18.7,t=>orn(2,t)],[23.8,'mate'],[29.0,()=>HH().V(SW[0],.05,SW[1])],[30.4,t=>HH().V(0,ringY(min(8,max(0,(t-30.2)/.44))),R*.5)],[35.1,'mate'],[36.1,()=>HH().V(0,hy+h*.7,0)],[37.0,'mate'],[38.4,'cam']]},
-    hands:{m:[0,1].map(i=>[[1.2,1.8,box('m',i)],[2.3,3.0,HOLD('m',i)],[6.9,7.5,magic('m',i)],[9.2,9.8,null],[14.0,14.6,box('m',i)],[15.1,15.8,HOLD('m',i)],[18.9,19.5,magic('m',i)],[23.4,24.0,null],...(i?[]:[[28.5,29.0,press('m')],[30.1,30.6,null],[35.9,36.5,hug],[38.4,39.0,null]])]),
-           a:[0,1].map(i=>[[1.3,1.9,box('a',i)],[2.3,3.0,HOLD('a',i)],[8.5,9.1,magic('a',i)],[10.8,11.4,null],[14.1,14.7,box('a',i)],[15.1,15.8,HOLD('a',i)],[18.9,19.5,magic('a',i)],[23.4,24.0,null],...(i?[[28.5,29.0,press('a')],[30.1,30.6,null],[35.9,36.5,hug],[38.4,39.0,null]]:[])])},
+    hands:{m:[0,1].map(i=>[[1.2,1.8,box('m',i)],[2.3,3.0,HOLD('m',i)],[6.9,7.5,magic('m',i)],[9.2,9.8,null],[14.0,14.6,box('m',i)],[15.1,15.8,HOLD('m',i,1)],[18.9,19.5,magic('m',i)],[23.4,24.0,null],...(i?[]:[[28.5,29.0,press('m')],[30.1,30.6,null],[35.9,36.5,hug],[38.4,39.0,null]])]),
+           a:[0,1].map(i=>[[1.3,1.9,box('a',i)],[2.3,3.0,HOLD('a',i)],[8.5,9.1,magic('a',i)],[10.8,11.4,null],[14.1,14.7,box('a',i)],[15.1,15.8,HOLD('a',i,1)],[18.9,19.5,magic('a',i)],[23.4,24.0,null],...(i?[[28.5,29.0,press('a')],[30.1,30.6,null],[35.9,36.5,hug],[38.4,39.0,null]]:[])])},
     build(S,H,K){ const {group,oval,box:bx,cyl,put,THREE}=K, P={R:[]};
       { const rc=new THREE.Raycaster(); [b,SW].forEach((q,i)=>{ rc.set(S.localToWorld(H.V(q[0],.25,q[1])),H.V(0,-1,0)); rc.far=.3; const c=[]; H.lot.traverse(o=>{ if(o.name==='市政廳積雪') c.push(o); }); const g=rc.intersectObjects(c,false)[0]; gy[i]=g?max(0,.25-g.distance):0; }); }   // 有積雪的地方，箱子和開關放在雪上面
       P.box=group(S,b[0],gy[0],b[1]); P.box.rotation.y=O; bx(P.box,0xb52b33,0,.006,0,.17,.012,.115); for(const z of [-1,1]) bx(P.box,0xc8353c,0,.034,z*.0545,.17,.056,.007); for(const x of [-1,1]) bx(P.box,0xc8353c,x*.0815,.034,0,.007,.056,.109); for(const z of [-1,1]) bx(P.box,0xf4c24f,0,.034,z*.0585,.022,.057,.002);
