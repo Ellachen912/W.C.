@@ -1,6 +1,6 @@
 import { deerSites, sleighDepthOffset, teaSite, HOUSE_BACK } from './xmas-layout.js?v=back1218';
 import * as T from 'three'
-import create from './xmas_villa.js?v=sleep1222'
+import create from './xmas_villa.js?v=xm1223'
 import { bakeLot } from './perf.js?v=batch1'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -79,7 +79,8 @@ for(let j of [-1,1]){
 }
 for(let i=-4;i<=4;i++){let w=lv==5?2.78:2.38;ball(g,0xf9fbff,i*w/9,lv>=3?2.236:1.34,.015,.21,.063+.015*Math.cos(i),.121)}
 for(let j=0;j<3;j++)ball(parts.cup,white,.016*Math.cos(2*j),.053,.013*Math.sin(2*j),.009)
-for(let j of [-1,1])bow(tea,j*.64,.36,-.065,.49)
+/* 12-23 家長：椅背的蝴蝶結穿過椅背、碰到人 → 轉 90 度，貼在椅背外側 */
+for(let j of [-1,1]){const b=new T.Group();b.position.set(j*.668,.36,-.102);b.rotation.y=Math.PI-j*1.34;tea.add(b);bow(b,0,0,0,.49)}
 let roofY=lv>=3?2.16:1.26
 for(let i=-1;i<=1;i++)ball(g,white,i*.3,roofY+.555,-.9,.27,.042,.084)
 
@@ -92,7 +93,7 @@ for(let side of [-1,1]){
   if(hinges.length===2){g.updateMatrixWorld(true);wreath.forEach((h,k)=>{hinges[k].attach(h);h.traverse(o=>{o.userData.moving=true;o.userData.noRay=true})})}}
  await ready
  // Each batch stays in its own local space and keeps its click target.
- const teaProps=[parts.cup,parts.bite,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];
+ const teaProps=[parts.cup,parts.cup2,parts.bite,parts.ginger2,...parts.sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])];
  const swingProps=[parts.hanger,...parts.sideRails];
  for(const [group,known] of [[tea,teaProps],[swing,swingProps],[seat,[parts.handles]],[sle,[]],...animals.flatMap(animal=>[[animal,[animal.neck]],[animal.neck,[]]])]){
    if(group.visible)bakeLot(group,{known});
@@ -104,9 +105,11 @@ for(let side of [-1,1]){
    part.userData.gardenAction=name
    part.userData.moving=true
  }
- for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.cup])part.userData.moving=true
+ for(const part of [parts.player.obj,parts.girl.obj,parts.bite,parts.ginger2,parts.cup,parts.cup2])part.userData.moving=true
  parts.hanger.name='yardSwingHanger'; parts.hanger.userData.seatTop=seat.position.y+.061;   /* 12-20：椅墊頂面在 hanger 裡的高度（visit.js 用） */
  let elapsed=0, swingWeight=0, swingIdle=1;
+ /* 12-22 聖誕動作 40 秒版（vip_xmas_yard.js）：餵紅蘿蔔時由動作決定麋鹿低頭多少；下午茶拿的就是桌上本來的杯子和薑餅人 */
+ api.deer=i=>animals[i]; api.deerHold=[null,null]; api.teaMugs=()=>[parts.cup,parts.cup2]; api.teaGinger=()=>[parts.ginger2,parts.bite];
  api.petTarget=i=>animals[i]?.neck.localToWorld(v(-.044,.08,.178));
  api.tick=(dt,walkers)=>{
    const present=action=>walkers?.some(({vis})=>vis?.phase==='stay'&&vis.g===g.parent&&vis.G.gardenAction===action&&!vis.standing);
@@ -120,6 +123,7 @@ for(let side of [-1,1]){
    balloon.position.y=3.15+.04*Math.sin(elapsed);
    animals.forEach((animal,i)=>{
      animal.rotation.y=animal.userData.yaw+(petting?.05:.135)*Math.sin(1.5*elapsed+i*3);
+     const hold=api.deerHold[i]; if(hold){ animal.rotation.y=animal.userData.yaw; animal.neck.rotation.set(hold.x,hold.y||0,0); return; } animal.neck.rotation.y=0;
      animal.neck.rotation.x=petting?.49+.097*Math.sin(elapsed*2.1+i*2):.048*Math.sin(elapsed*1.6+i*3);
    });
    updates.forEach(f=>f(elapsed,dt));

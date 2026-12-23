@@ -243,22 +243,22 @@ body:has(.tree) .pan{display:none}
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=vipPanel1",
-    "./visit.js?v=roadYield1220": "./visit.js?v=sleep1222",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=mergedDuet6",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=pitchMitt2",
+    "./life.js?v=chat1220": "./life.js?v=xm1223",
+    "./visit.js?v=roadYield1220": "./visit.js?v=xm1223",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=xm1223",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=xm1223",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=sym1223",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=mergedDuet6",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=sym1223",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=xm1223",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=sym1223",
-    "./vip_expressions.js": "./vip_expressions.js?v=sym1223",
+    "./vip_expressions.js": "./vip_expressions.js?v=xm1223",
     "./vip_emotion.js": "./vip_emotion.js?v=sym1223",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
     "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=sym1223",
     "./people_vip.js?v=pair25": "./people_vip.js?v=sym1223",
-    "./vip_common.js?v=run1": "./vip_common.js?v=sym1223"
+    "./vip_common.js?v=run1": "./vip_common.js?v=xm1223"
   }
 }
 </script>
@@ -342,7 +342,7 @@ import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=orbit1222';
-import './festival_xmas.js?v=flower3d';
+import './festival_xmas.js?v=xm1223';
 import { initSleighFlight } from './sleigh_fly.js?v=18';
 import './festival_cny.js?v=s19';
 import { christmasLights } from './christmas_lights.js?v=19';
@@ -731,7 +731,7 @@ function renderCity(){
         g.add(island);g.userData.yard=api;
         const dog=!!window.__wcMayorDog;
         L.anims.push((_,dt)=>api.tick?.(Math.min(dt,.08),window.__life?.()?.walkers));
-        g.userData.springReady=import('./xmas_yard.js?v=sleep1222').then(({garden})=>
+        g.userData.springReady=import('./xmas_yard.js?v=xm1223').then(({garden})=>
           garden(island,rec.lv,dog,api)
         ).catch(err=>{
           console.error('聖誕庭院',err);
