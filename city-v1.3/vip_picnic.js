@@ -81,19 +81,25 @@ for(let i=0;i<3;i++)oval(wing,0x529dce,.061*s,0,-.02+i*.015,.03,.006,.009)
 oval(bird,0xe99838,s*.012,.012,0,.003,.013,.003);oval(bird,0xe99838,s*.012,.003,.003,.004,.003,.012)}
 bird.scale.setScalar(.92)
 const berry=bowl.children[7]
+/* 小鳥（家長 12-23 19:58 同意的新分鏡；t＝整個野餐的秒數）：47 飛進來、停在墊子邊邊 → 左右看、看兩人 → 51 一跳一跳跳到草莓旁 → 啄三口 → 57 飛走 */
+const EDGE=[-.335,.462], BERRY=[.105,.429], HOPS=[51.1,51.95,52.8];
 function visitor(t){
- const F=(a,b)=>ease(a,b,t),land=F(33.6,35.55),out=F(39.4,41.87),air=1-land+out
+ const F=(a,b)=>ease(a,b,t),land=F(47.0,48.95),out=F(57.1,59.57),air=1-land+out
  const peck=a=>F(a,a+.28)-F(a+.34,a+.68)
- const bite=peck(35.91)+peck(36.84)+peck(37.72)
- bird.visible=t>=33.6&&t<41.87
- bird.position.set(.105-.99*(1-land)+1.03*out,.077+.424*air+.065*sin(PI*air),.429+.18*air)
- bird.rotation.y=1.62+.49*F(35,35.8)-1.56*F(38.72,39.51)
- chest.rotation.x=.43*bite-.16*air
- head.rotation.x=.32*bite-.14*F(38.35,38.78)
- head.rotation.z=.23*(F(38.36,38.66)-F(39,39.32))
- const flap=1-F(35.34,35.75)+F(39.13,39.6)
+ const bite=peck(53.95)+peck(54.75)+peck(55.55)
+ let u=0,up=0; for(const h of HOPS){ const k=Math.max(0,Math.min(1,(t-h)/.36)); u+=ease(0,1,k)/3; up=Math.max(up,4*k*(1-k)) }   // 三跳，跳起來才往前，落地停一下
+ const x=EDGE[0]+(BERRY[0]-EDGE[0])*u, z=EDGE[1]+(BERRY[1]-EDGE[1])*u
+ bird.visible=t>=47.0&&t<59.57
+ bird.position.set(x-.62*(1-land)+1.03*out,.077*(.42+.58*u)+.424*air+.065*sin(PI*air)+.062*up,z+.18*air)
+ bird.userData.gaze=x-.62*(1-land)+1.03*out+(F(51.1,53.2)-u)*(BERRY[0]-EDGE[0])   // 兩人看牠：順順地跟，不跟著一跳一頓
+ bird.rotation.y=1.62+1.25*(F(48.9,49.4)-F(50.5,51.0))+.49*F(53.2,53.75)-1.56*F(56.45,57.2)
+ chest.rotation.x=.43*bite-.16*air-.22*up
+ head.rotation.x=.32*bite-.14*F(56.1,56.5)-.16*(F(49.9,50.2)-F(50.6,50.9))
+ head.rotation.y=.75*(F(49.0,49.2)-F(49.45,49.65))-.75*(F(49.5,49.7)-F(49.9,50.1))
+ head.rotation.z=.23*(F(56.1,56.4)-F(56.75,57.05))+.20*(F(50.0,50.2)-F(50.5,50.8))
+ const flap=Math.max(1-F(48.74,49.15)+F(56.85,57.3),.45*up)
  wings.forEach((w,i)=>w.rotation.set(0,(i?1:-1)*1.48*(1-flap),(i?1:-1)*(-.17*(1-flap)+flap*sin(t*34)*.97),'YXZ'))
- berry.scale.setScalar(Math.max(0,1-.3*F(36.17,36.32)-.32*F(37.14,37.3)-.38*F(38,38.14)))
+ berry.scale.setScalar(Math.max(0,1-.3*F(54.2,54.36)-.32*F(55.02,55.18)-.38*F(55.82,55.96)))
 }
 const cookies=[biscuit(picnic),biscuit(picnic)]
 picnic.traverse(o=>{ o.userData.noMerge=1; o.userData.keep=1; });

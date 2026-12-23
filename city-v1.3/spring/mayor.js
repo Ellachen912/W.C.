@@ -1,7 +1,7 @@
 import {dogHome} from '../dog-home.js?v=sleep1222';
 import {DOG_BOWL, yardDogObstacles, createDogYield, createDogWalk} from '../dog-yield.js?v=dogWalk1220c';
 import {dogGames,playingDog,chaseTail,plantPaws} from '../dog-games.js';
-import { scopeStep } from '../vip_scope.js?v=g1';
+import { scopeStep } from '../vip_scope.js?v=g3';
 import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'

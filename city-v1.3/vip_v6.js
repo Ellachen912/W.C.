@@ -45,10 +45,10 @@ function flower(p,x,y,z,s,c){ const g=group(p,x,y,z);
 /* perf.js 不要把這些道具合併掉 */
 const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
 
-const PITCH_FACES=[[0,'normal'],[5.4,'smile'],[7.0,'normal'],[13.0,'smile'],[15.0,'normal'],[23.0,'smile'],[25.4,'normal'],[29.6,'smile'],[31.0,'normal'],[37.2,'singOpen'],[38.8,'laugh'],[40.4,'smile'],[44.4,'normal']];
+const PITCH_FACES=[[0,'normal'],[5.4,'smile'],[7.0,'normal'],[13.0,'smile'],[15.0,'normal'],[23.0,'smile'],[25.4,'normal'],[29.6,'smile'],[31.0,'normal'],[37.2,'singOpen'],[38.8,'laugh'],[40.4,'proudSmile']];
 const PITCH_FX=fxTables.pretendPitch=[[13.1,'flower',null,3],[23.1,'flower',null,3],[29.3,'idea',[]],[37.3,'exclaim',[]]];   // 41 起是得意星光（proudJoy 自己會出星星）
-const BAT_FACES=[[0,'normal'],[12.3,'singOpen'],[14.6,'laugh'],[16.2,'smile'],[20.6,'singOpen'],[22.0,'smile'],[25.8,'laugh'],[27.8,'smile'],[28.9,'proudSmile'],[31.6,'smile'],[35.5,'normal']];
-const BAT_FX=fxTables.batSwing=[[12.35,'exclaim',[]],[20.7,'flower',null,3],[25.9,'joystar',[]],[30.5,'star']];
+const BAT_FACES=[[0,'normal'],[12.3,'singOpen'],[13.9,'normal'],[15.75,'laugh'],[17.5,'smile'],[20.1,'singOpen'],[21.2,'smile'],[24.6,'laugh'],[25.8,'smile'],[27.15,'laugh'],[29.4,'smile'],[30.0,'proudSmile'],[35.0,'normal']];
+const BAT_FX=fxTables.batSwing=[[12.35,'exclaim',[]],[20.7,'flower',null,3],[27.3,'joystar',[]],[31.0,'star']]   /* 20.7 會改成真正踩到一壘的那一刻 */;
 /* ctx：{avery, body, head, legs, knees, ankles, rigs, dress, poseHand（V6 版手臂，三個動作專用）} */
 export function installV6(out,ctx){
   const {avery,body,head:h,legs,knees,ankles,rigs,dress,poseHand}=ctx;
@@ -189,40 +189,83 @@ export function installV6(out,ctx){
     sparks.position.copy(actual); bat.position.copy(actual).addScaledVector(axis,-.035*appear);
   }
 
-  /* 12-22 家長重做：第一棒揮空（小嚇一跳、笑）→ 重新握好、第二棒打中，看球飛很遠 → 球棒輕輕往旁邊一丟 → 假裝跑一小圈壘包 → 跳回本壘、得意 → 球棒跳一下不見。
-     丟棒之前照原本的揮棒；之後不用一串表情湊時間。跑的範圍只有前面 .52、左右 .3。 */
-  const TOSS=16.7, RUN0=17.7, RUN1=25.6, HOME=25.6;
-  const BASES=(()=>{ const c=new THREE.CatmullRomCurve3([[0,0],[-.15,.10],[-.30,.27],[-.24,.43],[-.04,.53],[.17,.43],[.25,.26],[.13,.08],[0,0]].map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=200; return c; })();
+  /* 12-23 20:02 家長：跑壘像空跑、缺少手放眼睛上看球、丟棒不像全壘打 → 重做後半段。
+     0～12 照舊（.7 秒跳一下，球棒和壘包出現）→ 12.35 打中、整個人定住 → 13～16 單手舉起球棒指著飛出去的球（手放眼睛上面碰不到），球在天上閃一下不見
+     → 16～17.6 單手把球棒往旁邊高高甩出去，轉兩圈落地 → 18～27 跑一圈真的壘包（一壘握拳、二壘飛機手、三壘揮手）→ 兩腳跳回本壘 → 得意 → 跳一下收走。
+     跑的範圍（真實大小）：左邊 .92 × 前後 .54，每個站點都量過沒有東西擋。逆時針跑，和真的棒球一樣。 */
+  const HIT=12.35, WATCH=13.05, TOSS=16.72, RUN0=17.95, RUN1=27.2, HOP2=34.2;
+  const SC=.56, EL={cx:-.46,cz:.03,rx:.46,rz:.26,a:-.12};
+  const lapAt=(()=>{ const N=240, P=[], D=[0]; for(let i=0;i<=N;i++){ const a=EL.a-2*PI*i/N; P.push([EL.rx*(cos(a)-cos(EL.a))/SC,EL.rz*(sin(a)-sin(EL.a))/SC,a]); if(i) D.push(D[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])); }
+    const f=d=>{ d=clampN(d,0,D[N]); let lo=0,hi=N; while(hi-lo>1){ const m=lo+hi>>1; D[m]<=d?lo=m:hi=m; } const u=(d-D[lo])/(D[hi]-D[lo]||1), a=P[lo][2]+(P[hi][2]-P[lo][2])*u; return {x:P[lo][0]+(P[hi][0]-P[lo][0])*u,z:P[lo][1]+(P[hi][1]-P[lo][1])*u,yaw:Math.atan2(EL.rx*sin(a),-EL.rz*cos(a))}; }; f.L=D[N]; f.base=[.25,.5,.75].map(k=>D[N*k]); return f; })();
+  const RAMP=.8, SPD=lapAt.L/(RUN1-RUN0-RAMP/2), runD=el=>{ const u=clampN(el-RUN0,0,RUN1-RUN0); return SPD*(u<RAMP?u*u/(2*RAMP):u-RAMP/2); }, runT=d=>RUN0+(d<SPD*RAMP/2?Math.sqrt(2*RAMP*d/SPD):d/SPD+RAMP/2);
+  const AT=lapAt.base.map(runT), CYCLE=.46;   // CYCLE＝跑兩步前進多少（和腿張開的大小一樣，腳才不會打滑、變成原地跑）
+  BAT_FX[1][0]=AT[0]-.05;
   function batTime(el){ if(el<9.32) return el; if(el<12.97) return 2.95+el-9.32; return 6.6; }
-  let loose=null, tossQ=null, tossP=null, snapB=null;
+  let loose=null, tossQ=null, tossP=null, snapB=null, field=null;
   const jointsB=()=>[body,h,...legs,...knees,...ankles,...rigs.flatMap(r=>[r.arm,r.palm,r.forearm,r.upper].filter(Boolean))];
-  function batting(el){ const F=(a,b,c,d)=>ease(a,b,el)-ease(c,d,el);
-    if(el<TOSS){ baseball(batTime(el)); inner.position.set(0,0,0); inner.rotation.y=0; if(loose) loose.visible=false;
-      const wag=F(9.7,9.95,10.3,10.6), far=F(12.6,13.4,16.2,16.7); if(wag>.001) bat.rotateZ(.10*sin(el*22)*wag);
-      if(far>.001){ h.rotation.x=lerpN(h.rotation.x,-.26,far); h.rotation.y=lerpN(h.rotation.y,-body.rotation.y+.62,far*.8); }   // 抬頭看球越飛越遠
-      const give=F(16.2,16.55,16.9,17); if(give>.001) body.rotation.x+=.10*give;
-      snapB=jointsB().map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]); tossQ=null; return; }
-    /* 球棒離手：往左邊輕輕拋、轉半圈、落地彈一下，躺在地上 */
+  function makeField(){ const g=group(out.obj), M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}), white=M(0xfffdf6), rim=M(0xc98d55);
+    const bag=new THREE.Shape(), r=.018, q=.062; bag.moveTo(-q+r,-q); bag.lineTo(q-r,-q); bag.quadraticCurveTo(q,-q,q,-q+r); bag.lineTo(q,q-r); bag.quadraticCurveTo(q,q,q-r,q); bag.lineTo(-q+r,q); bag.quadraticCurveTo(-q,q,-q,q-r); bag.lineTo(-q,-q+r); bag.quadraticCurveTo(-q,-q,-q+r,-q);
+    const home=new THREE.Shape(); [[-.075,.055],[.075,.055],[.075,-.015],[0,-.085],[-.075,-.015]].forEach(([x,y],i)=>home[i?'lineTo':'moveTo'](x,y));
+    const put=(sh,dep,x,z,ry)=>{ const o=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:3,curveSegments:6}),white); o.rotation.set(-PI/2,0,ry); o.position.set(x,.008,z); o.receiveShadow=true; const w=group(g); w.add(o); const e=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.004,bevelEnabled:true,bevelSize:.020,bevelThickness:.003,bevelSegments:2,curveSegments:6}),rim); e.rotation.copy(o.rotation); e.position.set(x,.003,z); e.receiveShadow=true; w.add(e); return w; };
+    const bags=[put(home,.006,0,0,0),...lapAt.base.map((d,i)=>{ const p=lapAt(d), out_=[-.16,-.17,.15][i], n=p.yaw+PI/2; return put(bag,.020,p.x-.02*sin(n),p.z-.02*cos(n),p.yaw+PI/4); })];
+    const dust=Array.from({length:9},()=>{ const d=group(g); d.m=M(0xe9dcc4,{transparent:true,opacity:.6,depthWrite:false}); d.b=[0,1,2].map(i=>{ const o=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),d.m); d.add(o); return o; }); return d; });
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.036,18,14),M(0xfffdf6,{emissive:0xfff6dd,emissiveIntensity:.25})); g.add(ball); const seam=new THREE.Mesh(new THREE.TorusGeometry(.0365,.0035,6,28),M(0xd8433c)); ball.add(seam);
+    const wink=group(g), wm=new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,depthWrite:false,side:THREE.DoubleSide}), st=new THREE.Shape(); for(let i=0;i<8;i++){ const a=i*PI/4, rr=i%2?.16:1; st[i?'lineTo':'moveTo'](rr*sin(a),rr*cos(a)); } wink.add(new THREE.Mesh(new THREE.ShapeGeometry(st),wm)); wink.m=wm;
+    keepAll(g); g.traverse(o=>{ o.userData.noRay=true; }); return {g,bags,dust,ball,wink}; }
+  /* 球：打中後往右上方越飛越遠、越來越小，15.75 秒在天上閃一下不見 */
+  const ballAt=el=>{ const u=clampN((el-HIT)/3.4,0,1), k=1-(1-u)**1.7; return V(.10+2.35*k,.46+2.75*k-.55*k*k,.32-.55*k); };
+  function fieldStep(el){ field??=makeField(); const {bags,dust,ball,wink,g}=field; g.visible=true; const on=ease(1.02,1.42,el)-ease(HOP2+.50,HOP2+.78,el);
+    bags.forEach((b,i)=>{ b.visible=on>.002; const hit=i?clampN((el-AT[i-1])/.3,0,1):clampN((el-RUN1)/.35,0,1), sq=hit>0&&hit<1?sin(PI*hit):0; b.scale.set(on*(1+.10*sq),Math.max(.001,on*(1-.35*sq)),on*(1+.10*sq)); });
+    const u=clampN((el-HIT)/3.4,0,1); ball.visible=el>HIT&&u<1; ball.position.copy(ballAt(el)); ball.scale.setScalar(1-.72*u); ball.rotation.set(el*14,el*3,0);
+    const w=(el-HIT-3.32)/.62; wink.visible=w>0&&w<1; if(wink.visible){ wink.position.copy(ballAt(99)); wink.scale.setScalar(.150*sin(PI*w)+.001); wink.rotation.z=1.1*w; wink.m.opacity=Math.min(1,3*(1-w)); }
+    /* 腳踩到的地方揚起一點灰塵；最後兩腳落地大一點 */
+    const n=Math.floor(runD(el)/(CYCLE/2)); dust.forEach((d,i)=>{ const land=i===8, k=n-i, d0=k*CYCLE/2, t0=land?RUN1+.02:runT(d0), a=(el-t0)/(land?.75:.55); d.visible=land?a>0&&a<1:k>0&&a>0&&a<1&&d0<lapAt.L-.40; if(!d.visible) return; const p=land?{x:0,z:0}:lapAt(d0), y=p.yaw||0, R=land?.050:.030;
+      d.position.set(p.x-.05*sin(y),0,p.z-.05*cos(y)); d.m.opacity=.62*(1-a)**1.3; d.b.forEach((o,q)=>{ const an=q*2.1+k*1.3, s=land?.17:.055; o.position.set(cos(an)*s*(.35+a),.022+.050*a+.012*q,sin(an)*s*(.35+a)); o.scale.setScalar(R*(.55+.75*a)*(1-.16*q)); }); }); }
+  /* 右手（rigs[0]）單手拿棒：下垂 → 往旁邊、往上一甩 */
+  const oneHand=el=>{ const down=V(.185,.285,.075), back=V(.150,.300,.130), top=V(.262,.560,.060), a=ease(16.05,16.38,el), b=ease(16.42,TOSS+.04,el); return down.lerp(V(.232,.535,.130),aimK(el)).lerp(back,a).lerp(top,b); }, aimK=el=>ease(13.25,13.85,el)-ease(15.75,16.15,el);
+  function batting(el){ const F=(a,b,c,d)=>ease(a,b,el)-ease(c,d,el); fieldStep(el);
+    const j0=clampN((el-.72)/.66,0,1);
+    if(el<WATCH){ baseball(batTime(el)); inner.position.set(0,j0>0&&j0<1?.52*j0*(1-j0):0,0); inner.rotation.y=0; if(loose) loose.visible=false;   // 開始跳一下，球棒、壘包出現
+      const wag=F(9.7,9.95,10.3,10.6); if(wag>.001) bat.rotateZ(.10*sin(el*22)*wag);
+      snapB=[...jointsB(),bat].map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]); tossQ=null; return; }
     if(!loose){ loose=bat.clone(true); keepAll(loose); out.obj.add(loose); }
-    if(!tossQ){ for(const [o,p,q,k] of snapB||[]){ o.position.copy(p); o.quaternion.copy(q); o.scale.copy(k); } bat.scale.setScalar(1); out.obj.updateMatrixWorld(true); const inv=out.obj.matrixWorld.clone().invert().multiply(bat.matrixWorld), sc=V(); tossP=V(); tossQ=new THREE.Quaternion(); inv.decompose(tossP,tossQ,sc); loose.scale.copy(sc); loose.userData.s=sc.x; }
-    const u=clampN((el-TOSS)/.80,0,1), v=clampN((el-TOSS-.80)/.28,0,1), lie=new THREE.Quaternion().setFromEuler(new THREE.Euler(PI/2,0,-1.05)), end=V(.30,.022,-.20), bye=ease(33.98,34.2,el);   // 12-23 家長：跳的是人不是道具：人跳起來的時候球棒不見
-    loose.visible=bye<.99; loose.position.copy(tossP).lerp(end,u); loose.position.y=tossP.y*(1-u)+end.y*u+.62*u*(1-u)*.55+.030*sin(PI*v)*(u>=1?1:0); loose.quaternion.copy(tossQ).slerp(lie,ease(0,1,u)); loose.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up,-2.2*PI*(1-u)*u*1.2)); loose.scale.setScalar(loose.userData.s*Math.max(.001,1-bye));
-    bat.visible=sparks.visible=false;
-    /* 跑一小圈：慢慢起步、踩過一壘二壘三壘、最後大步跳回本壘 */
-    const s=clampN((el-RUN0)/(RUN1-RUN0),0,1), k=.75*s+.25*s*s*(3-2*s), p=BASES.getPointAt(k), T=BASES.getTangentAt(clampN(k,.002,.998)), L=BASES.getLength(), run=F(RUN0-.05,RUN0+.55,RUN1-.55,RUN1-.05);
+    sparks.visible=false;
     body.rotation.set(0,0,0); body.position.set(0,0,0); h.rotation.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(pitchHips[i]); l.rotation.set(0,0,0); knees[i].rotation.set(0,0,0); ankles[i].rotation.set(0,0,0); });
-    let yaw=Math.atan2(T.x,T.z); if(yaw>.2) yaw-=2*PI; yaw=lerpN(0,yaw,ease(RUN0-.45,RUN0+.25,el)); yaw=lerpN(yaw,-2*PI,ease(RUN1-.75,RUN1-.05,el));
-    const j=clampN((el-(el>30?33.75:HOME))/.62,0,1), hop=j>0&&j<1?4*j*(1-j):0;
-    inner.position.set(p.x,.085*hop,p.z); inner.rotation.y=yaw;
-    if(run>.001) out.jogPose(2*PI*k*L/.21,run,.42);
-    if(hop>0) legs.forEach((l,i)=>{ l.rotation.x-=.35*hop; knees[i].rotation.x+=.65*hop; });
+    const d=runD(el), P=lapAt(d), run=ease(RUN0-.05,RUN0+.5,el)*(1-ease(RUN1-.50,RUN1-.36,el)), jH=clampN((el-(RUN1-.62))/.62,0,1), jE=clampN((el-HOP2-.32)/.66,0,1), hop=jH<1&&jH>0?4*jH*(1-jH):0, hopE=jE<1&&jE>0?4*jE*(1-jE):0;
+    /* 面向：看球（轉向右邊）→ 甩棒轉回前面 → 跑（切線方向）→ 本壘那一跳在空中轉回正面 */
+    let y=P.yaw; if(d<lapAt.L*.5&&y>.6) y-=2*PI; if(d>lapAt.L*.5&&y<-.6) y+=2*PI;
+    let yaw=.72*F(WATCH,WATCH+.8,16.0,16.55); yaw=lerpN(yaw,y,ease(RUN0-.45,RUN0+.55,el)); yaw=lerpN(yaw,2*PI,ease(RUN1-.58,RUN1-.02,el)); if(el>RUN1) yaw=0;
+    inner.position.set(P.x,.17*hop+.13*hopE,P.z); inner.rotation.y=yaw; if(el>=RUN1) inner.position.x=inner.position.z=0;
+    /* 轉身時腳踏步 */
+    const st=F(WATCH,WATCH+.15,WATCH+.7,WATCH+.85)+F(15.98,16.1,16.45,16.58)+F(RUN0-.42,RUN0-.3,RUN0-.05,RUN0+.1); if(st>.001) legs.forEach((l,i)=>{ const q=Math.max(0,sin(el*13+(i?PI:0)))*st; l.rotation.x-=.30*q; knees[i].rotation.x+=.60*q; ankles[i].rotation.x-=.30*q; });
+    if(run>.001){ const ph=2*PI*d/CYCLE, fly=Math.max(0,(-cos(2*ph)-.50)/.50); out.jogPose(ph,run,CYCLE); inner.position.y+=.040*fly*run; body.rotation.x+=.05*run; h.rotation.x-=.05*run; }
+    if(hop>0||hopE>0) legs.forEach((l,i)=>{ const q=hop+.7*hopE; l.rotation.x-=.42*q; knees[i].rotation.x+=.78*q; });
+    const sink=F(RUN1-.02,RUN1+.10,RUN1+.14,RUN1+.42); if(sink>.001){ const b=.55*sink; body.position.y-=.203*(1-cos(b)); legs.forEach((l,i)=>{ l.rotation.x-=b; knees[i].rotation.x+=2*b; ankles[i].rotation.x-=b; }); }
+    /* 看球：手放眼睛上面試過三個位置，頭大手短碰不到 → 單手舉起球棒，一直指著飛出去的球，另一手叉腰，抬頭跟著球 */
+    const shade=F(13.25,13.85,15.85,16.25), hold=ease(WATCH,WATCH+.45,el)*(1-ease(17.35,17.85,el)); body.rotation.x-=.07*F(13.4,14.0,15.8,16.3);
+    if(shade>.001) poseHand(rigs[1],V(-.172,.300,.045),shade,true,V(-1.2,-.10,-.75));   // 另一手叉腰
+    if(hold>.001) poseHand(rigs[0],oneHand(el),hold,true);
+    out.obj.updateMatrixWorld(true);
+    const eyeW=F(13.3,13.9,16.0,16.5); if(eyeW>.001){ look(out.obj.localToWorld(ballAt(Math.min(el,HIT+3.4))),eyeW*.9,.9,.3); }
+    const eyeB=F(TOSS+.05,TOSS+.25,17.4,17.8); if(eyeB>.001&&tossQ) look(loose.getWorldPosition(V()),eyeB*.55,.8,.3);
+    /* 球棒：手上 → 離手往上翻兩圈 → 落在右邊、彈一下、躺平 */
+    if(el<TOSS){ tossQ=null; loose.visible=false; bat.visible=true; bat.scale.setScalar(1); const p=body.worldToLocal(rigs[0].palm.getWorldPosition(V())), a=ease(16.05,16.38,el), b=ease(16.42,TOSS+.04,el), ax=V(.34,-.90,.30).normalize().lerp(body.worldToLocal(out.obj.localToWorld(ballAt(el))).sub(p).normalize(),aimK(el)).lerp(V(.10,-.75,.75),a).lerp(V(.80,.55,.12),b).normalize(), q=new THREE.Quaternion().setFromUnitVectors(up,ax); bat.quaternion.copy(q); bat.position.copy(p).addScaledVector(ax,-.030);
+      const k=ease(WATCH,WATCH+.45,el), s=snapB?.at(-1); if(k<1&&s){ bat.position.lerpVectors(s[1],bat.position.clone(),k); bat.quaternion.copy(s[2].clone().slerp(q,k)); } }
+    else { bat.visible=false; if(!tossQ){ const p=V(.262+.02,.560,.060); tossP=p; tossQ=new THREE.Quaternion().setFromUnitVectors(up,V(.80,.55,.12).normalize()); loose.userData.s=1; }
+      const T=1.12, u=clampN((el-TOSS)/T,0,1), v=clampN((el-TOSS-T)/.34,0,1), end=V(.42,.026,-.32), bye=ease(HOP2+.50,HOP2+.78,el), lie=new THREE.Quaternion().setFromEuler(new THREE.Euler(PI/2,0,-1.05));
+      loose.visible=bye<.99; loose.position.lerpVectors(tossP,end,u); loose.position.y=tossP.y+(end.y-tossP.y)*u+4*.62*u*(1-u)+.075*sin(PI*v);
+      const spin=new THREE.Quaternion().setFromAxisAngle(V(.15,0,1).normalize(),-4*PI*u); loose.quaternion.copy(tossQ.clone().slerp(lie,ease(.55,1,u))).premultiply(spin); loose.rotateZ(.22*sin(PI*v)); loose.scale.setScalar(Math.max(.001,1-bye)); }
+    /* 一壘：外側的手握拳往上舉；二壘：兩手張開像飛機、身體往彎道裡傾；三壘：對大家揮手 */
+    const g1=F(AT[0]-.25,AT[0]+.05,AT[0]+.75,AT[0]+1.1), g2=F(AT[1]-.45,AT[1],AT[1]+1.0,AT[1]+1.4), g3=F(AT[2]-.25,AT[2]+.10,AT[2]+1.0,AT[2]+1.35), grab=(r,p,k,pole)=>{ if(k>.001) out.easeHand?out.easeHand(rigs[r],p,k,pole):poseHand(rigs[r],p,k,true,pole); };
+    grab(0,V(.225,.600+.030*sin((el-AT[0])*PI*4),.075),g1); for(const r of [0,1]) grab(r,V((r?-1:1)*.300,.425-(r?-1:1)*.035,.010),g2); body.rotation.z+=.10*g2; h.rotation.z-=.05*g2;
+    grab(1,V(-.235+.040*sin((el-AT[2])*PI*4.4),.600,.080),g3); h.rotation.y-=.75*g3;
     /* 回到本壘：雙手握拳往下拉兩下 → 手叉腰、得意 */
-    const cheer=F(25.55,26.0,28.0,28.45), up_=1-ease(25.95,26.35,el), pump=Math.max(0,sin((el-26.4)*PI*2*1.05))*cheer, hips_=F(28.5,29.0,33.0,33.5);
-    if(cheer>.001){ for(const i of [0,1]) { const g=V((i?-1:1)*(.150+.10*up_),.505-.075*pump,.150-.05*up_-.02*pump); cheer<1&&out.easeHand?out.easeHand(rigs[i],g,cheer):poseHand(rigs[i],g,cheer,true); } body.position.y-=.012*pump; legs.forEach((l,i)=>{ l.rotation.x-=.20*pump; knees[i].rotation.x+=.40*pump; ankles[i].rotation.x-=.20*pump; }); }
-    if(hips_>.001) for(const i of [0,1]) poseHand(rigs[i],V((i?-1:1)*.172,.300,.045),hips_,true,V((i?-1:1)*1.2,-.10,-.75));
-    h.rotation.x-=.10*hips_; h.rotation.y+=.42*F(33.0,33.4,34.2,34.7); h.rotation.x+=.16*F(33.0,33.4,34.2,34.7);
-    /* 從揮完的姿勢慢慢接過來 */
-    const w=ease(TOSS,TOSS+.75,el); if(w<1&&snapB) for(const [o,p0,q0,k0] of snapB){ o.position.lerpVectors(p0,o.position.clone(),w); o.quaternion.copy(q0.clone().slerp(o.quaternion.clone(),w)); o.scale.lerpVectors(k0,o.scale.clone(),w); }
+    const cheer=F(RUN1-.45,RUN1,29.1,29.6), up_=1-ease(RUN1+.10,RUN1+.45,el), pump=Math.max(0,sin((el-RUN1-.45)*PI*2*1.05))*cheer*ease(RUN1+.3,RUN1+.5,el), hips_=F(29.6,30.1,33.3,33.9);
+    if(cheer>.001){ for(const i of [0,1]) grab(i,V((i?-1:1)*(.150+.10*up_),.505+.05*up_-.075*pump,.150-.05*up_-.02*pump),cheer); body.position.y-=.012*pump; legs.forEach((l,i)=>{ l.rotation.x-=.20*pump; knees[i].rotation.x+=.40*pump; ankles[i].rotation.x-=.20*pump; }); }
+    if(hips_>.001) for(const i of [0,1]) grab(i,V((i?-1:1)*.172,.300,.045),hips_,V((i?-1:1)*1.2,-.10,-.75));
+    h.rotation.x-=.10*hips_;
+    /* 從揮完定住的姿勢慢慢接過來 */
+    const w=ease(WATCH,WATCH+.55,el); if(w<1&&snapB) for(const [o,p0,q0,k0] of snapB){ if(o===bat) continue; o.position.lerpVectors(p0,o.position.clone(),w); o.quaternion.copy(q0.clone().slerp(o.quaternion.clone(),w)); o.scale.lerpVectors(k0,o.scale.clone(),w); }
   }
   out.batTime=batTime;
 
@@ -310,7 +353,7 @@ export function installV6(out,ctx){
       .lerp(V(-.163,.405,.178),tuck);
     const gloveRig=rigs[1];
     gloveRig.arm.rotation.z-=.23*(1-w)*F(12.8,14.1,44.0,44.6);
-    poseHand(gloveRig,gloveHand,w,true,V(-1,-.65,0));
+    poseHand(gloveRig,gloveHand,w,true,V(-1,-.65,0)); softPalm(gloveRig,w);
     // 先由前臂決定腕口方向，再讓球袋在合手時朝向左掌。
     const axis=gloveRig.palm.position.clone().sub(gloveRig.forearm.position)
       .applyQuaternion(gloveRig.arm.quaternion).normalize();
@@ -319,7 +362,7 @@ export function installV6(out,ctx){
     const across=fingers.clone().cross(back).normalize();
     back.crossVectors(across,fingers);
     mitt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(across,fingers,back));
-    if(!gloveRig.forearm.visible)mitt.quaternion.premultiply(gloveRig.arm.quaternion.clone().invert());
+    mitt.quaternion.premultiply(gloveRig.arm.quaternion.clone().multiply(gloveRig.palm.quaternion).invert());   // 手套方向不受手掌影響，不會一格跳掉
     // 左手抽出、下繞、抬肘。右腳落地，髖先轉、肩再轉，手從肩上越過。
     const path=[
       [0,-.19,.29,.045],[1.15,-.115,.392,.152],[1.88,-.026,.45,.157],
@@ -335,12 +378,14 @@ export function installV6(out,ctx){
       const slope=(l,m,r)=>(m[i]-l[i])*(r[i]-m[i])>0?(r[i]-l[i])/(r[0]-l[0]):0;
       return a[i]+(b[i]-a[i])*u*u*(3-2*u)+span*u*(1-u)*((1-u)*slope(prev,a,b)-u*slope(a,b,next));
     });
-    poseHand(rigs[0],V(-xyz[0],xyz[1],xyz[2]),pulse(.28,1.18,12.9,14.8),true,V(1,-.72+1.05*open,-.4*open));
+    const wr=pulse(.28,1.18,12.9,14.8); poseHand(rigs[0],V(-xyz[0],xyz[1],xyz[2]),wr,true,V(1,-.72+1.05*open,-.4*open)); softPalm(rigs[0],wr);
     /* 最後一球投完：抬頭看球飛遠，握拳用力拉一下 */
     const watch=F(37.0,37.8,40.3,41.0), fist=F(38.7,39.1,40.4,40.9), pull=ease(39.2,39.42,el);
     if(watch>.001){ h.rotation.x=lerpN(h.rotation.x,-.20+.10*pull,watch); h.rotation.y=lerpN(h.rotation.y,.22,watch); }
-    if(fist>.001) poseHand(rigs[0],V(.15,.505-.085*pull,.165-.02*pull),fist,true);
+    if(fist>.001){ const R=rigs[0], w0=R.arm.quaternion.clone().multiply(R.palm.quaternion), T=V(.15,.505-.085*pull,.165-.02*pull); if(R.forearm.visible&&out.easeHand) out.easeHand(R,T,fist); else poseHand(R,T,fist,true); R.palm.quaternion.copy(R.arm.quaternion).invert().multiply(w0.slerp(new THREE.Quaternion(),ease(0,.8,fist))); }
   }
+  /* 12-23 20:15 家長：會閃。手剛開始舉、快放下的那一格，手掌會一下子轉 20 度（垂手時順著手臂、舉手時朝身體前面）→ 慢慢轉過去 */
+  function softPalm(r,k){ if(!r.forearm.visible||k>=.45) return; const q=r.palm.quaternion.clone(); r.palm.quaternion.identity().slerp(q,ease(0,.45,k)); }
   const lerpN=(a,b,k)=>a+(b-a)*k;
   out.pitchTime=pitchTime;
 
@@ -512,7 +557,7 @@ export function installV6(out,ctx){
     if(hula){ changeClothes(false); if(cur==='hula')inner.rotation.y=0; }
     if(bat) bat.visible=sparks.visible=false;
     if(loose) loose.visible=false;
-    if(cur==='batSwing'){ inner.position.set(0,0,0); inner.rotation.y=0; body.rotation.set(0,0,0); body.position.set(0,0,0); snapB=tossQ=null; }
+    if(cur==='batSwing'){ inner.position.set(0,0,0); inner.rotation.y=0; body.rotation.set(0,0,0); body.position.set(0,0,0); snapB=tossQ=null; if(field) field.g.visible=false; if(loose) loose.visible=false; }
     if(bird) bird.visible=hand.visible=false;
     if(bag){ bag.visible=false; pour.forEach(g=>g.visible=false); inner.position.set(0,0,0); inner.rotation.y=0; body.rotation.set(0,0,0); legs.forEach(l=>l.rotation.x=0); }
     lastBird=null;
@@ -527,7 +572,7 @@ export function installV6(out,ctx){
     el=Math.min(HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
     const H=HOP[act]?hopMap(act,el):null, q=H?H.t:el, sh=hopShape(H?.u); if(H) Object.assign(hopS,H,{y:sh.air*.103});
     const jump=held=>{ if(!H||H.u==null) return; inner.position.y+=sh.air*.103; body.position.y-=.203*(1-cos(sh.bend)); legs.forEach((l,i)=>{ l.rotation.x-=sh.bend; knees[i].rotation.x+=2*sh.bend; ankles[i].rotation.x-=sh.bend; });
-      if(!held) for(const i of [0,1]) poseHand(rigs[i],V(i?-.28:.28,.49,.05),sh.air,true); };   // 手上抱著東西時手不張開
+      if(!held) for(const i of [0,1]) { poseHand(rigs[i],V(i?-.28:.28,.49,.05),sh.air,true); if(act==='pretendPitch') softPalm(rigs[i],sh.air); } };   // 手上抱著東西時手不張開
     if(H) inner.position.y=0;
     if(act==='blocks'){
       base(dt,{...st,act:undefined,face:H.u!=null?'smile':blocksFace(q)});
@@ -551,7 +596,7 @@ export function installV6(out,ctx){
     }
     if(act==='pretendPitch'){
       const proud=q>=41&&q<44;
-      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:H.u!=null?'smile':faceAt(PITCH_FACES,q)});
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:H.u!=null?(el<5?'normal':'proudSmile'):faceAt(PITCH_FACES,q)});
       pretendPitch(q); jump(); playFx(out,PITCH_FX,q);
       return;
     }

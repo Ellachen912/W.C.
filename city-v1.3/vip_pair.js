@@ -16,15 +16,17 @@ import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
 import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=g2';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
 import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=g2';   // 12-23 噴泉許願：噴泉把願望變出來
 import { hopMap, hopSeconds } from './vip_hop.js?v=g1';   // 12-23 道具出現、收走時人跳一下
-import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
+import { makePicnic } from './vip_picnic.js?v=g3';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
 const BENCH_READ=11.52, BENCH_STRETCH=3.2, BENCH_EAT=(SNACK_END-2.2)/1.25; // 只增加聊天空檔，吃喝速度不變
 const PICNIC_GAP=4.5, PICNIC_EXTRA=3*PICNIC_GAP; // 增加三段聊天時間，保留原本吃喝、小鳥及收尾速度
-const JUP_END=43.4;   // 12-22 木星旅行：22 秒以後照家長同意的新分鏡重做（實際秒數）
+const PICNIC_LATE=PICNIC_EXTRA+4.3;   // 12-23 小鳥先停在旁邊、再跳過去：後面整段晚 4.3 秒
+const JUP_END=34.8;   // 12-23 19:57 家長：拿掉「木星帶著兩人繞一圈」（原本 43.4 秒）
+//   // 12-22 木星旅行：22 秒以後照家長同意的新分鏡重做（實際秒數）
 const RAW_DUR={bubbleDuo:40,bubbles:hopSeconds('bubbles'),benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:WISH_SEC,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:JUP_END*1.5,paintPlaza:PLAZA_SEC,plazaWalk:50,
-  singMayor:hopSeconds('singMayor'),singAvery:hopSeconds('singAvery'),paintPlanets:PLANET_SEC,picnic:46.5+PICNIC_EXTRA,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
+  singMayor:hopSeconds('singMayor'),singAvery:hopSeconds('singAvery'),paintPlanets:PLANET_SEC,picnic:46.5+PICNIC_LATE,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
    撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 16 秒、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.25 倍（26→20.8 秒，家長要畫畫稍微慢一點）；
@@ -428,7 +430,7 @@ function picnicSocial(t,j){
   const own=picnicTalk[j].find(([a,b])=>inSpan(t,a,b));
   const other=picnicTalk[1-j].find(([a,b])=>inSpan(t,a,b));
   const gaze=W(15.52,16.17,19.05,19.7)+W(28.75,29.4,32.07,32.72)+W(41.6,42.25,46.45,47.1);
-  const laughStart=(j?38.55:38.28)+PICNIC_EXTRA, laughEnd=(j?40.02:39.94)+PICNIC_EXTRA;
+  const laughStart=(j?38.55:38.28)+PICNIC_LATE, laughEnd=(j?40.02:39.94)+PICNIC_LATE;
   const happyStart=(j?32.85:32.72)+PICNIC_EXTRA, happyEnd=33.55+PICNIC_EXTRA;
   const laugh=inSpan(t,laughStart,laughEnd)||inSpan(t,happyStart,happyEnd);
   const laughing=window(laughStart,laughEnd)+window(happyStart,happyEnd);
@@ -439,7 +441,7 @@ function picnicSocial(t,j){
   if(laugh&&!busy)face='laugh';
   else if(own&&!busy)face=dialogue((j?3.22:.7)+(t-own[0])*.62,!!j,false).face;
   else if(busy)face=!sip&&sin(9.5*t+j)>.35?'sayA':'normal';   // 12-22 家長：嚼得太快 → 放慢
-  else if(other||yummyNod>0||inSpan(t,4.6,6.18)||inSpan(t,33.55+PICNIC_EXTRA,34.1+PICNIC_EXTRA)||inSpan(t,40+PICNIC_EXTRA,43.8+PICNIC_EXTRA)||inSpan(t,44.4+PICNIC_EXTRA,45.7+PICNIC_EXTRA))face='smile';
+  else if(other||yummyNod>0||inSpan(t,4.6,6.18)||inSpan(t,33.55+PICNIC_EXTRA,34.1+PICNIC_EXTRA)||inSpan(t,48.4,51)||inSpan(t,40+PICNIC_LATE,43.8+PICNIC_LATE)||inSpan(t,44.4+PICNIC_LATE,45.7+PICNIC_LATE))face='smile';
   return {face,talk,listen,gaze,laughing,yummyAge,yummyNod,birdLook:W(laughStart,laughStart+.65,laughEnd-.65,laughEnd)};
 }
 // 長凳：仍然交替喝、咬三次，錯開手到嘴的時間，空檔沿用聊天嘴形。
@@ -478,10 +480,8 @@ function jupiterFace(t,avery){
   return t>1.1?'normal':'smile';
 }
 /* 12-22 木星旅行 22 秒以後（實際秒數） */
-const JUP_FACE_M=[[0,'laugh'],[22.4,'smile'],[23.9,'laugh'],[25.2,'smile'],[26.05,'laugh'],[27.3,'smile'],[36.6,'normal'],[37.6,'smile'],[39.75,'laugh'],[41.6,'smile']];
-const JUP_FACE_A=[[0,'laugh'],[22.5,'smile'],[25.0,'laugh'],[26.4,'smile'],[28.6,'singOpen'],[30.2,'smile'],[37.05,'singOpen'],[38.4,'smile'],[39.75,'laugh'],[41.6,'smile']];
-const JUP_WALK=[[27.2,34.7,PI],[28.5,36.0,0]];   // [市長, Avery]：開始走、走完、起點角度
-const jupRamp=(s,a,b)=>{ const r=.6,T=b-a,u=Math.max(0,Math.min(T,s-a)),v=1/(T-r); return u<r?v*u*u/(2*r):u<T-r?v*(u-r/2):1-v*(T-u)**2/(2*r); };
+const JUP_FACE_M=[[0,'laugh'],[22.4,'smile'],[23.9,'laugh'],[25.2,'smile'],[26.05,'laugh'],[27.3,'smile'],[31.15,'laugh'],[33.0,'smile']];
+const JUP_FACE_A=[[0,'laugh'],[22.5,'smile'],[25.0,'laugh'],[26.4,'smile'],[28.5,'singOpen'],[29.7,'smile'],[31.15,'laugh'],[33.0,'smile']];
 const JUP_R=.27;
 function hopFace(t,avery){
   if((avery&&t>=12.52&&t<13.33)||(!avery&&t>=33.02&&t<34.5))return 'proudSmile';
@@ -626,30 +626,22 @@ function fly(t,origin,forward,M,palm){
 }
 
 /* 12-22 木星旅行後半（家長同意的分鏡）：22～27 木星慢慢降下來，市長、Avery 輪流伸手輕輕碰，木星輕輕彈開；
-   27～36 木星帶著兩人慢慢繞一圈，後面拖著星光；36～43 木星變小、停在 Avery 掌心，她交給市長，最後回到平常的軌道。 */
+   27～30 木星在兩人中間變小、落到 Avery 掌心；30～32 她交給市長；32～34 回到平常的軌道（12-23 19:57 家長拿掉繞圈）。 */
 function jupLate(t,M,A,{J,jup,par,look,hand,palm,world}){
   const S=PAIR_SPEED.jupiter, s=t/S, e=(a,b)=>ease(a,b,s), w=(a,b,c,d)=>e(a,b)-e(c,d), tau=2*PI;
   M.r.body.position.y=0;
-  /* 走路：腳步和走的距離對得上（不滑步） */
-  const near=e(36.1,37.0), at=[];
+  /* 12-23 19:57：不再繞圈，兩人站在原地面對面；Avery 交木星前往市長那邊走一小步 */
+  const near=e(27.5,28.4);
   for(const [j,p] of [M,A].entries()){
-    const [a,b,th0]=JUP_WALK[j], go=jupRamp(s,a,b), th=th0+tau*go, x0=j?.26:-.274, out_=e(a-.1,a+1)-e(b-1,b+.1);
-    const R=JUP_R, px=R*cos(th)+(x0-(j?R:-R))*(1-out_), pz=R*sin(th);
-    p.obj.position.set(px-(j?.075:0)*near,0,pz);
-    const y0=(j?-1:1)*(.25+.45*w(22.2,22.9,a-.3,a+.2)), y1=j?-tau*go:(-tau*go+PI);   // 市長先轉身再走
-    let yaw; if(j) yaw=y0*(1-e(a-.2,a+.5))+y1*e(a-.2,a+.5); else yaw=y0*(1-e(a-.45,a+.65))+y1*e(a-.45,a+.65);
-    const home=j?-tau-.55:-PI*2+.55; if(s>b-1.0) yaw+=(home-yaw)*(j?e(b-.7,b+.4):e(b-.9,b+.7));
-    p.obj.rotation.y=yaw;
-    const len=.203*p.s, step=2*len*sin(.40), dist=R*tau*go+(j?.075*near:0), ph=PI*dist/step;
-    const turn=j?w(b-.3,b,b+.3,b+.6)*.5:w(a-.5,a-.2,a+.3,a+.6)*.7+w(b-.4,b,b+.4,b+.8)*.7, wk=Math.max(w(a,a+.4,b-.45,b-.02),j?w(36.1,36.3,36.8,37.0):0);
-    p.r.legs.forEach((l,i)=>{ const q=ph+(i?PI:0), lift=Math.max(0,cos(q)), tq=s*9+(i?PI:0), tl=Math.max(0,sin(tq))*turn*(1-wk);
-      l.rotation.x=-.40*sin(q)*wk-.30*lift*wk-.38*tl; p.r.knees[i].rotation.x=.62*lift*wk+.76*tl; p.r.ankles[i].rotation.x=-.12*lift*wk-.38*tl;
-      p.r.rigs[i].arm.rotation.x+=.34*sin(q)*wk; });
-    p.r.body.position.y+=.010*Math.abs(cos(ph))*wk-.010*wk; at.push({wk,th});
+    p.obj.position.set((j?.26:-.274)-(j?.075:0)*near,0,0);
+    p.obj.rotation.y=(j?-1:1)*(.25+.45*e(22.2,22.9)-.15*e(32.4,33.4));
+    const len=.203*p.s, step=2*len*sin(.40), wk=j?w(27.5,27.7,28.2,28.4):0, ph=PI*.075*near/step;
+    p.r.legs.forEach((l,i)=>{ const q=ph+(i?PI:0), lift=Math.max(0,cos(q)); l.rotation.x=-.40*sin(q)*wk-.30*lift*wk; p.r.knees[i].rotation.x=.62*lift*wk; p.r.ankles[i].rotation.x=-.12*lift*wk; p.r.rigs[i].arm.rotation.x+=.34*sin(q)*wk; });
+    p.r.body.position.y+=.010*Math.abs(cos(ph))*wk-.010*wk;
   }
   /* 手：市長原本托著的手放下 → 輪流碰 → 最後手心傳手心 */
   hand(M,0,.198,.405,.173,1-e(22,23.0));
-  const give=e(38.2,39.0), upA=w(36.2,37.0,40.2,41.0), upM=w(38.1,38.9,41.0,41.9);
+  const give=e(29.6,30.4), upA=w(27.4,28.3,31.6,32.4), upM=w(29.5,30.3,32.4,33.3);
   if(upA>.001) hand(A,1,-.150-.045*give,.395+.03*give,.170-.01*give,upA);
   if(upM>.001) hand(M,0,.175,.385,.165,upM);
   M.apply(); A.apply(); par.updateWorldMatrix(true,false);
@@ -658,24 +650,22 @@ function jupLate(t,M,A,{J,jup,par,look,hand,palm,world}){
   const TM=V(-.055,.262,.165), TA=V(.082,.226,.135), S0=V(-.274,0,0).add(V(.198,.405,.173).multiplyScalar(.56)).add(V(.10,.22,.10));
   const from=jupLate.p33??=S0, mid=V(0,.40,.235);
   const hopTo=(a,b,u,h)=>a.clone().lerp(b,u).add(V(0,4*h*u*(1-u),0));
-  const ring=q=>{ const th=tau*jupRamp(q,...JUP_WALK[1].slice(0,2))+1.12+.45*(1-ease(28.2,30,q)); return V(.275*cos(th),.325+.018*sin(q*2.2)-.085*ease(34.0,35.1,q),.275*sin(th)); };
+  const HV=V(.010,.415,.215);   // 碰完以後浮在兩人中間，慢慢變小
   const pos=q=>{
     if(q<23.9) return from.clone().lerp(TM,ease(22,23.8,q));
     if(q<25.0) return hopTo(TM,TA,(q-23.9)/1.1,.115);
     if(q<26.1) return hopTo(TA,TM,(q-25.0)/1.1,.115);
-    if(q<27.5) return TM.clone().lerp(ring(q),ease(26.1,27.5,q)).add(V(0,.09*sin(PI*Math.min(1,(q-26.1)/1.4)),0));
-    if(q<35.7) return ring(q);
-    if(q<37.1) return ring(q).lerp(inA,ease(35.7,37.1,q)).add(V(0,-.02*sin(PI*ease(35.7,37.1,q)),0));
-    if(q<39.1) return inA.clone();
-    if(q<39.75) return hopTo(inA,inM,ease(39.1,39.75,q),.05);
-    if(q<41.0) return inM.clone();
-    return inM.clone().lerp(orbit(q),ease(41.0,42.9,q)).add(V(0,.05*sin(PI*ease(41.0,42.9,q)),0));
+    if(q<28.6) return TM.clone().lerp(HV,ease(26.1,27.2,q)).lerp(inA,ease(27.3,28.6,q));
+    if(q<30.5) return inA.clone();
+    if(q<31.15) return hopTo(inA,inM,ease(30.5,31.15,q),.05);
+    if(q<32.4) return inM.clone();
+    return inM.clone().lerp(orbit(q),ease(32.4,34.3,q)).add(V(0,.05*sin(PI*ease(32.4,34.3,q)),0));
   };
   const toPar=v=>par.worldToLocal(stage.localToWorld(v.clone()));
-  const pt=pos(s), circle=w(27.2,28.2,35.2,36.4), size=2.85-1.05*e(22,23.5)-.25*e(26.8,28.2)-.55*e(35.2,36.8);
+  const pt=pos(s), circle=0, size=2.85-1.05*e(22,23.5)-.80*e(26.8,28.5);
   const squash=[23.9,25.0,26.1].reduce((v,a)=>v+(s>=a-.10&&s<a+.22?sin(PI*(s-a+.10)/.32):0),0);
   jup.position.copy(toPar(pt)); jup.scale.setScalar(size*(1-.09*squash));
-  const glow=1-e(35.6,37);
+  const glow=1-e(27.2,28.6);
   jup.userData.ball.material.emissiveIntensity=.25+.95*glow+.35*squash+.24*(.5+.5*sin(t*2.1));
   /* 碰木星：手掌貼到球的邊緣，碰到就跟著輕輕推一下 */
   const RAD=.031*size;
@@ -683,22 +673,21 @@ function jupLate(t,M,A,{J,jup,par,look,hand,palm,world}){
   const w0=(a,b,c,d)=>ease(a,b,s)-ease(c,d,s);
   touch(M,1,23.9,TM); touch(A,-1,25.0,TA); touch(M,1,26.1,TM);
   /* 星光：繞圈時跟在木星後面拖成一長條，其他時候圍著木星 */
-  const show=1-e(41,42.6);
+  const show=1-e(32.4,34);
   props.jupiterFx.visible=show>.001;
   props.jstars.forEach((o,i)=>{ const phase=((t-17.65)*.32+i/24+2)%1, a=i*PI*(3-Math.sqrt(5))+t*.24, r=.022*size+.014+.045*phase;
     const cloud=pt.clone().add(V(r*cos(a),r*sin(a)*.85,.6*r*sin(a*2)));
-    const back=.16+(i+((s*2.4)%1))*.036, tail=pos(Math.max(27.0,s-back)).add(V(.020*sin(i*2.4+s),.026*sin(i*1.7+s*1.3)-.010*back,.020*cos(i*3.1)));
+    const back=.16+(i+((s*2.4)%1))*.036, tail=pt.clone().add(V(.020*sin(i*2.4+s),.026*sin(i*1.7+s*1.3)-.010*back,.020*cos(i*3.1)));
     o.position.copy(cloud).lerp(tail,circle); o.rotation.set(a,phase*PI,PI*.25);
     o.scale.setScalar(Math.max(.001,show*((1-circle)*sin(PI*phase)**2*.75*(.55+.45*glow)+circle*(1-back/1.06)*.95)*(i%3===0?1.3:.8))); });
   J.orbit.tick(2.1*t/S,t/S,(a,u)=>toPar(pos(s+(a-2.1*t/S)/2.1)).toArray());
   /* 眼神：看木星；兩個人玩開心時互看一下 */
-  const each=w(38.0,38.5,38.9,39.2)+w(39.9,40.4,41.1,41.6)+w(42.3,42.8,43.0,43.35);
-  const mh=world(M.r.head), ah=world(A.r.head), kM=(1-each)*(1-e(42.9,43.35))*(1-.0*circle);
+  const each=w(29.4,29.9,30.3,30.6)+w(31.3,31.8,32.5,33.0)+w(33.7,34.2,34.4,34.75);
+  const mh=world(M.r.head), ah=world(A.r.head), kM=(1-each)*(1-e(34.3,34.75));
   look(M,pt,kM,.24); look(A,pt,kM,.24);
-  for(const [j,p] of [M,A].entries()){ const m=at[j].wk; p.r.head.rotation.y=THREE.MathUtils.clamp(p.r.head.rotation.y,-1.25+.55*m,1.25-.55*m); }
   look(M,ah,each*.8,.2); look(A,mh,each*.8,.2);
   if(s>=26.15&&s<27.7) for(const p of [M,A]) p.out.reaction('flower',s-26.15,3);
-  if(s>=39.8&&s<42.4) for(const p of [M,A]) p.out.playReaction('joystar',s-39.8,[]);   // 12-23 家長同意：小花換成超開心，只出現星星，手和身體不動
+  if(s>=31.2&&s<33.8) for(const p of [M,A]) p.out.playReaction('joystar',s-31.2,[]);   // 12-23 家長同意：小花換成超開心，只出現星星，手和身體不動
 }
 
 /* 12-22 Avery 吹泡泡 40 秒版（家長同意的分鏡）：0～13 秒照原樣 → 15～23 吹一顆特別大的 → 23～31 飄到面前、伸手戳破 → 31～40 沾泡泡水、轉身揮出一整排 */
@@ -706,7 +695,7 @@ const BUBBLE_FACES=[[0,'smile'],[1.15,'normal'],[1.88,'blow'],[5.91,'smile'],[7.
 const BUBBLE_FX=fxTables.bubbles=[[12.3,'flower',null,3],[20.35,'exclaim',[0]],[27.0,'startle'],[29.0,'laugh'],[34.6,'rainbow']];   // 12-23 家長同意：大笑、彩虹
 const BIG={r0:.012,r1:.074,grow:[16.45,19.5],off:19.6,pop:27.0};
 function pose(mode,t,dt,M,A){
-  const D=[40,20,13,16,38,3,3,3.6,3,4,JUP_END*1.5,PLAZA_SEC,50,45,45,PLANET_SEC,46.5+PICNIC_EXTRA,16,40,WISH_SEC][mode];
+  const D=[40,20,13,16,38,3,3,3.6,3,4,JUP_END*1.5,PLAZA_SEC,50,45,45,PLANET_SEC,46.5+PICNIC_LATE,16,40,WISH_SEC][mode];
   const HP=mode===14?hopMap('singAvery',t):mode===0&&!M?hopMap('bubbles',t):null; if(HP) t=HP.t;   // 12-23 開始、結束人跳一下，道具才出現、收走
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
@@ -1118,7 +1107,7 @@ function pose(mode,t,dt,M,A){
   case 16:{   /* 12-19 草地野餐：草地音樂會 mode 5 原樣。跳起來鋪墊子、走到墊子上坐下、吃餅乾、吃三明治、舉杯喝飲料、小鳥飛來偷吃草莓、起身跳起收拾。
                  舞台座標＝測試頁座標（墊子在兩人起點前面 .68），需要比較大的空地。 */
     const PK=props.picnic, {mat,cups,sandwiches,dish,cookies}=PK;
-    PK.visitor(t-PICNIC_EXTRA); mat.scale.setScalar(W(.55,.98,44.94+PICNIC_EXTRA,45.36+PICNIC_EXTRA)); PK.g.updateMatrixWorld(true);
+    PK.visitor(t); mat.scale.setScalar(W(.55,.98,44.94+PICNIC_LATE,45.36+PICNIC_LATE)); PK.g.updateMatrixWorld(true);
     const toMat=v=>mat.worldToLocal(stage.localToWorld(v.clone())), toDish=v=>dish.worldToLocal(stage.localToWorld(v.clone()));
     const sitG=(p,s)=>{ const {body,legs,knees,ankles,dress}=p.r;
       if(dress){   // 12-22 Avery：真的坐到墊子上（腿放平、腳跟著地面滑出去），裙子用 vip_skirt.js 自然垂放，不再硬拉長
@@ -1136,12 +1125,12 @@ function pose(mode,t,dt,M,A){
       c.scale.setScalar(Math.max(.001,F(.36,.86))); c.rotation.z=-.45*lift;
       c.children.forEach((o,i)=>o.visible=u<1.96+i*2.2); };
     for(const [j,p] of [M,A].entries()){
-      const d=j?-1:1, s=W(4.52,6.18,42.35+PICNIC_EXTRA,44.23+PICNIC_EXTRA);
+      const d=j?-1:1, s=W(4.52,6.18,42.35+PICNIC_LATE,44.23+PICNIC_LATE);
       p.obj.rotation.y=d*.32*s;
       const go=E(1.2,4.75), stride=sin(go*6*PI);
       p.obj.position.set(-d*(.229-.032*go),.016*go+.014*Math.abs(stride),-.635+.657*go);
       p.r.legs.forEach((l,i)=>{ l.rotation.x=(i?-1:1)*stride*.44; p.r.rigs[i].arm.rotation.x=(i?1:-1)*stride*.34; });
-      if(t<1.4||t>=44.4+PICNIC_EXTRA) jump(p,t<1.4?0:44.4+PICNIC_EXTRA);
+      if(t<1.4||t>=44.4+PICNIC_LATE) jump(p,t<1.4?0:44.4+PICNIC_LATE);
       if(s>0) sitG(p,s);
       const u=t-PICNIC_GAP-j*.55, F=(a,b)=>ease(a,b,u), L=(a,b,c,e)=>F(a,b)-F(c,e);
       const du=t-2*PICNIC_GAP-j*.55, DF=(a,b)=>ease(a,b,du), DL=(a,b,c,e)=>DF(a,b)-DF(c,e);
@@ -1151,9 +1140,9 @@ function pose(mode,t,dt,M,A){
       body.rotation.z=sway; body.position.x=.26*sin(sway);
       head.rotation.y=d*.84*DL(25,25.76,26.75,27.31);
       const BW=(a,b,c,d)=>W(a+PICNIC_EXTRA,b+PICNIC_EXTRA,c+PICNIC_EXTRA,d+PICNIC_EXTRA), BE=(a,b)=>E(a+PICNIC_EXTRA,b+PICNIC_EXTRA);
-      const follow=BW(33.65,35.4,41.46,42.25);
-      head.rotation.y+=follow*((j?.09:.42)-.86*(1-BE(33.78,35.4))+.76*BE(39.4,41.48));
-      head.rotation.x+=follow*(.34*BW(34.21,35.53,39.4,41.36)-.12);
+      const follow=W(47.6,48.4,59.0,59.9), bx=PK.bird.userData.gaze??.105;   // 小鳥飛進來才看到牠，頭慢慢跟著牠
+      head.rotation.y+=follow*THREE.MathUtils.clamp((j?.09:.42)+(bx<.105?.87:.74)*(bx-.105),-.80,1.0);
+      head.rotation.x+=follow*(.34*W(48.0,49.1,57.1,59.0)-.12);
       const social=picnicSocial(t,j), chat=social.gaze, laugh=social.laughing;
       // 不轉到完全側面；正在咬或喝時 chat 為零，保留原來的接觸姿勢。
       head.rotation.y+=(d*.45-head.rotation.y)*chat;
@@ -1165,8 +1154,8 @@ function pose(mode,t,dt,M,A){
       if(social.yummyAge>=0&&social.yummyAge<1.22)p.out.reaction('yummy',social.yummyAge);
       /* 12-23 家長：美味符號多用、同一件事兩個人同一種符號：坐好 → 花、三明治吃完 → 美味、喝完 → 花 */
       for(const [at,kind] of [[6.3,'sun'],[27.7,'yummy'],[35.35,'star'],[40.6,'yummy']]) if(t>=at&&t<at+({sun:2.6,star:1.9}[kind]||1.22))p.out.reaction(kind,t-at);
-      if(t>=32.85+PICNIC_EXTRA&&t<34.35+PICNIC_EXTRA)p.out.reaction('ask',t-32.85-PICNIC_EXTRA);   // 12-23 小鳥偷吃草莓：咦？
-      if(t>=38.55+PICNIC_EXTRA&&t<39.77+PICNIC_EXTRA)p.out.reaction('laugh',t-38.55-PICNIC_EXTRA);
+      if(t>=48.5&&t<50.0)p.out.reaction('ask',t-48.5);   // 12-23 19:50 家長：小鳥快停下來的時候才咦？
+      if(t>=38.55+PICNIC_LATE&&t<39.77+PICNIC_LATE)p.out.reaction('laugh',t-38.55-PICNIC_LATE);
       if(t>5&&t<15.52) eat(p,t-j*.86-6.68,cookies[j]); else cookies[j].scale.setScalar(.001);
       cookies[j].visible=t>5&&t<15.52;
       const food=sandwiches[j], pick=F(15.92,16.86), lift=L(17,17.82,18.27,18.94)+L(19.1,19.85,20.25,20.88)+L(20.97,21.58,21.94,22.52);

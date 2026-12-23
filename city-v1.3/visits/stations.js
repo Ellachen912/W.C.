@@ -60,8 +60,8 @@ const FEST_ONLY=new Set(['plaza','hall']);   // 12-19 00:33 家長：節慶時�
 function station(t,lv){ const fe=activeFestival(); if(['xmas','cny','lantern'].includes(fe)&&FEST_ST[t]&&lv in FEST_ST[t]) return FEST_ST[t][lv];
   const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
 /* 隨機選 A 或 B；回傳 {door,in,out,m,a} */
-function pick(st,solo){
-  const b=!!st.B&&Math.random()<.5, m=b?st.B:st.A,   // 沒有站點 B 就一定用 A
+function pick(st,solo,only){   // only＝'A' 或 'B'：指定站點
+  const b=!!st.B&&(only?only==='B':Math.random()<.5), m=b?st.B:st.A,   // 沒有站點 B 就一定用 A
     a=[+(m[0]+D).toFixed(2),m[1]];
   const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
   return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
@@ -89,7 +89,8 @@ function groupsFor(t,lv){
      沒有「A 之一」的地方：Avery 在旁邊觀看（不拍手）。組名：揮棒照舊叫 vipSplit／vipBat，其他市長單人動作叫 vipSplit_代號／vipBat_代號。
      （12-19 01:02 揮棒改一般；08:23 各自做事；09:08 吹泡泡回復 Avery 單人） */
   { const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
-    for(const mAct of mActs){ const p=pick(st,soloOf(t,lv)), sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
+    for(const mAct of mActs){ const side=mAct==='batSwing'?(t==='hall'&&lv===5?'B':'A'):null, p=pick(st,soloOf(t,lv),side),   /* 12-23 揮棒要跑一圈（左邊 .92、前後 .54）：只用空地夠大的站點 */
+         sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
       if(p.s1&&aActs.length){ const s1=p.s1, aAct=aActs[Math.floor(Math.random()*aActs.length)];
         g['vipSplit'+sfx]={...base(),split:true,meetAt:p.a,door:p.door,stay:[mine,one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
       else {
