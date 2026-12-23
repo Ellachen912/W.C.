@@ -54,6 +54,7 @@ body:has(.sheet.on) #vipNow{display:none}   /* 打開建築卡時先收起來，
 /* 跟著人走的時候，上面的「離開」；按了才離開，鏡頭就可以自由轉 */
 #leaveB{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#3b3550;color:#fff;font:inherit;font-size:24px;font-weight:700;box-shadow:0 6px 18px rgba(59,53,80,.3);cursor:pointer}
 #leaveB[hidden]{display:none}
+body.clean>*:not(#c):not(#err){display:none!important}/* 12-23 測試畫面（?clean=1）：遊戲介面全部收起來，只留畫面 */
 @media(max-width:600px){#leaveB{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 114px);font-size:19px;min-height:46px;padding:0 14px}}
 .city .flag{width:55px;height:34px;border-radius:6px;box-shadow:0 2px 6px rgba(59,53,80,.25);flex:none}
 .city b{font-size:22px;display:block;line-height:1.15}
@@ -245,22 +246,23 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=x1",
-    "./visit.js?v=roadYield1220": "./visit.js?v=g2",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=g4",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=x2",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=g6",
-    "./vip_v6.js?v=v6d": "./vip_v6.js?v=g5",
+    "./life.js?v=chat1220": "./life.js?v=m1224a",
+    "./visit.js?v=roadYield1220": "./visit.js?v=m1224a",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=m1224a",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=m1224a",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224a",
+    "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224a",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=g1",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=x1",
-    "./vip_expressions.js": "./vip_expressions.js?v=x1",
-    "./vip_emotion.js": "./vip_emotion.js?v=x1",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=m1224a",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224a",
+    "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
+    "./vip_emotion.js": "./vip_emotion.js?v=m1224a",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=x1",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=picnicCalm1221",
-    "./vip_common.js?v=run1": "./vip_common.js?v=g1"
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=m1224a",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=m1224a",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=m1224a",
+    "./vip_common.js?v=run1": "./vip_common.js?v=m1224a"
   }
 }
 </script>
@@ -298,10 +300,10 @@ import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenM
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=yard1219';
+import { BUILDINGS } from './buildings.js?v=dogLie1223';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=short1';
+import { initUI } from './ui.js?v=short1223';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
@@ -324,7 +326,7 @@ import { buildZoo } from '../zoo-test/site.js?v=4';
 import { buildDinosaurPair } from './dinosaur-park.js?v=exact1';
 import { pendingLen, pendingFrom } from './s1_kit.js';   // 11-25：等模型載好再合併
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // 家長 11-25：把不會動的小零件合併，畫得更快
-import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=1222a';
+import { ASTRO_LV, ASTRO_TOP, astroTap } from './s2_astro.js?v=1223big';
 import { PIER_LV, PIER_TOP, pierTap, pierCamPull } from './s2_pier.js?v=batch1';
 import { STATION_LV, STATION_TOP, STN, buildRail, railDist, buildTrench } from './s2_station.js?v=1222a';
 import { FIRE_LV, FIRE_TOP } from './s2_fire.js';
@@ -344,7 +346,7 @@ import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=orbit1222';
-import './festival_xmas.js?v=x1';
+import './festival_xmas.js?v=xm1223';
 import { initSleighFlight } from './sleigh_fly.js?v=18';
 import './festival_cny.js?v=s19';
 import { christmasLights } from './christmas_lights.js?v=19';
@@ -683,7 +685,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'dogWalk1220c':'mailCity1')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'dogLie1223':'mailCity1')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -733,7 +735,7 @@ function renderCity(){
         g.add(island);g.userData.yard=api;
         const dog=!!window.__wcMayorDog;
         L.anims.push((_,dt)=>api.tick?.(Math.min(dt,.08),window.__life?.()?.walkers));
-        g.userData.springReady=import('./xmas_yard.js?v=x1').then(({garden})=>
+        g.userData.springReady=import('./xmas_yard.js?v=xm1223').then(({garden})=>
           garden(island,rec.lv,dog,api)
         ).catch(err=>{
           console.error('聖誕庭院',err);
@@ -751,7 +753,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=g3').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=m1224a').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -845,7 +847,7 @@ function setHi(pids,dim){ hiPids=pids||[]; hiDim=!!dim; for(const m of hiMeshes)
   if(dim&&hiPids.length){ const occ=occupied(curB()), on=new Set(hiPids), gs=[];
     for(const pid in PLOTS){ if(on.has(pid)||occ[pid]) continue; const m=plotGlow(pid,dimMat); m.updateMatrix(); const g=m.geometry.clone().applyMatrix4(m.matrix); m.geometry.dispose(); gs.push(g); }
     if(gs.length){ const m=new THREE.Mesh(mergeGeometries(gs,false),dimMat); m.renderOrder=2; scene.add(m); hiMeshes.push(m); gs.forEach(g=>g.dispose()); } } }
-function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(B[pid].t==='airport'){ if(!window.__planeFlew) AMB.tap('airport'); window.__planeFlew=false; } else if(B[pid].t!=='firedept') AMB.tap(B[pid].t); if(B[pid].t==='observatory') astroTap();   /* 11-19 18:58：點天文台，八大行星轉起來 */
+function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(B[pid].t==='airport'){ if(!window.__planeFlew) AMB.tap('airport'); window.__planeFlew=false; } else if(B[pid].t!=='firedept') AMB.tap(B[pid].t); if(B[pid].t==='observatory') astroTap(B[pid].lv);   /* 12-23：點天文台，圓頂轉 45 度 */
   if(!reduce){
     if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); AMB.playOnce('heli',.6); }
     if(B[pid].t==='pier'){ pierTap(groupOf[pid]); AMB.duck(36); }
@@ -979,6 +981,7 @@ canvas.addEventListener('pointerup',e=>{
   if(followPinch||multiGesture){pd=null;return;} if(!pd) return; const moved=Math.hypot(e.clientX-pd.x,e.clientY-pd.y), dt=e.timeStamp-pd.t, wasRot=pd.rot; pd=null; if(wasRot||moved>6||dt>500) return;
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
   /* 家長 12-22 23:27：跟隨時按上面的「離開」才離開；點別的地方不離開（點到人照樣換人跟） */
+  if(CLEAN) return;
   if(follow){
     const per=LIFE&&LIFE.pick(ray); if(per&&per!==follow.p) followPerson(per); return; }
   { const per=LIFE&&LIFE.pick(ray); if(per){ followPerson(per); return; } }   // 點到路上的人：說一句話，鏡頭拉近跟著他走（家長 11-19 17:18）
@@ -1103,7 +1106,12 @@ function findVip(k){ const v=LIFE&&LIFE.vipStatus().find(x=>x.key===k); if(!v){ 
   if(!v.inside&&v.P.obj.visible){ followPerson(v.P); return; }
   const B=curB(); if(v.pid&&B[v.pid]){ setHi([]); flyTo(plotPos(v.pid,B[v.pid]),B[v.pid].t); } }
 document.getElementById('vnM').onclick=()=>findVip('mayor'); document.getElementById('vnA').onclick=()=>findVip('avery');
+/* 12-23 家長：測試頁的實景不要任何遊戲介面 → ?clean=1（要和 ?dev=1 一起）：介面收起來，鏡頭自動對著市長和 Avery，手指一樣可以轉、可以縮放 */
+const CLEAN=(q=>q.get('dev')==='1'&&q.get('clean')==='1')(new URLSearchParams(location.search)), cleanMid=new THREE.Vector3();
+if(CLEAN) document.body.classList.add('clean');
+function cleanTick(){ if(follow||!LIFE) return; const v=LIFE.vipStatus().find(x=>x.key==='mayor'); if(v&&v.P.obj.parent&&v.P.obj.visible) followPerson(v.P); }
 function followTick(dt){
+  if(CLEAN) cleanTick();
   if(!follow) return false;
   const o=follow.p.obj; if(!o.parent){ stopFollow(); return false; }
   /* 家長 12-02：跟隨的人走進建築（開始淡掉、看不見）時，鏡頭停在門外等，不跟著鑽進建築裡（會變黑）；人走出來再繼續跟 */
@@ -1115,14 +1123,16 @@ function followTick(dt){
     return true; }
   follow.seen=null;
   o.getWorldPosition(followTarget); followTarget.y+=Math.min(.62,(follow.p.h||.8)*.75);   /* 12-06 家長：居民鏡頭壓低：看的高度跟著人的身高（小孩比較矮，原本固定 .62 會從頭上往下看） */
+  if(CLEAN){ const a=LIFE.vipStatus().find(x=>x.key==='avery'); if(a&&a.P.obj.visible&&a.P.obj.parent){ a.P.obj.getWorldPosition(cleanMid); cleanMid.y+=.45; if(cleanMid.distanceTo(followTarget)<2.2) followTarget.lerp(cleanMid,.5); } }
   /* 家長 12-02：人走進建築的地（去店裡、上台階、坐椅子）時，鏡頭改站在「建築外面那一側」看著他，
      不再站在他前面（他朝門走的時候，前面就是建築裡面，鏡頭會鑽進牆裡變黑）；也抬高一點看得到門口 */
-  const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), vg=vv&&groupOf[vv.pid];
-  if(vg&&(vv.phase!=='go'||vv.i>=vv.bi)){
+  const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), inYard=!!vv&&(vv.phase!=='go'||vv.i>=vv.bi), vg=vv&&groupOf[vv.pid]||CLEAN&&Object.values(window.__nlAll||{}).map(p=>groupOf[p]).find(Boolean);   // 測試畫面：走路時也站在房子外側看，不會鑽進房子
+  if(vg&&(inYard||CLEAN)){
     vg.getWorldPosition(followWant); let ang=Math.atan2(followTarget.x-followWant.x,followTarget.z-followWant.z);
     if(Math.hypot(followTarget.x-followWant.x,followTarget.z-followWant.z)<.4) ang=vg.rotation.y;   // 人在建築正中間時，看正門那一側
+    const yard=CLEAN&&!(inYard&&(vv.gname==='yardScope'||curB()[vv.pid]?.t!=='mayor')); if(yard&&inYard) ang=vg.rotation.y;   // 測試畫面：從大門那一側看整個庭院
     if(follow.vang==null) follow.vang=ang; follow.vang+=Math.atan2(Math.sin(ang-follow.vang),Math.cos(ang-follow.vang))*(1-Math.exp(-dt*2));
-    const el=Math.max(follow.elev,42*Math.PI/180), dd=Math.max(follow.distance,5), dir=follow.vang+follow.yaw+.35, hz=dd*Math.cos(el);
+    const el=yard?Math.max(follow.elev+18*Math.PI/180,20*Math.PI/180):Math.max(follow.elev,42*Math.PI/180), dd=yard?follow.distance:Math.max(follow.distance,5), dir=follow.vang+follow.yaw+(yard?-.08:.35), hz=dd*Math.cos(el);
     followOffset.set(Math.sin(dir)*hz,dd*Math.sin(el),Math.cos(dir)*hz);
   } else {
   follow.vang=null;
@@ -1131,7 +1141,7 @@ function followTick(dt){
   followOffset.applyAxisAngle(THREE.Object3D.DEFAULT_UP,o.rotation.y);
   }
   followWant.copy(followTarget).add(followOffset);
-  const k=1-Math.exp(-dt*6);
+  const k=CLEAN&&(follow.n=(follow.n||0)+1)<4?1:1-Math.exp(-dt*6);   // 測試畫面一開始直接到位，不用等鏡頭飛過去
   controls.target.lerp(followTarget,k); camera.position.lerp(followWant,k);
   return true;
 }
@@ -1292,7 +1302,7 @@ renderer.setAnimationLoop(()=>{
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
 });
 window.__ready=true;
-if(window.__review) import('./review.js?v=x1');
+if(window.__review) import('./review.js?v=m1224a');
 window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
 </script>
 </body>

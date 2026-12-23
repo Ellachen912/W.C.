@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { talkFace } from './vip_expressions.js';
-import { isNew, drawNew } from './vip_symbols_new.js?v=x1';   // 12-23 新符號的圖
+import { isNew, drawNew } from './vip_symbols_new.js?v=m1224a';   // 12-23 新符號的圖
 import { faceCam } from './vip_face_cam.js?v=x1';
-import { symbolFx } from './vip_symbols_fx.js?v=x1';          // 新符號的演法（一個符號一種，不是三個小的一起冒）
+import { symbolFx } from './vip_symbols_fx.js?v=m1224a';          // 新符號的演法（一個符號一種，不是三個小的一起冒）
 const maps=new Map();
 export function icon(kind){
  if(maps.has(kind))return maps.get(kind);
@@ -73,23 +73,30 @@ export function icon(kind){
  }
  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;maps.set(kind,m);return m;
 }
+/* 12-23 18:15 家長：大笑的線不可以在市長和 Avery 中間（兩個人的會打架），一定在外側。
+   鞦韆、下午茶兩個人會換邊坐，不能寫死「市長左、Avery 右」→ 看對方現在在畫面的哪一邊，線放另一邊；一次大笑從頭到尾同一邊。 */
+const HEADS=new Set(), hp=new T.Vector3(), mp=new T.Vector3(), rt=new T.Vector3();
+const inScene=o=>{ for(;o;o=o.parent){ if(!o.visible) return false; if(o.isScene) return true; } return false; };
+function outerSide(head,avery,cam){ head.getWorldPosition(hp); rt.setFromMatrixColumn(cam.matrixWorld,0); let best=1.3, x=0; for(const h of HEADS){ if(h.avery===avery||!inScene(h.head)) continue; const d=h.head.getWorldPosition(mp).distanceTo(hp); if(d<best){ best=d; x=mp.sub(hp).dot(rt); } } return Math.abs(x)>.04?(x>0?-1:1):(avery?1:-1); }
 export function reactions(head,avery){
- let sprites=[], extra=null;
+ let sprites=[], extra=null, laughT=null, laughSide=0; HEADS.add({head,avery:!!avery});
  return function(kind,t,single=false){
+  if(kind!=='laugh') laughT=null; else { if(laughT==null||t<laughT) laughSide=0; laughT=t; }
   for(const s of sprites)if(s)s.visible=false;
   if(isNew(kind)||kind==='joystar'){ (extra??=symbolFx(head,avery))(kind,t); return; }
   extra?.(null,0);
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
+  const near=kind==='exclaim'&&single==='near';   // 兩人站得近時用：只留頭頂三條、縮小、收的時候變短，不會左右疊在一起（12-23 16:34 點心時間）
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?(near?3:7):kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const burst=kind==='exclaim', bulb=kind==='idea';
    const small=kind==='startle';
    const life=small?1.05:burst?1.08:bulb?1.72:star?1.42:1.22,u=t-i*(small?.045:burst?.014:star?.10:.24);if(u<0||u>life)continue;
    if(!sprites[i]){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
-    faceCam(s,head);head.add(s);sprites[i]=s;
+    faceCam(s,head);const draw=s.onBeforeRender;s.onBeforeRender=(r,sc,cam)=>{ if(laughT!=null&&!laughSide){ laughSide=outerSide(head,!!avery,cam); s.position.x=Math.abs(s.position.x)*laughSide; s.material.rotation=laughSide<0?Math.PI:0; s.updateMatrix(); } draw(r,sc,cam); };head.add(s);sprites[i]=s;
    }
-   const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
+   const s=sprites[i],laugh=kind==='laugh',side=laugh&&laughSide?laughSide:(avery?1:-1)*(i?-1:1);
    s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(life-u)*5);
    if(burst||bulb){
     const pop=1-Math.pow(1-Math.min(1,u/.21),3)+.1*Math.sin(Math.PI*Math.min(1,u/.36));
@@ -97,6 +104,7 @@ export function reactions(head,avery){
     if(bulb){
       s.position.set(0,.528+.056*pop,.055);s.material.rotation=0;s.scale.setScalar(.3605*z*pop);
     }else{
+      if(near){ const e=Math.max(0,Math.min(1,(life-u)/.20)), a=[0,-.42,.42][i], len=[.165,.120,.120][i]*z, w=.105*z, r=(.300+.030*pop+.5*len/z+.010*Math.sin(u*16))*z; s.material.opacity=1; s.position.set(Math.sin(a)*r,.145+Math.cos(a)*r,.055); s.material.rotation=-a; s.scale.set(Math.max(.001,w*pop*(.4+.6*e)),Math.max(.001,len*pop*e),1); continue; }
       const a=[.08,-.76,.79,-1.34,1.38,-1.97,2][i],length=[.224,.099,.113,.188,.174,.094,.104][i],
             r=(.257+.05*pop+.49*length+.012*u)*z;
       s.position.set(Math.sin(a)*r,.145+Math.cos(a)*r,.055);
@@ -146,7 +154,7 @@ export function reactions(head,avery){
     continue;
    }
    s.material.rotation=side<0?Math.PI:0;
-   s.position.set(side*((laugh?.375:.32)+.035*u),laugh?-.125+.02*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
+   s.position.set(side*((laugh?.375:.32)+.035*u),laugh?-.125+.02*Math.sin(15*u):.09+.15*u,laugh?(single===2?.12:-.245):.06);   /* single 2：放前面一點，不被鞦韆、椅子的靠枕擋住 */
    s.scale.setScalar((laugh?.235:.109)*(1+.17*Math.sin(u*15)));
   }
  };

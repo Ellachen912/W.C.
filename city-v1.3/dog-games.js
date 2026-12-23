@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { dogLie } from './dog-lie.js?v=1';
 
 const ease=(t,a,b)=>THREE.MathUtils.smoothstep(t,a,b);
 export const playingDog=w=>w?.vis?.gname==='dogPlay' && w.vis.phase==='stay' && w.vis.act==='pat';
@@ -154,7 +155,7 @@ function footDepth(leg,a){
 export function plantPaws(rig,P,G){
   const {FL,FR,BL,BR,model}=rig;
   if(!FL?.geometry||!FR||!BL||!BR)return;
-  const front=-1.04*P.bow-1.14*P.lie-.12*P.sit,back=-1.23*P.sit+1.18*P.lie;
+  const front=-1.04*P.bow-.12*P.sit,back=-1.23*P.sit;
   const a=front+G.FL,b=front+G.FR,c=back+G.BL,d=back+G.BR;
   const f=Math.max(footDepth(FL,a),footDepth(FL,b)),r=Math.max(footDepth(FL,c),footDepth(FL,d));
   const pitch=Math.asin(THREE.MathUtils.clamp((r-f)/(FL.position.z-BL.position.z),-.54,.54));
@@ -162,4 +163,5 @@ export function plantPaws(rig,P,G){
   model.position.y=f-FL.position.y*Math.cos(pitch)+FL.position.z*Math.sin(pitch)-model.parent.position.y/model.parent.scale.y;
   model.position.z=-FL.position.y*Math.sin(pitch);
   FL.rotation.x=a-pitch;FR.rotation.x=b-pitch;BL.rotation.x=c-pitch;BR.rotation.x=d-pitch;
+  if(rig.body&&rig.head&&(P.lie>.001||rig.lieFx))(rig.lieFx??=dogLie(rig))(P.lie>.001?P.lie:0,P.lie>.001?(P.nap||0):0);   // 趴下、睡覺：dog-lie.js
 }

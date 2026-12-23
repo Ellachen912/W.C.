@@ -64,24 +64,28 @@ function domeSeams(r,y,sy,n,parent,skip){   // 金屬立縫：從底到頂一條
   for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; if(skip&&skip(a)) continue; const rib=add(new THREE.Mesh(new THREE.TorusGeometry(r+.006,.011,5,32,Math.PI/2),m),parent); rib.position.y=y; rib.scale.y=sy; rib.rotation.y=a; }
   const ring=add(new THREE.Mesh(new THREE.TorusGeometry(r+.012,.022,6,48),mat(LAV)),parent); ring.rotation.x=Math.PI/2; ring.position.y=y+.01;
   cyl(r*.13,r*.17,.05,'#ddd8e6',0,y+r*sy-.025,0,24,parent); }
-function obsDome(x,y,z,r,h,ry=0,door=true,parent){ const g=grp(x,y,z,ry,parent);
+function obsDome(x,y,z,r,h,ry=0,door=true,parent,scope=true){   // scope=false：一般圓頂，沒有開縫和望遠鏡（12-23 家長）
+  const g=grp(x,y,z,ry,parent);
   cyl(r+.07,r+.09,.12,LAVD,0,0,0,40,g); cyl(r,r,h,WALLM,0,.12,0,40,g); cornice(r,.12+h-.16,g);
   const dg=new THREE.Group(); dg.position.y=.12+h; g.add(dg);
   const dome=add(new THREE.Mesh(new THREE.SphereGeometry(r,40,20,0,Math.PI*2,0,Math.PI/2),DOMEM),dg);
-  const sl=add(new THREE.Mesh(new THREE.SphereGeometry(r+.012,24,16,Math.PI/2-.16,.32,.05,Math.PI/2-.05),mat(SLIT,{side:THREE.DoubleSide})),dg);   // 開縫（朝 +z）
-  domeSeams(r,0,1,16,dg,a=>Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)))<.32);   // 立縫避開開縫
-  for(const s of [-1,1]){ const rail=add(new THREE.Mesh(new THREE.TorusGeometry(r+.02,.025,6,40,Math.PI/2),mat(LAV)),dg); rail.rotation.y=-Math.PI/2+s*.17; }   // 開縫兩邊的紫色滑軌
-  const tg=new THREE.Group(); tg.position.set(0,.05,0); tg.rotation.x=.75; dg.add(tg);   // 望遠鏡（白色鏡筒、紫色環、金色鏡口）
-  const tl=r*1.3; cyl(r*.15,r*.19,tl,'#fbfaf6',0,0,0,20,tg); cyl(r*.2,r*.2,.07,LAV,0,tl*.55,0,20,tg); cyl(r*.17,r*.17,.05,LAVD,0,tl,0,20,tg); cyl(r*.12,r*.12,.02,'#2b2840',0,tl+.04,0,20,tg);
+  if(scope) add(new THREE.Mesh(new THREE.SphereGeometry(r+.012,24,16,Math.PI/2-.16,.32,.05,Math.PI/2-.05),mat(SLIT,{side:THREE.DoubleSide})),dg);   // 開縫（朝 +z）
+  domeSeams(r,0,1,16,dg,a=>scope&&Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)))<.32);   // 立縫避開開縫
+  if(scope) for(const s of [-1,1]){ const rail=add(new THREE.Mesh(new THREE.TorusGeometry(r+.02,.025,6,40,Math.PI/2),mat(LAV)),dg); rail.rotation.y=-Math.PI/2+s*.17; }   // 開縫兩邊的紫色滑軌
+  const tg=new THREE.Group(); if(scope){ tg.position.set(0,.05,0); tg.rotation.x=.75; dg.add(tg);   // 望遠鏡（白色鏡筒、紫色環、金色鏡口）
+  const tl=r*1.3; cyl(r*.15,r*.19,tl,'#fbfaf6',0,0,0,20,tg); cyl(r*.2,r*.2,.07,LAV,0,tl*.55,0,20,tg); cyl(r*.17,r*.17,.05,LAVD,0,tl,0,20,tg); cyl(r*.12,r*.12,.02,'#2b2840',0,tl+.04,0,20,tg); }
   sphere(.06,GOLD,0,r+.04,0,{metalness:.5,roughness:.3},dg);
   if(door){ rbox(.42,.62,.12,LAVD,0,.12,r-.02,.03,g); rbox(.34,.54,.04,LAV,0,.14,r+.04,.02,g); sphere(.025,GOLD,.11,.42,r+.07,{},g); rbox(.56,.04,.2,LAVD,0,.76,r+.06,.015,g); rbox(.6,.05,.3,'#e8e3ee',0,.09,r+.14,.015,g); star(0,.94,r+.03,.1,0,g); }   // 門上小雨遮、門口一階石階
   for(const a of [-.9,.9,Math.PI-.6,Math.PI+.6]){ const w=rbox(.22,.26,.05,'#a8dcf0',Math.sin(a)*(r-.01),.12+h*.42,Math.cos(a)*(r-.01),.02,g); w.material=glassMat; w.rotation.y=a; const f=rbox(.3,.05,.08,LAV,Math.sin(a)*(r+.01),.12+h*.42-.04,Math.cos(a)*(r+.01),.01,g); f.rotation.y=a; const hd=rbox(.28,.035,.06,LAV,Math.sin(a)*(r+.005),.12+h*.42+.26,Math.cos(a)*(r+.005),.01,g); hd.rotation.y=a; }
   return {g,dg,tg};
 }
-/* 12-22 家長：上方的天文望遠鏡整個轉起來 → 圓頂、開縫、望遠鏡、金球一起水平轉 360 度（約 24 秒一圈），下面的圓牆和門不動。
+/* 12-23 家長：圓頂不要一直轉，點天文台才轉，每點一次轉 45 度（圓頂、開縫、望遠鏡、金球一起；下面的圓牆和門不動）。
+   慢慢開始、慢慢停；連點會累加，不會漏掉。角度記在這裡，升級重蓋後停在原本的方向。
    先用 bakeLot 把圓頂裡的零件合併，轉動時不多吃效能。會動的零件不投影子，所以另外放一個看不見的固定半球投影子（圓的，轉了影子也一樣）。 */
-function spinDome({g,dg},r){ bakeLot(dg); dg.name='天文台圓頂'; anims.push(t=>{ dg.rotation.y=(t*Math.PI*2/24)%(Math.PI*2); });
-  const sh=new THREE.Mesh(new THREE.SphereGeometry(r*.97,24,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})); sh.position.y=dg.position.y; sh.castShadow=true; sh.userData.noBake=1; g.add(sh); }
+const DT={a:0,v:0,to:0};
+function spinDome({g,dg},r,sy=1){ bakeLot(dg); dg.name='天文台圓頂'; dg.rotation.y=DT.a;
+  anims.push((t,dt)=>{ const d=DT.to-DT.a; if(Math.abs(d)<1e-3&&Math.abs(DT.v)<1e-3){ DT.a=DT.to; DT.v=0; } else { const h=Math.min(.05,Math.max(0,dt||.016)); DT.v+=(d*14-DT.v*7.5)*h; DT.a+=DT.v*h; } dg.rotation.y=DT.a; });
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(r*.97,24,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})); sh.position.y=dg.position.y; sh.scale.y=sy; sh.castShadow=true; sh.userData.noBake=1; g.add(sh); }
 /* 小屋：Lv1 精緻小木屋（瓦片屋頂、圓窗、小門廊、百葉窗、轉角石、門燈）→ Lv2 高科技研究小屋（二樓玻璃帶、金屬板、屋頂小圓頂、碟形天線、太陽能板、紫色燈條）→ Lv3 研究塔（再加一層、大一點的圓頂、更高的天線） */
 const METAL='#80918c', TRIM='#e5d7ba';
 const redBrick=texMat('astroBrick',brickTex,2,2);
@@ -167,9 +171,16 @@ function planetarium(x,z,r){ const g=grp(x,0,z);
   for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.6) continue; { const w=rbox(.36,.4,.04,'#a8dcf0',Math.sin(a)*(r+.01),.45,Math.cos(a)*(r+.01),.02,g); w.material=glassMat; w.rotation.y=a; }
     rbox(.44,.05,.08,LAV,Math.sin(a)*(r+.02),.41,Math.cos(a)*(r+.02),.01,g).rotation.y=a; rbox(.4,.04,.06,LAV,Math.sin(a)*(r+.015),.86,Math.cos(a)*(r+.015),.01,g).rotation.y=a;   // 窗台、窗楣
     const b=a+Math.PI/12; if(Math.abs(Math.atan2(Math.sin(b),Math.cos(b)))>.75) rbox(.1,.7,.05,TRIMC,Math.sin(b)*(r+.01),.23,Math.cos(b)*(r+.01),.015,g).rotation.y=b; }   // 窗和窗中間的壁柱
-  const d=add(new THREE.Mesh(new THREE.SphereGeometry(r,48,24,0,Math.PI*2,0,Math.PI/2),DOMEM),g); d.position.y=1.08; d.scale.y=.82;
-  domeSeams(r,1.08,.82,24,g);
-  sphere(.12,GOLD,0,1.08+r*.82+.06,0,{metalness:.5,roughness:.3},g); star(0,1.08+r*.82+.18,0,.16,0,g);
+  /* 12-23 家長：會轉的望遠鏡改放在大天文館上，照圓頂的大小做大（鏡筒約原本小圓頂的 1.75 倍）。圓頂、開縫、望遠鏡、金球和星星整組會轉 */
+  const dg=new THREE.Group(); dg.position.y=1.08; g.add(dg); const sh=new THREE.Group(); sh.scale.y=.82; dg.add(sh);
+  add(new THREE.Mesh(new THREE.SphereGeometry(r,48,24,0,Math.PI*2,0,Math.PI/2),DOMEM),sh);
+  add(new THREE.Mesh(new THREE.SphereGeometry(r+.014,28,20,Math.PI/2-.17,.34,.05,Math.PI/2-.05),mat(SLIT,{side:THREE.DoubleSide})),sh);
+  domeSeams(r,0,1,24,sh,a=>Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)))<.25);
+  for(const s of [-1,1]){ const rail=add(new THREE.Mesh(new THREE.TorusGeometry(r+.025,.035,6,44,Math.PI/2),mat(LAV)),sh); rail.rotation.y=-Math.PI/2+s*.18; }
+  { const tg=new THREE.Group(); tg.rotation.x=.78; dg.add(tg); const tl=r*1.32, q=r*.86; cyl(q*.15,q*.19,tl,'#fbfaf6',0,0,0,28,tg); cyl(q*.2,q*.2,.10,LAV,0,tl*.70,0,28,tg); cyl(q*.185,q*.185,.05,GOLD,0,tl*.70+.11,0,28,tg); cyl(q*.18,q*.18,.10,LAVD,0,tl,0,28,tg); cyl(q*.14,q*.14,.02,'#2b2840',0,tl+.09,0,28,tg);
+    cyl(.05,.05,tl*.42,'#fbfaf6',0,tl*.56,-q*.26,12,tg); cyl(.065,.065,.05,LAVD,0,tl*.98,-q*.26,12,tg); for(const u of [.62,.9]) rbox(.05,.05,q*.16,LAV,0,tl*u,-q*.2,.008,tg); }   // 旁邊一支小尋星鏡
+  sphere(.12,GOLD,0,r*.82+.06,0,{metalness:.5,roughness:.3},dg); star(0,r*.82+.18,0,.16,0,dg);
+  spinDome({g,dg},r,.82);
   // 入口大廳：玻璃門、紫色雨棚、招牌嵌在大廳牆上
   const lz=r-.15; rbox(2.24,.16,1.12,'#d9d2e2',0,.09,lz+.37,.02,g); rbox(2.1,1.15,1.0,WALLB,0,.23,lz+.35,.05,g); rbox(2.2,.12,1.1,LAV,0,1.38,lz+.35,.03,g);
   rbox(2.14,.07,1.04,LAVD,0,1.31,lz+.35,.01,g); rbox(2.26,.03,1.16,LAVD,0,1.5,lz+.35,.01,g);   // 屋簷下一條深色線腳、屋頂收邊
@@ -216,10 +227,10 @@ function control(x,z,ry=0){ const g=grp(x,0,z,ry);
 function lampV(x,z){ cyl(.03,.045,1.0,'#5b5577',x,.09,z,10); sphere(.09,'#fff3c4',x,1.17,z,{emissive:0xffe08a,emissiveIntensity:.4}); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.12,.1,12),mat(LAVD))); c.position.set(x,1.29,z); }
 function benchOn(x,z,ry){ const g=grp(x,.09,z); const prev=ROOT; g.rotation.y=ry; rbox(.6,.05,.2,'#c98d55',0,.16,0,.02,g); rbox(.6,.16,.04,'#c98d55',0,.22,-.09,.02,g); rbox(.05,.16,.16,'#6d6a7d',-.24,0,0,.01,g); rbox(.05,.16,.16,'#6d6a7d',.24,0,0,.01,g); }
 
-/* 八大行星模型（Lv3）：中間發光的太陽，八顆行星照順序排在細軌道上；點天文台時繞著太陽轉一陣子，再慢慢停下來 */
-let kickAt=-1e9; export function astroTap(){ kickAt=performance.now()/1000; }
+/* 八大行星模型（12-23 起第 1 級就有，放在右格觀星草地；第 2 級在兩格中間）：中間發光的太陽，八顆行星照順序排在細軌道上；點天文台時繞著太陽轉一陣子，再慢慢停下來 */
+export function astroTap(lv=2){ if(lv>=2) DT.to+=Math.PI/4; }   // 點天文台：圓頂轉 45 度（第 1 級沒有望遠鏡，不轉）
 const PLANETS=[['水星','#b5a8a0',.045],['金星','#e8c98a',.06],['地球','#4f9ad8',.065],['火星','#d9704a',.055],['木星',null,.13],['土星','#e6cf94',.105],['天王星','#9fdde6',.08],['海王星','#5a7fe0',.078]];
-function orrery(x,z){ const g=grp(x,0,z);
+function orrery(x,z,y=0,k=1){ const g=grp(x,y,z); g.scale.setScalar(k);
   cyl(1.02,1.08,.16,'#d6cfc4',0,.09,0,48,g); cyl(1.0,1.0,.04,'#ece7de',0,.25,0,48,g); cyl(.16,.22,.45,WALLM,0,.29,0,20,g); cyl(.24,.24,.06,LAV,0,.74,0,20,g);   // 圓台座、中柱（家長 11-18：底盤不要紫色）
   const H=.95, sun=sphere(.2,'#ffd25a',0,H,0,{emissive:0xffb020,emissiveIntensity:.9},g); cyl(.035,.035,.2,'#9d98ad',0,.8,0,8,g);
   const arms=[];
@@ -230,11 +241,11 @@ function orrery(x,z){ const g=grp(x,0,z);
     const pm=c?mat(c,{roughness:.6}):new THREE.MeshStandardMaterial({map:jupiterTex,roughness:.7}); const pl=add(new THREE.Mesh(new THREE.SphereGeometry(r,20,14),pm),a); pl.position.set(R,0,0);
     if(n==='土星'){ const rg=add(new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*2.0,32),mat('#d9c08a',{side:THREE.DoubleSide})),a); rg.position.set(R,0,0); rg.rotation.x=-Math.PI/2+.4; }
     arms.push([a,1/Math.pow(R,1.5)]); });
-  let ang=0; anims.push((t,dt)=>{   // 12-05 家長：八大行星一直轉，不用點（astroTap 留著但沒用了）
+  let ang=0; anims.push((t,dt)=>{   // 12-05 家長：八大行星一直轉，不用點
     const d=(dt||.016)*.9; for(const [a,w] of arms) a.rotation.y+=d*w; sun.rotation.y+=d; });
   return g; }
 
-/* 12-22 家長「全部改」：Lv1 右格原本是空空的一片 → 觀星草地：整格草坪、中間一塊畫著星座的圓形石地、小望遠鏡、野餐墊、一圈小地燈 */
+/* 12-22 家長「全部改」：Lv1 右格原本是空空的一片 → 觀星草地：整格草坪、中間一塊畫著星座的圓形石地、小望遠鏡、一圈小地燈（野餐墊 12-23 家長說不用，拿掉） */
 function starLawn(){ const lawnT=canvasTex((g,s)=>{ g.fillStyle='#93cf74'; g.fillRect(0,0,s,s); let r=11; const R=()=>(r=(r*16807)%2147483647)/2147483647; for(let i=0;i<900;i++){ g.fillStyle=R()<.5?'rgba(60,130,50,.15)':'rgba(255,255,255,.12)'; g.fillRect(R()*s,R()*s,2,4); } },256); lawnT.repeat.set(.6,.6);
   const g=grp(CB,0,0,Math.PI/6); g.add(hexPad(new THREE.MeshStandardMaterial({map:lawnT,roughness:.95}),.42,.09));
   const X=CB+.15, Z=.15;
@@ -246,17 +257,16 @@ function starLawn(){ const lawnT=canvasTex((g,s)=>{ g.fillStyle='#93cf74'; g.fil
   cyl(1.28,1.3,.05,'#e6e0d2',X,.1,Z,48); const d=add(new THREE.Mesh(new THREE.CircleGeometry(1.14,48),new THREE.MeshStandardMaterial({map:sky,roughness:.8}))); d.rotation.x=-Math.PI/2; d.position.set(X,.162,Z); d.castShadow=false; d.userData.noCheck=1;
   for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+.39; cyl(.035,.045,.2,LAVD,X+Math.cos(a)*1.4,.1,Z+Math.sin(a)*1.4,10); sphere(.05,'#fff3c4',X+Math.cos(a)*1.4,.33,Z+Math.sin(a)*1.4,{emissive:0xffe08a,emissiveIntensity:.4}); }
   path([[CB+.15,3.45],[CB+.1,2.5],[CB+.15,1.4]],.5);
-  { const t=grp(X-.1,.16,Z-.35,.5); for(let i=0;i<3;i++){ const a=i*Math.PI*2/3, A=new THREE.Vector3(Math.sin(a)*.2,0,Math.cos(a)*.2), B=new THREE.Vector3(0,.6,0), l=add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,A.distanceTo(B),6),mat('#4d4a63')),t); l.position.copy(A).add(B).multiplyScalar(.5); l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize()); }
+  orrery(X,Z,.085,.88);   // 12-23 家長：八大行星第 1 級就要出現 → 放在星座圓地中間；小望遠鏡移到旁邊草地
+  { const t=grp(CB-.72,.10,2.55,.5); for(let i=0;i<3;i++){ const a=i*Math.PI*2/3, A=new THREE.Vector3(Math.sin(a)*.2,0,Math.cos(a)*.2), B=new THREE.Vector3(0,.6,0), l=add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,A.distanceTo(B),6),mat('#4d4a63')),t); l.position.copy(A).add(B).multiplyScalar(.5); l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize()); }
     const s=grp(0,.6,0,0,t); s.rotation.x=.8; cyl(.06,.075,.6,'#fbfaf6',0,-.2,0,14,s); cyl(.08,.08,.05,LAV,0,.3,0,14,s); cyl(.07,.07,.03,GOLD,0,.38,0,14,s); }
-  { const m=grp(CB+1.75,.1,1.5,-.5), cl=canvasTex((c,s)=>{ const n=6,q=s/n; for(let i=0;i<n;i++) for(let j=0;j<n;j++){ c.fillStyle=(i+j)%2?'#fdf8ec':(i%2?'#7f9ad0':'#93abd9'); c.fillRect(i*q,j*q,q+1,q+1); } },256);
-    const q=add(new THREE.Mesh(new THREE.BoxGeometry(.9,.02,.7),new THREE.MeshStandardMaterial({map:cl,roughness:.95})),m); q.position.y=.035; rbox(.26,.15,.18,'#b98455',.24,.045,-.15,.03,m); const h=add(new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,16,Math.PI),mat('#a06f43')),m); h.position.set(.24,.19,-.15); rbox(.3,.05,.16,'#f0e6d2',-.24,.045,.1,.02,m); }
   bush(CB-2.3,.9,.8,'#ffd166'); bush(CB-.9,-2.35,.8,'#ff8fa3'); }
 
 function astro(lv){
   // 地面：Lv1 只鋪左格，Lv2 起兩格都鋪
   pad(CA); if(lv>=2){ pad(CB); rbox(2.0,.09,4.0,STONE,0,0,0,.03); }   // Lv2 起把兩格中間那段路也鋪起來，變成同一個園區
   // ── 左格：觀測圓頂＋小屋（小屋跟著升級） ──
-  spinDome(obsDome(CA+.35,.09,-.55,1.0,1.05),1.0);
+  obsDome(CA+.35,.09,-.55,1.0,1.05,0,true,undefined,false);   // 12-23 家長：這一棟是一般圓頂；會轉的大望遠鏡在第 2 級的大天文館（planetarium）上
   hut(CA-1.75,.55,.35,lv);
   path([[CA+.35,3.5],[CA+.25,2.4],[CA+.4,1.4],[CA+.35,.62]]);
   path([[CA+.25,1.95],[CA-.5,1.6],[CA-1.4,1.35]],.4);

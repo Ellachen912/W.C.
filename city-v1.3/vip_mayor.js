@@ -134,8 +134,13 @@ for(const s of [-1,1]){
   add(ear,new THREE.SphereGeometry(1,12,10),M('#e6b196'),[s*.013,.002,.002],[0,0,0],[.005,.028,.02]);
 }
 {const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12});const nose=new THREE.Mesh(geo,M('#dc925e'));onHead(nose,0,-.15,HR*.997);}
-const originalMouth=(()=>{const arc=Math.PI*.6,m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
-const {mouths,smileEyes,calmEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
+const originalMouth=(()=>{const arc=Math.PI*.6;
+  if(roundChin){   // 新臉型：同一條微笑弧線，順著臉的弧度貼上去（原本是平的，會陷進臉裡）
+    const c=new THREE.Vector3(0,Math.sin(-.27),Math.cos(.27)).multiplyScalar(HR), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),c.clone().normalize());
+    const pts=Array.from({length:17},(_,i)=>{ const u=(i/16-.5)*arc, d=new THREE.Vector3(.046*Math.sin(u),-.046*Math.cos(u),0).applyQuaternion(q).add(c).normalize(); return P(Math.atan2(d.x,d.z),Math.asin(d.y),HR*1.001); });
+    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.0055,8,false),mLip), g=wrap(m,0); face.add(g); return g; }
+  const m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
+const {mouths,smileEyes,calmEyes,squeezeEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
 
 // Smooth continuous sculpted hair shell, including fringe and sideburns.
 const HRH=HR*1.05;
@@ -167,18 +172,8 @@ function crownLock(start,mid,end,w,depth){
 crownLock([-.075,.205,.025],[-.085,.251,.016],[-.127,.272,.005],.040,.030);
 crownLock([-.012,.224,.005],[-.024,.270,-.002],[-.065,.294,-.015],.038,.027);
 
-/* ---------- 腳下的小星光（家長 11-19：金色光圈、擴散光環拿掉，只留 8 顆慢慢飄上來的小星光）＋繞著市長轉的小木星 ---------- */
+/* ---------- 繞著市長轉的小木星（12-23 家長：身邊一直飄的小星光不要，特效只配合動作才出現 → 小星光整個拿掉） ---------- */
 function canvasTex(size,draw){ const c=document.createElement('canvas'); c.width=c.height=size; draw(c.getContext('2d'),size); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
-const radial=(stops)=>canvasTex(256,(g,n)=>{ const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); for(const [o,c] of stops) gr.addColorStop(o,c); g.fillStyle=gr; g.fillRect(0,0,n,n); });
-const glow=new THREE.Group(); glow.position.y=.004; person.add(glow);
-const glowMat=(map)=>new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,toneMapped:false});
-const disc=new THREE.Mesh(new THREE.CircleGeometry(.5,56),glowMat(radial([[0,'rgba(255,226,120,.95)'],[.4,'rgba(255,200,70,.6)'],[.75,'rgba(255,176,46,.22)'],[1,'rgba(255,170,40,0)']])));
-disc.rotation.x=-Math.PI/2;   // 不再加進場景
-const ringTex=radial([[0,'rgba(255,200,70,0)'],[.7,'rgba(255,200,70,0)'],[.86,'rgba(255,232,140,.95)'],[.94,'rgba(255,196,64,.5)'],[1,'rgba(255,190,50,0)']]);
-const rings=[0,1].map(i=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(.5,56),glowMat(ringTex.clone())); m.material.map.needsUpdate=true; m.rotation.x=-Math.PI/2; m.position.y=.002; return m; });   // 不再加進場景
-const star=canvasTex(64,(g,n)=>{ const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,236,150,.9)'); gr.addColorStop(1,'rgba(255,200,60,0)'); g.fillStyle=gr; g.fillRect(0,0,n,n);
-  g.fillStyle='rgba(255,246,200,.95)'; for(const [w,h] of [[3,60],[60,3]]){ g.beginPath(); g.ellipse(n/2,n/2,w/2,h/2,0,0,7); g.fill(); } });
-const sparks=[]; for(let i=0;i<8;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:star,transparent:true,depthWrite:false,toneMapped:false})); sp.userData={a:rnd()*6.283,r:.24+rnd()*.26,ph:rnd(),sp:.28+rnd()*.25,sz:.035+rnd()*.035}; glow.add(sp); sparks.push(sp); }
 /* 小木星：大約市長頭的一半大，橘白條紋＋大紅斑；在肩膀到頭的高度繞圈（約 3 秒一圈），一邊自轉、一邊輕輕上下浮，後面拖一小段金色亮點；揮手時轉快 */
 const jup=new THREE.Group(); person.add(jup);
 { const cv=document.createElement('canvas'); cv.width=512; cv.height=256; const g=cv.getContext('2d');
@@ -192,7 +187,6 @@ const jup=new THREE.Group(); person.add(jup);
 const classicOrbit=createClassicOrbit(person,jup);
 const lantern=newYear?createJupiterLantern():null;
 if(lantern) jup.userData.ball.add(lantern);
-if(newYear) glow.visible=false;
 function setJupiterStyle(style){
   if(lantern)lantern.visible=style==='lantern';
 }
@@ -206,14 +200,6 @@ function jupTick(dt,t,waving){
   jup.userData.ball.rotation.y+=dt*2.2;
   classicOrbit.tick(jupA,t,jupAt);
 }
-function glowTick(t){
-  disc.scale.setScalar(.9+.07*Math.sin(t*2.4)); disc.material.opacity=.85+.15*Math.sin(t*2.4);
-  rings.forEach((m,i)=>{ const k=((t*.45+i*.5)%1); m.scale.setScalar(.45+k*.95); m.material.opacity=Math.sin(Math.PI*Math.min(1,k*1.05))*.9; });
-  for(const sp of sparks){ const d=sp.userData, k=(t*d.sp+d.ph)%1, a=d.a+t*.5;
-    sp.position.set(Math.cos(a)*d.r,.03+k*.62,Math.sin(a)*d.r); const f=Math.sin(Math.PI*k); sp.scale.setScalar(d.sz*(.4+f)*(1+.25*Math.sin(t*9+d.ph*20))); sp.material.opacity=f; }
-}
-
-
 
 // 戴帽子時：帽簷下面露出一排短短的瀏海
 const CAPFRINGE=[]; // Continuous hair shell already supplies the fringe under the cap.
@@ -290,20 +276,20 @@ const shades=new THREE.Group(); face.add(shades);
   const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,lipPitch,HR*1.005));
   const pressed=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPoints),12,.0038,8,false),new THREE.MeshBasicMaterial({color:0x56362c}));
   pressed.name='Mayor baseball lips'; pressed.visible=false; face.add(pressed);
-  const live=[pressed,...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
+  const live=[pressed,...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=e==='用力閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
   const expressions=expressionController(setExpr);
   const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows); let proudWeight=0;
-  const startleFace=makeStartleFace({face,eyes:eyeVariants.map(v=>v.eye),brows:normalBrows,mouths,hide:()=>[...smileEyes,...calmEyes,...eyeVariants.map(v=>v.lid)],show:()=>[...eyeVariants.map(v=>v.eye),...normalBrows],restore:()=>setExpr(expr)});
   let T=0, blinkT=2;
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
+  const startleFace=makeStartleFace({face,eyes:eyeVariants.map(v=>v.eye),brows:normalBrows,mouths,hide:()=>[...smileEyes,...calmEyes,...squeezeEyes,...eyeVariants.map(v=>v.lid)],show:()=>[...eyeVariants.map(v=>v.eye),...normalBrows],restore:()=>setExpr(expr)});
   OUT.react=expressions.react; OUT.startleFace=startleFace;
   OUT.setJupiterStyle=setJupiterStyle;
   OUT.jupiter={jup,orbit:classicOrbit,at:jupAt,angle:()=>jupA,time:()=>T};   // 12-18 木星旅行（vip_pair.js）要用：原本的木星、光尾、軌道位置（只讀，不改原本的繞圈）
   setJupiterStyle(newYear?'lantern':'classic');
-  OUT.anim=(dt,st)=>{ T+=dt; startleFace(0); glowTick(T); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; dogSpace=THREE.MathUtils.damp(dogSpace,st.dogPlay?1:0,10,dt); jupTick(dt,T,wave);
+  OUT.anim=(dt,st)=>{ T+=dt; startleFace(0); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph)*(st.stride??1):0; dogSpace=THREE.MathUtils.damp(dogSpace,st.dogPlay?1:0,10,dt); jupTick(dt,T,wave);
     headwear.userData.animate?.(T,walk);
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?(1-Math.cos(st.ph*2))*.007:Math.sin(T*2)*.003; body.rotation.z=walk?Math.sin(st.ph)*.022:Math.sin(T*1.2)*.004;
@@ -312,7 +298,7 @@ const shades=new THREE.Group(); face.add(shades);
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
-    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid,gaze} of eyeVariants){
+    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||expr==='用力閉眼'; for(const {eye,lid,gaze} of eyeVariants){
       const down=Math.max(st.planetGaze||0,proudWeight);
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
       eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); };
@@ -338,7 +324,7 @@ const shades=new THREE.Group(); face.add(shades);
     if(focus<.5)return;
     pressed.visible=true;
     for(const m of smileEyes)m.visible=false;
-    for(const m of calmEyes)m.visible=false;
+    for(const m of [...calmEyes,...squeezeEyes])m.visible=false;
     for(const m of Object.values(mouths))m.visible=false;
     for(const {eye} of eyeVariants)eye.visible=!blink;
   }

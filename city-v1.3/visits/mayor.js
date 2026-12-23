@@ -1,19 +1,27 @@
-import { TEA_TURN } from '../vip_xmas_yard.js?v=x1';
-import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=g1';
+import { TEA_TURN } from '../vip_xmas_yard.js?v=xm1223';
+import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=m1224a';
 import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
 import { activeFestival } from '../festival.js?v=1ef';
-import { DOG_PLAY } from '../mayor_pets.js?v=n1210b';
-// The two walkers reserve different spots. Only the pat slot handles the toy.
-const dogPlay=lv=>{
-  const p={at:[.91,2.74],face:[1.36,2.74],go:[[.44,3.03]]};
-  return {family:'dog',pool:activeFestival()?'festival':'special',fixed:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[
-    {at:p.at,act:'pat',face:p.face,go:p.go,sec:[13,15]},
-    {at:[.52,2.96],act:'look',face:p.face,go:[[.47,3.04]],sec:[13,15]}
-  ]};
+import { dogStand, dogPlaySeconds } from '../dog_play.js?v=m1224a';
+/* 12-23 家長：市長、Avery 和小狗一起玩，六組各約 40 秒（動作在 dog_acts_a.js、dog_acts_b.js）。站的位置直接用動作的第一個走位，這裡只寫從大門怎麼走過去
+   （避開小狗的起點、水盆、狗屋）。洗澡聖誕期間不排（下雪會冷）。 */
+/* 12-23 家長：路線自己量最好的 → 從大門到站位量過，最短、最多轉一次彎，離對方站的位置 .33 以上（Avery 先進、直直走過去） */
+const DOG_GO={
+  dogFetch:{a:[],m:[[1.24,2.55]]},
+  dogSnack:{a:[],m:[[1.18,2.50]]},
+  dogTug:{a:[],m:[[.64,2.75]]},
+  dogBath:{a:[],m:[]},
+  dogDig:{a:[[1.0,2.40]],m:[]},
+  dogHide:{a:[[1.24,2.65]],m:[]},
 };
+const dogGroups=()=>{ const f=activeFestival(), out={};
+  for(const [act,go] of Object.entries(DOG_GO)){ if(act==='dogBath'&&f==='xmas') continue; const sec=dogPlaySeconds(act)+.1;
+    const stay=k=>{ const [x,z,yaw]=dogStand(act,k); return {at:[x,z],act,face:[x+.5*Math.sin(yaw),z+.5*Math.cos(yaw)],go:go[k],sec:[sec,sec]}; };
+    out[act]={family:'dog',pool:f?'festival':'special',fixed:true,sync:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[stay('m'),stay('a')]}; }
+  return out; };
 const courtyardGroups=lv=>{
   const festival=activeFestival(), christmas=festival==='xmas';
   /* 12-17 家長：春節、元宵的庭院鞦韆、茶座也要接進城裡（各節慶使用與一般版相同的分級鞦韆座標；茶座 -1.76,1.935）。舞獅在城裡沒有動畫，先不接。 */
@@ -22,7 +30,7 @@ const courtyardGroups=lv=>{
   if(lv>=3){
     const yaw=lv===5?-.08:-.50, cx=lv===5?1.91:2.12, cz=lv===5?.44:.58;
     const at=dx=>[cx+dx*Math.cos(yaw),cz-dx*Math.sin(yaw)];
-    groups.yardSwing={...common,gardenAction:'swing',...(christmas||!festival?{xmasSwing:true,fixed:true}:{})   /* 12-23 家長：平常版也 40 秒、有互動（vip_xmas_swing.js 的 plain）；春節版之後再改 */,pool:festival?'festival':'special',   /* 12-17 家長：節慶時盪鞦韆也算節慶・特殊 */stay:[-.16,.16].map(dx=>{
+    groups.yardSwing={...common,gardenAction:'swing',...(christmas||!festival?{xmasSwing:true,fixed:true}:{}),pool:festival?'festival':'special',   /* 12-17 家長：節慶時盪鞦韆也算節慶・特殊 */stay:[-.16,.16].map(dx=>{
       const seat=at(dx), stand=[seat[0]+Math.sin(yaw)*.63,seat[1]+Math.cos(yaw)*.63];
       return {at:seat,act:'sit',seat:.21,   /* 12-20 家長：鞦韆改低，和長椅一樣高（實際高度 visit.js 量椅墊） */
         face:[seat[0]+Math.sin(yaw),seat[1]+Math.cos(yaw)],stand,
@@ -33,8 +41,8 @@ const courtyardGroups=lv=>{
     const offset=sleighDepthOffset(lv);
     groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:deerSites.map((deer,i)=>{   // 12-22 家長：40 秒版，加餵紅蘿蔔（vip_xmas_yard.js）
       const z=deer.z+offset, pet=[deer.x+deer.reachX,z+deer.reachZ];
-      return {at:pet,act:'xDeer',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[44.5,44.5],deer:i};
-    }),fixed:true,sync:true,byRole:true,sec:[44.5,44.5],stage:[0,offset]};
+      return {at:pet,act:'xDeer',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[44,44],deer:i};
+    }),fixed:true,sync:true,byRole:true,sec:[44,44],stage:[0,offset]};
   }
   if(festival==='cny'&&lv>=3){
     /* 12-17 春節：舞獅看拜年。路線、站位、座標照新春場景 spring/mayor.js 的 lion 演出（march 市長走去打鼓、watch Avery 走去看）；打鼓、獅子、拍手由 spring/mayor.js 的 __wcAfterWalkers 擺。 */
@@ -48,10 +56,11 @@ const courtyardGroups=lv=>{
   }
   if(lv>=4){
     var z=christmas?teaSite.z:1.935+HOUSE_BACK;   /* 12-18：茶桌跟著房子往後（只有 Lv4 起有茶桌） */
+    const turn=TEA_TURN;
     groups.yardTea={...common,gardenAction:'tea',pool:(christmas||festival==='lantern')?'festival':'special',   /* 元宵吃湯圓是元宵專屬 */stay:[-.52,.52].map(dx=>{
       const x=teaSite.x+dx, stand=[x,z+.295];
       return {at:[x,z-.065],act:'sit',...(festival==='lantern'?{}:{treat:christmas?'gingerbread':'tea'}),
-        seat:.32,face:festival==='cny'?[teaSite.x,z]:[x+(dx<0?1:-1)*Math.cos(TEA_TURN),z-.065+Math.sin(TEA_TURN)],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
+        seat:.32,face:!christmas?[teaSite.x,z]:[x+(dx<0?1:-1)*Math.cos(turn),z-.065+Math.sin(turn)],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
     })};
   }
   if(lv>=4&&christmas) Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[40,40],stage:[teaSite.x,z]});   /* 12-23：腿伸平以後正對桌子會踢到桌子 → 斜斜坐，腿朝鏡頭那邊 */   // 12-22 家長：聖誕下午茶 40 秒版（vip_xmas_yard.js）
@@ -64,7 +73,7 @@ const courtyardGroups=lv=>{
   return groups;
 };
 const withYard=(lv,base)=>({ get groups(){
-  const out={...base.groups,...courtyardGroups(lv),...(lv>=3&&window.__wcMayorDog?{dogPlay:dogPlay(lv)}:{})};
+  const out={...base.groups,...courtyardGroups(lv),...(lv>=3&&window.__wcMayorDog?dogGroups():{})};
   /* 12-18 23:26 家長：取消 12-16「聖誕期間不進屋」——市長他們也要進屋休息 */
   /* 12-18 23:16 家長：聖誕節、春節（元宵同一個新春庭院）Lv3 起，市長的家站點取消（見 visits/stations.js FEST_ST），院子裡只剩節慶動作（接續動作照常，23:20 家長）；進屋休息、Avery 等門、望遠鏡照留 */
   if(['xmas','cny','lantern'].includes(activeFestival())&&lv>=3){

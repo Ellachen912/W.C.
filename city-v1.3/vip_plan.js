@@ -20,7 +20,7 @@ export const SPECIAL_ACTS=new Set(['icecream','pray','pat','gingerbread']);   //
 /* 節慶時間，這些建築裡的活動都算節慶動作（廣場、市政廳有節慶布置） */
 export const FEST_TYPES=new Set(['plaza','hall','mayor']);
 
-/* 家族（family）：路線檔的組寫 family:'dog'，同一建築裡同家族的組整組算一個選項（visit.js 的 groupFamilies）。小狗互動以後不管加幾種，都只佔一個選項。 */
+/* 家族（family）：路線檔的組寫 family:'dog'，同一建築裡同家族的組整組算一個選項（visit.js 的 groupFamilies）。小狗互動以後不管加幾種，都只佔一個選項（12-23：撿球、點心、拔河、洗澡、挖寶、躲貓貓；平常算特殊、節慶期間算節慶，寫在 visits/mayor.js 的 pool，不列在下面的分類表）。 */
 export const FAMILIES=['dog'];
 
 /* ★ 動作分類表（家長 12-18 07:03）：每個動作是一般、特殊還是接續，只寫在這裡一次。
@@ -121,8 +121,8 @@ export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OP
 export function needsBridge(G,acts){
   if(acts.includes('wish')) return false;   // 12-24 噴泉許願以鞠躬結束；接「牽起手」會把兩人拉到正中間＝噴泉裡面
   if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
-  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic')) return false;   // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）   // 繞廣場散步＝散步，不接
+  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic'||a==='xDeer')) return false;   // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）；12-23 17:31 摸麋鹿最後已經拍手收尾，直接走，不再接一個   // 繞廣場散步＝散步，不接
   return true;
 }
 /* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */
-export const CLAPPED=new Set(['clapWatch','clap']);   // 12-19：揮棒時 Avery 改成只觀看、不拍手，揮棒做完可以接「拍手一下」   // 12-18 餵鳥市長改拿飼料袋、不拍手了
+export const CLAPPED=new Set(['clapWatch','clap','xDeer','xSnowman']);   // 12-19：揮棒時 Avery 改成只觀看、不拍手，揮棒做完可以接「拍手一下」   // 12-18 餵鳥市長改拿飼料袋、不拍手了
