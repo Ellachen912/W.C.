@@ -288,7 +288,7 @@ export function createVisits(o){
     for(const y of flat) if(y<bottom+.12&&(top===null||y>top)) top=y;   /* 12-20：椅墊或椅面木條的頂面（平常 Lv3 沒有椅墊，用木條；靠背上緣不算） */
     return top===null?null:h.localToWorld(V(0,top,0)).y; }   // 鞦韆椅墊頂面的高度（最大塊、扁扁的那一塊）   // 坐鞦韆往前坐多少（市長、Avery），見下面鞦韆那段
   const restLen=(r,p)=>{ let s=0, a=p; for(let k=r.i;k<r.pts.length;k++){ const b=r.pts[k]; if(a) s+=Math.hypot(b.x-a.x,b.z-a.z); a=b; } return s; };
-  function turnTo(o3,yaw,dt){ const d=Math.atan2(Math.sin(yaw-o3.rotation.y),Math.cos(yaw-o3.rotation.y)); const s=o3.userData.softTurn||0; if(s>0) o3.userData.softTurn=s-dt; o3.rotation.y+=d*(1-Math.exp(-dt*(s>0?2.2+5.8*Math.max(0,1-s/1.1):8))); }   // softTurn：聖誕動作（soft）演完要走時，先慢慢轉身
+  function turnTo(o3,yaw,dt){ const d=Math.atan2(Math.sin(yaw-o3.rotation.y),Math.cos(yaw-o3.rotation.y)); const s=o3.userData.softTurn||0; if(s>0) o3.userData.softTurn=s-dt; const q=d*(1-Math.exp(-dt*(s>0?2.2+5.8*Math.max(0,1-s/1.1):8))), m=o3===mayorW()?.P.obj||o3===averyW()?.P.obj?4.6*dt:9; o3.rotation.y+=Math.max(-m,Math.min(m,q));   /* 12-24 市長、Avery 一格最多轉 9 度，不會忽然轉過去 */ }   // softTurn：聖誕動作（soft）演完要走時，先慢慢轉身
   const FADE=.35;
   function doorDepth(entry,position){
     const {x,z,normal}=entry;
@@ -675,7 +675,7 @@ export function createVisits(o){
   }
   /* 12-17 家長：院子（同一棟）裡換活動不走回大門：做完一個，下一個如果在同一棟，就從現在的位置直接走過去 */
   const mayorW=()=>walkers.find(x=>x.P.mayor), averyW=()=>walkers.find(x=>x.P.avery);
-  function tryHop(m){ const v=m.vis, a=averyW(); if(!a||!a.vis||a.vis.pid!==v.pid||night()>.5||v.bedtime) return false;
+  function tryHop(m){ const v=m.vis, a=averyW(); if(!a||!a.vis||a.vis.pid!==v.pid||night()>.5||v.bedtime) return false; m.P.pairCommit?.(); a.P.pairCommit?.();   /* 12-24 先交回真正的位置，下一個動作的路線才不會從舊的站點開始（跳 .1） */
     const rain=o.rain(), fest=!!activeFestival();
     const keep=[m.vis,a.vis]; m.vis=null; a.vis=null;   // 先放開自己佔的位置，同一組（例如小狗連做兩次）才選得到
     const order=planOrder(m,a,rain,fest).flatMap(c=>c.members?members(c):[c]);

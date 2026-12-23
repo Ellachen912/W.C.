@@ -133,7 +133,10 @@ export function installPair(out,ctx){
   const hips=legs.map(l=>l.position.clone());
   /* 測試頁的 p：r（骨架）、obj（舞台上的位置和轉向，換算成 inner）、hips、s、holdHand */
   const proxy={r:{head,body,legs,knees,ankles,rigs,dress,poseHand},obj:{position:V(),rotation:{y:0}},hips,s:avery?.448:.56,inner,out,
-    holdHand:(side,target,w)=>{ applyProxy(proxy); poseHand(rigs[side>0?0:1],body.worldToLocal(stage.localToWorld(target.clone())),w,true); }};
+    putHand:(i,target,w)=>{ const rig=rigs[i], bit=1<<i, at=()=>rig.palm.position.clone().applyQuaternion(rig.arm.quaternion).add(rig.arm.position); if(!proxy.mixHand) return poseHand(rig,target,w,true);
+      if(proxy.handSet&bit){ if(w<=.001) return; if(rig.forearm.visible) poseHand(rig,at().lerp(target,w),1,true); else poseHand(rig,target,w,true); } else poseHand(rig,target,w,true);
+      if(w>.001) proxy.handSet|=bit; },
+    holdHand:(side,target,w)=>{ applyProxy(proxy); proxy.putHand(side>0?0:1,body.worldToLocal(stage.localToWorld(target.clone())),w); }};
   out.pairProxy=proxy;
   let cur=null, el=0, startW=null, coin=null, cookie=null, cup=null, blend=0, book=null;
 
@@ -326,6 +329,8 @@ export function installPair(out,ctx){
     for(const p of [M,A]){ p.blend=ease(0,.4,t); p.turn=ease(0,.6,t); }
     if(mode===3&&st.flowerPlot)st.flowerPlot.children.at(-1).scale.setScalar(0);
     pose(mode,t,dt,M,A);
+    /* 12-24 頭轉太快會像閃一下（看的東西繞到背後時會從左邊直接跳到右邊）→ 每秒最多轉 4.6 弧度 */
+    for(const p of [M,A]){ const h=p.r.head.rotation, q=p.headWas; if(q&&q.act===act&&t>=q.t&&t-q.t<.12){ const m=4.6*(t-q.t); for(const k of ['x','y','z']) h[k]=q[k]+THREE.MathUtils.clamp(h[k]-q[k],-m,m); } p.headWas={act,t,x:h.x,y:h.y,z:h.z}; }
     for(const p of [M,A]){ if(p.off&&mode>=5&&mode<=8) p.obj.position.add(p.off);
       /* 12-19：要挪過去的（例如牽起手要靠近一點）不要整個人平移，邊挪邊踏一步 */
       if(mode===9&&p.startW&&p.blend<1){ const d=stage.localToWorld(p.obj.position.clone()).distanceTo(p.startW.world); if(d>.02){ const s=Math.sin(PI*p.blend)*Math.min(1,d/.06);
@@ -705,7 +710,10 @@ function pose(mode,t,dt,M,A){
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
-  const hand=(p,i,x,y,z,kk)=>p.r.poseHand(p.r.rigs[i],V(x,y,z),kk,true);
+  /* 12-24 跳格子、兩個畫畫：同一格裡一隻手被擺兩次（前一個手勢正在放下、下一個正在開始）→ 從手現在的位置接過去，不先彈回垂手的位置。其他動作照原本（家長驗收過，不改） */
+  for(const p of [M,A]) if(p){ p.handSet=0; p.mixHand=mode===4||mode===11||mode===15; }
+  const put=(p,i,target,kk)=>p.putHand(i,target,kk);
+  const hand=(p,i,x,y,z,kk)=>put(p,i,V(x,y,z),kk);
   const look=(p,tg,w,down=.62)=>{ if(w<=.001) return; p.apply(); const hd=p.r.head, par=hd.parent; par.updateMatrixWorld(true);
     const l=par.worldToLocal(stage.localToWorld(tg.clone())).sub(hd.position);
     const yaw=THREE.MathUtils.clamp(Math.atan2(l.x,l.z),-1.25,1.25), pit=THREE.MathUtils.clamp(-Math.atan2(l.y,Math.hypot(l.x,l.z)),-.6,down);
@@ -900,49 +908,21 @@ function pose(mode,t,dt,M,A){
         hand(p,i,(i?-1:1)*.309,.41+.08*air,.03,active);
       });
     }
-    // 每次轉身以交替落腳完成：支撐腳維持在原地，另一隻腳抬起踏到新方向。
-    // 兩段腿骨長度固定為原模型 .12/.083；腳掌保持落地朝向，沒有拉伸。
-    function stepTurn(p,a,b,from,to,spread=0){
-      if(t<a||t>b)return;
-      const delta=Math.atan2(sin(to-from),cos(to-from));
-      /* 12-22 家長：轉身很奇怪 → 微微蹲低、踮著腳，小碎步噠噠噠噠轉過去；八字腳先收回來再轉 */
-      const u=THREE.MathUtils.clamp((t-a)/(b-a),0,1), n=Math.max(4,Math.min(Math.round(Math.abs(delta)/.38),Math.round((b-a)*8))), K0=ease(0,.14,u)*(1-ease(.86,1,u)); spread*=1-ease(0,.16,u);
-      const j=Math.min(n-1,Math.floor(u*n)), f=u*n-j, e=ease(0,1,f);
-      const fractions=Array.from({length:n},(_,k)=>Math.min(1,(k+1)/(n-1)));
-      const footYaw=[from,from], moveIndex=k=>(k+(delta>0?0:1))%2;
-      for(let k=0;k<j;k++)footYaw[moveIndex(k)]=from+delta*fractions[k];
-      const swinging=moveIndex(j), previous=footYaw[swinging];
-      footYaw[swinging]=previous+(from+delta*fractions[j]-previous)*e;
-      // 每一步的軀幹角度與踏步一起變化，最後雙腳都朝新方向。
-      const yaw=from+delta*(j+e)/n;
-      p.obj.rotation.y=yaw;
-      const dip=.046*K0+.005*K0*Math.abs(sin(PI*f));
-      p.r.body.position.y=-dip;
-      for(const i of [0,1]){
-        const l=p.r.legs[i], knee=p.r.knees[i], ankle=p.r.ankles[i], side=Math.sign(p.hips[i].x);
-        const r=Math.abs(p.hips[i].x)+.203*sin(spread);
-        const lift=(i===swinging?.032*sin(PI*f):0)+.012*K0;
-        const target=V(side*r,0,0).applyAxisAngle(V(0,1,0),footYaw[i]-yaw);
-        target.x-=p.hips[i].x; target.y=-.203*cos(spread)+dip+lift;
-        const distance=THREE.MathUtils.clamp(target.length(),.05,.2029), axis=target.normalize();
-        const pole=V(0,0,1).addScaledVector(axis,-axis.z).normalize();
-        const along=(.12**2-.083**2+distance**2)/(2*distance);
-        const upper=axis.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,.12**2-along**2)));
-        const lower=axis.clone().multiplyScalar(distance).sub(upper);
-        const xx=upper.clone().cross(lower).normalize(), yy=upper.clone().normalize().negate(), zz=xx.clone().cross(yy).normalize();
-        l.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,yy,zz));
-        knee.rotation.set(Math.acos(THREE.MathUtils.clamp(upper.dot(lower)/(.12*.083),-1,1)),0,0);
-        ankle.quaternion.copy(l.quaternion.clone().multiply(knee.quaternion).invert()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.24*K0,footYaw[i]-yaw,0,'YXZ')));
-        hand(p,i,(i?-1:1)*(.205+.012*sin(PI*2*(j+f)*.5+i*PI)),.375+.014*sin(PI*(j+f)+i*PI),.075,K0);
-      }
-      p.r.body.rotation.x=.07*K0;
-    }
+    /* 12-24 家長：小碎步轉身很奇怪 → 跳到底，原地跳起來、在空中轉半圈，兩腳落地。姿勢加在 hop() 後面 */
+    function hopTurn(p,a,b,from,to){ if(t<a||t>b) return; const u=(t-a)/(b-a), F=(x,y)=>ease(x,y,u), k=THREE.MathUtils.clamp((u-.24)/.48,0,1), air=4*k*(1-k), bend=.60*(F(0,.20)-F(.22,.34))+.55*(F(.68,.76)-F(.80,1));
+      p.obj.rotation.y=from+(to-from)*F(.20,.74); p.obj.position.y+=.105*air; p.r.body.position.y-=.203*(1-cos(bend)); p.r.body.rotation.x+=.10*bend;
+      p.r.legs.forEach((l,i)=>{ l.rotation.x-=bend+.42*air; p.r.knees[i].rotation.x+=2*bend+.80*air; p.r.ankles[i].rotation.x-=bend+.10*air; });
+      const w=F(0,.18)-F(.84,1); if(w>.001) for(const i of [0,1]) hand(p,i,(i?-1:1)*(.215+.06*air),.36+.10*air,.055,w); }
+    /* 轉向對方：平常走路那樣踏兩步 */
+    function twoStep(p,a,b,from,to){ if(t<a||t>b) return; const u=(t-a)/(b-a), d=Math.atan2(sin(to-from),cos(to-from)), first=d>0?0:1; p.obj.rotation.y=from+d*ease(.04,.96,u);
+      for(const n of [0,1]){ const f=THREE.MathUtils.clamp(u*2-n,0,1), up=sin(PI*f), i=n?1-first:first; p.r.legs[i].rotation.x-=.42*up; p.r.knees[i].rotation.x+=.72*up; p.r.ankles[i].rotation.x-=.30*up; }
+      p.r.body.position.y-=.004*Math.abs(sin(2*PI*u)); }
     function move(p,from,to,a,b,fromYaw,toYaw){
       const f=E(a,b),d=to.clone().sub(from);
       p.obj.position.copy(from).lerp(to,f);
       const yaw=Math.atan2(d.x,d.z), blendYaw=(a,b,k)=>a+Math.atan2(sin(b-a),cos(b-a))*k;
-      p.obj.rotation.y=blendYaw(fromYaw??yaw,yaw,E(a,a+.35));
-      if(toYaw!=null)p.obj.rotation.y=blendYaw(p.obj.rotation.y,toYaw,E(b-.36,b));
+      p.obj.rotation.y=blendYaw(fromYaw??yaw,yaw,E(a,a+.70));
+      if(toYaw!=null)p.obj.rotation.y=blendYaw(p.obj.rotation.y,toYaw,E(b-.70,b));
       const walk=W(a,a+.2,b-.2,b)*sin((t-a)*PI*3.2);
       p.r.legs.forEach((l,i)=>{l.rotation.x=(i?1:-1)*.48*walk;p.r.knees[i].rotation.x=Math.max(0,-l.rotation.x)*.48;});
     }
@@ -951,18 +931,18 @@ function pose(mode,t,dt,M,A){
     const faceA=Math.atan2(waiting.x-start.x,waiting.z-start.z), faceM=Math.atan2(start.x-waiting.x,start.z-waiting.z);
     const faceEnd=Math.atan2(spectator.x-.17,spectator.z+.45);
     if(t<11.7){
-      hop(A,u,W(1.83,2.26,11.15,11.45)*(1-W(6.17,6.45,7.35,7.58)),false,E(6.45,7.35));
-      stepTurn(A,6.45,7.35,0,PI);
+      hop(A,u,W(1.83,2.26,11.15,11.45)*(1-W(6.17,6.45,7.35,7.58)),false,t<6.9?0:1);
+      hopTurn(A,6.40,7.40,0,PI);
       if(t>1.8)beat(M,W(1.8,2.1,11.45,11.7),9*t);
       look(M,A.obj.position.clone().add(V(0,.35,0)),1);
     }else if(t<13.5){
       const pride=W(12.35,12.58,13.12,13.4); A.obj.rotation.y=faceA;
-      stepTurn(A,11.7,12.55,PI,faceA);
+      twoStep(A,11.7,12.5,PI,faceA);
       A.r.head.rotation.x=-.12*pride;
       if(t>=12.52&&t<13.5)for(const p of [M,A])p.out.reaction('star',t-12.52);   // 12-23 家長同意：兩人同一種星光
       M.obj.rotation.y=t<12.12?1.12:faceM;
       if(t<12.95)look(M,A.obj.position.clone().add(V(0,.35,0)),E(11.8,12.12));
-      stepTurn(M,12.12,12.95,1.12,faceM);
+      twoStep(M,12.12,12.92,1.12,faceM);
       beat(M,W(12.85,13.05,13.2,13.45),9*t);
     }else if(t<18){
       if(t<15.15)move(A,start,escape,13.5,15.15,faceA,0);
@@ -972,13 +952,13 @@ function pose(mode,t,dt,M,A){
       if(t>16.7){ A.obj.position.copy(spectator);A.obj.rotation.y=-2.32;beat(A,W(16.7,17.1,17.6,18),8*t); }
     }else{
       A.obj.position.copy(spectator); A.obj.rotation.y=-2.32;
-      hop(M,v,W(18,18.4,31.55,31.8),true,E(24.5,25.55));
-      stepTurn(M,24.5,25.55,0,PI,.45);
+      hop(M,v,W(18,18.4,31.55,31.8),true,t<25?0:1);
+      hopTurn(M,24.5,25.55,0,PI);
       beat(A,W(18,18.3,32,32.4),9*t+.4);
       if(t<32.1)look(A,M.obj.position.clone().add(V(0,.4,0)),.85);
       if(t>32.1){
         M.obj.rotation.y=faceEnd;
-        stepTurn(M,32.1,32.95,PI,faceEnd);
+        twoStep(M,32.1,32.92,PI,faceEnd);
         const proud=W(32.85,33.08,34.15,34.6);
         M.r.head.rotation.x=-.12*proud;
         for(const i of [0,1])hand(M,i,(i?-1:1)*.26,.39,.075,proud);
