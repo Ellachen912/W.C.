@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createSkirt } from './vip_skirt.js?v=x1';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI;
@@ -23,9 +23,11 @@ const along=(t,a,b,ra,rb)=>{ const D=b-a, v=1/(D-ra/2-rb/2), u=t-a; if(u<=0) ret
 const at=(T,s)=>{ let a=0,b=T.length-1; while(b-a>1){ const m=(a+b)>>1; T[m][0]<=s?a=m:b=m; } const p=T[a],q=T[b],u=clamp((s-p[0])/max(1e-9,q[0]-p[0]),0,1); return {x:lerp(p[1],q[1],u),z:lerp(p[2],q[2],u),yaw:lerp(p[3],q[3],u)}; };
 function where(t){ if(t<GO2){ const s=L1*along(t,GO1,ST1,1.1,1.4); return {...at(T1,s),s,k:(at(T1,min(L1,s+.05)).yaw-at(T1,max(0,s-.05)).yaw)/.1}; }
   const s=L2*along(t,GO2,ST2,.9,1.2), p=at(T2,s); return {x:p.x,z:p.z,yaw:p.yaw+YA,s:L1+s,k:(at(T2,min(L2,s+.05)).yaw-at(T2,max(0,s-.05)).yaw)/.1}; }
-const FACES=[[0,'normal'],[.8,'smile'],[3.6,'singOpen'],[4.6,'smile'],[6.4,'normal'],[7.6,'smile'],[10.4,'laugh'],[12.0,'smile'],[13.6,'singOpen'],[14.8,'smile'],[17.0,'laugh'],[18.8,'smile'],[20.8,'singOpen'],[22.2,'smile'],[26.2,'normal'],[27.1,'singOpen'],[27.9,'laugh'],[28.5,'smile'],[31.0,'singOpen'],[32.2,'smile'],[36.2,'laugh'],[37.8,'smile'],[39.5,'normal']];
-const FX=fxTables.trike=[[10.5,'flower',null,3],[17.1,'laugh'],[24.2,'flower',null,3],[27.9,'laugh'],[36.4,'star']];
-export const trikeFace=t=>faceAt(FACES,t), trikeFx=(out,t)=>playFx(out,FX,t);
+const FACES=[[0,'normal'],[.8,'smile'],[3.6,'singOpen'],[4.6,'smile'],[6.4,'normal'],[7.6,'smile'],[10.4,'laugh'],[12.0,'smile'],[13.6,'singOpen'],[14.8,'smile'],[17.0,'laugh'],[18.8,'smile'],[20.8,'singOpen'],[22.2,'smile'],[26.2,'normal'],[27.1,'singOpen'],[27.9,'laugh'],[28.5,'smile'],[31.0,'singOpen'],[32.2,'smile'],[38.2,'normal']];
+const FX=fxTables.trike=[[10.5,'flower',null,3],[17.1,'laugh'],[24.0,'exclaim',[]],[27.9,'laugh'],[36.4,'joystar',[0,1]]];
+/* 停好以後多坐 2.8 秒，兩手舉高、超開心（12-23 家長同意），再下車 */
+const HOLD=36.3, trikeT=T=>T<HOLD?T:T<HOLD+2.8?HOLD:T-2.8;
+export const trikeFace=t=>t>HOLD&&t<HOLD+2.7?'laugh':faceAt(FACES,trikeT(t)), trikeFx=(out,t)=>playFx(out,FX,t);
 
 function makeTrike(){
   const g=new THREE.Group(), M=(c,r=.45,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o}), red=M('#ef6f7f',.35), cream=M('#fff4df',.6), tyre=M('#4a4450',.85), steel=M('#d6dbe2',.3,{metalness:.35}), yel=M('#ffd36b',.4), lav=M('#b79ae6',.6);
@@ -54,17 +56,17 @@ export function makeButterfly(){ const g=new THREE.Group(), M=(c,o={})=>new THRE
   g.w=[1,-1].map(k=>{ const w=new THREE.Group(); g.add(w); put(w,A,k*.030,0,.012,.030,.0014,.022,k*-.5); put(w,A,k*.024,0,-.016,.022,.0014,.017,k*.4); put(w,B,k*.036,.0010,.015,.012,.0014,.009,k*-.5); put(w,C,k*.027,.0010,-.018,.009,.0014,.007); return w; }); keep(g); return g; }
 
 export function installTrike(ctx){
-  const {out,body,head,legs,knees,rigs,dress,poseHand,inner}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, K=null, F=null, skirt=null;
+  const {out,body,head,legs,knees,rigs,dress,poseHand,inner,hopS}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, K=null, F=null, skirt=null;
   function build(){ root=new THREE.Group(); root.scale.setScalar(SC); out.obj.add(root); K=makeTrike(); F=makeButterfly(); root.add(K.g,F); F.rotation.order='YXZ'; K.g.rotation.order='YXZ'; if(dress) skirt=createSkirt(dress); root.userData.noMerge=1; }
   const ON=[2.05,2.80], OFF=[36.75,37.50];
-  function pose(t){
+  function pose(T){ const t=trikeT(T);
     if(!root) build(); const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), u01=(a,b)=>clamp((t-a)/(b-a),0,1);
     const P=where(t), ride=t<GO2?W(GO1,GO1+1.1,ST1-1.4,ST1):W(GO2,GO2+.9,ST2-1.2,ST2);
     const steer=clamp(P.k*.24,-.62,.62)*ease(0,.4,ride+.25);
     /* 車 */
-    const pop=E(.45,.80)*(1+.10*sin(PI*E(.45,.95)))*(1-E(38.55,39.05)); root.visible=pop>.002||F.scale.x>.01; K.g.visible=pop>.002; K.g.scale.setScalar(max(.001,pop));
+    const pop=hopS.pop; root.visible=pop>.002||F.scale.x>.01; K.g.visible=pop>.002; K.g.scale.setScalar(max(.001,pop));
     const land=sin(PI*u01(2.80,3.05))*.006+sin(PI*u01(36.6,36.75))*.004;
-    K.g.position.set(P.x+X0,.13*sin(PI*u01(.45,.98))+.12*sin(PI*u01(38.45,39.05)),P.z);   /* 出來、收起來都跳一下 */ K.g.rotation.set(0,P.yaw,-.030*clamp(P.k,-2,2)*ride); K.fork.rotation.y=steer;
+    K.g.position.set(P.x+X0,0,P.z);   /* 12-23 跳的是人，不是車子 */ K.g.rotation.set(0,P.yaw,-.030*clamp(P.k,-2,2)*ride); K.fork.rotation.y=steer;
     const turn=P.s/RF; K.front.rotation.x=turn; K.back.forEach(w=>w.rotation.x=P.s/RB); K.pedals.forEach(p=>p.rotation.x=-turn);
     /* 上車、下車：小小跳一下 */
     const j1=u01(...ON), j2=u01(...OFF), on=ease(0,1,j1)-ease(0,1,j2), air=sin(PI*j1)*(j1<1?1:0)+sin(PI*j2)*(j2>0&&j2<1?1:0);

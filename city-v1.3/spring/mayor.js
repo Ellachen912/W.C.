@@ -1,6 +1,7 @@
 import {dogHome} from '../dog-home.js?v=sleep1222';
 import {DOG_BOWL, yardDogObstacles, createDogYield, createDogWalk} from '../dog-yield.js?v=dogWalk1220c';
 import {dogGames,playingDog,chaseTail,plantPaws} from '../dog-games.js';
+import { scopeStep } from '../vip_scope.js?v=g1';
 import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'
@@ -1235,7 +1236,7 @@ function path(z0,z1,w=.7){ rbox(w,.04,z1-z0,'#efe0bd',0,0,(z0+z1)/2,.015); for(l
 /* 望遠鏡：白色鏡筒、深色鏡頭和遮光罩、黑色目鏡、旁邊的小尋星鏡，三腳架 */
 let scopeModel;
 function telescope(x,y,z){
-  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=-.5; ROOT.add(g);scopeModel=g;g.name="Mayor telescope";g.scale.set(1.19,1.05,1.19);
+  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=-.5; ROOT.add(g);scopeModel=g;g.name="Mayor telescope";g.userData.moving=true;g.scale.set(1.19,1.05,1.19);
   const dark=mat('#3a3d4a',{roughness:.6}), white=mat('#f4f4f2',{roughness:.35}), lens=mat('#243a5e',{roughness:.1,metalness:.3});
   const part=(geo,m,px,py,pz,parent)=>{ const o=new THREE.Mesh(geo,m); o.position.set(px,py,pz); o.castShadow=true; o.receiveShadow=true; (parent||g).add(o); return o; };
   for(let k=0;k<3;k++){ const a=k/3*Math.PI*2+.4; const leg=part(new THREE.CylinderGeometry(.014,.018,.5,6),dark,Math.cos(a)*.1,.22,Math.sin(a)*.1); leg.rotation.z=Math.cos(a)*.38; leg.rotation.x=-Math.sin(a)*.38; }
@@ -1989,7 +1990,7 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
     位置、角度、手、道具全部照 teaTime／scope 段落的數字；道具位置放進 cityPend（tick 之後才套用）。 */
  const wq=new T.Quaternion(),we=new T.Euler();
  const cplace=(P,par,x,y,z,yaw)=>{par.updateWorldMatrix(true,false);const p=par.localToWorld(V(x,y,z));P.obj.parent.worldToLocal(p);P.obj.position.copy(p);par.getWorldQuaternion(wq);we.setFromQuaternion(wq,'YXZ');P.obj.rotation.set(0,yaw+we.y,0);P.obj.updateMatrixWorld(true)};
- const clk={teaCny:0,scope:0};
+ const clk={teaCny:0};
  yard.script={
   teaCny:(w,dt)=>{
    const P=w.P,child=!!P.avery;
@@ -2024,22 +2025,8 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
    }else cityPend.push(()=>{cup.position.copy(V(-.231,.328,.013)).lerp(hp,sip);cup.position.y+=.017*sip;cup.rotation.z=.35*sip});
    return true;
   },
-  scope:(w,dt)=>{
-   const P=w.P;
-   if(P.avery){ const mw=globalThis.__life?.()?.walkers.find(x=>x.P.mayor); if(!mw?.vis||mw.vis.gname!==w.vis.gname||mw.vis.phase!=='stay') return 'end'; P.obj.visible=false; P.anim(dt,{walk:false}); return true; }   // 12-17 家長：Avery 跟著進屋（兩人一體），市長上屋頂看望遠鏡時她在屋裡
-   clk.scope+=dt;const time=clk.scope;
-   if(time>=11.6){ clk.scope=0; return 'end'; }
-   const emerge=T.MathUtils.smoothstep(time,0,1.4)*(1-T.MathUtils.smoothstep(time,9.9,11.3));
-   const approach=T.MathUtils.smoothstep(time,1.5,2.9)*(1-T.MathUtils.smoothstep(time,8.1,9.8));
-   const pos=roofSpot.clone().lerp(scopeSpot,approach);
-   const u=.012*Math.sin(time*1.3),look=T.MathUtils.smoothstep(time,3,3.85)*(1-T.MathUtils.smoothstep(time,7.3,8.1));
-   cplace(P,scene,pos.x,pos.y-.76*(1-emerge),pos.z,-2.07);
-   P.obj.visible=emerge>0;
-   P.anim(dt,{walk:approach>0&&approach<1,ph:time*11,face:'smile'});
-   if(P.bowBody)P.bowBody.rotation.x=(-.114+u)*look;
-   if(look)for(const s of [-1,1])P.holdHand(s,scene.localToWorld(V(1.374+s*.036,3.46+u,-1.83-s*.063)),look);
-   return true;
-  },
+  /* 12-23 家長同意的新分鏡：動作整段在 vip_scope.js */
+  scope:(w,dt)=>scopeModel?scopeStep(w,dt,{scene,lot:w.vis.g,model:scopeModel,roofSpot,scopeSpot}):'end',
  };
  yard.advance=(t,dt)=>{
    /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */

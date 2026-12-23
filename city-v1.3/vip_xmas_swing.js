@@ -1,16 +1,16 @@
 // 聖誕鞦韆專用：兩人共用已坐穩後的 40 秒時鐘；平常與新春不呼叫。
 import * as T from 'three';
 import { talkFace } from './vip_expressions.js';
-import { faceAt } from './vip_act_fx.js?v=x1';
-import { makeButterfly } from './vip_trike.js?v=x1';
+import { faceAt } from './vip_act_fx.js?v=g1';
+import { makeButterfly } from './vip_trike.js?v=g1';
 export const XMAS_SWING_SECONDS=40;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
 const pulse=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t));
 /* 12-23 家長：聊天時要有表情符號；雪花飄下來要有驚喜表情。同一件事兩個人同一種、同時 */
 const SYM={xmas:[[3.4,'flower'],[8.6,'laugh'],[12.0,'flower'],[15.8,'flower'],[19.4,'laugh'],[23.5,'exclaim'],[30.15,'snow'],[32.4,'snow'],[36.9,'flower']],
-  plain:[[3.2,'flower'],[7.6,'laugh'],[12.4,'idea'],[16.2,'laugh'],[20.6,'flower'],[23.7,'exclaim'],[27.5,'flower'],[33.0,'laugh'],[37.2,'flower']]};
-const LIFE={flower:1.46,snow:1.46,laugh:1.22,exclaim:1.3,idea:2.05};
+  plain:[[3.2,'sun'],[7.6,'laugh'],[12.4,'idea'],[16.2,'laugh'],[20.6,'flower'],[23.7,'exclaim'],[27.5,'star'],[33.0,'laugh'],[37.2,'joystar']]};   // 12-23 家長同意：小太陽、星光、超開心（只有符號）
+const LIFE={flower:1.46,snow:1.46,laugh:1.22,exclaim:1.3,idea:2.05,sun:2.6,star:1.9,joystar:2.6};
 const symAt=(k,t)=>{ for(const [a,kind] of SYM[k]) if(t>=a&&t<a+LIFE[kind]) return {kind,age:t-a}; return null; };
 /* 平常版 40 秒（家長 12-23：要有互動、有表情符號）：
    0～4 一起盪、互看笑 → 4～12 市長說話、Avery 點頭笑 → 12～17 想到一起踢腳：兩人輪流踢，盪得開心大笑 → 17～22 Avery 說話、市長點頭

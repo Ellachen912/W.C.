@@ -26,6 +26,12 @@ export const LIVE=[
   {k:'bench',label:'長椅看書、吃點心',go:'vipBenchSnack',t:'hall',lv:[2,3,5],fest:['none']},
   {k:'wish',label:'噴泉許願',go:'v_wish',t:'hall',lv:[5],fest:['none']},
   {k:'splash',label:'撥水池的水',go:'t_splash',t:'hall',lv:[4],f:'a',view:[1.35,24,26],fest:['none']},
+  {k:'dribble',label:'足球運球',go:'t_dribble',t:'plaza',lv:[1],f:'m',view:[1.5,-14,30],fest:['none']},
+  {k:'feedBird',label:'餵鳥',go:'t_feedBird',t:'plaza',lv:[1],f:'a',view:[1.2,-10,24],fest:['none']},
+  {k:'bubbles',label:'吹泡泡',go:'t_bubbles1',t:'plaza',lv:[1],f:'a',view:[1.3,-10,24],fest:['none']},
+  {k:'blocks',label:'堆木星積木',go:'t_blocks',t:'plaza',lv:[1],f:'a',view:[1.2,-10,24],fest:['none']},
+  {k:'bunny',label:'玩兔子布偶',go:'t_bunny',t:'plaza',lv:[1],f:'a',view:[1.1,-10,22],fest:['none']},
+  {k:'trike',label:'騎三輪車',go:'t_trike',t:'plaza',lv:[1],f:'a',view:[1.6,-10,30],fest:['none']},
   {k:'lion',label:'看舞獅',go:'yardLion',t:'mayor',lv:[3,4,5],fest:['cny'],tag:'春節'},
   {k:'env',label:'發紅包',go:'vipRedEnvelope',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
   {k:'mail',label:'收賀卡',go:'vipMail',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
@@ -42,7 +48,7 @@ export const TAGS={
 };
 /* 這次改了什麼（links.html 顯示；t_ 開頭是測試頁）。下次交件時整份換掉 */
 export const NOTE={
-  snowman:'裝臉時兩人看著雪人；開始、結束兩人各跳一下，籃子出現、雪人不見',snowball:'新的雪花表情、走路變慢',santa:'換一隻新兔子，木星之後再跑出天王星或土星',tree:'開始、結束兩人各跳一下，箱子和開關出現、不見；最後拉炮',xmasSwing:'跳上去不穿過椅墊、聊天有符號、雪花飄下來有驚喜',xmasTea:'跳上椅子不穿過、薑餅人盤子移到前面、椅背蝴蝶結轉正',deer:'整段重做：兩人一起摸紅鼻子那隻，面對面、不走來走去、輪流餵紅蘿蔔、最後麋鹿蹭臉大笑',carol:'歌本和鈴鐺收起來',
-  swing:'新做 40 秒：聊天、一起踢腳、蝴蝶停在手上',tea:'跳上椅子不穿過',jupiter:'22 秒以後重做：輪流碰木星、繞一圈、交給市長',bat:'整段重做：第一棒揮空、第二棒打中、丟棒、跑一圈',pitch:'整段重做：選球、連投兩球、再選球、最後一球',duo:'40 秒，後面很多泡泡',sing:'居民圍過來聽，唱完敬禮、花瓣',hop:'轉向改成小碎步、多了符號',picnic:'多了美味符號、嚼慢一點',bench:'跳上長椅、裙子順、嚼慢一點',splash:'真的市政廳水池、水花變多、兩艘小船',
-  t_blocks:'積木不再瞬間移動',t_dribble:'球不再瞬間移動、蹲下放球',t_trike:'把手露出來、蝴蝶停在車上',t_bunny:'紅蘿蔔變明顯',t_feedBird:'頭不會歪太多、不低頭',t_hula:'小花變多',
+  jupiter:'交給市長那一刻換成超開心',duo:'最後換成彩虹',sing:'開始、結束跳一下；麥克風架；星光、拉炮',hula:'小太陽、星光',hop:'得意時兩人都是星光',bench:'Avery 把好笑的圖給市長看、一起大笑；第二輪也有美味',picnic:'小太陽、碰杯星光、喝完美味、小鳥偷吃「咦？」',swing:'小太陽、星光、超開心',
+  scope:'整段重做：看不清楚、轉一轉、看到小星星，星星飛下來停在 Avery 手上',bat:'第一棒是練習；跑回本壘超開心',pitch:'開始、結束跳一下；想到最厲害的一球',dribble:'帶球跑兩圈時小太陽',
+  feedBird:'咦？、小太陽、彩虹',bubbles:'開始、結束跳一下；大笑、彩虹',splash:'潑水時彩虹、第二艘船星光；最後跳一下',blocks:'拿掉「想到疊更高」；倒了大笑；開始、結束跳一下',bunny:'抱著兔子一起跳；美味、咦？、超開心星星',trike:'Avery 跳一下車子才出現；驚嘆、超開心'
 };

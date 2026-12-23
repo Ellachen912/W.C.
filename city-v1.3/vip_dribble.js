@@ -4,7 +4,7 @@
    座標：地面座標＝市長自己的比例（inner 的 .56 倍以內），原點是開始站的位置、+z 是一開始面向的方向。
    腳用固定長度的 IK：大腿 .12、小腿 .083，只轉關節。球被腳碰到才會加速，之後等減速滾動。 */
 import * as THREE from 'three';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
 const {sin,cos,PI,min,max,abs,sqrt,hypot}=Math, V=(...p)=>new THREE.Vector3(...p);
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const S=.56, HIP=.26, A=.12, B=.083, ANK=HIP-A-B;   // ANK：站著時腳踝離地高度
@@ -256,5 +256,5 @@ export function installDribble(ctx){
 /* 表情：放球、碰球時微笑，運球專心，換裝時開心 */
 const mid=whenAt(LOOP), far=whenAt(LOOP+WAY.at(-1)[0]*.40);
 const FACES=[[0,'normal'],[.5,'smile'],[3.4,'normal'],[6.2,'smile'],[7.6,'normal'],[10.0,'singOpen'],[11.2,'smile'],[12.4,'normal'],[mid+.4,'smile'],[mid+1.3,'normal'],[far,'smile'],[far+1.4,'normal'],[STOP-.6,'smile'],[HS[0]+.25,'singOpen'],[HS[0]+1,'smile'],[HS[1]+.25,'laugh'],[HS[1]+1.1,'smile'],[HS[2]+.25,'singOpen'],[K2,'smile'],[TRAP1+.3,'smile'],[PROUD+3,'smile'],[39.4,'normal']];
-const FX=fxTables.dribble=[[10.1,'flower',null,3],[far+.1,'laugh'],[GR+.05,'exclaim',[]]].filter(([a])=>a<PROUD-.5);   // PROUD 起是得意星光
+const FX=fxTables.dribble=[[10.1,'sun'],[far+.1,'laugh'],[GR+.05,'exclaim',[]]].filter(([a])=>a<PROUD-.5);   // PROUD 起是得意星光
 export const dribbleFace=t=>t>=PROUD&&t<PROUD+3?undefined:faceAt(FACES,t), dribbleFx=(out,t)=>playFx(out,FX,t);

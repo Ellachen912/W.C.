@@ -13,9 +13,9 @@ forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種�
 import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
-import { splashStart } from './vip_splash.js?v=x1';
+import { splashStart } from './vip_splash.js?v=g1';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
-import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS } from './vip_v6.js?v=v6d';
+import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS, SOLO_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';   // 長椅坐法（和 visit.js 同一份）
 
 /* ===== 動作清單：一個動作一行 =====
@@ -43,9 +43,9 @@ const ACTS={
   bubbles:    {label:'吹泡泡',kind:'一般',who:'Avery 單人',...two(null,'bubbles',PAIR_DUR.bubbles)},
   pretendPitch:{label:'練習投球（市長）',kind:'一般',who:'市長單人',...two('pretendPitch','look',PITCH_SECONDS,null,[-.225,0])},
   blocks:{label:'堆木星積木',kind:'一般',who:'Avery 單人',...two(null,'blocks',BLOCKS_SECONDS)},
-  bunny:{label:'玩兔子布偶',kind:'一般',who:'Avery 單人',...two(null,'bunny',40)},
-  splash:{label:'撥水池的水',kind:'特殊',who:'Avery 單人・市政廳 Lv4',place:'pool',act:'splash',dur:40},
-  trike:{label:'騎三輪車',kind:'一般',who:'Avery 單人',...two(null,'trike',40)},
+  bunny:{label:'玩兔子布偶',kind:'一般',who:'Avery 單人',...two(null,'bunny',SOLO_SECONDS.bunny)},
+  splash:{label:'撥水池的水',kind:'特殊',who:'Avery 單人・市政廳 Lv4',place:'pool',act:'splash',dur:SOLO_SECONDS.splash},
+  trike:{label:'騎三輪車',kind:'一般',who:'Avery 單人',...two(null,'trike',SOLO_SECONDS.trike)},
   dribble:{label:'足球運球（市長）',kind:'一般',who:'市長單人',...two('dribble','look',DRIBBLE_SECONDS,null,[-.225,0])},
   batSwing:   {label:'揮棒',kind:'一般',who:'市長單人',...two('batSwing','look',BAT_SECONDS,null,[G[0]-.225,G[1]])},
   jupiter:    {label:'木星旅行',kind:'一般',who:'雙人',...pair('jupiter')},

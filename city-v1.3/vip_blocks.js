@@ -3,13 +3,14 @@
    一開始照草地野餐的坐法坐在地上（腿往前伸、張開），塔在兩腿中間 → 疊第二、三塊 → 站起來放第四塊，塔開始搖 → 停住鬆口氣 → 踮腳放上小木星 → 退一步拍手 → 收起來。
    座標：Avery 自己的比例，原點是兩腳中間、+z 是面向的方向。手腳固定長度，只轉關節；手要真的碰到積木兩側。 */
 import {createSkirt} from './vip_skirt.js?v=x1';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';
+import { hopSeconds } from './vip_hop.js?v=g1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const {sin,cos,PI,max,min,abs,sqrt,exp}=Math, V=(...p)=>new THREE.Vector3(...p);
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const HIP=.26, A=.12, B=.083, ANK=HIP-A-B, SC=.448, TZ=.252;   // TZ：塔離身體多遠
-export const BLOCKS_SECONDS=40;
+export const BLOCKS_SECONDS=hopSeconds('blocks');
 /* 四塊積木＋小木星：寬、高、顏色、一開始放的角度（正前方是 0，正的在她左手邊）、伸手→抓住→放好→放手的時間 */
 const IT=[
   {w:.116,h:.115,c:'#f4b6c6',s:'star',  a:0,    r:TZ,   t:[-2,-1,-.5,0]},               // 第一塊本來就擺好
@@ -22,10 +23,10 @@ const TURN=[.05,-.09,.07,-.04,0];                       // 每塊疊好後歪一
 const SHAKE=9.67, CALM=11.7;
 /* 40 秒版的時間：el＝實際秒數，t＝原本 20 秒那一套的時間
    0～7.1 照原樣｜7.1～17 放歪、倒掉、笑（t 停在 2.1：坐著、手放腿上）｜17～21.9 用同一套動作撿回來疊｜21.9～27.1 扶正、想到點子（t 停在 7.0）｜27.1～40 照原樣 */
-const FALL=10.9, RE=17.0, DONE=21.9, GO2=27.1;
+const FALL=10.9, RE=17.0, DONE=21.9, GO2=24.6;   // 12-23 家長：「想到可以疊更高」拿掉，疊好扶正就站起來
 const mapT=el=>el<7.1?el:el<RE?2.1:el<DONE?2.1+el-RE:el<GO2?7.0:7.1+el-GO2;
 /* 倒到左邊以後的位置（撿的時候用） */
-const IT2=IT.map((q,i)=>i===1?{...q,a:.95,r:.325,on:0,y0:q.h/2,g:1}:i===2?{...q,a:1.40,r:.305,on:0,y0:q.h/2,g:1}:q);
+const IT2=IT.map((q,i)=>i===1?{...q,a:.50,r:.340,on:0,y0:q.h/2,g:1}:i===2?{...q,a:.93,r:.330,on:0,y0:q.h/2,g:1}:q);
 let CUR=IT;
 /* 東西在時間 t 的位置（角度、離身體多遠、高度、轉向） */
 function where(i,t){ const q=CUR[i],[,g,p]=q.t; const u=clamp((t-g)/(p-g),0,1);
@@ -56,7 +57,7 @@ function jupiterTex(){ const c=document.createElement('canvas'); c.width=512; c.
   g.fillStyle='#d4614b'; g.beginPath(); g.ellipse(140,152,30,15,0,0,7); g.fill(); g.strokeStyle='#fbe6c2'; g.lineWidth=5; g.stroke(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
 
 export function installBlocks(ctx){
-  const {out,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx;
+  const {out,body,head,legs,knees,ankles,rigs,dress,poseHand,hopS}=ctx;
   let drapeNow=null, root=null, stand=null, items=[], skirt=null; const restLegs=legs.map(l=>l.position.clone());
   function build(){ if(dress) skirt=createSkirt(dress); root=new THREE.Group(); root.scale.setScalar(SC); out.obj.add(root);
     for(const q of IT){ const g=new THREE.Group(); root.add(g); g.userData.glow=[];
@@ -92,13 +93,13 @@ export function installBlocks(ctx){
       const tq=frame(th), sq=frame(sk); leg.quaternion.copy(inv).multiply(tq); knees[i].quaternion.copy(tq).invert().multiply(sq);
       ankles[i].quaternion.copy(sq).invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(toe*11-.98*ease(.35,1,sit),fy,0,'YXZ'))); });
     /* 積木 */
-    root.visible=t<19.8;
-    items.forEach((g,i)=>{ const q=CUR[i], w=where(i,t), born=i===4?9.05:1.0+i*.10, pop=ease(born,born+.32,t)*(1+.14*sin(PI*clamp((t-born)/.42,0,1))), end=1-ease(19.15+.07*(4-i),19.5+.07*(4-i),t), placed=i<4&&t>=q.t[2];
+    root.visible=hopS.pop>.002;
+    items.forEach((g,i)=>{ const q=CUR[i], w=where(i,t), pop=hopS.pop, placed=i<4&&t>=q.t[2];
       const k=placed?Math.pow(max(0,q.y1-.03)/.40,1.25):0; g.position.set(w.r*sin(w.a)+sway*k,w.y,w.r*cos(w.a)); g.rotation.set(0,w.yaw,placed?-sway*.9*k:0,'ZYX'); if(q.jup&&t>q.t[2]) g.rotation.y=w.yaw+(t-q.t[2])*.55*ease(q.t[3],q.t[3]+.5,t);
       X.block(g,i,q);
-      if(end<1) g.position.y=lerp(0,q.y1,end); g.scale.setScalar(max(.001,pop*end)); const gl=ease(18.55,18.85,t)*(1-ease(19.1,19.4,t)); for(const m of g.userData.glow) m.emissiveIntensity=.55*gl+(q.jup?.22*ease(15.9,16.3,t):0); });
+      g.scale.setScalar(max(.001,pop)); const gl=0; for(const m of g.userData.glow) m.emissiveIntensity=.55*gl+(q.jup?.22*ease(15.9,16.3,t):0); });
     X.after(); drapeNow=()=>skirt?.drape({body,legs,knees,sit,t,things:items.filter((g,i)=>i<4&&g.scale.x>.05).map(g=>{ const q=IT[items.indexOf(g)],k=min(1,g.scale.x); return {p:g.position,r:(q.w*.5+.012)*1.12*k,h:(q.h/2+.004)*k}; })});
-    stand.scale.setScalar(max(.001,ease(8.95,9.3,t)*(1-ease(19.2,19.55,t))));
+    stand.scale.setScalar(max(.001,hopS.pop));
     /* 手：抓積木兩側；沒拿東西時放在膝蓋前面 */
     rigs.forEach((r,i)=>{ const g=i?-1:1, low=ease(.30,.48,lean), rest=V(g*lerp(.135,.158,low),lerp(.365,.410,low),lerp(.115,.075,low)); const flower=ease(.5,1.1,t)*(1-ease(2.15,2.55,t)); let p=rest.clone().lerp(V(g*.128,.292,.135),max(flower,.0)), w=act;
       CUR.forEach((q,n)=>{ const [a,b,c1,d]=q.t, k=ease(a,b-.03,t)-ease(c1+.02,d,t); if(k<=0) return; const o=where(n,t), half=q.w/2+.031, open=.026*(1-ease(b-.22,b,t))+.022*ease(c1,c1+.2,t), x=g*(half+open);
@@ -149,6 +150,6 @@ export function installBlocks(ctx){
     drapeNow?.(); }
   function end(){ snap=null; CUR=IT; if(!root) return; root.visible=false; body.rotation.set(0,0,0); body.position.set(0,0,0); skirt?.restore(); legs.forEach((l,i)=>{ l.position.copy(restLegs[i]); l.rotation.set(0,0,0); }); }
   return {pose,end,debug:{mapT,get CUR(){return CUR},get skirt(){return skirt},IT,where,get items(){return items},SC,TZ}}; }
-const FACES=[[0,'normal'],[.6,'smile'],[2.4,'normal'],[4.2,'smile'],[5.0,'normal'],[7.0,'smile'],[8.0,'normal'],[8.8,'smile'],[9.6,'normal'],[12.3,'laugh'],[14.6,'smile'],[16.2,'smile'],[17.4,'normal'],[19.1,'smile'],[19.9,'normal'],[21.6,'smile'],[22.6,'normal'],[23.6,'smile'],[25.05,'singOpen'],[26.5,'smile'],[27.6,'normal'],[30.4,'normal'],[31.8,'smile'],[33.3,'normal'],[36.4,'smile'],[37.1,'laugh'],[39.1,'smile']];
-const FX=fxTables.blocks=[[FALL+.12,'startle'],[24.6,'idea',[0,1]],[29.72,'startle'],[37.3,'flower',null,3]];
+const FACES=[[0,'normal'],[.6,'smile'],[2.4,'normal'],[4.2,'smile'],[5.0,'normal'],[7.0,'smile'],[8.0,'normal'],[8.8,'smile'],[9.6,'normal'],[12.3,'laugh'],[14.6,'smile'],[16.2,'smile'],[17.4,'normal'],[19.1,'smile'],[19.9,'normal'],[21.6,'smile'],[22.6,'normal'],[23.6,'smile'],[25.1,'normal'],[29.3,'smile'],[30.8,'normal'],[33.9,'smile'],[34.6,'laugh'],[36.4,'smile']];
+const FX=fxTables.blocks=[[FALL+.12,'startle'],[13.0,'laugh'],[27.22,'startle'],[34.8,'flower',null,3]];
 export const blocksFace=t=>faceAt(FACES,t), blocksFx=(out,t)=>playFx(out,FX,t);

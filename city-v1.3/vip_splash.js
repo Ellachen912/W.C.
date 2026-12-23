@@ -4,7 +4,7 @@
    Lv5 的水池太高（水面到肩膀），撥不到，這個動作只能用在 Lv4。 */
 import * as THREE from 'three';
 import { createSkirt } from './vip_skirt.js?v=x1';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min,exp}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const POOL={x:0,z:1.8,rim:.42,base:.44,water:.36,top:.20,surf:.216,ground:.05}, STAND=.487, BACK=.27, ANG=210*PI/180;
@@ -15,7 +15,7 @@ const TAPS=[[6.95,1,-.060,.055],[8.25,1,.005,.085],[9.60,0,.070,.050],[10.85,1,-
 const SW0=14.0, SW1=18.4, UPS=[19.35,20.75,22.15], IDEA=24.4, BOATS=[[26.4,28.1,28.9],[31.25,32.95,33.75]];   // 往上潑三次；兩艘船：[出現、放到水面、推]
 const PUT=32.95, PUSH=33.75;
 const FACES=[[0,'normal'],[2.4,'smile'],[5.5,'smile'],[6.6,'normal'],[7.3,'smile'],[9.2,'normal'],[10.0,'smile'],[12.0,'singOpen'],[13.2,'smile'],[15.2,'laugh'],[17.0,'smile'],[18.2,'singOpen'],[19.4,'laugh'],[20.6,'smile'],[20.9,'laugh'],[22.0,'singOpen'],[22.9,'smile'],[24.35,'normal'],[24.9,'singOpen'],[26.2,'smile'],[27.6,'normal'],[28.5,'smile'],[29.4,'singOpen'],[30.6,'smile'],[32.3,'normal'],[33.3,'smile'],[34.3,'singOpen'],[35.4,'smile'],[37.4,'laugh'],[38.4,'smile'],[39.5,'normal']];
-const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[21.0,'flower',null,3],[IDEA,'idea',[1]],[29.5,'flower',null,3],[34.4,'flower',null,3]];
+const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[19.5,'rainbow'],[IDEA,'idea',[1]],[29.5,'flower',null,3],[34.1,'star']];
 export const splashFace=t=>faceAt(FACES,t), splashFx=(out,t)=>playFx(out,FX,t);
 export const SPLASH={POOL,TAPS};
 
@@ -26,7 +26,7 @@ function makeBoat(col='#fffaf0'){ const g=new THREE.Group(), pos=[], P=V, add=(.
   g.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:.85,side:THREE.DoubleSide}))); const st=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:'#e59a56',roughness:.6})); st.scale.set(.0075,.0075,.0018); st.position.set(0,.035,.001); g.add(st); keep(g); return g; }
 
 export function installSplash(ctx){
-  const {out,body,head,legs,knees,ankles,rigs,dress,poseHand,inner}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, rings=null, drops=null, boats=null, skirt=null;
+  const {out,body,head,legs,knees,ankles,rigs,dress,poseHand,inner,hopS}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, rings=null, drops=null, boats=null, skirt=null;
   const wm=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide});
   function build(){ root=new THREE.Group(); root.scale.setScalar(SC); out.obj.add(root);
     /* 水波：柔邊、兩道波峰 */
@@ -89,7 +89,7 @@ export function installSplash(ctx){
     drops.count=dk; drops.instanceMatrix.needsUpdate=true;
     /* 兩艘小紙船：第一艘先漂到右邊慢慢轉，第二艘跟過去，一左一右；最後一起跳一下不見 */
     const held=rigs.map(r=>r.palm.position.clone().applyQuaternion(r.arm.quaternion).add(r.arm.position).applyQuaternion(body.quaternion).add(body.position)); held[0].lerp(held[1],.5).add(V(0,-.016,MOVE*go));
-    for(const [n,boat] of boats.entries()){ const [o,pt_,ps]=BOATS[n], bye=ease(38.75,39.25,t), bs=ease(o,o+.35,t)*(1+.12*sin(PI*ease(o,o+.5,t)))*(1-bye); boat.visible=bs>.01; boat.scale.setScalar(max(.001,bs*1.15)); if(!boat.visible) continue;
+    for(const [n,boat] of boats.entries()){ const [o,pt_,ps]=BOATS[n], bye=1-hopS.pop, bs=ease(o,o+.35,t)*(1+.12*sin(PI*ease(o,o+.5,t)))*(1-bye); boat.visible=bs>.01; boat.scale.setScalar(max(.001,bs*1.15)); if(!boat.visible) continue;
       const f=ease(ps-.1,ps+4,t), g=1-(1-clamp((t-ps+.1)/5.2,0,1))**1.8, sg=n?-1:1, side=n?.17:.24, on=ease(pt_-.2,pt_,t);
       const sail=V(sg*side*g*g+.018*sin(t*1.3+n)*f,WY+.001+.0025*sin(t*3.1+n*2),MOVE+EDGE+.060+(n?.20:.27)*g+.012*sin(t*.9+n)*f);
       boat.position.copy(held[0]).lerp(sail,on); boat.position.y+=.05*sin(PI*bye); boat.rotation.set(.05*sin(t*2.7+n)*on,sg*(-1.15*ease(ps,ps+2.3,t))+.10*sin(t*1.1+n)*f,.06*sin(t*3.3+1+n)*on,'YXZ'); }

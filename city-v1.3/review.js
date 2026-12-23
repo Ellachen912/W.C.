@@ -3,7 +3,7 @@
    ④ 點人、點建築都不會說話，其他按鈕和居民都收起來 ⑤ 做完自動重播。
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=x1';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=g1';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}

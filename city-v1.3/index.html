@@ -246,13 +246,13 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
     "./life.js?v=chat1220": "./life.js?v=x1",
-    "./visit.js?v=roadYield1220": "./visit.js?v=x1",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=x1",
+    "./visit.js?v=roadYield1220": "./visit.js?v=g1",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=g1",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=x1",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=x1",
-    "./vip_v6.js?v=v6d": "./vip_v6.js?v=x1",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=g1",
+    "./vip_v6.js?v=v6d": "./vip_v6.js?v=g1",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=x1",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=g1",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=x1",
     "./vip_expressions.js": "./vip_expressions.js?v=x1",
     "./vip_emotion.js": "./vip_emotion.js?v=x1",
@@ -260,7 +260,7 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
     "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=x1",
     "./people_vip.js?v=pair25": "./people_vip.js?v=picnicCalm1221",
-    "./vip_common.js?v=run1": "./vip_common.js?v=x1"
+    "./vip_common.js?v=run1": "./vip_common.js?v=g1"
   }
 }
 </script>
@@ -751,7 +751,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=sleep1222').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=g1').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);

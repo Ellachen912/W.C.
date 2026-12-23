@@ -7,18 +7,20 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
-import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=x1';   // 12-22 市長運球
-import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=x1';   // 12-22 Avery 堆木星積木
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=g1';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=g1';   // 12-22 Avery 堆木星積木
+import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=g1';   // 12-23 道具出現、收走時人跳一下
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
+export const SOLO_SECONDS={bunny:hopSeconds('bunny'),trike:hopSeconds('trike'),splash:hopSeconds('splash')};
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=x1';
-import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=x1';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=x1';
-import { installSplash, splashFace, splashFx } from './vip_splash.js?v=x1';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=x1';   // 12-22 Avery 餵鳥 40 秒版
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=g1';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=g1';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=g1';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=g1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
 const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
@@ -27,7 +29,7 @@ const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; }
 const yawOf=o=>new THREE.Euler().setFromQuaternion(o.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y;
 export const V6_SECONDS=12;
 export const HULA_SECONDS=38;
-export const PITCH_SECONDS=45;   // 12-22 家長：重做（選球 → 連投兩球 → 再選球 → 投最後一球），以動作自然為主
+export const PITCH_SECONDS=hopSeconds('pretendPitch');   // 12-22 家長：重做（選球 → 連投兩球 → 再選球 → 投最後一球），以動作自然為主
 /* 12-19 16:31 家長：餵鳥加長——小鳥吃完先飛到 Avery 眼前偏前上方、繞三圈，再飛走，Avery 揮手說拜拜（原本 12 秒） */
 export { FEED_SECONDS };   // 12-22 家長：40 秒版在 vip_feed.js；下面舊的 17 秒寫法留著參考，不再播放
 /* 12-19 10:03 家長：揮棒改成揮兩次再收棒 → 揮棒那一段（2.95 秒握好棒～9.32 秒回到握棒姿勢，一模一樣的一輪）做兩次，其他時間點都不動；總長 12＋6.37＝18.37 秒 */
@@ -44,9 +46,9 @@ function flower(p,x,y,z,s,c){ const g=group(p,x,y,z);
 const keepAll=o=>o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; });
 
 const PITCH_FACES=[[0,'normal'],[5.4,'smile'],[7.0,'normal'],[13.0,'smile'],[15.0,'normal'],[23.0,'smile'],[25.4,'normal'],[29.6,'smile'],[31.0,'normal'],[37.2,'singOpen'],[38.8,'laugh'],[40.4,'smile'],[44.4,'normal']];
-const PITCH_FX=fxTables.pretendPitch=[[13.1,'flower',null,3],[23.1,'flower',null,3],[37.3,'exclaim',[]]];   // 41 起是得意星光（proudJoy 自己會出星星）
-const BAT_FACES=[[0,'normal'],[6.9,'smile'],[9.4,'normal'],[12.3,'singOpen'],[14.6,'laugh'],[16.2,'smile'],[20.6,'singOpen'],[22.0,'smile'],[25.8,'laugh'],[27.8,'smile'],[28.9,'proudSmile'],[31.6,'smile'],[35.5,'normal']];
-const BAT_FX=fxTables.batSwing=[[6.0,'startle'],[12.35,'exclaim',[]],[20.7,'flower',null,3],[25.9,'flower',null,3],[29.3,'star']];
+const PITCH_FX=fxTables.pretendPitch=[[13.1,'flower',null,3],[23.1,'flower',null,3],[29.3,'idea',[]],[37.3,'exclaim',[]]];   // 41 起是得意星光（proudJoy 自己會出星星）
+const BAT_FACES=[[0,'normal'],[12.3,'singOpen'],[14.6,'laugh'],[16.2,'smile'],[20.6,'singOpen'],[22.0,'smile'],[25.8,'laugh'],[27.8,'smile'],[28.9,'proudSmile'],[31.6,'smile'],[35.5,'normal']];
+const BAT_FX=fxTables.batSwing=[[12.35,'exclaim',[]],[20.7,'flower',null,3],[25.9,'joystar',[]],[30.5,'star']];
 /* ctx：{avery, body, head, legs, knees, ankles, rigs, dress, poseHand（V6 版手臂，三個動作專用）} */
 export function installV6(out,ctx){
   const {avery,body,head:h,legs,knees,ankles,rigs,dress,poseHand}=ctx;
@@ -224,6 +226,7 @@ export function installV6(out,ctx){
   }
   out.batTime=batTime;
 
+  const hopS={pop:1,arm:1,after:0,y:0};   // 跳一下的狀態（vip_hop.js），兔子、積木、三輪車、紙船都看這個
   // 左投，右手套。局部 +Y 指尖、+X 拇指、-Z 接球面。
   let mitt;
   const pitchHips=legs.map(l=>l.position.clone());
@@ -264,7 +267,7 @@ export function installV6(out,ctx){
   function pretendPitch(el){ const [t,round]=pitchTime(el), hard=round===2?1:0;
     if(!mitt)mitt=makeMitt();
     const E=(a,b)=>ease(a,b,t), pulse=(a,b,c,d)=>E(a,b)-E(c,d);
-    const F=(a,b,c,d)=>ease(a,b,el)-ease(c,d,el), wear=(ease(.05,.46,el)-ease(44.1,44.7,el))*(1+.0);
+    const F=(a,b,c,d)=>ease(a,b,el)-ease(c,d,el), wear=hopS.pop;   // 12-23 人跳起來的時候手套才出現、收走
     /* 選球：先搖頭（這球不要），再點頭（好，就這球） */
     const no=F(2.3,2.7,4.0,4.5)+F(27.0,27.4,28.4,28.9), yes=F(5.0,5.3,6.2,6.6)+F(29.5,29.8,30.6,31.0), nodA=yes*.15*Math.max(0,sin((el<20?el-5.0:el-29.5)*PI*2*1.35));
     mitt.visible=wear>0;mitt.scale.setScalar(Math.max(.001,wear));
@@ -492,11 +495,11 @@ export function installV6(out,ctx){
   }
   const dribble=avery?null:installDribble({out,body,head:h,legs,knees,ankles,rigs,poseHand,inner});
   out.dribble=dribble;
-  const blocks=avery?installBlocks({out,body,head:h,legs,knees,ankles,rigs,dress,poseHand}):null;
+  const blocks=avery?installBlocks({out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,hopS}):null;
   out.blocks=blocks;
   const feedAct=avery?installFeed({out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,group,oval,keepAll,look,setLast:v=>{ lastBird=v; }}):null;
   out.feedAct=feedAct;
-  const cx={out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,inner}, solo=avery?{bunny:installBunny(cx),trike:installTrike(cx),splash:installSplash(cx)}:{};
+  const cx={out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,inner,hopS}, solo=avery?{bunny:installBunny(cx),trike:installTrike(cx),splash:installSplash(cx)}:{};
   out.solo40=solo;
   function end(){   // 動作結束或被打斷：道具收好、衣服換回、跳起來的高度歸零
     if(mitt)mitt.visible=false;
@@ -521,15 +524,19 @@ export function installV6(out,ctx){
     const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='dribble'||!avery)&&(st.act!=='blocks'||avery)&&(!SOLO40[st.act]||avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
     if(act!==cur){ if(cur) end(); cur=act; el=0; if(act==='dribble') dribble.start(); }
     if(!act){ base(dt,st); return; }
-    el=Math.min(SOLO40[act]?40:act==='dribble'?DRIBBLE_SECONDS:act==='blocks'?BLOCKS_SECONDS:act==='pretendPitch'?PITCH_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    el=Math.min(HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    const H=HOP[act]?hopMap(act,el):null, q=H?H.t:el, sh=hopShape(H?.u); if(H) Object.assign(hopS,H,{y:sh.air*.103});
+    const jump=held=>{ if(!H||H.u==null) return; inner.position.y+=sh.air*.103; body.position.y-=.203*(1-cos(sh.bend)); legs.forEach((l,i)=>{ l.rotation.x-=sh.bend; knees[i].rotation.x+=2*sh.bend; ankles[i].rotation.x-=sh.bend; });
+      if(!held) for(const i of [0,1]) poseHand(rigs[i],V(i?-.28:.28,.49,.05),sh.air,true); };   // 手上抱著東西時手不張開
+    if(H) inner.position.y=0;
     if(act==='blocks'){
-      base(dt,{...st,act:undefined,face:blocksFace(el)});
-      blocks.pose(el);
-      blocksFx(out,el);
+      base(dt,{...st,act:undefined,face:H.u!=null?'smile':blocksFace(q)});
+      blocks.pose(q); jump();
+      blocksFx(out,q);
       return;
     }
     if(SOLO40[act]){ const [face,fx]=SOLO40[act];
-      base(dt,{...st,act:undefined,face:face(el)}); solo[act].pose(el,st); fx(out,el); return; }
+      base(dt,{...st,act:undefined,face:H.u!=null?'smile':face(q)}); solo[act].pose(q,st); jump(act==='bunny'); fx(out,q); return; }
     if(act==='feedBird'){
       base(dt,{...st,act:undefined,face:feedFace(el)});
       feedAct.pose(el);
@@ -543,9 +550,9 @@ export function installV6(out,ctx){
       return;
     }
     if(act==='pretendPitch'){
-      const proud=el>=41&&el<44;
-      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:faceAt(PITCH_FACES,el)});
-      pretendPitch(el); playFx(out,PITCH_FX,el);
+      const proud=q>=41&&q<44;
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:H.u!=null?'smile':faceAt(PITCH_FACES,q)});
+      pretendPitch(q); jump(); playFx(out,PITCH_FX,q);
       return;
     }
     if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
@@ -556,8 +563,8 @@ export function installV6(out,ctx){
     const smiling=act==='hula'&&[[2,5.2],[8.9,12],[16,19],[28.3,31.8]].some(([a,b])=>social>=a&&social<b);
     base(dt,act==='hula'?{...st,face:happy?(social>34.1?'laugh':'singOpen'):smiling?'smile':'normal'}:st);
     pose(act,el);
-    if(act==='hula')for(const at of [5.6,13.7,25.1,33.9,35.4]){   // 12-22 家長：結尾小花多一點
-      if(social>=at&&social<at+1.22)out.reaction('flower',social-at,3);
+    if(act==='hula')for(const [at,k,len] of [[5.6,'sun',2.6],[13.7,'flower',1.22],[25.1,'star',1.9],[33.9,'flower',1.22],[35.4,'flower',1.22]]){   // 12-22 家長：結尾小花多一點；12-23 家長同意：小太陽、星光
+      if(social>=at&&social<at+len)out.reaction(k,social-at,k==='flower'?3:false);
     }
   };
   out.v6Active=()=>cur;

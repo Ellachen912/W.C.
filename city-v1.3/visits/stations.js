@@ -7,6 +7,7 @@ import {CHAT_SECONDS} from '../vip_emotion.js';
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
+import { hopSeconds } from '../vip_hop.js?v=g1';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
 import { soloActs } from '../vip_plan.js?v=plan60';
@@ -67,7 +68,7 @@ function pick(st,solo){
 }
 const BAT_SEC=[36,36];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
 /* 單人動作的秒數：揮棒 18.4、餵鳥 40（vip_feed.js）；舞台動作照 PAIR_DUR；其他 12 */
-const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:[45,45]};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
+const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:[hopSeconds('pretendPitch'),hopSeconds('pretendPitch')]};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
 const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
 /* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
 const SOLO_PLACE={};
@@ -128,7 +129,7 @@ const spotTry=()=>{ try{ const q=new URLSearchParams(location.search).get('pk');
 /* 只用某一邊的站點（沒寫＝A、B 隨機）。12-19 19:58 家長：公園的草地野餐只用右邊 B（左邊 A 的墊子會壓到步道） */
 const PLACE_SIDE={picnic:{park:'B'}};
 /* 12-23 家長：合唱要有居民圍過來聽（和報佳音同一套）：站成左右兩邊的半圈，正前方留空 */
-const singCrowd=(C,secs)=>({pair:'singAvery',secs,n:6,from:4.0,look:[C[0],C[1]],claps:[[12.2,14.2],[35.6,40.4]],sway:[15,34.5],at:[[-.92,.78],[.92,.78],[-1.32,.76],[1.32,.76],[-.62,1.00],[.62,1.00],[-1.02,1.05],[1.02,1.05],[-1.70,.80],[1.70,.80],[-1.40,1.02],[1.40,1.02],[-.75,1.24],[.75,1.24]].map(([a,d])=>[+(C[0]+d*Math.sin(a)).toFixed(3),+(C[1]+d*Math.cos(a)).toFixed(3)])});
+const singCrowd=(C,secs)=>({pair:'singAvery',secs,n:6,from:4.0,look:[C[0],C[1]],claps:[[13.3,15.3],[36.7,42.6]],sway:[16,35.6],at:[[-.92,.78],[.92,.78],[-1.32,.76],[1.32,.76],[-.62,1.00],[.62,1.00],[-1.02,1.05],[1.02,1.05],[-1.70,.80],[1.70,.80],[-1.40,1.02],[1.40,1.02],[-.75,1.24],[.75,1.24]].map(([a,d])=>[+(C[0]+d*Math.sin(a)).toFixed(3),+(C[1]+d*Math.cos(a)).toFixed(3)])});
 function placed(t,lv,st){
   const out={};
   /* 12-18 09:58 家長：噴泉許願（特殊）放市政廳 Lv5（大噴泉）。站位、硬幣落點和測試組 t_wish 一樣 */
@@ -159,6 +160,11 @@ function pairTests(t,lv,st){
         {at:pt(s0.a),act,face:fc(s0.a),go:[...(st.goA||[]),[pt(s0.a)[0],pt(s0.a)[1]+.25]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}],PAIR_DUR[act]),door:st.door};
     }
   }
+  /* 12-23：單人動作的實景驗收（review.html）。還沒排進遊戲，家長決定地點後才放 */
+  if(t==='plaza'){ const S1=(k,mAct,aAct,mAt,aAt,sec)=>{ out['t_'+k+(k==='bubbles'?'1':'')]={...test('general',[{at:mAt,act:mAct,face:[mAt[0],mAt[1]+1],go:[...(st.goA||[]),[mAt[0],mAt[1]+.25]],sec:[sec,sec]},{at:aAt,act:aAct,face:[aAt[0],aAt[1]+1],go:[...(st.goA||[]),[aAt[0],aAt[1]+.25]],sec:[sec,sec]}],sec),door:st.door}; };
+    const A0=[.05,1.35], M0=[-.8,2.2];
+    for(const k of ['feedBird','bubbles','blocks','bunny','trike']) S1(k,'look',k,k==='trike'?[-1.0,1.55]:M0,k==='trike'?[-.35,1.75]:A0,k==='feedBird'?40:k==='bubbles'?PAIR_DUR.bubbles:k==='blocks'?hopSeconds('blocks'):hopSeconds(k));
+    S1('dribble','dribble','look',[.05,1.75],[1.15,1.75],40); }
   const F=FOUNTAIN[t]?.[lv];
   if(F){ const [fx,fz,r,wy]=F, d=r+.3;
     const pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];

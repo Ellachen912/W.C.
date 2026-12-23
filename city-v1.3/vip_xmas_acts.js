@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=x1';
 import { createSkirt } from './vip_skirt.js?v=x1';
 import { puff } from './vip_star_fx.js?v=x1';
-import { faceAt, playFx } from './vip_act_fx.js?v=x1';
+import { faceAt, playFx } from './vip_act_fx.js?v=g1';
 import { PLAZA } from './vip_xmas_plaza.js?v=x1';
 import { HALL } from './vip_xmas_hall.js?v=x1';
 import { YARD } from './vip_xmas_yard.js?v=x1';
