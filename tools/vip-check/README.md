@@ -4,6 +4,7 @@
 
 | 指令 | 做什麼 |
 |---|---|
+| `python3 std.py deer/5/xmas swing/4/none …` | **先跑這個**：照《動作自檢標準》判斷過不過（❌ 要修、👀 看照片）。`ALL=1` 連通過的也列出來；`NM=` 指定 three 的資料夾 |
 | `printf 'deer 5 xmas\nbat 1 none\n' \| bash chk.sh` | 從頭到尾每 1/30 秒量一次：身體／頭／手有沒有一格跳太遠、走太快、低頭太多、兩人頭的距離、符號時間 |
 | `bash shot.sh 動作 等級 節慶 左右轉 高度角 距離 秒,秒` | 聖誕動作的實景照片（拼成 `sheet.jpg`） |
 | `bash shotn.sh 動作 等級 節慶 左右轉 高度角 距離 秒,秒 [m或a]` | 其他動作的實景照片；最後寫 m 只看市長、a 只看 Avery |
