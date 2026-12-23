@@ -2,7 +2,7 @@
    vip_pair.js 的 pose() 在 mode 11、15 呼叫；座標是舞台座標：畫布在中間、朝鏡頭（+z），市長左、Avery 右。
    調色盤放在 Avery 右前方的小桌子，畫筆和毛巾放在畫架的木條上。 */
 import * as THREE from 'three';
-import { WP } from './paint_styles.js?v=m1224d';
+import { WP } from './paint_styles.js?v=m1224e';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs,floor}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const keys=(t,K)=>{ let v=K[0][1]; for(let i=1;i<K.length;i++){ const [a,,b=a]=K[i-1], c=K[i]; if(t>=b) v=K[i-1][1]+(c[1]-K[i-1][1])*sm(b,c[0],t); } return v; };   // [到達秒, 值, 離開秒]
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };
@@ -104,11 +104,13 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   if(t<1.4||t>=PS-1.4) for(const p of [M,A]) jump(p,t<1.4?0:PLAZA_SEC-1.4); }
 /* 市長品評時的抱胸（12-24 家長：會破圖、不到位 → 三種重做給她選）。量過身體：胸口前面到 z .11、肩膀在 (±.138,.482)，手長 .217；
    肩膀往前收一點，前臂才繞得過胸口，不會插進身體。 */
-export const CRITIC={pick:1};
-function critic(p,w,t){ const R=p.r.rigs, k=CRITIC.pick, sh=(i,dz,dx)=>{ const r=R[i]; r.arm.userData.sh??=r.arm.position.clone(); r.arm.position.copy(r.arm.userData.sh).add(V((i?1:-1)*dx*w,0,dz*w)); }, put=(i,x,y,z,px,py,pz)=>p.r.poseHand(R[i],V(x,y,z),w,true,V(px,py,pz));
-  if(k===1){ sh(0,.050,.022); sh(1,.045,.022); put(1,.058,.392,.150,-1,-.75,.25); put(0,-.052,.412,.192,1,-.75,.35); }        // 兩手交叉抱胸
-  else if(k===2){ sh(0,.055,.018); sh(1,.045,.022); put(1,.050,.362,.152,-1,-.6,.25); put(0,.030,.503+.005*sin(t*4),.205,.8,-1,.25); }   // 一手橫抱、一手托下巴
-  else { sh(0,.045,.016); sh(1,.045,.016); put(1,.030,.335,.150,-1,-.45,.1); put(0,-.022,.350,.180,1,-.45,.1); } }                       // 兩手疊放在肚子前
+export const CRITIC={pick:4};
+/* 12-24 07:48 家長：三種抱胸都不行（手短、手掌大，擠在胸前像握著東西）→ 不抱胸，換成 4～6 */
+function critic(p,w,t){ const R=p.r.rigs, k=CRITIC.pick, put=(i,x,y,z,px,py,pz)=>p.r.poseHand(R[i],V(x,y,z),w,true,V(px,py,pz)), b=sin((t-20.4)*1.7), hip=i=>put(i,(i?-1:1)*.138,.318,.058,(i?-1:1)*1.6,.05,-.55);
+  if(k===4){ for(const i of [0,1]) put(i,(i?-1:1)*.070,.330,-.150,(i?-1:1)*1,-.35,-.55); p.r.body.rotation.x+=.13*w; }            // 兩手背在後面，身體往前看畫
+  else if(k===5){ hip(0); hip(1); }                                                                                              // 兩手叉腰
+  else if(k===6){ hip(1); put(0,.235,.440+.022*b,.150+.02*b,.9,-.8,-.2); }                                                       // 一手叉腰，一手攤開比向畫
+}
 /* 擊掌：兩人都朝鏡頭側站，內側的手往中間伸平、拍一下（面對面站的話頭會先碰到，手反而碰不到） */
 function highFive(T,M,A,s){ const {t,W}=T, up=W(s-1.0,s-.25,s+.5,s+1.3); if(up<=.001) return; const mid=M.obj.position.clone().lerp(A.obj.position,.5).add(V(.012,.300,.090)), open=.060*(1-W(s-.22,s,s+.12,s+.34));
   M.holdHand(1,mid.clone().add(V(.016-open,.4*open,0)),up); A.holdHand(-1,mid.clone().add(V(-.002+open,.4*open,0)),up); }
