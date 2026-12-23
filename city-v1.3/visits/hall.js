@@ -8,13 +8,14 @@ import { activeFestival } from '../festival.js?v=1ef';
 
 function benchVisit(x,z,yaw,pair='hall-west-bench',doorX=-.20){
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
-  const seats=[-.14,.14].map(offset=>[x+Math.cos(yaw)*offset,z-fx*offset]);
+  const seats=[-.165,.165].map(offset=>[x+Math.cos(yaw)*offset,z-fx*offset]);
   const approach=seats.map(([sx,sz])=>[sx+fx*.45,sz+fz*.45]);
   const lead=[
     [[approach[0][0]*.55,3.35],approach[0]],
     [[(approach[1][0]-.2)/2,(approach[1][1]+3.25)/2],approach[1]],
   ];
-  return {who:['市長','Avery'],max:2,door:[doorX,3.42],in:[],out:[],bench:true,   // 12-18 家長：長椅組（特殊；開始了就整組做完才走）
+  return {who:['市長','Avery'],max:2,byRole:true,door:[doorX,3.42],in:[],out:[],bench:true,   // 12-24 byRole：市長坐左、Avery 坐右，看對方、分享書的方向才對
+       // 12-18 家長：長椅組（特殊；開始了就整組做完才走）
     stay:seats.map(([sx,sz],i)=>({at:[sx,sz],seat:.21,act:'sit',pair,
       face:[sx+fx,sz+fz],stand:approach[i],go:lead[i],sec:[10,10]}))};
 }

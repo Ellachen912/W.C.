@@ -154,6 +154,7 @@ export function installPair(out,ctx){
     o.position.x=w.x; o.position.z=w.z; o.rotation.y+=inner.rotation.y;
     inner.position.set(0,0,0); inner.rotation.y=0;
   }
+  out.pairCommit=()=>{ if(cur&&STAGE.has(cur)) commit(); };   // 12-24 要走之前先交回位置和面向，不然走路的轉身會和動作的轉向疊在一起，一格轉 25～60 度
   function end(){
     const old=cur; out.pairCur=null;
     if(STAGE.has(old)) commit(); if(old==='wish'&&!avery) wishEnd();
@@ -237,8 +238,8 @@ export function installPair(out,ctx){
       for(const side of [-1,1]){ oval(page,side>0?gold:0x8bcda9,.043,side*.002,.019,.019,.001,.019); for(let n=0;n<3;n++) box(page,wood,.043,side*.002,-.01-n*.012,.051,.0008,.003); }
       keepAll(g); book={g,page};
     }
-    const held=W(2.2,3.35,10.13,11.25), look=W(11.23,12.04,13.31,13.92), share=W(4.95,5.6,7.25,7.8), giggle=W(5.6,5.85,6.9,7.3);   // share：12-23 Avery 看到好笑的圖，把書轉給市長看，兩人一起笑
-    head.rotation.set(.387*held*(1-.25*share)+d*.13*look-.12*giggle+.03*giggle*sin(t*13),d*.94*look+.12*held*(1-share)*sin(t*2.1)+(j?-.18:.62)*share,.05*d*look);
+    const held=W(2.2,3.35,10.13,11.25), look=W(11.23,12.04,12.95,13.60), share=W(4.95,5.6,7.25,7.8), giggle=W(5.6,5.85,6.9,7.3);   // share：12-23 Avery 看到好笑的圖，把書轉給市長看，兩人一起笑
+    head.rotation.set((j?.36:.25)*held*(1-.25*share)+d*.13*look-.12*giggle+.03*giggle*sin(t*13),d*.94*look+.12*held*(1-share)*sin(t*2.1)+(j?-.18:.62)*share,.05*d*look);
     const tw=j?-.46*share:0; for(const r of [0,1]) poseHand(rigs[r],V((r?-.152:.152)*cos(tw)+(j?-.030*share:0),.383+.015*share*j,.166-(r?-.152:.152)*sin(tw)*.8),held,true);
     if(t>=5.75&&t<6.97) out.reaction('laugh',t-5.75);
     const g=book.g; g.position.copy(pw(0)).lerp(pw(1),.5).add(R(V(0,.019,.012))); g.rotation.set(-.81,yaw+tw,0,'YXZ');

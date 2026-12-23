@@ -719,6 +719,7 @@ export function createVisits(o){
     if(v.phase==='stay'&&v.pool){
       if(w.P.mayor){ if(tryHop(w)) return; }
       else if(w.P.avery){ const mv=mayorW()?.vis; if(mv&&mv.pid===v.pid&&mv.gname===v.gname&&mv.phase==='stay'){ v.left=.3; return; } } }   /* Avery 先演完：等市長決定下一個 */
+    if(isVip(w)&&v.phase==='stay'){ w.P.pairCommit?.(); if(!v.G.inside) o3.userData.softTurn=1.1; }   // 12-24 動作做完慢慢轉身再走
     v.phase='out'; v.walked=0; if(v.G.family==='dog'&&v.st) v.delay=1.5;
     if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=(v.delay||0)+1.4;
     const back=v.G.inside?[]:(v.st&&v.st.go?[...v.st.go].reverse():[]);

@@ -1,0 +1,4 @@
+/* 整個動作用家長看到的鏡頭跑一次：人被擋住（看不到八成）加起來幾秒。node c90.mjs 動作 等級 節慶 cam.js */
+const life=__life(),RV=__review,C=__wc,F=RV.frame;RV.life=(l,dt,t,...r)=>{globalThis.__R=r;return 0};RV.frame=()=>{};await new Promise(r=>setTimeout(r,700));let t=0,bad=[],sum=0,ang=[],seen=0;
+for(let i=0;i<4500;i++){for(const f of C.anims)f(i/30,1/30);life.setNight?.(0);life.update(1/30,i/30,...__R);const s=life.reviewState();if(s.mv?.phase!=='stay'&&s.av?.phase!=='stay'){if(seen)break;continue}seen=1;t+=1/30;F(1/30);const v=__rv.see();if(v<.8){sum+=1/30;if(!bad.length||t-bad.at(-1)[1]>.3)bad.push([t,t,v]);else bad.at(-1)[1]=t}if(i%90===0)ang.push(Math.round(__rv.cam[0]*57.3)+'/'+Math.round(__rv.cam[1]*57.3))}
+return `${t.toFixed(0)} 秒，被擋住 ${sum.toFixed(1)} 秒 ${bad.map(b=>b[0].toFixed(1)+'～'+b[1].toFixed(1)+'('+Math.round(b[2]*100)+'%)').join(' ')}　鏡頭 ${[...new Set(ang)].join(' ')}`

@@ -15,8 +15,10 @@ export function createActView(){
   const pts=[]; function points(people){ pts.length=0; for(const p of people){ const o=p.obj, h=p.mayor?.42:.34, s=Math.sin(o.rotation.y), c=Math.cos(o.rotation.y), q=whereIs(p,new THREE.Vector3());
       pts.push([q.clone().add(new THREE.Vector3(0,h*.95,0)),2,p],[q.clone().add(new THREE.Vector3(s*.10,h*.50,c*.10)),1.5,p],[q.clone().add(new THREE.Vector3(0,h*.15,0)),.5,p]); } }
   function score(k,at,front,dist){ const y=front+k.y, h=Math.cos(k.e)*dist; eye.set(at.x+Math.sin(y)*h,at.y+Math.sin(k.e)*dist,at.z+Math.cos(y)*h); let see=0, all=0;
-    for(const [q,w,p] of pts){ all+=w; dir.copy(q).sub(eye); const l=dir.length(); ray.set(eye,dir.divideScalar(l)); ray.near=.05; ray.far=l-.07; if(!ray.intersectObjects(list,false).length) see+=w; }
-    k.see=see/all; k.s=k.see-.10*Math.abs(k.y)-.10*(k.e-EL[0]*D); return k; }
+    /* 人的左右兩邊也要空，畫面旁邊才不會被柱子、樹叢佔掉 */
+    const n0=pts.length; for(const d of [-.42,.42]) pts.push([new THREE.Vector3(at.x+Math.cos(y)*d,at.y,at.z-Math.sin(y)*d),.9]);
+    for(const [q,w] of pts){ all+=w; dir.copy(q).sub(eye); const l=dir.length(); ray.set(eye,dir.divideScalar(l)); ray.near=.05; ray.far=l-.07; if(!ray.intersectObjects(list,false).length) see+=w; }
+    pts.length=n0; k.see=see/all; k.s=k.see-.10*Math.abs(k.y)-.10*(k.e-EL[0]*D); return k; }
   return {
     get yaw(){ return yaw; }, get el(){ return el; }, get see(){ return cand[cur].see; }, cand,
     reset(){ key=null; },
@@ -28,6 +30,6 @@ export function createActView(){
       else if((wait+=dt)>.07){ wait=0; n++; score(n%2?cand[cur]:cand[(n>>1)%cand.length],at,front,dist);
         const c=cand[cur]; let b=cur; for(let i=0;i<cand.length;i++) if(cand[i].s>cand[b].s) b=i;
         /* 被擋住（看不到八成）才換，而且要連續擋一下下；不會動不動就轉 */
-        bad=c.see<.8&&cand[b].s>c.s+.12?bad+1:0; if(bad>=3){ cur=b; bad=0; } }
+        bad=c.see<.85&&cand[b].s>c.s+.12?bad+1:0; if(bad>=3){ cur=b; bad=0; } }
       const ty=near(front+cand[cur].y,yaw), te=cand[cur].e-el, a=1-Math.exp(-dt*5); vy+=(ty*2.2-vy)*a; ve+=(te*2.2-ve)*a; const cap=.6; yaw+=Math.max(-cap,Math.min(cap,vy))*dt; el+=Math.max(-cap,Math.min(cap,ve))*dt;
       return {yaw,el}; } }; }

@@ -127,13 +127,13 @@ export function posePlanets(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T
   /* 走位：市長跟著畫的地方慢慢往右，Avery 往旁邊讓 */
   const MX=[[0,-.33],[1.4,-.33,1.5],[2.4,-.18,2.6],[3.2,-.115,3.9],[5.1,-.295,6.1],[6.8,-.262,8.1],[8.7,-.218,10.1],[10.7,-.182,11.9],[12.4,-.118,14.9],[15.6,-.090,17.6],[18.8,-.045,20.1],[20.9,-.012,22.3],[24.2,-.225,41.2],[42.0,-.142]], mx=t=>keys(t,MX);
   const ax=t=>keys(t,[[0,.36],[1.4,.36,2.6],[3.1,.240,15.0],[15.7,.275,17.6],[18.6,.318,20.1],[20.8,.355,22.2],[23.0,.345,23.4],[24.4,.235,41.2],[42.0,.142]]), z=t=>.084+.10*sm(22.6,24.3,t)-.03*sm(41.2,42.0,t), azz=t=>.10+.03*sm(2.6,3.1,t)-.03*sm(15,15.7,t)+.084*sm(23.2,24.4,t)-.03*sm(41.2,42.0,t);
-  const pick=W(1.5,1.9,2.4,2.9), put=W(22.1,22.5,22.9,23.4), sky=W(26.6,27.3,41.0,41.8), five=W(41.2,41.9,S-1.9,S-1.4);
-  M.obj.rotation.y=1.06-.30*W(23,24.2,26,26.6)-.62*sky-.70*five; A.obj.rotation.y=-.92+1.10*pick+1.10*put+.20*W(23.4,24.4,26,26.6)+.56*sky+.54*five;
+  const pick=W(1.5,1.9,2.4,2.9), put=W(22.1,22.5,22.9,23.4), sky=W(26.6,27.4,39.2,40.1), five=W(41.2,41.9,S-1.9,S-1.4);   // 12-24 家長：行星飛回去時兩人直接轉回畫布，不再跟著行星轉
+  M.obj.rotation.y=1.06-.30*W(23,24.2,26,26.6)-.70*sky-.70*five; A.obj.rotation.y=-.92+1.10*pick+1.10*put+.20*W(23.4,24.4,26,26.6)+.56*sky+.54*five;
   /* 小行星的位置：從畫裡 → 頭上方繞圈 → 跳回畫裡 */
-  const home=i=>V(QX(WP[i][0]),QY(WP[i][1]),-.060), ang=(t,o)=>-PI/2+o+2*PI*sm(N.loop[0]-.4,N.loop[1]+.2,t)+2*PI*sm(N.two[0]-.4,N.two[1]+.1,t), orb=(t,o)=>V(.31*cos(ang(t,o)),.655+.020*sin(t*2.2+o),.330+.130*sin(ang(t,o)));
-  const fly=(i,s,b,o)=>{ const g=ez.balls[i], u=E(s,s+1.1), v=E(b-.9,b+.1), on=t>s&&t<b+.25; g.visible=on; if(!on) return null; const p=home(i), mid=V(p.x*.8,.50,.14), h=orb(t,o); p.lerp(mid,sm(0,.45,u)).lerp(h,sm(.35,1,u)); if(v>0){ const e=home(i), m2=V(e.x,.50+.03*sin(PI*cl(v*2)),.06); p.lerp(m2,sm(0,.6,v)).lerp(e,sm(.5,1,v)); }
+  const home=i=>V(QX(WP[i][0]),QY(WP[i][1]),-.060), ang=(t,o)=>-PI/2+o+2*PI*sm(N.loop[0]-.4,N.loop[1]+.2,t)+2*PI*sm(N.two[0]-.4,N.two[1]+.1,t), orb=(t,o)=>V(.070*cos(ang(t,o)),.500+.018*sin(t*2.2+o),.540+.075*sin(ang(t,o)));   // 12-24 家長：原本在頭上方，要仰頭歪頭看 → 移到兩人中間前面、眼睛的高度
+  const fly=(i,s,b,o)=>{ const g=ez.balls[i], u=E(s,s+1.1), v=E(b-.9,b+.1), on=t>s&&t<b+.25; g.visible=on; if(!on) return null; const p=home(i), mid=V(p.x*.4,.56,.24), h=orb(t,o); p.lerp(mid,sm(0,.45,u)).lerp(h,sm(.35,1,u)); if(v>0){ const e=home(i), m2=V(e.x*.5,.57,.22); p.lerp(m2,sm(0,.6,v)).lerp(e,sm(.5,1,v)); }
     const R=(i===5?.031:i===4?.040:.034)*(.55+.45*E(s,s+.6))*(1-.45*sm(.5,1,v))*(1-E(b+.08,b+.25)); g.position.copy(p); g.scale.setScalar(max(.001,R)); g.rotation.set(i===5?.42:.12,t*1.5,i===5?.30:.16,'ZXY'); return p; };
-  const jp=fly(4,N.pop,N.back,0), op=fly(O,N.pop2,N.back2,-.95);
+  const jp=fly(4,N.pop,N.back,0), op=fly(O,N.pop2,N.back2,PI);
   /* 畫裡的木星先晃兩下 */
   const wob=W(N.wob[0],N.wob[0]+.2,N.pop-.15,N.pop); if(wob>.001){ const g=ez.balls[4], h=home(4); g.visible=true; g.position.copy(h).add(V(.010*sin(t*15)*wob,0,.004)); g.scale.setScalar(.0245*(1+.08*wob*sin(t*15))); g.rotation.set(.12,0,.16+.30*sin(t*15)*wob); }
   K.step(M,mx,z); K.step(A,ax,azz);
@@ -145,12 +145,11 @@ export function posePlanets(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T
   /* 看哪裡 */
   const paper=tip.clone(), hm=world(M.r.head), ha=world(A.r.head), each=cl(W(2.9,3.15,3.35,3.6)+W(23.2,23.6,24.0,24.4)+W(41.6,42.1,S-1.9,S-1.4)), P=V(.02,.33,-.07);
   look(M,paper,(E(3.5,3.9)-E(22.2,22.7))*(1-each),.34); look(A,paper,(E(3.5,3.9)-E(22.0,22.4))*(1-each),.32);
-  for(const [p,o] of [[M,ha],[A,hm]]){ look(p,o,each,.32); look(p,P,(E(24.1,24.6)-E(N.pop+.1,N.pop+.4))*.9,.34); if(jp) look(p,jp,(E(N.pop+.1,N.pop+.5)-E(N.back-.1,N.back+.3))*.95,.34); if(op) look(p,op,W(N.pop2,N.pop2+.3,N.two[0]+.3,N.two[0]+1.0)+W(N.back,N.back+.25,N.back2+.1,N.back2+.5),.34);
-    /* 身體跟著一起轉一點，不是只有頭 */ const f=t>N.back?op:jp; if(f&&sky>0) p.r.body.rotation.y+=.30*sky*cl(Math.atan2(f.x-p.obj.position.x,.35),-.9,.9)*W(N.pop+.2,N.pop+1,N.back2-.2,N.back2+.5); }
+  for(const [p,o] of [[M,ha],[A,hm]]){ look(p,o,each,.32); look(p,P,(E(24.1,24.6)-E(N.pop+.1,N.pop+.5)+W(N.back-.35,N.back+.35,41.4,41.9))*.9,.34); if(jp) look(p,jp,(E(N.pop+.1,N.pop+.6)-E(N.back-.45,N.back+.15))*.8,.30); if(op) look(p,op,W(N.pop2+.1,N.pop2+.5,N.two[0]+.3,N.two[0]+1.0)*.8,.30); }
   if(t>=12.9+.4&&t<13.3+1.22) M.out.reaction('jupiter',t-13.3);
   if(t>=17.1&&t<18.56) A.out.reaction('flower',t-17.1,3); A.r.body.position.y+=.016*W(16.9,17.1,17.4,17.7); A.r.ankles.forEach(o=>o.rotation.x+=.35*W(16.9,17.1,17.4,17.7));
-  for(const p of [M,A]){ if(t>=24.8&&t<26.3) p.out.playReaction('ask',t-24.8,[]); if(t>=26.7&&t<28.0) p.out.playReaction('exclaim',t-26.7,[0,1]); if(t>=32.3&&t<33.6) p.out.playReaction('exclaim',t-32.3,[0,1]); if(t>=36.0&&t<37.22) p.out.reaction('laugh',t-36.0); if(t>=N.five+.1&&t<N.five+1.56) p.out.reaction('flower',t-N.five-.1,3);
-    const c=W(34.0,34.4,37.6,38.0); if(c>.001) for(const i of [0,1]) hand(p,i,(i?-1:1)*(.030+.060*(1+cos((t-34)*PI*3.4+(p===A?.5:0)))),.43,.160,c); }
+  for(const p of [M,A]){ if(t>=24.8&&t<26.3) p.out.playReaction('ask',t-24.8,[]); if(t>=26.7&&t<28.0) p.out.playReaction('exclaim',t-26.7,[0,1]); if(t>=32.3&&t<33.6) p.out.playReaction('exclaim',t-32.3,[0,1]); if(t>=N.five+.1&&t<N.five+1.56) p.out.reaction('flower',t-N.five-.1,3);
+    const c=W(33.8,34.5,38.0,38.8), b=sin((t-34)*PI*1.1); if(c>.001){ for(const i of [0,1]) hand(p,i,(i?-1:1)*.245+.030*b,.575+.022*b*(i?-1:1),.105,c); p.r.body.rotation.z+=.045*b*c; } }   // 12-24 家長：摀嘴笑取消 → 兩手舉在旁邊，跟著行星左右搖
   highFive(T,M,A,N.five); if(t<1.4||t>=S-1.4) for(const p of [M,A]) jump(p,t<1.4?0:S-1.4); }
-export const planetFaces=(t,a)=>at(t,a?[[0,'smile'],[4.2,'normal'],[6.0,'smile'],[8.5,'normal'],[11.6,'smile'],[13.4,'normal'],[16.8,'laugh'],[18.6,'smile'],[24.6,'normal'],[26.6,'singOpen'],[28.1,'smile'],[32.2,'singOpen'],[33.7,'smile'],[35.8,'laugh'],[37.6,'smile'],[42.4,'laugh'],[43.6,'smile']]
-  :[[0,'smile'],[3.9,'normal'],[12.0,'smile'],[13.0,'normal'],[17.4,'smile'],[18.5,'normal'],[22.1,'smile'],[24.6,'normal'],[26.6,'singOpen'],[28.1,'smile'],[32.2,'singOpen'],[33.7,'smile'],[35.8,'laugh'],[37.6,'smile'],[42.4,'laugh'],[43.6,'smile']]);
+export const planetFaces=(t,a)=>at(t,a?[[0,'smile'],[4.2,'normal'],[6.0,'smile'],[8.5,'normal'],[11.6,'smile'],[13.4,'normal'],[16.8,'laugh'],[18.6,'smile'],[24.6,'normal'],[26.6,'singOpen'],[28.1,'smile'],[32.2,'singOpen'],[33.7,'smile'],[34.6,'singOpen'],[37.6,'smile'],[42.4,'laugh'],[43.6,'smile']]
+  :[[0,'smile'],[3.9,'normal'],[12.0,'smile'],[13.0,'normal'],[17.4,'smile'],[18.5,'normal'],[22.1,'smile'],[24.6,'normal'],[26.6,'singOpen'],[28.1,'smile'],[32.2,'singOpen'],[33.7,'smile'],[34.6,'singOpen'],[37.6,'smile'],[42.4,'laugh'],[43.6,'smile']]);
