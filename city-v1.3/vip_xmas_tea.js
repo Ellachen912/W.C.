@@ -17,7 +17,7 @@ export const LAP=[.112,.330,.125];   // Avery 另一隻手放在腿上（不插�
 export function cupKit(C){ const home={}, sip=(k,t)=>{ let s=0; for(const [a,b,c,d] of C.sips) s=max(s,W(a+C.o[k],b+C.o[k],c+C.o[k],d+C.o[k],t)); return s; }, blow=(k,t)=>C.blow?W(...C.blow.map(v=>v+C.o[k]),t):0;
   const at=(k,t)=>{ const o=C.o[k], c=C.c.map(v=>v+o), h=home[k]||HH().V(-SX(k)*.23,.33,0), s=sip(k,t), b=blow(k,t);
     const up=W(c[0]+.05,c[1],c[4]-.35,c[4],t), hold=W(c[1]-.05,c[2],c[3],c[4]-.30,t), g=k==='m'?1:0;
-    const ch=C.cheer?W(...C.cheer,t):0, p=h.clone(); p.y+=.052*up; p.lerp(body(k,SX(k)*(.040-.030*s+.030*ch),(g?.385:.372)+(g?.070:.066)*s+.030*b+.055*ch,(g?.220:.232)+.004*s+.020*ch),hold);   // cheer：隔著桌子舉杯
+    const ch=C.cheer?W(...C.cheer,t):0, p=h.clone(); p.y+=.052*up; p.lerp(body(k,SX(k)*(.040-.030*s+.030*ch),(g?.385:.372)+(g?.070:.066)*s+(C.up?.[k]||0)*s+.030*b+.055*ch,(g?.220:.232)+.004*s+.020*ch),hold);   // cheer：隔著桌子舉杯
     
     /* 手扶在杯子靠自己的那一側 → 拿到胸前時在外側（杯子跟著手一起轉，不會手轉杯子不轉） */
     const q=HH().pos(k).yaw, a0=k==='m'?-PI/2+.35:PI/2-.35, a1=near(a0,q+SX(k)*PI/2), a=a0+(a1-a0)*hold; return {p,a,turn:a-a0,s,yaw:q}; };

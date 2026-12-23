@@ -106,7 +106,8 @@ export function installXmasActs(out,ctx){
     const OS=d.sit&&d.offSeat?.[k], offNow=!!OS&&t>=OS[0]&&t<OS[1], ground=offNow&&(out.mountK||0)<=0;
     if(OS&&ground&&!A.ground){ baseY=out.obj.position.y; from=null; A.el0=A.el; HS.y-=0; A.was=undefined; A.mix=null; out.obj.children[0].position.x=out.obj.children[0].position.z=0; } if(OS&&!ground&&A.ground){ from=null; A.yawEnd=null; A.lift=0; A.mix=null; ankles.forEach(q=>q.rotation.set(0,0,0)); legs.forEach((l,i)=>l.position.copy(legRest[i])); } if(OS) A.ground=ground;
     const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit&&!ground, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, going=!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
-    base(dt,{...st,...(OS?{sit:!offNow,climb:true,hopSeat:true}:null),act:undefined,stage:undefined,walk:going||undefined,ph:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
+    base(dt,{...st,...(OS?{sit:!offNow,climb:true,hopSeat:true}:null),act:undefined,stage:undefined,walk:going||undefined,...(going&&d.jog?.(k,t)?{jog:d.jog(k,t),strideLength:.38,ph:q.len/s/.38*2*PI}:{ph:q.len*25/s}),   /* jog：小跑步（12-24 家長：下午茶送餅乾），和小狗躲貓貓同一種跑法 */
+      stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     const o=out.obj, jump=win(d.jump?.[k],t)*.10+(d.hop?d.hop(k,t):0)+HP.air*.103;
     if(!sit){ let p=S.localToWorld(V(q.x,0,q.z)), yaw=S.rotation.y+q.yaw; if(!from) from={p:o.position.clone(),yaw:o.rotation.y}; const b=ease(0,.45,A.el-(OS?A.el0:0)); p=from.p.clone().lerp(p,b); o.position.set(p.x,baseY+jump,p.z); o.rotation.y=from.yaw+(near(from.yaw,yaw)-from.yaw)*b+(d.spin?d.spin(k,t):0); A.yawEnd=o.rotation.y; A.lift=jump; }
     /* 眼睛看哪裡 → 頭和上半身要轉多少 */
