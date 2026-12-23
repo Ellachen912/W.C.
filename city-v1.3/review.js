@@ -44,7 +44,7 @@ function best(){ const C=window.__wc, s=window.__life().reviewState(), g=C.group
     v+=.75*lowF; if(v>top){ top=v; win=[y,E]; } } if(win){ az=win[0]-front; el=win[1]; } }
 let front=0; function place(keep){ const C=window.__wc; if(!C||!mid(want)) return; const c=C.controls; c.enabled=true; c.minDistance=.35; c.maxPolarAngle=1.5; c.minPolarAngle=.15; at.copy(want); last.copy(want); c.target.copy(at);
   const y=front+az, p=1; C.camera.position.set(at.x+Math.sin(y)*Math.cos(el)*zoom*p,at.y+Math.sin(el)*zoom*p,at.z+Math.cos(y)*Math.cos(el)*zoom*p); }
-R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; if(snap){ place(); snap=false; return; } at.lerp(want,1-Math.exp(-(dt||.016)*7)); const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); };
+R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; if(snap){ place(); snap=false; return; } { const y=at.y+(want.y-at.y)*(1-Math.exp(-(dt||.016)*1.2)); at.lerp(want,1-Math.exp(-(dt||.016)*7)); at.y=y; }   /* 人跳起來時鏡頭不要跟著上下晃 */ const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); };
 /* 遊戲的時間：走路那段快轉，其他照正常 */
 const say=x=>{ $('#rvW').style.display=x?'':'none'; if(x) $('#rvW').textContent=x; };
 R.life=(life,dt,t,...rest)=>{

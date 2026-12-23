@@ -134,7 +134,7 @@ export function installXmasActs(out,ctx){
     d.actor?.(k,t,A,H,K);
     /* 12-22 家長：頭不可以太低，要平視、互相對看（和測試頁一樣）。身體往前彎時頭要抬起來補回去；低頭最多 12 度，只有鞠躬例外 */
     { const bl=body.rotation.x, max0=d.bow?.(t)?1:(raw==='laugh'?.06:.21), wp=clamp(head.rotation.x+bl,-.42,max0); head.rotation.x=max(-1.05,wp-bl); }
-    playFx(out,d.fx[k],t);
+    out.joyHop=!!d.joyHop; playFx(out,d.fx[k],t); out.joyHop=false;
     o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
     if(!avery&&out.jupiter){ const z=max(1-ease(0,.5,A.el),d.jupBack?ease(d.jupBack,d.jupBack+.6,t):0); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;
