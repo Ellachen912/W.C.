@@ -1915,7 +1915,7 @@ steam.forEach((m,i)=>{let u=(t*.68+i/3)%1;m.visible=festive&&!yuan;m.position.se
 drift.forEach((m,i)=>{let u=(t*.14+i/12)%1;m.position.set(1.46+.22*Math.sin(i*27)+u*.8,.068+Math.max(0,1-u*1.37)*1.13,1.31+.43*Math.cos(i*4.5)+.21*u);m.rotation.x=u<.73?u*9:0})
 if(map)girl.obj.visible=player.obj.visible=false;
 for(const rail of sideRails){let fade=false;rail.material.opacity=fade?.18:1;rail.material.depthWrite=!fade}
-if(activity!=='tea'){cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.set(.219,.349,.059);bite.scale.setScalar(1)}
+if(activity!=='tea'&&!tea.userData.inUse){cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.set(.219,.349,.059);bite.scale.setScalar(1)}
 handles.visible=false;if(activity!=='swing')hanger.rotation.x=.04*Math.sin(t*2.45)
 if(window.__yardDog){
 let a=activity==='tea'?(time<23?time%23:2.35+(time-23)%20.65):0

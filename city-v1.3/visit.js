@@ -276,7 +276,7 @@ export function createVisits(o){
   }
   const SWING_F=-.065;   /* 12-22 家長：從側面看兩個人懸空坐在椅墊前面（量過：椅墊前緣 .118，人坐在 .17）→ 往後挪，屁股真的坐在椅墊上、膝蓋剛好在前緣 */   // 鞦韆坐的位置比長椅往前多少（市長、Avery 一樣）
   /* 12-23：平常、春節的椅墊比聖誕的厚（高 .022）也比較深（前緣多 .035），照同一個數字坐會陷進椅墊、小腿插進前緣 → 用射線量一次真正的椅墊：y＝頂面高度差、f＝坐的位置要再往前多少 */
-  const HIP_SINK=.020;   /* 12-23 13:53 家長：市長是屁股懸空（褲子後面是圓的，後半邊翹在椅墊上）→ 市長坐低一點，屁股陷進椅墊；腿同時抬高一點（vip_common.js 的 deepSeat） */
+  const HIP_SINK=.026, HIP_SINK_A=.020;   /* 12-23 家長：坐鞦韆屁股懸空（大腿先碰到椅墊，屁股後半邊翹著；Avery 的裙子後面也浮起來 .004～.014）→ 兩人都坐低一點，屁股陷進椅墊；腿同時抬高一點（vip_common.js 的 deepSeat） */
   const SEAT_EDGE=.140; function swingFit(h,c,dir,y0){ if(h.userData.seatFit) return h.userData.seatFit; const R=new THREE.Raycaster(); R.camera=o.camera; let front=null,top=null; h.updateMatrixWorld(true);
     for(let q=.06;q<.32;q+=.005){ R.set(V(c.x+dir.x*q,y0+.12,c.z+dir.z*q),V(0,-1,0)); R.far=.17; const hit=R.intersectObject(h,true).find(x=>!x.object.isSprite); const y=hit?hit.point.y-y0:-1; if(y<-.012) break; front=q; if(q<.13) top=Math.max(top??-1,y); }
     const fit={y:(top!=null&&Math.abs(top)<.05?top:0)-.011,f:front!=null?Math.max(-.03,Math.min(.09,front-SEAT_EDGE)):0}; if((h.userData.amp??0)<.012) h.userData.seatFit=fit; return fit; }
@@ -546,7 +546,7 @@ export function createVisits(o){
       let kY=k; if(sit&&!v.standing&&!v.seatP&&!v.hopW) v.seatP={x:o3.position.x,z:o3.position.z};
       if(sit&&v.standing&&v.seatP&&v.standW){ const u=1-k, dx=v.standW.x-v.seatP.x, dz=v.standW.z-v.seatP.z, d=Math.hypot(dx,dz)||1, s=Math.min(.16,d)*Math.min(1,u*2);
         o3.position.x=v.seatP.x+dx/d*s; o3.position.z=v.seatP.z+dz/d*s; kY=Math.min(1,k*2); }
-      if(sit&&v.hopW&&v.seatY!=null){ const q=hopSeat(v.hopW.A,v.hopW.B,ground,v.seatY-(P.sitDrop??.125)-(!P.avery&&(v.swing||(v.G.gardenAction==='tea'&&!v.G.script))?HIP_SINK:0),v.seatY,P.mountK??k); o3.position.set(q.x,q.y,q.z); }
+      if(sit&&v.hopW&&v.seatY!=null){ const q=hopSeat(v.hopW.A,v.hopW.B,ground,v.seatY-(P.sitDrop??.125)-(v.swing||(v.G.gardenAction==='tea'&&!v.G.script)?(P.avery?HIP_SINK_A:HIP_SINK):0),v.seatY,P.mountK??k); o3.position.set(q.x,q.y,q.z); }
       else if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!(v.seatW||v.hopW)||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
       const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.swing||(v.G.gardenAction==='tea'&&!v.G.script),   /* 12-23 12:30 家長：下午茶的椅子大，腳垂下來會穿過去 → 用野餐那種腿往前伸平的坐法 */mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }

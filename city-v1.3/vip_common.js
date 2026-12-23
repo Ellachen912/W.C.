@@ -364,7 +364,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     tipK=climb&&!st.hopSeat?W4(.04,.14,.2,.27,mount):0;
     mountW=climb?W4(.03,.2,.85,.97,mount):0;
     if(out.sitK>0){
-      for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,st.deepSeat?(avery?-1.60:-1.76):-1.48,fold);
+      for(const leg of legs) leg.rotation.x=THREE.MathUtils.lerp(leg.rotation.x,st.deepSeat?(avery?-1.75:-1.80):-1.48,fold);
       body.position.y+=.115*fold;
       for(const arm of arms) arm.rotation.x-=.35*fold;
     }
