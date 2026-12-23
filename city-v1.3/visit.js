@@ -129,10 +129,10 @@ export function createVisits(o){
     const entry=G.inside?visitDoorFor(g):null;
     if(entry)entry.normal=V(0,0,1).transformDirection(entry.door.entrance.matrixWorld);
     const swing=G.gardenAction==='swing'?g.getObjectByName('yardSwingHanger'):null;
-    let fit=null; if(swing&&seatFront){ const c=toW(g,at[0],at[1]), F=toW(g,seatFront[0],seatFront[1]), d=F.clone().sub(c).setY(0).normalize(); fit=swingFit(swing,c,d,swingTop(swing)); fit={y:fit.y,dx:d.x*fit.f,dz:d.z*fit.f}; }
+    let fit=null; if(swing&&seatFront){ const c=toW(g,at[0],at[1]), F=toW(g,seatFront[0],seatFront[1]), d=F.clone().sub(c).setY(0).normalize(); fit=swingFit(swing,c,d,swingTop(swing)); const bk=w.P.avery?0:SWING_BACK; fit={y:fit.y-(w.P.avery?0:.005),dx:d.x*fit.f,dz:d.z*fit.f,bx:d.x*bk,bz:d.z*bk}; }
     return { pid, g, gname, G, st, si, act, entry, swing, kind:curB()[pid].t, lv:curB()[pid].lv,
       pickup:pickup&&{kind:isVip(w)&&pickup.vipKinds?.length?pickA(pickup.vipKinds):pickup.kind,index:pickup.after+pickup.via.length,face:toW(g,...pickup.face)},
-      hopW:hopOn?{A:toW(g,st.stand[0],st.stand[1]),B:toW(g,at[0],at[1])}:seatFront?(()=>{ const A=toW(g,seatFront[0],seatFront[1]), c=toW(g,at[0],at[1]); const B=c.clone().lerp(A,SEAT_SIT/SEAT_FRONT); if(fit){ B.x+=fit.dx; B.z+=fit.dz; A.x+=fit.dx; A.z+=fit.dz; } return {A,B}; })():null,   /* 12-23 長椅、鞦韆也改用跳的，不會切過坐墊 */
+      hopW:hopOn?{A:toW(g,st.stand[0],st.stand[1]),B:toW(g,at[0],at[1])}:seatFront?(()=>{ const A=toW(g,seatFront[0],seatFront[1]), c=toW(g,at[0],at[1]); const B=c.clone().lerp(A,SEAT_SIT/SEAT_FRONT); if(fit){ B.x+=fit.dx; B.z+=fit.dz; A.x+=fit.dx; A.z+=fit.dz; B.x-=fit.bx; B.z-=fit.bz; } return {A,B}; })():null,   /* 12-23 長椅、鞦韆也改用跳的，不會切過坐墊 */
       faceW:st&&st.face?toW(g,st.face[0],st.face[1]):null, seatW:null, handW:handAt?toW(g,handAt[0],handAt[1]):null, seatDir:seatFront?(()=>{ const a=toW(g,at[0],at[1]), b=toW(g,seatFront[0],seatFront[1]), d=Math.hypot(b.x-a.x,b.z-a.z)||1; return {x:(b.x-a.x)/d,z:(b.z-a.z)/d}; })():null,   /* 坐位中心、椅子面向（爬上椅子用，vip_seat.js） */ centerW:st&&st.center?toW(g,st.center[0],st.center[1]):null, rimW:st&&st.rim?toW(g,st.rim[0],st.rim[1]):null, coinW:st&&st.coin?(c=>(c.y=g.localToWorld(V(0,st.coin[2],0)).y,c))(toW(g,st.coin[0],st.coin[1])):null, seatY:swing?swingTop(swing)+(fit?.y||0):st&&st.seat!=null?g.localToWorld(V(0,st.seat,0)).y:null,   /* 12-19 23:37：鞦韆的坐高直接量椅墊頂面（三個版本、每一級的鞦韆高度不一樣，原本寫死的數字會坐進椅墊或浮起來） */ standW:st&&st.stand?toW(g,st.stand[0],st.stand[1]):null,
       pts:[pos,...path,nodeP,...(curb?[curb]:[]),...inW], i:1, bi:1+path.length, outW:[...outW,...(curb?[curb]:[]),nodeP], node, nodeP, phase:'go', t:0,
       sec:st&&st.sec||G.sec||(G.inside?[8,20]:[8,15]) }; }
@@ -276,6 +276,7 @@ export function createVisits(o){
   }
   const SWING_F=-.065;   /* 12-22 家長：從側面看兩個人懸空坐在椅墊前面（量過：椅墊前緣 .118，人坐在 .17）→ 往後挪，屁股真的坐在椅墊上、膝蓋剛好在前緣 */   // 鞦韆坐的位置比長椅往前多少（市長、Avery 一樣）
   /* 12-23：平常、春節的椅墊比聖誕的厚（高 .022）也比較深（前緣多 .035），照同一個數字坐會陷進椅墊、小腿插進前緣 → 用射線量一次真正的椅墊：y＝頂面高度差、f＝坐的位置要再往前多少 */
+  const SWING_BACK=.055;   /* 12-23 12:28 家長：市長還是懸空，兩人位置要各自調 → 市長腿比較長，小腿和腳會伸出椅墊外面，所以比 Avery 往後坐這麼多，腳跟才放得到椅墊上 */
   const SEAT_EDGE=.140; function swingFit(h,c,dir,y0){ if(h.userData.seatFit) return h.userData.seatFit; const R=new THREE.Raycaster(); R.camera=o.camera; let front=null,top=null; h.updateMatrixWorld(true);
     for(let q=.06;q<.32;q+=.005){ R.set(V(c.x+dir.x*q,y0+.12,c.z+dir.z*q),V(0,-1,0)); R.far=.17; const hit=R.intersectObject(h,true).find(x=>!x.object.isSprite); const y=hit?hit.point.y-y0:-1; if(y<-.012) break; front=q; if(q<.13) top=Math.max(top??-1,y); }
     const fit={y:(top!=null&&Math.abs(top)<.05?top:0)-.011,f:front!=null?Math.max(-.03,Math.min(.09,front-SEAT_EDGE)):0}; if((h.userData.amp??0)<.012) h.userData.seatFit=fit; return fit; }
@@ -547,7 +548,7 @@ export function createVisits(o){
       if(sit&&v.hopW&&v.seatY!=null){ const q=hopSeat(v.hopW.A,v.hopW.B,ground,v.seatY-(P.sitDrop??.125),v.seatY,P.mountK??k); o3.position.set(q.x,q.y,q.z); }
       else if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!(v.seatW||v.hopW)||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
-      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.swing,mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.swing||(v.G.gardenAction==='tea'&&!!v.G.stage),   /* 12-23 12:30 家長：下午茶的椅子大，腳垂下來會穿過去 → 用野餐那種腿往前伸平的坐法 */mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
       if(v.gname==='dogPlay'){
         v.dogReady=!waitMate;
         ex.dogPlay=v.dogReady;
