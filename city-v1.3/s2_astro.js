@@ -219,10 +219,10 @@ function control(x,z,ry=0){ const g=grp(x,0,z,ry);
 function lampV(x,z){ cyl(.03,.045,1.0,'#5b5577',x,.09,z,10); sphere(.09,'#fff3c4',x,1.17,z,{emissive:0xffe08a,emissiveIntensity:.4}); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.12,.1,12),mat(LAVD))); c.position.set(x,1.29,z); }
 function benchOn(x,z,ry){ const g=grp(x,.09,z); const prev=ROOT; g.rotation.y=ry; rbox(.6,.05,.2,'#c98d55',0,.16,0,.02,g); rbox(.6,.16,.04,'#c98d55',0,.22,-.09,.02,g); rbox(.05,.16,.16,'#6d6a7d',-.24,0,0,.01,g); rbox(.05,.16,.16,'#6d6a7d',.24,0,0,.01,g); }
 
-/* 八大行星模型（Lv3）：中間發光的太陽，八顆行星照順序排在細軌道上；點天文台時繞著太陽轉一陣子，再慢慢停下來 */
+/* 八大行星模型（12-23 起第 1 級就有，放在右格觀星草地；第 2 級在兩格中間）：中間發光的太陽，八顆行星照順序排在細軌道上；點天文台時繞著太陽轉一陣子，再慢慢停下來 */
 export function astroTap(){ DT.to+=Math.PI/4; }   // 點天文台：圓頂轉 45 度
 const PLANETS=[['水星','#b5a8a0',.045],['金星','#e8c98a',.06],['地球','#4f9ad8',.065],['火星','#d9704a',.055],['木星',null,.13],['土星','#e6cf94',.105],['天王星','#9fdde6',.08],['海王星','#5a7fe0',.078]];
-function orrery(x,z){ const g=grp(x,0,z);
+function orrery(x,z,y=0,k=1){ const g=grp(x,y,z); g.scale.setScalar(k);
   cyl(1.02,1.08,.16,'#d6cfc4',0,.09,0,48,g); cyl(1.0,1.0,.04,'#ece7de',0,.25,0,48,g); cyl(.16,.22,.45,WALLM,0,.29,0,20,g); cyl(.24,.24,.06,LAV,0,.74,0,20,g);   // 圓台座、中柱（家長 11-18：底盤不要紫色）
   const H=.95, sun=sphere(.2,'#ffd25a',0,H,0,{emissive:0xffb020,emissiveIntensity:.9},g); cyl(.035,.035,.2,'#9d98ad',0,.8,0,8,g);
   const arms=[];
@@ -249,7 +249,8 @@ function starLawn(){ const lawnT=canvasTex((g,s)=>{ g.fillStyle='#93cf74'; g.fil
   cyl(1.28,1.3,.05,'#e6e0d2',X,.1,Z,48); const d=add(new THREE.Mesh(new THREE.CircleGeometry(1.14,48),new THREE.MeshStandardMaterial({map:sky,roughness:.8}))); d.rotation.x=-Math.PI/2; d.position.set(X,.162,Z); d.castShadow=false; d.userData.noCheck=1;
   for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+.39; cyl(.035,.045,.2,LAVD,X+Math.cos(a)*1.4,.1,Z+Math.sin(a)*1.4,10); sphere(.05,'#fff3c4',X+Math.cos(a)*1.4,.33,Z+Math.sin(a)*1.4,{emissive:0xffe08a,emissiveIntensity:.4}); }
   path([[CB+.15,3.45],[CB+.1,2.5],[CB+.15,1.4]],.5);
-  { const t=grp(X-.1,.16,Z-.35,.5); for(let i=0;i<3;i++){ const a=i*Math.PI*2/3, A=new THREE.Vector3(Math.sin(a)*.2,0,Math.cos(a)*.2), B=new THREE.Vector3(0,.6,0), l=add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,A.distanceTo(B),6),mat('#4d4a63')),t); l.position.copy(A).add(B).multiplyScalar(.5); l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize()); }
+  orrery(X,Z,.085,.88);   // 12-23 家長：八大行星第 1 級就要出現 → 放在星座圓地中間；小望遠鏡移到旁邊草地
+  { const t=grp(CB-.72,.10,2.55,.5); for(let i=0;i<3;i++){ const a=i*Math.PI*2/3, A=new THREE.Vector3(Math.sin(a)*.2,0,Math.cos(a)*.2), B=new THREE.Vector3(0,.6,0), l=add(new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,A.distanceTo(B),6),mat('#4d4a63')),t); l.position.copy(A).add(B).multiplyScalar(.5); l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize()); }
     const s=grp(0,.6,0,0,t); s.rotation.x=.8; cyl(.06,.075,.6,'#fbfaf6',0,-.2,0,14,s); cyl(.08,.08,.05,LAV,0,.3,0,14,s); cyl(.07,.07,.03,GOLD,0,.38,0,14,s); }
   { const m=grp(CB+1.75,.1,1.5,-.5), cl=canvasTex((c,s)=>{ const n=6,q=s/n; for(let i=0;i<n;i++) for(let j=0;j<n;j++){ c.fillStyle=(i+j)%2?'#fdf8ec':(i%2?'#7f9ad0':'#93abd9'); c.fillRect(i*q,j*q,q+1,q+1); } },256);
     const q=add(new THREE.Mesh(new THREE.BoxGeometry(.9,.02,.7),new THREE.MeshStandardMaterial({map:cl,roughness:.95})),m); q.position.y=.035; rbox(.26,.15,.18,'#b98455',.24,.045,-.15,.03,m); const h=add(new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,16,Math.PI),mat('#a06f43')),m); h.position.set(.24,.19,-.15); rbox(.3,.05,.16,'#f0e6d2',-.24,.045,.1,.02,m); }
