@@ -4,6 +4,7 @@
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
 import { activeFestival, SEASONAL } from '../festival.js?v=1ef';
 import { xmasAct } from './xmas-acts.js?v=xm1223';
+import { countdownHeadwear } from '../vip_countdown.js?v=cd2';
 import { lanternPhase } from '../festival_lantern.js?v=spring13';
 
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];
@@ -40,6 +41,10 @@ const christmas = {
   xmasSanta: xmasAct('xSanta',[-2.15,1.50],{door,go:[[-.25,2.95],[-1.1,2.35]]}),
 };
 
+/* 12-24 家長：元旦動作 12/26～1/1（和 2027 頭帶同一天）。站在聖誕老公公前面，居民站左右後方 */
+const newYear={ ...christmas,
+  newYearCount: xmasAct('xCount',[0,2.44],{door,go:[],extra:{crowd:{n:6,from:1.0,look:[0,2.7],claps:[[14.8,18.6],[21.2,28.2]],at:[[-.80,2.30],[.80,2.30],[-1.08,2.12],[1.08,2.12],[-1.20,2.42],[1.20,2.42],[-1.42,2.16],[1.42,2.24],[-.95,1.94],[.98,1.92]]}}}),
+};
 export const lanternSite={x:0,y:.065,z:-1.91};
 export const lanternSpots=[.342,-.311];
 const festivalLantern = { pool:"festival",
@@ -51,5 +56,5 @@ const festivalLantern = { pool:"festival",
 };
 export default {t:'plaza',lv:{1:{
   get groups() { if(lanternPhase())return {...regular,festivalLantern};
-    return activeFestival() === 'xmas' && SEASONAL.xmas ? christmas : regular; },
+    return activeFestival() === 'xmas' && SEASONAL.xmas ? (countdownHeadwear() ? newYear : christmas) : regular; },
 }}};

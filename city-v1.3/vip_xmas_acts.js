@@ -11,12 +11,13 @@ import { faceAt, playFx } from './vip_act_fx.js?v=xm1223';
 import { PLAZA } from './vip_xmas_plaza.js?v=xm1223';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
 import { YARD } from './vip_xmas_yard.js?v=xm1223';
+import { NEWYEAR } from './vip_newyear.js?v=ny1224';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
 /* 野餐開頭、結尾那一跳（vip_pair.js 的 jump）：蹲一下 → 跳起來、手往兩旁張開 → 落地再蹲一下 */
 const hopOf=(d,t)=>{ let air=0,bend=0; for(const s of [d.pre?-d.pre:null,d.hopEnd]) if(s!=null){ const u=ease(s+.32,s+.99,t); air+=4*u*(1-u); bend+=ease(s,s+.24,t)-ease(s+.24,s+.36,t)+ease(s+.95,s+1.08,t)-ease(s+1.08,s+1.38,t); } return {air,bend}; };
-export const XDEF={...PLAZA,...HALL,...YARD};
+export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR};
 /* slow:[[開始,結束,倍率]…]＝這幾段整體放慢（轉身太快的地方），道具、手、符號都一起慢，不會對不上；playSec＝真正的秒數 */
 export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1-(1-r)*(ease(a-.25,a+.05,t)-ease(b-.05,b+.25,t))); return (d.rate||1)*k; };
 export const playSec=d=>{ const end=d.seconds||XMAS_SECONDS; let t=-(d.pre||0), n=0; while(t<end){ t+=rateAt(d,t)/120; n++; } return n/120; };

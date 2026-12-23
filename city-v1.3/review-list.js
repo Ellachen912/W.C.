@@ -10,6 +10,9 @@ export const LIVE=[
   {k:'santa',label:'市長扮聖誕老公公',go:'xmasSanta',t:'plaza',lv:[1],fest:['xmas'],tag:'聖誕'},
   {k:'tree',label:'裝飾聖誕樹',go:'xmasTree',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
   {k:'carol',label:'報佳音',go:'xmasCarol',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
+  {k:'count',label:'倒數放煙火',go:'newYearCount',t:'plaza',lv:[1],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[4.9,0,12]},
+  {k:'flag',label:'升市旗',go:'newYearFlag',t:'hall',lv:[3,4],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[4.2,0,24]},
+  {k:'photo',label:'新年大合照',go:'newYearPhoto',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[3.0,0,20]},
   {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','cny','lantern']},
   {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','xmas','cny','lantern']},
   {k:'scope',label:'望遠鏡',go:'yardScope',t:'mayor',lv:[5],f:'m',fest:['none','cny','lantern']},
@@ -31,7 +34,7 @@ export const LIVE=[
   {k:'mail',label:'收賀卡',go:'vipMail',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
   {k:'lantern',label:'放天燈',go:'festivalLantern',t:'plaza',lv:[1],fest:['lantern'],tag:'元宵'},
 ];
-export function reviewUrl(a,fest,lv){ return './index.html?'+new URLSearchParams({dev:'1',review:a.k,nl:'all',types:a.t,nllv:lv,festival:fest,dog:'1',_:Date.now()}); }
+export function reviewUrl(a,fest,lv){ return './index.html?'+new URLSearchParams({dev:'1',review:a.k,nl:'all',types:a.t,nllv:lv,festival:fest,dog:'1',...(a.q||{}),_:Date.now()}); }
 
 /* 每個動作是哪一類（表情符號推薦用：vip_symbols_new.js 的 tags 對得上，就會自動列在 symbols.html）。新動作在這裡加一行 */
 export const TAGS={
