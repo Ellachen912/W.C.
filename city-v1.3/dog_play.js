@@ -16,17 +16,22 @@ const atOf=d=>d.at||[0,0];
 export const dogStand=(act,k)=>{ const d=DOG_PLAYS[act], [x,z,y]=d.move[k][0], [a,b]=atOf(d); return [x+a,z+b,y]; };
 export const dogStart=act=>{ const d=DOG_PLAYS[act]; if(!d) return null; const [x,z,y]=d.dog.start, [a,b]=atOf(d); return [x+a,z+b,y]; };
 export const DOG_PLAY_ACTS=new Set(Object.keys(DOG_PLAYS));
-export const dogPlaySeconds=act=>DOG_PLAYS[act]?.seconds||40;
+/* 放慢一段（stretch:[從, 到, 拉長幾秒]）：小狗繞圈太遠時把那一段拉長，不是叫牠跑快。el＝真的過了幾秒 → 動作檔裡的時間 */
+const warp=(d,el)=>{ let off=0; for(const [a,b,x] of d.stretch||[]){ const A=a+off, L=b-a+x; if(el<=A) break; if(el<A+L) return {t:a+(el-A)*(b-a)/L,rate:(b-a)/L}; off+=x; } return {t:el-off,rate:1}; };
+const full=d=>d.seconds+(d.stretch||[]).reduce((s,x)=>s+x[2],0);
+export const dogPlaySeconds=act=>DOG_PLAYS[act]?full(DOG_PLAYS[act]):40;
 const SC={m:.56,a:.448}, DEEP=.172;
 
 /* 走位：[從幾秒, 到幾秒, x, z, 面向, 1＝不轉向直接踩過去]；或 {t0,t1,curve:[[x,z]…],yaw} 走曲線（第一點＝現在的位置） */
-const CV=new WeakMap(); function curveOf(o){ let c=CV.get(o); if(!c){ c=new THREE.CatmullRomCurve3(o.curve.map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=120; c.L=c.getLength(); CV.set(o,c); } return c; }
+/* 走路的快慢：很快就到固定速度、快到了才慢下來，中間不會越走越快（12-23 12:08 家長：不要忽快忽慢，都要正常速度）。人每秒約 .20、最快 .25；小狗約 .25～.45 */
+const even=(u,T)=>{ u=clamp(u); const a=min(.2,.20/max(.1,T)), v=1/(1-a); return u<a?v*u*u/(2*a):u<1-a?v*(u-a/2):1-v*(1-u)*(1-u)/(2*a); };
+const CV=new WeakMap(); function curveOf(o){ let c=CV.get(o); if(!c){ c=new THREE.CatmullRomCurve3(o.curve.map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=120; c.L=c.getLength(); { /* 每一點的方向先接成連續的角度，轉彎超過半圈也不會忽然跳一下 */ let p=null; c.A=Array.from({length:121},(_,i)=>{ const T=c.getTangentAt(clamp(i/120,.001,.999)), a=Math.atan2(T.x,T.z); return p=p===null?a:near(p,a); }); } CV.set(o,c); } return c; }
 export function where(list,t){ let [x,z,yaw]=list[0], len=0, v=0, vx=0, vz=0;
-  for(let i=1;i<list.length;i++){ if(list[i].curve){ const o=list[i]; if(t<=o.t0) break; const C=curveOf(o), u=clamp((t-o.t0)/(o.t1-o.t0)), F=q=>{ q=clamp(q); return o.go?.35*q*q*(3-2*q)+.65*q:q*q*(3-2*q); }, e=F(u), p=C.getPointAt(clamp(e)), T=C.getTangentAt(clamp(e,.001,.999)), go=near(yaw,Math.atan2(T.x,T.z)), Yb=near(go,o.yaw??go), a=o.turn||.16;
+  for(let i=1;i<list.length;i++){ if(list[i].curve){ const o=list[i]; if(t<=o.t0) break; const C=curveOf(o), u=clamp((t-o.t0)/(o.t1-o.t0)), F=q=>even(q,o.t1-o.t0), e=F(u), p=C.getPointAt(clamp(e)), T=C.getTangentAt(clamp(e,.001,.999)), shift=near(yaw,C.A[0])-C.A[0], q0=clamp(e)*120, i0=min(119,Math.floor(q0)), go=C.A[i0]+(C.A[i0+1]-C.A[i0])*(q0-i0)+shift, Yb=near(C.A[120]+shift,o.yaw??C.A[120]), a=o.turn||.16;
       const y=u<.5?yaw+(go-yaw)*ease(0,a,u):go+(Yb-go)*ease(1-a,1,u); len+=C.L*e; if(u<1){ v=C.L*abs(F(u+.01)-e)/(.01*(o.t1-o.t0)); vx=T.x*v; vz=T.z*v; } x=p.x; z=p.z; yaw=u<1?y:(o.yaw??go); if(u<1) break; v=vx=vz=0; continue; }
-    const [t0,t1,X,Z,Y0]=list[i]; if(t<=t0) break; vx=vz=0; const Y=near(yaw,Y0), u=clamp((t-t0)/(t1-t0)), Dd=hypot(X-x,Z-z), far=Dd>.16&&!list[i][5], e=far?ease(.14,.90,u):ease(0,1,u);
+    const [t0,t1,X,Z,Y0]=list[i]; if(t<=t0) break; vx=vz=0; const Y=near(yaw,Y0), u=clamp((t-t0)/(t1-t0)), Dd=hypot(X-x,Z-z), far=Dd>.16&&!list[i][5], E1=q=>far?even((q-.08)/.87,.87*(t1-t0)):Dd>.09?even(q,t1-t0):ease(0,1,q), e=E1(u);
     let y=yaw+(Y-yaw)*e; if(far){ const go=near(yaw,Math.atan2(X-x,Z-z)), Yb=near(go,Y); y=u<.5?yaw+(go-yaw)*ease(0,.42,u):go+(Yb-go)*ease(.52,1,u); }
-    len+=Dd*e; if(u<1){ const e2=far?ease(.14,.90,u+.01):ease(0,1,u+.01); v=Dd*abs(e2-e)/(.01*(t1-t0)); if(Dd>1e-5){ vx=(X-x)/Dd*v; vz=(Z-z)/Dd*v; } }
+    len+=Dd*e; if(u<1){ const e2=E1(u+.01); v=Dd*abs(e2-e)/(.01*(t1-t0)); if(Dd>1e-5){ vx=(X-x)/Dd*v; vz=(Z-z)/Dd*v; } }
     x+=(X-x)*e; z+=(Z-z)*e; yaw=u<1?y:Y; if(u<1) break; v=vx=vz=0; }
   return {x,z,yaw,len,v,vx,vz}; }
 /* 一段一段的份量：[開始, 到滿, 開始放, 放完, 多少] */
@@ -75,7 +80,8 @@ export const dogShowPeople=PP;
 
 /* ---------- 小狗 ---------- */
 const WALK=.205, RUN=.42;   // 走一步、跑一步的距離（照腿長算，腳不會滑）
-function dogState(H,t){ const d=H.def.dog, q=where(d.move,t), a=where(d.move,t-.03).yaw, b=where(d.move,t+.03).yaw, turn=min(1,abs(b-a)/.06/1.6), fwd=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1;
+const pace=(q,r)=>{ if(r&&r!==1){ q.v*=r; q.vx*=r; q.vz*=r; } return q; };
+function dogState(H,t){ const d=H.def.dog, q=pace(where(d.move,t),H.rate), a=where(d.move,t-.03).yaw, b=where(d.move,t+.03).yaw, turn=min(1,abs(b-a)/.06/1.6), fwd=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1;
   const run=ease(.34,.50,q.v); let g=max(min(1,q.v/.10),turn*.55*(q.v>.02?0:1)), ph=0; ph=q.v>1e-4||turn<.05?q.len/(WALK+(RUN-WALK)*(d.run?.(t)??run))*2*PI*(fwd<0?-1:1):t*9;
   let spin=0; for(const [a0,a1,n] of d.spin||[]){ spin+=n*2*PI*ease(a0,a1,t); if(t>a0&&t<a1&&q.v<.02){ /* 原地轉圈：腳跟著踏 */ g=max(g,.75); ph=(t-a0)*11; } }
   const w=sin(ph)*.42*g*(1-run), fA=-sin(ph)*.62*run, bA=sin(ph-.55)*.66*run;
@@ -102,10 +108,11 @@ export function installDogPlay(out,ctx){
     const act=!st.walk&&DOG_PLAY_ACTS.has(st.act)&&st.stage?.dog?.ready?st.act:null;
     if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; Object.assign(HS,{y:0,p:0,vy:0,vp:0,ty:0,tp:0}); A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; A.le=A.ov=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
     if(!act) return base(dt,DOG_PLAY_ACTS.has(st.act)?{...st,act:'look'}:st);
-    const mate=PP[avery?'m':'a'], H=show, d=H.def, S=H.S; A.el=avery&&mate?.on===act?mate.el:min(d.seconds,A.el+dt); const t=A.el; H.t=t; H.dt=dt; if(t>=d.seconds-.05) H.done=true;
+    const mate=PP[avery?'m':'a'], H=show, d=H.def, S=H.S; A.el=avery&&mate?.on===act?mate.el:min(full(d),A.el+dt); const wp=warp(d,A.el), t=min(d.seconds,wp.t); H.rate=wp.rate; H.t=t; H.dt=dt; if(t>=d.seconds-.05) H.done=true;
     if(!avery) poseDog(H,t);
-    const face=pick(d.face[k],t)||'normal', q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, sqw=win(d.squat?.[k],t), going=q.v>.012&&fwdK>.5&&sqw<.25&&!d.tiptoe?.(k,t);
-    base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,ph:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
+    const face=pick(d.face[k],t)||'normal', q=pace(where(d.move[k],t),H.rate), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, sqw=win(d.squat?.[k],t), going=q.v>.012&&fwdK>.5&&sqw<.25&&!d.tiptoe?.(k,t);
+    const jog=going?d.jog?.(k,t)||0:0;   // 小跑步（12-23 12:24 家長：跑去躲、跳出來都用小跑步，不要踮腳）
+    base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,jog,strideLength:jog?.38:undefined,ph:jog?q.len/s/.38*2*PI:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     const o=out.obj, jump=d.hop?d.hop(k,t):0;
     { let p=S.localToWorld(V(q.x,0,q.z)); if(o.parent) p=o.parent.worldToLocal(p); const yaw=new THREE.Euler().setFromQuaternion(S.quaternion,'YXZ').y+q.yaw; if(!from) from={p:o.position.clone(),yaw:o.rotation.y}; const b=ease(0,.45,t); p=from.p.clone().lerp(p,b); o.position.set(p.x,baseY+jump,p.z); o.rotation.set(0,from.yaw+(near(from.yaw,yaw)-from.yaw)*b,0); }
     o.updateMatrixWorld(true);
