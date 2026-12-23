@@ -2042,7 +2042,7 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
    return true;
   },
  };
- yard.teaMugs=()=>[cup,cup2];
+ yard.teaMugs=()=>[cup,cup2]; yard.teaCookie=()=>bite;
  yard.advance=(t,dt)=>{
    /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */
    const riders=(globalThis.__life?.()?.walkers||[]).filter(({vis})=>vis&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&vis.phase!=='out');
