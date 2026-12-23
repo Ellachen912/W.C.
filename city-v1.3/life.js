@@ -771,9 +771,9 @@ export function initLife(ctx){
     const sp=VIS.spots(mayor,avery); if(!sp.length){ if(++startFail>15) startState=2; return; }
   // 從選定的建築門口直接前往活動。
     /* 12-17 家長：節慶時間一開場就放在市長的家或市政廳附近 */
-    /* 12-22 家長：不要優先在市長的家 → 有節慶動作的廣場、市政廳、市長的家機會一樣 */
+    /* 12-22 家長：不要優先在市長的家 → 有節慶動作的廣場、市政廳、市長的家機會一樣（先抽建築，不是抽動作，才不會動作多的市長家比較容易抽到） */
     if(activeFestival()){ const fs=sp.filter(q=>q.pool==='festival'); if(fs.length) sp.splice(0,sp.length,...fs); }
-    const pick=sp[Math.floor(Math.random()*sp.length)], h=hexOf(pick.p), nd=VIS.doorNode(pick.p)||(h.walk&&WALK.nodes[h.walk[4]]), x=nd?nd.x:h.x, z=nd?nd.z:h.z;
+    const ps=[...new Set(sp.map(q=>q.p))], pick={p:ps[Math.floor(Math.random()*ps.length)]}, h=hexOf(pick.p), nd=VIS.doorNode(pick.p)||(h.walk&&WALK.nodes[h.walk[4]]), x=nd?nd.x:h.x, z=nd?nd.z:h.z;
     mayor.place(x,z); avery.place(x,z); joinMayor(); tripT=1e9; startState=3; startPid=pick.p; startWait=0; return; }
   function startFirstTrip(dt){ startWait+=dt;
     if(startWait<2.5) return;

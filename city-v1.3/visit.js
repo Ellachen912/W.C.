@@ -370,7 +370,7 @@ export function createVisits(o){
     if(areaOf(p)===c.area&&(c.nA>=4||c.perf>90)) return true;   // 同一區做了 4 個，或動作時間（不含走路）合計超過約 90 秒
     return false; }
   /* 12-17 家長 18:35：改成「以地區為主」：在哪一棟就做那一棟的動作（特殊先，特殊不夠就用一般補），不再去附近的別棟。
-     同一棟做滿 5 個、或只剩剛做過的那一個，才換到另一棟（節慶時間先選市長的家、市政廳、廣場；換過去的那一棟照特殊優先的機率選）。 */
+     同一棟做滿 5 個、或只剩剛做過的那一個，才換到另一棟（節慶時間市長的家、市政廳、廣場機會一樣；換過去的那一棟照特殊優先的機率選）。 */
   const AREA_MAX=5;
   function planOrder(m,a,rain,fest,onlyPid){
     const cur=m.vis?.pid??m._lastPair, c=m._chain;
