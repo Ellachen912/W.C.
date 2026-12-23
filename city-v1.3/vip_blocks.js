@@ -2,8 +2,8 @@
    40 秒版：坐著疊第二、三塊（第三塊放歪了）→ 塔越搖越大、倒到左邊 → 小嚇一跳、大笑 → 撿回來重新疊好、扶正 → 靈光乍現 → 站起來放第四塊，後面照原樣。
    一開始照草地野餐的坐法坐在地上（腿往前伸、張開），塔在兩腿中間 → 疊第二、三塊 → 站起來放第四塊，塔開始搖 → 停住鬆口氣 → 踮腳放上小木星 → 退一步拍手 → 收起來。
    座標：Avery 自己的比例，原點是兩腳中間、+z 是面向的方向。手腳固定長度，只轉關節；手要真的碰到積木兩側。 */
-import {createSkirt} from './vip_skirt.js?v=x1';
-import { hopSeconds } from './vip_hop.js?v=g1';
+import {createSkirt} from './vip_skirt.js?v=g5';
+import { hopSeconds } from './vip_hop.js?v=g2';
 import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -19,12 +19,13 @@ const IT=[
   {w:.092,h:.160,c:'#f8d38c',s:'star',  a:-1.16,r:.284,  t:[7.35,7.95,9.62,9.92]},      // 高的柱子積木，蹲著才拿得到
   {w:.078,h:.078,jup:1,base:.118,       a:1.32, r:.33,  t:[12.70,13.35,15.95,16.45]}]; // 小木星放在小底座上
 { let y=0; const base=q=>q.on?base(IT[q.on])+IT[q.on].h:q.base||0; for(const q of IT){ q.y0=base(q)+q.h/2; q.y1=y+q.h/2; y+=q.h; } }
+const LAP=[.105,.165,.105];
 const TURN=[.05,-.09,.07,-.04,0];                       // 每塊疊好後歪一點點，才像小朋友疊的
 const SHAKE=9.67, CALM=11.7;
 /* 40 秒版的時間：el＝實際秒數，t＝原本 20 秒那一套的時間
    0～7.1 照原樣｜7.1～17 放歪、倒掉、笑（t 停在 2.1：坐著、手放腿上）｜17～21.9 用同一套動作撿回來疊｜21.9～27.1 扶正、想到點子（t 停在 7.0）｜27.1～40 照原樣 */
 const FALL=10.9, RE=17.0, DONE=21.9, GO2=24.6;   // 12-23 家長：「想到可以疊更高」拿掉，疊好扶正就站起來
-const mapT=el=>el<7.1?el:el<RE?2.1:el<DONE?2.1+el-RE:el<GO2?7.0:7.1+el-GO2;
+const mapT=el=>el<7.1?el:el<RE?2.1:el<DONE?2.1+el-RE:el<GO2?7.0+.1*ease(GO2-.6,GO2,el):7.1+el-GO2;
 /* 倒到左邊以後的位置（撿的時候用） */
 const IT2=IT.map((q,i)=>i===1?{...q,a:.50,r:.340,on:0,y0:q.h/2,g:1}:i===2?{...q,a:.93,r:.330,on:0,y0:q.h/2,g:1}:q);
 let CUR=IT;
@@ -37,8 +38,8 @@ function where(i,t){ const q=CUR[i],[,g,p]=q.t; const u=clamp((t-g)/(p-g),0,1);
 const grip=(q,y)=>y+min(q.h/2-.020,max(q.jup?0:.010,.150-y));
 /* 眼睛和身體跟著的點 */
 function focus(t){ let prev={t:0,a:0,y:.62};
-  for(let i=0;i<CUR.length;i++){ const [s,g,p,e]=CUR[i].t; if(t<g){ if(t<CUR[1].t[0]-.35) return {a:0,y:.28}; const n=where(i,g), t0=max(prev.t,i===0?.25:s-.60), k=ease(t0,i===4?g-.18:g,t), k2=i===4?ease(lerp(t0,g,.42),g,t):k; return {a:lerp(prev.a,n.a,k),y:lerp(prev.y,grip(CUR[i],n.y),k2)+(i<4?.055*sin(PI*k):0)}; }
-    if(t<=p){ const n=where(i,t); return {a:n.a,y:grip(CUR[i],n.y)}; } prev={t:e,a:0,y:max(.26,grip(CUR[i],CUR[i].y1))}; }
+  for(let i=0;i<CUR.length;i++){ const [s,g,p,e]=CUR[i].t; if(t<g){ if(t<CUR[1].t[0]-.35) return {a:0,y:.26}; const n=where(i,g), t0=max(prev.t,i===0?.25:i===1?s-.35:s-.60), k=ease(t0,i===4?g-.18:g,t), k2=i===4?ease(lerp(t0,g,.42),g,t):k; return {a:lerp(prev.a,n.a,k),y:lerp(prev.y,grip(CUR[i],n.y),k2)+(i<4?.055*sin(PI*k):0)}; }
+    if(t<=p){ const n=where(i,t); return {a:n.a,y:grip(CUR[i],n.y)}; } prev={t:e,a:0,y:max(.26,grip(CUR[i],CUR[i].y1))}; if(t<e){ const y0=grip(CUR[i],CUR[i].y1); return {a:0,y:lerp(y0,prev.y,ease(p,e,t))}; } }   /* 12-24 放好那一格身體會跳一下（家長看到閃）→ 慢慢直起來 */
   return {a:0,y:lerp(grip(CUR[4],CUR[4].y1),.62,ease(16.35,16.95,t))}; }
 /* 手的高度 → 膝蓋彎多少、上身前傾多少（負的膝蓋＝踮腳） */
 const PY=[.150,.195,.28,.36,.42,.51,.62], DROP=[.096,.084,.062,.046,.012,-.022,0], LEAN=[.50,.41,.25,.18,.17,.20,.0];
@@ -101,7 +102,7 @@ export function installBlocks(ctx){
     X.after(); drapeNow=()=>skirt?.drape({body,legs,knees,sit,t,things:items.filter((g,i)=>i<4&&g.scale.x>.05).map(g=>{ const q=IT[items.indexOf(g)],k=min(1,g.scale.x); return {p:g.position,r:(q.w*.5+.012)*1.12*k,h:(q.h/2+.004)*k}; })});
     stand.scale.setScalar(max(.001,hopS.pop));
     /* 手：抓積木兩側；沒拿東西時放在膝蓋前面 */
-    rigs.forEach((r,i)=>{ const g=i?-1:1, low=ease(.30,.48,lean), rest=V(g*lerp(.135,.158,low),lerp(.365,.410,low),lerp(.115,.075,low)); const flower=ease(.5,1.1,t)*(1-ease(2.15,2.55,t)); let p=rest.clone().lerp(V(g*.128,.292,.135),max(flower,.0)), w=act;
+    rigs.forEach((r,i)=>{ const g=i?-1:1, low=ease(.30,.48,lean), rest=V(g*lerp(.135,.158,low),lerp(.365,.410,low),lerp(.115,.075,low)); const flower=ease(.5,1.1,t)*(1-ease(2.15,2.55,t)); const lap=ease(.75,1.25,t)*(1-ease(7.75,8.3,t)); let p=rest.clone().lerp(V(g*.128,.292,.135),max(flower,.0)), w=act; if(lap>0) p.lerp(local(V(g*LAP[0],LAP[1],LAP[2])),lap);   /* 12-24 家長：坐著時手穿進裙子和腿 → 手放在大腿上面 */
       CUR.forEach((q,n)=>{ const [a,b,c1,d]=q.t, k=ease(a,b-.03,t)-ease(c1+.02,d,t); if(k<=0) return; const o=where(n,t), half=q.w/2+.031, open=.026*(1-ease(b-.22,b,t))+.022*ease(c1,c1+.2,t), x=g*(half+open);
         p.lerp(local(V(o.r*sin(o.a)+x*cos(o.yaw),grip(q,o.y)+(q.jup?.03:n===3?.20:.13)*sin(PI*k)*(1-.4*k),o.r*cos(o.a)-x*sin(o.yaw))),k); });
       if(guard>0) p.lerp(local(V(g*(.135+.012*sin(t*9+i)),.37+.012*sin(t*8.1+i*2),TZ-.045)),guard);
@@ -133,8 +134,8 @@ export function installBlocks(ctx){
         if(i===2&&el>6.3&&el<FALL){ const c=E(6.3,6.65); g.position.x+=.020*c; g.rotation.y+=.36*c; }   // 第三塊放歪
         if(i===2&&el>=DONE-.3&&el<GO2+13) g.rotation.y+=.22*(1-E(22.5,23.4))*E(DONE-.3,DONE);              // 重疊後扶正
         if((i===1||i===2)&&el>=FALL&&el<RE){ const [p0,p1]=i===1?drop1:drop2, d=i===1?.10:0, u=clamp((el-FALL-d)/.56,0,1), v=clamp((el-FALL-d-.56)/.30,0,1), top=i===1?.44:.36;
-          g.position.lerpVectors(p0,p1,u); g.position.y=lerp(p0.y,p1.y,u*u)+top*u*(1-u)*.9+.022*sin(PI*v)*(u>=1?1:0);
-          g.rotation.set(0,lerp(TURN[i],q.a,u),-2*PI*(1-(1-u)**1.3)*.985-2*PI*.015*v,'YXZ'); } },
+          g.position.lerpVectors(p0,p1,u); if(i===2) g.position.x+=.020*(1-u); g.position.y=lerp(p0.y,p1.y,u*u)+top*u*(1-u)*.9+.022*sin(PI*v)*(u>=1?1:0);
+          g.rotation.set(0,lerp(TURN[i]+(i===2?.36:0),q.a,u),-2*PI*(1-(1-u)**1.3)*.985-2*PI*.015*v,'YXZ'); } },
       after(){
         if(peek>0){ head.rotation.z+=.17*peek; head.rotation.y+=.05*peek; }
         head.rotation.z-=.16*W(8.6,9.0,9.4,9.8);

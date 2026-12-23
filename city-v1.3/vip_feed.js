@@ -3,14 +3,14 @@
    → 23～31 蹲下撒飼料，小鳥跳到地上啄 → 31～40 站起來，小鳥繞三圈飛走，揮手拜拜。
    小鳥的位置都用 out.obj 的座標（Avery 站在原點、朝 +z）。 */
 import * as THREE from 'three';
-import { createSkirt } from './vip_skirt.js?v=x1';
+import { createSkirt } from './vip_skirt.js?v=g5';
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), lerp=(a,b,k)=>a+(b-a)*k;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 export const FEED_SECONDS=40;
 import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
-const FACES=[[0,'normal'],[3.8,'smile'],[5.2,'normal'],[6.9,'smile'],[9.6,'normal'],[10.4,'smile'],[12.4,'normal'],[13.4,'smile'],[15,'normal'],[15.9,'smile'],[18.1,'normal'],[18.8,'smile'],[19.95,'laugh'],[21.8,'smile'],[23.4,'normal'],[25.4,'smile'],[27.2,'smile'],[30.2,'normal'],[31.4,'smile'],[34.3,'laugh'],[35.8,'smile'],[37.2,'smile'],[39.4,'normal']];
-const FX=fxTables.feedBird=[[4.3,'flower',null,3],[10.45,'flower',null,3],[16.6,'ask','only'],[20.05,'laugh'],[28.3,'sun'],[34.2,'rainbow']];
+const FACES=[[0,'normal'],[3.8,'smile'],[5.2,'normal'],[6.9,'smile'],[9.6,'normal'],[10.4,'smile'],[12.4,'normal'],[13.4,'smile'],[15.2,'normal'],[16.2,'smile'],[18.1,'normal'],[18.8,'smile'],[19.95,'laugh'],[21.8,'smile'],[23.4,'normal'],[25.4,'smile'],[27.2,'smile'],[30.2,'normal'],[31.4,'smile'],[34.3,'laugh'],[35.8,'smile'],[37.2,'smile'],[39.4,'normal']];
+const FX=fxTables.feedBird=[[4.3,'flower',null,3],[10.45,'flower',null,3],[20.05,'laugh'],[28.3,'sun'],[34.2,'rainbow']];
 export const feedFace=t=>faceAt(FACES,t), feedFx=(out,t)=>playFx(out,FX,t);
 const S=.58, BEAK=.0545;   // 小鳥大小；低頭啄到地上時嘴巴在腳前面多遠
 const EAT=[[4.8,5.5,6.2,11.5,12.9,14.3],[10.8,12.2,13.6,14.95]];      // 在手上吃的時間（輪流）
@@ -112,7 +112,7 @@ export function installFeed(ctx){
       wings.forEach((w,i)=>w.rotation.set(0,(i?1:-1)*1.48*(1-flap),(i?1:-1)*(-.17*(1-flap)+flap*sin(t*35+b*1.7)*.97),'YXZ')); });
     /* 眼睛：看正在吃、正在動的小鳥；兩隻都在時看中間 */
     out.obj.updateMatrixWorld(true);
-    const p=birds.map(B=>B.g.getWorldPosition(V()).add(V(0,.02,0))), mix=t<8.6?0:t<15?.5+.32*sin((t-10.8)*PI/1.4+PI/2)*E(10.4,10.9):.5, k2=mix*E(8.6,9.5);
+    const p=birds.map(B=>B.g.getWorldPosition(V()).add(V(0,.02,0))), mix=t<8.6?0:.5+.32*sin((Math.min(t,15)-10.8)*PI/1.4+PI/2)*W(10.4,10.9,15,15.95)   /* 12-24 原本 15 秒一格跳回正面（閃一下）→ 慢慢轉回來 */, k2=mix*E(8.6,9.5);
     const at=p[0].clone().lerp(p[1],k2); if(t>1.9&&t<GONE) setLast(at);
     look(t<GONE?at:null,E(2.0,2.55)*(1-E(38.7,GONE)),.45,lerp(.22,.27,q)); if(t>=38.7){ head.rotation.x*=1-E(38.7,39.5); head.rotation.y*=1-E(38.7,39.5); }
     const nk=W(8.2,8.7,9.2,9.8); head.rotation.x-=.05*nk; head.rotation.z+=tilt; head.rotation.x-=.13*laugh; head.rotation.z+=.03*laugh*sin(t*10);

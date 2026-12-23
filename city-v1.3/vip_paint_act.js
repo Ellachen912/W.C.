@@ -2,11 +2,15 @@
    vip_pair.js 的 pose() 在 mode 11、15 呼叫；座標是舞台座標：畫布在中間、朝鏡頭（+z），市長左、Avery 右。
    調色盤放在 Avery 右前方的小桌子，畫筆和毛巾放在畫架的木條上。 */
 import * as THREE from 'three';
-import { WP } from './paint_styles.js?v=g2';
+import { WP } from './paint_styles.js?v=g5';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs,floor}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const keys=(t,K)=>{ let v=K[0][1]; for(let i=1;i<K.length;i++){ const [a,,b=a]=K[i-1], c=K[i]; if(t>=b) v=K[i-1][1]+(c[1]-K[i-1][1])*sm(b,c[0],t); } return v; };   // [到達秒, 值, 離開秒]
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };
-export const PLAZA_SEC=43.2, PLANET_SEC=45.6;
+/* 12-24 03:30 家長：速度不正常 → 畫的那幾段放慢（同樣的內容，時間拉長 1.5 倍、來回少幾趟）；其他動作照原速。下面整段分鏡的秒數寫 PS（原速），real 是真的秒數 */
+const PS=41.6, SLOW=[[7.7,9.7],[10.7,12.3],[13.2,15.0],[15.9,17.9],[20.9,22.7],[23.1,24.9],[33.6,36.2]], KS=1.55, EASE=.30;
+const WARP=(()=>{ const N=2000, S=[0], rate=t=>{ let k=0; for(const [a,b] of SLOW) k=Math.max(k,THREE.MathUtils.smoothstep(t,a-EASE,a+.1)*(1-THREE.MathUtils.smoothstep(t,b-.1,b+EASE))); return 1+(KS-1)*k; }; for(let i=1;i<=N;i++) S.push(S[i-1]+PS/N*rate((i-.5)*PS/N)); return S; })();
+const slowT=real=>{ let lo=0,hi=WARP.length-1; if(real>=WARP[hi]) return PS; while(hi-lo>1){ const m=lo+hi>>1; WARP[m]<=real?lo=m:hi=m; } return (lo+(real-WARP[lo])/(WARP[hi]-WARP[lo]))*PS/(WARP.length-1); };
+export const PLAZA_SEC=WARP.at(-1), PLANET_SEC=45.6;
 /* ---------- 小桌子＋調色盤（兩個動作共用） ---------- */
 const mats=new Map(), mat=c=>{ if(!mats.has(c)) mats.set(c,new THREE.MeshStandardMaterial({color:c,roughness:.75})); return mats.get(c); };
 const mesh=(p,geo,c,x,y,z)=>{ const o=new THREE.Mesh(geo,mat(c)); o.position.set(x,y,z); o.castShadow=true; p.add(o); return o; };
@@ -34,21 +38,24 @@ function kit(T,ez){ const {t,world,palm,hand}=T;
   return {brushTo,brush,step,table}; }
 /* ---------- 7 畫市民廣場 ---------- */
 const PX=px=>(px-330)*.354/900, PY=py=>.347+(.5-py/900)*.354;
-/* [開始, 結束, 第幾部分, 左, 右, 上, 下, 來回次數, 顏色] */
-const PZ=[[7.7,9.7,0,110,550,90,430,5,0],[10.7,12.3,1,120,560,430,580,4,1],[13.2,15.0,2,120,560,640,850,4,2],[15.9,17.9,3,318,342,215,620,0,3],[20.9,22.7,4,90,215,690,725,5,4],[23.1,24.9,5,445,570,690,725,5,4],[33.6,36.2,6,250,420,120,260,3,5]];
+/* [開始, 結束, 第幾部分, 左, 右, 上, 下, 來回趟數, 顏色] */
+const PZ=[[7.7,9.7,0,120,540,110,420,3,0],[10.7,12.3,1,140,540,450,570,2,1],[13.2,15.0,2,140,540,660,830,2,2],[15.9,17.9,3,322,338,230,620,0,3],[20.9,22.7,4,95,210,695,720,2.5,4],[23.1,24.9,5,450,565,695,720,2.5,4],[33.6,36.2,6,270,400,140,240,1.5,5]];
 const DIP=[7.0,10.0,12.55,15.25];
-function plazaTip(t){ let p=null; for(const [a,b,,x0,x1,y0,y1,n] of PZ){ const u=cl((t-a)/(b-a)), k=n?abs(((u*n+.0)%2+2)%2-1):.5; const x=n?x0+(x1-x0)*(1-k):x0+(x1-x0)*(.5+.5*sin(u*30)), y=y0+(y1-y0)*(n===3?.5+.5*sin(u*PI*4):u); if(!p||t>a-.45){ const q=V(PX(x),PY(y),-.069); p=p&&t<a?p.lerp(q,sm(a-.45,a,t)):q; } } return p; }
-export function posePlaza(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T; M.isA=0; A.isA=1; ez.trayY=.170;
-  const K=kit(T,ez), tb=ez.table??=paintTable(ez.art,PLAZA_COL), show=W(.50,.80,PLAZA_SEC-.90,PLAZA_SEC-.62);
+function plazaTip(t){ let p=null; for(const [a,b,,x0,x1,y0,y1,n] of PZ){ const u=cl((t-a)/(b-a)), k=.5+.5*cos(2*PI*n*u);   // 來回用圓滑的弧線，兩端慢下來，不會硬折返
+  const flower=n===2.5, x=n?x0+(x1-x0)*(1-k):x0+(x1-x0)*(.5+.5*sin(u*PI*6)), y=n?y0+(y1-y0)*(flower?.5+.5*sin(u*PI*8):u):y1+(y0-y1)*(.5-.5*cos(u*PI*3)); if(!p||t>a-.45){ const q=V(PX(x),PY(y),-.069); p=p&&t<a?p.lerp(q,sm(a-.45,a,t)):q; } } return p; }
+export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>sm(a,b,t), W=(a,b,c,d)=>sm(a,b,t)-sm(c,d,t), T={...T0,t,E,W}, {hand,palm,world,look,jump}=T; M.isA=0; A.isA=1; ez.trayY=.170;
+  const K=kit(T,ez), tb=ez.table??=paintTable(ez.art,PLAZA_COL), show=W(.50,.80,PS-.90,PS-.62);
   for(const o of [ez.stand,tb.g]) o.scale.setScalar(max(.001,show)); for(const o of [tb.pal,ez.brush,ez.brush2,ez.towel]) o.visible=show>.5;
   let q=0; for(const [a,b,i] of PZ) if(t>=a) q=i+cl((t-a)/(b-a)); ez.paint(q);
-  const glow=W(36.3,36.7,37.6,38.6); ez.surface.material.emissive.set('#fff0c4'); ez.surface.material.emissiveIntensity=.42*glow;
+  ez.shine(W(36.3,36.8,38.4,39.4)*(.88+.12*sin(t*6)));   // 12-24 只亮尖塔上的行星，畫布不變白
   /* 走位：畫的時候幾乎不動，換 Avery 畫時市長往左讓開 */
-  const mx=t=>keys(t,[[0,-.30],[1.5,-.30,5.4],[6.1,-.165,18.6],[20.3,-.335,29.0],[29.9,-.205,31.7],[32.6,-.165,37.7],[38.5,-.142]]), mz=t=>.084+.05*sm(18.6,20.0,t)-.05*sm(31.5,32.6,t)+.070*sm(37.7,38.5,t);
-  const ax=t=>keys(t,[[0,.32],[1.5,.32,4.6],[5.2,.27,6.5],[7.0,.225,20.1],[20.8,.130,22.7],[23.2,.205,26.4],[27.2,.150,31.8],[32.7,.225,37.7],[38.5,.142]]), az=t=>.10+.03*sm(4.6,5.2,t)-.03*sm(20.1,20.8,t)+.054*sm(37.7,38.5,t);
-  const toSpire=W(1.6,2.2,3.7,4.3), pick=W(4.5,5.0,5.6,6.2), put=W(17.9,18.4,18.9,19.4), dipA=W(19.8,20.1,20.4,20.7)*1, face=E(37.8,38.6)-E(PLAZA_SEC-2.1,PLAZA_SEC-1.4);
+  const mx=t=>keys(t,[[0,-.30],[1.5,-.30,5.4],[6.1,-.165,18.6],[20.3,-.335,29.0],[29.9,-.205,31.7],[32.6,-.165,37.7],[38.5,-.215]]), mz=t=>.084+.05*sm(18.6,20.0,t)-.05*sm(31.5,32.6,t)+.070*sm(37.7,38.5,t);
+  const ax=t=>keys(t,[[0,.32],[1.5,.32,4.6],[5.2,.27,6.5],[7.0,.225,20.1],[20.8,.130,22.7],[23.2,.205,26.4],[27.2,.150,31.8],[32.7,.225,37.7],[38.5,.215]]), az=t=>.10+.03*sm(4.6,5.2,t)-.03*sm(20.1,20.8,t)+.054*sm(37.7,38.5,t);
+  const toSpire=W(1.6,2.2,3.7,4.3), pick=W(4.5,5.0,5.6,6.2), put=W(17.9,18.4,18.9,19.4), dipA=W(19.8,20.1,20.4,20.7)*1, face=E(37.8,38.6)-E(PS-2.1,PS-1.4);
   const spire=ez.spire?T.stage.worldToLocal(ez.spire.clone()).setY(.95):V(0,.95,-1.3), to=(p,y)=>{ let d=Math.atan2(spire.x-p.obj.position.x,spire.z-p.obj.position.z)-y; while(d>PI) d-=2*PI; while(d<-PI) d+=2*PI; return d*.85*toSpire; };
-  M.obj.rotation.y=1.02+to(M,1.02)-.22*W(4.0,4.4,5.4,5.9)-.66*face-.16*W(20.2,20.9,25.3,25.8); A.obj.rotation.y=-.92+to(A,-.92)+1.05*pick+1.05*put+.80*dipA-.18*W(20.7,21.1,24.8,25.2)+.54*face+.25*W(28.2,28.6,29.2,29.8);
+  /* 12-24 家長：畫的時候身體再面向畫一點 */
+  const pm=W(5.8,6.5,17.9,18.6)+W(32.4,33.1,37.4,38.1), pa=W(6.3,7.0,17.8,18.3)+W(20.6,21.0,24.9,25.3)+W(32.4,33.2,37.4,38.1);
+  M.obj.rotation.y=1.02+.40*pm+to(M,1.02)-.22*W(4.0,4.4,5.4,5.9)-.12*face-.16*W(20.2,20.9,25.3,25.8); A.obj.rotation.y=-.92-.34*pa+to(A,-.92)+1.05*pick+1.05*put+.80*dipA-.18*W(20.7,21.1,24.8,25.2)+.10*face+.25*W(28.2,28.6,29.2,29.8);
   K.step(M,mx,mz); K.step(A,ax,az);
   const tp=V(.395,0,.235), hold=E(5.0,5.35)-E(18.45,18.85); let ext=0; for(const d of DIP) ext=max(ext,W(d-.45,d-.1,d+.35,d+.75)); K.table(tb,A,hold,tp,ext);
   /* 比方框看尖塔 */
@@ -71,7 +78,7 @@ export function posePlaza(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T; 
   if(t>=19.15&&t<19.40) ez.brush.position.lerpVectors(palm(M,0),palm(A,1),E(19.15,19.40));
   ez.brush.tip.material.color.set(t<7.2?0xe9d9bd:t<10.2?0x5fa6dc:t<12.75?0x74b765:t<15.45?0xd8b98a:t<20.3?0xf7f3e6:0xef8fb0);
   /* 市長在旁邊品評：一手抱胸、一手摸下巴 */
-  const crit=W(20.4,21.0,25.7,26.2); if(crit>.001){ hand(M,1,.075,.350,.150,crit); hand(M,0,.040,.462+.006*sin(t*5),.178,crit); M.r.body.rotation.z+=.035*sin((t-20.4)*1.7)*crit; }
+  const crit=W(20.4,21.1,25.7,26.3); if(crit>.001){ critic(M,crit,t); M.r.body.rotation.z+=.030*sin((t-20.4)*1.7)*crit; }
   /* 鼻子上的顏料 */
   if(!ez.dot){ const d=ez.dot=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshStandardMaterial({color:0xf07fa8,roughness:.5})); d.scale.set(.030,.022,.010); d.position.set(.012,-.012,.262); d.userData.keep=1; d.userData.noMerge=1; A.r.head.add(d); }
   const dot=E(25.5,25.7)-E(31.1,31.5); ez.dot.visible=dot>.01; ez.dot.scale.set(.030*max(.01,dot),.022*max(.01,dot),.012);
@@ -87,19 +94,26 @@ export function posePlaza(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T; 
   A.r.body.rotation.x+=.10*W(33.8,34.6,35.8,36.3);
   /* 看哪裡 */
   const paper=V(tip.x*.7,tip.y,-.07), mateM=world(A.r.head), mateA=world(M.r.head);
-  const each=W(6.7,6.95,7.05,7.3)+W(18.7,19.0,19.5,19.9)+W(29.2,29.6,30.2,30.6)+W(38.0,38.5,PLAZA_SEC-2,PLAZA_SEC-1.4);
+  const each=W(6.7,6.95,7.05,7.3)+W(18.7,19.0,19.5,19.9)+W(29.2,29.6,30.2,30.6)+W(38.0,38.5,PS-2,PS-1.4);
   const mp=(E(5.9,6.4)-E(18.4,18.8))+(E(20.3,20.8)-E(26.0,26.4))+(E(32.6,33.0)-E(37.8,38.2)); look(M,paper,cl(mp)*(1-cl(each)),.34); look(M,mateM,max(cl(each),W(26.0,26.4,31.8,32.3)),.34);
   const ap=(E(6.5,7.0)-E(17.9,18.3))+(E(20.7,21.0)-E(25.0,25.3))+(E(32.6,33.2)-E(37.8,38.2)); look(A,paper,cl(ap)*(1-cl(each)),.34); look(A,mateA,max(cl(each),W(26.4,27.0,28.2,28.5),W(30.2,30.6,31.8,32.2)),.30); if(see>.001) look(A,palm(A,1),see*.9,.40);
   const nod=W(22.2,22.4,24.6,24.9)*sin((t-22.2)*PI*1.9); M.r.head.rotation.x+=.07*nod;
   if(t>=29.4&&t<30.62) for(const p of [M,A]) p.out.reaction('laugh',t-29.4);
   if(t>=36.8&&t<38.1) for(const p of [M,A]) p.out.playReaction('exclaim',t-36.8,[0,1]);
-  highFive(T,M,A,39.4); if(t>=39.6&&t<41.5) for(const p of [M,A]) p.out.reaction('star',t-39.6);
-  if(t<1.4||t>=PLAZA_SEC-1.4) for(const p of [M,A]) jump(p,t<1.4?0:PLAZA_SEC-1.4); }
+  if(t>=38.7&&t<40.6) for(const p of [M,A]) p.out.reaction('star',t-38.7);   // 12-24 擊掌取消：兩人互看微笑
+  if(t<1.4||t>=PS-1.4) for(const p of [M,A]) jump(p,t<1.4?0:PLAZA_SEC-1.4); }
+/* 市長品評時的抱胸（12-24 家長：會破圖、不到位 → 三種重做給她選）。量過身體：胸口前面到 z .11、肩膀在 (±.138,.482)，手長 .217；
+   肩膀往前收一點，前臂才繞得過胸口，不會插進身體。 */
+export const CRITIC={pick:1};
+function critic(p,w,t){ const R=p.r.rigs, k=CRITIC.pick, sh=(i,dz,dx)=>{ const r=R[i]; r.arm.userData.sh??=r.arm.position.clone(); r.arm.position.copy(r.arm.userData.sh).add(V((i?1:-1)*dx*w,0,dz*w)); }, put=(i,x,y,z,px,py,pz)=>p.r.poseHand(R[i],V(x,y,z),w,true,V(px,py,pz));
+  if(k===1){ sh(0,.050,.022); sh(1,.045,.022); put(1,.058,.392,.150,-1,-.75,.25); put(0,-.052,.412,.192,1,-.75,.35); }        // 兩手交叉抱胸
+  else if(k===2){ sh(0,.055,.018); sh(1,.045,.022); put(1,.050,.362,.152,-1,-.6,.25); put(0,.030,.503+.005*sin(t*4),.205,.8,-1,.25); }   // 一手橫抱、一手托下巴
+  else { sh(0,.045,.016); sh(1,.045,.016); put(1,.030,.335,.150,-1,-.45,.1); put(0,-.022,.350,.180,1,-.45,.1); } }                       // 兩手疊放在肚子前
 /* 擊掌：兩人都朝鏡頭側站，內側的手往中間伸平、拍一下（面對面站的話頭會先碰到，手反而碰不到） */
 function highFive(T,M,A,s){ const {t,W}=T, up=W(s-1.0,s-.25,s+.5,s+1.3); if(up<=.001) return; const mid=M.obj.position.clone().lerp(A.obj.position,.5).add(V(.012,.300,.090)), open=.060*(1-W(s-.22,s,s+.12,s+.34));
   M.holdHand(1,mid.clone().add(V(.016-open,.4*open,0)),up); A.holdHand(-1,mid.clone().add(V(-.002+open,.4*open,0)),up); }
-export const plazaFaces=(t,a)=>at(t,a?[[0,'smile'],[1.4,'smile'],[2.4,'normal'],[3.8,'smile'],[7.6,'normal'],[9.8,'smile'],[11.2,'normal'],[14,'smile'],[18.4,'smile'],[21,'normal'],[25,'smile'],[28.6,'normal'],[29.3,'laugh'],[31.0,'smile'],[33.8,'normal'],[36.7,'singOpen'],[38.2,'smile'],[39.4,'laugh'],[41,'smile']]
-  :[[0,'smile'],[2.0,'normal'],[3.9,'smile'],[7.0,'normal'],[18.2,'smile'],[21.0,'normal'],[22.3,'smile'],[26.1,'normal'],[28.0,'smile'],[29.3,'laugh'],[30.9,'smile'],[33.4,'normal'],[36.7,'singOpen'],[38.2,'smile'],[39.4,'laugh'],[41,'smile']]);
+export const plazaFaces=(real,a)=>at(slowT(real),a?[[0,'smile'],[1.4,'smile'],[2.4,'normal'],[3.8,'smile'],[7.6,'normal'],[9.8,'smile'],[11.2,'normal'],[14,'smile'],[18.4,'smile'],[21,'normal'],[25,'smile'],[28.6,'normal'],[29.3,'laugh'],[31.0,'smile'],[33.8,'normal'],[36.7,'singOpen'],[38.2,'smile'],[38.8,'laugh'],[40.4,'smile']]
+  :[[0,'smile'],[2.0,'normal'],[3.9,'smile'],[7.0,'normal'],[18.2,'smile'],[21.0,'normal'],[22.3,'smile'],[26.1,'normal'],[28.0,'smile'],[29.3,'laugh'],[30.9,'smile'],[33.4,'normal'],[36.7,'singOpen'],[38.2,'smile'],[38.8,'laugh'],[40.4,'smile']]);
 /* ---------- 8 畫八大行星 ---------- */
 const QX=px=>(px-450)*.354/900, QY=py=>.347+(.5-py/660)*.26;
 const PT=[[4.75,6.25],[6.5,8.2],[8.5,10.2],[10.5,12.0],[13.1,15.0],[15.3,17.4],[18.6,20.2],[20.5,22.1]], QD=[3.9,12.5,17.95];

@@ -19,7 +19,7 @@ function topClip(c,f){ c.save(); c.beginPath(); c.arc(330,188,270*f,0,2*PI); c.c
 /* 尖塔最上面的行星雕塑：細節多，用小筆觸 */
 export function plazaTop(c,f=1){ if(f<=0) return; c=f<1?topClip(c,f):c; const E=(x,y,a,b,f,r=0)=>{ c.fillStyle=f; c.beginPath(); c.ellipse(x,y,a,b,r,0,2*PI); c.fill(); }, ring=(x,y,a,b,r,f,w)=>{ c.strokeStyle=f; c.lineWidth=w; c.beginPath(); c.ellipse(x,y,a,b,r,0,2*PI); c.stroke(); };
   const ball=(x,y,r,a,b)=>{ E(x,y,r,r,b); E(x-r*.12,y-r*.12,r*.84,r*.84,a); E(x-r*.36,y-r*.38,r*.26,r*.18,'#fffaf0',-.6); }, cx=330, cy=172;
-  const h=c.createRadialGradient(cx,cy,10,cx,cy,100); h.addColorStop(0,'#fffbe9ee'); h.addColorStop(1,'#fffbe900'); E(cx,cy,100,100,h); ring(330,190,250,58,0,'#f2f6fa',3); ring(330,190,176,40,0,'#e1e9f2',3);
+  const h=c.createRadialGradient(cx,cy,10,cx,cy,100); h.addColorStop(0,'#fffbe9ee'); h.addColorStop(1,'#fffbe900'); c.globalAlpha=c.__soft?.03:1; E(cx,cy,100,100,h); c.globalAlpha=1; ring(330,190,250,58,0,'#f2f6fa',3); ring(330,190,176,40,0,'#e1e9f2',3);
   ball(418,108,19,'#dcb581','#9a7444'); ring(418,108,29,8,-.3,'#5a4636',3.4); ball(540,146,10,'#7cc0c8','#3b7680'); ball(cx,cy,26,'#f6e6cb','#cda478'); for(const [y,f] of [[-13,'#dba775'],[-2,'#e8c398'],[9,'#d39a68']]){ c.save(); c.beginPath(); c.arc(cx,cy,25,0,7); c.clip(); c.fillStyle=f; c.fillRect(cx-26,cy+y,52,5); c.restore(); } E(cx-8,cy+12,7,4,'#b9593f');
   for(const [r,b] of [[.35,18],[-.6,22],[1.3,16]]) ring(cx,cy,48,b,r,'#d3a14a',4.4); for(const [x,y] of [[375,189],[292,199],[317,126]]) E(x,y,5.5,5.5,'#4b5560');
   ball(238,216,22,'#5b9fd8','#2b5f92'); ring(238,216,32,8,.15,'#39475a',3); ball(424,268,26,'#dd8353','#9a4727'); ring(424,268,36,10,-.25,'#47352c',3.4); if(c.__clip){ c.restore(); c.__clip=0; } }

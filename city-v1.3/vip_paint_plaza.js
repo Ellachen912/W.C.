@@ -1,7 +1,7 @@
 /* 畫市民廣場：畫架、畫布、彩色鉛筆和畫的內容（家長 12-18）。
    程式和原本動作庫的 plaza-paint/actions.js 一樣（動作庫 12-19 已刪，以這份為準）（畫架打直、彩色鉛筆畫廣場尖塔），只把建立物件的小工具換成遊戲用的。 */
 import * as THREE from 'three';
-import { oilPlan, plazaTop } from './paint_styles.js?v=g2';
+import { oilPlan, plazaTop } from './paint_styles.js?v=g5';
 const {sin,cos,PI}=Math, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 function mat(c){ if(!mats.has(c)) mats.set(c,new THREE.MeshStandardMaterial({color:c})); return mats.get(c); }
@@ -25,16 +25,22 @@ const surface=box(stand,0xffffff,0,.347,.016,.26,.354,.009)
 box(stand,0xe59e51,0,.152,.018,.31,.022,.05)
 box(stand,gold,0,.532,.026,.066,.025,.012)
 /* 12-23 家長：畫風改油畫（A2 長長柔柔），一筆一筆畫出來，不洗筆。畫法在 paint_styles.js */
-const sky=canvas(660,900), skyMap=printOn(surface,sky); let plan=null, done=[0,0,0,0,0,0], top=-1;
+const sky=canvas(660,900), skyMap=printOn(surface,sky); let sent=0; let plan=null, done=[0,0,0,0,0,0], top=-1;
 function blank(){ sky.fillStyle='#fffaf0'; sky.fillRect(0,0,660,900); }
 /* q：0～6 照順序畫六個部分，6～7 畫尖塔上的行星雕塑 */
 function paint(q){ plan??=oilPlan('soft'); let ch=false;
  for(let i=0;i<6;i++){ const L=plan.parts[i], n=Math.floor(L.length*Math.max(0,Math.min(1,q-i))); while(done[i]<n){ plan.draw(sky,L[done[i]++]); ch=true; } }
  const f=Math.max(0,Math.min(1,q-6)); if(f>0&&(f-top>.03||f===1&&top<1)){ plazaTop(sky,f); top=f; ch=true; }
- if(ch) skyMap.needsUpdate=true; }
+ /* 12-24 每一格都把整張畫送進顯示卡會卡 → 一秒最多送 15 次 */
+ dirty||=ch; const now=performance.now(); if(dirty&&(now-sent>66||done.every((n,i)=>n===plan.parts[i].length))){ skyMap.needsUpdate=true; sent=now; dirty=false; } }
+let dirty=false; sky.__soft=1;   // 一圈一圈露出來時，雕塑後面的淡光不要越疊越白
+/* 只讓尖塔上的行星雕塑亮起來：一圈柔柔的金光，貼在畫布前面一點點 */
+const gc=canvas(128,128), gr=gc.createRadialGradient(64,64,4,64,64,64); gr.addColorStop(0,'rgba(255,236,170,1)'); gr.addColorStop(.35,'rgba(255,208,96,.62)'); gr.addColorStop(1,'rgba(255,190,60,0)'); gc.fillStyle=gr; gc.fillRect(0,0,128,128);
+const halo=new THREE.Mesh(new THREE.PlaneGeometry(.100,.100),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc.canvas),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); halo.position.set(.002,.347+(.5-190/900)*.354,.0225); halo.visible=false; halo.renderOrder=3; stand.add(halo);
+function shine(k){ halo.visible=k>.01; halo.material.opacity=.62*k; halo.scale.setScalar(.85+.25*k); }
 const {brush2,towel}=paintTools(art,brush);
 art.traverse(o=>{ o.userData.noMerge=1; o.userData.keep=1; });
-return {art,stand,brush,brush2,towel,surface,paint,reset(){ done=[0,0,0,0,0,0]; top=-1; blank(); skyMap.needsUpdate=true; }};
+return {art,stand,brush,brush2,towel,surface,paint,shine,reset(){ done=[0,0,0,0,0,0]; top=-1; blank(); skyMap.needsUpdate=true; }};
 }
 /* 油畫筆兩枝（一般、最細）和小毛巾 */
 function paintTools(art,brush){ const mk=(g,w,c,tip)=>{ g.clear(); cyl(g,c,0,.016,0,.0052*w,.092); cyl(g,0xd9dde2,0,.071,0,.0062*w,.020); oval(g,0xe9d9bd,0,.090,0,.0074*w,.014,.0045*w); oval(g,tip,0,.101,0,.0062*w,.011,.0040*w); return g; };

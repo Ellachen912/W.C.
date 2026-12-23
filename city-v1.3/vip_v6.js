@@ -7,18 +7,18 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
-import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=g1';   // 12-22 市長運球
-import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=g1';   // 12-22 Avery 堆木星積木
-import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=g1';   // 12-23 道具出現、收走時人跳一下
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=g5';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=g5';   // 12-22 Avery 堆木星積木
+import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=g2';   // 12-23 道具出現、收走時人跳一下
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 export const SOLO_SECONDS={bunny:hopSeconds('bunny'),trike:hopSeconds('trike'),splash:hopSeconds('splash')};
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=g1';
-import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=g1';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=g1';
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=g5';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=g5';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=g5';
 import { installSplash, splashFace, splashFx } from './vip_splash.js?v=g1';
 import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
@@ -572,7 +572,7 @@ export function installV6(out,ctx){
     el=Math.min(HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
     const H=HOP[act]?hopMap(act,el):null, q=H?H.t:el, sh=hopShape(H?.u); if(H) Object.assign(hopS,H,{y:sh.air*.103});
     const jump=held=>{ if(!H||H.u==null) return; inner.position.y+=sh.air*.103; body.position.y-=.203*(1-cos(sh.bend)); legs.forEach((l,i)=>{ l.rotation.x-=sh.bend; knees[i].rotation.x+=2*sh.bend; ankles[i].rotation.x-=sh.bend; });
-      if(!held) for(const i of [0,1]) { poseHand(rigs[i],V(i?-.28:.28,.49,.05),sh.air,true); if(act==='pretendPitch') softPalm(rigs[i],sh.air); } };   // 手上抱著東西時手不張開
+      if(!held) for(const i of [0,1]) { if(act==='blocks'){ if(sh.air>.001) out.easeHand(rigs[i],V(i?-.28:.28,.49,.05),sh.air,V(i?-.9:.9,-.6,-.3)); } else poseHand(rigs[i],V(i?-.28:.28,.49,.05),sh.air,true); if(act==='pretendPitch') softPalm(rigs[i],sh.air); } };   // 手上抱著東西時手不張開
     if(H) inner.position.y=0;
     if(act==='blocks'){
       base(dt,{...st,act:undefined,face:H.u!=null?'smile':blocksFace(q)});

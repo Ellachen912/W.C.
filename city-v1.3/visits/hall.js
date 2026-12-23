@@ -2,7 +2,7 @@
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
 import { xmasAct } from './xmas-acts.js?v=x1';
-import { hopSeconds } from '../vip_hop.js?v=g1'; const SPLASH_SEC=hopSeconds('splash');
+import { hopSeconds } from '../vip_hop.js?v=g2'; const SPLASH_SEC=hopSeconds('splash');
 import { splashStart } from '../vip_splash.js?v=g1';
 import { activeFestival } from '../festival.js?v=1ef';
 

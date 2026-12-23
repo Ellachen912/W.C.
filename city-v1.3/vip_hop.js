@@ -9,7 +9,7 @@ export const HOP={
   trike:{from:.90,to:41.0,end:41.3},
   blocks:{from:0,to:36.6,end:37.4},
   splash:{from:0,to:39.85,end:40.0,pre:false},
-  bubbles:{from:.25,to:39.3,end:39.5,run:true},
+  bubbles:{from:.25,to:45.1,end:45.3,run:true},
   singAvery:{from:.35,to:42.0,end:42.1,run:true},
 };
 HOP.singMayor=HOP.singAvery;
