@@ -17,17 +17,19 @@ export function icon(kind){
   g.fillStyle='#e99a17';g.fillRect(-24,-61,48,122);
   g.fillStyle='#ffed51';g.fillRect(-18,-56,36,112);
  }else if(kind==='idea'){
+  /* 12-23 09:57 家長選 2：原本的畫法，只把燈泡拉高（直的半徑 30→40），光芒、燈絲跟著往上；整張縮 .86 才放得下，貼上去時再放大回來 */
+  g.translate(0,8.5);g.scale(.86,.86);const F=y=>37-(37-y)*40/30;
   const orange='#f65022',gold='#ffda24';
   for(const a of [-.55,0,.55]){
-    g.save();g.translate(0,7);g.rotate(a);g.fillStyle=gold;g.fillRect(-7,-69,14,21);g.restore();
+    g.save();g.translate(0,-13);g.rotate(a);g.fillStyle=gold;g.fillRect(-7,-69,14,21);g.restore();
   }
   dot(0,45,16,'#85501f');
   g.fillStyle='#efb426';g.fillRect(-10,46,20,4);g.fillRect(-7,53,14,3);
-  g.beginPath();g.ellipse(0,8,50,30,0,0,Math.PI*2);g.fillStyle='#ffed54';g.fill();
+  g.beginPath();g.ellipse(0,-2,50,40,0,0,Math.PI*2);g.fillStyle='#ffed54';g.fill();
   g.strokeStyle=orange;g.lineWidth=10;g.stroke();
-  g.beginPath();g.moveTo(-7,37);g.bezierCurveTo(-13,23,-23,8,-7,7);
-  g.bezierCurveTo(10,6,3,25,0,20);g.bezierCurveTo(-7,15,-3,6,8,7);
-  g.bezierCurveTo(22,9,13,25,7,37);g.lineWidth=5;g.stroke();
+  g.beginPath();g.moveTo(-7,37);g.bezierCurveTo(-13,F(23),-23,F(8),-7,F(7));
+  g.bezierCurveTo(10,F(6),3,F(25),0,F(20));g.bezierCurveTo(-7,F(15),-3,F(6),8,F(7));
+  g.bezierCurveTo(22,F(9),13,F(25),7,37);g.lineWidth=5;g.stroke();
  }else if(kind==='jupiter'){
   dot(0,0,58,'#fff5d9');dot(0,0,53,'#bd7952');
   g.save();g.rotate(.14);g.beginPath();g.arc(0,0,49,0,2*Math.PI);g.clip();
@@ -93,7 +95,7 @@ export function reactions(head,avery){
     const pop=1-Math.pow(1-Math.min(1,u/.21),3)+.1*Math.sin(Math.PI*Math.min(1,u/.36));
     const z=avery?.95:1;
     if(bulb){
-      s.position.set(0,.528+.032*pop,.055);s.material.rotation=0;s.scale.setScalar(.31*z*pop);
+      s.position.set(0,.528+.056*pop,.055);s.material.rotation=0;s.scale.setScalar(.3605*z*pop);
     }else{
       const a=[.08,-.76,.79,-1.34,1.38,-1.97,2][i],length=[.224,.099,.113,.188,.174,.094,.104][i],
             r=(.257+.05*pop+.49*length+.012*u)*z;
