@@ -127,21 +127,21 @@ const SPOT={picnic:{mayor:{1:{at:[-1.585,2.38],go:[[-.7,3.1]]},2:{at:[-1.585,2.3
   5:{at:[-1.235,2.79],go:[[-.6,3.25]]}}}};   // Lv5 空間很擠：往左、往裡面挪，墊子不壓到前面人行道、噴泉、石板步道、下午茶地磚（12-19 20:04 拍照量過）
 const spotTry=()=>{ try{ const q=new URLSearchParams(location.search).get('pk'); return q?q.split(',').map(Number):null; }catch(e){ return null; } };
 /* 只用某一邊的站點（沒寫＝A、B 隨機）。12-19 19:58 家長：公園的草地野餐只用右邊 B（左邊 A 的墊子會壓到步道） */
-const PLACE_SIDE={picnic:{park:'B'}};
+const PLACE_SIDE={picnic:{park:'B'},paintPlaza:{plaza:'A'},paintPlanets:{art:'A'}};   // 12-23 畫市民廣場只在前面 A：尖塔在畫布後面，看得到要畫的東西；後面 B 會被尖塔擋住
 /* 12-23 家長：合唱要有居民圍過來聽（和報佳音同一套）：站成左右兩邊的半圈，正前方留空 */
 const singCrowd=(C,secs)=>({pair:'singAvery',secs,n:6,from:4.0,look:[C[0],C[1]],claps:[[13.3,15.3],[36.7,42.6]],sway:[16,35.6],at:[[-.92,.78],[.92,.78],[-1.32,.76],[1.32,.76],[-.62,1.00],[.62,1.00],[-1.02,1.05],[1.02,1.05],[-1.70,.80],[1.70,.80],[-1.40,1.02],[1.40,1.02],[-.75,1.24],[.75,1.24]].map(([a,d])=>[+(C[0]+d*Math.sin(a)).toFixed(3),+(C[1]+d*Math.cos(a)).toFixed(3)])});
 function placed(t,lv,st){
   const out={};
   /* 12-18 09:58 家長：噴泉許願（特殊）放市政廳 Lv5（大噴泉）。站位、硬幣落點和測試組 t_wish 一樣 */
   const F=WISH_AT[t]?.includes(lv)&&FOUNTAIN[t]?.[lv];
-  if(F){ const [fx,fz,r,wy]=F, d=r+.3, pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];
+  if(F){ const [fx,fz,r,wy]=F, D2=r+.175, z0=fz+.24, pos=sx=>[+(fx+sx*D2).toFixed(3),+z0.toFixed(3)];   /* 12-23 新分鏡：站噴泉左右兩邊、面對面（原本站正前面，背對鏡頭） */
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
-      stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
+      stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,z0+.09],coin:[fx,fz,wy],rim:[fx+r,fz],go:[[pos(sx)[0]*.62,z0+.62],[pos(sx)[0]*.98,z0+.32]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
   for(const act of PLACE[t]||[]){ if(PLACE_LV[act]&&!(PLACE_LV[act][t]||[]).includes(lv)) continue;
     const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, duration=act==='stationChat'?CHAT_SECONDS:PAIR_DUR[act], s0=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:pairStart(act), SP=act==='flower'?flowerSpot(t,lv):SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
     out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[duration,duration],...(act==='singAvery'?{crowd:singCrowd(C,duration)}:{}),
-      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,...(act==='flower'&&q===s0.a?[[C[0]+.25,C[1]+.28],[C[0]+.25,C[1]]]:[[pt(q)[0]+en[0],pt(q)[1]+en[1]]])],sec:[duration,duration]}))};
+      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:act==='paintPlaza'?{center:[0,0],rim:[1,0]}:{}),go:[...go,...(act==='flower'&&q===s0.a?[[C[0]+.25,C[1]+.28],[C[0]+.25,C[1]]]:[[pt(q)[0]+en[0],pt(q)[1]+en[1]]])],sec:[duration,duration]}))};
   }
   return out;
 }
@@ -165,10 +165,6 @@ function pairTests(t,lv,st){
     const A0=[.05,1.35], M0=[-.8,2.2];
     for(const k of ['feedBird','bubbles','blocks','bunny','trike']) S1(k,'look',k,k==='trike'?[-1.0,1.55]:M0,k==='trike'?[-.35,1.75]:A0,k==='feedBird'?40:k==='bubbles'?PAIR_DUR.bubbles:k==='blocks'?hopSeconds('blocks'):hopSeconds(k));
     S1('dribble','dribble','look',[.05,1.75],[1.15,1.75],40); }
-  const F=FOUNTAIN[t]?.[lv];
-  if(F){ const [fx,fz,r,wy]=F, d=r+.3;
-    const pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];
-    out.t_wish={...test('special',[{at:pos(-1),act:'wish',face:[fx,fz],coin:coin(-1),go:[[pos(-1)[0],pos(-1)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]},{at:pos(1),act:'wish',face:[fx,fz],coin:coin(1),go:[[pos(1)[0],pos(1)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}],PAIR_DUR.wish),door:[0,3.42]}; }
   return out;
 }
 /* 12-18 10:43 家長：長凳點心、一起看書放進長椅組（不限市政廳）。有長椅（vipBench）的地方：坐長椅、長凳點心都是長椅組（特殊，開始了就整組做完才走）。

@@ -9,10 +9,12 @@
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=pp4';   // 12-18 畫市民廣場
-import { makePlanetEasel } from './vip_paint_planets.js?v=pl1';   // 12-19 畫八大行星
+import { makePlazaEasel } from './vip_paint_plaza.js?v=g2';   // 12-18 畫市民廣場
+import { makePlanetEasel } from './vip_paint_planets.js?v=g2';   // 12-19 畫八大行星
 import { createSkirt } from './vip_skirt.js?v=x1';   // 12-22 裙子自然垂放
 import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=g1';
+import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=g2';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
+import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=g2';   // 12-23 噴泉許願：噴泉把願望變出來
 import { hopMap, hopSeconds } from './vip_hop.js?v=g1';   // 12-23 道具出現、收走時人跳一下
 import { makePicnic } from './vip_picnic.js?v=pn1';   // 12-19 草地野餐
 
@@ -21,19 +23,19 @@ const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
 const BENCH_READ=11.52, BENCH_STRETCH=3.2, BENCH_EAT=(SNACK_END-2.2)/1.25; // 只增加聊天空檔，吃喝速度不變
 const PICNIC_GAP=4.5, PICNIC_EXTRA=3*PICNIC_GAP; // 增加三段聊天時間，保留原本吃喝、小鳥及收尾速度
 const JUP_END=43.4;   // 12-22 木星旅行：22 秒以後照家長同意的新分鏡重做（實際秒數）
-const RAW_DUR={bubbleDuo:40,bubbles:hopSeconds('bubbles'),benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:13,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:JUP_END*1.5,paintPlaza:26,plazaWalk:50,
-  singMayor:hopSeconds('singMayor'),singAvery:hopSeconds('singAvery'),paintPlanets:26,picnic:46.5+PICNIC_EXTRA,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
+const RAW_DUR={bubbleDuo:40,bubbles:hopSeconds('bubbles'),benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:WISH_SEC,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:JUP_END*1.5,paintPlaza:PLAZA_SEC,plazaWalk:50,
+  singMayor:hopSeconds('singMayor'),singAvery:hopSeconds('singAvery'),paintPlanets:PLANET_SEC,picnic:46.5+PICNIC_EXTRA,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
    撿花 1.5 倍（14→9.3 秒；拿花走過去每秒 .12，比平常走路慢，像小心捧著花）、跳格子 16 秒、木星旅行 1.5 倍（21→14 秒）、畫市民廣場 1.25 倍（26→20.8 秒，家長要畫畫稍微慢一點）；
    噴泉許願 1.25 倍（閉眼許願要安靜，13→10.4 秒）、長凳點心 1.25 倍（原 16 秒，12-21 只延長聊天至 24.4 秒）；接續動作 3～4 秒不變。 */
-export const PAIR_SPEED={flower:1.5,hop:1,jupiter:1.5,paintPlaza:1.25,wish:1.25,benchSnack:1.25,paintPlanets:1.25};   // 12-19 畫八大行星和畫市民廣場一樣 1.25 倍   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
+export const PAIR_SPEED={flower:1.5,hop:1,jupiter:1.5,benchSnack:1.25};   // 12-19 畫八大行星和畫市民廣場一樣 1.25 倍   // 12-18 12:51 家長：畫畫再稍微慢一點（1.5→1.25 倍）
 export const PAIR_DUR=Object.fromEntries(Object.entries(RAW_DUR).map(([k,v])=>[k,+(v/(PAIR_SPEED[k]||1)).toFixed(1)]));   // 遊戲裡實際的秒數（排程用）
 export const BENCH_SNACK_SEC=+(1.9+BENCH_READ+BENCH_STRETCH+BENCH_EAT).toFixed(1);   // 12-18：爬上椅子 1.8 秒（原本坐下 .9 秒）   // 長凳點心：坐好後幾秒起身（原版 15.52 秒）＋坐下 1 秒
 export const READ_SEC=+(1.9+11.52).toFixed(1);   // 12-19 一起看書：坐好後幾秒起身（測試頁 2.2 秒坐好、13.72 秒開始起身）＋坐下
 export const PAIR_ACTS=new Set(Object.keys(RAW_DUR));
-const MODE={bubbleDuo:18,bubbles:0,benchSnack:1,wish:2,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,paintPlaza:11,plazaWalk:12,singMayor:14,singAvery:14,paintPlanets:15,picnic:16,readBook:17};
-const STAGE=new Set(['bubbleDuo','bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk','singMayor','singAvery','paintPlanets','picnic']);   // 要用舞台（兩人一起、會移動）的
+const MODE={bubbleDuo:18,bubbles:0,benchSnack:1,flower:3,hop:4,smileEach:5,nodEach:6,swayEach:7,clapShort:8,takeHand:9,jupiter:10,wish:19,paintPlaza:11,plazaWalk:12,singMayor:14,singAvery:14,paintPlanets:15,picnic:16,readBook:17};
+const STAGE=new Set(['wish','bubbleDuo','bubbles','flower','hop','smileEach','nodEach','swayEach','clapShort','takeHand','jupiter','paintPlaza','plazaWalk','singMayor','singAvery','paintPlanets','picnic']);   // 要用舞台（兩人一起、會移動）的
 /* 測試頁 t=0 時兩人的位置和轉向（舞台座標）：路線檔照這個排站位 */
 export function pairStart(act){
   if(act==='bubbleDuo') return {m:[-.21,0,1.02],a:[.32,0,-.75]};
@@ -152,7 +154,7 @@ export function installPair(out,ctx){
   }
   function end(){
     const old=cur; out.pairCur=null;
-    if(STAGE.has(old)) commit();
+    if(STAGE.has(old)) commit(); if(old==='wish'&&!avery) wishEnd();
     if(old==='jupiter'){
       const J=P.mayor.jupiter;
       J.jup.scale.setScalar(1); J.jup.userData.ball.material.emissiveIntensity=.25;
@@ -243,18 +245,6 @@ export function installPair(out,ctx){
     book.page.visible=flip>0&&flip<1; book.page.rotation.z=.19+(PI-.38)*flip;
     g.children.slice(1).forEach((o,i)=>o.rotation.z=(i?1:-1)*(.19+1.27*(1-held)));
   }
-  /* 噴泉許願：每個人自己（照測試頁 case 2；硬幣丟到路線檔給的落點） */
-  function wish(t,k,target){
-    const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), i=avery?1:0;
-    const r=W(.5,2,3.3,4.6), pray=W(4.8,6,9.4,11), q=ease(3,4.2,t);
-    head.rotation.x=.23*(pray+r);
-    for(const j of [0,1]) poseHand(rigs[j],V((j?-1:1)*(.116-.087*pray),.444+.13*q*r,.155),pray+(i===j?r:0),true);
-    const root=out.obj.parent;
-    if(!coin){ coin=cyl(root,0xffb900,0,0,0,.019,.006); keepAll(coin); }
-    const from=root.worldToLocal(rigs[i].palm.getWorldPosition(V())), to=target?root.worldToLocal(target.clone()):from.clone();
-    coin.position.copy(from).lerp(to,q); coin.position.y+=.2*sin(q*PI); coin.rotation.x=t*9; coin.scale.setScalar(Math.max(.001,W(.6,1,4.14,4.3))); coin.visible=coin.scale.x>.01;
-  }
-
   const base=out.anim;
   out.anim=(dt,st)=>{
     const act=!st.walk&&PAIR_ACTS.has(st.act)?st.act:null;
@@ -280,7 +270,6 @@ export function installPair(out,ctx){
       base(dt,{...st,face:snackState(q,avery?1:0).face}); snack(q,1); return;
     }
     if(act==='readBook'){ const t=Math.min(13.72,2.2+el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t<11?'normal':k>.3?'smile':'normal'}); readBook(t); return; }   // 測試頁 2.2 秒坐好，13.72 秒開始起身
-    if(act==='wish'){ const t=Math.min(D,el), k=ease(0,.55,t)-ease(D-.55,D,t); base(dt,{...st,face:t>6&&t<9?'calm':k>.3?'smile':'normal'}); wish(t,k,st.coin); return; }
     /* 舞台動作：時間跟市長走（兩人同步） */
     const M=P.mayor?.pairProxy, A=P.avery?.pairProxy, mate=avery?P.mayor:P.avery;
     const both=mate&&mate.pairCur===act;
@@ -299,7 +288,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,...(mode===15&&!avery?{planetGaze:ease(19.47,19.86,t)-ease(21.03,21.38,t)}:{}),face:mode===11?plazaFace(t,avery):mode===15?planetFace(t,avery):mode===4?hopFace(t,avery):mode===10?jupiterFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?(hopMap('singAvery',t).u!=null?'smile':duetFace(hopMap('singAvery',t).t,j)):mode===16?picnicSocial(t,j).face:k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,face:mode===11?plazaFaces(t,avery):mode===15?planetFaces(t,avery):mode===19?wishFaces(t,avery):mode===4?hopFace(t,avery):mode===10?jupiterFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?(hopMap('singAvery',t).u!=null?'smile':duetFace(hopMap('singAvery',t).t,j)):mode===16?picnicSocial(t,j).face:k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -322,6 +311,8 @@ export function installPair(out,ctx){
       for(const [j,p] of [M,A].entries()){ if(!still){ p.off=null; continue; } const q=stage.worldToLocal(p.startW.world.clone()); p.off=V(q.x-(j?.188:-.188),0,q.z); }
       props.all.forEach((g,i)=>g.visible=i===[0,3,4,11,13,14,15,16].indexOf(mode===18?0:mode)); if(mode===11) props.easel.reset(); if(mode===15) props.planetsEasel.reset(); if(mode===16) props.picnic.reset(); stage.visible=true;
       if(mode!==10)props.jupiterFx.visible=false;
+      if(mode===11) props.easel.spire=st.center?st.center.clone():null;   // 廣場中間的尖塔在哪裡
+      if(mode===19){ props.wishAt={center:st.coin.clone(),rim:st.rim.clone().setY(st.coin.y),lot:st.lot,wyLot:st.lot?st.lot.worldToLocal(st.coin.clone()).y:0}; }
       if(mode===10){ const J=P.mayor.jupiter; J.a0=J.angle(); J.t0=J.time(); }
       if(mode===12){   // 繞廣場：舞台原點放在廣場中心（路線檔給的 center），半徑用 rim
         const ry=new THREE.Euler().setFromQuaternion(root.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y, yw=ob=>new THREE.Euler().setFromQuaternion(ob.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y-ry;
@@ -421,19 +412,6 @@ function songFace(t,lead){
   if((t>4.21&&t<4.46)||(t>7.74&&t<8.01))return 'normal';
   const pulse=sin((t-1.4)*PI*3.4+.32*sin(3*t));
   return pulse>-.12?'singOpen':'singSoft';
-}
-function planetFace(t,avery){
-  if(avery&&t>20.13&&t<22.26)return 'laugh';
-  if(!avery&&t>19.66&&t<21.24)return 'proudSmile';
-  if(t>21.33&&t<23.95||avery&&t>11.25&&t<12.25)return 'smile';
-  return 'normal';
-}
-// 畫市民廣場：畫完才得意，Avery 先欣賞再拍手大笑；最後一起微笑。
-function plazaFace(t,avery){
-  if(!avery&&t>=19.66&&t<21.24)return 'proudSmile';
-  if(avery&&t>=20.13&&t<21.92)return 'laugh';
-  if(t>=21.33&&t<24.45||avery&&((t>4.2&&t<5.7)||(t>10.8&&t<12.1)||(t>16.5&&t<17.9)))return 'smile';
-  return 'normal';
 }
 // 沿用既有聊天嘴形；兩人輪流說話，吃東西及喝水時不說話。
 const picnicTalk=[
@@ -728,7 +706,7 @@ const BUBBLE_FACES=[[0,'smile'],[1.15,'normal'],[1.88,'blow'],[5.91,'smile'],[7.
 const BUBBLE_FX=fxTables.bubbles=[[12.3,'flower',null,3],[20.35,'exclaim',[0]],[27.0,'startle'],[29.0,'laugh'],[34.6,'rainbow']];   // 12-23 家長同意：大笑、彩虹
 const BIG={r0:.012,r1:.074,grow:[16.45,19.5],off:19.6,pop:27.0};
 function pose(mode,t,dt,M,A){
-  const D=[40,20,13,16,38,3,3,3.6,3,4,JUP_END*1.5,26,50,45,45,26,46.5+PICNIC_EXTRA,16,40][mode];
+  const D=[40,20,13,16,38,3,3,3.6,3,4,JUP_END*1.5,PLAZA_SEC,50,45,45,PLANET_SEC,46.5+PICNIC_EXTRA,16,40,WISH_SEC][mode];
   const HP=mode===14?hopMap('singAvery',t):mode===0&&!M?hopMap('bubbles',t):null; if(HP) t=HP.t;   // 12-23 開始、結束人跳一下，道具才出現、收走
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
@@ -1082,40 +1060,7 @@ function pose(mode,t,dt,M,A){
     }
     jupLate.p33=pt.clone();
     break; }
-  case 11:{   /* 畫市民廣場（草地音樂會「畫八大行星」mode 2，畫架打直、畫廣場尖塔） */
-    const {stand,brush,paint,planets}=props.easel;
-    stand.scale.setScalar(W(.57,.92,23.55,23.95));
-    const work=W(1.48,2.39,18.47,19.86), applause=W(19.91,20.27,21.94,22.54);
-    const q=Math.max(0,Math.min(8,(t-2.4)/2)), i=Math.min(7,Math.floor(q)), u=q-i;
-    paint(q);
-    const [x,y,r]=planets[i], next=planets[Math.min(7,i+1)], shift=ease(.84,1,u), radius=r*.78*ease(0,.85,u);
-    const px=(x+radius*cos(4*PI*u))*(1-shift)+shift*next[0], py=(y+radius*sin(4*PI*u))*(1-shift)+shift*next[1];
-    const tip=V((px-330)*.354/900,.347+(.5-py/900)*.354,-.069);
-    const travel=(x+(next[0]-x)*ease(.6,1,u)-150)*.354/900, stride=.36*sin(travel*PI*18)*work;
-    M.obj.position.set(-.35+work*(.099+travel),.006*Math.abs(stride),.084); A.obj.position.x=.354;
-    M.obj.rotation.y=1.11+work*.1; A.obj.rotation.y=-.92;
-    const back=E(18.47,19.86), step=.37*sin(4*PI*back);
-    M.obj.position.y+=.012*Math.abs(step);
-    M.r.legs[0].rotation.x=stride+step; M.r.legs[1].rotation.x=-stride-step;
-    const proud=W(19.35,19.75,21.05,21.56), share=W(21.05,21.68,22.47,23);
-    M.obj.rotation.y+=-1.03*proud+.12*share;
-    M.r.head.rotation.y=.74*work+.44*share;
-    M.r.head.rotation.x=(.29-tip.y)*2*work-.147*proud+.12*share;
-    const lean=W(3.32,4.19,5.16,6.08)+W(9.94,10.75,12.02,12.9)+W(16,16.75,17.34,18.19);
-    A.r.body.rotation.x=.105*lean;
-    A.r.head.rotation.y=-.4*k-.07*work+.18*applause;
-    A.r.head.rotation.x=-.07*lean+.13*sin(PI*E(5.17,5.95))+.15*sin(PI*E(11.48,12.29))-.095*share;
-    if(t>=19.66&&t<21.65)M.out.reaction('star',t-19.66);
-    const shoulder=world(M.r.rigs[0].arm), axis=tip.clone().sub(shoulder), dist=axis.length(); axis.normalize();
-    const offset=V(0,-1,0).addScaledVector(axis,axis.y).normalize();
-    const along=(dist*dist+.121**2-.119**2)/(2*dist);
-    const grip=tip.clone().addScaledVector(axis,-along).addScaledVector(offset,Math.sqrt(Math.max(0,.121**2-along**2)));
-    M.holdHand(1,grip,work);
-    brush.position.copy(palm(M,0)); brush.visible=t>1.63&&t<19.19;
-    brush.quaternion.setFromUnitVectors(V(0,1,0),tip.clone().sub(brush.position).normalize());
-    beat(A,applause,PI*4*(t-19));
-    if(t<1.4||t>=23) for(const p of [M,A]) jump(p,t<1.4?0:23);
-    break; }
+  case 11: posePlaza({t,E,W,hand,palm,world,look,jump,stage},props.easel,M,A); break;   /* 12-23 新分鏡，整段在 vip_paint_act.js */
   case 12:{   /* 牽手繞廣場散步一圈（舞台原點＝廣場中心） */
     const G=props.walk, u=walkU(t), th=G.th0+2*PI*u, edge=Math.min(1,u/.1,(1-u)/.1), rr=G.R0+(G.Rw-G.R0)*edge*edge*(3-2*edge);
     const cx=rr*cos(th), cz=rr*sin(th), psi=Math.atan2(-sin(th),cos(th));
@@ -1168,41 +1113,8 @@ function pose(mode,t,dt,M,A){
     }
     singPetals(t);
     break; }
-  case 15:{   /* 12-19 畫八大行星：草地音樂會 mode 2 原樣（橫的畫布、畫八大行星；畫市民廣場是從這個改的） */
-    const {stand,brush,paint,planets}=props.planetsEasel;
-    stand.scale.setScalar(W(.57,.92,23.55,23.95));
-    const work=W(1.48,2.39,18.47,19.86), applause=W(19.91,20.27,21.94,22.54);
-    const q=Math.max(0,Math.min(8,(t-2.4)/2)), i=Math.min(7,Math.floor(q)), u=q-i;
-    paint(q);
-    const [x,y,r]=planets[i], next=planets[Math.min(7,i+1)], shift=ease(.84,1,u), radius=r*.78*ease(0,.85,u);
-    const px=(x+radius*cos(4*PI*u))*(1-shift)+shift*next[0], py=(y+radius*sin(4*PI*u))*(1-shift)+shift*next[1];
-    const tip=V((px-450)*.354/900,.347+(.5-py/660)*.26,-.069);
-    const travel=(x+(next[0]-x)*ease(.6,1,u)-118)*.354/900, stride=.36*sin(travel*PI*18)*work;
-    M.obj.position.set(-.35+work*(.041+travel),.006*Math.abs(stride),.084); A.obj.position.x=.354;
-    M.obj.rotation.y=1.11+work*.1; A.obj.rotation.y=-.92;
-    const back=E(18.47,19.86), step=.37*sin(4*PI*back);
-    M.obj.position.y+=.012*Math.abs(step);
-    M.r.legs[0].rotation.x=stride+step; M.r.legs[1].rotation.x=-stride-step;
-    const proud=W(19.12,19.75,21.05,21.56), share=W(21,21.68,22.47,23.24);
-    M.obj.rotation.y+=-.87*proud+.12*share;
-    M.r.head.rotation.y=.74*work+.22*share;
-    M.r.head.rotation.x=(.29-tip.y)*2*work-.147*proud+.12*share;
-    const lean=W(3.32,4.19,5.16,6.08)+W(9.94,10.75,12.02,12.9)+W(16,16.75,17.34,18.19);
-    A.r.body.rotation.x=.105*lean;
-    A.r.head.rotation.y=-.4*k-.07*work+.18*applause;
-    A.r.head.rotation.x=-.07*lean+.13*sin(PI*E(5.17,5.95))+.15*sin(PI*E(11.48,12.29))-.095*share;
-    if(q>=4&&q<5)M.out.reaction('jupiter',(q-4)*1.22);
-    if(t>=19.62&&t<21.22)M.out.reaction('star',t-19.62);
-    const shoulder=world(M.r.rigs[0].arm), axis=tip.clone().sub(shoulder), dist=axis.length(); axis.normalize();
-    const offset=V(0,-1,0).addScaledVector(axis,axis.y).normalize();
-    const along=(dist*dist+.121**2-.119**2)/(2*dist);
-    const grip=tip.clone().addScaledVector(axis,-along).addScaledVector(offset,Math.sqrt(Math.max(0,.121**2-along**2)));
-    M.holdHand(1,grip,work);
-    brush.position.copy(palm(M,0)); brush.visible=t>1.63&&t<19.19;
-    brush.quaternion.setFromUnitVectors(V(0,1,0),tip.clone().sub(brush.position).normalize());
-    beat(A,applause,PI*4*(t-19));
-    if(t<1.4||t>=23) for(const p of [M,A]) jump(p,t<1.4?0:23);
-    break; }
+  case 15: posePlanets({t,E,W,hand,palm,world,look,jump},props.planetsEasel,M,A); break;
+  case 19: poseWish({t,E,W,hand,palm,world,look,jump},stage,props.wishAt,M,A); break;   /* vip_wish.js */
   case 16:{   /* 12-19 草地野餐：草地音樂會 mode 5 原樣。跳起來鋪墊子、走到墊子上坐下、吃餅乾、吃三明治、舉杯喝飲料、小鳥飛來偷吃草莓、起身跳起收拾。
                  舞台座標＝測試頁座標（墊子在兩人起點前面 .68），需要比較大的空地。 */
     const PK=props.picnic, {mat,cups,sandwiches,dish,cookies}=PK;

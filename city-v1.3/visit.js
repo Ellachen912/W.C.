@@ -340,7 +340,7 @@ export function createVisits(o){
   /* 12-17 家長 17:53：進建築裡面（看不到）的動作，除了市長辦公（startSolo）和市長的家，全部取消（pairGroups 裡的 G.inside 判斷）。 */
   /* hall:mayorGreeting＝市長叉腰看城市＋握手：家長 12-17 19:57 取消，不再恢復 */
   const VIP_OFF=new Set(['temple:vipPrayer','zoo:gate','boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
-  const pairGroups=(pid,m,a,rain)=>{ const B=curB(), file=FILES[B[pid].t]; if(!BLOCK_OF[B[pid].t]) return [];   /* 12-17 22:37 家長：市長、Avery 只去這幾個區塊（vip_plan.js 的 BLOCKS） */ const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
+  const pairGroups=(pid,m,a,rain,any=false)=>{ const B=curB(), file=FILES[B[pid].t]; if(!any&&!BLOCK_OF[B[pid].t]) return [];   /* 12-17 22:37 家長：市長、Avery 只去這幾個區塊（vip_plan.js 的 BLOCKS） */ const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
     return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor'&&B[pid].t!=='hall')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
   /* ---------- 12-17 家長：區域連續互動 ----------
      附近（同一棟＋隔壁一圈）優先、附近的特殊優先、附近只剩一般就做一般（vip_plan.js 的 chooseNear）。
@@ -424,7 +424,7 @@ export function createVisits(o){
        12-16 家長：小朋友一天只玩十分鐘，要讓他最快看到最特殊的 → 不再「先挑建築、再挑動作」，
        把附近所有（建築＋動作組）依 vip_plan.js 分成一般／特殊／節慶三區，先抽分區再抽組（看過的降權重、剛去過的降權重）。 */
     const fest=!!activeFestival(); let order;
-    if(pid){ order=pairGroups(pid,m,a,rain).filter(([gn,G])=>only?gn===only:action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
+    if(pid){ order=pairGroups(pid,m,a,rain,!!only).filter(([gn,G])=>only?gn===only:action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
         .map(([gn,G])=>({p:pid,gn,G,pool:poolOf(B[pid].t,gn,G,fest),key:B[pid].t+':'+gn}));
       if(!only&&!action) order=chooseOrder(order,{fest,lastKey:m._lastKey}); }   /* 12-17 23:00：剛開遊戲第一棟也照 節慶＞特殊＞一般 */
     else order=planOrder(m,a,rain,fest);
@@ -549,7 +549,8 @@ export function createVisits(o){
       if(sit&&v.hopW&&v.seatY!=null){ const q=hopSeat(v.hopW.A,v.hopW.B,ground,v.seatY-(P.sitDrop??.125)-(!P.avery&&(v.swing||(v.G.gardenAction==='tea'&&!v.G.script))?HIP_SINK:0),v.seatY,P.mountK??k); o3.position.set(q.x,q.y,q.z); }
       else if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!(v.seatW||v.hopW)||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
-      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.swing||(v.G.gardenAction==='tea'&&!v.G.script),   /* 12-23 12:30 家長：下午茶的椅子大，腳垂下來會穿過去 → 用野餐那種腿往前伸平的坐法 */mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.swing||(v.G.gardenAction==='tea'&&!v.G.script),   /* 12-23 12:30 家長：下午茶的椅子大，腳垂下來會穿過去 → 用野餐那種腿往前伸平的坐法 */mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ /* 12-17 噴泉許願：硬幣落點 → 12-23 移到下一行（原本整段都被前面的註解吃掉，從來沒有執行） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW){ ex.coin=v.coinW; ex.rim=v.rimW; ex.lot=v.g; }
       if(v.gname==='dogPlay'){
         v.dogReady=!waitMate;
         ex.dogPlay=v.dogReady;
@@ -925,7 +926,7 @@ export function createVisits(o){
     for(const c of cands){ const f=c.G.family; if(!f){ out.push(c); continue; } const k=c.p+':family:'+f; let e=fam.get(k); if(!e){ e={p:c.p,gn:c.gn,G:c.G,pool:c.pool,d:c.d,type:c.type,key:k,members:[]}; fam.set(k,e); out.push(e); } e.members.push(c); }
     return out; }
   /* 測試用：網址 ?vipgo=組名（例如 yardLion、vipRedEnvelope、yardTea），開遊戲就讓市長和 Avery 直接去做那一組 */
-  function findGroup(m,a,gn){ const B=curB(); for(const p of Object.keys(B)){ if(!FILES[B[p].t]) continue; if(pairGroups(p,m,a,false).some(([n])=>n===gn)) return p; } return null; }
+  function findGroup(m,a,gn){ const B=curB(); for(const p of Object.keys(B)){ if(!FILES[B[p].t]) continue; if(pairGroups(p,m,a,false,true).some(([n])=>n===gn)) return p; } return null; }   /* 驗收可以看還沒開放的區塊（美術館畫八大行星） */
   let longOnce=false;   /* 剛開遊戲後的第一個特殊動作停久一點（家長 12-17） */
   function spots(m,a){ const B=curB(), rain=o.rain(), fest=!!activeFestival(), out=[];
     for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue; const h=hexOf(p); if(!h) continue;
