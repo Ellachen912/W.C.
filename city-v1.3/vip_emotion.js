@@ -142,7 +142,7 @@ export function reactions(head,avery){
     continue;
    }
    s.material.rotation=side<0?Math.PI:0;
-   s.position.set(side*((laugh?.375:.32)+.035*u),laugh?.02+.025*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
+   s.position.set(side*((laugh?.375:.32)+.035*u),laugh?-.125+.02*Math.sin(15*u):.09+.15*u,laugh?-.245:.06);
    s.scale.setScalar((laugh?.235:.109)*(1+.17*Math.sin(u*15)));
   }
  };

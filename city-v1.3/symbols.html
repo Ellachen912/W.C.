@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Winston City 表情符號</title><link rel="stylesheet" href="board.css?v=x1"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body><main>
 <header><h1>表情符號</h1><p>你選的五個重做好了，每一個演法都不一樣，放進哪些動作，要你同意才加。</p></header>
-<div class="top"><a class="btn lite" href="#fx">星星特效</a><a class="btn lite" href="#new">你選的五個</a><a class="btn lite" href="#now">現在用的</a><a class="btn lite" href="#few">符號太少的動作</a><a class="btn" href="links.html">動作總目錄</a></div>
-<h2 id="fx">星星特效</h2><div class="grid" id="F"></div><h2 id="new">你選的五個</h2><div class="grid" id="A"></div><h2 id="now">現在用的</h2><div class="grid" id="B"></div><h2 id="few">符號太少的動作</h2><p>在城市裡跑一遍數出來的：整段少於 3 次。</p><div id="C"></div>
+<div class="top"><a class="btn lite" href="#fx">黃色星光</a><a class="btn lite" href="#new">你選的五個</a><a class="btn lite" href="#now">現在用的</a><a class="btn lite" href="#few">符號太少的動作</a><a class="btn" href="links.html">動作總目錄</a></div>
+<h2 id="fx">黃色星光</h2><div class="grid" id="F"></div><h2 id="new">你選的五個</h2><div class="grid" id="A"></div><h2 id="now">現在用的</h2><div class="grid" id="B"></div><h2 id="few">符號太少的動作</h2><p>在城市裡跑一遍數出來的：整段少於 3 次。</p><div id="C"></div>
 <script type="module">
 import { LIVE, TAGS } from './review-list.js?v=x1'; import { NEW_SYMBOLS, drawNew } from './vip_symbols_new.js?v=x1'; import { USE } from './symbols-usage.js?v=x1'; import { icon, reactions } from './vip_emotion.js'; import { symbolFx, NEW_LEN } from './vip_symbols_fx.js?v=x1'; import * as THREE from 'three';
 const SOLO={feedBird:'餵鳥',bubbles:'吹泡泡',blocks:'堆木星積木',bunny:'玩兔子布偶',trike:'騎三輪車',dribble:'足球運球',paintPlanets:'畫八大行星',sharedLaugh:'聊天大笑',takeHand:'牽起手'};
@@ -17,7 +17,6 @@ const head=new THREE.Group(); scene.add(head); const fxNew=symbolFx(head,false),
 let last=0; requestAnimationFrame(function loop(ms){ requestAnimationFrame(loop); if(ms-last<30) return; last=ms; for(const [c,k] of LIVEC) if(seen.has(c)){ const L=NEW_LEN[k]||1.9; const mg=k==='joystar'; body.visible=mg; cam.position.set(0,mg?-.36:.24,mg?3.1:2.35); cam.lookAt(0,mg?-.36:.24,0); show(k,(ms/1000)%(L+.5)); R.render(scene,cam); c.getContext('2d').drawImage(R.domElement,0,0); } });
 const CHOSEN=['rainbow','ask','cheer','heart','sun'], livePic=(box,k)=>{ const p=box.lastElementChild.querySelector('.pic'), c=document.createElement('canvas'); c.width=420; c.height=300; c.className='live'; p.replaceChildren(c); p.classList.add('tall'); LIVEC.push([c,k]); io.observe(c); };
 const usedIn=k=>Object.entries(USE).filter(([,v])=>v.use[k]).map(([a])=>[a]);
-card($('#F'),{k:'joystar',label:'超開心',why:'張開手、左右擺、輕輕踢腳，兩圈胖星星從身後往外散開，中間夾小星光'},g=>{},[],'還沒放進動作，等你同意'); livePic($('#F'),'joystar');
 card($('#F'),{k:'star',label:'黃色星光',why:'臉旁邊跳出五顆黃色小星星，一閃一閃，約 2 秒。開心、得意、驚喜都可以用'},g=>{},Object.entries(USE).filter(([,v])=>v.use.star).map(([a,v])=>[a,v.use.star.length+' 次']),'現在用在：'); livePic($('#F'),'star');
 for(const k of CHOSEN){ const s=NEW_SYMBOLS.find(q=>q.k===k); card($('#A'),s,g=>{},usedIn(k),usedIn(k).length?'已經放進：':'還沒放進動作，等你同意'); livePic($('#A'),k); }
 const NOW=[['flower','小花','開心、完成一件事。一次三朵，用得最多，之後可以分一些給新符號'],['snow','雪花','這次新做的：堆雪人、丟雪球、鞦韆接雪花'],['laugh','大笑','一起笑的那一刻'],['yummy','美味','吃到好吃的那一刻'],['exclaim','驚嘆','驚喜出現的那一刻'],['startle','小嚇一跳','被打到、破掉的那一刻'],['idea','靈光乍現','想到好點子']];
