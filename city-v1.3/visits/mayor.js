@@ -51,10 +51,10 @@ const courtyardGroups=lv=>{
     groups.yardTea={...common,gardenAction:'tea',pool:(christmas||festival==='lantern')?'festival':'special',   /* 元宵吃湯圓是元宵專屬 */stay:[-.52,.52].map(dx=>{
       const x=teaSite.x+dx, stand=[x,z+.295];
       return {at:[x,z-.065],act:'sit',...(festival==='lantern'?{}:{treat:christmas?'gingerbread':'tea'}),
-        seat:.32,face:[teaSite.x,z],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
+        seat:.32,face:festival==='cny'?[teaSite.x,z]:[x+(dx<0?1:-1)*Math.cos(TEA_TURN),z-.065+Math.sin(TEA_TURN)],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
     })};
   }
-  if(lv>=4&&christmas) Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[40,40],stage:[teaSite.x,z],stay:groups.yardTea.stay.map((s,i)=>({...s,face:[s.at[0]+(i?-1:1)*Math.cos(TEA_TURN),s.at[1]+Math.sin(TEA_TURN)]}))});   /* 12-23：腿伸平以後正對桌子會踢到桌子 → 斜斜坐，腿朝鏡頭那邊 */   // 12-22 家長：聖誕下午茶 40 秒版（vip_xmas_yard.js）
+  if(lv>=4&&christmas) Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[40,40],stage:[teaSite.x,z]});   /* 12-23：腿伸平以後正對桌子會踢到桌子 → 斜斜坐，腿朝鏡頭那邊 */   // 12-22 家長：聖誕下午茶 40 秒版（vip_xmas_yard.js）
   /* 12-17 家長：春節（不是元宵）的茶座照新春場景 teaTime 原樣演 23 秒（喝茶、吃桃花糕、Avery 起身拿點心遞給市長、再回座），由 spring/mayor.js 的 yard.script.teaCny 接手位置和動作 */
   if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};
   /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */
