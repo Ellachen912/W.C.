@@ -5,7 +5,7 @@ const D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const near=(p,a,b)=>{const x=b.x-a.x,z=b.z-a.z,l=x*x+z*z,t=l?Math.max(0,Math.min(1,((p.x-a.x)*x+(p.z-a.z)*z)/l)):0;return Math.hypot(a.x+x*t-p.x,a.z+z*t-p.z);};
 /* p 現在位置、q 要去的點、m 對方；valid(a,b)＝這一小段沒有撞到庭院的東西 */
 export function findYardPath({p,q,m,valid,body,strict=false}){   // strict（12-23，小狗用）：頭尾兩段也要檢查 valid，不會拉直穿過人
-  const S=.09, N=46, half=N>>1, r0=Math.min(body,D(p,m)-.004), r1=Math.min(body,D(q,m)-.004);
+  const S=.09, N=strict?92:46, half=N>>1, r0=Math.min(body,D(p,m)-.004), r1=Math.min(body,D(q,m)-.004);
   const free=(a,b)=>{const r=Math.min(D(a,p)<.2?r0:body,D(b,q)<.2?r1:body);return near(m,a,b)>=r||D(a,m)<r&&D(b,m)>D(a,m);};
   const ok=(a,b)=>free(a,b)&&(!strict&&(D(b,q)<.3||D(a,p)<.12)||valid(a,b));
   const at=k=>({x:p.x+((k%N)-half)*S,z:p.z+(Math.floor(k/N)-half)*S}), s=half*N+half;
