@@ -856,8 +856,8 @@ function pose(mode,t,dt,M,A){
     const angle=(t-9.83)*PI*2/.69, lift=A.obj.position.y/.103;
     for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos(angle))),.436+.096*lift,.151,joy);
     // 真實秒數傳入共用反應；拿木星的手保持原位置。
-    if(t>=18.3&&t<20.88)M.out.playReaction('idea',(t-18.3)/S,[1]);
-    if(t>=22.1&&t<23.72)A.out.playReaction('exclaim',(t-22.1)/S);
+    if(t>=18.3&&t<21.4)M.out.playReaction('idea',(t-18.3)/S,[1]);
+    if(t>=22.1&&t<24.05)A.out.playReaction('exclaim',(t-22.1)/S);
     if(t>=23.9&&t<29.5){beat(A,W(23.9,24.45,28.95,29.5),t*7.1);look(A,pt,1);}
     if(t>=30&&t<34.1||t>=46.7&&t<50.8){
       const w=W(30,30.5,33.6,34.1)+W(46.7,47.2,50.3,50.8);
