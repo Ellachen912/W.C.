@@ -1,5 +1,4 @@
-import { TEA_TURN, TEA_DAY_SEC } from '../vip_xmas_yard.js?v=x1';
-import { SEAT_X, SEAT_Z } from '../vip_tea_day.js?v=x1';
+import { TEA_TURN } from '../vip_xmas_yard.js?v=x1';
 import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=x1';
 import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
@@ -56,13 +55,11 @@ const courtyardGroups=lv=>{
         seat:.32,face:festival==='cny'?[teaSite.x,z]:[x+(dx<0?1:-1)*Math.cos(turn),z-.065+Math.sin(turn)],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
     })};
   }
-  /* 12-23 19:17 家長：平常的下午茶改成並排坐在桌子後面（vip_tea_day.js）。椅子和長椅一樣坐前半、小腿垂下；從椅子外側跳上去 */
-  if(lv>=4&&!christmas&&festival!=='cny'&&festival!=='lantern'){ const c=teaSite.x, sz=z+SEAT_Z;
-    Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[TEA_DAY_SEC,TEA_DAY_SEC],stage:[c,z],stay:[-1,1].map(s=>{ const x=c+s*SEAT_X, stand=[c+s*(SEAT_X+.27),sz];
-      return {at:[x,sz],act:'sit',treat:'tea',seat:.32,kneesDown:true,face:[x,sz+1],stand,go:s<0?[[.55,3.09],[-.52,2.62],[c-.10,z+.56],[c-.52,z+.12],stand]:[[.55,3.09],[-.52,2.46],[c+.52,z+.10],stand],sec:[12,16]}; })}); }
   if(lv>=4&&christmas) Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[40,40],stage:[teaSite.x,z]});   /* 12-23：腿伸平以後正對桌子會踢到桌子 → 斜斜坐，腿朝鏡頭那邊 */   // 12-22 家長：聖誕下午茶 40 秒版（vip_xmas_yard.js）
   /* 12-17 家長：春節（不是元宵）的茶座照新春場景 teaTime 原樣演 23 秒（喝茶、吃桃花糕、Avery 起身拿點心遞給市長、再回座），由 spring/mayor.js 的 yard.script.teaCny 接手位置和動作 */
   if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};
+  /* 12-23 20:54 家長：平常的下午茶改回最一開始的版本（兩人坐對面，Avery 起身把餅乾拿過去給市長）→ 和春節同一段 teaCny，23 秒。新分鏡同意後再重做 */
+  if(lv>=4&&!christmas&&festival!=='cny'&&festival!=='lantern') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,sec:[30,30],stay:groups.yardTea.stay.map(s=>({...s,face:[teaSite.x,z]}))};
   /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */
   if(lv>=5&&!christmas) groups.yardScope={who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],pool:'special',script:'scope',sync:true,byRole:true,fixed:true,sec:[16,16],
     stay:[{at:[0,.80+HOUSE_BACK],act:'stand',face:[0,.2+HOUSE_BACK],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[0,.8+HOUSE_BACK]]},

@@ -1451,13 +1451,10 @@ setRoot(scene)
 if(!map||lv!==5)for(let i=0;i<13;i++){let a=i*2.4;bead(focusTree.position.x-.01+.25*Math.sin(a),.112,focusTree.position.z-.003+.25*Math.cos(a),.077,'#769958');bloom5(focusTree.position.x-.01+.25*Math.sin(a),.191,focusTree.position.z-.003+.25*Math.cos(a),.023,ivory,true)}
 setRoot(tea)
 const furniture=lv<3?woodgrain:ivory,tableY=.319
-/* 12-23 19:17 家長：平常的下午茶，兩張椅子並排放在桌子後面（倒茶、分餅乾、碰杯才真的碰得到）；聖誕、春節、元宵不動。
-   桌上的東西照兩個人手碰得到的地方擺，動作在 vip_tea_day.js */
-const cosy=map&&!festive&&lv>=4;let potG=null
 if(lv>=2){cyl(.71,.721,.026,'#e5ca9e',0,0,0,44);disk(0,.028,0,.69,lv>=3?tile:'#eddabc');loop(0,.033,0,.677,.011,lv>=3?blue:oak)}
 else for(let n=0;n<6;n++)cyl(.145,.158,.018,ivory,.54*Math.sin(n*1.047),0,.45*Math.cos(n*1.047),8)
 for(let side of [-1,1]){
-let chair=cosy?group(tea,side*.17,.026,side>0?-.381:-.403):group(tea,side*.513,.026,-.065);chair.rotation.y=cosy?0:-side*1.34;setRoot(chair)
+let chair=group(tea,side*.513,.026,-.065);chair.rotation.y=-side*1.34;setRoot(chair)
 for(let x of [-.078,.078])for(let z of [-.069,.069])rod(V(x*1.22,0,z*1.22),V(x,.164,z),.012,.011,furniture)
 rbox(.251,.034,.216,furniture,0,.15,0,.016)
 if(lv>1){
@@ -1485,9 +1482,8 @@ function cookie(x,y,z){
 if(festive){bloom5(x,y,z,.015,'#f497a3',true);sphere(.006,gold,x,y+.006,z)}
 else{cyl(.026,.026,.012,'#d78a4d',x,y-.006,z,12);for(let i=0;i<3;i++)sphere(.003,'#6c402c',x+.013*Math.sin(i*2.1),y+.006,z+.013*Math.cos(i*2.1))}}
 function plate(x,z,r){cyl(r,r*.76,.012,ivory,x,.328,z,24);loop(x,.34,z,r,.003,gold)}
-const fx=cosy?-.185:-.133,fz=cosy?-.035:-.105
-plate(fx,fz,.074)
-for(let i=0;i<3;i++)citrusFruit(fx+.038*Math.cos(i*2.09),.368,fz+.038*Math.sin(i*2.09))
+plate(-.133,-.105,.074)
+for(let i=0;i<3;i++)citrusFruit(-.133+.038*Math.cos(i*2.09),.368,-.105+.038*Math.sin(i*2.09))
 const sets=[]
 if(lv>1||!festive){
 function sweetBowl(x,z,r){
@@ -1514,24 +1510,20 @@ if(yuan){
  setRoot(tea)
 }
 else {
-const kx=cosy?.19:.144,kz=cosy?-.125:-.096
-plate(kx,kz,.074);for(let j=0;j<4;j++)if(!cosy||j!==2)cookie(kx+.042*Math.sin(j*1.57),.354,kz+.042*Math.cos(j*1.57))
+plate(.144,-.096,.074);for(let j=0;j<4;j++)cookie(.144+.042*Math.sin(j*1.57),.354,-.096+.042*Math.cos(j*1.57))
 }
 let jar=festive?ivory:mat('#bee7ed',{opacity:.59,transparent:true})
-if(cosy){potG=group(tea,-.076,.328,-.158);potG.rotation.y=Math.PI/2;setRoot(group(potG,0,-.328,.197))}   // 平常版：茶壺是一整組，市長拿得起來
 oval(0,.389,-.197,.064,.063,.059,jar)
 loop(.059,.392,-.2,.033,.006,jar,true)
 rod(V(-.046,.391,-.195),V(-.085,.443,-.195),.016,.009,jar)
 cyl(.042,.048,.012,gold,0,.44,-.197,20);sphere(.014,gold,0,.46,-.197)
 if(!festive){cyl(.05,.04,.074,'#ffcd4c',0,.342,-.196,18);sphere(.024,'#f6df48',0,.395,-.154)}
 else if(lv===5){rod(V(-.035,.365,-.15),V(.021,.409,-.137),.002,.002,oak);bloom5(.015,.406,-.134,.008,rose);bloom5(-.021,.378,-.136,.006,rose)}}
-if(cosy)setRoot(group(tea,-.03,0,.155))   // 花瓶往前一點，不擋住兩個人的手
 if(!festive&&lv>=3){oval(.015,.365,.018,.031,.046,.029,ivory);for(let i=-1;i<=1;i++){rod(V(.015,.396,.018),V(i*.04,.47+.018*i,0),.002,.002,sage);bloom5(i*.04,.47+.018*i,0,.012,ivory)}}
 if(festive){
 for(let i=0;i<2;i++){let r=rbox(.068,.004,.108,rose,-.147+i*.043,.328+i*.006,.159,.002);r.rotation.y=i*.21;sphere(.013,gold,r.position.x,.333+i*.006,.159).scale.y=.19}
 if(!yuan&&lv>=4){plate(.124,.166,.066);for(let i of [-1,1]){let x=.125+i*.031;cyl(.03,.02,.035,ivory,x,.341,.166,10);for(let j=0;j<3;j++)oval(x+.013*Math.sin(2.09*j),.381,.166+.013*Math.cos(2.09*j),.019,.022,.019,'#f59f9e')}}
 }
-setRoot(tea)
 const box=group(tea,0,.328,.022)
 
 box.visible=festive&&lv>=3;setRoot(box)
@@ -1551,20 +1543,6 @@ for(let mug of yuan?[]:[cup,cup2]){
 setRoot(mug);cyl(.032,.024,.047,ivory,0,0,0,18);loop(0,.046,0,.031,.0025,gold);disk(0,.048,0,.028,festive?'#ad5923':'#ffd252');loop(.03,.026,0,.015,.003,ivory,true)}
 setRoot(bite);if(!yuan){if(festive&&lv===1)citrusFruit(0,0,0);else cookie(0,0,0)}
 setRoot(cup)
-/* 平常版：方糖碗（家長選 2 號，淡藍玻璃、金邊）、金色小夾子（A）、兩支小湯匙；杯子先是空的，市長倒了才有茶 */
-const teaSet=cosy?(()=>{const jar=mat('#bee7ed',{opacity:.59,transparent:true}),S={pot:potG,cubes:[],spoons:[],teaTop:[cup,cup2].map(m=>m.children[2])}
- S.teaTop.forEach((d,i)=>{d.visible=false;setRoot(i?cup2:cup);disk(0,.0474,0,.028,'#ddd0b6')})
- const B=S.bowl=group(tea,.02,.328,-.245);setRoot(B)
- cyl(.034,.018,.028,jar,0,.004,0,20);cyl(.017,.019,.006,'#93cbd6',0,0,0,16);loop(0,.032,0,.034,.0024,gold)
- const cube=(g,x,y,z,r)=>{setRoot(g);const m=rbox(.0155,.0155,.0155,'#ffffff',x,y-.00775,z,.0025);m.rotation.y=r;return m}
- cube(B,-.011,.022,.009,.3);cube(B,.011,.022,.008,-.4);cube(B,0,.021,-.011,.7)
- for(const [x,z,r] of [[.010,-.003,.2],[-.009,.001,-.5]]){const g=group(tea,.02+x,.328+.037,-.245+z);cube(g,0,0,0,r);S.cubes.push(g)}
- const G=S.tongs=group(tea,-.012,.4,-.265);S.legs=[-1,1].map(s=>{const l=group(G,0,.006,0);setRoot(l);const P=[V(0,0,0),V(s*.0125,-.020,0),V(s*.0135,-.040,0),V(s*.0055,-.064,0)];for(let i=0;i<3;i++)rod(P[i],P[i+1],.0028,.0028,gold);sphere(.0036,gold,P[1].x,P[1].y,0);sphere(.0036,gold,P[2].x,P[2].y,0);return l});setRoot(G);sphere(.0055,gold,0,.007,0)
- G.rotation.set(-.42,0,.38)
- for(const [x,z,r] of [[-.112,-.272,.42],[.162,-.243,-.75]]){const g=group(tea,x,.331,z);g.rotation.set(0,r,Math.PI/2);setRoot(g);rod(V(0,-.008,0),V(0,.034,0),.002,.0026,gold);oval(0,-.016,0,.003,.012,.0085,gold);S.spoons.push(g)}
- cup.position.set(-.178,.328,-.215);cup2.position.set(.112,.328,-.245);bite.position.set(.182,.354,-.167)
- setRoot(cup);return S})():null
-const CUP0=cup.position.clone(),BITE0=bite.position.clone()
 let steam=Array.from({length:3},()=>sphere(.009,mat('#ffffff',{transparent:true,opacity:.53,depthWrite:false}),0,0,0))
 setRoot(scene)
 setRoot(swing)
@@ -1937,7 +1915,7 @@ steam.forEach((m,i)=>{let u=(t*.68+i/3)%1;m.visible=festive&&!yuan;m.position.se
 drift.forEach((m,i)=>{let u=(t*.14+i/12)%1;m.position.set(1.46+.22*Math.sin(i*27)+u*.8,.068+Math.max(0,1-u*1.37)*1.13,1.31+.43*Math.cos(i*4.5)+.21*u);m.rotation.x=u<.73?u*9:0})
 if(map)girl.obj.visible=player.obj.visible=false;
 for(const rail of sideRails){let fade=false;rail.material.opacity=fade?.18:1;rail.material.depthWrite=!fade}
-if(activity!=='tea'&&!tea.userData.inUse){cup.position.copy(CUP0);cup.rotation.z=0;bite.position.copy(BITE0);bite.scale.setScalar(1)}
+if(activity!=='tea'&&!tea.userData.inUse){cup.position.set(-.231,.328,.013);cup.rotation.z=0;bite.position.set(.219,.349,.059);bite.scale.setScalar(1)}
 handles.visible=false;if(activity!=='swing')hanger.rotation.x=.04*Math.sin(t*2.45)
 if(window.__yardDog){
 let a=activity==='tea'?(time<23?time%23:2.35+(time-23)%20.65):0
@@ -2064,7 +2042,7 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
    return true;
   },
  };
- yard.teaMugs=()=>[cup,cup2]; yard.teaSet=()=>teaSet&&{...teaSet,mugs:[cup,cup2],cookie:bite,tea};
+ yard.teaMugs=()=>[cup,cup2];
  yard.advance=(t,dt)=>{
    /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */
    const riders=(globalThis.__life?.()?.walkers||[]).filter(({vis})=>vis&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&vis.phase!=='out');
@@ -2140,8 +2118,7 @@ if(map&&((yuan&&lv>=4)||(festive&&lv>=3))){
  };
 }
 if(map) root.userData.batchSpring=()=>{
-  if(teaSet)for(const g of [teaSet.pot,...teaSet.legs,...teaSet.spoons])mergeDecorations(g);
-  mergeDecorations(tea,[cup,...(cup2?[cup2]:[]),bite,box,...(teaSet?[teaSet.pot,...teaSet.cubes,teaSet.tongs,...teaSet.spoons]:[]),...sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])]);
+  mergeDecorations(tea,[cup,...(cup2?[cup2]:[]),bite,box,...sets.flatMap(({bowl,spoon,ball,toast})=>[bowl,spoon,ball,toast])]);
   mergeDecorations(swing,[hanger,...sideRails]);
   mergeDecorations(seat,[handles]);
 };
