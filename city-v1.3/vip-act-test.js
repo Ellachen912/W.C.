@@ -116,8 +116,8 @@ function build(k,keepCamera=false){
   if(cur.place==='grass'){ ground=0; for(const [p,s] of [[M,cur.m],[A,cur.a]]){ p.obj.position.set(s.at[0],0,s.at[1]); face(p,s.at,s.face); } }
   if(cur.place==='bench'){ seats=benchSeats(); ground=groundAt(seats[0].at.x+.3,seats[0].at.z+.3); }
   if(cur.place==='pool'){ const s=splashStart(); ground=s.ground; A.obj.position.set(s.at[0],ground,s.at[1]); face(A,s.at,s.face); M.obj.position.set(-.86,ground,1.95); face(M,[-.86,1.95],[-.3,1.6]); }
-  if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.3;
-    seats=[-1,1].map(sx=>({at:new THREE.Vector3(fx+sx*.188,0,fz+d),face:new THREE.Vector3(fx,0,fz),coin:new THREE.Vector3(fx+sx*.094,wy,fz+r*.45)}));
+  if(cur.place==='wish'){ const [fx,fz,r,wy]=FOUNT, d=r+.175;   // 12-23 站噴泉左右兩邊、面對面
+    seats=[-1,1].map(sx=>({at:new THREE.Vector3(fx+sx*d,0,fz+.24),face:new THREE.Vector3(fx,0,fz+.33),coin:new THREE.Vector3(fx,wy,fz),rim:new THREE.Vector3(fx+r,wy,fz)}));
     ground=groundAt(seats[0].at.x,seats[0].at.z); }
   step(0); if(!keepCamera)frame();
   document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
@@ -148,7 +148,7 @@ function step(dt){
   else if(cur.place==='grass'){ M.anim(dt,{walk:false,ph:t,act:run&&cur.m.act||undefined}); A.anim(dt,{walk:false,ph:t,act:run&&cur.a.act||undefined}); }
   else if(cur.place==='pool'){ M.anim(dt,{walk:false,ph:t,act:'look',look:{x:A.obj.position.x,z:A.obj.position.z}}); A.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined}); }
   else if(cur.place==='bench'){ benchPlace(M,0,dt); benchPlace(A,1,dt); }
-  else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin}); }
+  else for(const [i,p] of [M,A].entries()){ const s=seats[i]; p.obj.position.set(s.at.x,ground,s.at.z); p.obj.rotation.set(0,Math.atan2(s.face.x-s.at.x,s.face.z-s.at.z),0); p.anim(dt,{walk:false,ph:t,act:run?cur.act:undefined,coin:s.coin,rim:s.rim}); }
   for(const f of L.anims) f(t,dt);
 }
 function seek(x){ build(key,true); const n=Math.round(x*30); for(let i=0;i<n;i++) step(1/30); }
