@@ -1,10 +1,10 @@
-/* 12-23 12:25 家長選：對話框＝「胖胖圓」，手畫漫畫感的深色粗細線、小尖尾巴，沒有影子。裡面放 13 種圖。
+/* 12-23 12:25 家長選：對話框＝「胖胖圓」，手畫漫畫感的奶茶色粗細線、小尖尾巴，沒有影子。裡面放 13 種圖。
    代號 say-xxx（例如 say-gift 禮物、say-sleep 睡覺），用 out.reaction(代號, 開始後幾秒)。放進動作要家長先同意。
    市長的框在畫面左上、Avery 的在右上，尾巴都指著自己的頭（flip＝Avery，框左右相反，圖不反）。聖誕老公公那段原本的泡泡不動。 */
 import { drawLop } from './vip_xmas_toy.js?v=x1';
 const path=(g,f,fill,st,w=6)=>{ g.lineJoin=g.lineCap='round'; g.beginPath(); f(); if(fill){g.fillStyle=fill;g.fill();} if(st){g.strokeStyle=st;g.lineWidth=w;g.stroke();} };
 const star=(g,R,r)=>{ for(let i=0;i<10;i++){ const a=i*Math.PI/5,q=i%2?r:R; g.lineTo(q*Math.sin(a),-q*Math.cos(a)); } g.closePath(); };
-const INK='#3d3440', TAU=Math.PI*2;
+const INK='#b07d5c'   /* 12-23 12:55 家長：不要黑色 → 暖暖的奶茶色 */, TAU=Math.PI*2;
 /* 形狀：k(t) 是每個角度的胖瘦；尾巴從角度 t1～t2 之間伸到 tip */
 const shape=(o)=>{ const {cx=160,cy=132,a=120,b=86,k=()=>1,t1=.90,t2=1.36,tip=[232,272],bend=[8,-6],rot=0}=o,P=[],pt=t=>{const r=k(t),x=a*r*Math.cos(t),y=b*r*Math.sin(t);return [cx+x*Math.cos(rot)-y*Math.sin(rot),cy+x*Math.sin(rot)+y*Math.cos(rot)];}; const q=(A,C,B)=>{for(let i=1;i<=16;i++){const u=i/16,v=1-u;P.push([v*v*A[0]+2*u*v*C[0]+u*u*B[0],v*v*A[1]+2*u*v*C[1]+u*u*B[1]]);}};
   for(let i=0;i<=200;i++) P.push(pt(t2+(TAU-(t2-t1))*i/200)); const s=pt(t1),e=pt(t2),m=(u,v)=>[(u[0]+v[0])/2+bend[0],(u[1]+v[1])/2+bend[1]]; q(s,m(s,tip),tip); q(tip,m(tip,e),e); P.body=pt; return P; };
@@ -31,6 +31,6 @@ export const SAY_LEN=3.0, SAY_TIP=[232/320-.5,.5-282/320];   // 尾巴尖端（�
 export const isSay=k=>typeof k==='string'&&k.startsWith('say-')&&!!PIC[k.slice(4)];
 export const SAY_SYMBOLS=Object.entries(PIC).map(([c,[n]])=>({k:'say-'+c,label:'對話框：'+n}));
 /* 畫在 320×320 的畫布座標 */
-export function drawSay(k,g,flip){ const c=k.slice(4),E=(x,y,a,b,f,r=0)=>{ g.fillStyle=f; g.beginPath(); g.ellipse(x,y,a,b,r,0,7); g.fill(); };
-  g.save(); if(flip){ g.translate(320,0); g.scale(-1,1); } path(g,poly(g,FRAME),'#fff'); ink(g,FRAME,9); g.restore();
+export function drawSay(k,g,flip,col=INK){ const c=k.slice(4),E=(x,y,a,b,f,r=0)=>{ g.fillStyle=f; g.beginPath(); g.ellipse(x,y,a,b,r,0,7); g.fill(); };
+  g.save(); if(flip){ g.translate(320,0); g.scale(-1,1); } path(g,poly(g,FRAME),'#fff'); ink(g,FRAME,9,false,col); g.restore();
   g.save(); g.translate(flip?160:160,135); const q=c==='bunny'?.80:1.02; g.scale(q,q); if(c==='bunny') g.translate(-160,-141); PIC[c][1](g,E); g.restore(); }
