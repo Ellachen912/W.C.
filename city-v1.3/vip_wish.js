@@ -7,7 +7,7 @@ const LOOK='C1';   /* 效果不好改 'C4'（軟軟果凍） */
 export const WISH_SEC=41;
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };
 let S=null;
-function make(st){ const g=new THREE.Group(); st.add(g); const o={g,rab:waterRabbit(LOOK),jup:waterJupiter(LOOK),d:drops(150,LOOK),rings:[ripple(),ripple(),ripple(),ripple()],coins:[]}; g.add(o.rab,o.jup,o.d,...o.rings);
+function make(st){ const g=new THREE.Group(); st.add(g); const o={g,rab:waterRabbit(LOOK),jup:waterJupiter(LOOK),d:drops(150,LOOK),b:drops(64,LOOK),rings:[ripple(),ripple(),ripple(),ripple()],coins:[]}; g.add(o.rab,o.jup,o.d,o.b,...o.rings);
   for(let i=0;i<2;i++){ const c=new THREE.Group(), m=(r,h,col)=>{ const q=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),new THREE.MeshStandardMaterial({color:col,metalness:.35,roughness:.35,emissive:col,emissiveIntensity:.18})); c.add(q); }; m(.027,.007,0xf0ac1f); m(.021,.0085,0xffd35a); c.traverse(q=>{ q.userData.keep=1; q.userData.noMerge=1; }); g.add(c); o.coins.push(c); }
   /* 水柱：好幾串水珠（跟噴泉一樣的感覺） */ o.col=drops(90,LOOK); g.add(o.col); return o; }
 /* 噴泉原本的水：變小、變高都是同一組水滴，結束恢復原狀 */
@@ -15,7 +15,7 @@ function jets(lot,wy,k){ if(!S.pts){ S.pts=[]; lot?.traverse(q=>{ if(q.isPoints)
 export function wishEnd(){ if(!S) return; for(const [q,s,y] of S.pts||[]){ q.scale.y=s; q.position.y=y; } S.g.removeFromParent(); S=null; }
 export function poseWish(T,stage,ctx,M,A){ const {t,E,W,hand,palm,world,look,jump}=T; if(!S||S.g.parent!==stage||t<.05&&S.used>1){ wishEnd(); S=make(stage); } S.used=max(S.used||0,t);
   const C=stage.worldToLocal(ctx.center.clone()), Rm=stage.worldToLocal(ctx.rim.clone()), R=abs(Rm.x-C.x), wy=C.y, rimY=wy+(R>.55?.035:.012), night=window.__wcNight||0, on=(x,z,y=wy)=>V(C.x+x,y,C.z+z);
-  for(const o of [S.rab,S.jup]) o.mat.uniforms.t.value=t; for(const o of [S.rab.mat,S.jup.mat,S.d.material,S.col.material]) o.uniforms.n.value=1-.45*night;
+  for(const o of [S.rab,S.jup]) o.mat.uniforms.t.value=t; for(const o of [S.rab.mat,S.jup.mat,S.d.material,S.b.material,S.col.material]) o.uniforms.n.value=1-.45*night;
   /* 站位：固定；17 秒往後退半步 */
   const bk=W(17.2,17.6,36.2,37.0), pos=[M,A].map(p=>stage.worldToLocal(p.startW.world.clone())), bow=W(37.2,37.9,38.7,39.4);
   [M,A].forEach((p,j)=>{ const d=j?-1:1; p.obj.position.set(pos[j].x-d*.055*bk,0,pos[j].z+.02*bk); const w=W(17.2,17.35,17.55,17.7)+W(36.2,36.4,36.8,37.0); p.r.legs[0].rotation.x-=.25*w*sin((t-17.2)*12); p.r.legs[1].rotation.x+=.25*w*sin((t-17.2)*12); p.obj.rotation.y=d*(1.18-.10*W(23.6,24.3,25.3,26)+.30*bow); });
@@ -52,14 +52,15 @@ export function poseWish(T,stage,ctx,M,A){ const {t,E,W,hand,palm,world,look,jum
   const D=S.d; for(let i=0;i<150;i++) D.set(i,V(0,-9,0),0);
   const spl=(k,n,p,s,pw)=>{ const u=(t-s)/.65; if(u<=0||u>=1) return; for(let i=0;i<n;i++){ const a=i/n*2*PI+k, v=pw*(.6+.4*sin(i*3.7)**2); D.set(k+i,p.clone().add(V(.10*pw*8*u*cos(a)*.6,v*4*u*(1-u)*.9,.10*pw*8*u*sin(a)*.6)),.0095*(1-u*.6)); } };
   spl(0,10,F[0],10.45,.10); spl(10,10,F[1],10.45,.10); spl(20,20,on(R*.62*cos(a0),R*.62*sin(a0)),19.35,.17);
-  for(let i=0;i<15;i++){ const s=12.4+i*.29, u=((t-s)/1.1), a=i*2.4, r=R*(.35+.4*((i*.618)%1)); if(u>0&&u<1) D.set(40+i,on(r*cos(a),abs(r*sin(a))*.9,wy+.004+.018*u),.014*sm(0,.7,u)*(u<.92?1:0)); }
+  /* 12-24 冒泡要更明顯：硬幣一落水就開始冒，越冒越多、越冒越大，像水在滾；17 秒水柱噴起來時一起破掉 */
+  const boil=sm(10.7,16.4,t); for(let i=0;i<64;i++){ const T0=.75+.5*((i*.37)%1), k=Math.floor((t-10.7)/T0-((i*.618)%1)), u=(t-10.7)/T0-((i*.618)%1)-k, h=(i*.618+k*.377)%1, h2=(i*.271+k*.733)%1, a=2*PI*h, on_=k>=0&&t<17.35&&((i*.4142)%1)<.18+.85*boil, r=R*(.24+.62*Math.sqrt(h2)), big=(.016+.030*((i*.531)%1))*(.55+.75*boil), z=r*sin(a), rise=u<.45?-.9+1.4*sm(0,.45,u):.5+(.4+3.2*((i*.29)%1)*boil)*(u-.45)/.55, pop=u>.90?1+.5*(u-.90)/.10:1;
+    S.b.set(i,on(r*cos(a),z,wy+big*rise),on_&&u<.985?big*sm(0,.25,u)*pop:0); } S.b.done(); S.b.visible=t>10.6&&t<17.4;
   const burst=t-31.0; if(burst>0&&burst<5) for(let i=0;i<90;i++){ const a=i*2.39996, z=1-2*(i+.5)/90, q=sqrtr(z), sp=.55+.35*((i*.618)%1), wide=(abs(pos[0].x)+.14)*sp, d0=.10*((i*.381)%1), b=burst-d0; if(b<0) continue; const o=sm(0,.7,b)*(1-0), x=wide*1.35*q*cos(a)*o, zz=C.z+JZ*(1-o)+(.05-C.z*.0)*0+JZ*o*.6+.42*q*sin(a)*o, y0=top.y+.16*z*o, y=y0-.34*max(0,b-.25)**1.55; if(y<.0) continue;
       const p=V(C.x+x,y,zz); /* 不從臉前面穿過去：碰到頭就在頭上彈開 */ let s=.0085+.005*((i*.27)%1); for(const h of [M,A]){ const c=h.obj.position; if(Math.hypot(p.x-c.x,p.z-c.z)<.135&&p.y<.47) s=0; } D.set(60+i,p,s*min(1,b*5)); }
   D.done(); D.visible=true;
   /* 漣漪 */
   const rg=[[10.45,F[0]],[10.45,F[1]],[19.35,on(R*.6*cos(a0),R*.6*sin(a0))],[25.0,on(0,JZ)]]; S.rings.forEach((o,i)=>{ const u=((t-rg[i][0])/1.5); o.visible=u>0&&u<1; if(o.visible){ o.position.copy(rg[i][1]).setY(wy+.006); o.scale.setScalar(.03+.15*u); o.material.opacity=.75*(1-u); } });
-  /* 兩手擋頭 */
-  const cov=W(33.3,34.1,35.2,36.0); for(const p of [M,A]){ if(cov>.001) for(const i of [0,1]) hand(p,i,(i?-1:1)*.255,.640,.110,cov); const b=.30*cov; p.r.body.position.y-=.203*(1-cos(b)); p.r.legs.forEach((l,i)=>{ l.rotation.x-=b; p.r.knees[i].rotation.x+=2*b; p.r.ankles[i].rotation.x-=b; }); }
+  /* 12-24 家長：最後舉手沒必要 → 只抬頭看水珠、互看笑 */
   /* Avery 彎膝蓋跟兔子揮手 */
   const hi=W(23.9,24.4,25.4,25.9); if(hi>.001){ const b=.45*hi; A.r.body.position.y-=.203*(1-cos(b)); A.r.legs.forEach((l,i)=>{ l.rotation.x-=b; A.r.knees[i].rotation.x+=2*b; A.r.ankles[i].rotation.x-=b; }); hand(A,0,.205+.040*sin((t-24)*PI*4),.560,.120,hi); }
   /* 看哪裡 */
@@ -70,5 +71,5 @@ export function poseWish(T,stage,ctx,M,A){ const {t,E,W,hand,palm,world,look,jum
   for(const p of [M,A]) for(const [s,k,l,f] of FX) if(t>=s&&t<s+l){ if(['laugh','star','rainbow'].includes(k)) p.out.reaction(k,t-s); else p.out.playReaction(k,t-s,f); }
   if(t<1.4) for(const p of [M,A]) jump(p,0); }
 const sqrtr=z=>Math.sqrt(max(0,1-z*z));
-const FX=[[4.1,'ask',1.5,[]],[6.8,'laugh',1.22],[10.45,'star',1.9],[17.25,'startle',1.2,[0,1]],[20.0,'exclaim',1.3,[0,1]],[27.4,'joystar',2.6,[0,1]],[31.05,'rainbow',3],[36.0,'laugh',1.22]];
-export const wishFaces=(t,a)=>at(t,[[0,'smile'],[3.2,'normal'],[5.6,'smile'],[6.7,'laugh'],[8.2,'smile'],[9.6,'normal'],[10.4,'smile'],[11.5,'calm'],[15.1,'normal'],[19.9,'singOpen'],[21.4,'smile'],[a?23.9:27.3,'laugh'],[a?25.6:30.0,'smile'],[27.3,'laugh'],[30.0,'smile'],[33.7,'normal'],[35.8,'laugh'],[37.3,'smile']].sort((p,q)=>p[0]-q[0]));
+const FX=[[4.1,'ask',1.5,[]],[6.8,'laugh',1.22],[10.45,'star',1.9],[17.25,'startle',1.2,[0,1]],[19.45,'exclaim',1.3,[0,1]],[27.4,'joystar',2.6,[0,1]],[31.05,'rainbow',3],[36.0,'laugh',1.22]];
+export const wishFaces=(t,a)=>at(t,[[0,'smile'],[3.2,'normal'],[5.6,'smile'],[6.7,'laugh'],[8.2,'smile'],[9.6,'normal'],[10.4,'smile'],[11.5,'calm'],[15.1,'normal'],[19.35,'singOpen'],[21.9,'smile'],[a?23.9:27.3,'laugh'],[a?25.6:30.0,'smile'],[27.3,'laugh'],[30.0,'smile'],[33.7,'normal'],[35.8,'laugh'],[37.3,'smile']].sort((p,q)=>p[0]-q[0]));
