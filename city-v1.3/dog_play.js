@@ -11,6 +11,10 @@ import { PLAY_B } from './dog_acts_b.js?v=1';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>a+((((b-a+PI)%(2*PI))+2*PI)%(2*PI)-PI);
 export const DOG_PLAYS={...PLAY_A,...PLAY_B};
+/* 整組往院子裡面移（12-23 家長：不要貼著走道，往裡面推才顯得寬）：動作檔裡寫的是原本的座標，at＝[往右, 往前] 整組一起移；站位、小狗起點都要用下面兩個函式拿 */
+const atOf=d=>d.at||[0,0];
+export const dogStand=(act,k)=>{ const d=DOG_PLAYS[act], [x,z,y]=d.move[k][0], [a,b]=atOf(d); return [x+a,z+b,y]; };
+export const dogStart=act=>{ const d=DOG_PLAYS[act]; if(!d) return null; const [x,z,y]=d.dog.start, [a,b]=atOf(d); return [x+a,z+b,y]; };
 export const DOG_PLAY_ACTS=new Set(Object.keys(DOG_PLAYS));
 export const dogPlaySeconds=act=>DOG_PLAYS[act]?.seconds||40;
 const SC={m:.56,a:.448}, DEEP=.172;
@@ -54,7 +58,7 @@ K.hop=(t,a,b)=>.07*sin(PI*clamp((t-a)/.42))+.05*sin(PI*clamp((t-b)/.34))*(t>b?1:
 const PP={}; let show=null;
 function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) return show; close();
   const def=DOG_PLAYS[act], ctl=st.stage.dog, S=new THREE.Group(); S.name='小狗演出 '+act; parent.add(S);
-  const pr=ctl.pet.parent; pr.updateWorldMatrix(true,false); const p=V(),q=new THREE.Quaternion(),s=V(); pr.matrixWorld.decompose(p,q,s); parent.updateWorldMatrix(true,false); S.position.copy(parent.worldToLocal(p)); S.quaternion.copy(q); S.updateMatrixWorld(true);
+  const pr=ctl.pet.parent; pr.updateWorldMatrix(true,false); const p=V(),q=new THREE.Quaternion(),s=V(); pr.matrixWorld.decompose(p,q,s); parent.updateWorldMatrix(true,false); S.position.copy(parent.worldToLocal(p)); S.quaternion.copy(q); { const [a,b]=atOf(def); S.position.add(V(a,0,b).applyQuaternion(q)); } S.updateMatrixWorld(true);
   show={act,key:st.stage.key,def,S,t:0,dt:0,ctl,fest:st.stage.fest||null,lv:st.stage.lv||4,users:new Set(),V};
   const H=show, pos=(k,t=H.t)=>where(k==='d'?def.dog.move:def.move[k],t); H.pos=pos;
   /* 某人身體前面的一點：x 往他的左手邊、y 高度、z 前面，用他自己的比例 */
@@ -62,9 +66,10 @@ function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) retur
   H.toS=(o,x=0,y=0,z=0)=>S.worldToLocal(o.localToWorld(V(x,y,z)));
   H.palm=(k,i)=>S.worldToLocal(PP[k].rigs[i].palm.getWorldPosition(V())); H.palms=k=>H.palm(k,0).lerp(H.palm(k,1),.5);
   const rig=ctl.rig(); H.rig=rig; H.head=(x=0,y=0,z=0)=>H.toS(rig.head,x,y,z); H.body=(x=0,y=0,z=0)=>H.toS(rig.body,x,y,z); H.mouth=(x=0,y=.02,z=.335)=>H.head(x,y,z);
+  /* 前腳掌的位置（0＝牠的左前腳、1＝右前腳） */ const pawAt=[rig.FL,rig.FR].map(l=>{ if(!l?.geometry) return V(0,-.3,0); const p=l.geometry.attributes.position, c=V(); let lo=1e9,n=0; for(let i=0;i<p.count;i++) lo=min(lo,p.getY(i)); for(let i=0;i<p.count;i++) if(p.getY(i)<lo+.07){ c.add(V(p.getX(i),p.getY(i),p.getZ(i))); n++; } return c.divideScalar(n||1); }); H.paw=(i,x=0,y=0,z=0)=>H.toS(i?rig.FR:rig.FL,pawAt[i].x+x,pawAt[i].y+y,pawAt[i].z+z);
   H.dk=rig.model.parent.scale.x; H.PP=PP; H.K=K;
   H.props=def.build?def.build(S,H,K)||{}:{}; keepAll(S); ctl.take(); return show; }
-function close(){ if(!show) return; const H=show; show=null; H.def.end?.(H,K); H.S.removeFromParent(); H.S.traverse(o=>{ if(o.isMesh&&o.geometry!==ballGeo) o.geometry.dispose(); }); const q=where(H.def.dog.move,1e4); H.ctl.give(H.done?q:null); }
+function close(){ if(!show) return; const H=show; show=null; H.def.end?.(H,K); H.S.removeFromParent(); H.S.traverse(o=>{ if(o.isMesh&&o.geometry!==ballGeo) o.geometry.dispose(); }); const q=where(H.def.dog.move,1e4), [a,b]=atOf(H.def); q.x+=a; q.z+=b; H.ctl.give(H.done?q:null); }
 export const dogShow=()=>show; globalThis.__dogShow=()=>show;
 export const dogShowPeople=PP;
 
@@ -79,7 +84,7 @@ function dogState(H,t){ const d=H.def.dog, q=where(d.move,t), a=where(d.move,t-.
   const L=seg((d.look||[]).map(([a,f])=>[a,a+.52,f]),t,f=>f==='m'||f==='a'?H.front(f,0,.60,.05,t):typeof f==='function'?f(t):V(...f));
   if(L.p&&L.w>0){ const dx=L.p.x-q.x, dz=L.p.z-q.z, c=cos(q.yaw), n=sin(q.yaw), lx=dx*c-dz*n, lz=dx*n+dz*c, dist=hypot(lx,lz-.10); s.P.hy=clamp(Math.atan2(lx,max(.02,lz-.06)),-.95,.95)*L.w; s.P.hp=clamp(-Math.atan2(L.p.y-.30,max(.12,dist)),-.55,.55)*L.w; }
   d.pose?.(t,s,H,K); return s; }
-function poseDog(H,t){ const s=dogState(H,t); H.dog=s; H.ctl.apply(s,H.dt); }
+function poseDog(H,t){ const s=dogState(H,t); H.dog=s; const [a,b]=atOf(H.def); H.ctl.apply({...s,x:s.x+a,z:s.z+b},H.dt); }
 
 /* ---------- 人 ---------- */
 const LEN={laugh:1.22,flower:1.46,star:1.9,idea:1.72};

@@ -4,21 +4,21 @@ const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
 import { activeFestival } from '../festival.js?v=1ef';
-import { DOG_PLAYS, dogPlaySeconds } from '../dog_play.js?v=1';
+import { dogStand, dogPlaySeconds } from '../dog_play.js?v=1';
 /* 12-23 家長：市長、Avery 和小狗一起玩，六組各約 40 秒（動作在 dog_acts_a.js、dog_acts_b.js）。站的位置直接用動作的第一個走位，這裡只寫從大門怎麼走過去
    （避開小狗的起點、水盆、狗屋）。洗澡聖誕期間不排（下雪會冷）。 */
 /* 12-23 家長：路線自己量最好的 → 從大門到站位量過，最短、最多轉一次彎，離對方站的位置 .33 以上（Avery 先進、直直走過去） */
 const DOG_GO={
-  dogFetch:{a:[],m:[[.76,3.05]]},
-  dogSnack:{a:[],m:[[.70,3.25]]},
-  dogTug:{a:[],m:[[.40,3.25]]},
-  dogBath:{a:[[.58,3.28]],m:[]},
-  dogDig:{a:[[.46,2.95]],m:[]},
-  dogHide:{a:[[1.24,3.05]],m:[]},
+  dogFetch:{a:[],m:[[1.24,2.55]]},
+  dogSnack:{a:[],m:[[1.18,2.50]]},
+  dogTug:{a:[],m:[[.64,2.75]]},
+  dogBath:{a:[],m:[]},
+  dogDig:{a:[[1.0,2.40]],m:[]},
+  dogHide:{a:[[1.24,2.65]],m:[]},
 };
 const dogGroups=()=>{ const f=activeFestival(), out={};
   for(const [act,go] of Object.entries(DOG_GO)){ if(act==='dogBath'&&f==='xmas') continue; const sec=dogPlaySeconds(act)+.1;
-    const stay=k=>{ const [x,z,yaw]=DOG_PLAYS[act].move[k][0]; return {at:[x,z],act,face:[x+.5*Math.sin(yaw),z+.5*Math.cos(yaw)],go:go[k],sec:[sec,sec]}; };
+    const stay=k=>{ const [x,z,yaw]=dogStand(act,k); return {at:[x,z],act,face:[x+.5*Math.sin(yaw),z+.5*Math.cos(yaw)],go:go[k],sec:[sec,sec]}; };
     out[act]={family:'dog',pool:f?'festival':'special',fixed:true,sync:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[stay('m'),stay('a')]}; }
   return out; };
 const courtyardGroups=lv=>{

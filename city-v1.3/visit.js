@@ -20,7 +20,7 @@ import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
-import { DOG_PLAYS, DOG_PLAY_ACTS } from './dog_play.js?v=1';   // 12-23 市長、Avery 和小狗一起玩
+import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=1';   // 12-23 市長、Avery 和小狗一起玩
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=vipContinuity1';
 
@@ -475,7 +475,7 @@ export function createVisits(o){
       }
     }
     if(rain&&v.phase==='go'&&!v.G.inside&&isVip(w))retreat(w);
-    if(v.G.family==='dog'&&P.mayor&&!v.dogOn&&v.phase==='stay'&&averyW()?.vis?.phase==='stay'){ const d=DOG_PLAYS[v.act]?.dog.start; if(d) dogOf(v.g)?.call(...d); }   /* 12-23：兩人都站好了，小狗才跑到起點坐好（人還在走的時候小狗照平常讓路，不會互相穿過） */
+    if(v.G.family==='dog'&&P.mayor&&!v.dogOn&&v.phase==='stay'&&averyW()?.vis?.phase==='stay'){ const d=dogStart(v.act); if(d) dogOf(v.g)?.call(...d); }   /* 12-23：兩人都站好了，小狗才跑到起點坐好（人還在走的時候小狗照平常讓路，不會互相穿過） */
     v.t+=dt; const sp=(isVip(w)&&v.pool&&averyW()?Math.min(w.speed,averyW().speed):w.speed)*.9;   /* 12-18 23:33 家長：市長和 Avery 一起走，用同一個步速（Avery 的） */
     if(v.bedtime&&v.phase==='go'&&v.t<0)return;
     const anim=(walk,extra={},distance=null)=>{ if(walk) w.ph+=(distance==null?dt*w.speed:distance)*25/w.scale; P.anim(dt,{walk,ph:w.ph,wave:w.wave>0,rain,...extra}); };
