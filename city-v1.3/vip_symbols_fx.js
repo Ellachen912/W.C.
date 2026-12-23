@@ -69,11 +69,10 @@ export function symbolFx(head,avery){
       conf.instanceMatrix.needsUpdate=true; },
     heart(u,L){ HEARTS.forEach(([x,y,w,a,t0],i)=>{ const v=u-t0; if(v<=0) return; const out=cl((L-.35+i*.05-u)*4), beat=i?0:[.55,.80,1.45,1.70].reduce((q,b)=>{ const e=u-b; return q+(e>0&&e<.30?.17*Math.sin(PI*e/.30):0); },0), k=back(v/.26)*(1+beat);
       sp(handHeart(i%3),side*x*(1+.05*v),y+.045*v+.010*Math.sin(u*3.4+i*1.9),.09,w*k,undefined,side*(a+.10*Math.sin(u*3.1+i*2.3)),out); }); },
-    joystar(u,L){ /* 12-23 07:00 家長：開心，也可以做星星的 → 兩圈胖星星從身體後面「啵」地往外散開、邊轉邊飄、最後縮小；中間夾發光的星光。都在人的後面，不會擋到臉 */
-      const cy=-.26, ringOf=(n,t0,r0,r1,w,off)=>{ for(let i=0;i<n;i++){ const v=(u-t0-(i%3)*.05)/1.75; if(v<=0||v>=1) continue; const a=-2.02+4.04*(i+.5)/n+off, q=1-Math.pow(1-Math.min(1,v*1.25),3), r=r0+(r1-r0)*q+.05*v, up=.05*Math.sin(u*4+i*1.7), k=back(v/.22)*(1-sm((v-.72)/.28));
-          sp(plump(),r*1.06*Math.sin(a),cy+r*Math.cos(a)+up,-.34,w*k*(i%2?.82:1.08),undefined,.42*Math.sin(u*3.2+i*2)*(i%2?1:-1)); } };
-      for(let i=0;i<14;i++){ const v=(u-.10-i*.09)/1.1; if(v<=0||v>=1) continue; const a=-2.0+4.0*((i*.618)%1), r=.40+.42*v; sp(twinkle(),r*Math.sin(a),cy+r*Math.cos(a),-.33,.105*Math.sin(PI*v)*(1+.25*Math.sin(u*12+i))); }
-      ringOf(7,.04,.22,.70,.235,0); ringOf(6,.62,.22,.66,.200,0); },
+    joystar(u,L){ /* 12-23 09:50 家長從平面圖選 1「頭上一道弧」：五顆星星整齊排成一道弧，從左到右一顆一顆跳出來 → 再像波浪一樣輪流跳兩次 → 從左到右一顆一顆縮掉。不淡入淡出、不亂飛 */
+      for(let i=0;i<5;i++){ const v=u-.04-i*.09, e=L-.36+i*.09-u; if(v<=0||e<=0) continue; const a=(-72+36*i)*PI/180, big1=i%2?1:1.12, k=(v<.12?1.25*(v/.12):v<.24?1.25-.25*(v-.12)/.12:1)*Math.min(1,e/.12);
+        const hop=[.72,1.42].reduce((q,b)=>{ const p=(u-b-i*.08)/.34; return p>0&&p<1?q+Math.sin(PI*p):q; },0), R=1+.12*hop;
+        sp(plump(),.375*Math.sin(a)*R,.055+.425*Math.cos(a)*R,.09,.165*big1*k*(1+.08*hop),undefined,(i%2?-.2:.2)*(1-.8*hop)); } },
     sun(u,L){ const out=cl((L-u)*3), r=back(u/.55), y=.14+.44*r; sp(rays(),0,y,-.20,.52,undefined,u*.7,out*cl(u*4)); sp(sunface(),0,y,-.19,.31*(1+.03*Math.sin(u*7)),undefined,.06*Math.sin(u*3),out); },
   };
   return (k,u)=>{ const on=k&&(isNew(k)||k==='joystar')&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
