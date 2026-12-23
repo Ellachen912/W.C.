@@ -24,10 +24,10 @@ const FU0=.45, FU1=37.6, BP=t=>FH().props.ball.position.clone();
 /* 12-23 12:08 家長：小狗直接把球交給 Avery（不放地上）；Avery 和小狗要看得出在打招呼 → 小狗走到她面前坐好，兩個都揮手，再擊掌 */
 const fetchAct={ seconds:39, hop:(k,t)=>jump(t,[FU0,FU1])+.045*(bump(23.95,.36,t)+bump(24.4,.36,t))+(k==='a'?.035*(bump(2.55,.34,t)+bump(2.95,.34,t)):0), at:[.12,-.62], leanMax:.42, assist:{m:.05,a:.09},
   /* 12-23 08:11 家長畫紫點指定 Avery 站的位置：市長的左前方、靠近一點（.64, 3.07） */
-  move:{m:[[.84,2.76,1.05],[1.5,2.4,.84,2.76,.25,1],[6.7,7.5,.84,2.76,1.05,1],[13.0,14.0,.84,2.76,.60,1],[15.0,15.8,.84,2.76,-.10,1],[19.9,20.7,.84,2.76,.40,1],[23.4,24.3,.84,2.76,.62,1],{t0:29.0,t1:32.0,curve:[[.84,2.76],[1.05,2.77],[1.185,2.90],[1.132,3.087]],yaw:-1.50,turn:.3},[36.5,37.4,1.132,3.087,-.8,1]],
-        a:[[.64,3.07,1.65],[1.4,2.1,.64,3.07,.70,1],[4.7,5.3,.64,3.07,1.42,1],[6.9,7.7,.64,3.07,1.75,1],[9.3,10.0,.64,3.07,2.10,1],[10.55,11.3,.64,3.07,1.50,1],[30.9,31.9,.732,2.925,1.15,1],[36.5,37.4,.732,2.925,.7,1]]},
-  squat:{m:[[13.2,14.2,17.4,18.3,.80],[24.9,25.8,27.6,28.3,.30],[32.3,33.1,35.7,36.7,.60]],a:[[4.7,5.3,6.1,6.8,.75],[15.2,15.9,16.6,17.3,.45],[32.0,32.8,35.8,36.8,.95]]},
-  lean:{m:[[9.5,10.1,10.4,10.6,-.12],[10.45,10.75,11.1,11.7,.24],[18.2,18.8,20.0,20.6,.15],[32.1,32.8,35.6,36.3,.05]],a:[[2.4,2.9,4.6,5.1,.10],[15.5,16.0,16.4,17.0,.15],[21.7,22.2,22.4,22.55,-.10],[22.4,22.7,23.0,23.6,.18],[32.2,32.9,35.6,36.3,.05]]},
+  move:{m:[[.86,2.70,1.05],[1.5,2.4,.86,2.70,.25,1],[6.7,7.5,.86,2.70,1.05,1],[13.0,14.0,.86,2.70,.60,1],[15.0,15.8,.86,2.70,-.10,1],[19.9,20.7,.86,2.70,.40,1],[23.4,24.3,.86,2.70,.62,1],{t0:28.9,t1:32.1,curve:[[.86,2.70],[1.06,2.74],[1.20,2.90],[1.140,3.087]],yaw:-1.50,turn:.3},[36.5,37.4,1.140,3.087,-.8,1]],
+        a:[[.64,3.07,1.65],[1.4,2.1,.64,3.07,.70,1],[4.5,5.1,.715,3.078,1.45,1],[6.1,6.8,.64,3.07,1.70,1],[9.3,10.0,.64,3.07,2.10,1],[10.55,11.3,.64,3.07,1.50,1],[14.9,15.5,.690,3.075,1.50,1],[17.2,17.9,.64,3.07,1.50,1],[30.9,31.9,.732,2.925,1.15,1],[36.5,37.4,.732,2.925,.7,1]]},
+  squat:{m:[[13.2,14.2,17.4,18.3,.80],[24.9,25.8,27.6,28.3,.30],[32.3,33.1,35.7,36.7,.60]],a:[[4.6,5.2,6.0,6.6,.75],[15.3,15.9,16.6,17.2,.45],[32.0,32.8,35.8,36.8,.95]]},
+  lean:{m:[[9.5,10.1,10.4,10.6,-.12],[10.45,10.75,11.1,11.7,.24],[18.2,18.8,20.0,20.6,.15],[32.1,32.8,35.6,36.3,.05]],a:[[2.4,2.9,4.5,5.0,.10],[4.9,5.2,5.8,6.2,.12],[15.5,16.0,16.4,17.0,.22],[21.7,22.2,22.4,22.55,-.10],[22.4,22.7,23.0,23.6,.18],[32.2,32.9,35.6,36.3,.05]]},
   headTilt:{m:[],a:[[2.6,3.0,3.5,3.9,.10],[3.6,4.0,4.5,4.9,-.10]]},
   face:{m:[[0,'normal'],[1.0,'singOpen'],[1.9,'normal'],[3.0,'laugh'],[6.6,'normal'],[7.4,'singOpen'],[8.6,'normal'],[10.8,'smile'],[14.0,'singOpen'],[15.0,'normal'],[17.4,'laugh'],[19.2,'normal'],[23.5,'laugh'],[25.2,'smile'],[32.4,'laugh'],[34.0,'normal']],
         a:[[0,'normal'],[2.2,'singOpen'],[3.0,'laugh'],[6.6,'smile'],[7.8,'normal'],[10.8,'singOpen'],[11.8,'smile'],[13.8,'normal'],[15.3,'singOpen'],[16.3,'laugh'],[19.3,'smile'],[21.4,'normal'],[22.9,'singOpen'],[23.6,'laugh'],[26.8,'smile'],[32.6,'laugh'],[34.2,'normal']]},
@@ -39,15 +39,15 @@ const fetchAct={ seconds:39, hop:(k,t)=>jump(t,[FU0,FU1])+.045*(bump(23.95,.36,t
          a:[[[FU0-.05,FU0+.2,UPH(1)],[FU0+.35,FU0+.75,null],[15.4,16.05,T(t=>take(1))],[16.5,17.1,[.050,.42,.195]],[20.9,21.4,null],[23.6,23.95,t=>clapA(1,t)],[27.6,28.2,null],[31.5,32.3,[.10,.30,.16]],[35.7,36.4,null],[FU1-.05,FU1+.2,UPH(1)],[FU1+.35,FU1+.75,null]],
             [[FU0-.05,FU0+.2,UPH(-1)],[FU0+.35,FU0+.75,null],[2.2,2.65,t=>FH().front('a',-.245+.045*sin((t-2.3)*9.5),.590-.022*cos((t-2.3)*19),.085)],[4.75,5.2,T(t=>FH().paw(0,0,-.010,.040))],[6.0,6.6,null],[15.4,16.05,T(t=>take(-1))],[16.5,17.1,[-.050,.42,.195]],[20.9,21.4,[-.10,.40,.18]],[21.6,22.15,[-.19,.47,-.06]],[22.35,22.62,[-.07,.52,.22]],[23.45,23.8,t=>clapA(-1,t)],[27.6,28.2,null],[32.5,33.2,T(t=>rub(FH(),-1,t+.8,-.12,.450,.165))],[35.6,36.4,null],[FU1-.05,FU1+.2,UPH(-1)],[FU1+.35,FU1+.75,null]]]},
   dog:{ start:[1.21,2.97,-2.05],
-    move:[[1.21,2.97,-2.05],[1.25,2.45,.947,3.100,-1.62,1],[6.9,7.7,1.10,3.02,-2.35,1],{t0:10.5,t1:11.6,curve:[[1.10,3.02],[1.20,3.10],[1.372,3.09]],yaw:1.44,turn:.45},{t0:13.3,t1:15.2,curve:[[1.372,3.09],[1.42,3.14],[1.30,3.175],[1.15,3.16],[.975,3.108]],yaw:-1.62,turn:.42},
-      [20.4,21.5,1.24,3.115,-1.60,1],[24.7,25.7,1.045,3.015,-2.42,1],{t0:28.2,t1:30.3,curve:[[1.045,3.015],[1.10,3.15],[1.06,3.25],[.97,3.22],[.932,3.06]],yaw:.05,turn:.45}],
+    move:[[1.21,2.97,-2.05],[1.3,2.3,1.055,3.115,-1.60,1],[6.9,7.6,1.17,3.04,-2.35,1],{t0:10.5,t1:11.6,curve:[[1.17,3.04],[1.25,3.11],[1.372,3.09]],yaw:1.44,turn:.45},{t0:13.3,t1:15.2,curve:[[1.372,3.09],[1.42,3.14],[1.30,3.185],[1.19,3.175],[1.065,3.130]],yaw:-1.60,turn:.42},[16.8,17.6,1.13,3.135,-1.60,1],
+      [20.4,21.5,1.24,3.115,-1.60,1],[24.7,25.7,1.085,3.020,-2.50,1],{t0:28.2,t1:30.4,curve:[[1.085,3.020],[1.13,3.15],[1.06,3.25],[.97,3.22],[.932,3.06]],yaw:.05,turn:.45}],
     look:[[0,'m'],[.9,'a'],[6.5,'m'],[7.6,BP],[12.9,null],[14.6,'a'],[20.4,null],[21.0,BP],[23.6,'a'],[24.8,'m'],[30.0,null]],
     pose(t,s,H){ const P=s.P;
       P.sit=1-E(.9,1.25,t); s.wag+=.2*W(1.2,1.6,9.6,10.2,t); s.wagF=11;
-      /* 打招呼：坐好、舉一隻腳跟著揮，再擊掌 */ P.sit+=W(2.35,2.8,6.4,6.8,t); { const w=W(2.75,3.1,5.9,6.3,t); s.G.FL-=w*(1.30+.30*sin((t-2.75)*10)*W(3.0,3.2,4.6,4.9,t)); P.hp-=.10*w; P.ht+=.13*W(3.2,3.5,4.6,5.0,t); } happy(s,t,W(2.5,2.8,6.4,6.8,t)); bark(s,t,1.55);
+      /* 打招呼：坐好、舉一隻腳跟著揮，再擊掌 */ P.sit+=W(2.25,2.7,6.4,6.8,t); { const w=W(2.75,3.1,5.9,6.3,t); s.G.FL-=w*(1.30+.30*sin((t-2.75)*10)*W(3.0,3.2,4.6,4.9,t)); P.hp-=.10*w; P.ht+=.13*W(3.2,3.5,4.6,5.0,t); } happy(s,t,W(2.5,2.8,6.4,6.8,t)); bark(s,t,1.55);
       /* 市長晃球：趴低搖屁股 */ P.bow+=.95*W(7.8,8.3,9.4,10.0,t); P.hp-=.25*W(7.8,8.3,9.3,9.8,t); bark(s,t,8.5,1);
       /* 叼起來 */ P.bow+=1.0*W(11.75,12.15,12.55,12.95,t); P.hp+=.62*W(11.75,12.15,12.55,12.95,t); s.F.open=max(s.F.open,.95*W(11.9,12.15,12.35,12.5,t),.62*W(12.3,12.55,16.2,16.4,t));
-      /* 直接交給 Avery，再得意地坐下 */ P.hp-=.10*W(14.9,15.3,16.3,16.6,t); P.sit+=W(16.7,17.3,20.0,20.4,t); happy(s,t,W(16.6,16.9,20.0,20.4,t)); P.ht+=.16*W(17.2,17.6,18.2,18.5,t);
+      /* 直接交給 Avery，再得意地坐下 */ P.hp-=.10*W(14.9,15.3,16.3,16.6,t); P.sit+=W(17.4,17.9,20.0,20.4,t); happy(s,t,W(16.6,16.9,20.0,20.4,t)); P.ht+=.16*W(17.2,17.6,18.2,18.5,t);
       /* 坐著伸手討：再丟一次嘛 */ { const w=W(18.3,18.7,19.8,20.2,t); s.G.FL-=w*(1.12+.20*sin((t-18.3)*8.5)); P.hp-=.08*w; }
       /* 跳起來接球 */ const j=min(1,max(0,(t-23.12)/.74)), a=sin(PI*j); s.y+=.155*a; P.hp-=.30*W(22.8,23.15,23.5,23.8,t); P.bow+=.30*W(22.75,23.0,23.1,23.18,t); s.G.FL-=.55*a; s.G.FR-=.55*a; s.G.BL+=.62*a; s.G.BR+=.62*a; s.F.open=max(s.F.open,1.0*W(23.05,23.25,23.46,23.56,t),.62*W(23.44,23.6,27.2,27.5,t));
       P.hp-=.10*W(26.6,27.0,27.4,27.8,t);
@@ -98,6 +98,17 @@ const bite=()=>{ const H=FH(), m=H.mouth(0,.016,.330), q=H.pos('a'); return m.ad
 const clap=(k,i,t)=>{ const H=FH(), w=.018+.045*(.5+.5*cos(t*11)); return H.front(k,i*w/.56,.46,.24); };
 
 /* ===== 3 拔河 ===== */
+/* 僵持時的特效（12-23 12:47 家長要）：畫法照表情符號（平塗、細邊）。sweat 汗珠、dust 腳邊的塵土、force 繩子中間的用力線 */
+const fxTex={}, fxDraw={ sweat(g){ const p=new Path2D('M0 -46 C20 -14 34 4 34 20 A34 34 0 0 1 -34 20 C-34 4 -20 -14 0 -46Z'); g.lineJoin='round'; g.lineWidth=14; g.strokeStyle='#5aa9dc'; g.stroke(p); g.fillStyle='#bfe8fb'; g.fill(p); g.fillStyle='#ffffff'; g.beginPath(); g.ellipse(-12,20,7,12,.3,0,7); g.fill(); },
+  dust(g){ const P=[[-26,10,20],[2,-4,26],[28,10,19],[2,16,20]]; g.fillStyle='#c9a877'; for(const [x,y,r] of P){ g.beginPath(); g.arc(x,y,r+6,0,7); g.fill(); } g.fillStyle='#fbeed3'; for(const [x,y,r] of P){ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } },
+  force(g){ g.lineCap='round'; for(const [w,c] of [[15,'#ec8233'],[7,'#fbd64f']]) for(let i=0;i<8;i++){ if(i===0||i===4) continue; const a=i*PI/4, r0=30, r1=i%2?56:50; g.lineWidth=w; g.strokeStyle=c; g.beginPath(); g.moveTo(r0*cos(a),r0*sin(a)); g.lineTo(r1*cos(a),r1*sin(a)); g.stroke(); } } };
+const fxMap=k=>{ if(!fxTex[k]){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.translate(64,64); fxDraw[k](g); const m=new THREE.CanvasTexture(c); m.colorSpace=THREE.SRGBColorSpace; fxTex[k]=m; } return fxTex[k]; };
+const TUGFX=[];   // 等家長從三種裡選（12-23 12:50 已給圖），選好填進來
+function tugFx(S){ const pool={}, put=(k,i,p,w,rot,op)=>{ const L=pool[k]??=[], o=L[i]??=(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:fxMap(k),transparent:true,depthWrite:false})); S.add(q); return q; })(); o.visible=op>.02; o.position.copy(p); o.scale.set(w,w,1); o.material.rotation=rot; o.material.opacity=op; };
+  return (t,H,mid)=>{ const kinds=globalThis.__tugFx||TUGFX, on=W(19.4,19.9,27.9,28.2,t), hard=.6+.4*E(22,23,t); for(const L of Object.values(pool)) for(const o of L) o.visible=false; if(on<=.02) return;
+    if(kinds.includes('sweat')) [H.toS(H.PP.m.head,0,0,0),H.toS(H.PP.a.head,0,0,0),H.head(0,.16,0)].forEach((c,j)=>{ const r=[.150,.122,.100][j]; for(let i=0;i<4;i++){ const sd=i%2?1:-1, per=1.05, u=((t-19.4+j*.31+i*.26)%per)/per, a=.62+.42*(i>1?1:0); put('sweat',j*4+i,c.clone().add(V(sd*(r*sin(a)+.075*u),r*cos(a)+.055*sin(PI*min(1,u*1.25))-.045*u*u,.06)),[.052,.044,.042][j]*(i>1?.8:1)*hard*E(0,.15,u),sd*(-.9-.5*u),on*(1-E(.7,1,u))); } });
+    if(kinds.includes('dust')){ const m=H.pos('m'), a=H.pos('a'), d=H.dog; [[m.x+.05,m.z+.05,-1],[m.x-.04,m.z+.09,-1],[a.x+.03,a.z+.05,-1],[d.x+.13,d.z+.06,1],[d.x-.10,d.z+.07,1]].forEach(([x,z,sd],j)=>{ for(let i=0;i<2;i++){ const per=.95, u=((t-19.4+j*.23+i*.48)%per)/per; put('dust',j*2+i,V(x+sd*(.02+.085*u),.018+.040*u,z+.03),(.035+.050*u)*hard,sd*.3*u,on*.95*E(0,.12,u)*(1-E(.55,1,u))); } }); }
+    if(kinds.includes('force')){ const b=.5+.5*sin(t*13); put('force',0,mid.clone().add(V(0,.004,.05)),(.150+.030*b)*hard,.10*sin(t*5),on*(.75+.25*b)); } }; }
 const GX=.15, RLEN=.64;   // 整組往右一點，春節的舞獅、聖誕的麋鹿都碰不到
 const pull=t=>.030*sin(t*2.3)*W(8.8,9.6,13.6,14.4,t)+.012*sin(t*5.1)*W(19.6,20.4,27.6,28.2,t);
 const ropeY=.205;
@@ -133,7 +144,7 @@ const tugAct={ seconds:49.6, hop:(k,t)=>.045*(bump(38.7,.36,t)+bump(39.15,.36,t)
       const R={pts:[],L:1,at(f){ const p=this.pts; if(!p.length) return V(); let d=f*this.L, i=1; while(i<p.length-1&&this.cum[i]<d) i++; const u=(d-this.cum[i-1])/max(1e-6,this.cum[i]-this.cum[i-1]); return p[i-1].clone().lerp(p[i],min(1,max(0,u))); },
         set(ctrl,rad=.0082){ const cv=new THREE.CatmullRomCurve3(ctrl,false,'centripetal'); this.pts=cv.getSpacedPoints(N); this.cum=[0]; for(let i=1;i<=N;i++) this.cum.push(this.cum[i-1]+this.pts[i].distanceTo(this.pts[i-1])); this.L=this.cum[N]; let nx=V(0,0,1); const T=V(),B=V(); for(let i=0;i<=N;i++){ T.copy(this.pts[min(N,i+1)]).sub(this.pts[max(0,i-1)]).normalize(); nx.addScaledVector(T,-nx.dot(T)); if(nx.lengthSq()<1e-6) nx.set(0,1,.2).addScaledVector(T,-T.y); nx.normalize(); B.crossVectors(T,nx); for(let j=0;j<RD;j++){ const a=j/RD*2*PI, r=rad*(1+.10*cos(3*(a-i/N*26*PI))), x=cos(a),y=sin(a), k=i*RD+j; na.setXYZ(k,nx.x*x+B.x*y,nx.y*x+B.y*y,nx.z*x+B.z*y); pa.setXYZ(k,this.pts[i].x+na.getX(k)*r,max(.004,this.pts[i].y+na.getY(k)*r),this.pts[i].z+na.getZ(k)*r); } } pa.needsUpdate=na.needsUpdate=true;
           for(const e of [0,1]){ const p=this.pts[e?N:0], q=this.pts[e?N-1:1], d=p.clone().sub(q).normalize(); knot[e].position.copy(p); knot[e].quaternion.setFromUnitVectors(V(0,-1,0),d); } } };
-      return {R,m,knot}; },
+      return {R,m,knot,fx:tugFx(S)}; },
   props(t,H,K,P){ const R=P.R, m=H.mouth(0,.026,.322), dy=H.dog?.yaw||0, sd=V(cos(dy),0,-sin(dy)), fw=V(sin(dy),0,cos(dy)), G=.010, low=(p,y=G)=>{ p.y=max(G,y); return p; };
     /* 叼著走：短的一頭垂在嘴邊，長的一頭拖在旁邊（離腳一段距離） */
     const carry=()=>{ const o=m.clone(), side=1, w=.012*sin(t*8); return [o.clone().addScaledVector(sd,-.075*side).add(V(0,-.115,0)).addScaledVector(fw,.012+w),o.clone().addScaledVector(sd,-.058*side).add(V(0,-.050,0)).addScaledVector(fw,.012),o.clone().addScaledVector(sd,-.022).add(V(0,-.002,0)),o.clone().addScaledVector(sd,.022).add(V(0,-.002,0)),o.clone().addScaledVector(sd,.082).add(V(0,-.055,0)).addScaledVector(fw,-.012),low(o.clone().addScaledVector(sd,.128).addScaledVector(fw,-.095),.055),low(o.clone().addScaledVector(sd,.140).addScaledVector(fw,-.18)),low(o.clone().addScaledVector(sd,.140).addScaledVector(fw,-.26)),low(o.clone().addScaledVector(sd,.136+w).addScaledVector(fw,-.34))].map(p=>{ const x=p.x-1.38, z=p.z-3.22, r=hypot(x,z); if(p.y<.09&&r<.135){ p.x=1.38+x/r*.135; p.z=3.22+z/r*.135; } return p; }); };   // 繩子繞過水盆
@@ -144,6 +155,6 @@ const tugAct={ seconds:49.6, hop:(k,t)=>.045*(bump(38.7,.36,t)+bump(39.15,.36,t)
       const side=V(q.x-.015,.186,q.z+.098), loose=[V(q.x-.075,.120,q.z+.118),V(q.x-.125,.045,q.z+.125),V(q.x-.190,G,q.z+.130)], held=[ar,al,al.clone().add(V(-.075,-.055,.004))];
       return [a.clone().addScaledVector(sd,-.045).add(V(0,-.030,0)),a.clone().addScaledVector(sd,-.014),a.clone().lerp(ml,.5).add(V(0,-slack+sh,sh)),ml,mr,side.lerp(mr.clone().lerp(ar,.45).add(V(0,-.004,.012)),av*.6),...loose.map((p,i)=>p.lerp(held[i],av))]; };
     let C; if(t<3.5) C=carry(); else if(t<4.2) C=mix(carry(),lie(),E(3.5,4.1,t)); else if(t<6.9) C=lie(); else if(t<8.4) C=mix(lie(),taut(),E(7.0,8.3,t)); else if(t<28.3) C=taut(); else if(t<29.2) C=mix(P.last||taut(),carry(),E(28.3,29.0,t)); else if(t<42.55) C=carry(); else { P.fall||(P.fall=carry().map(p=>low(p.clone().add(V(0,0,.05)),G)).map(p=>(p.y=G,p))); C=mix(P.fall,carry(),1-E(42.55,42.95,t)+E(44.5,44.75,t)); } if(t>27.9&&t<28.3) P.last=C.map(p=>p.clone());
-    R.set(C); const s=K.pop(t,-1,99); for(const o of [P.m,...P.knot]) o.visible=s>.02; for(const k of P.knot) k.scale.setScalar(max(1e-3,s)); } };
+    R.set(C); P.fx(t,H,t>19&&t<28.4?R.at(.22):V()); const s=K.pop(t,-1,99); for(const o of [P.m,...P.knot]) o.visible=s>.02; for(const k of P.knot) k.scale.setScalar(max(1e-3,s)); } };
 const clapA=(i,t)=>{ const H=FH(), w=.016+.040*(.5+.5*cos(t*11.6+.8)); return H.front('a',i*w/.448,.46,.24); };
 export const PLAY_A={dogFetch:fetchAct,dogSnack:snackAct,dogTug:tugAct};
