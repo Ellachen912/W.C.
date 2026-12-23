@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController, makeProudPose } from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
@@ -140,12 +140,13 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   mouths.blow.geometry.computeBoundingBox();
   const lipCenter=mouths.blow.geometry.boundingBox.getCenter(new THREE.Vector3());
   OUT.blowPoint=()=>mouths.blow.localToWorld(lipCenter.clone());
-  OUT.react=expressions.react;
+  const startleFace=makeStartleFace({face,eyes,brows:normalBrows,lashes:normalLashes,mouths,hide:()=>[...smileEyes,...calmEyes],show:()=>[...eyes,...normalBrows,...normalLashes],restore:()=>setExpr(expr)});
+  OUT.react=expressions.react; OUT.startleFace=startleFace;
   OUT.setHeadwear=style=>{
     if(!newYear)return;
     newYearBand.visible=style==='band';newYearClip.visible=style!=='band';
   };
-  OUT.anim=(dt,st)=>{ T+=dt; newYearBand?.userData.animate?.(T,st.walk); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph):0;
+  OUT.anim=(dt,st)=>{ T+=dt; startleFace(0); newYearBand?.userData.animate?.(T,st.walk); const walk=st.walk, wave=st.wave, sw=walk?Math.sin(st.ph):0;
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?Math.abs(Math.cos(st.ph))*.02:Math.sin(T*2)*.004; body.rotation.z=walk?Math.sin(st.ph)*.03:0;
     dress.rotation.y=walk?Math.sin(st.ph)*.06:0;
