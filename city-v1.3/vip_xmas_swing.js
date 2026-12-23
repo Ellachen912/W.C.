@@ -56,7 +56,8 @@ function iceTexture(){
  texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
 }
 // 只在聖誕活動中建立，每人三片遠處小雪花與一片接住的冰晶。
-export function swingSnow(actor,palm,pose,t,avery){
+export function swingSnow(actor,palm,pose,t,avery,side){
+ const outer=side>0?-1:side<0?1:avery?1:-1;   // 兩人左右會換，雪花都落在自己的外側（side：對方在自己的左手邊 1、右手邊 -1）
  let group=actor.userData.xmasSwingSnow;
  if(!pose||pose.plain||t<23||t>37){if(group)group.visible=false;return;}
  if(!group){group=new T.Group();group.name='xmasSwingSnow';group.userData.noMerge=true;actor.add(group);actor.userData.xmasSwingSnow=group;
@@ -69,14 +70,14 @@ export function swingSnow(actor,palm,pose,t,avery){
   if(i===0){
    const u=clamp((t-(pose.catchAt-3.4))/3.4),after=t-pose.catchAt;
    // 落點每格取真正手掌；接住後只停留在掌心，直到融化。
-   const lp=actor.worldToLocal(wp.clone()).x, pos=wp.clone().add(new T.Vector3(Math.sign(lp)*(avery?.10:.15)*ease(0,.24,1-u),0,0).applyQuaternion(yaw)).add(new T.Vector3(.035*Math.sin(Math.PI*u),.027,.025*Math.sin(Math.PI*2*u))).add(new T.Vector3(0,0,.20*(1-u)*(1-u)).applyQuaternion(yaw));
+   const lp=actor.worldToLocal(wp.clone()).x, pos=wp.clone().add(new T.Vector3(Math.sign(lp)*(Math.sign(lp)===outer?.15:.10)*ease(0,.24,1-u),0,0).applyQuaternion(yaw)).add(new T.Vector3(.035*Math.sin(Math.PI*u),.027,.025*Math.sin(Math.PI*2*u))).add(new T.Vector3(0,0,.20*(1-u)*(1-u)).applyQuaternion(yaw));
    pos.y=(origin.y+.88)*(1-u)+(wp.y+.027)*u;
    s.position.copy(actor.worldToLocal(pos));show=ease(pose.catchAt-3.4,pose.catchAt-3,t)*(1-ease(pose.catchAt+1.1,pose.catchAt+2.3,t));
    size=.093*(1-.65*ease(pose.catchAt+.9,pose.catchAt+2.3,t));
    s.material.rotation=(1-u)*1.7+after*.10;
   }else{
    const start=23+(avery?.37:0)+(i-1)*.61, q=clamp((t-start)/5.2);
-   const pos=new T.Vector3((avery?1:-1)*[0,.34,.245,.40][i]+.025*Math.sin(q*6+i),0,.12+i*.045).applyQuaternion(yaw).add(origin);
+   const pos=new T.Vector3(outer*[0,.34,.245,.40][i]+.025*Math.sin(q*6+i),0,.12+i*.045).applyQuaternion(yaw).add(origin);
    pos.y=origin.y+.78-.56*q;
    s.position.copy(actor.worldToLocal(pos));show=ease(start,start+.6,t)*(1-ease(start+4.4,start+5.2,t));size=.05+i*.009;s.material.rotation=q*2.3+i;
   }

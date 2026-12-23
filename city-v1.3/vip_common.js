@@ -749,7 +749,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       }
     }
     if(avery&&(swing?.plain||out.obj.userData.swingFly))swingButterfly(out.obj,rigs[st.swingSide>0?0:1].palm,swing?.plain?st.xmasSwing:null,st.swingSide>0?1:-1);
-    if(swing||out.obj.userData.xmasSwingSnow)swingSnow(out.obj,rigs[1].palm,swing,st.xmasSwing,avery);
+    if(swing||out.obj.userData.xmasSwingSnow)swingSnow(out.obj,rigs[1].palm,swing,st.xmasSwing,avery,st.swingSide);
   };
 }
 
