@@ -35,6 +35,7 @@ const ACTS={
   quiet:{label:'一般聊天',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:false},
   sharedLaugh:{label:'聊天大笑',kind:'互動',who:'雙人',...two('chat','chat',CHAT_SECONDS,[.225,0],[-.225,0]),funny:true},
   exclaim:{label:'驚嘆',kind:'互動',who:'雙人展示',...two('exclaim','exclaim',2.6)},
+  joystar:{label:'超開心（拍手＋星星）',kind:'互動',who:'雙人展示',...two('joystar','joystar',3.2)},
   idea:{label:'靈光乍現',kind:'互動',who:'雙人展示',...two('idea','idea',3.2)},
   proudJoy:{label:'得意星光',kind:'互動',who:'雙人展示',...two('proudJoy','proudJoy',3)},
   feedBird:   {label:'餵鳥',kind:'一般',who:'Avery 單人',...two(null,'feedBird',FEED_SECONDS)},
@@ -157,7 +158,7 @@ function frame(){
     const x=cur.m.at[0];
     ctl.target.set(x,.31,0);cam.position.set(x-.76,.68,1.3);ctl.update();return;
   }
-  if(key==='idea'||key==='exclaim'){ctl.target.set(0,.34,0);cam.position.set(0,.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
+  if(key==='idea'||key==='exclaim'||key==='joystar'){ctl.target.set(0,.34,0);cam.position.set(0,.39,Math.max(1.36,1.63/cam.aspect));ctl.update();return;}
   if(key==='bubbleDuo'){
     ctl.target.set(-.14,.31,.16);cam.position.set(-.14,.75,.16+Math.max(1.84,2.24/cam.aspect));ctl.update();return;
   }
