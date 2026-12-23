@@ -1,5 +1,5 @@
 import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=x1';
-import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
+import { sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
@@ -30,10 +30,11 @@ const courtyardGroups=lv=>{
   }
   if(christmas){
     const offset=sleighDepthOffset(lv);
-    groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:deerSites.map((deer,i)=>{   // 12-22 家長：40 秒版，加餵紅蘿蔔（vip_xmas_yard.js）
-      const z=deer.z+offset, pet=[deer.x+deer.reachX,z+deer.reachZ];
-      return {at:pet,act:'xDeer',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[44.5,44.5],deer:i};
-    }),fixed:true,sync:true,byRole:true,sec:[44.5,44.5],stage:[0,offset]};
+    /* 12-23 家長：兩個人一起摸紅鼻子那隻，面對面站著（站位、動作在 vip_xmas_yard.js）。市長從前面繞到麋鹿另一側，Avery 直接走到右邊 */
+    groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:[
+      {at:[-1.372,3.272+offset],act:'xDeer',face:[-.3,3.255+offset],go:[[.34,3.10],[-.10,3.47+offset],[-1.30,3.47+offset]],sec:[41,41]},
+      {at:[-.872,3.250+offset],act:'xDeer',face:[-1.9,3.250+offset],go:[[.34,3.10],[-.24,3.02+offset],[-.62,3.10+offset]],sec:[41,41]}],
+      fixed:true,sync:true,byRole:true,sec:[41,41],stage:[0,offset]};
   }
   if(festival==='cny'&&lv>=3){
     /* 12-17 春節：舞獅看拜年。路線、站位、座標照新春場景 spring/mayor.js 的 lion 演出（march 市長走去打鼓、watch Avery 走去看）；打鼓、獅子、拍手由 spring/mayor.js 的 __wcAfterWalkers 擺。 */

@@ -14,11 +14,8 @@ const twinkle=()=>tex('tw',64,64,g=>{ g.translate(32,32); const p=r=>{ g.beginPa
 /* 大彩虹：分 18 張，從左邊一路畫到右邊 */
 const ARC=18, arc=n=>tex('arc'+n,512,280,g=>{ g.translate(256,262); const end=PI+PI*(n+1)/ARC, L=[['#fff6e2',226,62],['#ff7f88',222,13],['#ffae57',209,13],['#ffe262',196,13],['#86d595',183,13],['#79bdf3',170,13]]; g.lineCap='butt'; for(const [c,r,w] of L){ g.strokeStyle=c; g.lineWidth=c==='#fff6e2'?82:w+1; g.beginPath(); g.arc(0,0,c==='#fff6e2'?196:r,PI,end); g.stroke(); } });
 const cloud=()=>tex('cloud',192,128,g=>{ const P=[[58,78,32],[96,58,40],[136,78,32],[96,84,34]]; for(const [x,y,r] of P) dot(g,x,y,r+7,'#8cc4ea'); for(const [x,y,r] of P) dot(g,x,y,r,'#ffffff'); });
-/* 咦？（12-23 07:56 家長：原本的樣子太普通、不要淡入淡出，要像驚嘆號那樣「忽然」蹦出來一個）
-   胖胖的彎鉤，頭粗尾細，下面的點是一顆小星星；和驚嘆號、星光同一組黃＋橘邊，但柔和一點 */
-const askT=()=>tex('askT',256,320,g=>{ g.translate(128,0); const P=[], C=[128-128,100], N=44; for(let k=0;k<=N;k++){ const v=k/N; let x,y; if(v<.70){ const a=-PI*1.06+v/.70*PI*1.44; x=62*Math.cos(a); y=102+58*Math.sin(a); } else { const w=(v-.70)/.30, x0=62*Math.cos(PI*.38), y0=102+58*Math.sin(PI*.38); x=(1-w)*(1-w)*x0+2*w*(1-w)*-2+w*w*-2; y=(1-w)*(1-w)*y0+2*w*(1-w)*176+w*w*206; } P.push([x,y,(23+9*Math.sin(PI*Math.min(1,v/.75)))*(v<.70?1:1-.38*(v-.70)/.30)]); }
-  const blob=(d,c)=>{ for(const [x,y,r] of P) dot(g,x,y,r+d,c); }, st=(d,c)=>{ g.save(); g.translate(0,266); g.beginPath(); for(let i=0;i<10;i++){ const a=i*PI/5+.12, q=i%2?15:29; g.lineTo(q*Math.sin(a),-q*Math.cos(a)); } g.closePath(); g.lineJoin='round'; g.fillStyle=g.strokeStyle=c; g.lineWidth=14+2*d; g.stroke(); g.fill(); g.restore(); };
-  for(const [d,c] of [[13,'#fff6e2'],[7,'#d98436']]){ blob(d,c); st(d,c); } blob(-2,'#f8d468'); st(-2,'#f8d468'); stroke(g,9,'#fff0b8',()=>g.arc(0,102,64,PI*1.10,PI*1.42)); });
+/* 咦？（12-23 08:07 家長從平面圖選第 11 個「方方的」）：一大一小兩個，直角轉彎、點也是方的，黃＋橘邊，和驚嘆號同一組線條 */
+const askT=()=>tex('askT',256,360,g=>{ g.translate(128,196); g.scale(1.55,1.55); const p=new Path2D('M-60 -108 L56 -108 L56 -6 L17 -6 L17 42 L-17 42 L-17 -36 L22 -36 L22 -76 L-26 -76 L-26 -62 L-60 -62Z M-17 63 L17 63 L13.6 97 L-13.6 97Z'); g.lineJoin='round'; g.lineWidth=20; g.strokeStyle='#ec8233'; g.stroke(p); g.lineWidth=3; g.strokeStyle=g.fillStyle='#fbd64f'; g.stroke(p); g.fill(p); });
 /* 拉炮筒：尖尾巴在下、開口在上 */
 const popper=()=>tex('popper',160,224,g=>{ g.translate(80,0); const body=k=>{ g.beginPath(); g.moveTo(-50-k,40-k); g.lineTo(50+k,40-k); g.lineTo(11+k,190+k); g.lineTo(-11-k,190+k); g.closePath(); }; g.lineJoin='round'; g.fillStyle=g.strokeStyle='#c8691a'; g.lineWidth=8; body(4); g.fill(); g.stroke(); g.save(); body(0); g.clip(); g.fillStyle='#ffcf4d'; g.fillRect(-80,30,160,180); g.fillStyle='#ff7fa3'; for(let i=0;i<4;i++){ g.beginPath(); g.moveTo(-80,72+i*44); g.lineTo(80,40+i*44); g.lineTo(80,58+i*44); g.lineTo(-80,90+i*44); g.fill(); } g.restore(); g.fillStyle='#c8691a'; g.beginPath(); g.ellipse(0,40,56,15,0,0,TAU); g.fill(); g.fillStyle='#fff0c2'; g.beginPath(); g.ellipse(0,39,46,9,0,0,TAU); g.fill(); stroke(g,6,'#c8691a',()=>{ g.moveTo(0,196); g.quadraticCurveTo(14,206,2,218); }); });
 const flash=()=>tex('flash',128,128,g=>{ g.translate(64,112); for(const [a,l] of [[-.85,52],[-.42,78],[0,94],[.42,78],[.85,52]]){ g.save(); g.rotate(a); stroke(g,15,'#f07a1c',()=>{ g.moveTo(0,-26); g.lineTo(0,-l); }); stroke(g,7,'#ffe95e',()=>{ g.moveTo(0,-26); g.lineTo(0,-l); }); g.restore(); } });
@@ -46,9 +43,9 @@ export function symbolFx(head,avery){
       if(u>.18) sp(arc(k),0,y+h/2,-.16,w,h,0,out*.97);
       const c0=back(u/.30), c1=back((u-.95)/.30); if(c0>0) sp(cloud(),-.433,y+.028,-.12,.24*c0,.16*c0,0,out); if(u>.95) sp(cloud(),.433,y+.028+.012*Math.sin(u*4),-.12,.24*c1,.16*c1,0,out);
       for(let i=0;i<4;i++){ const a=PI*(.86-.24*i), v=u-(1.15+i*.22); if(v>0&&v<.8) sp(twinkle(),.53*Math.cos(a),y+.03+.53*Math.sin(a),-.10,.085*Math.sin(PI*v/.8),undefined,v*1.4,out); } },
-    ask(u,L){ /* 忽然蹦出來（.1 秒就到最大）→ 抖一下 → 停住 → 一下子縮掉。全程不透明，不淡入淡出 */
-      const k=u<.10?1.28*(u/.10):u<.20?1.28-.36*(u-.10)/.10:u<.30?.92+.08*(u-.20)/.10:u>L-.10?Math.max(0,(L-u)/.10):1, sh=.16*Math.sin(u*38)*Math.exp(-u*5.5), tilt=-side*.20+sh, h=.40*k, x=side*.19, y=.275;
-      sp(askT(),x-Math.sin(tilt)*h*.5,y+Math.cos(tilt)*h*.5,.10,h*.8,h,tilt); },
+    ask(u,L){ /* 忽然蹦出來（.1 秒就到最大）→ 抖一下 → 停住 → 一下子縮掉。全程不透明，不淡入淡出。大的先、小的慢 .09 秒 */
+      for(const [t0,x0,y0,h0,a0] of [[0,.15,.255,.40,-.12],[.09,.385,.235,.235,-.34]]){ const v=u-t0, e=L-t0*.6-u; if(v<=0||e<=0) continue; const k=v<.10?1.28*(v/.10):v<.20?1.28-.36*(v-.10)/.10:v<.30?.92+.08*(v-.20)/.10:e<.10?e/.10:1, tilt=side*a0+.15*Math.sin(v*38)*Math.exp(-v*5.5), h=h0*k;
+        sp(askT(),side*x0-Math.sin(tilt)*h*.5,y0+Math.cos(tilt)*h*.5,.10,h*256/360,h,tilt); } },
     cheer(u,L){ const BANG=.42, out=cl((L-u)*3.2), v=u-BANG;
       for(const s of [-1,1]){ const pop=back(u/.24), pull=u<BANG?.022*sm((u-.2)/.2)+.010*Math.sin(u*46)*sm((u-.2)/.1):-.05*Math.exp(-v*9), gone=cl((1.75-u)*5), tilt=-s*.52, bx=s*.335, by=.25; const w=.125*pop*(u<BANG?1-.10*sm((u-.2)/.2):1+.14*Math.exp(-v*12));
         sp(popper(),bx-s*pull*.5,by-pull,.11,w,.175*pop,tilt,gone); if(v>0&&v<.22) sp(flash(),bx+s*.092,by+.150,.13,.20*(.6+.4*v/.22),undefined,tilt,1-v/.22); }
