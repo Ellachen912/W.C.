@@ -73,6 +73,8 @@ function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) retur
   const rig=ctl.rig(); H.rig=rig; H.head=(x=0,y=0,z=0)=>H.toS(rig.head,x,y,z); H.body=(x=0,y=0,z=0)=>H.toS(rig.body,x,y,z); H.mouth=(x=0,y=.02,z=.335)=>H.head(x,y,z);
   /* 前腳掌的位置（0＝牠的左前腳、1＝右前腳） */ const pawAt=[rig.FL,rig.FR].map(l=>{ if(!l?.geometry) return V(0,-.3,0); const p=l.geometry.attributes.position, c=V(); let lo=1e9,n=0; for(let i=0;i<p.count;i++) lo=min(lo,p.getY(i)); for(let i=0;i<p.count;i++) if(p.getY(i)<lo+.07){ c.add(V(p.getX(i),p.getY(i),p.getZ(i))); n++; } return c.divideScalar(n||1); }); H.paw=(i,x=0,y=0,z=0)=>H.toS(i?rig.FR:rig.FL,pawAt[i].x+x,pawAt[i].y+y,pawAt[i].z+z);
   H.dk=rig.model.parent.scale.x; H.PP=PP; H.K=K;
+  /* 現在的鏡頭在哪裡（躲貓貓要躲在鏡頭看不到的那一面） */ { const e=new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0,0,0,0],3)),new THREE.MeshBasicMaterial()); e.frustumCulled=false; e.castShadow=false; e.onBeforeRender=(g,sc,c)=>{ if(c.isPerspectiveCamera||c.isOrthographicCamera) H.cam=c; }; S.add(e); H.eye=()=>{ const f=globalThis.__dogCam; if(f) return S.worldToLocal(f.clone()); return H.cam?S.worldToLocal(H.cam.getWorldPosition(V())):null; }; }
+  H.bend=(o,pts)=>{ o.curve=pts; CV.delete(o); return curveOf(o).L; };
   H.props=def.build?def.build(S,H,K)||{}:{}; keepAll(S); ctl.take(); return show; }
 function close(){ if(!show) return; const H=show; show=null; H.def.end?.(H,K); H.S.removeFromParent(); H.S.traverse(o=>{ if(o.isMesh&&o.geometry!==ballGeo) o.geometry.dispose(); }); const q=where(H.def.dog.move,1e4), [a,b]=atOf(H.def); q.x+=a; q.z+=b; H.ctl.give(H.done?q:null); }
 export const dogShow=()=>show; globalThis.__dogShow=()=>show;
@@ -110,7 +112,7 @@ export function installDogPlay(out,ctx){
     if(!act) return base(dt,DOG_PLAY_ACTS.has(st.act)?{...st,act:'look'}:st);
     const mate=PP[avery?'m':'a'], H=show, d=H.def, S=H.S; A.el=avery&&mate?.on===act?mate.el:min(full(d),A.el+dt); const wp=warp(d,A.el), t=min(d.seconds,wp.t); H.rate=wp.rate; H.t=t; H.dt=dt; if(t>=d.seconds-.05) H.done=true;
     if(!avery) poseDog(H,t);
-    const face=pick(d.face[k],t)||'normal', q=pace(where(d.move[k],t),H.rate), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, sqw=win(d.squat?.[k],t), going=q.v>.012&&fwdK>.5&&sqw<.25&&!d.tiptoe?.(k,t);
+    const face=pick(d.face[k],t)||'normal', q=pace(where(d.move[k],t),H.rate); d.place?.(k,t,q,H,dt); const fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, sqw=win(d.squat?.[k],t), going=q.v>.012&&fwdK>.5&&sqw<.25&&!d.tiptoe?.(k,t);
     const jog=going?d.jog?.(k,t)||0:0;   // 小跑步（12-23 12:24 家長：跑去躲、跳出來都用小跑步，不要踮腳）
     base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,jog,strideLength:jog?.38:undefined,ph:jog?q.len/s/.38*2*PI:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     const o=out.obj, jump=d.hop?d.hop(k,t):0;
@@ -120,7 +122,7 @@ export function installDogPlay(out,ctx){
     const L=pick(d.look[k],t), want=L==='mate'?H.front(avery?'m':'a',0,avery?.60:.62,.05):L==='dog'?H.head(0,.12,.12):typeof L==='function'?L(t):L?V(...L):null;
     const [ty,tp]=lookTarget(want&&S.localToWorld(want),1.15); { const g=1-Math.exp(-dt*11); HS.ty+=(ty-HS.ty)*g; HS.tp+=(tp-HS.tp)*g; } spring('y','vy',HS.ty,6.4,dt); spring('p','vp',HS.tp,6.6,dt); A.tw=.28*HS.y;
     /* 身體：真的蹲、一點點前傾；手搆東西時重心移過去（腳不動） */
-    const sq=sqw, lean=clamp(win(d.lean?.[k],t)+(A.le||0),-(d.leanBack||.14),max(d.leanMax||.30,A.le||0)), roll=clamp(win(d.tilt?.[k],t),-.10,.10), twist=win(d.twist?.[k],t)+A.tw; A.sq=sq;
+    const sq=sqw, lean=clamp(win(d.lean?.[k],t)+(A.le||0),-(d.leanBack||.14),max(d.leanMax||.30,A.le||0)), roll=clamp(win(d.tilt?.[k],t),-(d.tiltMax||.10),d.tiltMax||.10), twist=win(d.twist?.[k],t)+A.tw; A.sq=sq;
     { const g=1-Math.exp(-dt*7), lim=.020+.055*sq+(A.tch?.030:0), keep=Math.exp(-dt*2.2); for(const j of [0,1]) A.sh[j]+=(clamp(A.sh[j]*keep+A.need[j],-lim,lim)-A.sh[j])*g; A.le=(A.le||0)+(clamp((A.ov||0)*3.2,0,d.assist?.[k]??.12)-(A.le||0))*(1-Math.exp(-dt*3)); }
     if(!going){ const drop=DEEP*sq, breath=.012*sin(t*1.9+(avery?1:0))*(1-sq), step=ease(.006,.045,q.v), ph=q.len/s/.17, dl=q.v>1e-4?[(q.vx*cos(q.yaw)-q.vz*sin(q.yaw))/q.v,(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v]:[0,0], tip=d.tiptoe?.(k,t)||0;
       /* 往後拉時：身體往後、屁股坐低，兩隻腳一前一後撐住 */

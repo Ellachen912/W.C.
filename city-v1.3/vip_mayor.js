@@ -148,7 +148,7 @@ const originalMouth=(()=>{const arc=Math.PI*.6;
     const pts=Array.from({length:17},(_,i)=>{ const u=(i/16-.5)*arc, d=new THREE.Vector3(.046*Math.sin(u),-.046*Math.cos(u),0).applyQuaternion(q).add(c).normalize(); return P(Math.atan2(d.x,d.z),Math.asin(d.y),HR*1.001); });
     const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.0055,8,false),mLip), g=wrap(m,0); face.add(g); return g; }
   const m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
-const {mouths,smileEyes,calmEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
+const {mouths,smileEyes,calmEyes,squeezeEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
 
 // Smooth continuous sculpted hair shell, including fringe and sideburns.
 const HRH=HR*1.05;
@@ -284,15 +284,15 @@ const shades=new THREE.Group(); face.add(shades);
   const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,lipPitch,HR*1.005));
   const pressed=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPoints),12,.0038,8,false),new THREE.MeshBasicMaterial({color:0x56362c}));
   pressed.name='Mayor baseball lips'; pressed.visible=false; face.add(pressed);
-  const live=[pressed,...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
+  const live=[pressed,...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=e==='用力閉眼'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
   const expressions=expressionController(setExpr);
   const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows); let proudWeight=0;
   let T=0, blinkT=2;
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
-  const startleFace=makeStartleFace({face,eyes:eyeVariants.map(v=>v.eye),brows:normalBrows,mouths,hide:()=>[...smileEyes,...calmEyes,...eyeVariants.map(v=>v.lid)],show:()=>[...eyeVariants.map(v=>v.eye),...normalBrows],restore:()=>setExpr(expr)});
+  const startleFace=makeStartleFace({face,eyes:eyeVariants.map(v=>v.eye),brows:normalBrows,mouths,hide:()=>[...smileEyes,...calmEyes,...squeezeEyes,...eyeVariants.map(v=>v.lid)],show:()=>[...eyeVariants.map(v=>v.eye),...normalBrows],restore:()=>setExpr(expr)});
   OUT.react=expressions.react; OUT.startleFace=startleFace;
   OUT.setJupiterStyle=setJupiterStyle;
   OUT.jupiter={jup,orbit:classicOrbit,at:jupAt,angle:()=>jupA,time:()=>T};   // 12-18 木星旅行（vip_pair.js）要用：原本的木星、光尾、軌道位置（只讀，不改原本的繞圈）
@@ -306,7 +306,7 @@ const shades=new THREE.Group(); face.add(shades);
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
-    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'; for(const {eye,lid,gaze} of eyeVariants){
+    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||expr==='用力閉眼'; for(const {eye,lid,gaze} of eyeVariants){
       const down=Math.max(st.planetGaze||0,proudWeight);
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
       eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); };
@@ -331,7 +331,7 @@ const shades=new THREE.Group(); face.add(shades);
     if(focus<.5)return;
     pressed.visible=true;
     for(const m of smileEyes)m.visible=false;
-    for(const m of calmEyes)m.visible=false;
+    for(const m of [...calmEyes,...squeezeEyes])m.visible=false;
     for(const m of Object.values(mouths))m.visible=false;
     for(const {eye} of eyeVariants)eye.visible=!blink;
   }
