@@ -604,11 +604,11 @@ export function installV6(out,ctx){
       base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
     if(act==='batSwing'){ base(dt,{...st,act:undefined,face:faceAt(BAT_FACES,el)}); pose(act,el); playFx(out,BAT_FX,el); return; }
     const social=el-(avery?.22:0);
-    const happy=act==='hula'&&[[5.2,7.7],[13.3,15.4],[24.8,27],[34.1,37.4]].some(([a,b])=>social>=a&&social<b);
+    const happy=act==='hula'&&[[5.2,7.7],[13.3,15.4],[20.9,27],[34.1,37.4]].some(([a,b])=>social>=a&&social<b);
     const smiling=act==='hula'&&[[2,5.2],[8.9,12],[16,19],[28.3,31.8]].some(([a,b])=>social>=a&&social<b);
     base(dt,act==='hula'?{...st,face:happy?(social>34.1?'laugh':'singOpen'):smiling?'smile':'normal'}:st);
     pose(act,el);
-    if(act==='hula')for(const [at,k,len] of [[5.6,'sun',2.6],[13.7,'flower',1.22],[25.1,'star',1.9],[33.9,'flower',1.22],[35.4,'flower',1.22]]){   // 12-22 家長：結尾小花多一點；12-23 家長同意：小太陽、星光
+    if(act==='hula')for(const [at,k,len] of [[5.6,'sun',2.6],[13.7,'flower',1.22],[21.2,'rainbow',3],[25.1,'star',1.9],[33.9,'flower',1.22],[35.4,'flower',1.22]]){   // 12-22 家長：結尾小花多一點；12-23 家長同意：小太陽、星光；12-24 小花後面加彩虹再接星光
       if(social>=at&&social<at+len)out.reaction(k,social-at,k==='flower'?3:false);
     }
   };
