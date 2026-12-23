@@ -78,9 +78,12 @@ function obsDome(x,y,z,r,h,ry=0,door=true,parent){ const g=grp(x,y,z,ry,parent);
   for(const a of [-.9,.9,Math.PI-.6,Math.PI+.6]){ const w=rbox(.22,.26,.05,'#a8dcf0',Math.sin(a)*(r-.01),.12+h*.42,Math.cos(a)*(r-.01),.02,g); w.material=glassMat; w.rotation.y=a; const f=rbox(.3,.05,.08,LAV,Math.sin(a)*(r+.01),.12+h*.42-.04,Math.cos(a)*(r+.01),.01,g); f.rotation.y=a; const hd=rbox(.28,.035,.06,LAV,Math.sin(a)*(r+.005),.12+h*.42+.26,Math.cos(a)*(r+.005),.01,g); hd.rotation.y=a; }
   return {g,dg,tg};
 }
-/* 12-22 家長：上方的天文望遠鏡整個轉起來 → 圓頂、開縫、望遠鏡、金球一起水平轉 360 度（約 24 秒一圈），下面的圓牆和門不動。
+/* 12-23 家長：圓頂不要一直轉，點天文台才轉，每點一次轉 45 度（圓頂、開縫、望遠鏡、金球一起；下面的圓牆和門不動）。
+   慢慢開始、慢慢停；連點會累加，不會漏掉。角度記在這裡，升級重蓋後停在原本的方向。
    先用 bakeLot 把圓頂裡的零件合併，轉動時不多吃效能。會動的零件不投影子，所以另外放一個看不見的固定半球投影子（圓的，轉了影子也一樣）。 */
-function spinDome({g,dg},r){ bakeLot(dg); dg.name='天文台圓頂'; anims.push(t=>{ dg.rotation.y=(t*Math.PI*2/24)%(Math.PI*2); });
+const DT={a:0,v:0,to:0};
+function spinDome({g,dg},r){ bakeLot(dg); dg.name='天文台圓頂'; dg.rotation.y=DT.a;
+  anims.push((t,dt)=>{ const d=DT.to-DT.a; if(Math.abs(d)<1e-3&&Math.abs(DT.v)<1e-3){ DT.a=DT.to; DT.v=0; } else { const h=Math.min(.05,Math.max(0,dt||.016)); DT.v+=(d*14-DT.v*7.5)*h; DT.a+=DT.v*h; } dg.rotation.y=DT.a; });
   const sh=new THREE.Mesh(new THREE.SphereGeometry(r*.97,24,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false})); sh.position.y=dg.position.y; sh.castShadow=true; sh.userData.noBake=1; g.add(sh); }
 /* 小屋：Lv1 精緻小木屋（瓦片屋頂、圓窗、小門廊、百葉窗、轉角石、門燈）→ Lv2 高科技研究小屋（二樓玻璃帶、金屬板、屋頂小圓頂、碟形天線、太陽能板、紫色燈條）→ Lv3 研究塔（再加一層、大一點的圓頂、更高的天線） */
 const METAL='#80918c', TRIM='#e5d7ba';
@@ -217,7 +220,7 @@ function lampV(x,z){ cyl(.03,.045,1.0,'#5b5577',x,.09,z,10); sphere(.09,'#fff3c4
 function benchOn(x,z,ry){ const g=grp(x,.09,z); const prev=ROOT; g.rotation.y=ry; rbox(.6,.05,.2,'#c98d55',0,.16,0,.02,g); rbox(.6,.16,.04,'#c98d55',0,.22,-.09,.02,g); rbox(.05,.16,.16,'#6d6a7d',-.24,0,0,.01,g); rbox(.05,.16,.16,'#6d6a7d',.24,0,0,.01,g); }
 
 /* 八大行星模型（Lv3）：中間發光的太陽，八顆行星照順序排在細軌道上；點天文台時繞著太陽轉一陣子，再慢慢停下來 */
-let kickAt=-1e9; export function astroTap(){ kickAt=performance.now()/1000; }
+export function astroTap(){ DT.to+=Math.PI/4; }   // 點天文台：圓頂轉 45 度
 const PLANETS=[['水星','#b5a8a0',.045],['金星','#e8c98a',.06],['地球','#4f9ad8',.065],['火星','#d9704a',.055],['木星',null,.13],['土星','#e6cf94',.105],['天王星','#9fdde6',.08],['海王星','#5a7fe0',.078]];
 function orrery(x,z){ const g=grp(x,0,z);
   cyl(1.02,1.08,.16,'#d6cfc4',0,.09,0,48,g); cyl(1.0,1.0,.04,'#ece7de',0,.25,0,48,g); cyl(.16,.22,.45,WALLM,0,.29,0,20,g); cyl(.24,.24,.06,LAV,0,.74,0,20,g);   // 圓台座、中柱（家長 11-18：底盤不要紫色）
@@ -230,7 +233,7 @@ function orrery(x,z){ const g=grp(x,0,z);
     const pm=c?mat(c,{roughness:.6}):new THREE.MeshStandardMaterial({map:jupiterTex,roughness:.7}); const pl=add(new THREE.Mesh(new THREE.SphereGeometry(r,20,14),pm),a); pl.position.set(R,0,0);
     if(n==='土星'){ const rg=add(new THREE.Mesh(new THREE.RingGeometry(r*1.35,r*2.0,32),mat('#d9c08a',{side:THREE.DoubleSide})),a); rg.position.set(R,0,0); rg.rotation.x=-Math.PI/2+.4; }
     arms.push([a,1/Math.pow(R,1.5)]); });
-  let ang=0; anims.push((t,dt)=>{   // 12-05 家長：八大行星一直轉，不用點（astroTap 留著但沒用了）
+  let ang=0; anims.push((t,dt)=>{   // 12-05 家長：八大行星一直轉，不用點
     const d=(dt||.016)*.9; for(const [a,w] of arms) a.rotation.y+=d*w; sun.rotation.y+=d; });
   return g; }
 
