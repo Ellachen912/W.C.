@@ -1,4 +1,4 @@
-import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=xm1223';
+import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=sw1223';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
@@ -328,7 +328,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const time=Math.min(elapsed,duration);
     const proud=active&&action==='proudJoy';
     const proudWeight=action==='proudJoy'?smooth(clamp((time-.5)/.5,0,1))*(1-smooth(clamp((time-2.5)/.5,0,1))):undefined;
-    if(swing) showFx(swing.sym?.kind,swing.sym?.age||0,swing.sym&&(swing.sym.kind==='flower'||swing.sym.kind==='snow')?3:false); else showFx(chat?.laugh?'laugh':proud&&time>=1&&time<2.9?'star':null,chat?.laugh?chat.age:time-1,false);
+    if(swing) showFx(swing.sym?.kind,swing.sym?.age||0,swing.sym&&(swing.sym.kind==='flower'||swing.sym.kind==='snow')?3:swing.sym?.kind==='laugh'?2:false); else showFx(chat?.laugh?'laugh':proud&&time>=1&&time<2.9?'star':null,chat?.laugh?chat.age:time-1,false);
     ginger.visible=action==='gingerbread'&&k>.05;
     teaCup.visible=action==='tea'&&k>.05;
     if(ginger.visible){ const cycle=elapsed%5.2; ginger.scale.setScalar(THREE.MathUtils.smoothstep(cycle,0,.4)-THREE.MathUtils.smoothstep(cycle,2.1,3.05)); }
