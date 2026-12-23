@@ -1,5 +1,6 @@
+import { TEA_TURN } from '../vip_xmas_yard.js?v=x1';
 import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=g1';
-import { sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
+import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
@@ -30,11 +31,10 @@ const courtyardGroups=lv=>{
   }
   if(christmas){
     const offset=sleighDepthOffset(lv);
-    /* 12-23 家長：兩個人一起摸紅鼻子那隻，面對面站著（站位、動作在 vip_xmas_yard.js）。市長從前面繞到麋鹿另一側，Avery 直接走到右邊 */
-    groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:[
-      {at:[-1.372,3.272+offset],act:'xDeer',face:[-.3,3.255+offset],go:[[.34,3.10],[-.10,3.47+offset],[-1.30,3.47+offset]],sec:[41,41]},
-      {at:[-.872,3.250+offset],act:'xDeer',face:[-1.9,3.250+offset],go:[[.34,3.10],[-.24,3.02+offset],[-.62,3.10+offset]],sec:[41,41]}],
-      fixed:true,sync:true,byRole:true,sec:[41,41],stage:[0,offset]};
+    groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:deerSites.map((deer,i)=>{   // 12-22 家長：40 秒版，加餵紅蘿蔔（vip_xmas_yard.js）
+      const z=deer.z+offset, pet=[deer.x+deer.reachX,z+deer.reachZ];
+      return {at:pet,act:'xDeer',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[44.5,44.5],deer:i};
+    }),fixed:true,sync:true,byRole:true,sec:[44.5,44.5],stage:[0,offset]};
   }
   if(festival==='cny'&&lv>=3){
     /* 12-17 春節：舞獅看拜年。路線、站位、座標照新春場景 spring/mayor.js 的 lion 演出（march 市長走去打鼓、watch Avery 走去看）；打鼓、獅子、拍手由 spring/mayor.js 的 __wcAfterWalkers 擺。 */
@@ -51,10 +51,10 @@ const courtyardGroups=lv=>{
     groups.yardTea={...common,gardenAction:'tea',pool:(christmas||festival==='lantern')?'festival':'special',   /* 元宵吃湯圓是元宵專屬 */stay:[-.52,.52].map(dx=>{
       const x=teaSite.x+dx, stand=[x,z+.295];
       return {at:[x,z-.065],act:'sit',...(festival==='lantern'?{}:{treat:christmas?'gingerbread':'tea'}),
-        seat:.32,face:[teaSite.x,z],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
+        seat:.32,face:festival==='cny'?[teaSite.x,z]:[x+(dx<0?1:-1)*Math.cos(TEA_TURN),z-.065+Math.sin(TEA_TURN)],stand,go:[[.55,3.09],[-.52,2.46],stand],sec:[12,16]};
     })};
   }
-  if(lv>=4&&christmas) Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[40,40],stage:[teaSite.x,z]});   // 12-22 家長：聖誕下午茶 40 秒版（vip_xmas_yard.js）
+  if(lv>=4&&christmas) Object.assign(groups.yardTea,{fixed:true,sync:true,byRole:true,sec:[40,40],stage:[teaSite.x,z]});   /* 12-23：腿伸平以後正對桌子會踢到桌子 → 斜斜坐，腿朝鏡頭那邊 */   // 12-22 家長：聖誕下午茶 40 秒版（vip_xmas_yard.js）
   /* 12-17 家長：春節（不是元宵）的茶座照新春場景 teaTime 原樣演 23 秒（喝茶、吃桃花糕、Avery 起身拿點心遞給市長、再回座），由 spring/mayor.js 的 yard.script.teaCny 接手位置和動作 */
   if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};
   /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */

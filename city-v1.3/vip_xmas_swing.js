@@ -7,8 +7,9 @@ export const XMAS_SWING_SECONDS=40;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
 const pulse=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t));
+/* 12-23 12:28 家長：雪花看得清楚了才驚嘆 → 雪花 23 秒開始飄，24.2 秒才看得清楚，兩人 24.9 秒才抬頭驚嘆；雪花都從頭的外側落下，不經過臉 */
 /* 12-23 家長：聊天時要有表情符號；雪花飄下來要有驚喜表情。同一件事兩個人同一種、同時 */
-const SYM={xmas:[[3.4,'flower'],[8.6,'laugh'],[12.0,'flower'],[15.8,'flower'],[19.4,'laugh'],[23.5,'exclaim'],[30.15,'snow'],[32.4,'snow'],[36.9,'flower']],
+const SYM={xmas:[[3.4,'flower'],[8.6,'laugh'],[12.0,'flower'],[15.8,'flower'],[19.4,'laugh'],[24.9,'exclaim'],[30.15,'snow'],[32.4,'snow'],[36.9,'flower']],
   plain:[[3.2,'sun'],[7.6,'laugh'],[12.4,'idea'],[16.2,'laugh'],[20.6,'flower'],[23.7,'exclaim'],[27.5,'star'],[33.0,'laugh'],[37.2,'joystar']]};   // 12-23 家長同意：小太陽、星光、超開心（只有符號）
 const LIFE={flower:1.46,snow:1.46,laugh:1.22,exclaim:1.3,idea:2.05,sun:2.6,star:1.9,joystar:2.6};
 const symAt=(k,t)=>{ for(const [a,kind] of SYM[k]) if(t>=a&&t<a+LIFE[kind]) return {kind,age:t-a}; return null; };
@@ -34,10 +35,10 @@ export function swingPose(t,avery,kind){
  const say=t>=speech[0]&&t<speech[1];
  const catchAt=avery?30.1:32.3;
  const reach=pulse(t,catchAt-2.25,catchAt-1.2,35.0+(avery?0:.25),36.8);
- const up=pulse(t,23+(avery?0:.46),24.1+(avery?0:.46),catchAt-.35,catchAt+.6);
+ const up=pulse(t,24.2+(avery?0:.2),25.0+(avery?0:.2),catchAt-.35,catchAt+.6);
  const down=pulse(t,catchAt,catchAt+.65,34.7,35.8);
  const flowerAt=avery?33.9:Infinity;
- return {say,laugh:false,age,sym:symAt('xmas',t),face:laugh||t>8.6&&t<9.8?'laugh':say?talkFace(t):t>23.4&&t<25.4?'singOpen':t>=catchAt-.1&&t<catchAt+1.6?'singOpen':t>36.8&&t<38.4?'laugh':'smile',
+ return {say,laugh:false,age,sym:symAt('xmas',t),face:laugh||t>8.6&&t<9.8?'laugh':say?talkFace(t):t>24.8&&t<26.8?'singOpen':t>=catchAt-.1&&t<catchAt+1.6?'singOpen':t>36.8&&t<38.4?'laugh':'smile',
   reach,tilt:-.23*up+.16*down,catchAt,flowerAge:t-flowerAt};
 }
 let texture;
@@ -55,7 +56,8 @@ function iceTexture(){
  texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
 }
 // 只在聖誕活動中建立，每人三片遠處小雪花與一片接住的冰晶。
-export function swingSnow(actor,palm,pose,t,avery){
+export function swingSnow(actor,palm,pose,t,avery,side){
+ const outer=side>0?-1:side<0?1:avery?1:-1;   // 兩人左右會換，雪花都落在自己的外側（side：對方在自己的左手邊 1、右手邊 -1）
  let group=actor.userData.xmasSwingSnow;
  if(!pose||pose.plain||t<23||t>37){if(group)group.visible=false;return;}
  if(!group){group=new T.Group();group.name='xmasSwingSnow';group.userData.noMerge=true;actor.add(group);actor.userData.xmasSwingSnow=group;
@@ -68,14 +70,14 @@ export function swingSnow(actor,palm,pose,t,avery){
   if(i===0){
    const u=clamp((t-(pose.catchAt-3.4))/3.4),after=t-pose.catchAt;
    // 落點每格取真正手掌；接住後只停留在掌心，直到融化。
-   const pos=wp.clone().add(new T.Vector3(.035*Math.sin(Math.PI*u),.027,.025*Math.sin(Math.PI*2*u))).add(new T.Vector3(0,0,.20*(1-u)*(1-u)).applyQuaternion(yaw));
+   const lp=actor.worldToLocal(wp.clone()).x, pos=wp.clone().add(new T.Vector3(Math.sign(lp)*(Math.sign(lp)===outer?.15:.10)*ease(0,.24,1-u),0,0).applyQuaternion(yaw)).add(new T.Vector3(.035*Math.sin(Math.PI*u),.027,.025*Math.sin(Math.PI*2*u))).add(new T.Vector3(0,0,.20*(1-u)*(1-u)).applyQuaternion(yaw));
    pos.y=(origin.y+.88)*(1-u)+(wp.y+.027)*u;
    s.position.copy(actor.worldToLocal(pos));show=ease(pose.catchAt-3.4,pose.catchAt-3,t)*(1-ease(pose.catchAt+1.1,pose.catchAt+2.3,t));
    size=.093*(1-.65*ease(pose.catchAt+.9,pose.catchAt+2.3,t));
    s.material.rotation=(1-u)*1.7+after*.10;
   }else{
    const start=23+(avery?.37:0)+(i-1)*.61, q=clamp((t-start)/5.2);
-   const pos=new T.Vector3((i-2)*.13+(avery?.07:-.07)+.03*Math.sin(q*6+i),0,.30+i*.045).applyQuaternion(yaw).add(origin);
+   const pos=new T.Vector3(outer*[0,.34,.245,.40][i]+.025*Math.sin(q*6+i),0,.12+i*.045).applyQuaternion(yaw).add(origin);
    pos.y=origin.y+.78-.56*q;
    s.position.copy(actor.worldToLocal(pos));show=ease(start,start+.6,t)*(1-ease(start+4.4,start+5.2,t));size=.05+i*.009;s.material.rotation=q*2.3+i;
   }
