@@ -16,7 +16,7 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=xm1223';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=tea1224';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
@@ -44,7 +44,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'xm1223':t==='plaza'?'xm1223':t==='mayor'?'dogUp1223':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'tea1224':t==='plaza'?'tea1224':t==='mayor'?'tea1224':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -116,7 +116,7 @@ export function createVisits(o){
     if(st&&!can(w,act)){ if(act==='sit'&&st.stand){ act='stand'; at=st.stand; } else if(act==='look'||act==='stand'){ act=can(w,'look')?act:'stand'; } else return null; }
     /* 12-18 家長：坐上椅子時直接穿過椅子 → 市長、Avery 坐椅子時，先走到椅子前面（離坐位 .17，椅面深 .2），轉身，再邊坐邊往後挪到坐位 */
     const seatSit=isVip(w)&&act==='sit'&&st&&st.seat!=null&&st.seat<=.25&&st.face&&!G.inside&&(!!G.bench||G.gardenAction==='swing');   /* 12-20 家長：鞦韆改低到長椅高度，也用長椅坐法上下 */   // 長椅坐法只用在椅面 .25 以下的長椅（市政廳 .21）；市長家涼亭椅面 .315 比市長肩膀高，手撐會像骨折，做市長的家時再設計
-    const hopOn=isVip(w)&&act==='sit'&&!!st?.stand&&st.seat>.25&&G.gardenAction==='tea'&&!G.script&&activeFestival()==='xmas', newSwing=G.gardenAction==='swing'&&(!activeFestival()||activeFestival()==='xmas');   // 12-23 上傳：新的坐法（跳上去、腿伸平、屁股坐進椅墊）用在聖誕的鞦韆、下午茶和平常的鞦韆（12-23 18:15 家長確認）；其他照舊
+    const hopOn=isVip(w)&&act==='sit'&&!!st?.stand&&st.seat>.25&&G.gardenAction==='tea'&&!G.script&&(!activeFestival()||activeFestival()==='xmas'), newSwing=G.gardenAction==='swing'&&(!activeFestival()||activeFestival()==='xmas');   // 12-23 上傳：新的坐法（跳上去、腿伸平、屁股坐進椅墊）用在聖誕的鞦韆、下午茶和平常的鞦韆（12-23 18:15 家長確認）；其他照舊
       // 12-22：高椅子用跳的（vip_seat.js 的 hopSeat）
     let seatFront=null, handAt=null; if(seatSit){ const fx=st.face[0]-at[0], fz=st.face[1]-at[1], fl=Math.hypot(fx,fz)||1; if(newSwing){ at=[at[0]+fx/fl*SWING_F,at[1]+fz/fl*SWING_F]; handAt=at; } else if(G.gardenAction==='swing'){ handAt=at; at=[at[0]+fx/fl*.03,at[1]+fz/fl*.03]; }   /* 鞦韆：坐的位置往前 SWING_F（膝蓋超出椅墊前緣），手還是撐在椅墊上 */ seatFront=[at[0]+fx/fl*SEAT_FRONT,at[1]+fz/fl*SEAT_FRONT];   /* 先走到椅子前面（vip_seat.js） */ }
     const loc=[G.door,...(G.in||[]),...(st?(st.go||[]):[]),...(at&&!hopOn?[seatFront||at]:[])];   /* 12-06：改站著的人也照 go 繞路走（原本直直穿過公園的東西） */

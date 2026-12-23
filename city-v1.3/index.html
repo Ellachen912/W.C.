@@ -245,13 +245,13 @@ body:has(.tree) .pan{display:none}
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
     "./life.js?v=chat1220": "./life.js?v=together1223",
-    "./visit.js?v=roadYield1220": "./visit.js?v=dogUp1223",
+    "./visit.js?v=roadYield1220": "./visit.js?v=tea1224",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=dogUp1223",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=dogUp1223",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=sym1223",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=mergedDuet6",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=dogUp1223",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=tea1224",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=dogUp1223",
     "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
     "./vip_emotion.js": "./vip_emotion.js?v=dogUp1223",
@@ -260,7 +260,7 @@ body:has(.tree) .pan{display:none}
     "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=dogSym1223c",
     "./people_vip.js?v=pair25": "./people_vip.js?v=sym1223",
     "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=dogUp1223",
-    "./vip_common.js?v=run1": "./vip_common.js?v=dogUp1223"
+    "./vip_common.js?v=run1": "./vip_common.js?v=tea1224"
   }
 }
 </script>
@@ -751,7 +751,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=dogPlay1223').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=tea1224').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);

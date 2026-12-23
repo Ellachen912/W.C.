@@ -1,4 +1,4 @@
-/* 市長家的下午茶：薑餅人下午茶（聖誕 xTea，40 秒）、一般下午茶（平常 xTeaDay）。Lv4、Lv5。引擎在 vip_xmas_acts.js。
+/* 市長家的下午茶：薑餅人下午茶（聖誕 xTea，40 秒）。平常的下午茶在 vip_tea_day.js（杯子的拿法共用這裡的 cupKit）。Lv4、Lv5。引擎在 vip_xmas_acts.js。
    12-23 14:32 家長：杯子、薑餅人都用茶桌上本來的，不可以自己另外做（會跳圖）；拿東西時屁股先往前移一點、拿到再往後坐回去，不要歪著身體。
    本來的東西由場景給：yard.teaMugs()＝[市長的杯子, Avery 的杯子]，yard.teaGinger()＝[市長的薑餅人, Avery 的薑餅人]（xmas_yard.js、spring/mayor.js）。 */
 const PI=Math.PI, {sin,cos,min,max,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
@@ -6,18 +6,19 @@ const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, W=(
 const near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 /* 斜斜坐：從正對桌子往鏡頭轉這麼多（腿伸平，腳才不會踢進桌子） */
 export const TEA_TURN=1.0;
-const TZ=-.065, SX=k=>k==='m'?1:-1, SC={m:.56,a:.448}, IN=k=>k==='m'?0:1, OUT=k=>1-IN(k), YAW=k=>SX(k)*(PI/2-TEA_TURN), OFF={m:0,a:.35};
-const body=(k,x,y,z)=>HH().S.worldToLocal(PP()[k].body.localToWorld(HH().V(x,y,z)));
+export const TZ=-.065, SX=k=>k==='m'?1:-1, SC={m:.56,a:.448}, IN=k=>k==='m'?0:1, OUT=k=>1-IN(k), YAW=k=>SX(k)*(PI/2-TEA_TURN), OFF={m:0,a:.35};
+export const body=(k,x,y,z)=>HH().S.worldToLocal(PP()[k].body.localToWorld(HH().V(x,y,z)));
 /* 屁股往前移：SL＝[開始,到前面,開始退,坐回去]，往桌子 x、往鏡頭 z */
-const slideOf=(k,w)=>{ const q=YAW(k), X=SX(k)*(k==="m"?.080:.102)*w, Z=.068*w; return [X*cos(q)-Z*sin(q),X*sin(q)+Z*cos(q)]; };
-const reach=(list,o=0)=>(t)=>{ let w=0; for(const [a,b,c,d] of list) w=max(w,W(a+o,b+o,c+o,d+o,t)); return w; };
+export const slideOf=(k,w)=>{ const q=YAW(k), X=SX(k)*(k==="m"?.080:.102)*w, Z=.068*w; return [X*cos(q)-Z*sin(q),X*sin(q)+Z*cos(q)]; };
+export const reach=(list,o=0)=>(t)=>{ let w=0; for(const [a,b,c,d] of list) w=max(w,W(a+o,b+o,c+o,d+o,t)); return w; };
 
-const LAP=[.112,.330,.125];   // Avery 另一隻手放在腿上（不插進裙子裡）
+export const LAP=[.112,.330,.125];   // Avery 另一隻手放在腿上（不插進裙子裡）
 /* ===== 桌上本來的杯子 ===== c：[手碰到, 舉起來, 收回胸前, 開始放回, 放到桌上]；sips：[[舉起,到嘴,放下,回胸前]…] */
-function cupKit(C){ const home={}, sip=(k,t)=>{ let s=0; for(const [a,b,c,d] of C.sips) s=max(s,W(a+C.o[k],b+C.o[k],c+C.o[k],d+C.o[k],t)); return s; }, blow=(k,t)=>C.blow?W(...C.blow.map(v=>v+C.o[k]),t):0;
+export function cupKit(C){ const home={}, sip=(k,t)=>{ let s=0; for(const [a,b,c,d] of C.sips) s=max(s,W(a+C.o[k],b+C.o[k],c+C.o[k],d+C.o[k],t)); return s; }, blow=(k,t)=>C.blow?W(...C.blow.map(v=>v+C.o[k]),t):0;
   const at=(k,t)=>{ const o=C.o[k], c=C.c.map(v=>v+o), h=home[k]||HH().V(-SX(k)*.23,.33,0), s=sip(k,t), b=blow(k,t);
     const up=W(c[0]+.05,c[1],c[4]-.35,c[4],t), hold=W(c[1]-.05,c[2],c[3],c[4]-.30,t), g=k==='m'?1:0;
-    const p=h.clone(); p.y+=.052*up; p.lerp(body(k,SX(k)*(.040-.030*s),(g?.385:.372)+(g?.070:.066)*s+.030*b,(g?.220:.232)+.004*s),hold);
+    const ch=C.cheer?W(...C.cheer,t):0, p=h.clone(); p.y+=.052*up; p.lerp(body(k,SX(k)*(.040-.030*s+.030*ch),(g?.385:.372)+(g?.070:.066)*s+(C.up?.[k]||0)*s+.030*b+.055*ch,(g?.220:.232)+.004*s+.020*ch),hold);   // cheer：隔著桌子舉杯
+    
     /* 手扶在杯子靠自己的那一側 → 拿到胸前時在外側（杯子跟著手一起轉，不會手轉杯子不轉） */
     const q=HH().pos(k).yaw, a0=k==='m'?-PI/2+.35:PI/2-.35, a1=near(a0,q+SX(k)*PI/2), a=a0+(a1-a0)*hold; return {p,a,turn:a-a0,s,yaw:q}; };
   return { sip, blow, grip:k=>t=>{ const c=at(k,t); return c.p.clone().add(HH().V(sin(c.a)*.040,.022,cos(c.a)*.040)); }, look:k=>()=>at(k,HH().t).p,
@@ -76,14 +77,3 @@ export const teaAct={ sit:true, legsKeep:true, leanMax:.45,
   end(H){ CX.end(); for(const g of H.props?.orig||[]) if(g){ g.visible=true; if(g.userData.teaHome) g.position.copy(g.userData.teaHome); g.quaternion.identity(); } for(const A of Object.values(PP())) A.out.obj.children[0].position.x=A.out.obj.children[0].position.z=0; }
 };
 const pat=(k,s,t)=>{ const H=HH(), w=sin(t*13); return H.S.worldToLocal(PP()[k].body.localToWorld(H.V(s*(.045+.020*max(0,w*s)),.375+.012*w*s,.155))); };
-
-/* ----- 一般下午茶（平常）：內容和以前一樣，坐著喝兩次茶、互看笑；杯子改用桌上本來的。12-23 新分鏡（倒茶、方糖）家長還沒確認，不在這裡做 ----- */
-const CD=cupKit({o:{m:0,a:.35},c:[2.0,2.45,3.25,13.0,14.3],sips:[[4.2,5.0,6.4,7.2],[9.0,9.8,11.2,12.0]]});
-const DR=[[1.0,1.8,2.4,3.2],[13.0,13.8,14.4,15.2]], dw=(k,v)=>DR.map(w=>[...w.map(x=>x+OFF[k]),v]), DS={m:reach(DR),a:reach(DR,.35)};
-export const TEA_DAY_SEC=16.4;
-export const teaDayAct={ sit:true, legsKeep:true, leanMax:.45, seconds:16.4, move:teaAct.move, slide:(k,t)=>slideOf(k,DS[k](t)), lean:{m:dw('m',.26),a:dw('a',.30)}, twist:{m:dw('m',.40),a:dw('a',-.22)},
-  face:{m:[[0,'smile'],[4.4,'normal'],[6.9,'smile'],[9.2,'normal'],[11.7,'smile']],a:[[0,'smile'],[4.7,'normal'],[7.2,'smile'],[9.5,'normal'],[12.0,'smile']]}, fx:{m:[],a:[]},
-  look:{m:[[0,'mate'],[1.1,CD.look('m')],[2.9,'mate'],[4.4,null],[6.9,'mate'],[9.2,null],[11.8,'mate'],[13.1,CD.look('m')],[14.7,'mate']],a:[[0,'mate'],[1.4,CD.look('a')],[3.2,'mate'],[4.7,null],[7.2,'mate'],[9.5,null],[12.1,'mate'],[13.4,CD.look('a')],[15.0,'mate']]},
-  hands:{m:[[[1.2,1.95,CD.grip('m')],[14.35,14.9,null]],[]],a:[[[1.0,1.5,LAP],[3.3,3.8,null],[12.9,13.4,LAP],[15.4,15.9,null]],[[1.55,2.3,CD.grip('a')],[14.7,15.25,null]]]},
-  build(){ CD.begin(); return {}; }, props(t){ CD.draw(t); }, actor(k,t,A){ A.head.rotation.x-=.10*CD.sip(k,t); },
-  end(){ CD.end(); for(const A of Object.values(PP())) A.out.obj.children[0].position.x=A.out.obj.children[0].position.z=0; } };

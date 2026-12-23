@@ -10,7 +10,7 @@ import { puff } from './vip_star_fx.js?v=xm1223';
 import { faceAt, playFx } from './vip_act_fx.js?v=xm1223';
 import { PLAZA } from './vip_xmas_plaza.js?v=xm1223';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
-import { YARD } from './vip_xmas_yard.js?v=xm1223';
+import { YARD } from './vip_xmas_yard.js?v=tea1224';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -102,10 +102,14 @@ export function installXmasActs(out,ctx){
       if(dress){ const sk=st.hopSeat?(out.foldK??out.sitK??0):0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
       return; }
     const mate=PP[avery?'m':'a']; const pre=show.def.pre||0; A.el=avery&&mate?.on===act?mate.el:min((show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
-    const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, going=!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
-    base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,ph:q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
+    /* 12-24 下午茶：坐著的動作中間可以下椅子走一走再坐回來。offSeat:{a:[開始跳下, 開始跳上]}；上下椅子的位置照 visit.js 的 hopSeat（看 out.mountK），腳踩到地以後才由這裡走路 */
+    const OS=d.sit&&d.offSeat?.[k], offNow=!!OS&&t>=OS[0]&&t<OS[1], ground=offNow&&(out.mountK||0)<=0;
+    if(OS&&ground&&!A.ground){ baseY=out.obj.position.y; from=null; A.el0=A.el; HS.y-=0; A.was=undefined; A.mix=null; out.obj.children[0].position.x=out.obj.children[0].position.z=0; } if(OS&&!ground&&A.ground){ from=null; A.yawEnd=null; A.lift=0; A.mix=null; ankles.forEach(q=>q.rotation.set(0,0,0)); legs.forEach((l,i)=>l.position.copy(legRest[i])); } if(OS) A.ground=ground;
+    const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit&&!ground, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, going=!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
+    base(dt,{...st,...(OS?{sit:!offNow,climb:true,hopSeat:true}:null),act:undefined,stage:undefined,walk:going||undefined,...(going&&d.jog?.(k,t)?{jog:d.jog(k,t),strideLength:.38,ph:q.len/s/.38*2*PI}:{ph:q.len*25/s}),   /* jog：小跑步（12-24 家長：下午茶送餅乾），和小狗躲貓貓同一種跑法 */
+      stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     const o=out.obj, jump=win(d.jump?.[k],t)*.10+(d.hop?d.hop(k,t):0)+HP.air*.103;
-    if(!sit){ let p=S.localToWorld(V(q.x,0,q.z)), yaw=S.rotation.y+q.yaw; if(!from) from={p:o.position.clone(),yaw:o.rotation.y}; const b=ease(0,.45,A.el); p=from.p.clone().lerp(p,b); o.position.set(p.x,baseY+jump,p.z); o.rotation.y=from.yaw+(near(from.yaw,yaw)-from.yaw)*b+(d.spin?d.spin(k,t):0); A.yawEnd=o.rotation.y; A.lift=jump; }
+    if(!sit){ let p=S.localToWorld(V(q.x,0,q.z)), yaw=S.rotation.y+q.yaw; if(!from) from={p:o.position.clone(),yaw:o.rotation.y}; const b=ease(0,.45,A.el-(OS?A.el0:0)); p=from.p.clone().lerp(p,b); o.position.set(p.x,baseY+jump,p.z); o.rotation.y=from.yaw+(near(from.yaw,yaw)-from.yaw)*b+(d.spin?d.spin(k,t):0); A.yawEnd=o.rotation.y; A.lift=jump; }
     /* 眼睛看哪裡 → 頭和上半身要轉多少 */
     o.updateMatrixWorld(true); let L=t<0?'mate':null; for(const [a,f] of d.look[k]) if(t>=a) L=f; else break;
     const want=L==='mate'?H.front(avery?'m':'a',0,avery?.60:.62,.05):L==='cam'?H.front(k,0,.62,0).add(V(.12*sin(t*.5),0,1.2)):typeof L==='function'?L(t):L?V(...L):null;
@@ -127,7 +131,7 @@ export function installXmasActs(out,ctx){
     if(HP.air>.01){ const g=[0,1].map(i=>V(i?-.28:.28,.49,.05)); H.hopHand=g; } else H.hopHand=null;
     const toBody=f=>typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
     A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,V((i?-1:1)*.75,-1,-.25)):poseHand(rigs[i],h.p,h.w,true,V((i?-1:1)*.75,-1,-.25)); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
-    if(skirt&&sit) skirt.drape({body,legs,knees,sit:1,t,ground:out.sitDrop/s});
+    if(skirt&&sit){ const sk=OS?(out.foldK??1):1; skirt.drape({body,legs,knees,sit:sk,t,ground:out.sitDrop/s*sk}); }
     if(skirt&&!sit){ if(going) skirt.restore(); else skirt.drape({body,legs,knees,sit:0,t}); }
     o.updateMatrixWorld(true);
     let raw='normal'; for(const [a,f] of faces) if(t>=a) raw=f; else break;
