@@ -163,7 +163,7 @@
 | 丟雪球、市長扮聖誕老公公、報佳音 | | 聖誕 | | | **12-23 家長驗收通過，不要再動** |
 | 堆小雪人、丟雪球、市長扮聖誕老公公（新） | `xSnowman`、`xSnowball`、`xSanta` | 聖誕 | 雙人 | 40～56 | 廣場，`vip_xmas_plaza.js` |
 | 裝飾聖誕樹、報佳音（新） | `xTree`、`xCarol` | 聖誕 | 雙人 | 42～48 | 市政廳，`vip_xmas_hall.js` |
-| 摸麋鹿（新） | `xDeer` | 聖誕 | 雙人 | 37 | 市長的家，`vip_xmas_deer.js` |
+| 摸麋鹿（新） | `xDeer` | 聖誕 | 雙人 | 44 | 市長的家，`vip_xmas_deer.js` |
 | 薑餅人下午茶、鞦韆接雪花（新） | `xTea`、組 `yardSwing` | 聖誕 | 雙人 | 40 | `vip_xmas_tea.js`、`vip_xmas_swing.js` |
 | 看舞獅、發紅包、收賀卡 | 路線組 | 春節 | 雙人 | 10～18 | 舊動作 |
 | 放天燈 | 組 `festivalLantern` | 元宵 | 雙人 | 22 | 舊動作 |
