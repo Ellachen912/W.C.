@@ -79,7 +79,8 @@ export function reactions(head,avery){
   if(isNew(kind)||kind==='joystar'){ (extra??=symbolFx(head,avery))(kind,t); return; }
   extra?.(null,0);
   if(!kind)return;
-  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?7:kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
+  const near=kind==='exclaim'&&single==='near';   // 兩人站得近時用：只留頭頂三條、縮小、收的時候變短，不會左右疊在一起（12-23 16:34 點心時間）
+  const planet=kind==='jupiter', star=kind==='star', yummy=kind==='yummy', count=kind==='startle'?2:kind==='exclaim'?(near?3:7):kind==='idea'?1:(kind==='flower'||kind==='snow')&&single===3?3:single?1:star?5:planet||yummy||kind==='laugh'?1:2;
   for(let i=0;i<count;i++){
    const burst=kind==='exclaim', bulb=kind==='idea';
    const small=kind==='startle';
@@ -96,6 +97,7 @@ export function reactions(head,avery){
     if(bulb){
       s.position.set(0,.528+.056*pop,.055);s.material.rotation=0;s.scale.setScalar(.3605*z*pop);
     }else{
+      if(near){ const e=Math.max(0,Math.min(1,(life-u)/.20)), a=[0,-.42,.42][i], len=[.165,.120,.120][i]*z, w=.105*z, r=(.300+.030*pop+.5*len/z+.010*Math.sin(u*16))*z; s.material.opacity=1; s.position.set(Math.sin(a)*r,.145+Math.cos(a)*r,.055); s.material.rotation=-a; s.scale.set(Math.max(.001,w*pop*(.4+.6*e)),Math.max(.001,len*pop*e),1); continue; }
       const a=[.08,-.76,.79,-1.34,1.38,-1.97,2][i],length=[.224,.099,.113,.188,.174,.094,.104][i],
             r=(.257+.05*pop+.49*length+.012*u)*z;
       s.position.set(Math.sin(a)*r,.145+Math.cos(a)*r,.055);

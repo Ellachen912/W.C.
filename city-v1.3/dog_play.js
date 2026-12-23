@@ -145,7 +145,7 @@ export function installDogPlay(out,ctx){
     head.rotation.x+=win(d.nod?.[k],t); if(face==='laugh'){ head.rotation.z+=.03*sin(t*9); head.rotation.x-=.05; body.position.y+=.004*sin(t*18); }
     d.actor?.(k,t,A,H,K);
     { const bl=body.rotation.x; head.rotation.x=max(-1.05,clamp(head.rotation.x+bl,-.42,.40)-bl); }   // 頭不要太低
-    for(const [a,kind,n] of d.fx[k]){ const u=t-a; if(u>=0&&u<(LEN[kind]||1.2)){ if(PLAYED.has(kind)) out.playReaction(kind,u,n||[]); else out.reaction(kind,u,n||false); break; } }
+    for(const [a,kind,n] of d.fx[k]){ const u=t-a; if(u>=0&&u<(LEN[kind]||1.2)){ if(PLAYED.has(kind)){ const nr=n==='near'||n?.near; out.playReaction(kind,u,nr?(n.near||[]):n||[]); if(nr) out.reaction(kind,u,'near'); } else out.reaction(kind,u,n||false); break; } }
     o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
     if(!avery&&out.jupiter){ const z=max(1-ease(0,.5,t),ease(d.seconds-.6,d.seconds,t)); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋到手和小狗
   };
