@@ -135,10 +135,6 @@ for(const s of [-1,1]){
 }
 {const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12});const nose=new THREE.Mesh(geo,M('#dc925e'));onHead(nose,0,-.15,HR*.997);}
 const originalMouth=(()=>{const arc=Math.PI*.6;
-  if(roundChin){   // 新臉型：同一條微笑弧線，順著臉的弧度貼上去（原本是平的，會陷進臉裡）
-    const c=new THREE.Vector3(0,Math.sin(-.27),Math.cos(.27)).multiplyScalar(HR), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),c.clone().normalize());
-    const pts=Array.from({length:17},(_,i)=>{ const u=(i/16-.5)*arc, d=new THREE.Vector3(.046*Math.sin(u),-.046*Math.cos(u),0).applyQuaternion(q).add(c).normalize(); return P(Math.atan2(d.x,d.z),Math.asin(d.y),HR*1.001); });
-    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.0055,8,false),mLip), g=wrap(m,0); face.add(g); return g; }
   const m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
 const {mouths,smileEyes,calmEyes,squeezeEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
 
