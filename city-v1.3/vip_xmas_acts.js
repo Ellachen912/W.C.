@@ -89,13 +89,15 @@ export function installXmasActs(out,ctx){
   function lookTarget(world,yMax,facing,CAM,gz=0){ CAM+=(2.4-CAM)*gz; if(!world) return [0,0]; const l=out.obj.worldToLocal(world.clone()).sub(V(0,(.60-DEEP*A.sq)*s,0)).applyAxisAngle(V(0,1,0),-A.tw||0);
     const f=near(0,facing), y=clamp(clamp(Math.atan2(l.x,l.z),-yMax,yMax),min(-CAM-f,yMax),max(CAM-f,-yMax)), p=clamp(-Math.atan2(l.y,hypot(l.x,l.z))*(.55+.40*gz),-.42,.19+.25*gz); return [y,p]; }
   const spring=(k,v,to,w,dt)=>{ const n=max(1,Math.ceil(dt/.012)), h=dt/n; for(let i=0;i<n;i++){ HS[v]+=(w*w*(to-HS[k])-2*w*.92*HS[v])*h; HS[k]+=HS[v]*h; } };
-  function stop(){ if(!A.on) return; A.on=null; out.obj.userData.xHold=true; if(A.yawEnd!=null) out.obj.rotation.y=A.yawEnd; A.yawEnd=null;   /* 演完先維持最後的面向，不突然轉回原本站點的方向（visit.js） */
+  /* soft：演完接回平常站姿時，頭、上半身、手花 .7 秒慢慢回來，不會一格跳回去 */
+  const TAIL=[head,body,...rigs.map(r=>r.arm)]; let tail=null;
+  function stop(){ if(!A.on) return; if(XDEF[A.on]?.soft){ tail={t:0,q:TAIL.map(o=>o.quaternion.clone())}; out.obj.userData.softTurn=1.1; } A.on=null; out.obj.userData.xHold=true; if(A.yawEnd!=null) out.obj.rotation.y=A.yawEnd; A.yawEnd=null;   /* 演完先維持最後的面向，不突然轉回原本站點的方向（visit.js） */
     head.rotation.order='XYZ'; head.position.copy(hr); A.snap=A.mix=null; A.was=undefined; skirt?.restore(); A.lift=0; if(!avery&&out.jupiter){ out.jupiter.jup.scale.setScalar(1); out.jupiter.orbit.root.visible=true; } out.obj.position.y=baseY; body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach((l,i)=>{ l.rotation.set(0,0,0); l.position.copy(legRest[i]); }); knees.forEach(q=>q.rotation.set(0,0,0)); ankles.forEach(q=>q.rotation.set(0,0,0)); rigs.forEach(r=>poseHand(r,null,0));
     if(show){ show.def.actorEnd?.(k,A,show,K); show.users.delete(k); if(!show.users.size) close(); } }
   out.anim=(dt,st)=>{
     const act=!st.walk&&XMAS_ACTS.has(st.act)&&st.stage?st.act:null;
     if(act!==A.on){ if(A.on) stop(); if(act){ chairSkirt?.restore(); A.on=act; A.el=0; baseY=out.obj.position.y; from=null; HS.y=HS.p=HS.vy=HS.vp=HS.ty=HS.tp=0; A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
-    if(!act){ base(dt,st);
+    if(!act){ base(dt,st); if(tail){ tail.t+=dt; const w=1-ease(0,.7,tail.t); if(w>0) TAIL.forEach((o,i)=>o.quaternion.slerp(tail.q[i],w)); else tail=null; }
       /* 12-22 家長：坐長椅、鞦韆、茶桌時 Avery 的裙子搭在腿上、鋪在椅面上，膝蓋不會穿出來（和草地野餐同一套 vip_skirt.js） */
       if(dress){ const sk=out.foldK??out.sitK??0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
       return; }

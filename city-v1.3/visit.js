@@ -286,7 +286,7 @@ export function createVisits(o){
     for(const y of flat) if(y<bottom+.12&&(top===null||y>top)) top=y;   /* 12-20：椅墊或椅面木條的頂面（平常 Lv3 沒有椅墊，用木條；靠背上緣不算） */
     return top===null?null:h.localToWorld(V(0,top,0)).y; }   // 鞦韆椅墊頂面的高度（最大塊、扁扁的那一塊）   // 坐鞦韆往前坐多少（市長、Avery），見下面鞦韆那段
   const restLen=(r,p)=>{ let s=0, a=p; for(let k=r.i;k<r.pts.length;k++){ const b=r.pts[k]; if(a) s+=Math.hypot(b.x-a.x,b.z-a.z); a=b; } return s; };
-  function turnTo(o3,yaw,dt){ const d=Math.atan2(Math.sin(yaw-o3.rotation.y),Math.cos(yaw-o3.rotation.y)); o3.rotation.y+=d*(1-Math.exp(-dt*8)); }
+  function turnTo(o3,yaw,dt){ const d=Math.atan2(Math.sin(yaw-o3.rotation.y),Math.cos(yaw-o3.rotation.y)); const s=o3.userData.softTurn||0; if(s>0) o3.userData.softTurn=s-dt; o3.rotation.y+=d*(1-Math.exp(-dt*(s>0?2.2+5.8*Math.max(0,1-s/1.1):8))); }   // softTurn：聖誕動作（soft）演完要走時，先慢慢轉身
   const FADE=.35;
   function doorDepth(entry,position){
     const {x,z,normal}=entry;
