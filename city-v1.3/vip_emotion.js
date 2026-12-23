@@ -89,7 +89,7 @@ export function reactions(head,avery){
     const s=new T.Sprite(new T.SpriteMaterial({map:icon(kind),transparent:true,depthWrite:false}));
     faceCam(s,head);head.add(s);sprites[i]=s;
    }
-   const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1);
+   const s=sprites[i],laugh=kind==='laugh',side=(avery?1:-1)*(i?-1:1)*(laugh&&single==='out'?-1:1);   // 'out'：兩人站得近時，大笑放外側（Avery 的右邊、市長的左邊；12-23 16:39 拔河）
    s.visible=true;s.material.map=icon(kind);s.material.opacity=Math.min(1,u*9,(life-u)*5);
    if(burst||bulb){
     const pop=1-Math.pow(1-Math.min(1,u/.21),3)+.1*Math.sin(Math.PI*Math.min(1,u/.36));
