@@ -668,7 +668,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       if(age<0||age>2.6)return; showFx('joystar',age);
       const w=smooth(clamp(age/.26,0,1))*smooth(clamp((2.6-age)/.42,0,1)), sw=Math.sin(age*2*Math.PI/1.3)*w;
       for(const i of free){ const side=i?-1:1, S=rigs[i].arm.position; easeHand(rigs[i],point(side*(Math.abs(S.x)+.168),S.y+.030+.045*Math.sin(age*2*Math.PI/.65),.075),w,point(side*.25,-1,-.15)); }
-      if(free.length>1&&!out.joyHop&&Math.abs(body.position.y)<.03&&legs.every(l=>Math.abs(l.rotation.x)<.05)){
+      if(free.length>1&&Math.abs(body.position.y)<.03&&legs.every(l=>Math.abs(l.rotation.x)<.05)){
         const roll=.085*sw; body.rotation.z+=roll; head.rotation.z-=roll*.55; joySway.push([body,roll]);
         legs.forEach((l,i)=>{ const out_=i?-1:1, kick=Math.max(0,sw*-out_)*.42, a=-roll+out_*kick; l.rotation.z+=a; joySway.push([l,a]); });
       }

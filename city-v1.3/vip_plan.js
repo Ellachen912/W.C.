@@ -124,4 +124,4 @@ export function needsBridge(G,acts){
   return true;
 }
 /* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */
-export const CLAPPED=new Set(['clapWatch','clap','xDeer']);   // 12-19：揮棒時 Avery 改成只觀看、不拍手，揮棒做完可以接「拍手一下」   // 12-18 餵鳥市長改拿飼料袋、不拍手了
+export const CLAPPED=new Set(['clapWatch','clap','xDeer','xSnowman']);   // 12-19：揮棒時 Avery 改成只觀看、不拍手，揮棒做完可以接「拍手一下」   // 12-18 餵鳥市長改拿飼料袋、不拍手了

@@ -33,8 +33,8 @@ const courtyardGroups=lv=>{
     const offset=sleighDepthOffset(lv);
     groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:deerSites.map((deer,i)=>{   // 12-22 家長：40 秒版，加餵紅蘿蔔（vip_xmas_yard.js）
       const z=deer.z+offset, pet=[deer.x+deer.reachX,z+deer.reachZ];
-      return {at:pet,act:'xDeer',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[44,44],deer:i};
-    }),fixed:true,sync:true,byRole:true,sec:[44,44],stage:[0,offset]};
+      return {at:pet,act:'xDeer',face:[deer.x,z],go:[[.34,3.10],[-.24,2.91],pet],sec:[37.15,37.15],deer:i};
+    }),fixed:true,sync:true,byRole:true,sec:[37.15,37.15],stage:[0,offset]};
   }
   if(festival==='cny'&&lv>=3){
     /* 12-17 春節：舞獅看拜年。路線、站位、座標照新春場景 spring/mayor.js 的 lion 演出（march 市長走去打鼓、watch Avery 走去看）；打鼓、獅子、拍手由 spring/mayor.js 的 __wcAfterWalkers 擺。 */
