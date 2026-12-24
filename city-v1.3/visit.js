@@ -1,4 +1,4 @@
-import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=m1224p';
+import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=m1224q';
 import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
    1. 誰去哪裡：照人物表（WORK、FREE），有路線檔（visits/建築代號.js）的建築才會去。
@@ -9,7 +9,7 @@ import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
-import { findYardPath } from './yard-path.js?v=m1224p';   // 12-22 庭院被對方擋住時找路繞過去
+import { findYardPath } from './yard-path.js?v=m1224q';   // 12-22 庭院被對方擋住時找路繞過去
 import { deerSites, sleighDepthOffset } from './xmas-layout.js?v=back1218';
 import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, turnBy, angle } from './hand-walk.js?v=hand2';   // 12-22 走路牽手
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
@@ -17,12 +17,12 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=m1224p';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=m1224q';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
-import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=m1224p';   // 12-23 市長、Avery 和小狗一起玩
+import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=m1224q';   // 12-23 市長、Avery 和小狗一起玩
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=g1';
 
@@ -45,7 +45,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'m1224p':t==='plaza'?'m1224p':t==='mayor'?'m1224p':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'m1224q':t==='plaza'?'m1224q':t==='mayor'?'m1224q':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -561,6 +561,7 @@ export function createVisits(o){
       else if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!(v.seatW||v.hopW)||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
       const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.hopW,   /* 12-23 12:30 家長：下午茶的椅子大，腳垂下來會穿過去 → 用野餐那種腿往前伸平的坐法 */mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      if(v.st?.field) ex.field=v.st.field;   // 揮棒的壘包（visits/stations.js 的 BAT_FIELD）
       if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW){ ex.coin=v.coinW; ex.rim=v.rimW; ex.lot=v.g; }
       let waitGuest=false;
       if(v.G.family==='dog'){   /* 12-23：兩人到齊、小狗也在起點坐好，三個才一起開始（dog_play.js 用市長的時鐘） */

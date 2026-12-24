@@ -7,7 +7,7 @@ import {CHAT_SECONDS} from '../vip_emotion.js';
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { hopSeconds } from '../vip_hop.js?v=m1224p';
+import { hopSeconds } from '../vip_hop.js?v=m1224q';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
 import { soloActs } from '../vip_plan.js?v=plan60';
@@ -67,6 +67,9 @@ function pick(st,solo,only){   // only＝'A' 或 'B'：指定站點
   const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
   return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
 }
+/* 12-24 揮棒的壘包：[半徑, 圓心在本壘的哪個方向]（0＝朝鏡頭、90＝右、180＝後面）。整圈左右各 .10 都量過沒有東西（vip_v6.js 的 setField）；市政廳 Lv4、5 只有站點 B 放得下 */
+const BAT_FIELD={ plaza:{1:[.44,180]}, hall:{1:[.36,90],3:[.42,60],4:[.38,60],5:[.30,180]}, mayor:{1:[.36,90],3:[.44,180],4:[.42,60],5:[.42,90]} };
+const batField=(t,lv)=>{ const L=BAT_FIELD[t]||{1:[.30,180]}; let b=null; for(const k of Object.keys(L).map(Number)) if(k<=lv) b=L[k]; return b; };
 const BAT_SEC=[36,36];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
 /* 單人動作的秒數：揮棒 18.4、餵鳥 40（vip_feed.js）；舞台動作照 PAIR_DUR；其他 12 */
 const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:[hopSeconds('pretendPitch'),hopSeconds('pretendPitch')]};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
@@ -90,8 +93,8 @@ function groupsFor(t,lv){
      沒有「A 之一」的地方：Avery 在旁邊觀看（不拍手）。組名：揮棒照舊叫 vipSplit／vipBat，其他市長單人動作叫 vipSplit_代號／vipBat_代號。
      （12-19 01:02 揮棒改一般；08:23 各自做事；09:08 吹泡泡回復 Avery 單人） */
   { const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
-    for(const mAct of mActs){ const side=mAct==='batSwing'?(t==='hall'&&lv===5?'B':'A'):null, p=pick(st,soloOf(t,lv),side),   /* 12-23 揮棒要跑一圈（左邊 .92、前後 .54）：只用空地夠大的站點 */
-         sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
+    for(const mAct of mActs){ const side=mAct==='batSwing'?(t==='hall'&&lv>=4?'B':'A'):null, p=pick(st,soloOf(t,lv),side),   /* 12-23 揮棒要跑一圈（左邊 .92、前後 .54）：只用空地夠大的站點 */
+         sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]); if(mAct==='batSwing') mine.field=batField(t,lv);
       if(p.s1&&aActs.length){ const s1=p.s1, aAct=aActs[Math.floor(Math.random()*aActs.length)];
         g['vipSplit'+sfx]={...base(),split:true,meetAt:p.a,door:p.door,stay:[mine,one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
       else {

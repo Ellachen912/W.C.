@@ -7,20 +7,20 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
-import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224p';   // 12-22 市長運球
-import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224p';   // 12-22 Avery 堆木星積木
-import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224p';   // 12-23 道具出現、收走時人跳一下
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224q';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224q';   // 12-22 Avery 堆木星積木
+import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224q';   // 12-23 道具出現、收走時人跳一下
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 export const SOLO_SECONDS={bunny:hopSeconds('bunny'),trike:hopSeconds('trike'),splash:hopSeconds('splash')};
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224p';
-import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224p';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224p';
-import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224p';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224p';   // 12-22 Avery 餵鳥 40 秒版
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224q';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224q';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224q';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224q';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224q';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
 const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
@@ -125,7 +125,7 @@ export function installV6(out,ctx){
     oval(bat,0xe5a75c,0,0,0,1,1,1,barrel);
     const band=(y,r,len,color)=>oval(bat,color,0,y,0,1,1,1,new THREE.CylinderGeometry(r,r,len,20));
     band(-.004,.016,.16,0x244c57); band(.354,.0369,.026,0xb84032); band(.382,.037,.012,0xffefcb); band(-.094,.025,.014,0x234758);
-    keepAll(sparks); keepAll(bat); bat.visible=false; sparks.visible=false;
+    out.handProps=[bat,sparks]; keepAll(sparks); keepAll(bat); bat.visible=false; sparks.visible=false;
     up=V(0,1,0);
   }
 
@@ -193,29 +193,32 @@ export function installV6(out,ctx){
   /* 12-23 20:02 家長：跑壘像空跑、缺少手放眼睛上看球、丟棒不像全壘打 → 重做後半段。
      0～12 照舊（.7 秒跳一下，球棒和壘包出現）→ 12.35 打中、整個人定住 → 13～16 單手舉起球棒指著飛出去的球（手放眼睛上面碰不到），球在天上閃一下不見
      → 16～17.6 單手把球棒往旁邊高高甩出去，轉兩圈落地 → 18～27 跑一圈真的壘包（一壘握拳、二壘飛機手、三壘揮手）→ 兩腳跳回本壘 → 得意 → 跳一下收走。
-     跑的範圍（真實大小）：左邊 .92 × 前後 .54，每個站點都量過沒有東西擋。逆時針跑，和真的棒球一樣。 */
-  const HIT=12.35, WATCH=13.05, TOSS=16.72, RUN0=17.95, RUN1=27.2, HOP2=34.2;
-  const SC=.56, EL={cx:-.46,cz:.03,rx:.46,rz:.26,a:-.12};
-  const lapAt=(()=>{ const N=240, P=[], D=[0]; for(let i=0;i<=N;i++){ const a=EL.a-2*PI*i/N; P.push([EL.rx*(cos(a)-cos(EL.a))/SC,EL.rz*(sin(a)-sin(EL.a))/SC,a]); if(i) D.push(D[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])); }
-    const f=d=>{ d=clampN(d,0,D[N]); let lo=0,hi=N; while(hi-lo>1){ const m=lo+hi>>1; D[m]<=d?lo=m:hi=m; } const u=(d-D[lo])/(D[hi]-D[lo]||1), a=P[lo][2]+(P[hi][2]-P[lo][2])*u; return {x:P[lo][0]+(P[hi][0]-P[lo][0])*u,z:P[lo][1]+(P[hi][1]-P[lo][1])*u,yaw:Math.atan2(EL.rx*sin(a),-EL.rz*cos(a))}; }; f.L=D[N]; f.base=[.25,.5,.75].map(k=>D[N*k]); return f; })();
-  const RAMP=.8, SPD=lapAt.L/(RUN1-RUN0-RAMP/2), runD=el=>{ const u=clampN(el-RUN0,0,RUN1-RUN0); return SPD*(u<RAMP?u*u/(2*RAMP):u-RAMP/2); }, runT=d=>RUN0+(d<SPD*RAMP/2?Math.sqrt(2*RAMP*d/SPD):d/SPD+RAMP/2);
-  const AT=lapAt.base.map(runT), CYCLE=.46;   // CYCLE＝跑兩步前進多少（和腿張開的大小一樣，腳才不會打滑、變成原地跑）
-  BAT_FX[1][0]=AT[0]-.05;
+     12-24 15:35 家長：要四個壘包（本壘＋一二三壘）都看得到、靠近一點，不要碰到花台 → 原本距離多放大了 1.8 倍，二壘跑進花台。
+     改成一個圓：FLD＝[圓的半徑, 圓心在本壘的哪個方向（度，0＝朝鏡頭、90＝右、180＝後面）]，每個站點一組，寫在 visits/stations.js 的 BAT_FIELD，量過整圈都沒有東西。逆時針跑，和真的棒球一樣。 */
+  const BYAW=.62, HIT=12.35, WATCH=13.05, TOSS=16.72, RUN0=17.95, RUN1=27.2, HOP2=34.2;
+  let field=null, FLD=[.44,180], lapAt, SPD, AT, CYCLE; const RAMP=.8;
+  function setField(F){ FLD=F; const [r,deg]=F, d0=deg*PI/180, cx=r*sin(d0), cz=r*cos(d0), a0=Math.atan2(-cz,-cx), L=2*PI*r;
+    lapAt=d=>{ d=clampN(d,0,L); const a=a0-d/r; return {x:cx+r*cos(a),z:cz+r*sin(a),yaw:d0-PI/2+d/r}; };   // yaw：一路加上去，跑一圈剛好多 360 度
+    lapAt.L=L; lapAt.base=[.25,.5,.75].map(k=>L*k); SPD=L/(RUN1-RUN0-RAMP/2); AT=lapAt.base.map(runT); CYCLE=SPD*1.0;   // CYCLE＝跑兩步前進多少，一秒兩步，腳才不會打滑
+    BAT_FX[1][0]=AT[0]-.05; if(field) placeBags(); }
+  const runD=el=>{ const u=clampN(el-RUN0,0,RUN1-RUN0); return SPD*(u<RAMP?u*u/(2*RAMP):u-RAMP/2); }, runT=d=>RUN0+(d<SPD*RAMP/2?Math.sqrt(2*RAMP*d/SPD):d/SPD+RAMP/2);
   function batTime(el){ if(el<9.32) return el; if(el<12.97) return 2.95+el-9.32; return 6.6; }
-  let loose=null, tossQ=null, tossP=null, snapB=null, field=null;
+  setField(FLD);
+  let loose=null, tossQ=null, tossP=null, snapB=null;
   const jointsB=()=>[body,h,...legs,...knees,...ankles,...rigs.flatMap(r=>[r.arm,r.palm,r.forearm,r.upper].filter(Boolean))];
   function makeField(){ const g=group(out.obj), M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}), white=M(0xfffdf6), rim=M(0xc98d55);
     const bag=new THREE.Shape(), r=.018, q=.062; bag.moveTo(-q+r,-q); bag.lineTo(q-r,-q); bag.quadraticCurveTo(q,-q,q,-q+r); bag.lineTo(q,q-r); bag.quadraticCurveTo(q,q,q-r,q); bag.lineTo(-q+r,q); bag.quadraticCurveTo(-q,q,-q,q-r); bag.lineTo(-q,-q+r); bag.quadraticCurveTo(-q,-q,-q+r,-q);
     const home=new THREE.Shape(); [[-.075,.055],[.075,.055],[.075,-.015],[0,-.085],[-.075,-.015]].forEach(([x,y],i)=>home[i?'lineTo':'moveTo'](x,y));
     const put=(sh,dep,x,z,ry)=>{ const o=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:3,curveSegments:6}),white); o.rotation.set(-PI/2,0,ry); o.position.set(x,.008,z); o.receiveShadow=true; const w=group(g); w.add(o); const e=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.004,bevelEnabled:true,bevelSize:.020,bevelThickness:.003,bevelSegments:2,curveSegments:6}),rim); e.rotation.copy(o.rotation); e.position.set(x,.003,z); e.receiveShadow=true; w.add(e); return w; };
-    const bags=[put(home,.006,0,0,0),...lapAt.base.map((d,i)=>{ const p=lapAt(d), out_=[-.16,-.17,.15][i], n=p.yaw+PI/2; return put(bag,.020,p.x-.02*sin(n),p.z-.02*cos(n),p.yaw+PI/4); })];
+    const bags=[put(home,.006,0,0,0),...[0,1,2].map(()=>put(bag,.020,0,0,0))];
     const dust=Array.from({length:9},()=>{ const d=group(g); d.m=M(0xe9dcc4,{transparent:true,opacity:.6,depthWrite:false}); d.b=[0,1,2].map(i=>{ const o=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),d.m); d.add(o); return o; }); return d; });
     const ball=new THREE.Mesh(new THREE.SphereGeometry(.036,18,14),M(0xfffdf6,{emissive:0xfff6dd,emissiveIntensity:.25})); g.add(ball); const seam=new THREE.Mesh(new THREE.TorusGeometry(.0365,.0035,6,28),M(0xd8433c)); ball.add(seam);
     const wink=group(g), wm=new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,depthWrite:false,side:THREE.DoubleSide}), st=new THREE.Shape(); for(let i=0;i<8;i++){ const a=i*PI/4, rr=i%2?.16:1; st[i?'lineTo':'moveTo'](rr*sin(a),rr*cos(a)); } wink.add(new THREE.Mesh(new THREE.ShapeGeometry(st),wm)); wink.m=wm;
     keepAll(g); g.traverse(o=>{ o.userData.noRay=true; }); return {g,bags,dust,ball,wink}; }
+  function placeBags(){ field.bags.forEach((b,i)=>{ if(!i) return; const p=lapAt(lapAt.base[i-1]); b.position.set(p.x,0,p.z); b.rotation.y=p.yaw+PI/4; }); }
   /* 球：打中後往右上方越飛越遠、越來越小，15.75 秒在天上閃一下不見 */
   const ballAt=el=>{ const u=clampN((el-HIT)/3.4,0,1), k=1-(1-u)**1.7; return V(.10+2.35*k,.46+2.75*k-.55*k*k,.32-.55*k); };
-  function fieldStep(el){ field??=makeField(); const {bags,dust,ball,wink,g}=field; g.visible=true; const on=ease(1.02,1.42,el)-ease(HOP2+.50,HOP2+.78,el);
+  function fieldStep(el){ if(!field){ field=makeField(); placeBags(); } const {bags,dust,ball,wink,g}=field; g.visible=true; const on=ease(1.02,1.42,el)-ease(HOP2+.50,HOP2+.78,el);
     bags.forEach((b,i)=>{ b.visible=on>.002; const hit=i?clampN((el-AT[i-1])/.3,0,1):clampN((el-RUN1)/.35,0,1), sq=hit>0&&hit<1?sin(PI*hit):0; b.scale.set(on*(1+.10*sq),Math.max(.001,on*(1-.35*sq)),on*(1+.10*sq)); });
     const u=clampN((el-HIT)/3.4,0,1); ball.visible=el>HIT&&u<1; ball.position.copy(ballAt(el)); ball.scale.setScalar(1-.72*u); ball.rotation.set(el*14,el*3,0);
     const w=(el-HIT-3.32)/.62; wink.visible=w>0&&w<1; if(wink.visible){ wink.position.copy(ballAt(99)); wink.scale.setScalar(.150*sin(PI*w)+.001); wink.rotation.z=1.1*w; wink.m.opacity=Math.min(1,3*(1-w)); }
@@ -226,7 +229,9 @@ export function installV6(out,ctx){
   const oneHand=el=>{ const down=V(.185,.285,.075), back=V(.150,.300,.130), top=V(.262,.560,.060), a=ease(16.05,16.38,el), b=ease(16.42,TOSS+.04,el); return down.lerp(V(.232,.535,.130),aimK(el)).lerp(back,a).lerp(top,b); }, aimK=el=>ease(13.25,13.85,el)-ease(15.75,16.15,el);
   function batting(el){ const F=(a,b,c,d)=>ease(a,b,el)-ease(c,d,el); fieldStep(el);
     const j0=clampN((el-.72)/.66,0,1);
-    if(el<WATCH){ baseball(batTime(el)); inner.position.set(0,j0>0&&j0<1?.52*j0*(1-j0):0,0); inner.rotation.y=0; if(loose) loose.visible=false;   // 開始跳一下，球棒、壘包出現
+    if(el<WATCH){ baseball(batTime(el)); inner.position.set(0,j0>0&&j0<1?.52*j0*(1-j0):0,0); 
+      /* 12-24 15:35 家長：揮棒的手有問題 → 整個人（連腳、球棒）側過來面對投手，頭就不用轉那麼多；手和球棒不會分開 */
+      const by=BYAW*ease(.80,1.30,el); inner.rotation.y=by; h.rotation.y-=by*.9; if(loose) loose.visible=false;   // 開始跳一下，球棒、壘包出現
       const wag=F(9.7,9.95,10.3,10.6); if(wag>.001) bat.rotateZ(.10*sin(el*22)*wag);
       snapB=[...jointsB(),bat].map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]); tossQ=null; return; }
     if(!loose){ loose=bat.clone(true); keepAll(loose); out.obj.add(loose); }
@@ -234,8 +239,7 @@ export function installV6(out,ctx){
     body.rotation.set(0,0,0); body.position.set(0,0,0); h.rotation.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(pitchHips[i]); l.rotation.set(0,0,0); knees[i].rotation.set(0,0,0); ankles[i].rotation.set(0,0,0); });
     const d=runD(el), P=lapAt(d), run=ease(RUN0-.05,RUN0+.5,el)*(1-ease(RUN1-.50,RUN1-.36,el)), jH=clampN((el-(RUN1-.62))/.62,0,1), jE=clampN((el-HOP2-.32)/.66,0,1), hop=jH<1&&jH>0?4*jH*(1-jH):0, hopE=jE<1&&jE>0?4*jE*(1-jE):0;
     /* 面向：看球（轉向右邊）→ 甩棒轉回前面 → 跑（切線方向）→ 本壘那一跳在空中轉回正面 */
-    let y=P.yaw; if(d<lapAt.L*.5&&y>.6) y-=2*PI; if(d>lapAt.L*.5&&y<-.6) y+=2*PI;
-    let yaw=.72*F(WATCH,WATCH+.8,16.0,16.55); yaw=lerpN(yaw,y,ease(RUN0-.45,RUN0+.55,el)); yaw=lerpN(yaw,2*PI,ease(RUN1-.85,RUN1-.02,el)); if(el>RUN1) yaw=0;
+    const y=P.yaw; let yaw=BYAW*(1-ease(16.0,16.55,el))+.12*F(WATCH,WATCH+.8,16.0,16.55); yaw=lerpN(yaw,y,ease(RUN0-.45,RUN0+.55,el)); yaw=lerpN(yaw,2*PI,ease(RUN1-.85,RUN1-.02,el)); if(el>RUN1) yaw=0;
     inner.position.set(P.x,.17*hop+.13*hopE,P.z); inner.rotation.y=yaw; if(el>=RUN1) inner.position.x=inner.position.z=0;
     /* 轉身時腳踏步 */
     const st=F(WATCH,WATCH+.15,WATCH+.7,WATCH+.85)+F(15.98,16.1,16.45,16.58)+F(RUN0-.42,RUN0-.3,RUN0-.05,RUN0+.1); if(st>.001) legs.forEach((l,i)=>{ const q=Math.max(0,sin(el*13+(i?PI:0)))*st; l.rotation.x-=.30*q; knees[i].rotation.x+=.60*q; ankles[i].rotation.x-=.30*q; });
@@ -250,10 +254,11 @@ export function installV6(out,ctx){
     const eyeW=F(13.3,13.9,16.0,16.5); if(eyeW>.001){ look(out.obj.localToWorld(ballAt(Math.min(el,HIT+3.4))),eyeW*.9,.72,.3); }
     const eyeB=F(TOSS+.05,TOSS+.25,17.4,17.8); if(eyeB>.001&&tossQ) look(loose.getWorldPosition(V()),eyeB*.55,.8,.3);
     /* 球棒：手上 → 離手往上翻兩圈 → 落在右邊、彈一下、躺平 */
-    if(el<TOSS){ tossQ=null; loose.visible=false; bat.visible=true; bat.scale.setScalar(1); const p=body.worldToLocal(rigs[0].palm.getWorldPosition(V())), a=ease(16.05,16.38,el), b=ease(16.42,TOSS+.04,el), ax=V(.34,-.90,.30).normalize().lerp(body.worldToLocal(out.obj.localToWorld(ballAt(el))).sub(p).normalize(),aimK(el)).lerp(V(.10,-.75,.75),a).lerp(V(.80,.55,.12),b).normalize(), q=new THREE.Quaternion().setFromUnitVectors(up,ax); bat.quaternion.copy(q); bat.position.copy(p).addScaledVector(ax,-.030);
+    if(el<TOSS){ tossQ=null; loose.visible=false; bat.visible=true; bat.scale.setScalar(1); const p=body.worldToLocal(rigs[0].palm.getWorldPosition(V())), a=ease(16.05,16.38,el), b=ease(16.42,TOSS+.04,el), ax=V(.34,-.90,.30).normalize().lerp(body.worldToLocal(out.obj.localToWorld(ballAt(el))).sub(p).normalize(),aimK(el)).lerp(V(.10,-.75,.75),a).lerp(V(.80,.55,.12),b).normalize(), q=new THREE.Quaternion().setFromUnitVectors(up,ax); bat.quaternion.copy(q); bat.position.copy(p).addScaledVector(ax,-.030).addScaledVector(ax,.092);   /* 單手握在最下面，握把才不會從手腕穿出來 */
+     
       const k=ease(WATCH,WATCH+.45,el), s=snapB?.at(-1); if(k<1&&s){ bat.position.lerpVectors(s[1],bat.position.clone(),k); bat.quaternion.copy(s[2].clone().slerp(q,k)); } }
-    else { bat.visible=false; if(!tossQ){ const p=V(.262+.02,.560,.060); tossP=p; tossQ=new THREE.Quaternion().setFromUnitVectors(up,V(.80,.55,.12).normalize()); loose.userData.s=1; }
-      const T=1.12, u=clampN((el-TOSS)/T,0,1), v=clampN((el-TOSS-T)/.34,0,1), end=V(.42,.026,-.32), bye=ease(HOP2+.50,HOP2+.78,el), lie=new THREE.Quaternion().setFromEuler(new THREE.Euler(PI/2,0,-1.05));
+    else { bat.visible=false; if(!tossQ){ const p=V(.262+.02,.560,.060).addScaledVector(V(.80,.55,.12).normalize(),.062); tossP=p; tossQ=new THREE.Quaternion().setFromUnitVectors(up,V(.80,.55,.12).normalize()); loose.userData.s=1; }
+      const T=1.12, u=clampN((el-TOSS)/T,0,1), v=clampN((el-TOSS-T)/.34,0,1), end=V(.42,.026,.06), bye=ease(HOP2+.50,HOP2+.78,el), lie=new THREE.Quaternion().setFromEuler(new THREE.Euler(PI/2,0,-1.05));
       loose.visible=bye<.99; loose.position.lerpVectors(tossP,end,u); loose.position.y=tossP.y+(end.y-tossP.y)*u+4*.62*u*(1-u)+.075*sin(PI*v);
       const spin=new THREE.Quaternion().setFromAxisAngle(V(.15,0,1).normalize(),-4*PI*u); loose.quaternion.copy(tossQ.clone().slerp(lie,ease(.55,1,u))).premultiply(spin); loose.rotateZ(.22*sin(PI*v)); loose.scale.setScalar(Math.max(.001,1-bye)); }
     /* 一壘：外側的手握拳往上舉；二壘：兩手張開像飛機、身體往彎道裡傾；三壘：對大家揮手 */
@@ -568,7 +573,7 @@ export function installV6(out,ctx){
   const base=out.anim; let cur=null, el=0;
   out.anim=(dt,st)=>{
     const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='dribble'||!avery)&&(st.act!=='blocks'||avery)&&(!SOLO40[st.act]||avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
-    if(act!==cur){ if(cur) end(); cur=act; el=0; if(act==='dribble') dribble.start(); }
+    if(act!==cur){ if(cur) end(); cur=act; el=0; out.shareYaw=1; if(act==='dribble') dribble.start(); }
     if(!act){ base(dt,st); return; }
     el=Math.min(HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
     const H=HOP[act]?hopMap(act,el):null, q=H?H.t:el, sh=hopShape(H?.u); if(H) Object.assign(hopS,H,{y:sh.air*.103});
@@ -603,7 +608,7 @@ export function installV6(out,ctx){
     }
     if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
       base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
-    if(act==='batSwing'){ base(dt,{...st,act:undefined,face:faceAt(BAT_FACES,el)}); pose(act,el); playFx(out,BAT_FX,el); return; }
+    if(act==='batSwing'){ const F=st.field||[.44,180]; if(F[0]!==FLD[0]||F[1]!==FLD[1]) setField(F); out.shareYaw=el<WATCH+.4?0:1; base(dt,{...st,act:undefined,face:faceAt(BAT_FACES,el)}); pose(act,el); playFx(out,BAT_FX,el); return; }
     const social=el-(avery?.22:0);
     const happy=act==='hula'&&[[5.2,7.7],[13.3,15.4],[20.9,27],[34.1,37.4]].some(([a,b])=>social>=a&&social<b);
     const smiling=act==='hula'&&[[2,5.2],[8.9,12],[16,19],[28.3,31.8]].some(([a,b])=>social>=a&&social<b);
