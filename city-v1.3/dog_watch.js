@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { dogFace } from './dog_face.js?v=5';
-import { dogReactions } from './dog_emotion.js?v=m1224w';
+import { dogReactions } from './dog_emotion.js?v=m1224x';
 import { plantPaws } from './dog-games.js?v=lie1223b';
 const {sin,cos,PI,min,max,atan2,hypot}=Math, clamp=(x,a,b)=>max(a,min(b,x)), E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), W=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
 const HEIGHT=.40;   // 和庭院的小狗一樣大

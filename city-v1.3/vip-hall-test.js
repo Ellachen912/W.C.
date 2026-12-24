@@ -7,8 +7,8 @@ import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 forceFestival(null);
 import { BUILDINGS } from './buildings.js';
-import { makeMayor, makeAvery } from './people_vip.js?v=m1224w';
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart, resetPairStage } from './vip_pair.js?v=m1224w';
+import { makeMayor, makeAvery } from './people_vip.js?v=m1224x';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart, resetPairStage } from './vip_pair.js?v=m1224x';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js';
 
 const $=s=>document.querySelector(s), main=$('main');

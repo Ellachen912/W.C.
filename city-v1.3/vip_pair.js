@@ -9,14 +9,14 @@
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224w';   // 12-18 畫市民廣場
-import { makePlanetEasel } from './vip_paint_planets.js?v=m1224w';   // 12-19 畫八大行星
-import { createSkirt } from './vip_skirt.js?v=m1224w';   // 12-22 裙子自然垂放
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224w';
-import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224w';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
-import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224w';   // 12-23 噴泉許願：噴泉把願望變出來
-import { hopMap, hopSeconds, HOP_HAND, hopArm } from './vip_hop.js?v=m1224w';   // 12-23 道具出現、收走時人跳一下
-import { makePicnic } from './vip_picnic.js?v=m1224w';   // 12-19 草地野餐
+import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224x';   // 12-18 畫市民廣場
+import { makePlanetEasel } from './vip_paint_planets.js?v=m1224x';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=m1224x';   // 12-22 裙子自然垂放
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';
+import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224x';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
+import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224x';   // 12-23 噴泉許願：噴泉把願望變出來
+import { hopMap, hopSeconds, HOP_HAND, hopArm } from './vip_hop.js?v=m1224x';   // 12-23 道具出現、收走時人跳一下
+import { makePicnic } from './vip_picnic.js?v=m1224x';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;

@@ -3,8 +3,8 @@
    水池（12-22 實際量市政廳 Lv4 smallFountain）：中心 (0,1.8)、石盆半徑 .42（底 .44）、盆口高 .20、水面半徑 .36 高 .215；地面 .05。六道水柱落在 0、60、120…度，所以站在 210 度（兩道中間）。
    Lv5 的水池太高（水面到肩膀），撥不到，這個動作只能用在 Lv4。 */
 import * as THREE from 'three';
-import { createSkirt } from './vip_skirt.js?v=m1224w';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224w';
+import { createSkirt } from './vip_skirt.js?v=m1224x';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min,exp}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const POOL={x:0,z:1.8,rim:.42,base:.44,water:.36,top:.20,surf:.216,ground:.05}, STAND=.487, BACK=.27, ANG=210*PI/180;
@@ -16,7 +16,7 @@ const SW0=14.0, SW1=18.4, UPS=[19.35,20.75,22.15], IDEA=24.4, BOATS=[[26.4,28.1,
 const BOAT=2.1;   // 12-24 16:26 家長：紙船大一點、粉紅色（原本 1.15）
 const PUT=32.95, PUSH=33.75;
 const FACES=[[0,'normal'],[2.4,'smile'],[5.5,'smile'],[6.6,'normal'],[7.3,'smile'],[9.2,'normal'],[10.0,'smile'],[12.0,'singOpen'],[13.2,'smile'],[15.2,'laugh'],[17.0,'smile'],[18.2,'singOpen'],[19.4,'laugh'],[20.6,'smile'],[20.9,'laugh'],[22.0,'singOpen'],[22.9,'smile'],[24.35,'normal'],[24.9,'singOpen'],[26.2,'smile'],[27.6,'normal'],[28.5,'smile'],[29.4,'singOpen'],[30.6,'smile'],[32.3,'normal'],[33.3,'smile'],[34.3,'singOpen'],[35.4,'smile'],[37.1,'laugh'],[39.5,'smile'],[41.1,'normal']];
-const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[19.5,'rainbow'],[IDEA,'idea',[1]],[29.5,'flower',null,3],[33.8,'star'],[37.1,'joystar',[0,1]]];   // 12-24 16:27 家長：最後甩手拿掉，改成新的超級開心（拍手加星星）
+const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[19.5,'rainbow'],[IDEA,'idea',[1]],[29.5,'flower',null,3],[34.1,'flower',null,3],[37.1,'joystar',[0,1]]];   // 12-24 16:27 家長：最後甩手拿掉，改成新的超級開心（拍手加星星）
 export const splashFace=t=>faceAt(FACES,t), splashFx=(out,t)=>playFx(out,FX,t);
 export const SPLASH={POOL,TAPS};
 

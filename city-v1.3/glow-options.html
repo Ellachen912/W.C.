@@ -2,7 +2,7 @@
 <style>.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.c canvas{width:100%;border-radius:10px;display:block}.c b{font-size:18px}.c small{color:var(--soft);display:block}</style></head><body><main>
 <header><h1>畫裡的行星怎麼亮</h1><p>畫市民廣場快結束時，尖塔上的行星雕塑亮一下。選一個號碼告訴我就好。</p><p><a href="https://raw.githack.com/Ellachen912/W.C./body-v2-1224/city-v1.3/body-check.html">回到動作驗收清單</a></p></header><div class="g" id="g"></div>
 <script type="module">
-import { oilPlan, plazaTop } from './paint_styles.js?v=m1224w';
+import { oilPlan, plazaTop } from './paint_styles.js?v=m1224x';
 const W=660,H=900,PI=Math.PI, sm=(a,b,t)=>{ t=Math.max(0,Math.min(1,(t-a)/(b-a))); return t*t*(3-2*t); };
 const mk=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return c.getContext('2d'); };
 const base=mk(W,H); base.fillStyle='#fffaf0'; base.fillRect(0,0,W,H); const plan=oilPlan('soft'); plan.parts.forEach(L=>L.forEach(s=>plan.draw(base,s))); plazaTop(base,1);
