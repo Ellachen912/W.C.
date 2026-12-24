@@ -44,7 +44,7 @@ def main():
         if os.path.exists('/usr/bin/google-chrome'): kw['executable_path']='/usr/bin/google-chrome'
         b=p.chromium.launch(**kw); js=open(H+'/std.js',encoding='utf8').read(); bad=0; raw={}
         for a in sys.argv[1:]:
-            g=b.new_page(viewport={'width':390,'height':700}); err=[]; g.on('pageerror',lambda e:err.append(str(e)[:200])); g.route('**/*',route)
+            g=b.new_page(viewport={'width':390,'height':700}); err=[]; g.on('pageerror',lambda e:err.append(str(e)[:200])); g.route('**/*',route); g.add_init_script('let q=7;Math.random=()=>(q=(q*16807)%2147483647)/2147483647;'+os.environ.get('PRE',''))
             try:
                 g.goto('http://wc.test/city-v1.3/review.html#'+a); g.wait_for_function("window.__rv&&window.__rv.phase==='play'",timeout=100000,polling=500)
                 g.set_default_timeout(200000); d=json.loads(g.evaluate('async s=>await (new (Object.getPrototypeOf(async function(){}).constructor)(s))()',js)); raw[a]=d

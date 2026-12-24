@@ -3,6 +3,7 @@
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
+import { shareVips, unshareVips } from './vip_share.js?v=m1224i';   // 12-24 歪頭、低頭：頭七成、身體三成
 import { softPeople } from './people_light.js?v=xm1223';   // 12-22 人物的地面反光改米白色
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -841,6 +842,7 @@ export function initLife(ctx){
     clock=t;
     for(const p of people) if(p.tag){ v3.setFromMatrixPosition(p.obj.matrixWorld); v3.y+=p.h*1.25; v3.project(camera); p.tag.style.display=v3.z<1&&p.obj.visible?'block':'none'; p.tag.style.left=((v3.x+1)/2*W2)+'px'; p.tag.style.top=((1-v3.y)/2*H2)+'px'; }
     if(paused) return;
+    unshareVips();   // 先還原，最後再分（vip_share.js）
     { const tg=ctx.target&&ctx.target(), far=!!tg&&camera.position.distanceTo(tg)>60;   // 看全城時居民影子先不畫
       if(far!==farView){ farView=far; } }
     // 車和人：工作車沒有對應建築時不出現
@@ -912,6 +914,7 @@ export function initLife(ctx){
       const tx=Math.min(Math.max((v3.x+1)/2*W2,bw/2+8),W2-bw/2-8), hud=Math.max(70,low('.city')?.bottom||0,lv?.bottom||0,pan&&tx-bw/2<pan.right+8?pan.bottom:0,snd&&tx+bw/2>snd.left-8?snd.bottom:0)+12, ty=Math.min(Math.max((1-v3.y)/2*H2,hud+bh),H2-24);
       if(bubble.sx==null){ bubble.sx=tx; bubble.sy=ty; } else { const k=Math.min(1,dt*6); bubble.sx+=(tx-bubble.sx)*k; bubble.sy+=(ty-bubble.sy)*k; }
       el.style.left=Math.round(bubble.sx)+'px'; el.style.top=Math.round(bubble.sy)+'px'; } }
+    shareVips();
   }
   /* ---------- 12-07 家長：小朋友找不到市長（進建築、回家後看不見，以為是 bug）→ 右上角可以查市長和 Avery 現在在哪裡、在做什麼 ---------- */
   const DO={hall:'辦公',mayor:'休息',mall:'逛街',aquarium:'看魚',dino:'看恐龍',library:'看書',bookstore:'看書',school:'參觀',boba:'喝珍珠奶茶',donut:'吃甜甜圈',hotpot:'吃火鍋',

@@ -66,7 +66,7 @@ export function createSkirt(dress){
   /* sit：0 站、1 坐在地上。body 已經擺好、腿的關節也擺好之後再呼叫。ground＝坐的地方的高度（例如野餐墊） */
   function drape({body,legs,knees,sit=0,t=0,things=[],ground=0,rods=[]}){
     bars=rods.map(({a,b,r,w=1})=>{ const d=b.clone().sub(a), L=d.length(); d.normalize(); const f=new THREE.Vector3(0,0,1); f.addScaledVector(d,-f.dot(d)).normalize(); return {a,d,L,f,l:d.clone().cross(f),r,w}; });   // 身體座標
-    if(dress.geometry!==geo) dress.geometry=geo;
+    if(dress.geometry!==geo) dress.geometry=geo; dress.userData.skirtNow={P,top,nc,geo};   // skirtNow：vip_share.js 用
     dress.morphTargetInfluences[0]=0; dress.scale.z=1;
     const inv=body.quaternion.clone().invert(), g=new THREE.Vector3(0,-1,0).applyQuaternion(inv); gx=g.x; gy=g.y; gz=g.z;
     floor=body.position.y-ground-.004;   // 世界高度＝body.y －（點・往下）
