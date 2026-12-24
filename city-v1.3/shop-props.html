@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>購物組道具平面圖</title>
+<style>
+body{margin:0;background:#f6f1e6;color:#4a3b30;font-family:"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6}
+main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 2px}p{margin:0 0 12px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.c{background:#fffdf8;border-radius:16px;padding:10px 10px 12px;text-align:center}
+.c svg{width:100%;height:auto;display:block}
+.c b{display:block;font-size:19px}.c span{font-size:15px}
+</style></head><body><main>
+<h1>購物組道具平面圖</h1><p>跟我說號碼就好，例如「紙2、塑1、布3」。這是平面圖，還沒做成立體。</p>
+<div id="o"></div></main>
+<script>
+let n=0;const id=()=>'k'+(++n);
+const el=(t,a,inner='')=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${inner}</${t}>`;
+const R=(x,y,w,h,f,r=0,e={})=>el('rect',{x,y,width:w,height:h,fill:f,rx:r,...e});
+const C=(x,y,r,f,e={})=>el('circle',{cx:x,cy:y,r,fill:f,...e});
+const E=(x,y,rx,ry,f,e={})=>el('ellipse',{cx:x,cy:y,rx,ry,fill:f,...e});
+const P=(d,f,e={})=>el('path',{d,fill:f,...e});
+const L=(d,s,w=5,e={})=>el('path',{d,fill:'none',stroke:s,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...e});
+const clip=(shape,inner)=>{const i=id();return `<clipPath id="${i}">${shape}</clipPath><g clip-path="url(#${i})">${inner}</g>`};
+const G=(t,inner)=>`<g transform="${t}">${inner}</g>`;
+const star=(x,y,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return P(d+'Z',f,{stroke:f,'stroke-width':r*.25,'stroke-linejoin':'round'})};
+const planet=(x,y,r)=>clip(C(x,y,r,'#000'),R(x-r,y-r,2*r,2*r,'#f3cf9b')+R(x-r,y-r*.62,2*r,r*.26,'#d9925a')+R(x-r,y-r*.12,2*r,r*.36,'#e4a76c')+R(x-r,y+r*.5,2*r,r*.2,'#d9925a')+E(x+r*.36,y+r*.08,r*.24,r*.14,'#c2623f'));
+const shadow=E(102,186,62,7,'#e7dfcf');
+const svg=s=>`<svg viewBox="0 0 200 200" role="img">${s}</svg>`;
+
+/* 紙袋：正面＋側面 */
+const paper=(front,side,rope,deco)=>shadow+L('M80 66 C80 22 126 18 126 58',rope,5,{opacity:.55})+P('M144 66L166 58V172L144 184Z',side)+P('M144 66L155 114L144 184Z','#000',{opacity:.07})+P('M44 66L66 58H166L144 66Z',side)+clip(R(44,66,100,118,'#000'),R(44,66,100,118,front)+deco)+L('M68 78 C68 26 120 26 120 78',rope,6)+C(68,79,4,rope)+C(120,79,4,rope);
+const papers=[
+['奶油白、木星',paper('#fbf3e0','#e6d9bd','#d98341',planet(94,130,30))],
+['橘白條紋、木星圓標',paper('#fdf6e8','#d98a4d','#8a5a3a',[0,1,2,3,4].map(i=>R(44+i*22,60,11,130,'#e79a5b')).join('')+C(94,130,34,'#fdf6e8')+planet(94,130,25))],
+['深藍星空、木星',paper('#2f4470','#22345a','#e8bf5c',planet(94,138,26)+star(62,100,7,'#ffe08a')+star(126,104,6,'#ffe08a')+star(60,162,5,'#fff3cf')+star(130,166,7,'#ffe08a')+C(80,96,2.5,'#fff')+C(112,94,2.5,'#fff'))],
+['薄荷綠、波浪邊',paper('#a9d8c4','#86bda7','#4f8f78',P('M44 66H144V92'+[0,1,2,3,4].map(()=>'q-10 14 -20 0').join('')+'Z','#fdf8ec')+planet(94,142,25))],
+['粉紅點點、蝴蝶結',paper('#f6bfc6','#dfa0a9','#c9596b',[...Array(24)].map((_,i)=>C(54+(i%5)*20+(Math.floor(i/5)%2)*10,98+Math.floor(i/5)*20,4,'#fff6f2')).join('')+P('M94 128L62 110V146ZM94 128L126 110V146Z','#c9596b',{stroke:'#c9596b','stroke-width':8,'stroke-linejoin':'round'})+C(94,128,10,'#a94355'))],
+['牛皮紙、百貨大樓',paper('#d9b382','#bd9362','#7a5233',R(66,112,56,60,'#fdf3df',3)+R(60,106,68,8,'#c9674a',3)+R(76,94,36,14,'#fdf3df',3)+[0,1,2].map(i=>R(72+i*17,121,10,12,'#7fb6cf',2)+R(72+i*17,139,10,12,'#7fb6cf',2)).join('')+R(86,156,16,16,'#8a5a3a',2)+star(94,86,7,'#c9674a'))]];
+
+/* 塑膠袋：背心袋 */
+const VB='M52 34 Q50 26 58 26 H70 Q78 26 77 36 C76 66 84 74 100 74 C116 74 124 66 123 36 Q122 26 130 26 H142 Q150 26 148 34 C146 70 152 84 156 110 C162 150 156 182 140 184 H60 C44 182 38 150 44 110 C48 84 54 70 52 34Z';
+const fruit=C(76,150,24,'#e4513f')+C(124,152,24,'#f2953b')+C(100,126,22,'#8cc665');
+const plastic=(base,op,deco,edge)=>shadow+clip(P(VB,'#000'),fruit)+P(VB,base,{'fill-opacity':op})+clip(P(VB,'#000'),deco)+P(VB,'none',{stroke:edge,'stroke-width':3})+L('M66 96 C62 120 60 140 64 160','#fff',5,{opacity:.6})+L('M88 80 L84 98M112 80L116 98',edge,3,{opacity:.6});
+const stripes=(c,o)=>[0,1,2,3,4,5].map(i=>R(38+i*22,20,11,170,c,0,{opacity:o})).join('');
+const plastics=[
+['紅白條紋',plastic('#fffaf4',.7,stripes('#e2574c',.72),'#d98a80')],
+['半透明白',plastic('#ffffff',.5,'','#b9c4c9')],
+['半透明粉紅',plastic('#f7a6b4',.58,'','#d97f90')],
+['綠白條紋',plastic('#fbfff6',.7,stripes('#58a86a',.7),'#7fb58a')]];
+
+/* 布袋：長背帶 */
+const TB='M46 88 Q46 84 50 84 H150 Q154 84 154 88 L158 176 Q158 184 150 184 H50 Q42 184 42 176Z';
+const tote=(c,strap,deco)=>shadow+L('M80 118 C74 -18 130 -18 124 118',strap,7,{opacity:.55})+G('translate(100 184) scale(.78) translate(-100 -184)',P(TB,c)+L('M50 94H150','#fff',2,{'stroke-dasharray':'5 5',opacity:.8})+deco)+L('M74 122 C66 -14 134 -14 126 122',strap,8)+R(69,112,10,14,strap,2)+R(121,112,10,14,strap,2);
+const openBook=(x,y,c)=>P(`M${x} ${y} C${x-12} ${y-12} ${x-30} ${y-10} ${x-36} ${y-6} V${y+26} C${x-28} ${y+22} ${x-12} ${y+22} ${x} ${y+32} C${x+12} ${y+22} ${x+28} ${y+22} ${x+36} ${y+26} V${y-6} C${x+30} ${y-10} ${x+12} ${y-12} ${x} ${y}Z`,'#fffaf0',{stroke:c,'stroke-width':5,'stroke-linejoin':'round'})+L(`M${x} ${y}V${y+32}`,c,4);
+const spines=(x,y)=>R(x-34,y+20,68,14,'#d9694f',3)+R(x-28,y+5,60,14,'#f0bd55',3)+R(x-33,y-10,58,14,'#7fb6cf',3)+R(x-22,y+20,6,14,'#fff3dc')+R(x+14,y+5,6,14,'#fff3dc')+R(x-20,y-10,6,14,'#fff3dc');
+const pencil=(x,y,s,rot,c='#f0b43c')=>G(`translate(${x} ${y}) rotate(${rot}) scale(${s})`,R(-9,-38,18,58,c)+R(-3,-38,6,58,'#fff',0,{opacity:.35})+R(-9,-46,18,9,'#c9ced6')+R(-9,-56,18,12,'#ee8f98',5)+P('M-9 20H9L0 40Z','#f3dcb5')+P('M-3.5 32H3.5L0 40Z','#4a3b30'));
+const crayon=(x,y,c,h=46)=>R(x-7,y,14,h,c,2)+P(`M${x-6} ${y}L${x-3} ${y-13}H${x+3}L${x+6} ${y}Z`,c)+R(x-7,y+9,14,4,'#fff',0,{opacity:.55})+R(x-7,y+h-10,14,4,'#fff',0,{opacity:.55});
+const leaf=P('M100 168V146','none',{stroke:'#b9862c','stroke-width':5,'stroke-linecap':'round'})+P('M100 150 C88 144 72 136 66 124 C74 108 90 108 98 118 L100 126 L102 118 C110 108 126 108 134 124 C128 136 112 144 100 150Z','#efbe45');
+const totes=[
+['書店：打開的書',tote('#f1e6cf','#b98a5c',openBook(100,130,'#b5654a'))],
+['書店：銀杏葉',tote('#8fae8b','#e9dcc0',leaf)],
+['圖書館：一疊書',tote('#e9dcc0','#5f8a6c',spines(100,136))],
+['圖書館：月亮和書',tote('#48618c','#e9dcc0',clip(P('M64 100H136V146H64Z','#000'),P('M108 104 A19 19 0 1 0 122 132 A16 16 0 1 1 108 104Z','#ffe08a'))+star(76,118,5,'#fff3cf')+openBook(100,146,'#e9b872'))],
+['文具店：大鉛筆',tote('#7fb3d6','#315981',pencil(100,144,.85,40))],
+['文具店：彩色蠟筆',tote('#f6d987','#d9694f',crayon(70,128,'#e5604f')+crayon(90,122,'#f2953b',52)+crayon(110,126,'#58a86a',48)+crayon(130,122,'#4f8fc9',52))]];
+
+/* 戰利品 */
+const book=(c,d,deco)=>shadow+P('M54 40H142Q148 40 148 46V172Q148 178 142 178H54Z',c)+R(146,46,9,128,'#fffaf0',2)+R(48,40,14,138,d,3)+deco;
+const items=[
+['市場',[
+['蘋果',shadow+P('M100 74 C78 52 40 66 42 112 C44 152 74 184 100 172 C126 184 156 152 158 112 C160 66 122 52 100 74Z','#e4513f')+L('M100 76 C100 60 104 50 112 42','#7a5233',7)+P('M108 58 C120 36 144 38 150 44 C142 62 122 66 108 58Z','#6fb35a')+E(66,104,8,15,'#fff',{opacity:.45,transform:'rotate(20 66 104)'})],
+['鳳梨',shadow+[-46,-24,0,24,46].map(a=>G(`rotate(${a} 100 78)`,P('M90 80 Q88 36 100 16 Q112 36 110 80Z',a%46?'#6fb35a':'#589a48'))).join('')+clip(E(100,128,42,54,'#000'),E(100,128,42,54,'#f2b53c')+[-3,-2,-1,0,1,2,3,4].map(i=>L(`M${40+i*24} 70L${140+i*24} 190M${160-i*24} 70L${60-i*24} 190`,'#d08a26',4)).join(''))],
+['橘子',shadow+C(100,122,56,'#f2953b')+P('M100 72 C108 48 134 46 144 56 C134 74 114 78 100 72Z','#6fb35a')+C(100,74,6,'#7a5233')+E(72,104,9,15,'#fff',{opacity:.4,transform:'rotate(25 72 104)'})],
+['茄子',shadow+G('rotate(28 100 110)',P('M80 62 C70 100 60 120 64 146 C68 182 132 182 136 146 C140 120 130 100 120 62Z','#7a4f9c')+P('M74 70 C84 46 116 46 126 70 L114 78 L106 68 L100 82 L94 68 L86 78Z','#6fb35a')+L('M100 52V32','#589a48',9)+E(80,130,6,20,'#fff',{opacity:.3}))]]],
+['書店',[
+['星星繪本',book('#5b86c4','#3f669f',star(104,100,28,'#ffe08a')+R(76,146,56,9,'#fff3dc',4))],
+['恐龍圖鑑',book('#8cc08a','#639a66',P('M76 130 C76 100 104 104 108 90 C108 68 134 68 136 82 C137 92 124 92 122 98 C124 122 118 134 112 134 V144 H104 V134 H94 V144 H86 V134 Z','#f2953b')+C(121,80,3,'#4a3b30'))],
+['花朵故事書',book('#f3a9a0','#cf7a72',[0,72,144,216,288].map(a=>G(`rotate(${a} 104 104)`,C(104,82,15,'#fffaf0'))).join('')+C(104,104,12,'#f0b43c'))]]],
+['圖書館',[
+['一疊借的書',shadow+G('translate(100 122) scale(1.7) translate(-100 -122)',spines(100,114))],
+['太空書',book('#2f4470','#22345a',planet(104,104,28)+star(80,66,6,'#ffe08a')+star(130,150,7,'#ffe08a'))],
+['動物書',book('#f0bd55','#c98f2e',C(84,84,12,'#8a5a3a')+C(124,84,12,'#8a5a3a')+C(104,106,32,'#a8703f')+E(104,117,15,11,'#f3dcb5')+E(104,111,5,4,'#4a3b30')+C(92,100,3.5,'#4a3b30')+C(116,100,3.5,'#4a3b30'))]]],
+['文具店',[
+['一盒蠟筆',shadow+crayon(62,66,'#e5604f',70)+crayon(81,58,'#f2953b',80)+crayon(100,66,'#f3cf4a',70)+crayon(119,58,'#58a86a',80)+crayon(138,66,'#4f8fc9',70)+R(48,104,104,78,'#fdf3df',6)+R(48,120,104,40,'#e79a5b')+star(100,140,14,'#fff3cf')],
+['大鉛筆',shadow+pencil(98,112,1.55,35)],
+['筆記本',shadow+R(58,38,94,142,'#6fb7c9',8)+R(76,62,60,34,'#fffaf0',6)+[0,1,2,3,4,5,6].map(i=>L(`M50 ${52+i*19}H68`,'#8a8f98',5)).join('')+C(106,138,16,'#f6d987')],
+['扭蛋',shadow+P('M46 112 A54 54 0 0 1 154 112Z','#cfe9f3',{stroke:'#a5cad8','stroke-width':3})+star(100,92,20,'#f3cf4a')+P('M46 112 A54 54 0 0 0 154 112Z','#e5604f')+R(42,106,116,12,'#c94a3b',6)+E(70,82,6,12,'#fff',{opacity:.7,transform:'rotate(30 70 82)'})]]],
+['百貨公司',[
+['兔子布偶',shadow+E(80,44,12,32,'#f4e6d8')+E(120,44,12,32,'#f4e6d8')+E(80,46,6,22,'#f2b3b3')+E(120,46,6,22,'#f2b3b3')+E(100,150,36,34,'#f4e6d8')+E(62,142,11,18,'#f4e6d8',{transform:'rotate(30 62 142)'})+E(138,142,11,18,'#f4e6d8',{transform:'rotate(-30 138 142)'})+C(100,96,40,'#f9efe4')+C(85,94,5,'#4a3b30')+C(115,94,5,'#4a3b30')+E(100,105,5,4,'#d98a8a')+L('M92 112Q100 119 108 112','#4a3b30',3)+P('M100 136L80 126V146ZM100 136L120 126V146Z','#7fb3d6')],
+['禮物盒',shadow+R(46,94,108,88,'#7fb3d6',6)+R(38,72,124,28,'#97c5e2',6)+R(90,72,20,110,'#fff3dc')+L('M100 70C70 22 44 50 100 70C156 50 130 22 100 70','#fff3dc',11)],
+['新帽子',shadow+E(100,150,74,20,'#e9c98d')+P('M58 146C56 84 78 70 100 70S144 84 142 146Q100 160 58 146Z','#f0d6a2')+P('M58 128Q100 144 142 128V146Q100 160 58 146Z','#d9694f')+P('M132 138L154 126V156ZM132 138L112 130V152Z','#c2523f')],
+['玩具車',shadow+P('M62 104L78 70Q82 62 90 62H122Q130 62 136 70L150 104Z','#e5604f')+R(32,102,138,48,'#e5604f',14)+P('M80 100L90 76H104V100ZM112 100V76H122L136 100Z','#cfe9f3')+C(66,152,20,'#4a3b30')+C(66,152,8,'#f3dcb5')+C(138,152,20,'#4a3b30')+C(138,152,8,'#f3dcb5')+C(163,120,6,'#ffe08a')]]]];
+
+const sec=(t,d,pre,arr)=>`<h2>${t}</h2><p>${d}</p><div class="g">${arr.map((a,i)=>`<div class="c">${svg(a[1])}<b>${pre}${i+1}</b><span>${a[0]}</span></div>`).join('')}</div>`;
+document.getElementById('o').innerHTML=sec('百貨公司紙袋','選 1 個。','紙',papers)+sec('市場塑膠袋','選 1 個。','塑',plastics)+sec('布質側背袋','書店、圖書館、文具店各選 1 個。','布',totes)+items.map(([t,a])=>sec(t+'的戰利品','選 2 個：Avery 一個、市長一個。',t[0],a)).join('');
+</script></body></html>
