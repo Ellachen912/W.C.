@@ -246,23 +246,23 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=m1224e",
-    "./visit.js?v=roadYield1220": "./visit.js?v=m1224e",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=m1224e",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=m1224e",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224e",
-    "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224e",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=m1224e",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224e",
+    "./life.js?v=chat1220": "./life.js?v=all1224",
+    "./visit.js?v=roadYield1220": "./visit.js?v=all1224",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=all1224",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=all1224",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=all1224",
+    "./vip_v6.js?v=v6d": "./vip_v6.js?v=all1224",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=ny1224",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=all1224",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=all1224",
     "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
-    "./vip_emotion.js": "./vip_emotion.js?v=m1224e",
+    "./vip_emotion.js": "./vip_emotion.js?v=all1224",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=m1224e",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=m1224e",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=m1224e",
-    "./vip_common.js?v=run1": "./vip_common.js?v=m1224e"
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=all1224",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=all1224",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=all1224",
+    "./vip_common.js?v=run1": "./vip_common.js?v=all1224"
   }
 }
 </script>
@@ -314,7 +314,7 @@ import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
-import { createActView, whereIs } from './act_view.js?v=m1224e';
+import { createActView, whereIs } from './act_view.js?v=all1224';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -754,7 +754,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=m1224e').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=all1224').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -982,7 +982,7 @@ canvas.addEventListener('pointerup',e=>{
   if(followPinch||multiGesture){pd=null;return;} if(!pd) return; const moved=Math.hypot(e.clientX-pd.x,e.clientY-pd.y), dt=e.timeStamp-pd.t, wasRot=pd.rot; pd=null; if(wasRot||moved>6||dt>500) return;
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
   /* 家長 12-22 23:27：跟隨時按上面的「離開」才離開；點別的地方不離開（點到人照樣換人跟） */
-  if(CLEAN) return;
+  if(CLEAN||window.__review) return;
   if(follow){
     const per=LIFE&&LIFE.pick(ray); if(per&&per!==follow.p) followPerson(per); return; }
   { const per=LIFE&&LIFE.pick(ray); if(per){ followPerson(per); return; } }   // 點到路上的人：說一句話，鏡頭拉近跟著他走（家長 11-19 17:18）
@@ -1312,7 +1312,7 @@ renderer.setAnimationLoop(()=>{
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
 });
 window.__ready=true;
-if(window.__review) import('./review.js?v=m1224e');
+if(window.__review) import('./review.js?v=all1224');
 window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
 </script>
 </body>
