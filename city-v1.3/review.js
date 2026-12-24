@@ -4,9 +4,10 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { LIVE, FEST, reviewUrl } from './review-list.js?v=x1';
+import { shotOf, directorTick, restore } from './act_director.js?v=dir1';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
-html.review body>*:not(#c):not(#rv){display:none!important}
+html.review body>*:not(#c):not(#rv):not(#wcPhoto){display:none!important}
 #rv{position:fixed;inset:0;pointer-events:none;z-index:9999;font:700 16px/1.2 system-ui,"PingFang TC",sans-serif;color:#23423a}
 #rv button{pointer-events:auto;font:inherit;border:0;border-radius:999px;padding:11px 15px;background:rgba(255,253,246,.93);color:#23423a;box-shadow:0 1px 5px rgba(0,0,0,.18)}
 #rv button.on{background:#2f6b57;color:#fff}
@@ -28,9 +29,9 @@ $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 let phase='load', tries=0, doneT=0, focus=A.f||'b', paused=false, slow=false, picked=false, touched=false, T0=0, snap=true;
 let size='mid', zoom=(A.view?.[0]||1.9)*(A.q&&innerWidth>innerHeight?1.4:1), az=(A.view?.[1]??-18)*Math.PI/180, el=(A.view?.[2]??17)*Math.PI/180;
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); R.speed=paused?0:slow?.35:1; }; mark();
-ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; fit(); place(true); mark(); });
-ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
-document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ phase='start'; tries=0; paused=false; mark(); };
+ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ freeCam(); focus=b.dataset.f; fit(); place(true); mark(); });
+ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ freeCam(); size=b.dataset.z; fit(); place(true); mark(); });
+document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; freeCam(); }); $('#rvTurn').onclick=()=>{ freeCam(); touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ free=false; phase='start'; tries=0; paused=false; mark(); };
 /* 鏡頭：跟著人移動；手指拖曳、兩指縮放照樣可以用 */
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
 function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; const m=s.m.P.obj.position,a=s.a.P.obj.position; if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
@@ -44,7 +45,9 @@ function best(){ const C=window.__wc, s=window.__life().reviewState(), g=C.group
     v+=.75*lowF; if(v>top){ top=v; win=[y,E]; } } if(win){ az=win[0]-front; el=win[1]; } }
 let front=0; function place(keep){ const C=window.__wc; if(!C||!mid(want)) return; const c=C.controls; c.enabled=true; c.minDistance=.35; c.maxPolarAngle=1.5; c.minPolarAngle=.15; at.copy(want); last.copy(want); c.target.copy(at);
   const y=front+az, p=1; C.camera.position.set(at.x+Math.sin(y)*Math.cos(el)*zoom*p,at.y+Math.sin(el)*zoom*p,at.z+Math.cos(y)*Math.cos(el)*zoom*p); }
-R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; if(snap){ place(); snap=false; return; } { const y=at.y+(want.y-at.y)*(1-Math.exp(-(dt||.016)*1.2)); at.lerp(want,1-Math.exp(-(dt||.016)*7)); at.y=y; }   /* 人跳起來時鏡頭不要跟著上下晃 */ const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); };
+/* 12-24：動作自己有設計鏡頭（shot）的，照遊戲裡的鏡頭演；手指一碰、或按遠近就換成自由鏡頭，重播再回來 */
+let free=false; const freeCam=()=>{ if(!free){ free=true; R.director=false; restore(); snap=true; const c=window.__wc?.controls; if(c) c.enabled=true; } };
+R.frame=dt=>{ const C=window.__wc; { const sh=globalThis.__xshow?.().show; R.director=false; if(C&&sh&&shotOf(sh)&&phase==='play'&&!free&&(sh.def.seconds-sh.t>.2)){ directorTick(sh,dt||0,{camera:C.camera,controls:C.controls,groupOf:C.groupOf,snap:true}); C.camera.lookAt(C.controls.target); R.director=true; snap=true; return; } } if(!C||phase==='load'||!mid(want)) return; if(snap){ place(); snap=false; return; } { const y=at.y+(want.y-at.y)*(1-Math.exp(-(dt||.016)*1.2)); at.lerp(want,1-Math.exp(-(dt||.016)*7)); at.y=y; }   /* 人跳起來時鏡頭不要跟著上下晃 */ const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); };
 /* 遊戲的時間：走路那段快轉，其他照正常 */
 const say=x=>{ $('#rvW').style.display=x?'':'none'; if(x) $('#rvW').textContent=x; };
 R.life=(life,dt,t,...rest)=>{
