@@ -11,7 +11,7 @@ import { faceAt, playFx } from './vip_act_fx.js?v=xm1223';
 import { PLAZA } from './vip_xmas_plaza.js?v=xm1223';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
 import { YARD } from './vip_xmas_yard.js?v=xm1223';
-import { NEWYEAR } from './vip_newyear.js?v=ny7';
+import { NEWYEAR } from './vip_newyear.js?v=ny8';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
