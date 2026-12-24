@@ -106,7 +106,7 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   const nod=W(22.2,22.4,24.6,24.9)*sin((t-22.2)*PI*1.9); M.r.head.rotation.x+=.07*nod;
   if(t>=29.7&&t<30.92) for(const p of [M,A]) p.out.reaction('laugh',t-29.7);
   if(t>=38.6&&t<39.9) for(const p of [M,A]) p.out.playReaction('exclaim',t-36.8,[0,1]);
-  if(t>=40.5&&t<42.4) for(const p of [M,A]) p.out.reaction('star',t-38.7);   // 12-24 擊掌取消：兩人互看微笑
+  if(t>=40.5&&t<42.4) for(const p of [M,A]) p.out.reaction('star',t-38.7);   // 12-24 碰拳取消：兩人互看微笑
   if(t<1.4||t>=PS-1.4) for(const p of [M,A]) jump(p,t<1.4?0:PLAZA_SEC-1.4); }
 /* 市長品評時的抱胸（12-24 家長：會破圖、不到位 → 三種重做給她選）。量過身體：胸口前面到 z .11、肩膀在 (±.138,.482)，手長 .217；
    肩膀往前收一點，前臂才繞得過胸口，不會插進身體。 */
@@ -117,7 +117,7 @@ function critic(p,w,t){ const R=p.r.rigs, k=CRITIC.pick, put=(i,x,y,z,px,py,pz)=
   else if(k===5){ hip(0); hip(1); }                                                                                              // 兩手叉腰
   else if(k===6){ hip(1); put(0,.235,.440+.022*b,.150+.02*b,.9,-.8,-.2); }                                                       // 一手叉腰，一手攤開比向畫
 }
-/* 擊掌：兩人都朝鏡頭側站，內側的手往中間伸平、拍一下（面對面站的話頭會先碰到，手反而碰不到） */
+/* 碰拳：兩人都朝鏡頭側站，內側的手往中間伸平、拍一下（面對面站的話頭會先碰到，手反而碰不到） */
 function highFive(T,M,A,s){ const {t,W}=T, up=W(s-1.0,s-.25,s+.5,s+1.3); if(up<=.001) return; const mid=M.obj.position.clone().lerp(A.obj.position,.5).add(V(.012,.235,.050)), open=.060*(1-W(s-.22,s,s+.12,s+.34));
   M.holdHand(1,mid.clone().add(V(.016-open,.4*open,0)),up); A.holdHand(-1,mid.clone().add(V(-.002+open,.4*open,0)),up); }
 export const plazaFaces=(real,a)=>at(slowT(real),a?[[0,'smile'],[1.4,'smile'],[2.4,'normal'],[3.8,'smile'],[7.6,'normal'],[9.8,'smile'],[11.2,'normal'],[14,'smile'],[18.4,'smile'],[21,'normal'],[25,'smile'],[28.8,'normal'],[29.6,'laugh'],[31.0,'smile'],[35.6,'normal'],[38.5,'singOpen'],[40,'smile'],[40.6,'laugh'],[42.2,'smile']]
