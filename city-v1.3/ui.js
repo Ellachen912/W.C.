@@ -8,7 +8,7 @@ import { TEXT } from './texts.js?v=plz1';
 import { CARD } from './card_text.js?v=short1';
 import { duck, HAS } from './ambient.js?v=sl1';
 import { ZY } from './zy.js?v=mayorNow1220b';
-import { createGoOut } from './go_out.js?v=go4';   // 階段15 帶主角出去玩
+import { createGoOut } from './go_out.js?v=go5';   // 階段15 帶主角出去玩
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='city1223';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
