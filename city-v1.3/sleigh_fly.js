@@ -4,8 +4,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildCuteSanta } from './santa_cute.js?v=11';
-import { rigDeer, poseDeer, Reins, Bells, Moonlight, poseSantaArms } from './sleigh_anim.js?v=6';
+import { rigDeer, poseDeer, Reins, Bells, Moonlight, poseSantaArms } from './sleigh_anim.js?v=gpu1';
 import { NIGHT } from './lib.js';
+import { fuse } from './fuse.js?v=1';
 import { santaSeason } from './santa_season.js';
 import { sleighMusic } from './ambient.js?v=sl1';
 import { activeFestival } from './festival.js?v=1ef';
@@ -39,6 +40,7 @@ export function initSleighFlight({ scene, curB, plotPos, camera }) {
       sa.group.scale.setScalar(.65); sa.group.position.set(0, .03, -.34); sa.group.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.noBake = true; } }); m.add(sa.group); SA = sa; mRoot = m;
       reins = new Reins(m, Object.values(deerInfo)); bells = new Bells(m, Object.values(deerInfo));
       moon = new Moonlight(m, Object.values(SM)); m.traverse(o => { if (o.isMesh && /^S_lamps_Material002/.test(o.name)) { o.material = o.material.clone(); moon.addLamp(o.material); } });
+      fuse(sa.group, { pivots: [sa.armL, sa.armR], keep: [sa.armL.userData.hand, sa.armR.userData.hand] });   // 12-24 優化：老公公 43 個零件照材質合起來，手臂照樣會動
       poseSantaArms(SA, 0); handPos(); hook.copy(hR).add(new THREE.Vector3(0, -.06, .02));
     }
     ready = true;

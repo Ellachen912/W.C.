@@ -8,7 +8,7 @@ export function installChristmasLights(strengths) {
   let previousNight;
 
   function update(night) {
-    const key = night + (window.__wcRain ? 'r' : ''); if (key === previousNight) return;
+    const key = night + (window.__wcRain ? 'r' : '') + (window.__xmasSpots ? 's' : ''); if (key === previousNight) return;
     previousNight = key;
     const brightness = Math.max(THREE.MathUtils.smoothstep(night, .25, .85), window.__wcRain ? .45 : 0);   /* 白天關掉，下雨才亮 */
     for (const { material, strength } of materials.values()) {
@@ -16,7 +16,7 @@ export function installChristmasLights(strengths) {
     }
     for (const { light, strength } of projectors) {
       light.intensity = strength * brightness * .8;   /* 12-09 家長：三棟聖誕投射燈再降 20% */
-      light.visible = brightness > 0;
+      light.visible = window.__xmasSpots ?? brightness > 0;   /* 12-24 優化：聖誕的燈全部同一刻開關（還沒亮時亮度是 0）。燈的數量每變一次，整座城市的材質都要重新準備，會頓一下 */
     }
   }
 

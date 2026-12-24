@@ -621,7 +621,7 @@ export function initLife(ctx){
     if(h<17) return (h-16.2)/.8;                             // 四點多開始染上晚霞
     if(h<20.4) return 1;                                     // 五點～八點二十：整片晚霞
     return Math.max(0,1-(h-20.4)/1.5); };                    // 慢慢褪掉，接到晚上（九點半後）
-  let lampMats=[], lampN=-1; const refreshLamps=()=>{ const n=Object.keys(L.mats).length; if(n===lampN) return; lampN=n; lampMats=Object.entries(L.mats).filter(([k])=>k.startsWith('#fff3c4')).map(([,m])=>m); };   /* 12-09：新蓋的建築才有的路燈材質也要算進來 */
+  let lampMats=[], lampN=-1, lampT=0; const refreshLamps=()=>{ if(lampN>=0&&++lampT%20) return;   /* 12-24 優化：每 20 格看一次就好 */ const n=Object.keys(L.mats).length; if(n===lampN) return; lampN=n; lampMats=Object.entries(L.mats).filter(([k])=>k.startsWith('#fff3c4')).map(([,m])=>m); };   /* 12-09：新蓋的建築才有的路燈材質也要算進來 */
   const seaDay=new THREE.Color(0x3cb6e2), seaNight=new THREE.Color(0x2c5f94), tmp=new THREE.Color();
   const moon=new THREE.Mesh(new THREE.SphereGeometry(5,24,16),new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:0,fog:false})); moon.position.set(-70,62,-120); moon.visible=false; scene.add(moon);   // 月亮
   const halo=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:0,fog:false,depthWrite:false})); halo.position.copy(moon.position); halo.visible=false; scene.add(halo);

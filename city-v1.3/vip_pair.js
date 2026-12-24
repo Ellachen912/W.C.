@@ -8,6 +8,7 @@
    ③ 噴泉許願：硬幣丟進場景本來的噴泉（路線檔給落點），測試頁自己畫的小噴泉不搬。
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
+import { fuse } from './fuse.js?v=1';
 import { dialogue } from './vip_emotion.js';
 import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224x';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=m1224x';   // 12-19 畫八大行星
@@ -79,6 +80,7 @@ export function flowerBed(parent,planted=true){
     pick.rotation.z=-.36;
     addStem(pick);
   }
+  if(planted){ const pick=bed.children.at(-1); fuse(bed,{pivots:[pick],tint:true,prune:true}); bed.add(pick); }   /* visit.js 靠「最後一個」找那朵可以摘的花，順序不能變 */   // 12-24 優化：葉子、花瓣 110 個小零件合成一塊
   bed.traverse(o=>{o.userData.noRay=true;});
   return bed;
 }

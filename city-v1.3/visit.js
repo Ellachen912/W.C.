@@ -20,6 +20,7 @@ import { artLv, PLOTS } from './data.js?v=m1211';
 import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=m1224x';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
+import { firstDown } from './down_ray.js?v=1';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
 import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=m1224x';   // 12-23 市長、Avery 和小狗一起玩
@@ -57,7 +58,7 @@ export function createVisits(o){
     const top=prevY+climb;
     ray.set(V(p.x,top,p.z),DOWN);
     ray.far=top+.3;
-    const [hit]=ray.intersectObjects(surfaces,false);
+    const hit=firstDown(ray,surfaces);   // 12-24 優化：只查腳下那一格（down_ray.js）
     return hit?Math.max(hit.point.y+.01,SW_Y):SW_Y;
   }
   /* known：走進來時量過的點（同一個座標出去時用一樣的高度，下台階不會一下掉很多） */

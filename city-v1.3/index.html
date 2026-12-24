@@ -241,14 +241,19 @@ body:has(.tree) .pan{display:none}
 <script type="importmap">
 {
   "imports": {
+    "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=fast1",
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=sp1",
-    "./visit.js?v=roadYield1220": "./visit.js?v=sp1",
+    "./life.js?v=chat1220": "./life.js?v=perf1",
+    "./visit.js?v=roadYield1220": "./visit.js?v=perf1",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=sp1",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=sp1",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224x",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=fuse1",
+    "./christmas_lights.js?v=19": "./christmas_lights.js?v=20",
+    "./poinsettia.js?v=1222": "./poinsettia.js?v=inst1",
+    "./festival_mayor_extras.js?v=n1211": "./festival_mayor_extras.js?v=perf1",
+    "./festival_mayor_xmas.js?v=roof4": "./festival_mayor_xmas.js?v=perf1",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224x",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=ny4",
     "./vip_common.js?v=pair25": "./vip_common.js?v=m1224x",
@@ -294,6 +299,7 @@ body:has(.tree) .pan{display:none}
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
+import './light_cull.js?v=1';   /* 12-24 優化：投射燈照不到的地方不算 */
 import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airport.js?v=campull1';
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=musicSign3';
@@ -315,7 +321,7 @@ import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
 import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=m1224x';
-import { initNewYear } from './newyear_event.js?v=m1224x';
+import { initNewYear } from './newyear_event.js?v=perf1';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -349,7 +355,7 @@ import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=orbit1222';
 import './festival_xmas.js?v=xm1223';
-import { initSleighFlight } from './sleigh_fly.js?v=18';
+import { initSleighFlight } from './sleigh_fly.js?v=gpu1';
 import './festival_cny.js?v=s19';
 import { christmasLights } from './christmas_lights.js?v=19';
 import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=erentry2';
@@ -1311,6 +1317,7 @@ renderer.setAnimationLoop(()=>{
     for(const r of vipRows){ const now=LIFE?LIFE.vipActivity(r.k):'準備中', go=now.startsWith('走去');   /* 「走去」放在小字那一行，大字只寫要做的事，框才不會忽大忽小 */
       putHTML(r.w,(r.k==='mayor'?UI.zt('市長'):'Avery ')+UI.zt(go?'走去':'現在')); putHTML(r.a,UI.zt(go?now.slice(2):now)); r.el.classList.toggle('on',!!P&&!!P[r.k]); } }
 
+  window.__xmasSpots=Math.max((window.__wcDusk??0)*.55,window.__wcNight??0,window.__wcRain?.5:0)>.02;   /* 12-24 優化：聖誕投射燈同一刻開關 */
   for(const updateLights of christmasLights) updateLights(window.__wcNight ?? 0);
   tickNightGlow(window.__wcNight ?? 0, window.__wcDusk ?? 0, !!window.__wcRain);
   if(TM.on&&tmSel&&TM.b[tmSel]){ const r=TM.b[tmSel], pos=plotPos(tmSel,r); v3.set(pos.x,TOPH(r.t,r.lv),pos.z).project(camera); tmc.style.left=((v3.x+1)/2*W+62)+'px'; tmc.style.top=((1-v3.y)/2*H2-4)+'px'; }
