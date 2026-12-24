@@ -45,7 +45,7 @@ export function installBike({out,body,head,legs,knees,ankles,rigs,poseHand,inner
     legs.forEach((_,i)=>{ const s=i?-1:1, foot=i?0:ease(.6,1,still), p=toMe(K.pedals[i].getWorldPosition(V())).add(V(0,ANK+.006,-.010)).lerp(V(.115,ANK+.038,.02),foot*on), f=V(s*.064,ANK,0).lerp(p,on); f.y+=.100*air+.03*sin(PI*on); f.x+=s*.045*sin(PI*on);
       legTo({body,legs,knees,ankles},i,f,{fwd:V(s*(.10+.16*on),.50*on,1),pitch:.10*sin(turn+(i?PI:0))*ride+.25*air+(i?0:.30*foot*on),yaw:s*.12,rest}); });
     /* 手：握把手；回她鈴聲；停下來時揮一下；一起開心舉手 */
-    const grip=s=>local(toMe(K.fork.localToWorld(V(s*.118,.412,-.110)))), ring=W(4.15,4.35,4.8,5.0)+W(14.6,14.8,15.3,15.6), hands=W(2.55,2.95,36.5,36.9), joy=WT(36.5,36.9,38.5,39.0), hi=W(24.3,24.7,25.7,26.2);
+    const grip=s=>local(toMe(K.fork.localToWorld(V(s*.118,.412,-.110)))), ring=W(4.35,4.5,5.0,5.2)+W(14.6,14.8,15.3,15.6), hands=W(2.55,2.95,36.5,36.9), joy=WT(36.5,36.9,38.5,39.0);
     rigs.forEach((_,i)=>{ const s=i?-1:1; if(!i) hand(0,V(.255,.440,.110),W(.95,1.25,1.5,1.85),V(.65,-1,.05)); if(air>0&&hands<.5) hand(i,V(s*.270,.430,.080),air,V(s*.65,-1,.05));
       if(hands>.001){ const g=grip(s); if(i) g.lerp(local(toMe(K.bell.getWorldPosition(V()))).add(V(0,.018+.010*max(0,sin(t*17)),0)),ring); hand(i,g,hands,V(s*.9,-.6,-.35)); }
       hand(i,V(s*.235,.560+.022*sin(clock*9+i*.6),.085),joy,V(s*.65,-1,.05)); });

@@ -8,6 +8,7 @@ import {CHAT_SECONDS} from '../vip_emotion.js';
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
 import { hopSeconds } from '../vip_hop.js?v=m1224x';
+import { ixHold } from '../vip_ix.js?v=s1';
 import { realSeconds, BAT_SECONDS } from '../vip_v6.js?v=v6d';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
@@ -71,9 +72,9 @@ function pick(st,solo,only){   // only＝'A' 或 'B'：指定站點
 /* 12-24 揮棒的壘包：[半徑, 圓心在本壘的哪個方向]（0＝朝鏡頭、90＝右、180＝後面）。整圈左右各 .10 都量過沒有東西（vip_v6.js 的 setField）；市政廳 Lv4、5 只有站點 B 放得下 */
 const BAT_FIELD={ plaza:{1:[.44,180]}, hall:{1:[.36,90],3:[.42,60],4:[.38,60],5:[.30,180]}, mayor:{1:[.36,90],3:[.44,180],4:[.42,60],5:[.42,90]} };
 const batField=(t,lv)=>{ const L=BAT_FIELD[t]||{1:[.30,180]}; let b=null; for(const k of Object.keys(L).map(Number)) if(k<=lv) b=L[k]; return b; };
-const same=n=>[n,n], BAT_SEC=same(realSeconds('batSwing',BAT_SECONDS));   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
+const same=n=>[n,n], BAT_SEC=same(realSeconds('batSwing',BAT_SECONDS)+ixHold('batSwing'));   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
 /* 單人動作的秒數：揮棒 18.4、餵鳥 40（vip_feed.js）；舞台動作照 PAIR_DUR；其他 12 */
-const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:same(realSeconds('pretendPitch',hopSeconds('pretendPitch')))};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
+const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:same(40+ixHold('feedBird')),pretendPitch:same(realSeconds('pretendPitch',hopSeconds('pretendPitch'))+ixHold('pretendPitch'))};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
 const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
 /* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
 const SOLO_PLACE={plaza:['batSwing','pretendPitch','feedBird'],park:['feedBird'],mayor:['feedBird']};   // 12-24 家長：單人吹泡泡取消（已經有兩個人的一起玩泡泡）   // 12-24 家長確認的動作位置總表
@@ -166,8 +167,8 @@ function pairTests(t,lv,st){
     }
   }
   /* 12-23：單人動作的實景驗收（review.html）。還沒排進遊戲，家長決定地點後才放 */
-  if(t==='plaza'){ const S1=(k,mAct,aAct,mAt,aAt,sec)=>{ out['t_'+k+(k==='bubbles'?'1':'')]={...test('general',[{at:mAt,act:mAct,face:mAct==='look'&&k!=='bubbles'&&k!=='feedBird'&&k!=='trike'?aAt:[mAt[0],mAt[1]+1],...(mAct==='look'&&k!=='bubbles'?{support:k}:{}),go:[...(st.goA||[]),[mAt[0],mAt[1]+.25]],sec:[sec,sec]},{at:aAt,act:aAct,face:aAct==='look'?mAt:[aAt[0],aAt[1]+1],...(aAct==='look'?{support:k}:{}),go:[...(st.goA||[]),[aAt[0],aAt[1]+.25]],sec:[sec,sec]}],sec),door:st.door}; };
-    const A0=[.05,1.35], M0=[-.86,1.42];
+  if(t==='plaza'){ const S1=(k,mAct,aAct,mAt,aAt,sec0)=>{ const sec=sec0+ixHold(k); out['t_'+k+(k==='bubbles'?'1':'')]={...test('general',[{at:mAt,act:mAct,face:mAct==='look'&&k!=='bubbles'&&k!=='feedBird'&&k!=='trike'?aAt:[mAt[0],mAt[1]+1],...(mAct==='look'&&k!=='bubbles'?{support:k}:{}),go:[...(st.goA||[]),[mAt[0],mAt[1]+.25]],sec:[sec,sec]},{at:aAt,act:aAct,face:aAct==='look'?mAt:[aAt[0],aAt[1]+1],...(aAct==='look'?{support:k}:{}),go:[...(st.goA||[]),[aAt[0],aAt[1]+.25]],sec:[sec,sec]}],sec),door:st.door}; };
+    const A0=[.05,1.35], M0=[-.86,1.46];
     for(const k of ['feedBird','bubbles','blocks','bunny','trike']) S1(k,'look',k,k==='trike'?[-.42,1.78]:k==='feedBird'?[A0[0]-.42,A0[1]]:M0,k==='trike'?[.05,1.78]:A0,k==='feedBird'?40:k==='bubbles'?PAIR_DUR.bubbles:k==='blocks'?hopSeconds('blocks'):hopSeconds(k));
     S1('dribble','dribble','look',[.05,1.75],[1.15,1.75],40); }
   return out;

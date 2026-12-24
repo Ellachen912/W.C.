@@ -14,15 +14,13 @@ const HAND={ front:s=>V(s*.052,.335,.165), chest:s=>V(s*.088,.415,.160), up:s=>V
 const POLE={ hips:s=>V(s*1.2,-.10,-.75) }, pole=(k,s)=>POLE[k]?.(s)||V(s*.65,-1,.05);
 /* hands：[從, 到, 哪一種]；hop：[幾秒跳一下]；wave：[從, 到]；nod：點頭；back：往後縮；bob：跟著節奏上下（[從, 到, 幅度]）；far：[從, 到] 看遠方飛出去的球；sit：[坐下, 站起來]；sway：[從, 到, 幾倍] 搖大一點 */
 export const PLAN={
-  batSwing:{hands:[[1.2,11.6,'front'],[14.2,17.4,'chest'],[18.2,23.6,'chest'],[26.7,29.4,'up'],[30.2,34.3,'front']],hop:[27.0],nod:[8.6],wave:[[24.7,26.4]],bob:[[18.4,26.4,.012]],far:[[12.4,15.9]],sway:[[30,34.5,1.5]]},
-  pretendPitch:{hands:[[1.5,12.2,'front'],[15.5,22.3,'front'],[26.2,36.5,'front'],[39.0,40.8,'up'],[41.6,43.8,'front']],hop:[39.0],nod:[13.5,23.5,30.0],far:[[37.2,38.9]],sway:[[41,44,1.5]]},
-  dribble:{hands:[[1.6,9.6,'front'],[12.4,24.2,'chest'],[24.9,30.6,'front'],[33.7,36.2,'up']],hop:[33.8],nod:[32.5],bob:[[4.8,24.4,.010],[25.4,30.6,.014]]},
-  bunny:{sit:[1.0,37.4],hands:[[2.6,34.6,'lap']],wave:[[35.5,37.0]],bob:[[6.6,12.8,.007]],nod:[19.6],sway:[[27.6,34.4,2.0]]},
-  blocks:{hands:[[1.2,10.6,'front'],[16.6,26.8,'front'],[29.6,33.4,'chest'],[34.6,36.2,'up']],hop:[34.7],nod:[4.6,7.0,20.0,23.4],back:[[10.95,12.0],[27.2,28.5]]},
+  batSwing:{hands:[[1.2,11.6,'front'],[14.2,17.4,'chest'],[18.0,19.8,'chest'],[22.4,26.2,'chest'],[26.7,29.4,'up'],[30.2,34.3,'front']],hop:[27.0],nod:[8.6],bob:[[18.4,26.4,.012]],far:[[12.4,15.9]],sway:[[30,34.5,1.5]]},
+  pretendPitch:{hands:[[1.5,12.2,'front'],[15.5,22.3,'front'],[26.2,36.5,'front'],[39.0,40.8,'up'],[41.6,43.8,'front']],hop:[39.0],nod:[30.0],far:[[37.2,38.9]],sway:[[41,44,1.5]]},
+  dribble:{hands:[[1.6,9.6,'front'],[12.4,24.2,'chest'],[24.9,30.6,'front'],[33.6,36.3,'front']],bob:[[4.8,24.4,.010],[25.4,30.6,.014]]},
+  bunny:{sit:[1.0,37.4],hands:[[2.6,34.6,'lap']],bob:[[6.6,12.8,.007]],nod:[19.6],sway:[[27.6,34.4,2.0]]},
+  blocks:{hands:[[1.2,10.6,'front'],[16.6,26.8,'front'],[29.6,33.4,'chest'],[34.6,36.2,'chest']],nod:[7.0,20.0],back:[[10.95,12.0],[27.2,28.5]]},
   trike:{}, splash:{}, feedBird:{},
 };
-/* 主角在本來就空著的時候看輔助的人一眼、笑一下（只轉頭，1 秒左右）：[從, 到]，主角的秒數 */
-export const GLANCE={ pretendPitch:[[23.9,25.2]], dribble:[[32.0,33.3]], bunny:[[35.6,36.7]], blocks:[[13.5,15.2]] };
 /* 主角的符號 → 輔助的人的符號：[代號, 晚幾秒, 可以動的手, 幾朵] */
 const FXMAP={ exclaim:['exclaim',.12,[0,1]], startle:['startle',.10], joystar:['joystar',.08,[]], idea:['flower',.85,null,3], laugh:['laugh',.12], flower:['flower',.10,null,3], sun:['sun',.10], star:['star',.10], rainbow:['rainbow',.10], yummy:['star',.25] };
 export function mateFx(act,list,proud){ const out=[]; for(const [at,k,,n] of list||[]){ const m=act==='splash'&&k==='idea'?['idea',.10,[1]]:FXMAP[k]; if(m) out.push([at+m[1],m[0],m[2]??null,m[3]||n]); } if(proud!=null) out.push([proud+.25,'star',null]); return out; }
@@ -36,9 +34,9 @@ export function installSupport(ctx){
   /* 身體面向：主角走遠了才轉，腳真的踏步（每次 .7 秒以上，一秒最多 110 度） */
   function follow(want,dt){ if(S.u>=1&&abs(wrap(want-S.yaw))>.42){ S.from=S.yaw; S.to=S.yaw+wrap(want-S.yaw); S.u=0; S.d=max(.7,abs(S.to-S.from)/1.9); }
     if(S.u<1){ S.u=min(1,S.u+dt/S.d); S.yaw=lerp(S.from,S.to,ease(0,1,S.u)); } return S.u<1?S.u:null; }
-  function pose(act,t,el,dt,main,k,H){
+  function pose(act,t,el,dt,main,k,H,ix){
     clock+=dt; const P=PLAN[act]||{}, W=(a,b,c,d)=>ease(a,b,t)-ease(c,d,t), span=(L,f=.35)=>{ let v=0; for(const [a,b,g=1] of L||[]) v=max(v,g*(ease(a,a+f,t)-ease(b,b+f,t))); return v; };
-    if(props?.[act]) return props[act].pose({t,el,H,dt,main,k,clock,S,rest,hand,sway:swayAt});
+    if(props?.[act]) return props[act].pose({t,el,H,ix,dt,main,k,clock,S,rest,hand,sway:swayAt});
     /* 看哪裡 */
     const o=out.obj; o.updateMatrixWorld(true); const mp=main.focus(), far=span(P.far,.4), here=o.worldToLocal(mp.clone()), fw=main.fwd().transformDirection(o.matrixWorld.clone().invert()), cam=clamp(wrap(Math.atan2(fw.x,fw.z)),-1.5,1.5)*.46, turn=follow(Math.atan2(here.x,here.z)+cam,dt);   // cam：身體稍微朝向鏡頭（主角面向的那一邊），臉才看得到
     inner.rotation.y=S.yaw*k;
