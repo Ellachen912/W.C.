@@ -1,7 +1,7 @@
 /* 12-20 家長：把「盪鞦韆、下午茶、望遠鏡、跟小狗玩、摸麋鹿、看舞獅、發紅包、收賀卡、放天燈」放進同一個測試頁。
    做法：直接開真正的遊戲（index.html?dev=1…&vipgo=組名），讓市長和 Avery 馬上去做那一組；用的就是遊戲裡的程式，沒有另一份。
    新增：在下面 LIVE 加一行（組名＝visits/*.js 裡的 groups 名稱）。 */
-import {LIVE as LIST,FEST,reviewUrl} from './review-list.js?v=m1224j';   // 12-22 清單搬到 review-list.js；實景改用驗收模式（review.js）
+import {LIVE as LIST,FEST,reviewUrl} from './review-list.js?v=m1224k';   // 12-22 清單搬到 review-list.js；實景改用驗收模式（review.js）
 const LIVE=[{k:'handWalk',label:'走路牽手',handwalk:true,t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogFetch',label:'小狗・撿球',go:'dogFetch',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogSnack',label:'小狗・點心時間',go:'dogSnack',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},

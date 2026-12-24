@@ -5,7 +5,7 @@
    走路、轉頭、蹲下的算法和 vip_xmas_acts.js 相同（同一位家長確認過的做法）。 */
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=x1';
-import { createSkirt } from './vip_skirt.js?v=m1224j';
+import { createSkirt } from './vip_skirt.js?v=m1224k';
 import { PLAY_A } from './dog_acts_a.js?v=1';
 import { PLAY_B } from './dog_acts_b.js?v=1';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
@@ -103,13 +103,14 @@ export function installDogPlay(out,ctx){
   const easeHand=(rig,target,w,pole)=>{ if(!rig.forearm.visible) return poseHand(rig,target,w,true,pole); const cur=rig.palm.position.clone().applyQuaternion(rig.arm.quaternion).add(rig.arm.position); poseHand(rig,cur.lerp(target,w),1,true,pole); };
   function lookTarget(world,yMax){ if(!world) return [0,0]; const l=out.obj.worldToLocal(world.clone()).sub(V(0,(.60-DEEP*A.sq)*s,0)).applyAxisAngle(V(0,1,0),-A.tw||0); return [clamp(Math.atan2(l.x,l.z),-yMax,yMax),clamp(-Math.atan2(l.y,hypot(l.x,l.z))*.72,-.42,.34)]; }
   const spring=(k,v,to,w,dt)=>{ const n=max(1,Math.ceil(dt/.012)), h=dt/n; for(let i=0;i<n;i++){ HS[v]+=(w*w*(to-HS[k])-2*w*.92*HS[v])*h; HS[k]+=HS[v]*h; } };
-  function stop(){ if(!A.on) return; A.on=null; head.rotation.order='XYZ'; head.position.copy(hr); A.snap=A.mix=null; A.was=undefined; skirt?.restore(); if(!avery&&out.jupiter){ out.jupiter.jup.scale.setScalar(1); out.jupiter.orbit.root.visible=true; }
+  let tail=null;   // 12-24 演完時頭花 .6 秒慢慢回正，不會一格轉回去
+  function stop(){ if(!A.on) return; A.on=null; tail={t:0,q:head.quaternion.clone()}; head.rotation.order='XYZ'; head.position.copy(hr); A.snap=A.mix=null; A.was=undefined; skirt?.restore(); if(!avery&&out.jupiter){ out.jupiter.jup.scale.setScalar(1); out.jupiter.orbit.root.visible=true; }
     out.obj.position.y=baseY; body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach((l,i)=>{ l.rotation.set(0,0,0); l.position.copy(legRest[i]); }); knees.forEach(q=>q.rotation.set(0,0,0)); ankles.forEach(q=>q.rotation.set(0,0,0)); rigs.forEach(r=>{ r.palm.scale.set(1,1,1); poseHand(r,null,0); });
     if(show){ show.users.delete(k); if(!show.users.size) close(); } }
   out.anim=(dt,st)=>{
     const act=!st.walk&&DOG_PLAY_ACTS.has(st.act)&&st.stage?.dog?.ready?st.act:null;
-    if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; Object.assign(HS,{y:0,p:0,vy:0,vp:0,ty:0,tp:0}); A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; A.le=A.ov=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
-    if(!act) return base(dt,DOG_PLAY_ACTS.has(st.act)?{...st,act:'look'}:st);
+    if(act!==A.on){ if(A.on) stop(); if(act){ tail=null; A.on=act; A.el=0; baseY=out.obj.position.y; from=null; Object.assign(HS,{y:0,p:0,vy:0,vp:0,ty:0,tp:0}); A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; A.le=A.ov=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
+    if(!act){ base(dt,DOG_PLAY_ACTS.has(st.act)?{...st,act:'look'}:st); if(tail){ tail.t+=dt; const w=1-ease(0,.6,tail.t); if(w>0) head.quaternion.slerp(tail.q,w); else tail=null; } return; }
     const mate=PP[avery?'m':'a'], H=show, d=H.def, S=H.S; A.el=avery&&mate?.on===act?mate.el:min(full(d),A.el+dt); const wp=warp(d,A.el), t=min(d.seconds,wp.t); H.rate=wp.rate; H.t=t; H.dt=dt; if(t>=d.seconds-.05) H.done=true;
     if(!avery) poseDog(H,t);
     const face=pick(d.face[k],t)||'normal', q=pace(where(d.move[k],t),H.rate); d.place?.(k,t,q,H,dt); const fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, sqw=win(d.squat?.[k],t), going=q.v>.012&&fwdK>.5&&sqw<.25&&!d.tiptoe?.(k,t);
