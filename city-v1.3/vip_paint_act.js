@@ -54,8 +54,8 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   const toSpire=W(1.6,2.2,3.7,4.3), pick=W(4.5,5.0,5.6,6.2), put=W(17.9,18.4,18.9,19.4), dipA=W(19.8,20.1,20.4,20.7)*1, face=E(37.8,38.6)-E(PS-2.1,PS-1.4);
   const spire=ez.spire?T.stage.worldToLocal(ez.spire.clone()).setY(.95):V(0,.95,-1.3), to=(p,y)=>{ let d=Math.atan2(spire.x-p.obj.position.x,spire.z-p.obj.position.z)-y; while(d>PI) d-=2*PI; while(d<-PI) d+=2*PI; return d*.85*toSpire; };
   /* 12-24 家長：畫的時候身體再面向畫一點 */
-  const pm=W(5.8,6.5,17.9,18.6)+W(32.4,33.1,37.4,38.1), pa=W(6.3,7.0,17.8,18.3)+W(20.6,21.0,24.9,25.3)+W(32.4,33.2,37.4,38.1);
-  M.obj.rotation.y=1.02+.40*pm+to(M,1.02)-.22*W(4.0,4.4,5.4,5.9)-.12*face-.16*W(20.2,20.9,25.3,25.8); A.obj.rotation.y=-.92-.34*pa+to(A,-.92)+1.05*pick+1.05*put+.80*dipA-.18*W(20.7,21.1,24.8,25.2)+.10*face+.25*W(28.2,28.6,29.2,29.8);
+  const pm=W(5.8,6.5,17.9,18.6)+W(32.4,33.1,37.4,38.1), pa=W(6.3,7.0,17.3,18.5)+W(20.6,21.0,24.9,25.3)+W(32.4,33.2,37.4,38.1);
+  M.obj.rotation.y=1.02+.85*pm+to(M,1.02)-.22*W(4.0,4.4,5.4,5.9)-.12*face+.72*W(20.2,21.1,25.4,26.2); A.obj.rotation.y=-.92-.82*pa+to(A,-.92)+1.05*pick+1.05*put+.80*dipA-.10*W(20.7,21.1,24.8,25.2)+.10*face+.25*W(28.2,28.6,29.2,29.8);
   K.step(M,mx,mz); K.step(A,ax,az);
   const tp=V(.395,0,.235), hold=E(5.0,5.35)-E(18.45,18.85); let ext=0; for(const d of DIP) ext=max(ext,W(d-.45,d-.1,d+.35,d+.75)); K.table(tb,A,hold,tp,ext);
   /* 比方框看尖塔 */
@@ -104,7 +104,7 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   if(t<1.4||t>=PS-1.4) for(const p of [M,A]) jump(p,t<1.4?0:PLAZA_SEC-1.4); }
 /* 市長品評時的抱胸（12-24 家長：會破圖、不到位 → 三種重做給她選）。量過身體：胸口前面到 z .11、肩膀在 (±.138,.482)，手長 .217；
    肩膀往前收一點，前臂才繞得過胸口，不會插進身體。 */
-export const CRITIC={pick:4};
+export const CRITIC={pick:5};
 /* 12-24 07:48 家長：三種抱胸都不行（手短、手掌大，擠在胸前像握著東西）→ 不抱胸，換成 4～6 */
 function critic(p,w,t){ const R=p.r.rigs, k=CRITIC.pick, put=(i,x,y,z,px,py,pz)=>p.r.poseHand(R[i],V(x,y,z),w,true,V(px,py,pz)), b=sin((t-20.4)*1.7), hip=i=>put(i,(i?-1:1)*.138,.318,.058,(i?-1:1)*1.6,.05,-.55);
   if(k===4){ for(const i of [0,1]) put(i,(i?-1:1)*.070,.330,-.150,(i?-1:1)*1,-.35,-.55); p.r.body.rotation.x+=.13*w; }            // 兩手背在後面，身體往前看畫
@@ -130,7 +130,9 @@ export function posePlanets(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T
   const MX=[[0,-.33],[1.4,-.33,1.5],[2.4,-.18,2.6],[3.2,-.115,3.9],[5.1,-.295,6.1],[6.8,-.262,8.1],[8.7,-.218,10.1],[10.7,-.182,11.9],[12.4,-.118,14.9],[15.6,-.090,17.6],[18.8,-.045,20.1],[20.9,-.012,22.3],[24.2,-.225,41.2],[42.0,-.142]], mx=t=>keys(t,MX);
   const ax=t=>keys(t,[[0,.36],[1.4,.36,2.6],[3.1,.240,15.0],[15.7,.275,17.6],[18.6,.318,20.1],[20.8,.355,22.2],[23.0,.345,23.4],[24.4,.235,41.2],[42.0,.142]]), z=t=>.084+.10*sm(22.6,24.3,t)-.03*sm(41.2,42.0,t), azz=t=>.10+.03*sm(2.6,3.1,t)-.03*sm(15,15.7,t)+.084*sm(23.2,24.4,t)-.03*sm(41.2,42.0,t);
   const pick=W(1.5,1.9,2.4,2.9), put=W(22.1,22.5,22.9,23.4), sky=W(26.6,27.4,39.2,40.1), five=W(41.2,41.9,S-1.9,S-1.4);   // 12-24 家長：行星飛回去時兩人直接轉回畫布，不再跟著行星轉
-  M.obj.rotation.y=1.06-.30*W(23,24.2,26,26.6)-.70*sky-.70*five; A.obj.rotation.y=-.92+1.10*pick+1.10*put+.20*W(23.4,24.4,26,26.6)+.56*sky+.54*five;
+  /* 12-24 家長：頭轉、身體也要跟著轉（頭最多比身體多轉 45 度）→ 畫的時候、看畫的時候身體面向畫布 */
+  const see=W(24.1,24.9,26.1,27.0)+W(39.3,40.3,41.1,42.0);
+  M.obj.rotation.y=1.06+.85*W(2.9,3.8,22.0,23.2)+.55*see-.70*sky*(1-.4*W(39.3,40.1,41,42))-.40*five; A.obj.rotation.y=-.92+1.10*pick+1.10*put-.82*W(2.9,3.8,20.9,22.2)-.55*see+.56*sky*(1-.4*W(39.3,40.1,41,42))+.28*five;
   /* 小行星的位置：從畫裡 → 頭上方繞圈 → 跳回畫裡 */
   const home=i=>V(QX(WP[i][0]),QY(WP[i][1]),-.060), ang=(t,o)=>-PI/2+o+2*PI*sm(N.loop[0]-.4,N.loop[1]+.2,t)+2*PI*sm(N.two[0]-.4,N.two[1]+.1,t), orb=(t,o)=>V(.030+.058*cos(ang(t,o)),.500+.018*sin(t*2.2+o),.540+.075*sin(ang(t,o)));   // 12-24 家長：原本在頭上方，要仰頭歪頭看 → 移到兩人中間前面、眼睛的高度
   const fly=(i,s,b,o)=>{ const g=ez.balls[i], u=E(s,s+1.1), v=E(b-.9,b+.1), on=t>s&&t<b+.25; g.visible=on; if(!on) return null; const p=home(i), mid=V(p.x*.4,.56,.24), h=orb(t,o); p.lerp(mid,sm(0,.45,u)).lerp(h,sm(.35,1,u)); if(v>0){ const e=home(i), m2=V(e.x*.5,.57,.22); p.lerp(m2,sm(0,.6,v)).lerp(e,sm(.5,1,v)); }
