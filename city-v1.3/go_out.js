@@ -1,18 +1,19 @@
 /* 階段15：帶主角出去玩（家長 12-24）。第一步只有介面：
    ・建築卡上的「去這裡玩」按鈕、「帶小狗一起去」打勾
-   ・右上角三顆木星：每天補滿，美食店用 0.5 顆、其他用 1 顆（程式用整數記：一顆＝2，總共 6）
+   ・右上角三顆木星：每天補滿，美食店、便利商店、文具店用 0.5 顆、其他用 1 顆（程式用整數記：一顆＝2，總共 6）
    ・市政廳 Lv4 第一次開放的說明卡片和指引；家長頁可以手動補滿
    主角還不會跳過去：之後把 onGo(pid,{dog}) 接上 life.js 就好。
    規則：專案《Winston City 階段15 按鈕帶主角出去玩》。文字全部要有注音，新句子加在 zy.js 最後面。 */
 export const HALL_LV=4, FULL=6;
 /* 12-24 18:07～18:09 家長：蓋好的建築都有「去這裡玩」，包含一開始開放的三個；不分群組，每一棟各自獨立。
-   用幾個 0.5 顆：三個開放的地方不用木星、美食區 0.5 顆、其他 1 顆 */
+   用幾個 0.5 顆：三個開放的地方不用木星、美食區和便利商店、文具店 0.5 顆、其他 1 顆 */
 const FREE=['plaza','hall','mayor'], FOOD=['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket'];
-export const costOf=t=>FREE.includes(t)?0:FOOD.includes(t)?1:2;
+const SMALL=['conv','stationery'];   // 12-24 家長：便利商店、文具店（半格）也用 0.5 顆
+export const costOf=t=>FREE.includes(t)?0:FOOD.includes(t)||SMALL.includes(t)?1:2;
 /* 不適合玩的地方：一樣有按鈕，按了說明為什麼，不扣木星、主角不會去（一句話、給 7 歲小朋友看，要有注音） */
-export const NO={ power:'這裡有很強的電，很危險。', water:'這裡的水池很深，很危險。', sewage:'這裡的水髒髒的，不能玩。', trash:'這裡有大垃圾車，很危險。', agri:'這裡的機器在轉，很危險。',
+export const NO={ power:'這裡有很強的電，很危險。', water:'這裡的水池很深，很危險。', sewage:'這裡的水髒髒的，不能玩。', agri:'這裡在做吃的東西，要保持乾淨，不能進去玩。',
   hospital:'生病的人要安靜休息。', clinic:'生病的人要安靜休息。', firedept:'消防員要準備去救火。', firestation:'消防員要準備去救火。', police:'警察正在忙著工作。', policebox:'警察正在忙著工作。',
-  bank:'大人在這裡辦事情。', home:'這是別人的家，不能隨便進去。' };
+  home:'這是別人的家，不能隨便進去。' };
 /* 第一次指引先帶去這些比較好玩的地方 */
 const FUN=['zoo','dino','park','aquarium','gym','art','music','observatory',...FOOD];
 
@@ -90,7 +91,7 @@ export function createGoOut(c){
     {h:'可以出去玩了！',p:'市長和 Avery 想去你蓋的地方玩。',g:()=>im('zoo')+im('park')},
     {h:'點一棟蓋好的建築',p:'再按「去這裡玩」。',g:()=>`<div class="goM" style="width:auto">${im('zoo')}<span class="goFake">${text('去這裡玩')}</span></div>`},
     ...(dogOK()?[DOG]:[]),
-    {h:'每天有三顆木星',p:'去玩會用掉木星。',g:()=>`<div class="goRule"><div>${im('zoo')}<span>${text('動物園')}<br>${text('用 1 顆')}</span>${planet(2)}</div><div>${im('bakery')}<span>${text('美食店')}<br>${text('用 0.5 顆')}</span>${planet(1)}</div></div>`},
+    {h:'每天有三顆木星',p:'去玩會用掉木星。',g:()=>`<div class="goRule"><div>${im('zoo')}<span>${text('動物園')}<br>${text('用 1 顆')}</span>${planet(2)}</div><div>${im('bakery')}<span>${text('小店')}<br>${text('用 0.5 顆')}</span>${planet(1)}</div></div>`},
     {h:'用完就休息',p:'明天又有三顆木星！',g:()=>row(FULL)}];
   let card=null;
   function intro(P=pages(),first=false){ if(card) return; let i=0; card=document.createElement('div'); card.className='lvup'; card.setAttribute('role','dialog'); card.setAttribute('aria-modal','true'); card.setAttribute('aria-labelledby','goH'); document.body.append(card);
