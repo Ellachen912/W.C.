@@ -44,13 +44,14 @@ body{background:linear-gradient(var(--sky-top),var(--sky-low) 65%);font-family:v
 .top .cityStack{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;pointer-events:none}
 .cityStack .city{pointer-events:auto}
 /* 家長 12-22 23:27：市長和 Avery 分開寫現在在做什麼；按那一列（放大鏡）鏡頭就直接去找他，不再跳大視窗 */
-#vipNow{display:flex;flex-direction:column;gap:2px;width:276px;max-width:calc(100vw - 150px);box-sizing:border-box;background:var(--card);border-radius:16px;padding:4px;box-shadow:0 3px 12px rgba(59,53,80,.14);pointer-events:auto}
-.vn{display:flex;align-items:center;gap:6px;min-height:46px;padding:3px 5px 3px 9px;border:0;border-radius:12px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-.vn .vt{flex:1;min-width:0;line-height:1.25}.vn .vw{display:block;font-size:14px;color:var(--muted)}.vn .va{display:block;font-size:19px;font-weight:700}
-.vn .vf{flex:none;width:34px;height:34px;border-radius:50%;background:#f7882a;display:flex;align-items:center;justify-content:center;font-size:17px}
+/* 12-25 家長：字再大一點、每一句都有注音 */
+#vipNow{display:flex;flex-direction:column;gap:3px;width:430px;max-width:calc(100vw - 150px);box-sizing:border-box;background:var(--card);border-radius:16px;padding:4px;box-shadow:0 3px 12px rgba(59,53,80,.14);pointer-events:auto}
+.vn{display:flex;align-items:center;gap:8px;min-height:76px;padding:5px 7px 5px 13px;border:0;border-radius:12px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.vn .vt{flex:1;min-width:0;line-height:1.2}.vn .vw{display:block;font-size:19px;color:var(--muted)}.vn .va{display:block;font-size:30px;font-weight:700;white-space:nowrap}.vn .va.long{font-size:26.5px}.vn .va .zy .z{font-size:.44em}
+.vn .vf{flex:none;width:46px;height:46px;border-radius:50%;background:#f7882a;display:flex;align-items:center;justify-content:center;font-size:23px}
 .vn.on{background:#fff0dc}
 body:has(.sheet.on) #vipNow{display:none}   /* 打開建築卡時先收起來，不和卡片疊在一起 */
-@media(max-width:600px){#vipNow{width:214px}.vn{min-height:40px;padding-left:7px}.vn .vw{font-size:11px}.vn .va{font-size:15px}.vn .vf{width:30px;height:30px;font-size:15px}}
+@media(max-width:600px),(max-height:500px){#vipNow{width:278px;max-width:calc(100vw - 112px)}.vn{min-height:48px;padding:3px 5px 3px 8px;gap:4px}.vn .vw{font-size:13px}.vn .va{font-size:20px}.vn .va.long{font-size:16.5px}.vn .vf{width:32px;height:32px;font-size:16px}}
 /* 跟著人走的時候，上面的「離開」；按了才離開，鏡頭就可以自由轉 */
 #leaveB{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#3b3550;color:#fff;font:inherit;font-size:24px;font-weight:700;box-shadow:0 6px 18px rgba(59,53,80,.3);cursor:pointer}
 #leaveB[hidden]{display:none}
@@ -241,6 +242,7 @@ body:has(.tree) .pan{display:none}
 <script type="importmap">
 {
   "imports": {
+    "./plaza_brick_beds.js?v=1222": "./plaza_brick_beds.js?v=bed1225",
     "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=fast1",
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
@@ -255,7 +257,7 @@ body:has(.tree) .pan{display:none}
     "./festival_mayor_extras.js?v=n1211": "./festival_mayor_extras.js?v=perf1",
     "./festival_mayor_xmas.js?v=roof4": "./festival_mayor_xmas.js?v=perf1",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224x",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=ny4",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=now1225",
     "./vip_common.js?v=pair25": "./vip_common.js?v=m1224x",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224x",
     "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
@@ -353,7 +355,7 @@ import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=shoprear1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
-import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=orbit1222';
+import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=bed1225';
 import './festival_xmas.js?v=xm1223';
 import { initSleighFlight } from './sleigh_fly.js?v=gpu1';
 import './festival_cny.js?v=s19';
@@ -1323,7 +1325,7 @@ renderer.setAnimationLoop(ts=>{
   NY?.after(dt,t);   /* 12-24 元旦提示卡片、拍照（newyear_event.js） */
   if(t>=vipNowT){ vipNowT=t+.25; const P=follow&&follow.p;
     for(const r of vipRows){ const now=LIFE?LIFE.vipActivity(r.k):'準備中', go=now.startsWith('走去');   /* 「走去」放在小字那一行，大字只寫要做的事，框才不會忽大忽小 */
-      putHTML(r.w,(r.k==='mayor'?UI.zt('市長'):'Avery ')+UI.zt(go?'走去':'現在')); putHTML(r.a,UI.zt(go?now.slice(2):now)); r.el.classList.toggle('on',!!P&&!!P[r.k]); } }
+      putHTML(r.w,(r.k==='mayor'?UI.zt('市長'):'Avery ')+UI.zt(go?'走去':'現在')); putHTML(r.a,UI.zt(go?now.slice(2):now)); r.a.classList.toggle('long',(go?now.length-2:now.length)>5); r.el.classList.toggle('on',!!P&&!!P[r.k]); } }
 
   window.__xmasSpots=Math.max((window.__wcDusk??0)*.55,window.__wcNight??0,window.__wcRain?.5:0)>.02;   /* 12-24 優化：聖誕投射燈同一刻開關 */
   for(const updateLights of christmasLights) updateLights(window.__wcNight ?? 0);

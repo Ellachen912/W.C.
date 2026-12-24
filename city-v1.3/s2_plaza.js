@@ -1,7 +1,9 @@
 /* Winston City 市民廣場：沿用遊戲自己的六角地面，花台間留出六向入口。 */
 import * as THREE from 'three';
 import { ROOT, mat, rbox, sphere, cyl, anims } from './lib.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kit } from './s1_kit.js';
+import { brickBeds, bedInner, BED_TOP } from './plaza_brick_beds.js?v=1222';
 import { activeFestival, SEASONAL } from './festival.js?v=1ef';
 
 const stone=mat('#e9e3d8',{roughness:.88});
@@ -107,42 +109,23 @@ function marbleFloor(parent){
   floor.receiveShadow=true; floor.userData.noCheck=1; parent.add(floor);
 }
 
-function planter(parent,x,z,yaw){
-  const g=new THREE.Group(); g.position.set(x,.035,z); g.rotation.y=yaw; parent.add(g);
-  rbox(1.02,.24,.42,stone,0,0,0,.055,g);
-  // 綠色地被藏住裸土色，花梗、葉片和花瓣清楚分層。
-  rbox(.88,.055,.30,soil,0,.24,0,.02,g);
-  for(let i=0;i<3;i++){
-    const x0=-.29+i*.29, h=.30+(i%2)*.035, fy=.27+h*.82;
-    const stem=cyl(.016,.022,h,leaf,x0,.27,0,8,g);
-    stem.rotation.z=(i%2?-.08:.08);
-    for(const side of [-1,1]){
-      const l=sphere(.058,leaf,x0+side*.055,.34,side*.045,{},g);
-      l.scale.set(1.9,.32,.58);
-      l.rotation.z=side*.22; l.rotation.y=side*.3;
-    }
-    const petal=blooms[(i+1)%blooms.length];
-    for(let p=0;p<6;p++){
-      const a=p*Math.PI/3;
-      const q=new THREE.Mesh(petalGeometry,petal);
-      q.position.set(x0,fy,.01); q.rotation.y=-a; g.add(q);
-    }
-    sphere(.035,flowerCenter,x0,fy+.005,.01,{},g);
-  }
-}
+/* 12-25 家長：平常版的花台比照聖誕版 → 修低、加紅磚（同一套 plaza_brick_beds.js，六個轉角各一個 V 形）。
+   花的樣子和顏色照平常版原本的（米白、珊瑚粉、淺黃），花梗變短，不會擋到做動作的人。
+   同顏色的花合成一塊，不多佔效能。 */
 function flowerBorder(parent){
-  const v=Array.from({length:6},(_,i)=>{const a=i*Math.PI/3;return new THREE.Vector2(R*Math.cos(a),-R*Math.sin(a));});
-  const apothem=R*Math.cos(Math.PI/6), radial=apothem-.30, offset=1.25;
-  for(let i=0;i<6;i++){
-    const a=v[i], b=v[(i+1)%6];
-    const tx=(b.x-a.x)/R, tz=(b.y-a.y)/R;
-    const yaw=Math.atan2(-tz,tx), mid=i*Math.PI/3+Math.PI/6;
-    const nx=Math.cos(mid), nz=-Math.sin(mid);
-    for(const side of [-1,1]){
-      const along=side*offset;
-      planter(parent,nx*radial+tx*along,nz*radial+tz*along,yaw);
-    }
-  }
+  brickBeds(parent,{soil,name:'磚花台'});
+  const poly=bedInner(.045), inside=(x,z)=>{ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [a,b]=poly[i],[d,e]=poly[j]; if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a) c=!c; } return c; };
+  const rnd=k=>{ const x=Math.sin(k*91.7+17.3)*43758.5453; return x-Math.floor(x); };
+  const bag=new Map(), put=(m,g,M)=>{ const q=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(M); if(!bag.has(m)) bag.set(m,[]); bag.get(m).push(q); };
+  const M=(x,y,z,rx,ry,rz,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(sx,sy,sz));
+  const leafG=new THREE.SphereGeometry(.058,7,5), stemG=new THREE.CylinderGeometry(.012,.016,1,5,1,true), eye=new THREE.SphereGeometry(.03,8,5); let n=0;
+  const spots=[]; for(let row=0;row<14;row++) for(let col=0;col<14;col++){ const x=.95+col*.205+(row&1?.1:0), z=2.30+row*.125; if(inside(x,z)) spots.push([x,z]); }
+  for(const [x,z] of spots){ n++; const h=.075+rnd(n)*.045, y=BED_TOP+h, s=.80+rnd(n+50)*.18, a0=rnd(n+90)*6.28, petal=blooms[n%blooms.length];
+    put(leaf,stemG,M(x,BED_TOP+h/2,z,0,0,0,1,h,1));
+    for(let k=0;k<3;k++){ const a=a0+k*2.09; put(leaf,leafG,M(x+Math.cos(a)*.065,BED_TOP+.026,z-Math.sin(a)*.065,0,a,.25,1.5,.34,.75)); }
+    for(let p=0;p<6;p++) put(petal,petalGeometry,M(x,y,z,0,-(a0+p*Math.PI/3),0,s,s,s));
+    put(flowerCenter,eye,M(x,y+.006,z,0,0,0,1,.7,1)); }
+  for(const [m,list] of bag){ const one=mergeGeometries(list,false), all=mergeGeometries(Array.from({length:6},(_,k)=>one.clone().rotateY(k*Math.PI/3)),false), o=new THREE.Mesh(all,m); o.castShadow=m!==leaf&&m!==flowerCenter; o.receiveShadow=true; parent.add(o); }
 }
 /* 12-08 家長：廣場上的球體不會轉、軌道線遠看是黑的。
    原因：模型匯出時父子關係全被攤平（61 個零件都直接掛在 Root 下），動畫只動到「空的樞軸」，球體本身沒跟著動。
