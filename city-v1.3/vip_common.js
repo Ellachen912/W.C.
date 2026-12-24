@@ -1,4 +1,4 @@
-import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224f';
+import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224g';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
@@ -7,8 +7,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6d';
-import { installDogPlay } from './dog_play.js?v=m1224f';
-import { installXmasActs } from './vip_xmas_acts.js?v=m1224f';
+import { installDogPlay } from './dog_play.js?v=m1224g';
+import { installXmasActs } from './vip_xmas_acts.js?v=m1224g';
 import { installPair } from './vip_pair.js?v=pair25';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
@@ -71,6 +71,14 @@ function smoothArm(upper,[r0,r1]){
       x.crossVectors(n,t).normalize(); const R=r0+(r1-r0)*i/N; for(let j=0;j<=M;j++){ const a=j/M*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), o=(i*(M+1)+j)*3; const nx=n.x*ca+x.x*sa, ny=n.y*ca+x.y*sa, nz=n.z*ca+x.z*sa; P[o]=c.x+nx*R; P[o+1]=c.y+ny*R; P[o+2]=c.z+nz*R; Q[o]=nx; Q[o+1]=ny; Q[o+2]=nz; } }
     geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=true; };
   return mesh; }
+/* 12-24 家長定的底模（市長、Avery 共用，所有動作一起套用；要改先問家長）
+   前臂加長：整隻手臂長 10%，上臂不變。胸口和肩膀：市長窄 18%、Avery 窄 10%，腰以下不動。頭從脖子轉（原本從頭的正中間，下巴會滑出脖子）。 */
+const ARM_LONG=1.10, SLIM={mayor:.18,avery:.10}, NECK=.20;
+/* 市長、Avery 的上衣，還有動作裡另外穿上的衣服（球衣、聖誕老公公裝）都用這個收窄 */
+export function slimTorso(body,mesh,f){ if(!mesh.isMesh||mesh.userData.slim) return; mesh.userData.slim=1; body.updateWorldMatrix(true,false); mesh.updateWorldMatrix(true,false);
+  const M=body.matrixWorld.clone().invert().multiply(mesh.matrixWorld), B=M.clone().invert(), v=new THREE.Vector3(), S=THREE.MathUtils.smoothstep; mesh.geometry=mesh.geometry.clone();
+  for(const P of [mesh.geometry.attributes.position,...(mesh.geometry.morphAttributes.position||[])]){ for(let i=0;i<P.count;i++){ v.fromBufferAttribute(P,i).applyMatrix4(M); const w=S(v.y,.32,.45)*(1-S(v.y,.515,.545)); if(w<=0) continue; v.x*=1-f*w; v.z*=1-f*.6*w; v.applyMatrix4(B); P.setXYZ(i,v.x,v.y,v.z); } P.needsUpdate=true; }
+  mesh.geometry.computeBoundingSphere(); }
 export function installVipActions(out, {body,head,arms,legs,skin,avery,expressions,face,radius,dress,headwear}) {
   VIPS[avery?'avery':'mayor']=out;
   out.bowBody=body;
@@ -121,18 +129,21 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   const base = out.anim;
   const down = new THREE.Vector3(0,-1,0);
   const point = (x,y,z) => new THREE.Vector3(x,y,z);
+  { const f=avery?SLIM.avery:SLIM.mayor, skip=new Set([head,...arms,...legs]); const walk=o=>{ if(skip.has(o)) return; slimTorso(body,o,f); o.children.forEach(walk); }; walk(body); arms.forEach(a=>{ a.position.x*=1-f; }); out.slim=f; }
+  { const up=THREE.Object3D.prototype.updateMatrix, d=new THREE.Vector3(); head.updateMatrix=function(){ up.call(this); d.set(0,NECK,0).applyQuaternion(this.quaternion); const e=this.matrix.elements; e[12]+=d.x; e[13]+=d.y-NECK; e[14]+=d.z; }; }
   const rigs = arms.map((arm,i) => {
-    const handY = avery ? -.215 : -.222;
+    const hand0 = avery ? -.215 : -.222, handY = hand0*ARM_LONG;
     const palm = new THREE.Group();
     palm.name=i===0?'VIP palm +X':'VIP palm -X';
     palm.position.y = handY;
     const handParts = arm.children.filter(mesh => mesh.position.y < -.19);
     arm.add(palm);
     for (const mesh of handParts) {
-      mesh.position.y -= handY;
+      mesh.position.y -= hand0;
       palm.add(mesh);
     }
     const upper = arm.children.find(mesh => mesh.geometry?.type === 'CapsuleGeometry');
+    if(upper){ upper.position.y*=ARM_LONG; upper.scale.y=ARM_LONG; }   // 手伸直時
     const restY = upper?.position.y;
     const forearm = add(arm,new THREE.CapsuleGeometry(avery?.032:.028,.064,4,12),upper?.material??skin);
     forearm.visible = false;
@@ -232,7 +243,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const {arm,palm,handY,upper,restY,forearm,side}=rig;
     palm.position.set(0,handY,0);
     palm.quaternion.identity();
-    if (upper) { upper.position.y=restY; upper.scale.y=1; }
+    if (upper) { upper.position.y=restY; upper.scale.y=ARM_LONG; }
     forearm.visible=Boolean(target && weight>.001);
     if (!forearm.visible) { bendArm(rig); return; }
 
@@ -267,7 +278,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const segment=localWrist.clone().sub(localElbow);
     if (upper) {
       upper.position.y=THREE.MathUtils.lerp(restY,-upperDirection.length()/2,fixedReach?1:weight);
-      upper.scale.y=THREE.MathUtils.lerp(1,upperDirection.length()/.17,fixedReach?1:weight);
+      upper.scale.y=THREE.MathUtils.lerp(ARM_LONG,upperDirection.length()/.17,fixedReach?1:weight);
     }
     forearm.position.copy(localElbow).addScaledVector(segment,.5);
     forearm.quaternion.setFromUnitVectors(down,segment.clone().normalize());
@@ -283,7 +294,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const {arm,palm,handY,upper,restY,forearm,side}=rig;
     palm.position.set(0,handY,0);
     palm.quaternion.identity();
-    if (upper) { upper.position.y=restY; upper.scale.y=1; }
+    if (upper) { upper.position.y=restY; upper.scale.y=ARM_LONG; }
     forearm.visible=Boolean(target && weight>.001);
     if (!forearm.visible) { bendArm(rig); return; }
     const rest=palm.position.clone().applyQuaternion(arm.quaternion).add(arm.position);

@@ -3,7 +3,7 @@
    中間的行星雕塑底座半徑約 0.6，上面的軌道環很高（4 以上），人站在半徑 1.1～1.3 的地方抬頭看。
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
 import { activeFestival, SEASONAL } from '../festival.js?v=1ef';
-import { xmasAct } from './xmas-acts.js?v=m1224f';
+import { xmasAct } from './xmas-acts.js?v=m1224g';
 import { lanternPhase } from '../festival_lantern.js?v=spring13';
 
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];

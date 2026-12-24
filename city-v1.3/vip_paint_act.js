@@ -2,7 +2,7 @@
    vip_pair.js 的 pose() 在 mode 11、15 呼叫；座標是舞台座標：畫布在中間、朝鏡頭（+z），市長左、Avery 右。
    調色盤放在 Avery 右前方的小桌子，畫筆和毛巾放在畫架的木條上。 */
 import * as THREE from 'three';
-import { WP } from './paint_styles.js?v=m1224f';
+import { WP } from './paint_styles.js?v=m1224g';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs,floor}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const keys=(t,K)=>{ let v=K[0][1]; for(let i=1;i<K.length;i++){ const [a,,b=a]=K[i-1], c=K[i]; if(t>=b) v=K[i-1][1]+(c[1]-K[i-1][1])*sm(b,c[0],t); } return v; };   // [到達秒, 值, 離開秒]
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };
@@ -24,7 +24,7 @@ const PLAZA_COL=[0x5fa6dc,0x74b765,0xd8b98a,0xf7f3e6,0xef8fb0,0xffcf57], PLANET_
 /* ---------- 共用：手拿筆畫在某一點、走路踏步 ---------- */
 const TRAY_Z=-.054, BR=.112;
 function kit(T,ez){ const {t,world,palm,hand}=T;
-  const arm=p=>p.a??=[.121,.097][p.isA?1:0];
+  const arm=p=>p.a??=[.133,.1055][p.isA?1:0];
   /* 手拿筆：手停在肩膀到筆尖的線上，筆尖剛好碰到 tip */
   const brushTo=(p,side,tip,w)=>{ const i=side>0?0:1, sh=world(p.r.rigs[i].arm), ax=tip.clone().sub(sh), L=arm(p), d=min(ax.length(),L+BR-.004); ax.normalize(); const off=V(0,-1,0).addScaledVector(ax,ax.y).normalize(), u=cl((d*d+L*L-BR*BR)/(2*d),0,L); p.holdHand(side,sh.addScaledVector(ax,u).addScaledVector(off,Math.sqrt(max(0,L*L-u*u))),w); };
   /* 筆：放在木條上 ↔ 拿在手上 */
@@ -61,12 +61,12 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   /* 比方框看尖塔 */
   const fr=W(2.0,2.6,3.5,4.1); if(fr>.001) for(const p of [M,A]) for(const i of [0,1]) hand(p,i,(i?-1:1)*(.115+.012*sin(t*3)),.560+(i?.020:-.020)*sin(t*2.2),.165,fr);
   for(const p of [M,A]) look(p,spire,toSpire*.8);
-  if(t>=4.2&&t<6.2) M.out.playReaction('idea',t-4.2,[0,1]);
+  if(t>=4.2&&t<6.26) M.out.playReaction('idea',t-4.2,[0,1]);
   /* 市長畫 */
-  const tip=plazaTip(t), grabM=E(6.35,6.6)-E(18.95,19.15), heldA=E(19.15,19.40)-E(27.25,27.5), tray=V(-.075,ez.trayY,TRAY_Z);
+  const tip=plazaTip(t), grabM=E(6.52,6.70)-E(18.95,19.15), heldA=E(19.15,19.40)-E(27.25,27.5), tray=V(-.075,ez.trayY,TRAY_Z);
   let mt=tip.clone(); for(const d of DIP){ const w=W(d-.45,d,d+.2,d+.80); if(w>0) mt.lerp(tb.pal.position.clone().add(V(-.020,.020,.004)),w); }
   const giveP=V(.018,.300,.175), give=W(18.1,18.7,19.35,19.75); mt.lerp(V(.030,.38,.13),E(17.95,18.5));
-  const mw=W(5.9,6.35,19.35,19.8), reachT=W(5.9,6.3,6.45,6.8);
+  const mw=W(6.27,6.6,19.35,19.8), reachT=W(6.27,6.55,6.65,6.95)   /* 12-24 等「靈光乍現」的手放下才去拿筆 */;
   const dl=DIP.reduce((s,d)=>s+W(d-.45,d,d+.2,d+.80),0); M.r.body.rotation.x+=.10*dl;
   if(mw>.001){ if(give>.02) M.holdHand(1,giveP,give); if(reachT>.001) M.holdHand(1,tray.clone().add(V(.01,.012,.012)),reachT); if(1-give>.02&&t>6.5) K.brushTo(M,1,mt,min(E(6.5,6.95),mw)*(1-give)); }
   /* Avery 畫花台：先在桌上的調色盤沾粉紅色 */
