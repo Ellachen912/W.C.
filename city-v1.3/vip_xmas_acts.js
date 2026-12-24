@@ -5,9 +5,9 @@
    ・手的目標寫 [x,y,z] ＝自己身體的座標（跟著身體彎）；寫函式＝舞台座標（跟著道具）。 */
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=xm1223';
-import { createSkirt } from './vip_skirt.js?v=m1224g';
+import { createSkirt } from './vip_skirt.js?v=m1224h';
 import { puff } from './vip_star_fx.js?v=xm1223';
-import { faceAt, playFx } from './vip_act_fx.js?v=m1224g';
+import { faceAt, playFx } from './vip_act_fx.js?v=m1224h';
 import { PLAZA } from './vip_xmas_plaza.js?v=xm1223';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
 import { YARD } from './vip_xmas_yard.js?v=xm1223';
@@ -79,7 +79,7 @@ globalThis.__xshow=()=>({show,PP});
 
 export function installXmasActs(out,ctx){
   const {avery,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx, k=avery?'a':'m', s=SC[k];
-  const A=PP[k]={out,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0]};
+  const A=PP[k]={out,poseHand,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0]};
   const base=out.anim; const legRest=legs.map(l=>l.position.clone()); let skirt=null, chairSkirt=null, chairT=0, baseY=0, from=null, extra=null;
   /* 12-22 家長：頭不能像一顆球直接掛在身體上轉。做法：
      ① 先左右轉、再上下（YXZ），轉頭時低頭才不會變成歪頭；② 起步慢、停下來也慢（彈簧），不會突然甩；
