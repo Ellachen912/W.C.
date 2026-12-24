@@ -7,20 +7,20 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
-import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224u';   // 12-22 市長運球
-import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224u';   // 12-22 Avery 堆木星積木
-import { HOP, hopMap, hopShape, hopSeconds, HOP_HAND, hopArm } from './vip_hop.js?v=m1224u';   // 12-23 道具出現、收走時人跳一下
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224v';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224v';   // 12-22 Avery 堆木星積木
+import { HOP, hopMap, hopShape, hopSeconds, HOP_HAND, hopArm } from './vip_hop.js?v=m1224v';   // 12-23 道具出現、收走時人跳一下
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 export const SOLO_SECONDS={bunny:hopSeconds('bunny'),trike:hopSeconds('trike'),splash:hopSeconds('splash')};
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224u';
-import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224u';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224u';
-import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224u';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224u';   // 12-22 Avery 餵鳥 40 秒版
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224v';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224v';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224v';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224v';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224v';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
 const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
@@ -33,6 +33,11 @@ export const PITCH_SECONDS=hopSeconds('pretendPitch');   // 12-22 家長：重�
 /* 12-19 16:31 家長：餵鳥加長——小鳥吃完先飛到 Avery 眼前偏前上方、繞三圈，再飛走，Avery 揮手說拜拜（原本 12 秒） */
 export { FEED_SECONDS };   // 12-22 家長：40 秒版在 vip_feed.js；下面舊的 17 秒寫法留著參考，不再播放
 /* 12-19 10:03 家長：揮棒改成揮兩次再收棒 → 揮棒那一段（2.95 秒握好棒～9.32 秒回到握棒姿勢，一模一樣的一輪）做兩次，其他時間點都不動；總長 12＋6.37＝18.37 秒 */
+/* 12-24 16:15 家長：揮棒一開始、投球有點慢 → 這幾段整體快一點（手、頭、道具、符號一起快）。[從, 到, 幾倍]，用分鏡原本的秒數；其他時間照原速。標準見 docs/動作自檢標準.md「速度」 */
+const TEMPO={batSwing:[[1.5,5.0,1.5],[6.3,9.3,1.5],[9.3,11.4,1.45]], pretendPitch:[[1.5,8.3,1.4],[8.3,45.0,1.25]]};
+const tempo=(act,el)=>{ let k=1; for(const [a,b,r] of TEMPO[act]||[]) k+=(r-1)*(THREE.MathUtils.smoothstep(el,a-.15,a+.15)-THREE.MathUtils.smoothstep(el,b-.15,b+.15)); return k; };
+/* 分鏡秒數 → 真的演幾秒 */
+export const realSeconds=(act,sec)=>{ let n=0; for(let t=.005;t<sec;t+=.01) n+=.01/tempo(act,t); return +n.toFixed(1); };
 export const BAT_LOOP=9.32-2.95, BAT_SECONDS=36;   // 12-22 家長：40 秒，揮三次（第三次全壘打）
 
 function group(p,x=0,y=0,z=0){ const g=new THREE.Group(); p.add(g); g.position.set(x,y,z); return g; }
@@ -575,7 +580,7 @@ export function installV6(out,ctx){
     const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='dribble'||!avery)&&(st.act!=='blocks'||avery)&&(!SOLO40[st.act]||avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
     if(act!==cur){ if(cur) end(); cur=act; el=0; out.shareYaw=1; if(act==='dribble') dribble.start(); }
     if(!act){ base(dt,st); return; }
-    el=Math.min(HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt);
+    el=Math.min(HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt*tempo(act,el));
     const H=HOP[act]?hopMap(act,el):null, q=H?H.t:el, sh=hopShape(H?.u); if(H) Object.assign(hopS,H,{y:sh.air*.103});
     const jump=held=>{ if(!H||H.u==null) return; inner.position.y+=sh.air*.103; body.position.y-=.203*(1-cos(sh.bend)); legs.forEach((l,i)=>{ l.rotation.x-=sh.bend; knees[i].rotation.x+=2*sh.bend; ankles[i].rotation.x-=sh.bend; });
       if(!held) for(const i of [0,1]) { if(act==='blocks'){ if(hopArm(H.u)>.001) out.easeHand(rigs[i],V(...HOP_HAND(i)),hopArm(H.u),V(i?-.9:.9,-.6,-.3)); } else poseHand(rigs[i],V(...HOP_HAND(i)),hopArm(H.u),true); if(act==='pretendPitch') softPalm(rigs[i],hopArm(H.u)); } };   // 手上抱著東西時手不張開

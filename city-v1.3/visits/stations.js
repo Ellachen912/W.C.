@@ -7,7 +7,8 @@ import {CHAT_SECONDS} from '../vip_emotion.js';
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
-import { hopSeconds } from '../vip_hop.js?v=m1224u';
+import { hopSeconds } from '../vip_hop.js?v=m1224v';
+import { realSeconds, BAT_SECONDS } from '../vip_v6.js?v=v6d';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
 import { soloActs } from '../vip_plan.js?v=plan60';
@@ -70,9 +71,9 @@ function pick(st,solo,only){   // only＝'A' 或 'B'：指定站點
 /* 12-24 揮棒的壘包：[半徑, 圓心在本壘的哪個方向]（0＝朝鏡頭、90＝右、180＝後面）。整圈左右各 .10 都量過沒有東西（vip_v6.js 的 setField）；市政廳 Lv4、5 只有站點 B 放得下 */
 const BAT_FIELD={ plaza:{1:[.44,180]}, hall:{1:[.36,90],3:[.42,60],4:[.38,60],5:[.30,180]}, mayor:{1:[.36,90],3:[.44,180],4:[.42,60],5:[.42,90]} };
 const batField=(t,lv)=>{ const L=BAT_FIELD[t]||{1:[.30,180]}; let b=null; for(const k of Object.keys(L).map(Number)) if(k<=lv) b=L[k]; return b; };
-const BAT_SEC=[36,36];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
+const same=n=>[n,n], BAT_SEC=same(realSeconds('batSwing',BAT_SECONDS));   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
 /* 單人動作的秒數：揮棒 18.4、餵鳥 40（vip_feed.js）；舞台動作照 PAIR_DUR；其他 12 */
-const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:[hopSeconds('pretendPitch'),hopSeconds('pretendPitch')]};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
+const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:same(realSeconds('pretendPitch',hopSeconds('pretendPitch')))};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
 const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
 /* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
 const SOLO_PLACE={};

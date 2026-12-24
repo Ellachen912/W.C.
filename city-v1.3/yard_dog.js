@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import {dogXmasHat} from './dog_hat.js?v=2';
 import {dogHome} from './dog-home.js?v=lie1223b';
 import {createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220c';
-import {findYardPath} from './yard-path.js?v=m1224u';
+import {findYardPath} from './yard-path.js?v=m1224v';
 import {dogFace} from './dog_face.js?v=5';
-import {dogReactions} from './dog_emotion.js?v=m1224u';
+import {dogReactions} from './dog_emotion.js?v=m1224v';
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js?v=lie1223b';
 export function makeYardDog({afterKit,festive,map,yuan,xmas,window}){
 /* 市長家的小狗（12-10 家長：放棄原本的貓和狗，專心做新的狗；小狗只在「右邊靠樹的空地」活動，市長、Avery 要跟牠玩就走過去那邊）。
