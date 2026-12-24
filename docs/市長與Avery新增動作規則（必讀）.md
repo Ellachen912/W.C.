@@ -326,6 +326,7 @@
 | 摸麋鹿（新） | `xDeer` | 聖誕 | 雙人 | 44 | 市長的家，`vip_xmas_deer.js` |
 | 薑餅人下午茶、鞦韆接雪花（新） | `xTea`、組 `yardSwing` | 聖誕 | 雙人 | 40 | `vip_xmas_tea.js`、`vip_xmas_swing.js` |
 | 跨年倒數、升市旗、新年大合照（新） | `xCount`、`xFlag`、`xPhoto` | 元旦 | 雙人 | 72、44、72 | `vip_newyear.js`；只有提示卡片會叫（`newyear_event.js`：12/31、1/1，各最多 3 次），平常不排（`actionOnly`）；廣場、市政廳 Lv3～4、市政廳 Lv1～5；相片存在 `memories.js`；12-24 家長確認、已上傳 |
+| 購物：書店、文具店、圖書館、市場、百貨公司（新） | `xShopBook`、`xShopStat`、`xShopLib`、`xShopMarket`、`xShopMall`，組名都是 `vipShop` | 特殊 | 雙人 | 44～61 | 12-25 做好、等家長驗收（分支 `shopping-1225`）；`vip_shop.js`、道具 `vip_shop_props.js`、站位 `visits/shop-acts.js`；還沒排進遊戲，由「去這裡玩」叫 |
 | 看舞獅、發紅包、收賀卡 | 路線組 | 春節 | 雙人 | 10～18 | 舊動作 |
 | 放天燈 | 組 `festivalLantern` | 元宵 | 雙人 | 22 | 舊動作 |
 | 互看笑、點頭、左右晃、拍手、牽起手 | `smileEach`、`nodEach`、`swayEach`、`clapShort`、`takeHand` | 接續 | 雙人 | 3～4 | |

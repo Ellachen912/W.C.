@@ -7,7 +7,7 @@ import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 forceFestival(null);
 import { BUILDINGS } from './buildings.js';
-import { makeMayor, makeAvery } from './people_vip.js?v=m1224x';
+import { makeMayor, makeAvery } from './people_vip.js?v=sh1';
 import { PAIR_DUR, BENCH_SNACK_SEC, pairStart, resetPairStage } from './vip_pair.js?v=m1224x';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js';
 

@@ -122,7 +122,7 @@ export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OP
 export function needsBridge(G,acts){
   if(acts.includes('wish')) return false;   // 12-24 噴泉許願以鞠躬結束；接「牽起手」會把兩人拉到正中間＝噴泉裡面
   if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
-  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic'||a==='xDeer')) return false;   // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）；12-23 17:31 摸麋鹿最後已經拍手收尾，直接走，不再接一個   // 繞廣場散步＝散步，不接
+  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic'||a==='xDeer'||String(a).startsWith('xShop'))) return false;   /* 12-25 購物組最後已經對看點頭、跳一下收尾 */    // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）；12-23 17:31 摸麋鹿最後已經拍手收尾，直接走，不再接一個   // 繞廣場散步＝散步，不接
   return true;
 }
 /* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */
