@@ -151,7 +151,7 @@ export function posePlanets(T0,ez,M,A){ const t=slowT(T0.t,WARP8,PP), E=(a,b)=>s
   const ci=PT.findIndex(([a,b])=>t<b), col=[0xa99fa6,0xf0c069,0x5f9fdc,0xe58259,0xeebd88,0xf0d38c,0x8ed3cf,0x5b83d6]; ez.brush.tip.material.color.set(t<3.7?0xe9d9bd:col[ci<0?7:ci]);
   /* 看哪裡 */
   const paper=tip.clone(), hm=world(M.r.head), ha=world(A.r.head), each=cl(W(2.9,3.15,3.35,3.6)+W(23.2,23.6,24.0,24.4)+W(41.6,42.1,S-1.9,S-1.4)), P=V(.02,.33,-.07);
-  look(M,paper,(E(3.5,3.9)-E(22.2,22.7))*(1-each),.22+.12*E(4.6,5.4)); look(A,paper,(E(3.5,3.9)-E(21.3,22.0))*(1-each),.32);
+  look(M,tb.pal.position.clone(),W(3.5,3.8,4.3,5.0),.30); look(M,paper,(E(4.5,5.2)-E(22.2,22.7))*(1-each),.34);   /* 12-24 沾顏料時看顏料，沾好才看畫布 */ look(A,paper,(E(3.5,3.9)-E(21.3,22.0))*(1-each),.32);
   for(const [p,o] of [[M,ha],[A,hm]]){ look(p,o,each,.32); look(p,P,(E(24.1,24.6)-E(N.pop+.1,N.pop+.5)+W(N.back-.35,N.back+.35,41.4,41.9))*.9,.34); if(jp) look(p,jp,(E(N.pop+.1,N.pop+.6)-E(N.back-.45,N.back+.15))*.8,.30); if(op) look(p,op,W(N.pop2+.75,N.pop2+1.15,N.two[0]+.3,N.two[0]+1.0)*.8,.30); }
   if(t>=12.9+.4&&t<13.3+1.22) M.out.reaction('jupiter',t-13.3);
   if(t>=17.1&&t<18.56) A.out.reaction('flower',t-17.1,3); A.r.body.position.y+=.016*W(16.9,17.1,17.4,17.7); A.r.ankles.forEach(o=>o.rotation.x+=.35*W(16.9,17.1,17.4,17.7));
