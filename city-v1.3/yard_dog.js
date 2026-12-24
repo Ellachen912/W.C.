@@ -7,6 +7,7 @@ import {createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220c';
 import {findYardPath} from './yard-path.js?v=yard3';
 import {dogFace} from './dog_face.js?v=5';
 import {dogReactions} from './dog_emotion.js?v=9';
+import {registerDog, TRIP} from './dog_trip.js?v=1';   // 12-24 小狗出門
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js?v=lie1223b';
 export function makeYardDog({afterKit,festive,map,yuan,xmas,window}){
 /* 市長家的小狗（12-10 家長：放棄原本的貓和狗，專心做新的狗；小狗只在「右邊靠樹的空地」活動，市長、Avery 要跟牠玩就走過去那邊）。
@@ -138,15 +139,17 @@ if (xmas && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取�
   /* 12-23 一起玩（dog_play.js）：市長和 Avery 要來玩時先 call 小狗到起點坐好；演出中由 dog_play.js 直接擺姿勢（take／apply／give） */
   let route = null, routeT = 0;
   ctl = pet.userData.control = { pet, st, on: false, idle: 0, rig: () => rig, get ready() { return !!(rig && look); },
-    call(x, z, yaw) { const c = st.called; if (!c || c.away || c.x !== x || c.z !== z) { st.called = { x, z, yaw, there: false, t: 0 }; route = null; } st.called.keep = 1.5; },
-    get there() { return !!(st.called && !st.called.away && st.called.there); },
+    /* 出門時項圈後面扣牽繩的位置（世界座標） */ collar() { const b = rig.body || rig.head; rig.head.updateWorldMatrix(true, false); return rig.head.localToWorld(new THREE.Vector3(0, -.085, -.085)); },
+    call(x, z, yaw) { if (this.away) { const g = TRIP.goal; if (g && g.x === x && g.z === z) g.keep = 1.5; else TRIP.goal = { x, z, yaw, keep: 1.5, there: false }; return; } const c = st.called; if (!c || c.away || c.x !== x || c.z !== z) { st.called = { x, z, yaw, there: false, t: 0 }; route = null; } st.called.keep = 1.5; },
+    get there() { if (this.away) return !!TRIP.goal?.there; return !!(st.called && !st.called.away && st.called.there); },
     take() { this.on = true; this.idle = 0; st.called = null; st.vip = null; st.mode = 'patrol'; st.idle = null; st.homePhase = ''; symKind = null; },
-    apply(s, dt) { this.idle = 0; st.x = s.x; st.z = s.z; st.yaw = s.yaw; pet.position.set(s.x, s.y || 0, s.z); pet.rotation.order = 'YXZ'; pet.rotation.set(0, s.yaw, s.roll || 0);
+    apply(s, dt) { this.idle = 0; st.x = s.x; st.z = s.z; st.yaw = s.yaw; pet.position.set(s.x, (s.y || 0) + (this.away ? this.gy : 0), s.z); pet.rotation.order = 'YXZ'; pet.rotation.set(0, s.yaw, s.roll || 0);
       Object.assign(P, { gait: 0, hop: 0, spin: 0, paw: 0 }, s.P); plantPaws(rig, P, s.G);
       const pt = -.42 * P.sit + .3 * P.bow; rig.head.rotation.set(P.hp + pt * .4 - rig.model.rotation.x, P.hy, P.ht);
       tailPh += (dt || 0) * (3 + s.wagF * .9); if (rig.tail) rig.tail.rotation.z = Math.sin(tailPh) * Math.min(s.wag, .42) + (rig.tailLie || 0);
       look(s.F); sym(s.sym && s.sym[0], s.sym ? s.sym[1] : 0); pet.updateMatrixWorld(true); },
-    give(q) { this.on = false; if (q) { st.x = q.x; st.z = q.z; st.yaw = q.yaw; } pet.rotation.set(0, st.yaw, 0); st.mode = 'patrol'; st.wait = 2.5; st.idle = 'sit'; st.idleT = 2.4; st.goal = rndZ(); look(NOF); sym(null); if (q) leave(); } };
+    give(q) { this.on = false; if (this.away) { if (q) { st.x = q.x; st.z = q.z; st.yaw = q.yaw; } look(NOF); sym(null); return; } if (q) { st.x = q.x; st.z = q.z; st.yaw = q.yaw; } pet.rotation.set(0, st.yaw, 0); st.mode = 'patrol'; st.wait = 2.5; st.idle = 'sit'; st.idleT = 2.4; st.goal = rndZ(); look(NOF); sym(null); if (q) leave(); } };
+  if (map) registerDog(ctl, root);
   const peopleAt = () => vips().filter(w => visible(w)).map(w => local(w.P.obj)), inside = p => p.z < 3.31 && p.z > .4 && Math.abs(p.x) + p.z / 1.732 < 3.64;   // 不走出庭院
   const seg = (px, pz, a, b) => { const x = b.x - a.x, z = b.z - a.z, l = x * x + z * z, u = l ? Math.max(0, Math.min(1, ((px - a.x) * x + (pz - a.z) * z) / l)) : 0; return Math.hypot(a.x + x * u - px, a.z + z * u - pz); };
   /* 找一條不碰到人和庭院東西的路；空間窄時一步一步放寬 */
@@ -164,7 +167,7 @@ if (xmas && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取�
     const q = route[0], dx = q.x - st.x, dz = q.z - st.z, e = Math.hypot(dx, dz) || 1, turn = ang(Math.atan2(dx, dz) - st.yaw), sp = Math.min(e, dt * (.12 + .46 * Math.max(0, Math.cos(turn))));
     st.yaw += turn * Math.min(1, dt * 9); st.x += dx / e * sp; st.z += dz / e * sp; T.wag = .34; T.wagF = 11; return d > .5 ? 2 : 1; }
   anims.push((time, dt) => {
-    dt = Math.min(dt || 0, .1); if (!dt) return;
+    dt = Math.min(dt || 0, .1); if (!dt || ctl.away || (TRIP.on && TRIP.ctl !== ctl && TRIP.home === ctl)) return;   // 出門了：由 dog_trip.js 管
     if (ctl.on) { if ((ctl.idle += dt) < .6) return; ctl.give(null); }   // 演出中斷（例如建築升級）就自己恢復
     if (st.called && (st.called.keep -= dt) <= 0) { st.called = null; route = null; }
     if (window.__dogTS) dt *= window.__dogTS;   // 測試用：加快時間

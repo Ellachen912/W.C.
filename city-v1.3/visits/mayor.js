@@ -21,6 +21,9 @@ const dogGroups=()=>{ const f=activeFestival(), out={};
   for(const [act,go] of Object.entries(DOG_GO)){ if(act==='dogBath'&&f==='xmas') continue; const sec=dogPlaySeconds(act)+.1;
     const stay=k=>{ const [x,z,yaw]=dogStand(act,k); return {at:[x,z],act,face:[x+.5*Math.sin(yaw),z+.5*Math.cos(yaw)],go:go[k],sec:[sec,sec]}; };
     out[act]={family:'dog',pool:f?'festival':'special',fixed:true,sync:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[stay('m'),stay('a')]}; }
+  /* 12-24 家長：帶小狗出門，先在家裡扣牽繩（不列入六組輪流，由 life.js 的 tripTick 叫） */
+  if(!f){ const act='dogLeash', sec=dogPlaySeconds(act)+.1, stay=k=>{ const [x,z,yaw]=dogStand(act,k); return {at:[x,z],act,face:[x+.5*Math.sin(yaw),z+.5*Math.cos(yaw)],go:[],sec:[sec,sec]}; };
+    out[act]={family:'dog',pool:'special',actionOnly:true,fixed:true,sync:true,byRole:true,who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],stay:[stay('m'),stay('a')]}; }
   return out; };
 const courtyardGroups=lv=>{
   const festival=activeFestival(), christmas=festival==='xmas';

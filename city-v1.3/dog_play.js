@@ -4,13 +4,14 @@
    ・人的手、腿長度固定（poseHandV6、固定腿長 IK）；手的目標寫 [x,y,z]＝自己身體的座標，寫函式＝舞台座標。
    走路、轉頭、蹲下的算法和 vip_xmas_acts.js 相同（同一位家長確認過的做法）。 */
 import * as THREE from 'three';
-import { placeBody, legTo, ANK } from './vip_pose.js?v=x1';
+import { placeBody, legTo, ANK, sitDrop, sitLegs } from './vip_pose.js?v=x1';
 import { createSkirt } from './vip_skirt.js?v=x1';
 import { PLAY_A } from './dog_acts_a.js?v=1';
 import { PLAY_B } from './dog_acts_b.js?v=1';
+import { PLAY_TRIP } from './dog_acts_trip.js?v=1';   // 12-24 小狗出門（市民廣場：牽繩纏住了、小狗遛市長）
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>a+((((b-a+PI)%(2*PI))+2*PI)%(2*PI)-PI);
-export const DOG_PLAYS={...PLAY_A,...PLAY_B};
+export const DOG_PLAYS={...PLAY_A,...PLAY_B,...PLAY_TRIP};
 /* 整組往院子裡面移（12-23 家長：不要貼著走道，往裡面推才顯得寬）：動作檔裡寫的是原本的座標，at＝[往右, 往前] 整組一起移；站位、小狗起點都要用下面兩個函式拿 */
 const atOf=d=>d.at||[0,0];
 export const dogStand=(act,k)=>{ const d=DOG_PLAYS[act], [x,z,y]=d.move[k][0], [a,b]=atOf(d); return [x+a,z+b,y]; };
@@ -61,9 +62,9 @@ K.hop=(t,a,b)=>.07*sin(PI*clamp((t-a)/.42))+.05*sin(PI*clamp((t-b)/.34))*(t>b?1:
 
 /* ---------- 一場演出 ---------- */
 const PP={}; let show=null;
-function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) return show; close();
+function open(act,st,parent,floor=0){ if(show?.act===act&&show.key===st.stage.key) return show; close();
   const def=DOG_PLAYS[act], ctl=st.stage.dog, S=new THREE.Group(); S.name='小狗演出 '+act; parent.add(S);
-  const pr=ctl.pet.parent; pr.updateWorldMatrix(true,false); const p=V(),q=new THREE.Quaternion(),s=V(); pr.matrixWorld.decompose(p,q,s); parent.updateWorldMatrix(true,false); S.position.copy(parent.worldToLocal(p)); S.quaternion.copy(q); { const [a,b]=atOf(def); S.position.add(V(a,0,b).applyQuaternion(q)); } S.updateMatrixWorld(true);
+  const pr=ctl.pet.parent; pr.updateWorldMatrix(true,false); const p=V(),q=new THREE.Quaternion(),s=V(); pr.matrixWorld.decompose(p,q,s); parent.updateWorldMatrix(true,false); S.position.copy(parent.worldToLocal(p)); S.quaternion.copy(q); { const [a,b]=atOf(def); S.position.add(V(a,0,b).applyQuaternion(q)); } if(ctl.away){ S.position.y=floor; ctl.gy=pr.worldToLocal(parent.localToWorld(V(S.position.x,floor,S.position.z))).y; } S.updateMatrixWorld(true);
   show={act,key:st.stage.key,def,S,t:0,dt:0,ctl,fest:st.stage.fest||null,lv:st.stage.lv||4,users:new Set(),V};
   const H=show, pos=(k,t=H.t)=>where(k==='d'?def.dog.move:def.move[k],t); H.pos=pos;
   /* 某人身體前面的一點：x 往他的左手邊、y 高度、z 前面，用他自己的比例 */
@@ -76,7 +77,7 @@ function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) retur
   /* 現在的鏡頭在哪裡（躲貓貓要躲在鏡頭看不到的那一面） */ { const e=new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0,0,0,0],3)),new THREE.MeshBasicMaterial()); e.frustumCulled=false; e.castShadow=false; e.onBeforeRender=(g,sc,c)=>{ if(c.isPerspectiveCamera||c.isOrthographicCamera) H.cam=c; }; S.add(e); H.eye=()=>{ const f=globalThis.__dogCam; if(f) return S.worldToLocal(f.clone()); return H.cam?S.worldToLocal(H.cam.getWorldPosition(V())):null; }; }
   H.bend=(o,pts)=>{ o.curve=pts; CV.delete(o); return curveOf(o).L; };
   H.props=def.build?def.build(S,H,K)||{}:{}; keepAll(S); ctl.take(); return show; }
-function close(){ if(!show) return; const H=show; show=null; H.def.end?.(H,K); H.S.removeFromParent(); H.S.traverse(o=>{ if(o.isMesh&&o.geometry!==ballGeo) o.geometry.dispose(); }); const q=where(H.def.dog.move,1e4), [a,b]=atOf(H.def); q.x+=a; q.z+=b; H.ctl.give(H.done?q:null); }
+function close(){ if(!show) return; const H=show; show=null; H.def.end?.(H,K); H.S.removeFromParent(); H.S.traverse(o=>{ if(o.isMesh&&o.geometry!==ballGeo) o.geometry.dispose(); }); const q=where(H.def.dog.move,1e4), [a,b]=atOf(H.def); q.x+=a; q.z+=b; H.ctl.give(H.done?q:null); if(H.done) H.def.after?.(H.ctl); }
 export const dogShow=()=>show; globalThis.__dogShow=()=>show;
 export const dogShowPeople=PP;
 
@@ -95,7 +96,7 @@ function dogState(H,t){ const d=H.def.dog, q=pace(where(d.move,t),H.rate), a=whe
 function poseDog(H,t){ const s=dogState(H,t); H.dog=s; const [a,b]=atOf(H.def); H.ctl.apply({...s,x:s.x+a,z:s.z+b},H.dt); }
 
 /* ---------- 人 ---------- */
-const LEN={laugh:1.22,flower:1.46,star:1.9,idea:1.72,rainbow:3.0,ask:1.5,startle:1.2,exclaim:1.30}, PLAYED=new Set(['ask','startle','exclaim']);   // 後三個連身體的反應一起播（playReaction；第三格＝哪幾隻手可以動）
+const LEN={laugh:1.22,flower:1.46,star:1.9,idea:1.72,rainbow:3.0,ask:1.5,startle:1.2,exclaim:1.30,joystar:2.6,pant:2.7}, PLAYED=new Set(['ask','startle','exclaim','joystar']);   // 後三個連身體的反應一起播（playReaction；第三格＝哪幾隻手可以動）
 export function installDogPlay(out,ctx){
   const {avery,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx, k=avery?'a':'m', s=SC[k];
   const A=PP[k]={out,rigs,head,body,legs,knees,ankles,el:0,on:null,s,err:[0,0],need:[0,0],sh:[0,0]};
@@ -108,7 +109,7 @@ export function installDogPlay(out,ctx){
     if(show){ show.users.delete(k); if(!show.users.size) close(); } }
   out.anim=(dt,st)=>{
     const act=!st.walk&&DOG_PLAY_ACTS.has(st.act)&&st.stage?.dog?.ready?st.act:null;
-    if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; Object.assign(HS,{y:0,p:0,vy:0,vp:0,ty:0,tp:0}); A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; A.le=A.ov=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
+    if(act!==A.on){ if(A.on) stop(); if(act){ A.on=act; A.el=0; baseY=out.obj.position.y; from=null; Object.assign(HS,{y:0,p:0,vy:0,vp:0,ty:0,tp:0}); A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; A.le=A.ov=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent,baseY).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
     if(!act) return base(dt,DOG_PLAY_ACTS.has(st.act)?{...st,act:'look'}:st);
     const mate=PP[avery?'m':'a'], H=show, d=H.def, S=H.S; A.el=avery&&mate?.on===act?mate.el:min(full(d),A.el+dt); const wp=warp(d,A.el), t=min(d.seconds,wp.t); H.rate=wp.rate; H.t=t; H.dt=dt; if(t>=d.seconds-.05) H.done=true;
     if(!avery) poseDog(H,t);
@@ -129,7 +130,8 @@ export function installDogPlay(out,ctx){
       const br=win(d.brace?.[k],t);
       placeBody(body,{lean:lean+.05*sq+breath*.5,yaw:twist,roll,drop:drop+.035*br-.006*step*abs(sin(ph*2*PI))+.5*(A.sh[0]**2+A.sh[1]**2)/.2*(1-sq)-.020*tip,x:A.sh[0],z:-.040*sq+A.sh[1]-.05*br});
       for(const i of [0,1]){ const g=i?-1:1, f=((ph+(i?.5:0))%1+1)%1, st0=f<.5, w=step*.0425*(1+.3*tip)*(st0?1-4*f:-1+4*(f-.5)), up=st0?0:step*sin(2*PI*(f-.5))*(.026+.02*tip); legTo(ctx,i,V(g*(.045+.036*sq+.012*br)+dl[0]*w,ANK+up+.020*tip,.006*sq+dl[1]*w+(i?.055:-.045)*br),{fwd:V(g*(.62*sq+.15*br),.25*sq,1),yaw:g*(.42*sq+.12*br),pitch:.32*tip,rest:legRest}); } }
-    else { body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.5; }
+    if(!going&&d.sit?.[k]){ const si=win(d.sit[k],t); if(si>.001){ /* 坐在地上（草地野餐的坐法）：腿往前伸 */ placeBody(body,{lean:lean*(1-.4*si),yaw:twist,roll,drop:sitDrop(si)+DEEP*sq*(1-si)}); sitLegs(ctx,si,legRest); A.sq=max(sq,si*1.08); } }
+    if(going){ body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.5; }
     o.updateMatrixWorld(true);
     /* 開始走、停下來的那一刻：從上一格的姿勢接過去 */
     if(going!==A.was&&A.snap){ A.mixT=t; A.mix=A.snap; } A.was=going; const mixW=A.mix?1-ease(A.mixT,A.mixT+.34,t):0, parts=[body,rigs[0].arm,rigs[1].arm,...legs,...knees,...ankles];

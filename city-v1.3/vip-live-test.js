@@ -14,6 +14,10 @@ const LIVE=[
   {k:'dogBath',label:'小狗・洗澡',go:'dogBath',t:'mayor',lv:[3,4,5],fest:['none','cny','lantern']},
   {k:'dogDig',label:'小狗・挖寶',go:'dogDig',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogHide',label:'小狗・躲貓貓',go:'dogHide',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
+  /* 12-24 小狗出門（只有平常的日子） */
+  {k:'dogLeash',label:'小狗出門・扣牽繩走去廣場',go:'dogLeash',t:'mayor,plaza',lv:[3,4,5],fest:['none']},
+  {k:'dogWrap',label:'小狗・牽繩纏住了',go:'dogWrap',t:'plaza,mayor',lv:[3,4,5],fest:['none']},
+  {k:'dogRun',label:'小狗遛市長',go:'dogRun',t:'plaza,mayor',lv:[3,4,5],fest:['none']},
   {k:'deer',label:'摸麋鹿',go:'yardDeer',t:'mayor',lv:[3,4,5],fest:['xmas'],tag:'聖誕'},
   {k:'lion',label:'看舞獅',go:'yardLion',t:'mayor',lv:[3,4,5],fest:['cny'],tag:'春節'},
   {k:'env',label:'發紅包',go:'vipRedEnvelope',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},

@@ -82,7 +82,7 @@ export function reactions(head,avery){
  return function(kind,t,single=false){
   if(kind!=='laugh') laughT=null; else { if(laughT==null||t<laughT) laughSide=0; laughT=t; }
   for(const s of sprites)if(s)s.visible=false;
-  if(isNew(kind)||kind==='joystar'){ (extra??=symbolFx(head,avery))(kind,t); return; }
+  if(isNew(kind)||kind==='joystar'||kind==='pant'){ (extra??=symbolFx(head,avery))(kind,t,single); return; }
   extra?.(null,0);
   if(!kind)return;
   const near=kind==='exclaim'&&single==='near';   // 兩人站得近時用：只留頭頂三條、縮小、收的時候變短，不會左右疊在一起（12-23 16:34 點心時間）

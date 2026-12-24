@@ -4,6 +4,7 @@
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
 import { activeFestival, SEASONAL } from '../festival.js?v=1ef';
 import { xmasAct } from './xmas-acts.js?v=xm1223';
+import { dogStand, dogPlaySeconds } from '../dog_play.js?v=1';
 import { lanternPhase } from '../festival_lantern.js?v=spring13';
 
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];
@@ -49,7 +50,10 @@ const festivalLantern = { pool:"festival",
     go:[[x,-2.72]],sec:[22.4,22.4],
   })),
 };
+/* 12-24 家長：小狗出門，在廣場一起玩（牽繩纏住了、小狗遛市長）。actionOnly：平常的抽籤不會抽到，只有帶小狗出門時（life.js 的 tripTick）才來；clear：演的時候居民先不進廣場 */
+const dogOut=Object.fromEntries(['dogWrap','dogRun'].map(act=>{ const sec=dogPlaySeconds(act)+.1, stay=k=>{ const [x,z,yaw]=dogStand(act,k); return {at:[x,z],act,face:[x+.5*Math.sin(yaw),z+.5*Math.cos(yaw)],go:k==='a'?[[.42,2.72]]:[],sec:[sec,sec]}; };
+  return [act,{family:'dog',pool:'special',actionOnly:true,clear:true,fixed:true,sync:true,byRole:true,who:vip,max:2,door,in:[],out:[[0,2.75]],stay:[stay('m'),stay('a')]}]; }));
 export default {t:'plaza',lv:{1:{
   get groups() { if(lanternPhase())return {...regular,festivalLantern};
-    return activeFestival() === 'xmas' && SEASONAL.xmas ? christmas : regular; },
+    return activeFestival() === 'xmas' && SEASONAL.xmas ? christmas : {...regular,...dogOut}; },
 }}};

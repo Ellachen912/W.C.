@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { faceCam } from './vip_face_cam.js?v=x1';
 import { drawNew, isNew } from './vip_symbols_new.js?v=x1';
-export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6};
+export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6,pant:2.7};
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();
 function tex(key,w,h,draw){ if(cache.has(key)) return cache.get(key); const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; cache.set(key,t); return t; }
@@ -15,6 +15,9 @@ const twinkle=()=>tex('tw',64,64,g=>{ g.translate(32,32); const p=r=>{ g.beginPa
 const ARC=18, arc=n=>tex('arc'+n,512,280,g=>{ g.translate(256,262); const end=PI+PI*(n+1)/ARC, L=[['#ff7f88',222,13],['#ffae57',209,13],['#ffe262',196,13],['#86d595',183,13],['#79bdf3',170,13]]; g.lineCap='butt'; for(const [c,r,w] of L){ g.strokeStyle=c; g.lineWidth=c==='#fff6e2'?82:w+1; g.beginPath(); g.arc(0,0,c==='#fff6e2'?196:r,PI,end); g.stroke(); } });
 const cloud=()=>tex('cloud',192,128,g=>{ const P=[[58,78,32],[96,58,40],[136,78,32],[96,84,34]]; for(const [x,y,r] of P) dot(g,x,y,r+7,'#8cc4ea'); for(const [x,y,r] of P) dot(g,x,y,r,'#ffffff'); });
 /* 咦？（12-23 08:07 家長從平面圖選第 11 個「方方的」）：一大一小兩個，直角轉彎、點也是方的，黃＋橘邊，和驚嘆號同一組線條 */
+/* 喘氣：一小團白氣、兩條短線（和雪花同一組藍邊） */
+const pantT=()=>tex('pantT',256,205,g=>{ g.translate(128,102); g.scale(3.05,3.05); const P=[[-20,4,15],[-3,-9,19],[17,-1,16],[3,10,16]]; for(const [x,y,r] of P) dot(g,x,y,r+5.2,'#4fa9e6'); for(const [x,y,r] of P) dot(g,x,y,r,'#ffffff'); });
+const pantL=()=>tex('pantL',128,116,g=>{ g.translate(64,58); for(const d of [-1,1]) stroke(g,25,'#4fa9e6',()=>{ g.moveTo(-46,d*37); g.lineTo(46,d*28); }); });
 export const askT=()=>tex('askT',256,360,g=>{ g.translate(128,196); g.scale(1.55,1.55); const p=new Path2D('M-60 -108 L56 -108 L56 -6 L17 -6 L17 42 L-17 42 L-17 -36 L22 -36 L22 -76 L-26 -76 L-26 -62 L-60 -62Z M-17 63 L17 63 L13.6 97 L-13.6 97Z'); g.lineJoin='round'; g.lineWidth=20; g.strokeStyle='#ec8233'; g.stroke(p); g.lineWidth=3; g.strokeStyle=g.fillStyle='#fbd64f'; g.stroke(p); g.fill(p); });
 /* 拉炮（12-23 08:26 家長：原本太廉價、顏色不可愛，要粉色系）：粉紅紙筒、奶油色圓點、開口一圈荷葉邊、中間綁蝴蝶結、尾巴一條小拉繩。開口在上、尾巴在下 */
 const popper=()=>tex('popper',224,320,g=>{ g.translate(112,0); g.lineJoin=g.lineCap='round'; const cone=()=>{ g.beginPath(); g.moveTo(-60,74); g.lineTo(60,74); g.quadraticCurveTo(44,160,14,236); g.quadraticCurveTo(0,254,-14,236); g.quadraticCurveTo(-44,160,-60,74); g.closePath(); };
@@ -47,6 +50,9 @@ export function symbolFx(head,avery){
   const make=()=>{ G=new T.Group(); G.name='表情符號（新）'; head.add(G); };
   function sp(map,x,y,zz,w,h=w,rot=0,op=1){ if(op<=.01||w<=1e-4||h<=1e-4) return; let s=pool[n]; if(!s){ s=pool[n]=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false})); s.userData.keep=s.userData.noMerge=1; faceCam(s,head); G.add(s); } n++; s.visible=true; if(s.material.map!==map){ const fresh=!s.material.map; s.material.map=map; if(fresh) s.material.needsUpdate=true; } s.material.opacity=op; s.material.rotation=rot; s.position.set(x*z,y*z,zz); s.scale.set(w*z,h*z,1); s.renderOrder=n; }
   const D={
+    pant(u,L,flip){ const sd=flip==='flip'?-side:side; /* 12-24 10:09 家長選 5 號的「小」：好累，喘氣。嘴邊吐出一小團白氣（藍邊），兩條短線在嘴和氣團中間。連續吐三口 */
+      for(let i=0;i<3;i++){ const v=(u-i*.86)/.92; if(v<=0||v>=1) continue; const p=1-(1-v)**3, s=cl(v/.3), k=(1-(1-s)**3)*cl((1-v)/.2), x=.195+.21*p, y=-.165;
+        sp(pantT(),sd*x,y,.10,.150*k,.150*.80*k); const l=cl((v-.12)/.15)*cl((.8-v)/.15); if(l>0) sp(pantL(),sd*(x-.098),y,.10,.062*l,.056,sd<0?0:PI); } },
     rainbow(u,L){ const out=cl((L-u)*2.6), go=sm((u-.18)/.85), k=Math.min(ARC-1,Math.floor(go*ARC)), rise=.03*sm(u/L), w=1.13, h=w*280/512, y=.045+rise;
       if(u>.18) sp(arc(k),0,y+h/2,-.16,w,h,0,out*.97);
       const c0=back(u/.30), c1=back((u-.95)/.30); if(c0>0) sp(cloud(),-.433,y+.028,-.12,.24*c0,.16*c0,0,out); if(u>.95) sp(cloud(),.433,y+.028+.012*Math.sin(u*4),-.12,.24*c1,.16*c1,0,out);
@@ -75,7 +81,7 @@ export function symbolFx(head,avery){
         sp(plump(),.375*Math.sin(a)*R,.055+.425*Math.cos(a)*R,.09,.165*big1*k*(1+.08*hop),undefined,(i%2?-.2:.2)*(1-.8*hop)); } },
     sun(u,L){ const out=cl((L-u)*3), r=back(u/.55), y=.14+.44*r; sp(rays(),0,y,-.20,.52,undefined,u*.7,out*cl(u*4)); sp(sunface(),0,y,-.19,.31*(1+.03*Math.sin(u*7)),undefined,.06*Math.sin(u*3),out); },
   };
-  return (k,u)=>{ const on=k&&(isNew(k)||k==='joystar')&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
+  return (k,u,flip)=>{ const on=k&&(isNew(k)||k==='joystar'||k==='pant')&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
     if(k==='cheer'&&!conf){ conf=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),NC); faceCam(conf,head); conf.userData.keep=conf.userData.noMerge=1; conf.raycast=()=>{}; const c=new T.Color(); for(let i=0;i<NC;i++) conf.setColorAt(i,c.set(CONF[i%CONF.length])); G.add(conf); } if(conf) conf.visible=false;
-    D[k](u,NEW_LEN[k]); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
+    D[k](u,NEW_LEN[k],flip); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
 }

@@ -18,14 +18,14 @@ function icon(kind){ if(maps[kind]) return maps[kind];
 const HEARTS=[[.138,-.060,.062,.18,0],[-.150,-.165,.058,-.20,.12,1],[.150,-.185,.050,.22,.24,1],[-.142,-.040,.048,-.16,.36],[.262,-.195,.040,-.14,.48,1],[.200,-.100,.042,.20,.60,1],[-.195,-.090,.040,.24,.72,1],[-.020,-.235,.038,.12,.84,1]];
 export const SYM_LEN={heart:2.8,ask:1.5};
 const sm=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); }, back=x=>{ x=Math.max(0,Math.min(1,x))-1; return 1+2.7*x*x*x+1.7*x*x; };
-const LAYOUT={ heart:HEARTS, ask:[[.100,.030,.120],[.165,-.015,.084]], bone:[[.115,.055,.095]], boneUp:[[-.050,.075,.100]], heartJar:HEARTS.map((h,i)=>i===1?[.075,-.275,.052,-.20,.12,1]:i===2?[.262,-.250,.046,.22,.24,1]:i===4?[.300,-.150,.038,-.14,.48,1]:h), woof:[[.155,-.085,.080]], zzz:[[.10,.00,.052],[.10,.00,.052],[.10,.00,.052]] };
+const LAYOUT={ heart:HEARTS, ask:[[.100,.030,.120],[.165,-.015,.084]], bone:[[.115,.055,.095]], boneUp:[[-.050,.075,.100]], heartJar:HEARTS.map((h,i)=>i===1?[.075,-.275,.052,-.20,.12,1]:i===2?[.262,-.250,.046,.22,.24,1]:i===4?[.300,-.150,.038,-.14,.48,1]:h), /* 12-24 出門摸小狗：市長、Avery 的臉就在小狗旁邊 → 臉頰那兩顆改放身體旁邊，不擋臉 */ heartOut:HEARTS.map(h=>h[5]?h:[h[0]>0?.185:-.185,-.055,h[2]*.8,h[3],h[4],1]), woof:[[.155,-.085,.080]], zzz:[[.10,.00,.052],[.10,.00,.052],[.10,.00,.052]] };
 const Z=.30;   // 往鏡頭靠近一點，不會被旁邊的人擋掉一半
 export function dogReactions(pet,head){
   const holder=new T.Group(), sprites=[], top=new T.Vector3(), mouth=new T.Vector3(), mid=new T.Vector3(), q=new T.Quaternion(); holder.userData.moving=true; pet.add(holder);
   let cam=null;
   return (kind,t=0,camera,ahead=0)=>{ camera=camera||cam;
     for(const s of sprites) s.visible=false;
-    const L=LAYOUT[kind]; if(!L) return; const up=kind==='boneUp'; if(up) kind='bone'; else if(kind==='heartJar') kind='heart';   // boneUp：想吃的骨頭放頭頂正上方；heartJar：旁邊有餅乾罐時，愛心避開罐子
+    const L=LAYOUT[kind]; if(!L) return; const up=kind==='boneUp'; if(up) kind='bone'; else if(kind==='heartJar'||kind==='heartOut') kind='heart';   // boneUp：想吃的骨頭放頭頂正上方；heartJar：旁邊有餅乾罐時，愛心避開罐子
     pet.updateWorldMatrix(true,true); pet.worldToLocal(head.localToWorld(top.set(0,.24,.05))); top.z+=ahead; holder.position.copy(top);
     if(camera) holder.quaternion.copy(pet.getWorldQuaternion(q).invert()).multiply(camera.quaternion);   // 從哪邊看都在頭旁邊，不擋臉
     let side=1; if(kind==='woof'){ holder.updateWorldMatrix(true,false); holder.worldToLocal(head.localToWorld(mouth.set(0,.04,.31))); side=mouth.x<-.05?-1:1; }   // 聲音線從嘴巴那一側出來
