@@ -35,9 +35,12 @@ export function poinsettias(parent){
   const gs=geo||build(), leafM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,side:THREE.DoubleSide}), petalM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide,emissive:'#b8101c',emissiveIntensity:.28}), bead=new THREE.MeshStandardMaterial({color:'#f2c14a',roughness:.45}), gold=new THREE.MeshStandardMaterial({color:'#d9a53c',metalness:.45,roughness:.32});
   const beads=[]; for(const [x,z,y,k] of BLOOMS) for(let i=0;i<5;i++){ const a=i*Math.PI*.5, r=i===4?0:.016*k; beads.push([x+Math.cos(a)*r,z+Math.sin(a)*r,y+(i===4?.036:.026)*k,.0125*k]); }
   const M=new THREE.Matrix4();
-  for(let k=0;k<6;k++){ const o=new THREE.Group(); o.rotation.y=k*Math.PI/3; o.name='立體聖誕紅'; gs.forEach((g,i)=>{ const f=new THREE.Mesh(g,i?leafM:petalM); f.castShadow=!i; f.receiveShadow=true; f.userData.noBake=1; o.add(f); });
-    for(const [list,m,sg] of [[beads,bead,[1,8,5]],[BALLS,gold,[1,14,10]]]){ const im=new THREE.InstancedMesh(new THREE.SphereGeometry(...sg),m,list.length); list.forEach(([x,z,y,r],i)=>im.setMatrixAt(i,M.makeScale(r,r,r).setPosition(x,y,z))); im.instanceMatrix.needsUpdate=true; im.userData.noBake=1; o.add(im); }
-    parent.add(o); } }
+  /* 12-24 優化：六個花台一模一樣、只差轉 60 度 → 同一種零件一次畫六份（24 次變 4 次），花瓣和葉子一片都沒少 */
+  const o=new THREE.Group(), rot=Array.from({length:6},(_,k)=>new THREE.Matrix4().makeRotationY(k*Math.PI/3)); o.name='立體聖誕紅';
+  const put=(g,m,list,cast,recv)=>{ const im=new THREE.InstancedMesh(g,m,6*list.length); let n=0; for(const Q of rot) for(const X of list) im.setMatrixAt(n++,M.multiplyMatrices(Q,X)); im.instanceMatrix.needsUpdate=true; im.castShadow=cast; im.receiveShadow=recv; im.userData.noBake=1; o.add(im); };
+  gs.forEach((g,i)=>put(g,i?leafM:petalM,[new THREE.Matrix4()],!i,true));
+  for(const [list,m,sg] of [[beads,bead,[1,8,5]],[BALLS,gold,[1,14,10]]]) put(new THREE.SphereGeometry(...sg),m,list.map(([x,z,y,r])=>new THREE.Matrix4().makeScale(r,r,r).setPosition(x,y,z)),false,false);
+  parent.add(o); }
 /* 聖誕模型裡原本的平花：紅花、綠葉整個拿掉；金色那一塊只拿掉花台上的（花心、鈴鐺），小屋和樹上的金色照留 */
 export function removeFlatFlowers(model){
   model.traverse(o=>{ if(!o.isMesh) return; const n=o.material?.name||''; if(n==='Poinsettia crimson'||n==='Evergreen'){ o.visible=false; o.userData.gone=1; return; }

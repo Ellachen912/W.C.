@@ -41,7 +41,8 @@ body.nyshow>*:not(canvas):not(#nyVeil):not(#nyLeave):not(#nyBlock):not(#wcPhoto)
   function after(dt,t){ MEM.photoTick(); bowTick(t); dogStay(dt,ctx.camera,!!run); tick+=dt; if(tick<1) return; tick=0; if(run||card||window.__review) return; const e=ev(); if(!e){ pillOn(); return; } if(asked!==today()){ if(left(e)<1||!ctx.life()?.eventReady?.()||ctx.busy()||document.querySelector('.lvup,.sheet.on')) return; asked=today(); ask(e); return; } pillOn(); }
   /* 旗子上的蝴蝶結：建築重畫（升級、搬家）時會自己補回來 */
   const bowOn=()=>{ const d=today(); return d==='0101'&&((load().hall||0)>0)||q.get('bow')==='1'; };
-  function bowTick(t){ const sh=globalThis.__xshow?.().show, B=ctx.curB(), pid=Object.keys(B).find(p=>B[p].t==='hall'), g=pid&&ctx.groupOf[pid], info=ctx.life()?.poleOf?.(pid); if(bow&&(bow.g!==g||!bowOn())){ bow.P.rb.removeFromParent(); bow=null; }
+  function bowTick(t){ if(!bow&&!bowOn()) return;   /* 12-24 優化：不是元旦就不用每格去找旗桿 */
+    const sh=globalThis.__xshow?.().show, B=ctx.curB(), pid=Object.keys(B).find(p=>B[p].t==='hall'), g=pid&&ctx.groupOf[pid], info=ctx.life()?.poleOf?.(pid); if(bow&&(bow.g!==g||!bowOn())){ bow.P.rb.removeFromParent(); bow=null; }
     if(!bow&&g&&info&&bowOn()&&sh?.act!=='xFlag'){ let f=null,bd=.4; const v=new THREE.Vector3(); g.updateMatrixWorld(true); g.traverse(o=>{ const im=o.isMesh&&o.material?.map?.image; if(!im||im.width!==550||im.height!==340) return; g.worldToLocal(o.getWorldPosition(v)); const d=Math.hypot(v.x-info[0],v.z-info[1]); if(d<bd){ bd=d; f=o; } }); if(f){ const P=makeBow(K,f.parent); P.rb.name='元旦蝴蝶結'; P.rb.traverse(o=>{ o.userData.noMerge=1; o.userData.keep=1; o.raycast=()=>{}; }); bow={g,f,P}; } }
     if(bow){ bow.P.rb.visible=sh?.act!=='xFlag'; if(bow.P.rb.visible){ bow.P.rb.position.set(...BOW_AT(bow.f,t)); bow.P.wave(t,1); } } }
   return {frame,after,hold:MEM.photoOpen,ask:()=>ask(ev()),play:()=>play(ev()),get run(){ return run; }}; }

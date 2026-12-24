@@ -167,7 +167,7 @@ function addSleighSpots(rig) {
   anims.push(() => {
     /* 傍晚約一半、晚上全亮；全部是固定在世界裡的真燈和貼地柔光，不用會跟著鏡頭轉的 Sprite */
     const k = lampK(.55), on = k > .02;
-    lights.forEach(l => { l.intensity = k * 2.6;   /* 12-10 光束收窄後稍微提高，主體一樣亮 */ l.visible = on; });
+    lights.forEach(l => { l.intensity = k * 2.6;   /* 12-10 光束收窄後稍微提高，主體一樣亮 */ l.visible = window.__xmasSpots ?? on; });
     lensMats.forEach(m => { m.emissiveIntensity = k * 1.3; });
     pm.visible = on; pm.opacity = k * .16;
   });
