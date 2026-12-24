@@ -10,7 +10,7 @@ export const HOP={
   bunny:{from:.10,to:40.0,end:40.6},
   trike:{from:.90,to:41.0,end:41.3},
   blocks:{from:0,to:36.6,end:37.4},
-  splash:{from:0,to:39.85,end:40.0,pre:false},
+  splash:{from:0,to:41.4,end:41.55,pre:false},
   bubbles:{from:.25,to:45.1,end:45.3,run:true},
   singAvery:{from:.35,to:42.0,end:42.1,run:true},
 };

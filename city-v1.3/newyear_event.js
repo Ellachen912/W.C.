@@ -3,10 +3,10 @@
    按「等一下」或還有次數時，畫面下面留一個小按鈕。蝴蝶結：升完旗以後掛在旗子上到 1/1，1/2 就沒有（家長 12-24 11:33）。
    測試網址：?nyday=1231 或 ?nyday=0101（要和 countdown=2027&festival=xmas 一起），測試時次數不存檔。 */
 import { K } from './vip_xmas_acts.js?v=xm1223';
-import { makeBow, BOW_AT } from './vip_newyear.js?v=m1224v';
+import { makeBow, BOW_AT } from './vip_newyear.js?v=m1224w';
 import { shotOf, directorTick, restore } from './act_director.js?v=dir1';
 import * as MEM from './memories.js?v=mem4';
-import { preloadDog, dogStay } from './dog_watch.js?v=m1224v';
+import { preloadDog, dogStay } from './dog_watch.js?v=m1224w';
 import * as THREE from 'three';
 const q=new URLSearchParams(location.search), FAKE=q.get('nyday'), KEY='winston-city-newyear2027', MAX=3;
 let mem={}; const load=()=>{ if(FAKE) return mem; try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return mem; } }, store=o=>{ mem=o; if(!FAKE) try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} };
