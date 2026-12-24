@@ -2,11 +2,11 @@
    2026/12/31 → 跨年倒數（市民廣場）；2027/1/1 → 升市旗＋新年大合照（市政廳）。平常不會自己演。
    按「等一下」或還有次數時，畫面下面留一個小按鈕。蝴蝶結：升完旗以後掛在旗子上到 1/1，1/2 就沒有（家長 12-24 11:33）。
    測試網址：?nyday=1231 或 ?nyday=0101（要和 countdown=2027&festival=xmas 一起），測試時次數不存檔。 */
-import { K } from './vip_xmas_acts.js?v=nb1224c';
-import { makeBow, BOW_AT } from './vip_newyear.js?v=nb1224c';
+import { K } from './vip_xmas_acts.js?v=nb1224d';
+import { makeBow, BOW_AT } from './vip_newyear.js?v=nb1224d';
 import { shotOf, directorTick, restore } from './act_director.js?v=nb1224c';
-import * as MEM from './memories.js?v=nb1224c';
-import { preloadDog, dogStay } from './dog_watch.js?v=nb1224c';
+import * as MEM from './memories.js?v=nb1224d';
+import { preloadDog, dogStay } from './dog_watch.js?v=nb1224d';
 import * as THREE from 'three';
 const q=new URLSearchParams(location.search), FAKE=q.get('nyday'), KEY='winston-city-newyear2027', MAX=3;
 let mem={}; const load=()=>{ if(FAKE) return mem; try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return mem; } }, store=o=>{ mem=o; if(!FAKE) try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} };

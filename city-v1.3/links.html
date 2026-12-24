@@ -4,7 +4,7 @@
 <div id="out"></div>
 <script type="module">
 /* 自動列出：實景來自 review-list.js 的 LIVE，測試頁來自 vip-act-test.js 的 ACTS。新動作加在那兩個地方就會出現 */
-import { LIVE, NOTE } from './review-list.js?v=nb1224c';
+import { LIVE, NOTE } from './review-list.js?v=nb1224d';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), PLACE={mayor:'市長的家',hall:'市政廳',plaza:'市民廣場',art:'美術館',park:'公園'};
 const live=(L,f)=>L.map(a=>{ const n=NOTE[a.k+(f==='xmas'?'':'')]||NOTE[a.k], fest=f||a.fest[0]; return `<div class="row"><div class="what"><b>${esc(a.label)}</b>${n?'<span class="new">要看的</span>':''}<small>${PLACE[a.t]||''}${n?'｜'+esc(n):''}</small></div><div class="lv">${a.lv.map(l=>`<a class="btn${a.lv.length>1&&l!==a.lv.at(-1)?' lite':''}" href="review.html#${a.k}/${l}/${fest}">${a.lv.length>1?'Lv'+l:'看動作'}</a>`).join('')}</div></div>`; }).join('');
 let h=''; const Y=LIVE.filter(a=>a.tag==='元旦'), X=LIVE.filter(a=>a.fest.includes('xmas')&&a.k!=='dog'&&a.tag!=='元旦'), N=LIVE.filter(a=>a.fest.includes('none')), O=LIVE.filter(a=>a.tag&&a.tag!=='聖誕'&&a.tag!=='元旦');

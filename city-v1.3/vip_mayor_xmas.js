@@ -123,14 +123,14 @@ export function mayorDenimMaterial(leg=false){
   return M('#ffffff',{map,roughness:.88});
 }
 
-export function addMayorWinterLeg(leg,pants,lathe){
+export function addMayorWinterLeg(leg,pants,lathe,slim=0){
   const sole=M('#3c2b21',{roughness:.72});
   const leather=M('#684832',{roughness:.7});
   const toe=M('#76543b',{roughness:.68});
   const lace=M('#793d34',{roughness:.86});
   // Blend the trouser surface across the existing knee so it bends without a visible cut.
   const outline=[[0,-.191],[.042,-.191],[.045,-.177],[.048,-.154],[.05,-.132],
-    [.052,-.113],[.055,-.092],[.060,-.066],[.064,-.040],[.066,-.012],[.064,.016],[0,.016]];
+    [.052,-.113],[.055,-.092],[.060,-.066],[.064,-.040],[.066,-.012],[.064,.016],[0,.016]].map(([x,y])=>[x*(1-slim*THREE.MathUtils.smoothstep(y,-.17,-.06)),y]);
   const trousers=add(leg,lathe(outline,28),pants,[0,0,0],[0,0,0],[1,1,.90]);
   trousers.userData.noMerge=1;
   const rest=trousers.geometry.attributes.position.array.slice();

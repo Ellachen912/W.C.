@@ -1,18 +1,18 @@
-import { create2027Headband } from './vip_2027_headband.js?v=nb1224c';
+import { create2027Headband } from './vip_2027_headband.js?v=nb1224d';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js?v=nb1224c';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
 import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
-import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=nb1224c';
+import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=nb1224d';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
 
-import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=nb1224c';
+import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=nb1224d';
 
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 
-import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYearFabric, newYearLanternPrint } from './vip_mayor_new_year.js?v=nb1224c';
+import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYearFabric, newYearLanternPrint } from './vip_mayor_new_year.js?v=nb1224d';
 
 const daily=MAYOR_DAILY_PALETTE;
 
@@ -27,7 +27,9 @@ const body=new THREE.Group(); person.add(body);
 const mSleeve=newYear?newYearFabric('sleeve'):christmas?mayorKnitMaterial(true):mayorDailyCotton(true);
 const mTrouserLeg=mayorDenimMaterial(true);
 const lathe=(pts,seg=36)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg);
-const shirtProfile=[[.29,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]];
+/* 褲子：hip 褲腰和屁股收多少、leg 大腿收多少、hem 衣服下襬往下蓋多少 */
+const PANTS={hip:0,leg:0,hem:0,...globalThis.__BODY};
+const shirtProfile=[[.29-PANTS.hem,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]];
 const shirtRadius=y=>{
   for(let i=1;i<shirtProfile.length;i++){
     const [top,radius]=shirtProfile[i];
@@ -38,13 +40,13 @@ const shirtRadius=y=>{
   }
   return shirtProfile.at(-1)[1];
 };
-const shirt=lathe([[0,.29],...shirtProfile.map(([y,r])=>[r,y]),[0,.525]]);
+const shirt=lathe([[0,.29-PANTS.hem],...shirtProfile.map(([y,r])=>[r,y]),[0,.525]]);
 if(newYear||!christmas){
   const {position,uv}=shirt.attributes;
   for(let i=0;i<uv.count;i++)uv.setY(i,(position.getY(i)-.29)/.235);
 }
 add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);
-add(body,lathe([[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
+add(body,lathe(PANTS.hip?[[0,.216],[.045,.217],[.078,.223],[.102,.236],[.117,.256],[.123,.28],[.123,.3],[0,.3]]:[[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
 if(christmas) add(body,lathe([[.125,.291],[.132,.294],[.134,.306],[.131,.313]]),mTrim,[0,0,0],[0,0,0],[1,1,.8]);
 add(body,new THREE.CylinderGeometry(.043,.048,.06,16),mSkin,[0,.535,0]);
 add(body,new THREE.TorusGeometry(.054,.009,8,28),mTrim,[0,.521,0],[Math.PI/2,0,0],[1,.85,1]);
@@ -65,13 +67,13 @@ function leg(x){
   const g=new THREE.Group();
   g.position.set(x,.26,0);
   body.add(g);
-  fitDenimKnees.push(addMayorWinterLeg(g,mTrouserLeg,lathe));
+  fitDenimKnees.push(addMayorWinterLeg(g,mTrouserLeg,lathe,PANTS.leg));
   return g;
 }
 const legL=leg(.064), legR=leg(-.064);
 // 牛仔褲前口袋的車線。
 const seamMat=M('#a68053',{roughness:.95});
-for(const sign of [-1,1]){ const pts=[[.105,.285,.070],[.091,.271,.083],[.075,.258,.091]].map(([x,y,z])=>new THREE.Vector3(sign*x,y,z)); add(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.0022,6,false),seamMat); }
+for(const sign of [-1,1]){ const pts=[[.105,.285,.070],[.091,.271,.083],[.075,.258,.091]].map(([x,y,z])=>new THREE.Vector3(sign*x*(1-PANTS.hip),y,z*(1-PANTS.hip))); add(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.0022,6,false),seamMat); }
 // 手臂：短袖＋手（手臂細一點，手有一點手掌的樣子）
 function arm(x){ const g=new THREE.Group(); g.position.set(x,.482,0); body.add(g);
   add(g,new THREE.SphereGeometry(.047,14,10),mShirt);

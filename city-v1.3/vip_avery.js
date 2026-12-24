@@ -1,17 +1,17 @@
-import { create2027Headband } from './vip_2027_headband.js?v=nb1224c';
+import { create2027Headband } from './vip_2027_headband.js?v=nb1224d';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js?v=nb1224c';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
 import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
-import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=nb1224c';
-import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=nb1224c';
-import { averyChristmasClothes } from './vip_avery_xmas.js?v=nb1224c';
-import { addAveryDailyDress, addAveryDailySleeve, addAveryDailyShoes, createAveryRabbitBand } from './vip_avery_daily.js?v=nb1224c';
+import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=nb1224d';
+import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=nb1224d';
+import { averyChristmasClothes } from './vip_avery_xmas.js?v=nb1224d';
+import { addAveryDailyDress, addAveryDailySleeve, addAveryDailyShoes, createAveryRabbitBand } from './vip_avery_daily.js?v=nb1224d';
 
-import { createNewYearHeadband, createJupiterLantern } from './vip_mayor_new_year.js?v=nb1224c';
-import { averyNewYearClothes } from './vip_avery_new_year.js?v=nb1224c';
+import { createNewYearHeadband, createJupiterLantern } from './vip_mayor_new_year.js?v=nb1224d';
+import { averyNewYearClothes } from './vip_avery_new_year.js?v=nb1224d';
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 
 export function makeAvery({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()),newYearHeadwear=dailyHolidayHeadwear('averyNewYearHeadwear',['clip','band']),christmas:festive=countdown||activeFestival()==='xmas',christmasHeadwear=dailyHolidayHeadwear('averyHeadwear',['bow','reindeer'])}={}){

@@ -3,7 +3,7 @@
    ① 小朋友自己玩的時候拍的 → 存在那一台 iPad／手機裡，名字 winston-city-memories（和遊戲存檔分開，重新開始遊戲也不會不見）。
       清除 Safari 資料會不見；匯出存檔的文字也不含相片。
    ② 備份 → 資料夾 city-v1.3/memories/，同一個代號的 .jpg，永遠都在。
-   之後做回憶錄：import { MEMORIES, memoryList } from './memories.js?v=nb1224c'，memoryList() 會給全部相片，沒有①就自動用②。
+   之後做回憶錄：import { MEMORIES, memoryList } from './memories.js?v=nb1224d'，memoryList() 會給全部相片，沒有①就自動用②。
    新增一張：MEMORIES 加一行，再叫 takePhoto({id,…})。 */
 import * as THREE from 'three';
 export const MEMORIES=[

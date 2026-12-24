@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { M, add } from './people.js?v=nb1224c';
-import { newYearFabric } from './vip_mayor_new_year.js?v=nb1224c';
+import { newYearFabric } from './vip_mayor_new_year.js?v=nb1224d';
 const gold=M('#f4ca72',{metalness:.25,roughness:.4,emissive:'#ffb844',emissiveIntensity:1.15});
 const shadow=M('#553420',{roughness:.85});
 function tube(group,points,radius,material=gold,closed=false){

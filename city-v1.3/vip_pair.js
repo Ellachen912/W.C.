@@ -9,14 +9,14 @@
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=nb1224c';   // 12-18 畫市民廣場
-import { makePlanetEasel } from './vip_paint_planets.js?v=nb1224c';   // 12-19 畫八大行星
-import { createSkirt } from './vip_skirt.js?v=nb1224c';   // 12-22 裙子自然垂放
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=nb1224c';
-import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=nb1224c';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
-import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=nb1224c';   // 12-23 噴泉許願：噴泉把願望變出來
-import { hopMap, hopSeconds } from './vip_hop.js?v=nb1224c';   // 12-23 道具出現、收走時人跳一下
-import { makePicnic } from './vip_picnic.js?v=nb1224c';   // 12-19 草地野餐
+import { makePlazaEasel } from './vip_paint_plaza.js?v=nb1224d';   // 12-18 畫市民廣場
+import { makePlanetEasel } from './vip_paint_planets.js?v=nb1224d';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=nb1224d';   // 12-22 裙子自然垂放
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=nb1224d';
+import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=nb1224d';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
+import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=nb1224d';   // 12-23 噴泉許願：噴泉把願望變出來
+import { hopMap, hopSeconds } from './vip_hop.js?v=nb1224d';   // 12-23 道具出現、收走時人跳一下
+import { makePicnic } from './vip_picnic.js?v=nb1224d';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
@@ -26,8 +26,8 @@ const PICNIC_LATE=PICNIC_EXTRA+4.3;   // 12-23 小鳥先停在旁邊、再跳過
 const JUP_END=34.8;   // 12-23 19:57 家長：拿掉「木星帶著兩人繞一圈」（原本 43.4 秒）
 //   // 12-22 木星旅行：22 秒以後照家長同意的新分鏡重做（實際秒數）
 /* 12-24 14:59 家長：跳格子好慢 → 只有「跳」的時候加快（一格 .9、1.3 秒 → 約 .55、.6 秒），走路、拍手、站好照原速。分鏡的秒數（38 秒）不變，HOP_SEC 是真的秒數 */
-const HOP_FAST=[[2.0,6.45,.62],[6.45,7.35,1],[7.35,11.45,.62],[18.0,24.5,.46],[24.5,25.55,1],[25.55,31.8,.48]], HOP_MAP=(()=>{ const S=[0], N=1900; for(let i=1;i<=N;i++){ const t=(i-.5)*38/N; let v=1; for(const [a,b,k] of HOP_FAST) if(t>=a&&t<b) v=k; S.push(S[i-1]+38/N*v); } return S; })();
-const HOP_SEC=HOP_MAP.at(-1), hopT=real=>{ let lo=0,hi=HOP_MAP.length-1; if(real>=HOP_SEC) return 38; while(hi-lo>1){ const m=lo+hi>>1; HOP_MAP[m]<=real?lo=m:hi=m; } return (lo+(real-HOP_MAP[lo])/(HOP_MAP[hi]-HOP_MAP[lo]))*38/(HOP_MAP.length-1); };
+const HOP_FAST=[[2.0,6.45,.84],[6.45,7.35,1],[7.35,11.45,.84],[13.3,13.5,12.5],[18.0,24.5,.46],[24.5,25.55,1],[25.55,31.8,.48]], HOP_MAP=(()=>{ const S=[0], N=1900; for(let i=1;i<=N;i++){ const t=(i-.5)*38/N; let v=1; for(const [a,b,k] of HOP_FAST) if(t>=a&&t<b) v=k; S.push(S[i-1]+38/N*v); } return S; })();
+const hopReal=t=>HOP_MAP[Math.round(t/38*(HOP_MAP.length-1))], HOP_SEC=HOP_MAP.at(-1), hopT=real=>{ let lo=0,hi=HOP_MAP.length-1; if(real>=HOP_SEC) return 38; while(hi-lo>1){ const m=lo+hi>>1; HOP_MAP[m]<=real?lo=m:hi=m; } return (lo+(real-HOP_MAP[lo])/(HOP_MAP[hi]-HOP_MAP[lo]))*38/(HOP_MAP.length-1); };
 const RAW_DUR={bubbleDuo:40,bubbles:hopSeconds('bubbles'),benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:WISH_SEC,flower:16,hop:HOP_SEC,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:JUP_END*1.5,paintPlaza:PLAZA_SEC,plazaWalk:50,
   singMayor:hopSeconds('singMayor'),singAvery:hopSeconds('singAvery'),paintPlanets:PLANET_SEC,picnic:46.5+PICNIC_LATE,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
@@ -499,7 +499,8 @@ const JUP_R=.27;
 function hopFace(t,avery){
   if((avery&&t>=12.52&&t<13.33)||(!avery&&t>=33.02&&t<34.5))return 'proudSmile';
   if(t>(avery?34.55:34.3)&&t<(avery?36.2:35.98))return 'laugh';
-  if((avery&&t>33.35&&t<34.3)||(!avery&&t>12.85&&t<13.4))return 'singOpen';
+  if((avery&&t>33.35&&t<34.3)||(!avery&&t>12.7&&t<13.3))return 'singOpen';
+  if(!avery&&t>=13.3&&t<17)return 'smile';
   return t>.15&&t<37.75?'normal':'smile';
 }
 const DUO_LATE=[[[18.2,'laugh'],[19.8,'normal'],[23.0,'smile'],[25.0,'singOpen'],[26.2,'smile'],[27.05,'normal'],[27.75,'laugh'],[29.4,'smile'],[30.6,'singOpen'],[32.6,'smile'],[36.6,'laugh'],[38.8,'smile']],
@@ -944,16 +945,19 @@ function pose(mode,t,dt,M,A){
       const pride=W(12.35,12.58,13.12,13.4); A.obj.rotation.y=faceA;
       twoStep(A,11.7,12.5,PI,faceA);
       A.r.head.rotation.x=-.12*pride;
-      if(t>=12.52&&t<13.5)for(const p of [M,A])p.out.reaction('star',t-12.52);   // 12-23 家長同意：兩人同一種星光
+      { const a=real-hopReal(12.52); if(a>=0&&a<1.9)for(const p of [M,A])p.out.reaction('star',a); }   // 12-23 家長同意：兩人同一種星光
       M.obj.rotation.y=t<12.12?1.12:faceM;
-      if(t<12.95)look(M,A.obj.position.clone().add(V(0,.35,0)),E(11.8,12.12));
+      look(M,A.obj.position.clone().add(V(0,.35,0)),1);   // 12-24 15:29 一直看著她（原本中間放掉又轉回來，看起來像搖頭說不行）
       twoStep(M,12.12,12.92,1.12,faceM);
-      beat(M,W(12.85,13.05,13.2,13.45),9*real);
+      beat(M,W(12.7,12.85,13.15,13.3),9*real);
+      /* 12-24 15:29 家長：市長點頭、點頭，再拍拍自己的胸口「換我來」 */
+      { const u=real-hopReal(13.3), F=(a,b)=>ease(a,b,u); if(u>0){ look(A,M.obj.position.clone().add(V(0,.44,0)),F(0,.3));
+        M.r.head.rotation.x+=.24*(sin(PI*F(.10,.50))+sin(PI*F(.52,.92))); const me=F(1.0,1.3)-F(2.15,2.5); if(me>.001) hand(M,1,-.040,.415,.118+.045*Math.abs(sin(PI*2.2*(u-1.3)))*(u>1.3&&u<2.21?1:0),me); } }
     }else if(t<18){
       if(t<15.15)move(A,start,escape,13.5,15.15,faceA,0);
       else move(A,escape,spectator,15.15,16.7,0,-2.32);
       if(t>=15.85)move(M,waiting,V(.17,0,-.45),15.85,18,faceM,0);
-      else { M.obj.rotation.y=faceM;look(M,A.obj.position.clone().add(V(0,.35,0)),.8); }
+      else { M.obj.rotation.y=faceM;look(M,A.obj.position.clone().add(V(0,.35,0)),1-E(15.2,15.85)); }
       if(t>16.7){ A.obj.position.copy(spectator);A.obj.rotation.y=-2.32;beat(A,W(16.7,17.1,17.6,18),8*real); }
     }else{
       A.obj.position.copy(spectator); A.obj.rotation.y=-2.32;
@@ -972,6 +976,7 @@ function pose(mode,t,dt,M,A){
         if(t>34.3){beat(M,W(34.35,34.65,35.7,36.1),7*real);beat(A,W(34.55,34.8,35.9,36.2),7*real+.5);}
       }
     }
+    { const c=globalThis.__actClose??={k:0,at:V()}, a=hopReal(12.6); c.k=.9*(ease(a,a+.8,real)-ease(a+4.0,a+4.9,real)); if(c.k>0) stage.localToWorld(c.at.set(-.02,.30,-.1)); }   // 市長點頭、換我來：鏡頭拉近（act_view.js）
     if(t<1.7||t>=finish)for(const p of [M,A])jump(p,t<1.7?.32:finish);
     break; }
   case 10:{   /* 木星旅行（草地音樂會 mode 6）：原本繞市長的木星飛到掌心、去繞 Avery、再回軌道。
