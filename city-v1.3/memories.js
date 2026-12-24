@@ -12,7 +12,7 @@ export const MEMORIES=[
   {id:'2027-01-01-photo-2',date:'2027-01-01',title:'新年大合照 第二張'},
   {id:'2027-01-01-photo-3',date:'2027-01-01',title:'新年大合照 第三張'},
 ];
-const KEY='winston-city-memories', TEST=()=>{ const q=new URLSearchParams(location.search); return q.has('review')||q.has('nyday')||q.get('dev')==='1'; }, key=()=>KEY+(TEST()?'-test':'');   // 測試頁存在另一個名字，不會蓋掉小朋友的
+const KEY='winston-city-memories', TEST=()=>{ const q=new URLSearchParams(location.search); return q.has('review')||q.has('nyday')||q.get('dev')==='1'; }, key=()=>KEY+(TEST()?'-test2':'');   // 測試頁存在另一個名字，不會蓋掉小朋友的
 const read=()=>{ try{ return JSON.parse(localStorage.getItem(key())||'{}')||{}; }catch(e){ return {}; } };
 export function saveMemory(id,img){ const all=read(); all[id]={img,at:new Date().toISOString()}; try{ localStorage.setItem(key(),JSON.stringify(all)); return true; }catch(e){ console.warn('相片存不下',e); return false; } }
 export function memoryList(){ const all=read(); return MEMORIES.map(m=>({...m,img:all[m.id]?.img||'memories/'+m.id+'.jpg',mine:!!all[m.id]})); }
