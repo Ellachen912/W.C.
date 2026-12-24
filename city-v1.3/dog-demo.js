@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { afterKit } from './s1_kit.js';
 import { plantPaws } from './dog-games.js?v=lie1223b';
-import { dogReactions } from './dog_emotion.js?v=m1224r';
+import { dogReactions } from './dog_emotion.js?v=m1224s';
 import { dogXmasHat } from './dog_hat.js?v=2';
 import { dogFace } from './dog_face.js?v=4';
 export const DOG_DEMO_SEC=3.2, DOG_SLEEP_SEC=9, DOG_HAT_SEC=5.46, AT=.7, BESIDE={heart:['flower',3],bone:['yummy',false],woof:['laugh',false]};

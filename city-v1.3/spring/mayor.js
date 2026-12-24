@@ -1,6 +1,6 @@
-import {makeYardDog} from '../yard_dog.js?v=m1224r';
+import {makeYardDog} from '../yard_dog.js?v=m1224s';
 import {DOG_BOWL, yardDogObstacles} from '../dog-yield.js?v=dogWalk1220c';
-import { scopeStep } from '../vip_scope.js?v=m1224r';
+import { scopeStep } from '../vip_scope.js?v=m1224s';
 import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=foyer1';
 import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'

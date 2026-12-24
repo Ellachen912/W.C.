@@ -246,23 +246,25 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=m1224r",
-    "./visit.js?v=roadYield1220": "./visit.js?v=m1224r",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=m1224r",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=m1224r",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224r",
-    "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224r",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=m1224r",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224r",
+    "./life.js?v=chat1220": "./life.js?v=m1224s",
+    "./visit.js?v=roadYield1220": "./visit.js?v=m1224s",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=m1224s",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=m1224s",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224s",
+    "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224s",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=ny4",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=m1224s",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224s",
     "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
-    "./vip_emotion.js": "./vip_emotion.js?v=m1224r",
+    "./vip_emotion.js": "./vip_emotion.js?v=m1224s",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=m1224r",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=m1224r",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=m1224r",
-    "./vip_common.js?v=run1": "./vip_common.js?v=m1224r"
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=m1224s",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=m1224s",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=m1224s",
+    "./vip_common.js?v=run1": "./vip_common.js?v=m1224s",
+    "./people.js?v=nykid1": "./people.js?v=ny2027b",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=m1224s"
   }
 }
 </script>
@@ -314,7 +316,8 @@ import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
-import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=m1224r';
+import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=m1224s';
+import { initNewYear } from './newyear_event.js?v=m1224s';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -754,7 +757,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=m1224r').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=m1224s').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -1232,6 +1235,7 @@ if(new URLSearchParams(location.search).get('handwalk')==='1'){   /* 測試用�
   if(leader){ LIFE.setNight(0); followPerson(leader); follow.distance=2.5; follow.elev=.4; follow.yaw=FOLLOW_AZIMUTH; follow.focusHeight=.32; followTick(1); controls.update(); }
  },250);
 }
+const NY=initNewYear({life:()=>LIFE,UI,scene,camera,controls,renderer,groupOf,curB,stopFollow:()=>{ stopFollow(); fly=null; setHi([]); },flyTo:p=>flyTo(p),busy:()=>!!fly||UI.isMoving()}); if(new URLSearchParams(location.search).get('dev')==='1') window.__ny=NY;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
 /* 11-25：鏡頭看不到的建築，裡面的小動畫、旗子不用動（看得到的照常動） */
@@ -1288,7 +1292,7 @@ renderer.setAnimationLoop(()=>{
   { const A=window.__AIR; const want=(A&&A.fly&&!follow&&!fly&&camera.position.distanceTo(A.pos)<70&&camera.position.distanceTo(controls.target)<42)?1:0;
     airZ+=(want-airZ)*Math.min(1,dt*.7); const f=1+.55*airZ, r=f/airF;
     if(Math.abs(r-1)>.0005){ const off=camera.position.clone().sub(controls.target); const L=off.length(); if(r<1||L*r<95){ off.multiplyScalar(r); camera.position.copy(controls.target).add(off); airF=f; } } }
-  RV?.frame?.(dt); controls.update();
+  if(!NY?.frame(dt)){ RV?.frame?.(dt); controls.update(); }
   /* 家長 11-28 加速：會動的東西（居民、車子、動物、建築裡會動的零件）本來就不投影子，影子只有建築和地形 →
      影子貼圖只在城市改變（蓋好、升級、拆掉、合併完、蓋好時彈一下）時重算，平常不用每 2 格重畫一次整座城 */
   if(bounces.length) shadowDirty=true;
@@ -1301,7 +1305,10 @@ renderer.setAnimationLoop(()=>{
 
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
-  if(LIFE&&RV?.life) RV.life(LIFE,dt,t,v3,W,H2); else if(LIFE) LIFE.update(dt,t,v3,W,H2);
+  if(NY?.hold()){}   /* 相片還沒點掉：停在那一刻等小朋友看完 */
+  else if(LIFE&&RV?.life) RV.life(LIFE,dt,t,v3,W,H2);
+  else if(LIFE) LIFE.update(dt,t,v3,W,H2);
+  NY?.after(dt,t);   /* 12-24 元旦提示卡片、拍照（newyear_event.js） */
   if(t>=vipNowT){ vipNowT=t+.25; const P=follow&&follow.p;
     for(const r of vipRows){ const now=LIFE?LIFE.vipActivity(r.k):'準備中', go=now.startsWith('走去');   /* 「走去」放在小字那一行，大字只寫要做的事，框才不會忽大忽小 */
       putHTML(r.w,(r.k==='mayor'?UI.zt('市長'):'Avery ')+UI.zt(go?'走去':'現在')); putHTML(r.a,UI.zt(go?now.slice(2):now)); r.el.classList.toggle('on',!!P&&!!P[r.k]); } }
@@ -1313,7 +1320,7 @@ renderer.setAnimationLoop(()=>{
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
 });
 window.__ready=true;
-if(window.__review) import('./review.js?v=m1224r');
+if(window.__review) import('./review.js?v=m1224s');
 window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
 </script>
 </body>
