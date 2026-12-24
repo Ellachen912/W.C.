@@ -31,11 +31,15 @@ export function photoTick(){ if(!G||!queue.length) return; const o=queue.shift()
   o.after?.(); off.forEach(x=>x.visible=true); renderer.setViewport(old); renderer.render(scene,camera); renderer.shadowMap.autoUpdate=sh;   // 馬上畫回原本的畫面，不會閃一下
   if(o.id) saveMemory(o.id,c.toDataURL('image/jpeg',.82)); o.done?.(c); if(o.show) showPhoto(c,o.show); }
 
-/* ---------- 相片跳出來給小朋友看 ---------- */
-let zt=x=>x, timer=0; export function setText(f){ zt=f; }
-export function showPhoto(c,{text='',sec=3,big=false,tilt=-3}={}){ let el=document.getElementById('wcPhoto'); if(!el){ el=document.createElement('div'); el.id='wcPhoto'; document.body.append(el);
-    const s=document.createElement('style'); s.textContent=`#wcPhoto{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));z-index:9998;pointer-events:none;background:#fffdf7;padding:10px 10px 6px;border-radius:6px;box-shadow:0 10px 30px rgba(30,25,45,.38);transform:translateX(-50%) scale(.3) rotate(var(--r));opacity:0;transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .2s;width:min(66vw,42vh,330px)}
-#wcPhoto.xl{width:min(84vw,58vh,520px)}#wcPhoto.on{transform:translateX(-50%) scale(1) rotate(var(--r));opacity:1}#wcPhoto canvas{display:block;width:100%;border-radius:3px}#wcPhoto p{margin:6px 0 4px;text-align:center;font:700 19px/1.3 Huninn,"PingFang TC",sans-serif;color:#4a3f5c}
-@media(prefers-reduced-motion:reduce){#wcPhoto{transition:opacity .2s}}`; document.head.append(s); }
-  el.classList.remove('on'); el.classList.toggle('xl',big); el.style.setProperty('--r',tilt+'deg'); el.replaceChildren(c); const p=document.createElement('p'); p.innerHTML=zt(text); el.append(p); void el.offsetWidth; el.classList.add('on'); clearTimeout(timer); timer=setTimeout(()=>el.classList.remove('on'),sec*1000/(window.__review?.speed||1)); }
-export function hidePhoto(){ document.getElementById('wcPhoto')?.classList.remove('on'); }
+/* ---------- 相片跳出來給小朋友看 ----------
+   家長 12-24 10:04：要點一下才會消失。相片還在的時候，遊戲先停在那一刻等小朋友看完（index.html 看 photoOpen()） */
+let zt=x=>x, open=false; export function setText(f){ zt=f; } export const photoOpen=()=>open;
+export function showPhoto(c,{text='',tilt=-3}={}){ let el=document.getElementById('wcPhoto'); if(!el){ el=document.createElement('div'); el.id='wcPhoto'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.tabIndex=-1; el.innerHTML='<div class="pf"><div class="pc"></div><p class="pt"></p></div><button type="button" class="pn"></button>'; document.body.append(el);
+    el.addEventListener('click',()=>{ if(performance.now()-el._t>450) hidePhoto(); }); el.addEventListener('keydown',e=>{ if(e.key==='Escape') hidePhoto(); });
+    const s=document.createElement('style'); s.textContent=`#wcPhoto{position:fixed;inset:0;z-index:10000;display:grid;align-content:center;justify-items:center;gap:22px;background:rgba(40,34,58,.42);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s;cursor:pointer;outline:none}#wcPhoto.on{opacity:1;visibility:visible}
+#wcPhoto .pf{background:#fffdf7;padding:12px 12px 8px;border-radius:8px;box-shadow:0 14px 40px rgba(30,25,45,.45);width:min(88vw,74vh,680px);box-sizing:border-box;transform:scale(.35) rotate(var(--r));transition:transform .42s cubic-bezier(.2,1.4,.4,1)}#wcPhoto.on .pf{transform:scale(1) rotate(var(--r))}
+#wcPhoto canvas{display:block;width:100%;border-radius:4px}#wcPhoto .pt{margin:9px 0 5px;text-align:center;text-wrap:balance;font:700 clamp(17px,4.5vw,27px)/1.4 Huninn,"PingFang TC",sans-serif;color:#4a3f5c}
+#wcPhoto .pn{font:700 18px/1.3 Huninn,"PingFang TC",sans-serif;border:0;border-radius:99px;padding:11px 24px;background:#fffdf7;color:#4a3f5c;box-shadow:0 4px 14px rgba(30,25,45,.3);cursor:pointer}
+@media(prefers-reduced-motion:reduce){#wcPhoto .pf{transition:none;transform:rotate(var(--r))}}`; document.head.append(s); }
+  el.style.setProperty('--r',tilt+'deg'); el.querySelector('.pc').replaceChildren(c); el.querySelector('.pt').innerHTML=zt(text); el.querySelector('.pn').innerHTML=zt('點一下繼續'); el._t=performance.now(); void el.offsetWidth; el.classList.add('on'); el.focus({preventScroll:true}); open=true; }
+export function hidePhoto(){ open=false; document.getElementById('wcPhoto')?.classList.remove('on'); }

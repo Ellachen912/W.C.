@@ -3,9 +3,9 @@
    按「等一下」或還有次數時，畫面下面留一個小按鈕。蝴蝶結：升完旗以後一直掛在旗子上到 1/3（元旦連假）。
    測試網址：?nyday=1231 或 ?nyday=0101（要和 countdown=2027&festival=xmas 一起），測試時次數不存檔。 */
 import { K } from './vip_xmas_acts.js?v=xm1223';
-import { makeBow, BOW_AT } from './vip_newyear.js?v=ny2';
+import { makeBow, BOW_AT } from './vip_newyear.js?v=ny3';
 import { shotOf, directorTick, restore } from './act_director.js?v=dir1';
-import * as MEM from './memories.js?v=mem1';
+import * as MEM from './memories.js?v=mem2';
 import * as THREE from 'three';
 const q=new URLSearchParams(location.search), FAKE=q.get('nyday'), KEY='winston-city-newyear2027', MAX=3;
 let mem={}; const load=()=>{ if(FAKE) return mem; try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return mem; } }, store=o=>{ mem=o; if(!FAKE) try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} };
@@ -43,7 +43,7 @@ body.nyshow>*:not(canvas):not(#nyVeil):not(#nyLeave):not(#nyBlock):not(#wcPhoto)
   function bowTick(t){ const sh=globalThis.__xshow?.().show, B=ctx.curB(), pid=Object.keys(B).find(p=>B[p].t==='hall'), g=pid&&ctx.groupOf[pid], info=ctx.life()?.poleOf?.(pid); if(bow&&(bow.g!==g||!bowOn())){ bow.P.rb.removeFromParent(); bow=null; }
     if(!bow&&g&&info&&bowOn()&&sh?.act!=='xFlag'){ let f=null,bd=.4; const v=new THREE.Vector3(); g.updateMatrixWorld(true); g.traverse(o=>{ const im=o.isMesh&&o.material?.map?.image; if(!im||im.width!==550||im.height!==340) return; g.worldToLocal(o.getWorldPosition(v)); const d=Math.hypot(v.x-info[0],v.z-info[1]); if(d<bd){ bd=d; f=o; } }); if(f){ const P=makeBow(K,f.parent); P.rb.name='元旦蝴蝶結'; P.rb.traverse(o=>{ o.userData.noMerge=1; o.userData.keep=1; o.raycast=()=>{}; }); bow={g,f,P}; } }
     if(bow){ bow.P.rb.visible=sh?.act!=='xFlag'; if(bow.P.rb.visible){ bow.P.rb.position.set(...BOW_AT(bow.f,t)); bow.P.wave(t,1); } } }
-  return {frame,after,ask:()=>ask(ev()),play:()=>play(ev()),get run(){ return run; }}; }
+  return {frame,after,hold:MEM.photoOpen,ask:()=>ask(ev()),play:()=>play(ev()),get run(){ return run; }}; }
 /* 卡片上的小圖 */
 const art=id=>id==='count'?`<svg class="nyart" viewBox="0 0 230 120" aria-hidden="true"><rect width="230" height="120" rx="18" fill="#2f3564"/>${[[52,46,'#ffc93c'],[176,38,'#ff7aa8'],[120,30,'#7cc8f0']].map(([x,y,c])=>Array.from({length:12},(_,i)=>{ const a=i*Math.PI/6; return `<line x1="${x+8*Math.cos(a)}" y1="${y+8*Math.sin(a)}" x2="${x+(i%2?20:26)*Math.cos(a)}" y2="${y+(i%2?20:26)*Math.sin(a)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`; }).join('')).join('')}<text x="115" y="106" text-anchor="middle" font-family="Huninn,PingFang TC,sans-serif" font-weight="900" font-size="38" fill="#fff3c4">3 2 1</text></svg>`
   :`<svg class="nyart" viewBox="0 0 230 120" aria-hidden="true"><rect width="230" height="120" rx="18" fill="#cfeaf7"/><path d="M0 96 Q60 78 120 94 T230 88 V102 Q230 120 212 120 H18 Q0 120 0 102Z" fill="#8fd06a"/><rect x="58" y="16" width="6" height="88" rx="3" fill="#8c8aa0"/><circle cx="61" cy="14" r="6" fill="#e9b949"/><path d="M64 22 Q90 14 116 24 T160 22 V62 Q138 72 114 62 T64 62Z" fill="#fffdf7" stroke="#2f7d63" stroke-width="4"/><circle cx="110" cy="42" r="12" fill="#dba869"/><path d="M76 60 l-12 -9 v18z M76 60 l12 -9 v18z" fill="#f3b92f"/><g transform="translate(176 74)"><rect x="-20" y="-14" width="40" height="28" rx="5" fill="#a9713f"/><circle r="9" fill="#e6b347"/><circle r="5" fill="#24435a"/></g></svg>`;

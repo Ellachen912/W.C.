@@ -48,12 +48,15 @@ export function pointCloud(parent,n){ const g=new THREE.BufferGeometry(), P=new 
   let Zk=1; return { o, scale(k){ Zk=k; }, start(){ i=0; }, add(x,y,z,c,s,f){ if(i>=n||f<=.01) return; P[i*3]=x; P[i*3+1]=y; P[i*3+2]=z; C[i*3]=c[0]; C[i*3+1]=c[1]; C[i*3+2]=c[2]; Z[i]=s*Zk; F[i++]=f; }, end(){ g.setDrawRange(0,i); o.visible=i>0; for(const k in g.attributes) g.attributes[k].needsUpdate=true; } }; }
 const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
 /* 一朵：{t 升空, x,y,z, R 大小, c 顏色們, kind:'ball' 圓球／'willow' 垂柳／'ring' 圓環／'jupiter' 放射木星} */
-export const RISE=1.15, LIFE={ball:2.6,ring:2.4,willow:3.6,jupiter:4.2};
+const JDOTS=()=>JDOTS.d??=(()=>{ const D=[], q=.104, col=y=>rgb(abs(y)>.80?0xf0a030:y>.26&&y<.62?0xff7a1e:y<-.04&&y>-.44?0xf04a1c:0xffdc8c); for(let y=-.98;y<=.98;y+=q){ const w=sqrt(max(0,1-y*y)); for(let x=-floor(w/q)*q;x<=w+1e-6;x+=q){ if(hypot2(x-.40,y+.30)<.052) continue; D.push([x,y,col(y),0]); } } for(let i=0;i<20;i++){ const a=i*2.39996, r=sqrt((i+.5)/20); D.push([.40+.20*r*cos(a),-.30+.13*r*sin(a),rgb(0xe02030),1]); } return D; })();
+const hypot2=(a,b)=>(a/1.25)**2+b*b;
+export const RISE=1.15, LIFE={ball:2.6,ring:2.4,willow:3.6,jupiter:7.6};
 export function drawShell(pc,s,t){ const a=t-s.t; if(a<0) return; const cs=s.rgb??=s.c.map(rgb);
   if(a<RISE){ for(let n=0;n<11;n++){ const u=(a-n*.035)/RISE; if(u<=0) continue; const e=1-(1-u)*(1-u); pc.add(s.x*(.75+.25*e)+.03*sin(u*22),.6+(s.y-.6)*e,s.z,n?cs[0]:[1,1,.9],(.20-.013*n),1-n/12); } return; }
   const v=a-RISE, L=LIFE[s.kind||'ball']; if(v>L) return; const out=1-exp(-(s.kind==='willow'?1.9:3.4)*v), g=(s.kind==='willow'?.42:.16)*v*v*s.R, die=sm((L-v)/(L*.45));
   if(v<.22) pc.add(s.x,s.y,s.z,[1,.98,.88],s.R*2.1*(1-v/.22)+.2,.8);
-  if(s.kind==='jupiter'){ const ring=[[.16,8,0xffe9b8],[.32,14,0xffcf6e],[.48,20,0xf7852f],[.64,26,0xffdf9c],[.80,32,0xea5a30],[.97,38,0xffbe55]]; for(const [r,n,c] of ring){ const k=rgb(c); for(let i=0;i<n;i++){ const an=i/n*2*PI+r*3; for(let q=0;q<2;q++){ const e=out*(1-q*.07); pc.add(s.x+r*s.R*e*cos(an),s.y+r*s.R*e*sin(an)-g*.4,s.z,k,.17-.05*q,die*(1-q*.45)*(.82+.18*sin(t*14+i))); } } } const spot=rgb(0xe0263a), l=sm((v-.35)/.5); for(let i=0;i<24;i++){ const an=i*2.39996, q=sqrt((i+.5)/24); pc.add(s.x+(.42+.19*q*cos(an))*s.R*out,s.y+(-.34+.12*q*sin(an))*s.R*out-g*.4,s.z+.05,spot,.17*l,die); } return; }
+  /* 點點木星（家長選煙 1）：亮點排成一條一條的木星，右下角一顆大紅斑；停在天上很久，最後才散開 */
+  if(s.kind==='jupiter'){ const D=JDOTS(), e=1-exp(-4*v)*cos(v*4.5), end=sm((L-v)/1.5); for(let i=0;i<D.length;i++){ const [x,y,c,spot]=D[i], tw=.86+.14*sin(t*(4+i%5)+i*1.9); pc.add(s.x+x*s.R*e,s.y+y*s.R*e-(1-end)*(.5+.6*rnd(i,3)),s.z+(spot?.06:0),c,(spot?.20:.165)*s.R/2.75,end*tw*(spot?sm((v-.05)/.3):1)); } return; }
   const n=s.kind==='ring'?40:s.kind==='willow'?46:78, tail=s.kind==='willow'?7:4; for(let i=0;i<n;i++){ let dx,dy,dz,k=1; if(s.kind==='ring'){ const an=i/n*2*PI; dx=cos(an); dy=sin(an)*.92; dz=0; if(i%4===0) k=.45; } else { const y=1-2*(i+.5)/n, r=sqrt(1-y*y), an=i*2.39996; dx=r*cos(an); dy=y; dz=r*sin(an); k=i%3?1:.6; }
     const c=cs[i%cs.length], tw=.72+.28*sin(t*18+i*2.1); for(let q=0;q<tail;q++){ const u=max(0,v-q*.055), e=(1-exp(-(s.kind==='willow'?1.9:3.4)*u))*s.R*k; pc.add(s.x+dx*e,s.y+dy*e-(s.kind==='willow'?.42:.16)*u*u*s.R,s.z+dz*e,q?c:[min(1,c[0]+.15),min(1,c[1]+.15),min(1,c[2]+.15)],(q?.105-.012*q:.15)*(.7+.3*s.R),die*(q?.75-.11*q:tw)); } } }
 /* 2027 數字煙火：四顆一起升空 → 一個字一個字打開 → 金光閃閃停在天上 */
