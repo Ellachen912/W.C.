@@ -359,8 +359,7 @@
 四關走一次就好。沒做完要直接說「還沒檢查完」。
 
 ### 11-7 給家長驗收
-- 推到自己的分支，給固定版本的網址，提醒關掉舊分頁：
-  `https://raw.githack.com/Ellachen912/W.C./完整版本號/city-v1.3/review.html#動作/等級/節慶`
+- **只給家長一個網址，以後更新都放在那一頁**（12-24 14:29 家長）：`https://raw.githack.com/Ellachen912/W.C./body-v2-1224/city-v1.3/body-check.html`。網址用分支名，不寫版本號；頁面自己找最新提交。改好動作就改那一頁的 `DATA`（`s`：wait／new／ok，`t`：幾點更新、改了什麼），不要另外給單一動作的網址。
 - 全部動作在 `links.html`，表情符號在 `symbols.html`。
 - 說明要短：改了什麼、和分鏡哪裡不一樣、還沒檢查什麼。只說照片裡真的看得到的事。沒用 iPhone、iPad 看過就要說。
 
