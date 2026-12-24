@@ -9,7 +9,8 @@ import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
    6. 路上互動：打招呼（15%）→ 30% 接著聊天（小孩和小孩一半是說悄悄話）；坐同一桌的兩個人會聊天。全城最多 8 組，聊天最多 4 組。
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
-import { findYardPath } from './yard-path.js?v=yard3';   // 12-22 庭院被對方擋住時找路繞過去
+import { findYardPath } from './yard-path.js?v=yard1224';
+import { deerSites, sleighDepthOffset } from './xmas-layout.js?v=back1218';   // 12-22 庭院被對方擋住時找路繞過去
 import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, turnBy, angle } from './hand-walk.js?v=hand2';   // 12-22 走路牽手
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
@@ -176,7 +177,7 @@ export function createVisits(o){
      市長停下來（到了自己的位置）就不用等，Avery 照常走到市長旁邊。 */
   function keepGap(w,v){ if(!isVip(w)||!v.pool) return false; const m=walkers.find(x=>x!==w&&isVip(x)), mv=m&&m.vis; if(!mv||mv.pid!==v.pid||(mv.phase!=='go'&&mv.phase!=='out')||mv.i>=mv.pts.length) return false;
     const p=w.P.obj.position, q=v.pts[v.i]; if(!q) return false; const dx=q.x-p.x, dz=q.z-p.z, dl=Math.hypot(dx,dz); if(dl<1e-4) return false;
-    const mp=m.P.obj.position, rx=mp.x-p.x, rz=mp.z-p.z, d=Math.hypot(rx,rz); if(d>(v.phase==='go'&&v.i<=v.bi&&mv.i<=mv.bi?.30:.6)) return false;
+    const mp=m.P.obj.position, rx=mp.x-p.x, rz=mp.z-p.z, d=Math.hypot(rx,rz); if(d>(v.phase==='go'&&v.i<=v.bi&&mv.i<=mv.bi?.30:w.P.mayor&&v.kind==='mayor'?.42:.6)) return false;
     const ahead=(rx*dx+rz*dz)/dl, side=Math.abs(rx*dz-rz*dx)/dl; if(!(ahead>.05&&side<.3)) return false;
     const mq=mv.pts[mv.i], mdx=mq.x-mp.x, mdz=mq.z-mp.z, ml=Math.hypot(mdx,mdz), same=ml>.02?(mdx*dx+mdz*dz)/(ml*dl):0;
     if(w.P.avery) return mv.delay>0||mv._letPass?false:same>-.3;   // Avery：前面的市長還在走（不是迎面走來）就等
@@ -207,6 +208,7 @@ export function createVisits(o){
       const lv=artLv('mayor',v.lv);
       v._yardObstacles=lv>=3?yardDogObstacles(lv).map(([x,z,r],i)=>[x,z,i===0?r-.14:r]):
         lv===2?[[0,1.68,.50]]:[];
+      if(lv>=3&&activeFestival()==='xmas') for(const d of deerSites) v._yardObstacles.push([d.x,d.z+sleighDepthOffset(lv),.20]);   // 12-24 聖誕的兩隻麋鹿
     }
     const dx=B.x-A.x,dz=B.z-A.z,L=dx*dx+dz*dz;
     return v._yardObstacles.every(([x,z,r])=>{
@@ -250,11 +252,17 @@ export function createVisits(o){
     const mq=['go','out','meet'].includes(mv.phase)&&!(mv.delay>0)&&mv.pts[mv.i]?mv.pts[mv.i]:null;
     /* 12-22：對方已經站定，而路上經過的點在他身上 → 這個點永遠走不到，直接往下一個點走 */
     if(!mq)while(v.i<end-1&&!(v.pickup&&!v.pickup.done&&v.pickup.stop===v.i+1)&&Math.hypot(v.pts[v.i].x-m.x,v.pts[v.i].z-m.z)<.30)v.i++;
-    const q=v.pts[v.i],valid=(a,b)=>yardEdge(v,a,b,p.y),left=Math.hypot(q.x-p.x,q.z-p.z);
+    const valid=(a,b)=>yardEdge(v,a,b,p.y);
+    /* 12-24 家長：市長在狗屋旁邊容易卡住 → 路上的轉彎點是兩人共用的，兩人都要踩到同一點就會互相擋。
+       中間的轉彎點不用踩準：看得到下一點、路上沒有東西也沒有對方，就直接往下一點走（最後的站位不變、上下台階的點照踩） */
+    const loose=()=>v.i<end-1&&!(v.pickup&&!v.pickup.done&&v.pickup.stop===v.i+1)&&Math.abs(v.pts[v.i].y-v.pts[v.i+1].y)<.02&&Math.abs(p.y-v.pts[v.i].y)<.02;
+    while(loose()){const a=v.pts[v.i],b=v.pts[v.i+1],dx=b.x-p.x,dz=b.z-p.z,L=dx*dx+dz*dz,t=L?Math.max(0,Math.min(1,((m.x-p.x)*dx+(m.z-p.z)*dz)/L)):0;
+      if(Math.hypot(p.x-a.x,p.z-a.z)>.5||Math.hypot(p.x+dx*t-m.x,p.z+dz*t-m.z)<.27||!valid(p,b))break;v.i++;}
+    const q=v.pts[v.i],left=Math.hypot(q.x-p.x,q.z-p.z);
     /* 12-22：一直沒有靠近目標（市長 2.4 秒、Avery 1.4 秒）→ 找一條走得通的路繞過去 */
-    let st=v._yardStuck; if(!st||st.i!==v.i||st.phase!==v.phase||left<st.best-.03)st=v._yardStuck={i:v.i,phase:v.phase,best:left,t:0,path:st?.i===v.i&&st.phase===v.phase?st.path:null}; else st.t+=dt;
-    if(!st.path&&st.t>(w.P.avery?1.4:2.4)&&!(st.next>st.t)){
-      for(const body of [.265,.23,.20]){st.path=findYardPath({p:{x:p.x,z:p.z},q:{x:q.x,z:q.z},m:{x:m.x,z:m.z},valid,body});if(st.path){st.body=body;break;}}
+    let st=v._yardStuck; if(!st||st.i!==v.i||st.phase!==v.phase||left<st.best-.03)st=v._yardStuck={i:v.i,phase:v.phase,best:left,t:0,...(st?.path&&st.i===v.i&&st.phase===v.phase?{path:st.path,body:st.body}:{path:null})}; else st.t+=dt;
+    if(!st.path&&st.t>(w.P.avery?.8:1.6)&&!(st.next>st.t)){
+      for(const body of [.265,.23,.20]){st.path=findYardPath({p:{x:p.x,z:p.z},q:{x:q.x,z:q.z},m:{x:m.x,z:m.z},valid,body,inside:b=>{const B=yardLocal(v,{...b,y:p.y});return inVipYard(B)&&B.z<3.40;}});if(st.path){st.body=body;break;}}
       st.next=st.t+1.2;
     }
     if(st.path){
@@ -499,7 +507,9 @@ export function createVisits(o){
       approachVisitDoor(v.entry,o3.position);
       /* 排隊：同一棟、比我早出發、正在走的人就在我前面 0.35 以內，先等一下 */
       const yardMate=yardPair(w,v);
-      const busy=v.i>v.bi&&active().some(x=>x!==w&&x!==yardMate&&!x.vis._letPass&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
+      /* 12-24 家長：市長、Avery 已經走進門了，另一個還在門外人行道 → 不用停下來等他（原本在門口白等 6～8 秒） */
+      const outside=x=>isVip(w)&&isVip(x)&&x.vis.phase==='go'&&x.vis.i<=x.vis.bi+1;
+      const busy=v.i>v.bi&&active().some(x=>x!==w&&x!==yardMate&&!outside(x)&&!x.vis._letPass&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
       /* 12-17：市長和 Avery 一起去，市長配合 Avery 的步速：Avery 落後超過 1 就先停下來等她 */
       let lag=false; if(P.mayor&&v.pool){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.phase==='go'&&a.P.obj.position.distanceTo(o3.position)>1&&restLen(av,a.P.obj.position)>restLen(v,o3.position)+1) lag=true; }   // 兩人靠很近時不等（不然會和 Avery 的排隊互等卡住）
       if(!yardMate)detourMate(w,v); v._gapWait=!yardMate&&!(isVip(w)&&roadPair())&&keepGap(w,v); 
@@ -685,9 +695,15 @@ export function createVisits(o){
     const vm=build(m,c.p,c.gn,c.G,true); m.vis=vm;   /* 12-19 22:28 修正：先把市長的位置佔好，Avery 才不會挑到同一個位置（原本兩人會坐進同一個鞦韆、茶座位置，疊在一起） */
     const va=vm&&build(a,c.p,c.gn,c.G,true); m.vis=null;
     if(!vm||!va){ m.vis=old[0]; a.vis=old[1]; return false; }
+    /* 12-24 家長（市長在狗屋旁卡住）：在市長的家換活動時，不要先繞回大門口。從現在的位置直接接上「走得通、最短」的那一點（看得到就直走，看不到就繞開東西） */
+    const joinYard=(nv,pos)=>{ if(nv.kind!=='mayor'||!inVipYard(yardLocal(nv,pos))) return null; const far={x:1e4,z:1e4}, ok=(x,y)=>yardEdge(nv,x,y,pos.y), n=nv.pts.length; let best=null;
+      for(let k=nv.gate+1;k<n;k++){ const q=nv.pts[k]; if(Math.abs(q.y-pos.y)>.05) break; let rest=0; for(let i=k+1;i<n;i++) rest+=Math.hypot(nv.pts[i].x-nv.pts[i-1].x,nv.pts[i].z-nv.pts[i-1].z);
+        const d=Math.hypot(q.x-pos.x,q.z-pos.z), direct=ok(pos,q), path=direct?[]:findYardPath({p:{x:pos.x,z:pos.z},q:{x:q.x,z:q.z},m:far,valid:ok,body:.1,inside:b=>inVipYard(yardLocal(nv,{...b,y:pos.y}))}); if(!path) continue;
+        let len=direct?d:0, c=pos; for(const t of path){ len+=Math.hypot(t.x-c.x,t.z-c.z); c=t; } len+=rest; if(!best||len<best.len-.02) best={len,k,via:path.slice(0,-1).map(t=>V(t.x,pos.y,t.z))}; }
+      return best; };
     for(const [w,nv] of [[m,vm],[a,va]]){ const pos=w.P.obj.position.clone(), start=nv.bi+1;   // 從門口那段之後的點裡，找離現在最近的一點接上
       let k=start, best=1e9; for(let i=start;i<nv.pts.length;i++){ const d=nv.pts[i].distanceTo(pos); if(d<best){ best=d; k=i; } }
-      nv.pts=[pos,...nv.pts.slice(k)]; nv.i=1; nv.bi=0; nv.hop=true; w.P.sitting=false; }
+      const jn=joinYard(nv,pos); nv.pts=jn?[pos,...jn.via,...nv.pts.slice(jn.k)]:[pos,...nv.pts.slice(k)]; nv.i=1; nv.bi=0; nv.hop=true; w.P.sitting=false; }
     if(m.P.obj.position.distanceTo(a.P.obj.position)<.25) va.delay=.9;   // 12-19：兩人疊在同一點時，Avery 晚一點出發（市長先走開）
     if(old[0].G.family==='dog') vm.delay=va.delay=(va.delay||0)+1.5;   // 12-23：和小狗玩完，等小狗先跑開再走
     m.vis=vm; applyPair(m,a,c,vm,va); return true; }
