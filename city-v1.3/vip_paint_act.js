@@ -2,15 +2,18 @@
    vip_pair.js 的 pose() 在 mode 11、15 呼叫；座標是舞台座標：畫布在中間、朝鏡頭（+z），市長左、Avery 右。
    調色盤放在 Avery 右前方的小桌子，畫筆和毛巾放在畫架的木條上。 */
 import * as THREE from 'three';
-import { WP } from './paint_styles.js?v=m1224k';
+import { WP } from './paint_styles.js?v=m1224l';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs,floor}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const keys=(t,K)=>{ let v=K[0][1]; for(let i=1;i<K.length;i++){ const [a,,b=a]=K[i-1], c=K[i]; if(t>=b) v=K[i-1][1]+(c[1]-K[i-1][1])*sm(b,c[0],t); } return v; };   // [到達秒, 值, 離開秒]
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };
 /* 12-24 03:30 家長：速度不正常 → 畫的那幾段放慢（同樣的內容，時間拉長 1.5 倍、來回少幾趟）；其他動作照原速。下面整段分鏡的秒數寫 PS（原速），real 是真的秒數 */
-const PS=41.6, SLOW=[[7.7,9.7],[10.7,12.3],[13.2,15.0],[15.9,17.9],[20.9,22.7],[23.1,24.9],[33.6,36.2]], KS=1.55, EASE=.30;
-const WARP=(()=>{ const N=2000, S=[0], rate=t=>{ let k=0; for(const [a,b] of SLOW) k=Math.max(k,THREE.MathUtils.smoothstep(t,a-EASE,a+.1)*(1-THREE.MathUtils.smoothstep(t,b-.1,b+EASE))); return 1+(KS-1)*k; }; for(let i=1;i<=N;i++) S.push(S[i-1]+PS/N*rate((i-.5)*PS/N)); return S; })();
-const slowT=real=>{ let lo=0,hi=WARP.length-1; if(real>=WARP[hi]) return PS; while(hi-lo>1){ const m=lo+hi>>1; WARP[m]<=real?lo=m:hi=m; } return (lo+(real-WARP[lo])/(WARP[hi]-WARP[lo]))*PS/(WARP.length-1); };
-export const PLAZA_SEC=WARP.at(-1), PLANET_SEC=45.6;
+const PS=41.6, SLOW=[[1.4,4.2,1.6],[17.4,20.6,1.5],[7.7,9.7],[10.7,12.3],[13.2,15.0],[15.9,17.9],[20.9,22.7],[23.1,24.9],[33.6,36.2]], KS=1.55, EASE=.30;
+const warpOf=(PS,SLOW)=>{ const N=2000, S=[0], rate=t=>{ let k=0; for(const [a,b,q=KS] of SLOW) k=Math.max(k,(q-1)*THREE.MathUtils.smoothstep(t,a-EASE,a+.1)*(1-THREE.MathUtils.smoothstep(t,b-.1,b+EASE))); return 1+k; }; for(let i=1;i<=N;i++) S.push(S[i-1]+PS/N*rate((i-.5)*PS/N)); return S; };
+const WARP=warpOf(PS,SLOW);
+const slowT=(real,WARP_=WARP,PS_=PS)=>{ const WARP=WARP_, PS=PS_; let lo=0,hi=WARP.length-1; if(real>=WARP[hi]) return PS; while(hi-lo>1){ const m=lo+hi>>1; WARP[m]<=real?lo=m:hi=m; } return (lo+(real-WARP[lo])/(WARP[hi]-WARP[lo]))*PS/(WARP.length-1); };
+/* 12-24 14:23 家長：該慢的還是要慢，總長可以調整 → 畫八大行星轉身的那幾段放慢 [開始,結束,幾倍時間]；分鏡的秒數不變（原速 PP 秒） */
+const PP=45.6, WARP8=warpOf(PP,[[1.4,3.9,1.5],[21.4,23.6,1.5],[26.0,27.5,1.4],[39.2,42.0,1.45]]);
+export const PLAZA_SEC=WARP.at(-1), PLANET_SEC=WARP8.at(-1);
 /* ---------- 小桌子＋調色盤（兩個動作共用） ---------- */
 const mats=new Map(), mat=c=>{ if(!mats.has(c)) mats.set(c,new THREE.MeshStandardMaterial({color:c,roughness:.75})); return mats.get(c); };
 const mesh=(p,geo,c,x,y,z)=>{ const o=new THREE.Mesh(geo,mat(c)); o.position.set(x,y,z); o.castShadow=true; p.add(o); return o; };
@@ -54,7 +57,7 @@ export function posePlaza(T0,ez,M,A){ const real=T0.t, t=slowT(real), E=(a,b)=>s
   const toSpire=W(1.6,2.2,3.7,4.3), pick=W(4.5,5.0,5.6,6.2), put=W(17.9,18.4,18.9,19.4), dipA=W(19.8,20.1,20.4,20.7)*1, face=E(37.8,38.6)-E(PS-2.1,PS-1.4);
   const spire=ez.spire?T.stage.worldToLocal(ez.spire.clone()).setY(.95):V(0,.95,-1.3), to=(p,y)=>{ let d=Math.atan2(spire.x-p.obj.position.x,spire.z-p.obj.position.z)-y; while(d>PI) d-=2*PI; while(d<-PI) d+=2*PI; return d*.85*toSpire; };
   /* 12-24 家長：畫的時候身體再面向畫一點 */
-  const pm=W(5.8,6.5,17.9,18.6)+W(32.4,33.1,37.4,38.1), pa=W(6.3,7.0,17.3,18.5)+W(20.6,21.0,24.9,25.3)+W(32.4,33.2,37.4,38.1);
+  const pm=W(5.8,6.5,17.9,18.6)+W(32.4,33.1,37.4,38.1), pa=W(6.3,7.0,17.3,18.5)+W(20.4,21.3,24.6,25.9)+W(32.4,33.2,37.4,38.1);
   M.obj.rotation.y=1.02+.85*pm+to(M,1.02)-.22*W(4.0,4.4,5.4,5.9)-.12*face+.72*W(20.2,21.1,25.4,26.2); A.obj.rotation.y=-.92-.82*pa+to(A,-.92)+1.05*pick+1.05*put+.80*dipA-.10*W(20.7,21.1,24.8,25.2)+.10*face+.25*W(28.2,28.6,29.2,29.8);
   K.step(M,mx,mz); K.step(A,ax,az);
   const tp=V(.395,0,.235), hold=E(5.0,5.35)-E(18.45,18.85); let ext=0; for(const d of DIP) ext=max(ext,W(d-.45,d-.1,d+.35,d+.75)); K.table(tb,A,hold,tp,ext);
@@ -121,8 +124,8 @@ const QX=px=>(px-450)*.354/900, QY=py=>.347+(.5-py/660)*.26;
 const PT=[[4.75,6.25],[6.5,8.2],[8.5,10.2],[10.5,12.0],[13.1,15.0],[15.3,17.4],[18.6,20.2],[20.5,22.1]], QD=[3.9,12.5,17.95];
 const N={wob:[24.6,26.4],pop:26.5,loop:[27.6,32.0],pop2:32.1,two:[33.4,38.4],back:39.6,back2:40.4,glow:41.0,five:42.5};
 function planetTip(t){ let p=null; WP.forEach(([x,y,r],i)=>{ const [a,b]=PT[i], u=cl((t-a)/(b-a)), k=r*.72*sm(.12,.9,u); if(!p||t>a-.45){ const s=i===5&&u>.72?1.6:1, q=V(QX(x+k*s*cos(u*15)),QY(y+k*(s>1?.35:1)*sin(u*15)),-.069); p=p&&t<a?p.lerp(q,sm(a-.45,a,t)):q; } }); return p; }
-export function posePlanets(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T; M.isA=0; A.isA=1; ez.trayY=.226;
-  const K=kit(T,ez), tb=ez.table??=paintTable(ez.art,PLANET_COL), S=PLANET_SEC, show=W(.50,.80,S-.90,S-.62); for(const o of [ez.stand,tb.g]) o.scale.setScalar(max(.001,show)); for(const o of [tb.pal,ez.brush]) o.visible=show>.5;
+export function posePlanets(T0,ez,M,A){ const t=slowT(T0.t,WARP8,PP), E=(a,b)=>sm(a,b,t), W=(a,b,c,d)=>sm(a,b,t)-sm(c,d,t), T={...T0,t,E,W}, {hand,palm,world,look,jump}=T; M.isA=0; A.isA=1; ez.trayY=.226;
+  const K=kit(T,ez), tb=ez.table??=paintTable(ez.art,PLANET_COL), S=PP, show=W(.50,.80,S-.90,S-.62); for(const o of [ez.stand,tb.g]) o.scale.setScalar(max(.001,show)); for(const o of [tb.pal,ez.brush]) o.visible=show>.5;
   if(ez.other==null||t<.2) ez.other=[0,1,2,3,5,6,7][floor(Math.random()*7)%7]; const O=ez.other;   /* 每次隨機一顆 */
   let q=0; PT.forEach(([a,b],i)=>{ if(t>=a) q=i+cl((t-a)/(b-a)); });
   const gone={4:E(N.pop,N.pop+.35)-E(N.back,N.back+.7),[O]:E(N.pop2,N.pop2+.35)-E(N.back2,N.back2+.7)}; ez.paint(q,gone,W(N.glow,N.glow+.35,N.glow+1.0,N.glow+1.7));
@@ -132,7 +135,7 @@ export function posePlanets(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T
   const pick=W(1.5,1.9,2.4,2.9), put=W(22.1,22.5,22.9,23.4), sky=W(26.6,27.4,39.2,40.1), five=W(41.2,41.9,S-1.9,S-1.4);   // 12-24 家長：行星飛回去時兩人直接轉回畫布，不再跟著行星轉
   /* 12-24 家長：頭轉、身體也要跟著轉（頭最多比身體多轉 45 度）→ 畫的時候、看畫的時候身體面向畫布 */
   const see=W(24.1,24.9,26.1,27.0)+W(39.3,40.3,41.1,42.0);
-  M.obj.rotation.y=1.06+.85*W(2.9,3.8,22.0,23.2)+.55*see-.70*sky*(1-.4*W(39.3,40.1,41,42))-.40*five; A.obj.rotation.y=-.92+1.10*pick+1.10*put-.82*W(2.9,3.8,21.8,22.8)-.55*see+.56*sky*(1-.4*W(39.3,40.1,41,42))+.06*five;
+  M.obj.rotation.y=1.06+.85*W(2.9,3.8,22.0,23.2)+.55*see-.70*sky*(1-.4*W(39.3,40.1,41,42))-.40*five; A.obj.rotation.y=-.92+1.10*pick+1.10*W(21.7,22.7,22.9,23.8)-.82*W(2.9,3.8,21.3,22.5)-.55*see+.56*sky*(1-.4*W(39.3,40.1,41,42))+.06*five;
   /* 小行星的位置：從畫裡 → 頭上方繞圈 → 跳回畫裡 */
   const home=i=>V(QX(WP[i][0]),QY(WP[i][1]),-.060), ang=(t,o)=>-PI/2+o+2*PI*sm(N.loop[0]-.4,N.loop[1]+.2,t)+2*PI*sm(N.two[0]-.4,N.two[1]+.1,t), orb=(t,o)=>V(.030+.058*cos(ang(t,o)),.500+.018*sin(t*2.2+o),.540+.075*sin(ang(t,o)));   // 12-24 家長：原本在頭上方，要仰頭歪頭看 → 移到兩人中間前面、眼睛的高度
   const fly=(i,s,b,o)=>{ const g=ez.balls[i], u=E(s,s+1.1), v=E(b-.9,b+.1), on=t>s&&t<b+.25; g.visible=on; if(!on) return null; const p=home(i), mid=V(p.x*.4,.56,.24), h=orb(t,o); p.lerp(mid,sm(0,.45,u)).lerp(h,sm(.35,1,u)); if(v>0){ const e=home(i), m2=V(e.x*.5,.57,.22); p.lerp(m2,sm(0,.6,v)).lerp(e,sm(.5,1,v)); }
@@ -148,12 +151,12 @@ export function posePlanets(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T
   const ci=PT.findIndex(([a,b])=>t<b), col=[0xa99fa6,0xf0c069,0x5f9fdc,0xe58259,0xeebd88,0xf0d38c,0x8ed3cf,0x5b83d6]; ez.brush.tip.material.color.set(t<3.7?0xe9d9bd:col[ci<0?7:ci]);
   /* 看哪裡 */
   const paper=tip.clone(), hm=world(M.r.head), ha=world(A.r.head), each=cl(W(2.9,3.15,3.35,3.6)+W(23.2,23.6,24.0,24.4)+W(41.6,42.1,S-1.9,S-1.4)), P=V(.02,.33,-.07);
-  look(M,paper,(E(3.5,3.9)-E(22.2,22.7))*(1-each),.34); look(A,paper,(E(3.5,3.9)-E(22.0,22.4))*(1-each),.32);
+  look(M,paper,(E(3.5,3.9)-E(22.2,22.7))*(1-each),.22+.12*E(4.6,5.4)); look(A,paper,(E(3.5,3.9)-E(21.3,22.0))*(1-each),.32);
   for(const [p,o] of [[M,ha],[A,hm]]){ look(p,o,each,.32); look(p,P,(E(24.1,24.6)-E(N.pop+.1,N.pop+.5)+W(N.back-.35,N.back+.35,41.4,41.9))*.9,.34); if(jp) look(p,jp,(E(N.pop+.1,N.pop+.6)-E(N.back-.45,N.back+.15))*.8,.30); if(op) look(p,op,W(N.pop2+.75,N.pop2+1.15,N.two[0]+.3,N.two[0]+1.0)*.8,.30); }
   if(t>=12.9+.4&&t<13.3+1.22) M.out.reaction('jupiter',t-13.3);
   if(t>=17.1&&t<18.56) A.out.reaction('flower',t-17.1,3); A.r.body.position.y+=.016*W(16.9,17.1,17.4,17.7); A.r.ankles.forEach(o=>o.rotation.x+=.35*W(16.9,17.1,17.4,17.7));
   for(const p of [M,A]){ if(t>=24.8&&t<26.3) p.out.playReaction('ask',t-24.8,[]); if(t>=26.7&&t<28.0) p.out.playReaction('exclaim',t-26.7,[0,1]); if(t>=32.3&&t<33.6) p.out.playReaction('exclaim',t-32.3,[0,1]); if(t>=N.five+.1&&t<N.five+1.56) p.out.reaction('flower',t-N.five-.1,3);
     const c=W(33.8,34.5,38.0,38.8), b=sin((t-34)*PI*1.1); if(c>.001){ for(const i of [0,1]) hand(p,i,(i?-1:1)*.245+.030*b,.575+.022*b*(i?-1:1),.105,c); p.r.body.rotation.z+=.045*b*c; } }   // 12-24 家長：摀嘴笑取消 → 兩手舉在旁邊，跟著行星左右搖
-  highFive(T,M,A,N.five); if(t<1.4||t>=S-1.4) for(const p of [M,A]) jump(p,t<1.4?0:S-1.4); }
-export const planetFaces=(t,a)=>at(t,a?[[0,'smile'],[4.2,'normal'],[6.0,'smile'],[8.5,'normal'],[11.6,'smile'],[13.4,'normal'],[16.8,'laugh'],[18.6,'smile'],[24.6,'normal'],[26.6,'singOpen'],[28.1,'smile'],[32.2,'singOpen'],[33.7,'smile'],[34.6,'singOpen'],[37.6,'smile'],[42.4,'laugh'],[43.6,'smile']]
+  highFive(T,M,A,N.five); if(t<1.4||t>=S-1.4) for(const p of [M,A]) jump(p,t<1.4?0:PLANET_SEC-1.4); }
+export const planetFaces=(real,a)=>at(slowT(real,WARP8,PP),a?[[0,'smile'],[4.2,'normal'],[6.0,'smile'],[8.5,'normal'],[11.6,'smile'],[13.4,'normal'],[16.8,'laugh'],[18.6,'smile'],[24.6,'normal'],[26.6,'singOpen'],[28.1,'smile'],[32.2,'singOpen'],[33.7,'smile'],[34.6,'singOpen'],[37.6,'smile'],[42.4,'laugh'],[43.6,'smile']]
   :[[0,'smile'],[3.9,'normal'],[12.0,'smile'],[13.0,'normal'],[17.4,'smile'],[18.5,'normal'],[22.1,'smile'],[24.6,'normal'],[26.6,'singOpen'],[28.1,'smile'],[32.2,'singOpen'],[33.7,'smile'],[34.6,'singOpen'],[37.6,'smile'],[42.4,'laugh'],[43.6,'smile']]);

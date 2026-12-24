@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { lanternSite, lanternSpots } from '../visits/plaza.js?v=m1224k';
+import { lanternSite, lanternSpots } from '../visits/plaza.js?v=m1224l';
 import { lanternPhase } from '../festival_lantern.js?v=spring13';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE

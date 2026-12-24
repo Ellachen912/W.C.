@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>實景驗收</title></head>
 <body style="margin:0;background:#cfe3d6;font:18px system-ui;display:grid;place-items:center;height:100vh"><p>正在打開城市…</p>
 <!-- 網址寫法：review.html#動作（例如 #deer）；也可以寫等級和節慶：#deer/3/xmas -->
-<script type="module">import {LIVE,reviewUrl} from './review-list.js?v=m1224k';
+<script type="module">import {LIVE,reviewUrl} from './review-list.js?v=m1224l';
 const [k,lv,fest]=decodeURIComponent(location.hash.slice(1)).split('/'), a=LIVE.find(x=>x.k===k)||LIVE[0], q=a.lv.includes(+lv)?+lv:a.lv.at(-1);
 location.replace(reviewUrl(a,a.fest.includes(fest)?fest:a.fest[0],q));</script></body></html>
