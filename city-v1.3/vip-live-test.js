@@ -2,7 +2,7 @@
    做法：直接開真正的遊戲（index.html?dev=1…&vipgo=組名），讓市長和 Avery 馬上去做那一組；用的就是遊戲裡的程式，沒有另一份。
    新增：在下面 LIVE 加一行（組名＝visits/*.js 裡的 groups 名稱）。 */
 const LIVE=[
-  {k:'handWalk',label:'走路牽手',handwalk:true,t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},   // 12-22
+  {k:'handWalk',label:'走路牽手・遛狗',handwalk:true,t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},   // 12-22
   {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'xmasSwing',label:'聖誕盪鞦韆・接雪花',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['xmas']},
   {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','xmas','cny','lantern']},
@@ -14,10 +14,10 @@ const LIVE=[
   {k:'dogBath',label:'小狗・洗澡',go:'dogBath',t:'mayor',lv:[3,4,5],fest:['none','cny','lantern']},
   {k:'dogDig',label:'小狗・挖寶',go:'dogDig',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogHide',label:'小狗・躲貓貓',go:'dogHide',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
-  /* 12-24 小狗出門（只有平常的日子） */
-  {k:'dogLeash',label:'小狗出門・扣牽繩走去廣場',go:'dogLeash',t:'mayor,plaza',lv:[3,4,5],fest:['none']},
-  {k:'dogWrap',label:'小狗・牽繩纏住了',go:'dogWrap',t:'plaza,mayor',lv:[3,4,5],fest:['none']},
-  {k:'dogRun',label:'小狗遛市長',go:'dogRun',t:'plaza,mayor',lv:[3,4,5],fest:['none']},
+  /* 12-24 小狗散步看「走路牽手」；陪伴：小狗在旁邊跟著做反應（只有平常的日子） */
+  {k:'buddyPlaza',label:'小狗陪伴・廣場玩泡泡',go:'v_bubbleDuo',t:'plaza,mayor',lv:[3,4,5],fest:['none']},
+  {k:'buddyHall',label:'小狗陪伴・市政廳合唱',go:'v_singAvery',t:'hall,mayor',lv:[3,4,5],fest:['none']},
+  {k:'buddyHome',label:'小狗陪伴・家裡草裙舞',go:'vipHula',t:'mayor',lv:[3,4,5],fest:['none']},
   {k:'deer',label:'摸麋鹿',go:'yardDeer',t:'mayor',lv:[3,4,5],fest:['xmas'],tag:'聖誕'},
   {k:'lion',label:'看舞獅',go:'yardLion',t:'mayor',lv:[3,4,5],fest:['cny'],tag:'春節'},
   {k:'env',label:'發紅包',go:'vipRedEnvelope',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},

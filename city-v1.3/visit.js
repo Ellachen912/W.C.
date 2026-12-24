@@ -689,7 +689,7 @@ export function createVisits(o){
   /* 12-17 家長：院子（同一棟）裡換活動不走回大門：做完一個，下一個如果在同一棟，就從現在的位置直接走過去 */
   const mayorW=()=>walkers.find(x=>x.P.mayor), averyW=()=>walkers.find(x=>x.P.avery);
   function tryHop(m){ const v=m.vis, a=averyW(); if(!a||!a.vis||a.vis.pid!==v.pid||night()>.5||v.bedtime) return false;
-    if(TRIP.on||v.act==='dogLeash') return false;   // 12-24 帶小狗出門：扣好牽繩、或在廣場演完，直接走出去，不在同一個院子接下一個動作
+    if(TRIP.on&&TRIP.mode==='act') return false;   // 12-24 帶小狗出門：扣好牽繩、或在廣場演完，直接走出去，不在同一個院子接下一個動作
     const rain=o.rain(), fest=!!activeFestival();
     const keep=[m.vis,a.vis]; m.vis=null; a.vis=null;   // 先放開自己佔的位置，同一組（例如小狗連做兩次）才選得到
     const order=planOrder(m,a,rain,fest).flatMap(c=>c.members?members(c):[c]);

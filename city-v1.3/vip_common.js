@@ -101,7 +101,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       nyGift.visible=a>4.24&&a<8.19;
     }
   }
-  const showFx=reactions(head,avery);
+  /* fxLog：只記錄「剛出現哪個符號、第幾個」，給小狗陪伴系統讀（dog_buddy.js）；畫面完全不變（12-24） */
+  const drawFx=reactions(head,avery), fxLog={n:0,kind:null,age:0}, showFx=(kind,age,single)=>{ if(kind&&age>=0){ if(kind!==fxLog.kind||age<fxLog.age-.05||fxLog.idle>30) fxLog.n++; fxLog.kind=kind; fxLog.age=age; fxLog.idle=0; } else fxLog.idle=(fxLog.idle||0)+1; return drawFx(kind,age,single); };
   const base = out.anim;
   const down = new THREE.Vector3(0,-1,0);
   const point = (x,y,z) => new THREE.Vector3(x,y,z);
@@ -649,7 +650,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     }
   }
   out.jogPose=jog;
-  out.reaction=showFx;
+  out.reaction=showFx; out.fxLog=fxLog;
   // 同一套反應可獨立預覽，也可在任意動作指定秒數，保留正在拿道具的手。
   const shrugOffsets=new Map(), shrugScale=new Set(), IDEA_GAP=avery?.070:.077; let tipped=0;
   /* 從手現在的位置接到目標，不會先彈回垂手的位置 */

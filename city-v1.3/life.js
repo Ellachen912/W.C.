@@ -18,7 +18,7 @@ import { activeFestival } from './festival.js?v=1ef';
 import { seenKeys } from './vip_plan.js?v=plan60';
 import { createVisits } from './visit.js?v=roadYield1220';
 import { WALK_ADD, orient, stepsTo } from './road-net.js?v=road1';   /* 12-22 單行道 */
-import { TRIP, tickTrip, homeReady, endTrip } from './dog_trip.js?v=1';   // 12-24 小狗出門
+import { tickTrip } from './dog_trip.js?v=1';   // 12-24 小狗跟著散步、陪伴
 import { OUT, handStep, handSpot, innerSide, handTick, turnPace, waitPace, swapping, angle } from './hand-walk.js?v=hand2';   /* 12-22 走路牽手 */
 import { residentRadius, yieldDecision } from './road-yield.js?v=roadYield1220';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
@@ -443,17 +443,7 @@ export function initLife(ctx){
   function strollTick(dt){ if(!stroll) return; if(mayor.vis||VISIT||night()>.5){ endStroll(); return; } if(stroll.loop) return; stroll.t-=dt; if(stroll.t<=0) endStroll(); }
   function endStroll(){ if(!stroll) return; VIS.resetChain(mayor); stroll=null; if(handWalk&&!handWalk.preview) handWalk=null; mayor.anchor=hexAnchor('hall'); mayor.rad=6; tripT=.5; }
   const waitGo=new URLSearchParams(location.search).get('dev')==='1'&&!!new URLSearchParams(location.search).get('vipgo');   // 12-23 測試網址指定了動作：還沒開始之前，平常的出門不要搶先
-  /* 12-24 家長：帶小狗出門。在家做完一輪（原本要在附近散步的時候）→ 家裡扣牽繩 → 走去市民廣場演一個 → 一起走回家。
-     節慶、下雨、晚上不出門；出門到一半下雨或天黑就直接回家。 */
-  let dogWait=0;
-  function dogTrip(sp){ const home=pidOf('mayor'), plaza=pidOf('plaza'), bad=!plaza||!!activeFestival()||W.kind==='rain'||night()>.5;
-    if(TRIP.on){ if(bad) TRIP.done=true;
-      if(TRIP.done?home&&startTrip(home):startTrip(plaza,null,TRIP.act)){ dogWait=0; return true; }
-      if((dogWait+=1)>12){ endTrip(); dogWait=0; } return true; }
-    if(!sp||sp!==home||bad||!homeReady()||B0(home)<3) return false;
-    VIS.resetChain(mayor); return !!startTrip(home,null,'dogLeash'); }
-  const B0=pid=>curB()[pid]?.lv||0;
-  function tripTick(dt){ if(waitGo&&!startState) return; if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow') return; if(stroll) return; tripT-=dt; if(tripT>0) return; { const sp=VIS.strollAt(mayor); if(TRIP.on||sp){ if(dogTrip(sp)){ tripT=.6; return; } } if(sp&&startStroll(sp)) return; } tripT=.6+Math.random()*1.2; startTrip(); }   /* 家長 12-16：節慶期間走路空檔縮短，小朋友比較容易看到互動 */   /* 12-07 家長：市長和 Avery 活動多一點 */
+  function tripTick(dt){ if(waitGo&&!startState) return; if(night()>.5&&pidOf('mayor'))return; if(VISIT||mayor.vis||avery.vis||avery.mode!=='follow') return; if(stroll) return; tripT-=dt; if(tripT>0) return; { const sp=VIS.strollAt(mayor); if(sp&&startStroll(sp)) return; } tripT=.6+Math.random()*1.2; startTrip(); }   /* 家長 12-16：節慶期間走路空檔縮短，小朋友比較容易看到互動 */   /* 12-07 家長：市長和 Avery 活動多一點 */
   function startVisit(kind){ if(VISIT||!mayor||!avery||mayor.vis||avery.vis) return false; const B=curB(), list=kind?[kind]:Object.keys(COURT);
     const ok=list.filter(k=>{ const p=pidOf(k); return p&&COURT[k].ok(B[p].lv)&&ctx.lotGroup&&ctx.lotGroup(p); });
     if(!ok.length) return false; const k=ok.length>1?ok.find(x=>x!==visitLast)||ok[0]:ok[0], pid=pidOf(k), g=ctx.lotGroup(pid), lv=B[pid].lv, h=hexOf(pid);
@@ -879,7 +869,7 @@ export function initLife(ctx){
           if(dist>.008){ap.x+=dx/dist*step;ap.z+=dz/dist*step;moved=step;const o=avery.P.obj,yaw=Math.atan2(dx,dz),delta=yaw-o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*9));} ap.y+=(q.y-ap.y)*(1-Math.exp(-dt*10));}
         const moving=moved>dt*.025; if(moving) avery.ph+=moved*25/avery.scale; if(avery.cheer>0) avery.cheer-=dt; avery.P.anim(dt,{walk:moving,ph:avery.ph,wave:!moving&&mayor.wave>0&&!(avery.cheer>0),rain:raining,cheer:!moving&&avery.cheer>0});
         if(avery.modeT<0) finishFollow(ap); } }
-    tickTrip(dt,{mayor,avery,scene:root});   /* 12-24 小狗出門：走在前面、牽繩 */
+    { const hp=pidOf('mayor'); tickTrip(dt,{mayor,avery,scene:root,walkers,home:hp,homeOk:!!hp&&(curB()[hp]?.lv||0)>=3,festival:!!activeFestival(),night:night()>.5,rain:raining}); }   /* 12-24 小狗跟著散步（牽繩）、在旁邊陪伴 */
     holdHands(dt,raining);   /* 12-22 走路牽手 */
     if(ready) for(const m of movers){ if(m.need){ const on=built(m.need); /* 測試模式也一樣：要有那棟建築才出現 */ m.obj.visible=on; if(!on) continue; } m.update(dt); }
     nightTick(dt);
