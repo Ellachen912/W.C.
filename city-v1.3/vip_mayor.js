@@ -83,8 +83,8 @@ function arm(x){ const g=new THREE.Group(); g.position.set(x,.482,0); body.add(g
     add(g,new THREE.TorusGeometry(.0505,.0017,5,24),M('#eeb55e'),[0,-.067,0],[Math.PI/2,0,0]);
   }
   add(g,new THREE.CapsuleGeometry(.03,.13,4,12),mSkin,[0,-.115,0]);
-  add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.222,.004],[0,0,0],[.034,.046,.04]);
-  add(g,new THREE.SphereGeometry(1,10,8),mSkin,[x>0?.02:-.02,-.205,.022],[0,0,0],[.011,.026,.012]); return g; }
+  add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.222,.004],[0,0,0],[.034,.046,.04]);   // 12-24 家長：手掌旁邊多的一小塊（原本的大拇指）拿掉
+  return g; }
 const armL=arm(.138), armR=arm(-.138);
 
 // 頭

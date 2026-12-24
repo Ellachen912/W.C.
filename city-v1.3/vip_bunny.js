@@ -2,8 +2,8 @@
    0～6 坐下、抱起兔子互看 → 6～13.6 兔子在腿上跳舞 → 13.7～21 靈光乍現、餵小紅蘿蔔、摸摸頭 → 21～27 低頭聽悄悄話、大笑 → 27～35 抱在胸前、閉眼搖搖哄睡 → 35～40 拉兔子小手揮一揮、站起來、收起來。
    兔子是自己設計的：白色長耳朵、薰衣草色蝴蝶結、格子補丁。 */
 import * as THREE from 'three';
-import { createSkirt } from './vip_skirt.js?v=m1224e';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224e';
+import { createSkirt } from './vip_skirt.js?v=m1224f';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224f';
 import { placeBody, sitLegs, sitDrop, keep } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 export const BUNNY_SECONDS=40;

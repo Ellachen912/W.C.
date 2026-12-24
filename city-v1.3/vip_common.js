@@ -1,4 +1,4 @@
-import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224e';
+import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224f';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
@@ -7,8 +7,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6d';
-import { installDogPlay } from './dog_play.js?v=m1224e';
-import { installXmasActs } from './vip_xmas_acts.js?v=m1224e';
+import { installDogPlay } from './dog_play.js?v=m1224f';
+import { installXmasActs } from './vip_xmas_acts.js?v=m1224f';
 import { installPair } from './vip_pair.js?v=pair25';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
@@ -55,6 +55,22 @@ export function makeRedEnvelope(){ const gold=M('#e6b64d'), g=new THREE.Group();
   const band=new THREE.Mesh(new RoundedBoxGeometry(.06,.005,.004,2,.001),gold); band.position.set(0,.033,.008); g.add(band);
   g.traverse(o=>{o.userData.noMerge=1;o.userData.keep=1;o.castShadow=false}); return g; }   // 12-17 春節：兩人要互相對位置（發紅包／領紅包），用這個找到對方
 const sstep=(a,x,d)=>THREE.MathUtils.smoothstep(a,x,x+d);
+/* 一整條平順的手臂：肩膀 → 手肘（轉彎處是圓弧）→ 手腕。每一格照前臂、手掌的位置重新彎 */
+function smoothArm(upper,[r0,r1]){
+  const N=20, M=16, P=new Float32Array((N+1)*(M+1)*3), Q=new Float32Array(P.length), I=[]; for(let i=0;i<N;i++) for(let j=0;j<M;j++){ const a=i*(M+1)+j, b=a+M+1; I.push(a,b,a+1,b,b+1,a+1); }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(P,3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('normal',new THREE.BufferAttribute(Q,3).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(I); geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,-.1,0),.35);
+  const mesh=new THREE.Mesh(geo,upper.material); mesh.castShadow=upper.castShadow; mesh.receiveShadow=upper.receiveShadow; mesh.visible=false; Object.assign(mesh.userData,upper.userData,{keep:1,noMerge:1});
+  const v=()=>new THREE.Vector3(), S=v(),E=v(),W=v(),A=v(),B=v(),d=v(),u=v(),w=v(),n=v(),c=v(),t=v(),x=v();
+  mesh.userData.bend=(fore,palm)=>{
+    d.set(0,-1,0).applyQuaternion(fore.quaternion); E.copy(fore.position).addScaledVector(d,-.06*fore.scale.y); W.copy(palm); S.set(0,-.012,0);
+    u.copy(E).sub(S); const l0=u.length()||1e-6; u.divideScalar(l0); w.copy(W).sub(E); const l1=w.length()||1e-6; w.divideScalar(l1);
+    const cut=Math.min(.052,l0*.85,l1*.80); A.copy(E).addScaledVector(u,-cut); B.copy(E).addScaledVector(w,cut);
+    n.crossVectors(u,w); if(n.lengthSq()<1e-6) n.set(1,0,0).addScaledVector(u,-u.x); n.normalize();
+    const L0=l0-cut, LB=2*cut*.86, L1=l1-cut, L=L0+LB+L1;
+    for(let i=0;i<=N;i++){ let s=i/N*L; if(s<L0){ c.copy(S).addScaledVector(u,s); t.copy(u); } else if(s<L0+LB){ const k=(s-L0)/LB, q=1-k; c.copy(A).multiplyScalar(q*q).addScaledVector(E,2*q*k).addScaledVector(B,k*k); t.copy(u).multiplyScalar(q).addScaledVector(w,k); if(t.lengthSq()<1e-6) t.copy(w); t.normalize(); } else { c.copy(B).addScaledVector(w,s-L0-LB); t.copy(w); }
+      x.crossVectors(n,t).normalize(); const R=r0+(r1-r0)*i/N; for(let j=0;j<=M;j++){ const a=j/M*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), o=(i*(M+1)+j)*3; const nx=n.x*ca+x.x*sa, ny=n.y*ca+x.y*sa, nz=n.z*ca+x.z*sa; P[o]=c.x+nx*R; P[o+1]=c.y+ny*R; P[o+2]=c.z+nz*R; Q[o]=nx; Q[o+1]=ny; Q[o+2]=nz; } }
+    geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=true; };
+  return mesh; }
 export function installVipActions(out, {body,head,arms,legs,skin,avery,expressions,face,radius,dress,headwear}) {
   VIPS[avery?'avery':'mayor']=out;
   out.bowBody=body;
@@ -120,8 +136,13 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const restY = upper?.position.y;
     const forearm = add(arm,new THREE.CapsuleGeometry(avery?.032:.028,.064,4,12),upper?.material??skin);
     forearm.visible = false;
-    return {arm,palm,handY,upper,restY,forearm,side:i===0?1:-1};
+    /* 12-24 家長：手彎起來時手肘有裂縫（上臂、前臂是兩根硬圓管碰在一起）→ 彎的時候改畫一整條順著彎的手臂。
+       原本兩根照樣算位置（別的程式要用），只是不畫。所有動作共用這一段，不用一個一個修 */
+    const rig={arm,palm,handY,upper,restY,forearm,side:i===0?1:-1};
+    if(upper){ rig.tube=smoothArm(upper,avery?[.034,.031]:[.030,.0285]); arm.add(rig.tube); forearm.layers.set(31); }
+    return rig;
   });
+  const bendArm=rig=>{ if(!rig.tube) return; const on=rig.forearm.visible; rig.tube.visible=on; rig.upper.layers.set(on?31:0); if(on) rig.tube.userData.bend(rig.forearm,rig.palm.position); };
   const legRest=legs.map(leg=>leg.position.clone());
   const zAxis=new THREE.Vector3(0,0,1);
   const hips=point(0,legRest[0].y,0);
@@ -213,7 +234,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     palm.quaternion.identity();
     if (upper) { upper.position.y=restY; upper.scale.y=1; }
     forearm.visible=Boolean(target && weight>.001);
-    if (!forearm.visible) return;
+    if (!forearm.visible) { bendArm(rig); return; }
 
     const rest=palm.position.clone().applyQuaternion(arm.quaternion).add(arm.position);
     const wrist=rest.lerp(target,weight);
@@ -253,6 +274,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     forearm.scale.y=segment.length()/.12;
     palm.position.copy(localWrist);
     palm.quaternion.copy(inverse);
+    bendArm(rig);
   }
 
   /* 12-17 午後花園 V6 的手臂解法（餵鳥、草裙舞、揮棒專用）：和上面 poseHand 的 fixedReach 版只差兩處——
@@ -263,7 +285,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     palm.quaternion.identity();
     if (upper) { upper.position.y=restY; upper.scale.y=1; }
     forearm.visible=Boolean(target && weight>.001);
-    if (!forearm.visible) return;
+    if (!forearm.visible) { bendArm(rig); return; }
     const rest=palm.position.clone().applyQuaternion(arm.quaternion).add(arm.position);
     const wrist=rest.lerp(target,weight);
     const upperLength=avery?.112:.115;
@@ -294,6 +316,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     forearm.scale.y=segment.length()/.12;
     palm.position.copy(localWrist);
     palm.quaternion.copy(inverse);
+    bendArm(rig);
   }
 
   out.canHoldHand=side=>side>0||!(souvenirLeft>0&&souvenir!==antlers);
@@ -753,6 +776,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(swing||out.obj.userData.xmasSwingSnow)swingSnow(out.obj,rigs[1].palm,swing,st.xmasSwing,avery,st.swingSide);
   };
   installDogPlay(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-23 和小狗一起玩（dog_play.js），包在最外面
+  { const last=out.anim; out.anim=(dt,st)=>{ last(dt,st); rigs.forEach(bendArm); }; }   // 全部擺好以後再彎一次（有些動作最後會再微調手）
 }
 
 // Opt-in demonstration only. It never changes the city walker's speed.
