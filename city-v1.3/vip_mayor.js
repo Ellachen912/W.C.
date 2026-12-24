@@ -28,7 +28,7 @@ const mSleeve=newYear?newYearFabric('sleeve'):christmas?mayorKnitMaterial(true):
 const mTrouserLeg=mayorDenimMaterial(true);
 const lathe=(pts,seg=36)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg);
 /* 褲子：hip 褲腰和屁股收多少、leg 大腿收多少、hem 衣服下襬往下蓋多少 */
-const PANTS={hip:0,leg:0,hem:0,...globalThis.__BODY};
+const PANTS={hip:.09,leg:.08,hem:.014,...globalThis.__BODY};
 const shirtProfile=[[.29-PANTS.hem,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]];
 const shirtRadius=y=>{
   for(let i=1;i<shirtProfile.length;i++){
