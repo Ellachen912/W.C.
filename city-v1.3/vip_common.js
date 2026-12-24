@@ -1,4 +1,4 @@
-import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224q';
+import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224r';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
@@ -7,9 +7,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6d';
-import { installDogPlay } from './dog_play.js?v=m1224q';
-import { installXmasActs } from './vip_xmas_acts.js?v=m1224q';
-import { installShare } from './vip_share.js?v=m1224q';
+import { installDogPlay } from './dog_play.js?v=m1224r';
+import { installXmasActs } from './vip_xmas_acts.js?v=m1224r';
+import { installShare } from './vip_share.js?v=m1224r';
 import { installPair } from './vip_pair.js?v=pair25';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
@@ -74,7 +74,7 @@ function smoothArm(upper,[r0,r1]){
   return mesh; }
 /* 12-24 家長定的底模（市長、Avery 共用，所有動作一起套用；要改先問家長）
    前臂加長：整隻手臂長 10%，上臂不變。胸口和肩膀：市長窄 18%、Avery 窄 10%，腰以下不動。頭從脖子轉（原本從頭的正中間，下巴會滑出脖子）。 */
-const ARM_LONG=1.10, SLIM={mayor:.18,avery:.10}, NECK=.20;
+const ARM_LONG=1.10, SLIM={mayor:globalThis.__BODY?.slim??.18,avery:globalThis.__BODY?.slimA??.10}, NECK=.20;
 /* 市長、Avery 的上衣，還有動作裡另外穿上的衣服（球衣、聖誕老公公裝）都用這個收窄 */
 export function slimTorso(body,mesh,f){ if(!mesh.isMesh||mesh.userData.slim) return; mesh.userData.slim=1; body.updateWorldMatrix(true,false); mesh.updateWorldMatrix(true,false);
   const M=body.matrixWorld.clone().invert().multiply(mesh.matrixWorld), B=M.clone().invert(), v=new THREE.Vector3(), S=THREE.MathUtils.smoothstep; mesh.geometry=mesh.geometry.clone();
