@@ -5,7 +5,7 @@ import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
 import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
-import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=m1224t';
+import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=m1224u';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
 
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
@@ -291,6 +291,7 @@ const shades=new THREE.Group(); face.add(shades);
     headwear.userData.animate?.(T,walk);
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?(1-Math.cos(st.ph*2))*.007:Math.sin(T*2)*.003; body.rotation.z=walk?Math.sin(st.ph)*.022:Math.sin(T*1.2)*.004;
+    armL.rotation.y=armR.rotation.y=0;   // 12-24 16:12 家長：手多甩一下。上一格抬手留下的扭轉沒歸零，抬手、放手的途中手會往後繞
     armL.rotation.x=-sw*.5; armL.rotation.z=.26;   // 12-24 手變長、肩膀變窄：垂下時往外一點，不陷進衣服
     armR.rotation.x=wave?-.5:sw*.5; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.26;
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;

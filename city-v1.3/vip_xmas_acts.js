@@ -5,13 +5,13 @@
    ・手的目標寫 [x,y,z] ＝自己身體的座標（跟著身體彎）；寫函式＝舞台座標（跟著道具）。 */
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=xm1223';
-import { createSkirt } from './vip_skirt.js?v=m1224t';
+import { createSkirt } from './vip_skirt.js?v=m1224u';
 import { puff } from './vip_star_fx.js?v=xm1223';
-import { faceAt, playFx } from './vip_act_fx.js?v=m1224t';
-import { PLAZA } from './vip_xmas_plaza.js?v=m1224t';
+import { faceAt, playFx } from './vip_act_fx.js?v=m1224u';
+import { PLAZA } from './vip_xmas_plaza.js?v=m1224u';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
 import { YARD } from './vip_xmas_yard.js?v=xm1223';
-import { NEWYEAR } from './vip_newyear.js?v=m1224t';
+import { NEWYEAR } from './vip_newyear.js?v=m1224u';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -125,7 +125,7 @@ export function installXmasActs(out,ctx){
     if(going!==A.was&&A.snap){ A.mixT=t; A.mix=A.snap; } A.was=going; const mixW=A.mix&&!sit?1-ease(A.mixT,A.mixT+.34,t):0; const parts=[body,rigs[0].arm,rigs[1].arm,...legs,...knees,...ankles];
     if(mixW>.001) { parts.forEach((p,i)=>p.quaternion.slerp(A.mix[i],mixW)); body.position.lerp(A.mix.bp,mixW); } A.snap=parts.map(p=>p.quaternion.clone()); A.snap.bp=body.position.clone();
     /* 手 */
-    if(HP.air>.01){ const g=[0,1].map(i=>V(i?-.28:.28,.49,.05)); H.hopHand=g; } else H.hopHand=null;
+    if(HP.air>.01){ const g=[0,1].map(i=>V(i?-.23:.23,.355,.052)); H.hopHand=g; } else H.hopHand=null;
     const toBody=f=>typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
     A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,V((i?-1:1)*.75,-1,-.25)):poseHand(rigs[i],h.p,h.w,true,V((i?-1:1)*.75,-1,-.25)); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
     if(skirt&&sit) skirt.drape({body,legs,knees,sit:1,t,ground:out.sitDrop/s});

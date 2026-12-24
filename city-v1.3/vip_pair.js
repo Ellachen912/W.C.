@@ -9,14 +9,14 @@
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224t';   // 12-18 畫市民廣場
-import { makePlanetEasel } from './vip_paint_planets.js?v=m1224t';   // 12-19 畫八大行星
-import { createSkirt } from './vip_skirt.js?v=m1224t';   // 12-22 裙子自然垂放
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224t';
-import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224t';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
-import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224t';   // 12-23 噴泉許願：噴泉把願望變出來
-import { hopMap, hopSeconds } from './vip_hop.js?v=m1224t';   // 12-23 道具出現、收走時人跳一下
-import { makePicnic } from './vip_picnic.js?v=m1224t';   // 12-19 草地野餐
+import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224u';   // 12-18 畫市民廣場
+import { makePlanetEasel } from './vip_paint_planets.js?v=m1224u';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=m1224u';   // 12-22 裙子自然垂放
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224u';
+import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224u';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
+import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224u';   // 12-23 噴泉許願：噴泉把願望變出來
+import { hopMap, hopSeconds, HOP_HAND, hopArm } from './vip_hop.js?v=m1224u';   // 12-23 道具出現、收走時人跳一下
+import { makePicnic } from './vip_picnic.js?v=m1224u';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
@@ -141,6 +141,9 @@ export function installPair(out,ctx){
       if(w>.001) proxy.handSet|=bit; },
     holdHand:(side,target,w)=>{ applyProxy(proxy); proxy.putHand(side>0?0:1,body.worldToLocal(stage.localToWorld(target.clone())),w); }};
   out.pairProxy=proxy;
+  /* 自己的手臂這一格垂下時的樣子（base 擺好以後記下來） */
+  let restQ=null; proxy.keepRest=()=>{ restQ=rigs.map(r=>r.forearm.visible?null:[r.arm.quaternion.clone(),r.palm.quaternion.clone()]); };
+  proxy.armRest=()=>{ if(!restQ) return; rigs.forEach((r,i)=>{ if(!restQ[i]) return; poseHand(r,null,0); r.arm.quaternion.copy(restQ[i][0]); }); };
   let cur=null, el=0, startW=null, coin=null, cookie=null, cup=null, blend=0, book=null;
 
   function applyProxy(p){   // 舞台座標 → inner 的位移和轉向
@@ -254,7 +257,7 @@ export function installPair(out,ctx){
     book.page.visible=flip>0&&flip<1; book.page.rotation.z=.19+(PI-.38)*flip;
     g.children.slice(1).forEach((o,i)=>o.rotation.z=(i?1:-1)*(.19+1.27*(1-held)));
   }
-  const base=out.anim;
+  const base0=out.anim, base=(dt,st)=>{ base0(dt,st); proxy.keepRest(); };
   out.anim=(dt,st)=>{
     const act=!st.walk&&PAIR_ACTS.has(st.act)?st.act:null;
     if(act!==cur){ if(cur) end(); proxy.skirt?.restore(); cur=act; out.pairCur=act; el=0; proxy.startW=null; }
@@ -728,6 +731,7 @@ function pose(mode,t,dt,M,A){
   for(const [j,p] of [M,A].entries()){ if(!p) continue;
     const {head,body,legs,knees,ankles,dress}=p.r;
     p.obj.position.set(j?.188:-.188,0,0); p.obj.rotation.y=(j?-1:1)*.25;
+    p.armRest?.();   // 12-24 16:12 這裡每一格會跑兩次（市長、Avery 各叫一次）：先把手臂放回垂下的樣子再擺，不然第二次會從抬到一半的手再抬一次，手就多甩一下
     legs.forEach((leg,i)=>leg.position.copy(p.hips[i]));
     head.rotation.set(0,0,0); body.position.set(0,.004*sin(3*t+j),0); body.rotation.set(0,0,0);
     legs.forEach((l,i)=>{ l.rotation.set(0,0,0); knees[i].rotation.set(0,0,0); ankles[i].rotation.set(0,0,0); });
@@ -740,9 +744,7 @@ function pose(mode,t,dt,M,A){
     const bend=.62*(W(start,start+.24,start+.24,start+.36)+W(start+.95,start+1.08,start+1.08,start+1.38));
     p.obj.position.y+=air*.103;p.r.body.position.y-=.203*(1-cos(bend));
     p.r.legs.forEach((l,i)=>{l.rotation.x=-bend;p.r.knees[i].rotation.x=2*bend;p.r.ankles[i].rotation.x=-bend});
-    /* 12-24 16:10 家長：跳格子打開、收起來那兩跳，手好像多甩一下 → 手先接住原本垂下的位置，再直直往上抬一點、慢慢放下（原本會往後甩、往前、再往後） */
-    if(mode===4){ const q=W(start+.08,start+.24,start+1.24,start+1.4), up=ease(start+.26,start+.68,t)-ease(start+.76,start+1.24,t); for(const i of [0,1])hand(p,i,(i?-1:1)*(p===M?.182+.045*up:.172+.045*up),.252+.095*up,.004+.05*up,q); return; }
-    if(mode!==18)for(const i of [0,1])hand(p,i,i?-.28:.28,.49,.05,air);
+    if(mode!==18)for(const i of [0,1])hand(p,i,...HOP_HAND(i),hopArm(t-start));
   }
   function beat(p,q,f){
     for(const i of [0,1])hand(p,i,(i?-1:1)*(.028+.073*(1+cos(f))),.445+.021*sin(f),.153,q);

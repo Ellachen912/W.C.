@@ -3,6 +3,8 @@
    H：from＝原本時間從幾秒開始，to＝做到幾秒就跳，end＝全部結束的原本秒數；pre:false＝開頭不跳；run＝最後那一跳時原本的時間繼續走（飄著的東西才不會停住）。 */
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=(a,b,t)=>{ const u=cl((t-a)/(b-a)); return u*u*(3-2*u); };
 export const HOP_T=1.4;
+/* 12-24 16:12 家長：道具出現、收走那一跳，手不要甩。全部動作共用：手只往旁邊、往上抬一點，落地後慢慢放下（u＝跳了幾秒） */
+export const HOP_HAND=i=>[i?-.23:.23,.355,.052], hopArm=u=>u==null?0:sm(.24,.68,u)-sm(.76,1.24,u);
 export const HOP={
   pretendPitch:{from:.30,to:44.1,end:45.0},
   bunny:{from:.10,to:40.0,end:40.6},

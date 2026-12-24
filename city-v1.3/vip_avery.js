@@ -150,6 +150,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?Math.abs(Math.cos(st.ph))*.02:Math.sin(T*2)*.004; body.rotation.z=walk?Math.sin(st.ph)*.03:0;
     dress.rotation.y=walk?Math.sin(st.ph)*.06:0;
+    armL.rotation.y=armR.rotation.y=0;   // 12-24 16:12 家長：手多甩一下。上一格抬手留下的扭轉沒歸零，抬手、放手的途中手會往後繞
     armL.rotation.x=-sw*.45; armL.rotation.z=.28;   // 12-24 手變長、肩膀變窄：垂下時往外一點，不陷進衣服
     armR.rotation.x=wave?-.5:sw*.45; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.28;   /* 家長 11-27 19:58：揮手舉手的角度比照市長 */
     head.rotation.z=wave?Math.sin(T*4.5)*.05:0; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
