@@ -9,14 +9,14 @@
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224i';   // 12-18 畫市民廣場
-import { makePlanetEasel } from './vip_paint_planets.js?v=m1224i';   // 12-19 畫八大行星
-import { createSkirt } from './vip_skirt.js?v=m1224i';   // 12-22 裙子自然垂放
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224i';
-import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224i';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
-import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224i';   // 12-23 噴泉許願：噴泉把願望變出來
-import { hopMap, hopSeconds } from './vip_hop.js?v=m1224i';   // 12-23 道具出現、收走時人跳一下
-import { makePicnic } from './vip_picnic.js?v=m1224i';   // 12-19 草地野餐
+import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224j';   // 12-18 畫市民廣場
+import { makePlanetEasel } from './vip_paint_planets.js?v=m1224j';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=m1224j';   // 12-22 裙子自然垂放
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224j';
+import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224j';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
+import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224j';   // 12-23 噴泉許願：噴泉把願望變出來
+import { hopMap, hopSeconds } from './vip_hop.js?v=m1224j';   // 12-23 道具出現、收走時人跳一下
+import { makePicnic } from './vip_picnic.js?v=m1224j';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
@@ -651,6 +651,7 @@ function jupLate(t,M,A,{J,jup,par,look,hand,palm,world}){
   }
   /* 手：市長原本托著的手放下 → 輪流碰 → 最後手心傳手心 */
   hand(M,0,.198,.405,.173,1-e(22,23.0));
+  { const c=1-e(22,22.55); if(c>.001) for(const i of [0,1]) hand(A,i,(i?-1:1)*(.029+.081*(1-cos((t-9.83)*PI*2/.69))),.436,.151,c); }   // Avery 拍完手慢慢放下，不會一格不見
   const give=e(29.6,30.4), upA=w(27.4,28.3,31.6,32.4), upM=w(29.5,30.3,32.4,33.3);
   if(upA>.001) hand(A,1,-.150-.045*give,.395+.03*give,.170-.01*give,upA);
   if(upM>.001) hand(M,0,.175,.385,.165,upM);
@@ -711,7 +712,7 @@ function pose(mode,t,dt,M,A){
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
   const palm=(p,i)=>{ p.apply(); return stage.worldToLocal(p.r.rigs[i].palm.getWorldPosition(V())); };
   /* 12-24 跳格子、兩個畫畫：同一格裡一隻手被擺兩次（前一個手勢正在放下、下一個正在開始）→ 從手現在的位置接過去，不先彈回垂手的位置。其他動作照原本（家長驗收過，不改） */
-  for(const p of [M,A]) if(p){ p.handSet=0; p.mixHand=mode===4||mode===11||mode===15; }
+  for(const p of [M,A]) if(p){ p.handSet=0; p.mixHand=mode===4||mode===10||mode===11||mode===15||mode===19; }
   const put=(p,i,target,kk)=>p.putHand(i,target,kk);
   const hand=(p,i,x,y,z,kk)=>put(p,i,V(x,y,z),kk);
   const look=(p,tg,w,down=.62)=>{ if(w<=.001) return; p.apply(); const hd=p.r.head, par=hd.parent; par.updateMatrixWorld(true);

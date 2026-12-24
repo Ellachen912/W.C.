@@ -7,20 +7,20 @@
    ② 跳起來改成移動 inner（原本移動整個 obj，遊戲裡 obj 的位置歸路線程式管）；
    ③ 換衣服用貼圖標記 userData.vipTag（原本用圖檔名）。 */
 import * as THREE from 'three';
-import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224i';   // 12-22 市長運球
-import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224i';   // 12-22 Avery 堆木星積木
-import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224i';   // 12-23 道具出現、收走時人跳一下
+import { installDribble, dribbleFace, dribbleFx, DRIBBLE_SECONDS, DRIBBLE_PROUD } from './vip_dribble.js?v=m1224j';   // 12-22 市長運球
+import { installBlocks, blocksFace, blocksFx, BLOCKS_SECONDS } from './vip_blocks.js?v=m1224j';   // 12-22 Avery 堆木星積木
+import { HOP, hopMap, hopShape, hopSeconds } from './vip_hop.js?v=m1224j';   // 12-23 道具出現、收走時人跳一下
 export { DRIBBLE_SECONDS, BLOCKS_SECONDS };
 export const SOLO_SECONDS={bunny:hopSeconds('bunny'),trike:hopSeconds('trike'),splash:hopSeconds('splash')};
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
-import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224i';
-import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224i';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224i';
-import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224i';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224i';   // 12-22 Avery 餵鳥 40 秒版
+import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224j';
+import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224j';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224j';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224j';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224j';   // 12-22 Avery 餵鳥 40 秒版
 export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
 const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
@@ -88,8 +88,8 @@ export function installV6(out,ctx){
     for(let i=0;i<32;i++){ const a=i*PI/16, k=group(sk,.136*sin(a),0,.136*cos(a)); k.rotation.y=a; const l=group(k); hula.fronds.push(l);
       oval(l,[0x388460,0x75bd65,0x4ca359,0xb7d958][i%4],0,-.115,0,.032,.134,.012); }
     oval(sk,0xfdb949,0,0,0,.158,.028,.158);
-    for(let i=0;i<9;i++){ const a=(i-4)*.345, x=.067*sin(a), y=.502-.088*cos(a), radius=(avery?.108:.113)+.018*cos(a);
-      flower(g,x,y,Math.sqrt(radius*radius-x*x)*(avery?1:.8)+.008,.0115,pink[i%3]).rotation.y=.46*sin(a); }
+    for(let i=0;i<9;i++){ const a=(i-4)*.345, slim=(out.slim||0)*THREE.MathUtils.smoothstep(.502-.088*cos(a),.32,.45), x=.067*sin(a)*(1-slim), y=.502-.088*cos(a), radius=(avery?.108:.113)+.018*cos(a);
+      flower(g,x,y,Math.sqrt(radius*radius-x*x)*(avery?1:.8)*(1-.6*slim)+.008,.0115,pink[i%3]).rotation.y=.46*sin(a); }
     flower(sk,.09,0,.134,.024,0xff7456);
     keepAll(g); g.visible=false;
   }

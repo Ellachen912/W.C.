@@ -2,7 +2,7 @@
    vip_pair.js 的 pose() 在 mode 11、15 呼叫；座標是舞台座標：畫布在中間、朝鏡頭（+z），市長左、Avery 右。
    調色盤放在 Avery 右前方的小桌子，畫筆和毛巾放在畫架的木條上。 */
 import * as THREE from 'three';
-import { WP } from './paint_styles.js?v=m1224i';
+import { WP } from './paint_styles.js?v=m1224j';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs,floor}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const keys=(t,K)=>{ let v=K[0][1]; for(let i=1;i<K.length;i++){ const [a,,b=a]=K[i-1], c=K[i]; if(t>=b) v=K[i-1][1]+(c[1]-K[i-1][1])*sm(b,c[0],t); } return v; };   // [到達秒, 值, 離開秒]
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };
@@ -112,7 +112,7 @@ function critic(p,w,t){ const R=p.r.rigs, k=CRITIC.pick, put=(i,x,y,z,px,py,pz)=
   else if(k===6){ hip(1); put(0,.235,.440+.022*b,.150+.02*b,.9,-.8,-.2); }                                                       // 一手叉腰，一手攤開比向畫
 }
 /* 擊掌：兩人都朝鏡頭側站，內側的手往中間伸平、拍一下（面對面站的話頭會先碰到，手反而碰不到） */
-function highFive(T,M,A,s){ const {t,W}=T, up=W(s-1.0,s-.25,s+.5,s+1.3); if(up<=.001) return; const mid=M.obj.position.clone().lerp(A.obj.position,.5).add(V(.012,.300,.090)), open=.060*(1-W(s-.22,s,s+.12,s+.34));
+function highFive(T,M,A,s){ const {t,W}=T, up=W(s-1.0,s-.25,s+.5,s+1.3); if(up<=.001) return; const mid=M.obj.position.clone().lerp(A.obj.position,.5).add(V(.012,.235,.050)), open=.060*(1-W(s-.22,s,s+.12,s+.34));
   M.holdHand(1,mid.clone().add(V(.016-open,.4*open,0)),up); A.holdHand(-1,mid.clone().add(V(-.002+open,.4*open,0)),up); }
 export const plazaFaces=(real,a)=>at(slowT(real),a?[[0,'smile'],[1.4,'smile'],[2.4,'normal'],[3.8,'smile'],[7.6,'normal'],[9.8,'smile'],[11.2,'normal'],[14,'smile'],[18.4,'smile'],[21,'normal'],[25,'smile'],[28.6,'normal'],[29.3,'laugh'],[31.0,'smile'],[33.8,'normal'],[36.7,'singOpen'],[38.2,'smile'],[38.8,'laugh'],[40.4,'smile']]
   :[[0,'smile'],[2.0,'normal'],[3.9,'smile'],[7.0,'normal'],[18.2,'smile'],[21.0,'normal'],[22.3,'smile'],[26.1,'normal'],[28.0,'smile'],[29.3,'laugh'],[30.9,'smile'],[33.4,'normal'],[36.7,'singOpen'],[38.2,'smile'],[38.8,'laugh'],[40.4,'smile']]);
@@ -132,7 +132,7 @@ export function posePlanets(T,ez,M,A){ const {t,E,W,hand,palm,world,look,jump}=T
   const pick=W(1.5,1.9,2.4,2.9), put=W(22.1,22.5,22.9,23.4), sky=W(26.6,27.4,39.2,40.1), five=W(41.2,41.9,S-1.9,S-1.4);   // 12-24 家長：行星飛回去時兩人直接轉回畫布，不再跟著行星轉
   /* 12-24 家長：頭轉、身體也要跟著轉（頭最多比身體多轉 45 度）→ 畫的時候、看畫的時候身體面向畫布 */
   const see=W(24.1,24.9,26.1,27.0)+W(39.3,40.3,41.1,42.0);
-  M.obj.rotation.y=1.06+.85*W(2.9,3.8,22.0,23.2)+.55*see-.70*sky*(1-.4*W(39.3,40.1,41,42))-.40*five; A.obj.rotation.y=-.92+1.10*pick+1.10*put-.82*W(2.9,3.8,20.9,22.2)-.55*see+.56*sky*(1-.4*W(39.3,40.1,41,42))+.28*five;
+  M.obj.rotation.y=1.06+.85*W(2.9,3.8,22.0,23.2)+.55*see-.70*sky*(1-.4*W(39.3,40.1,41,42))-.40*five; A.obj.rotation.y=-.92+1.10*pick+1.10*put-.82*W(2.9,3.8,21.8,22.8)-.55*see+.56*sky*(1-.4*W(39.3,40.1,41,42))+.06*five;
   /* 小行星的位置：從畫裡 → 頭上方繞圈 → 跳回畫裡 */
   const home=i=>V(QX(WP[i][0]),QY(WP[i][1]),-.060), ang=(t,o)=>-PI/2+o+2*PI*sm(N.loop[0]-.4,N.loop[1]+.2,t)+2*PI*sm(N.two[0]-.4,N.two[1]+.1,t), orb=(t,o)=>V(.030+.058*cos(ang(t,o)),.500+.018*sin(t*2.2+o),.540+.075*sin(ang(t,o)));   // 12-24 家長：原本在頭上方，要仰頭歪頭看 → 移到兩人中間前面、眼睛的高度
   const fly=(i,s,b,o)=>{ const g=ez.balls[i], u=E(s,s+1.1), v=E(b-.9,b+.1), on=t>s&&t<b+.25; g.visible=on; if(!on) return null; const p=home(i), mid=V(p.x*.4,.56,.24), h=orb(t,o); p.lerp(mid,sm(0,.45,u)).lerp(h,sm(.35,1,u)); if(v>0){ const e=home(i), m2=V(e.x*.5,.57,.22); p.lerp(m2,sm(0,.6,v)).lerp(e,sm(.5,1,v)); }

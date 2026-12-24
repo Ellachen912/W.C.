@@ -4,7 +4,7 @@
    座標：地面座標＝市長自己的比例（inner 的 .56 倍以內），原點是開始站的位置、+z 是一開始面向的方向。
    腳用固定長度的 IK：大腿 .12、小腿 .083，只轉關節。球被腳碰到才會加速，之後等減速滾動。 */
 import * as THREE from 'three';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224i';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224j';
 const {sin,cos,PI,min,max,abs,sqrt,hypot}=Math, V=(...p)=>new THREE.Vector3(...p);
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const S=.56, HIP=.26, A=.12, B=.083, ANK=HIP-A-B;   // ANK：站著時腳踝離地高度
@@ -156,6 +156,7 @@ export function installDribble(ctx){
     for(const r of rigs){ add(r.arm,new THREE.SphereGeometry(.0525,28,18),fab(OR,25,12)); add(r.arm,new THREE.CylinderGeometry(.0525,.057,.088,32,6,true),fab(OR,25,6),0,-.041,0); add(r.arm,new THREE.TorusGeometry(.0545,.0065,10,32),white,0,-.084,0).rotation.x=PI/2; }
     // 短褲：腰一圈在身體，褲管跟著大腿
     const waist=add(body,new THREE.LatheGeometry([[.05,.205],[.100,.206],[.126,.220],[.138,.245],[.1395,.29]].map(p=>new THREE.Vector2(...p)),48),fab(NV,62,6)); waist.scale.z=.82;
+    out.fitTorso?.(kit.filter(m=>m.parent===body));   // 12-24 新底模：胸口、肩膀收窄
     legs.forEach((leg,i)=>{ const s=i?-1:1;
       add(leg,new THREE.LatheGeometry([[.030,.022],[.058,.018],[.067,0],[.070,-.04],[.0735,-.082],[.0745,-.094],[.0715,-.096],[.055,-.088]].map(p=>new THREE.Vector2(...p)),36),fab(NV,33,11)).scale.z=.94;
       const hem=add(leg,new THREE.TorusGeometry(.0735,.0028,8,36),white,0,-.091,0); hem.rotation.x=PI/2; hem.scale.y=.94;

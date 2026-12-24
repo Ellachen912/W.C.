@@ -203,6 +203,7 @@ const snow3={ mateCam:.80, cam:1.0, seconds:48, rate:.86, jupBack:46.0,
     const hem=add(body,new THREE.TorusGeometry(.157,.0165,12,48),cream,0,.229,0); hem.rotation.x=PI/2; hem.scale.y=.86; const col=add(body,new THREE.TorusGeometry(.070,.0165,12,36),cream,0,.527,0); col.rotation.x=PI/2; col.scale.y=.88;
     const belt=add(body,new THREE.TorusGeometry(.1515,.011,10,48),black,0,.318,0); belt.rotation.x=PI/2; belt.scale.set(1,.86,1.7); add(body,new THREE.BoxGeometry(.046,.040,.010),gold,0,.318,.139); add(body,new THREE.BoxGeometry(.026,.021,.012),black,0,.318,.140);
     const fr=add(body,new THREE.CapsuleGeometry(.0125,.15,6,12),cream,0,.420,.1235); fr.rotation.x=-.07; fr.scale.z=.6;
+    out.fitTorso?.(kit.filter(m=>m.parent===body));   // 12-24 新底模：胸口、肩膀收窄
     for(const r of rigs){ add(r.arm,new THREE.SphereGeometry(.0545,24,16),red); add(r.arm,new THREE.CylinderGeometry(.0525,.047,.10,24,4,true),red,0,-.048,0); swaps.push([r.forearm,r.forearm.material,red]); if(r.upper) swaps.push([r.upper,r.upper.material,red]); }
     let face=null, old=null; out.obj.traverse(o=>{ if(o.name==='Mayor baseball lips') face=o.parent; if(o.name==='聖誕麋鹿髮箍') old=o; const tag=o.material?.map?.userData?.vipTag; if(o.isMesh&&!kit.includes(o)&&tag==='print'){ const m=o.material.clone(); m.visible=false; swaps.push([o,o.material,m]); }
       if(o.isMesh&&!kit.includes(o)&&(tag==='legs'||tag==='waist')) swaps.push([o,o.material,red]); });   // 紅長褲

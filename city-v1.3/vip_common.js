@@ -1,4 +1,4 @@
-import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224i';
+import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224j';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
    市長：T 恤胸前木星（上衣橘或白隨機）、W 棒球帽（深藍、橘、不戴隨機，11-19）、不戴墨鏡、足球襪兩條橘線、小木星繞著前胸轉、腳邊 8 顆小星光（11-19 拿掉地上金光圈）。Avery：市長的家人，黑色短髮、兔耳髮箍、紫色洋裝。 */
@@ -7,9 +7,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6d';
-import { installDogPlay } from './dog_play.js?v=m1224i';
-import { installXmasActs } from './vip_xmas_acts.js?v=m1224i';
-import { installShare } from './vip_share.js?v=m1224i';
+import { installDogPlay } from './dog_play.js?v=m1224j';
+import { installXmasActs } from './vip_xmas_acts.js?v=m1224j';
+import { installShare } from './vip_share.js?v=m1224j';
 import { installPair } from './vip_pair.js?v=pair25';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
 export function wrapUp(person,parts,h,sc=VSCALE){ prune(person); bake(person); const obj=new THREE.Group(), inner=new THREE.Group(); inner.scale.setScalar(sc); inner.add(person); obj.add(inner);
@@ -130,7 +130,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   const base = out.anim;
   const down = new THREE.Vector3(0,-1,0);
   const point = (x,y,z) => new THREE.Vector3(x,y,z);
-  { const f=avery?SLIM.avery:SLIM.mayor, skip=new Set([head,...arms,...legs]); const walk=o=>{ if(skip.has(o)) return; slimTorso(body,o,f); o.children.forEach(walk); }; walk(body); arms.forEach(a=>{ a.position.x*=1-f; }); out.slim=f; }
+  { const f=avery?SLIM.avery:SLIM.mayor, skip=new Set([head,...arms,...legs]); const walk=o=>{ if(skip.has(o)) return; slimTorso(body,o,f); o.children.forEach(walk); }; walk(body); arms.forEach(a=>{ a.position.x*=1-f; }); out.slim=f; out.fitTorso=meshes=>meshes.forEach(m=>slimTorso(body,m,f));   /* 動作裡另外穿的衣服照身材收窄 */ }
   { const up=THREE.Object3D.prototype.updateMatrix, d=new THREE.Vector3(); head.updateMatrix=function(){ up.call(this); d.set(0,NECK,0).applyQuaternion(this.quaternion); const e=this.matrix.elements; e[12]+=d.x; e[13]+=d.y-NECK; e[14]+=d.z; }; }
   const rigs = arms.map((arm,i) => {
     const hand0 = avery ? -.215 : -.222, handY = hand0*ARM_LONG;
@@ -154,7 +154,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     if(upper){ rig.tube=smoothArm(upper,avery?[.034,.031]:[.030,.0285]); arm.add(rig.tube); forearm.layers.set(31); }
     return rig;
   });
-  const bendArm=rig=>{ if(!rig.tube) return; const on=rig.forearm.visible; rig.tube.visible=on; rig.upper.layers.set(on?31:0); if(on) rig.tube.userData.bend(rig.forearm,rig.palm.position); };
+  const bendArm=rig=>{ if(!rig.tube) return; const on=rig.forearm.visible; rig.tube.visible=on; rig.tube.material=rig.upper.material;   /* 動作裡換衣服時袖子一起換 */ rig.upper.layers.set(on?31:0); if(on) rig.tube.userData.bend(rig.forearm,rig.palm.position); };
   const legRest=legs.map(leg=>leg.position.clone());
   const zAxis=new THREE.Vector3(0,0,1);
   const hips=point(0,legRest[0].y,0);
@@ -313,6 +313,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     const along=(upperLength**2-lowerLength**2+distance**2)/(2*distance);
     const bend=Math.sqrt(Math.max(0,upperLength**2-along**2));
     const elbow=arm.position.clone().addScaledVector(axis,along).addScaledVector(outward,bend);
+    /* 12-24 手到胸口以上時手肘不能比手高（必讀「六之一 3」）；抬手、放手的途中也算 → 手肘慢慢轉到手的下面，手掌位置不變 */
+    { const up=THREE.MathUtils.smoothstep(wrist.y,.37,.43)*THREE.MathUtils.smoothstep(elbow.y-wrist.y,-.03,.02); if(up>0){ const low=point(side*.35,-1,-.05); low.addScaledVector(axis,-low.dot(axis)); if(low.lengthSq()>1e-4){ const turn=new THREE.Quaternion(), a=outward.clone(), s=Math.atan2(axis.dot(a.clone().cross(low.normalize())),a.dot(low)); turn.setFromAxisAngle(axis,s*up); outward.applyQuaternion(turn); elbow.copy(arm.position).addScaledVector(axis,along).addScaledVector(outward,bend); } } }
     const upperDirection=elbow.clone().sub(arm.position);
     arm.quaternion.setFromUnitVectors(down,upperDirection.clone().normalize());
     const inverse=arm.quaternion.clone().invert();

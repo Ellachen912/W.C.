@@ -1,7 +1,7 @@
 /* 噴泉許願「噴泉把願望變出來」：家長 12-23 11:52 同意的分鏡 9。用市政廳真的噴泉（Lv4 小噴泉、Lv5 大噴泉）。
    市長站噴泉左邊、Avery 右邊，面對面。舞台座標：x 往右、z 往鏡頭；C＝噴泉中心（y 是水面），R＝水池半徑。 */
 import * as THREE from 'three';
-import { waterRabbit, waterDolphin, waterJupiter, drops, ripple } from './vip_water.js?v=m1224i';
+import { waterRabbit, waterDolphin, waterJupiter, drops, ripple } from './vip_water.js?v=m1224j';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const LOOK='C1';   /* 效果不好改 'C4'（軟軟果凍） */
 /* 12-24 家長：木星改成另一種動物（水海豚），最後和兔子撞在一起變成大木星；結尾不再回頭向水池鞠躬，前面多一段互動（兩人一起晃三下、數一二三再丟）。
@@ -31,7 +31,7 @@ export function poseWish(T0,stage,ctx,M,A){ const real=T0.t, t=cut(real), E=(a,b
   const kM=(hc-E(3.2,3.7))+(E(5.9,6.4)-E(9.9,10.5)); if(kM>.001) holdC(M,1,cl(kM),t<6?3.0:9.7); const kA=hc-E(9.9,10.5); if(kA>.001) holdC(A,0,kA,9.7);
   /* 市長蹲下撿 */
   if(sq>.001){ const b=1.18*sq; M.r.body.position.y-=.203*(1-cos(b)); M.r.legs.forEach((l,i)=>{ l.rotation.x-=b; M.r.knees[i].rotation.x+=2*b; M.r.ankles[i].rotation.x-=b; }); M.r.body.rotation.x+=.20*sq; M.holdHand(-1,floor.clone().add(V(0,.014,0)),W(4.95,5.4,5.6,6.0)); }
-  const shy=W(6.2,7.15,7.5,8.5); if(shy>.001) hand(M,0,.150,.660+.012*sin(t*16),.010,shy);
+  const shy=W(6.2,7.15,7.5,8.5); if(shy>.001) hand(M,0,.150+.25*(1-shy),.660+.012*sin(t*16),.010+.45*(1-shy),shy);   /* 手從前面舉上去，不會從背後翻過去 */
   /* 金幣 */
   const drop=(a,b,h,u)=>a.clone().lerp(b,u).add(V(0,h*4*u*(1-u),0)), F=[on(-R*.42,R*.42),on(R*.42,R*.42)], hit=on(-R*.96,.14,rimY+.01), pm=palm(M,1), pa=palm(A,0);
   let c0=pm.clone().add(V(0,.018,0)), tilt=0; const u1=cl((t-3.0)/.55), u2=cl((t-3.55)/.5), pick=t>5.55, th=cl((t-9.7)/.75);
