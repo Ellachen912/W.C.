@@ -2,7 +2,7 @@
    vip_pair.js 的 pose() 在 mode 11、15 呼叫；座標是舞台座標：畫布在中間、朝鏡頭（+z），市長左、Avery 右。
    調色盤放在 Avery 右前方的小桌子，畫筆和毛巾放在畫架的木條上。 */
 import * as THREE from 'three';
-import { WP } from './paint_styles.js?v=all1224f';
+import { WP } from './paint_styles.js?v=all1224h';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs,floor}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const keys=(t,K)=>{ let v=K[0][1]; for(let i=1;i<K.length;i++){ const [a,,b=a]=K[i-1], c=K[i]; if(t>=b) v=K[i-1][1]+(c[1]-K[i-1][1])*sm(b,c[0],t); } return v; };   // [到達秒, 值, 離開秒]
 const at=(t,L)=>{ let v=L[0][1]; for(const [s,x] of L) if(t>=s) v=x; return v; };

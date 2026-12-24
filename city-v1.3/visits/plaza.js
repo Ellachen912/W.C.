@@ -4,7 +4,7 @@
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
 import { activeFestival, SEASONAL } from '../festival.js?v=1ef';
 import { countdownHeadwear } from '../vip_countdown.js?v=cd2';
-import { xmasAct } from './xmas-acts.js?v=all1224f';
+import { xmasAct } from './xmas-acts.js?v=all1224h';
 import { lanternPhase } from '../festival_lantern.js?v=spring13';
 
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];

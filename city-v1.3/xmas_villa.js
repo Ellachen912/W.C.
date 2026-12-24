@@ -1,4 +1,4 @@
-import {makeYardDog} from './yard_dog.js?v=all1224f';
+import {makeYardDog} from './yard_dog.js?v=all1224h';
 import {DOG_BOWL, yardDogObstacles} from './dog-yield.js?v=dogWalk1220c';
 import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=foyer1';
 import { deerSites } from './xmas-layout.js?v=back1218';
