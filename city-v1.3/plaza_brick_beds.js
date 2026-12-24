@@ -16,8 +16,8 @@ const cope=()=>_c||(_c=new THREE.MeshStandardMaterial({color:'#efe8da',roughness
 function inset(p,d){ const n=p.length, A=p.reduce((s,q,i)=>{ const r=p[(i+1)%n]; return s+q[0]*r[1]-r[0]*q[1]; },0)>0?1:-1;
   return p.map((q,i)=>{ const a=p[(i-1+n)%n], c=p[(i+1)%n], u=[q[0]-a[0],q[1]-a[1]], v=[c[0]-q[0],c[1]-q[1]], lu=Math.hypot(...u), lv=Math.hypot(...v), nu=[-u[1]/lu*A,u[0]/lu*A], nv=[-v[1]/lv*A,v[0]/lv*A], k=d/(1+nu[0]*nv[0]+nu[1]*nv[1]); return [q[0]+(nu[0]+nv[0])*k,q[1]+(nu[1]+nv[1])*k]; }); }
 const shape=p=>new THREE.Shape(p.map(([x,z])=>new THREE.Vector2(x,-z)));
-/* 花台裡面可以種東西的範圍（離壓頂石 gap），平常版種花用 */
-export const BED_TOP=YT-.008, bedInner=gap=>inset(V,RIM+gap);
+/* 土面高度，平常版種花用 */
+export const BED_TOP=YT-.008;
 export function brickBeds(parent,{soil=new THREE.MeshStandardMaterial({color:'#6b4a35',roughness:1}),name='聖誕磚花台'}={}){
   /* 磚牆：每一面照長度貼磚，轉角接得起來 */
   const P=[],N=[],U=[], n=V.length, A=V.reduce((s,q,i)=>{ const r=V[(i+1)%n]; return s+q[0]*r[1]-r[0]*q[1]; },0)>0?1:-1; let run=0;

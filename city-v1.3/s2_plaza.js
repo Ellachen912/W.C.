@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ROOT, mat, rbox, sphere, cyl, anims } from './lib.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kit } from './s1_kit.js';
-import { brickBeds, bedInner, BED_TOP } from './plaza_brick_beds.js?v=1222';
+import { brickBeds, BED_TOP } from './plaza_brick_beds.js?v=1222';
 import { activeFestival, SEASONAL } from './festival.js?v=1ef';
 
 const stone=mat('#e9e3d8',{roughness:.88});
@@ -114,12 +114,12 @@ function marbleFloor(parent){
    同顏色的花合成一塊，不多佔效能。 */
 function flowerBorder(parent){
   brickBeds(parent,{soil,name:'磚花台'});
-  const poly=bedInner(.045), inside=(x,z)=>{ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [a,b]=poly[i],[d,e]=poly[j]; if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a) c=!c; } return c; };
   const rnd=k=>{ const x=Math.sin(k*91.7+17.3)*43758.5453; return x-Math.floor(x); };
   const bag=new Map(), put=(m,g,M)=>{ const q=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(M); if(!bag.has(m)) bag.set(m,[]); bag.get(m).push(q); };
   const M=(x,y,z,rx,ry,rz,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(sx,sy,sz));
   const leafG=new THREE.SphereGeometry(.058,7,5), stemG=new THREE.CylinderGeometry(.012,.016,1,5,1,true), eye=new THREE.SphereGeometry(.03,8,5); let n=0;
-  const spots=[]; for(let row=0;row<14;row++) for(let col=0;col<14;col++){ const x=.95+col*.205+(row&1?.1:0), z=2.30+row*.125; if(inside(x,z)) spots.push([x,z]); }
+  /* 12-25 04:18 家長：花太多了 → 每個花台 5 朵，排開不擠 */
+  const spots=[[1.13,3.165],[1.46,3.165],[1.79,3.15],[2.0,2.88],[2.155,2.6]];
   for(const [x,z] of spots){ n++; const h=.075+rnd(n)*.045, y=BED_TOP+h, s=.80+rnd(n+50)*.18, a0=rnd(n+90)*6.28, petal=blooms[n%blooms.length];
     put(leaf,stemG,M(x,BED_TOP+h/2,z,0,0,0,1,h,1));
     for(let k=0;k<3;k++){ const a=a0+k*2.09; put(leaf,leafG,M(x+Math.cos(a)*.065,BED_TOP+.026,z-Math.sin(a)*.065,0,a,.25,1.5,.34,.75)); }
