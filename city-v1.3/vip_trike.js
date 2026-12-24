@@ -21,12 +21,13 @@ const L1=T1.at(-1)[0], L2=T2.at(-1)[0], GO1=5.1, ST1=23.2, GO2=29.4, ST2=35.9, Y
 const FLOWER=V(.17+.0,0,.76+.405);
 const along=(t,a,b,ra,rb)=>{ const D=b-a, v=1/(D-ra/2-rb/2), u=t-a; if(u<=0) return 0; if(u>=D) return 1; if(u<ra) return v*u*u/(2*ra); if(u<D-rb) return v*(u-ra/2); const w=D-u; return 1-v*w*w/(2*rb); };
 const at=(T,s)=>{ let a=0,b=T.length-1; while(b-a>1){ const m=(a+b)>>1; T[m][0]<=s?a=m:b=m; } const p=T[a],q=T[b],u=clamp((s-p[0])/max(1e-9,q[0]-p[0]),0,1); return {x:lerp(p[1],q[1],u),z:lerp(p[2],q[2],u),yaw:lerp(p[3],q[3],u)}; };
-function where(t){ if(t<GO2){ const s=L1*along(t,GO1,ST1,1.1,1.4); return {...at(T1,s),s,k:(at(T1,min(L1,s+.05)).yaw-at(T1,max(0,s-.05)).yaw)/.1}; }
+export const YAW_END=Math.round((YA+T2.at(-1)[3])/(2*PI))*2*PI;   // 騎完總共轉了幾圈（腳踏車要用）
+export function where(t){ if(t<GO2){ const s=L1*along(t,GO1,ST1,1.1,1.4); return {...at(T1,s),s,k:(at(T1,min(L1,s+.05)).yaw-at(T1,max(0,s-.05)).yaw)/.1}; }
   const s=L2*along(t,GO2,ST2,.9,1.2), p=at(T2,s); return {x:p.x,z:p.z,yaw:p.yaw+YA,s:L1+s,k:(at(T2,min(L2,s+.05)).yaw-at(T2,max(0,s-.05)).yaw)/.1}; }
 const FACES=[[0,'normal'],[.8,'smile'],[3.6,'singOpen'],[4.6,'smile'],[6.4,'normal'],[7.6,'smile'],[10.4,'laugh'],[12.0,'smile'],[13.6,'singOpen'],[14.8,'smile'],[17.0,'laugh'],[18.8,'smile'],[20.8,'singOpen'],[22.2,'smile'],[26.2,'normal'],[27.1,'singOpen'],[27.9,'laugh'],[28.5,'smile'],[31.0,'singOpen'],[32.2,'smile'],[38.2,'normal']];
 const FX=fxTables.trike=[[10.5,'flower',null,3],[17.1,'laugh'],[24.0,'exclaim',[]],[27.9,'laugh'],[36.4,'joystar',[0,1]]];
 /* 停好以後多坐 2.8 秒，兩手舉高、超開心（12-23 家長同意），再下車 */
-const HOLD=36.3, trikeT=T=>T<HOLD?T:T<HOLD+2.8?HOLD:T-2.8;
+export const HOLD=36.3, trikeT=T=>T<HOLD?T:T<HOLD+2.8?HOLD:T-2.8;
 export const trikeFace=t=>t>HOLD&&t<HOLD+2.7?'laugh':faceAt(FACES,trikeT(t)), trikeFx=(out,t)=>playFx(out,FX,t);
 
 function makeTrike(){
