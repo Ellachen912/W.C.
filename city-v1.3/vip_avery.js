@@ -48,7 +48,7 @@ function leg(x){ const g=new THREE.Group(); g.position.set(x,.26,0); body.add(g)
 const legL=leg(.062), legR=leg(-.062);
 // 手臂與袖口
 function arm(x){ const g=new THREE.Group(); g.position.set(x,.485,0); body.add(g);
-  add(g,new THREE.SphereGeometry(.04,12,10),mSkin);
+  add(g,new THREE.SphereGeometry(.034,12,10),mSkin);
   add(g,new THREE.CapsuleGeometry(.034,.15,4,12),mSkin,[0,-.1,0]);
   add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.215,0],[0,0,0],[.036,.044,.04]);
   if(christmas) christmas.sleeve(g,lathe);
@@ -150,8 +150,9 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?Math.abs(Math.cos(st.ph))*.02:Math.sin(T*2)*.004; body.rotation.z=walk?Math.sin(st.ph)*.03:0;
     dress.rotation.y=walk?Math.sin(st.ph)*.06:0;
-    armL.rotation.x=-sw*.45; armL.rotation.z=.2;
-    armR.rotation.x=wave?-.5:sw*.45; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.2;   /* 家長 11-27 19:58：揮手舉手的角度比照市長 */
+    armL.rotation.y=armR.rotation.y=0;   // 12-24 16:12 家長：手多甩一下。上一格抬手留下的扭轉沒歸零，抬手、放手的途中手會往後繞
+    armL.rotation.x=-sw*.45; armL.rotation.z=.28;   // 12-24 手變長、肩膀變窄：垂下時往外一點，不陷進衣服
+    armR.rotation.x=wave?-.5:sw*.45; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.28;   /* 家長 11-27 19:58：揮手舉手的角度比照市長 */
     head.rotation.z=wave?Math.sin(T*4.5)*.05:0; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     const wob=walk?Math.sin(st.ph*2)*.05:Math.sin(T*2)*.015; ears[0].rotation.x=wob; ears[1].rotation.x=wob*.8;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;

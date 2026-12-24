@@ -1,11 +1,11 @@
 import { TEA_TURN } from '../vip_xmas_yard.js?v=xm1223';
-import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=sw1223';
+import {XMAS_SWING_SECONDS} from '../vip_xmas_swing.js?v=m1224x';
 import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1218';
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
 import { activeFestival } from '../festival.js?v=1ef';
-import { dogStand, dogPlaySeconds } from '../dog_play.js?v=1';
+import { dogStand, dogPlaySeconds } from '../dog_play.js?v=m1224x';
 /* 12-23 家長：市長、Avery 和小狗一起玩，六組各約 40 秒（動作在 dog_acts_a.js、dog_acts_b.js）。站的位置直接用動作的第一個走位，這裡只寫從大門怎麼走過去
    （避開小狗的起點、水盆、狗屋）。洗澡聖誕期間不排（下雪會冷）。 */
 /* 12-23 家長：路線自己量最好的 → 從大門到站位量過，最短、最多轉一次彎，離對方站的位置 .33 以上（Avery 先進、直直走過去） */
@@ -67,7 +67,7 @@ const courtyardGroups=lv=>{
   /* 12-17 家長：春節（不是元宵）的茶座照新春場景 teaTime 原樣演 23 秒（喝茶、吃桃花糕、Avery 起身拿點心遞給市長、再回座），由 spring/mayor.js 的 yard.script.teaCny 接手位置和動作 */
   if(lv>=4&&festival==='cny') groups.yardTea={...groups.yardTea,script:'teaCny',sync:true,byRole:true,fixed:true,pool:'festival',sec:[30,30]};
   /* 12-17 家長：Lv5 望遠鏡（新春場景／日常版按鈕「望遠鏡」）搬進城裡：市長從門口進屋、到屋頂走到望遠鏡看一看、再下來；Avery 在門口等。聖誕版房子沒有望遠鏡，所以聖誕不做 */
-  if(lv>=5&&!christmas) groups.yardScope={who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],pool:'special',script:'scope',sync:true,byRole:true,fixed:true,sec:[16,16],
+  if(lv>=5&&!christmas) groups.yardScope={who:['市長','Avery'],max:2,door:frontDoor,in:[],out:[],pool:'special',script:'scope',sync:true,byRole:true,fixed:true,sec:[60,60],
     stay:[{at:[0,.80+HOUSE_BACK],act:'stand',face:[0,.2+HOUSE_BACK],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[0,.8+HOUSE_BACK]]},
           {at:[.24,.76+HOUSE_BACK],act:'stand',face:[0,.2+HOUSE_BACK],go:[[0,3.10],[1.08,2.67],[1.11,1.88],[.96,1.29],[.50,1.01],[.24,.76+HOUSE_BACK]]}]};   // 12-19 22:28：Avery 原本先走到 -.24 再橫穿市長走到 .24（會穿過市長）→ 直接走到自己的位置
   return groups;

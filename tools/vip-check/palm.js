@@ -1,0 +1,3 @@
+const T=__T,life=__life(),RV=__review,C=__wc;RV.life=(l,dt,t,...r)=>{globalThis.__R=r;return 0};RV.frame=()=>{};await new Promise(r=>setTimeout(r,900));let tt=0,seen=0,o=[],P={};const f=v=>v.toFixed(3);
+for(let i=0;i<9000;i++){for(const g of C.anims)g(i/30,1/30);life.update(1/30,i/30,...__R);const s=life.reviewState();if(s.mv?.phase!=='stay'){if(seen)break;continue}seen=1;tt+=1/30;if(tt>WAIT+.4)break;for(const k of WHO){const A=__xshow().PP[k];A.rigs.forEach((r,j)=>{const w=r.palm.getWorldPosition(new T.Vector3()),q=P[k+j];if(q&&tt>WAIT-.15)o.push(tt.toFixed(2)+k+j+' 移'+f(w.distanceTo(q))+' '+[w.x,w.y,w.z].map(f)+' 直臂'+r.forearm.visible);P[k+j]=w})}}
+return o.join('\n')

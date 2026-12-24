@@ -1,12 +1,11 @@
 import { create2027Headband } from './vip_2027_headband.js?v=glow1';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
-import { BAT_LOOP } from './vip_v6.js?v=v6d';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
 import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
-import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=v6a';
+import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=m1224x';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
 
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
@@ -17,7 +16,7 @@ import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYea
 
 const daily=MAYOR_DAILY_PALETTE;
 
-export function makeMayor({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()), christmas=countdown||activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer']),roundChin=false}={}){
+export function makeMayor({countdown=countdownHeadwear(),newYear=['cny','lantern'].includes(activeFestival()), christmas=countdown||activeFestival()==='xmas', christmasHat=dailyHolidayHeadwear('mayorHat',['santa','reindeer'])}={}){
 const mSkin=M('#f6c9ab',{roughness:.82}), mShirt=newYear?newYearFabric('pique'):christmas?mayorKnitMaterial():mayorDailyCotton(),
   mTrim=M(newYear?'#773d48':christmas?'#39482f':daily.trim,{roughness:.55}), mDenim=mayorDenimMaterial(),
   mInk=M('#25212a',{roughness:.48}), mLip=M('#a8523f');
@@ -28,7 +27,9 @@ const body=new THREE.Group(); person.add(body);
 const mSleeve=newYear?newYearFabric('sleeve'):christmas?mayorKnitMaterial(true):mayorDailyCotton(true);
 const mTrouserLeg=mayorDenimMaterial(true);
 const lathe=(pts,seg=36)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),seg);
-const shirtProfile=[[.29,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]];
+/* 褲子：hip 褲腰和屁股收多少、leg 大腿收多少、hem 衣服下襬往下蓋多少 */
+const PANTS={hip:.09,leg:.08,hem:.014,...globalThis.__BODY};
+const shirtProfile=[[.29-PANTS.hem,.126],[.32,.136],[.45,.13],[.5,.106],[.525,.06]];
 const shirtRadius=y=>{
   for(let i=1;i<shirtProfile.length;i++){
     const [top,radius]=shirtProfile[i];
@@ -39,13 +40,13 @@ const shirtRadius=y=>{
   }
   return shirtProfile.at(-1)[1];
 };
-const shirt=lathe([[0,.29],...shirtProfile.map(([y,r])=>[r,y]),[0,.525]]);
+const shirt=lathe([[0,.29-PANTS.hem],...shirtProfile.map(([y,r])=>[r,y]),[0,.525]]);
 if(newYear||!christmas){
   const {position,uv}=shirt.attributes;
   for(let i=0;i<uv.count;i++)uv.setY(i,(position.getY(i)-.29)/.235);
 }
 add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);
-add(body,lathe([[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
+add(body,lathe(PANTS.hip?[[0,.216],[.045,.217],[.078,.223],[.102,.236],[.117,.256],[.123,.28],[.123,.3],[0,.3]]:[[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
 if(christmas) add(body,lathe([[.125,.291],[.132,.294],[.134,.306],[.131,.313]]),mTrim,[0,0,0],[0,0,0],[1,1,.8]);
 add(body,new THREE.CylinderGeometry(.043,.048,.06,16),mSkin,[0,.535,0]);
 add(body,new THREE.TorusGeometry(.054,.009,8,28),mTrim,[0,.521,0],[Math.PI/2,0,0],[1,.85,1]);
@@ -66,13 +67,13 @@ function leg(x){
   const g=new THREE.Group();
   g.position.set(x,.26,0);
   body.add(g);
-  fitDenimKnees.push(addMayorWinterLeg(g,mTrouserLeg,lathe));
+  fitDenimKnees.push(addMayorWinterLeg(g,mTrouserLeg,lathe,PANTS.leg));
   return g;
 }
 const legL=leg(.064), legR=leg(-.064);
 // 牛仔褲前口袋的車線。
 const seamMat=M('#a68053',{roughness:.95});
-for(const sign of [-1,1]){ const pts=[[.105,.285,.070],[.091,.271,.083],[.075,.258,.091]].map(([x,y,z])=>new THREE.Vector3(sign*x,y,z)); add(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.0022,6,false),seamMat); }
+for(const sign of [-1,1]){ const pts=[[.105,.285,.070],[.091,.271,.083],[.075,.258,.091]].map(([x,y,z])=>new THREE.Vector3(sign*x*(1-PANTS.hip),y,z*(1-PANTS.hip))); add(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.0022,6,false),seamMat); }
 // 手臂：短袖＋手（手臂細一點，手有一點手掌的樣子）
 function arm(x){ const g=new THREE.Group(); g.position.set(x,.482,0); body.add(g);
   add(g,new THREE.SphereGeometry(.047,14,10),mShirt);
@@ -84,23 +85,16 @@ function arm(x){ const g=new THREE.Group(); g.position.set(x,.482,0); body.add(g
     add(g,new THREE.TorusGeometry(.0505,.0017,5,24),M('#eeb55e'),[0,-.067,0],[Math.PI/2,0,0]);
   }
   add(g,new THREE.CapsuleGeometry(.03,.13,4,12),mSkin,[0,-.115,0]);
-  add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.222,.004],[0,0,0],[.034,.046,.04]);
-  add(g,new THREE.SphereGeometry(1,10,8),mSkin,[x>0?.02:-.02,-.205,.022],[0,0,0],[.011,.026,.012]); return g; }
+  add(g,new THREE.SphereGeometry(1,14,10),mSkin,[0,-.222,.004],[0,0,0],[.034,.046,.04]);   // 12-24 家長：手掌旁邊多的一小塊（原本的大拇指）拿掉
+  return g; }
 const armL=arm(.138), armR=arm(-.138);
 
 // 頭
 const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
 const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
-if(roundChin){ face.scale.set(1.0,.98,1); face.position.y=.026; }   // 12-22 測試：臉不要那麼扁寬，並露出一點脖子
 const HR=.23;
 const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
-const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1);
-  // 12-22 圓潤臉型（測試中，roundChin:true 才用）：臉稍長、臉頰飽滿、嘴和下巴往前有厚度；整條是連續的圓弧，不方不尖。眼睛高度以上不動。
-  if(roundChin){ const flow=x=>{ x=THREE.MathUtils.clamp(x,0,1); return x*x*x*(x*(6*x-15)+10); };
-    const front=Math.max(0,v.z/HR), jaw=flow((-ny-.08)/.60);
-    v.x*=1+.085*flow((-ny+.35)/1.05); v.y*=1+.045*flow((-ny-.10)/.90);
-    v.z*=1+.02*flow((-ny-.10)/.90); v.z+=HR*.105*jaw*front*(2-front); return v; }
-  const lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
+const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
 const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
 for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
 hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
@@ -143,10 +137,6 @@ for(const s of [-1,1]){
 }
 {const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12});const nose=new THREE.Mesh(geo,M('#dc925e'));onHead(nose,0,-.15,HR*.997);}
 const originalMouth=(()=>{const arc=Math.PI*.6;
-  if(roundChin){   // 新臉型：同一條微笑弧線，順著臉的弧度貼上去（原本是平的，會陷進臉裡）
-    const c=new THREE.Vector3(0,Math.sin(-.27),Math.cos(.27)).multiplyScalar(HR), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),c.clone().normalize());
-    const pts=Array.from({length:17},(_,i)=>{ const u=(i/16-.5)*arc, d=new THREE.Vector3(.046*Math.sin(u),-.046*Math.cos(u),0).applyQuaternion(q).add(c).normalize(); return P(Math.atan2(d.x,d.z),Math.asin(d.y),HR*1.001); });
-    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.0055,8,false),mLip), g=wrap(m,0); face.add(g); return g; }
   const m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
 const {mouths,smileEyes,calmEyes,squeezeEyes}=buildExpressions({originalMouth,P,HR,face,mInk,mouthPitch:-0.27,lashes:false});
 
@@ -301,8 +291,9 @@ const shades=new THREE.Group(); face.add(shades);
     headwear.userData.animate?.(T,walk);
     legL.rotation.x=sw*.5; legR.rotation.x=-sw*.5;
     body.position.y=walk?(1-Math.cos(st.ph*2))*.007:Math.sin(T*2)*.003; body.rotation.z=walk?Math.sin(st.ph)*.022:Math.sin(T*1.2)*.004;
-    armL.rotation.x=-sw*.5; armL.rotation.z=.18;
-    armR.rotation.x=wave?-.5:sw*.5; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.18;
+    armL.rotation.y=armR.rotation.y=0;   // 12-24 16:12 家長：手多甩一下。上一格抬手留下的扭轉沒歸零，抬手、放手的途中手會往後繞
+    armL.rotation.x=-sw*.5; armL.rotation.z=.26;   // 12-24 手變長、肩膀變窄：垂下時往外一點，不陷進衣服
+    armR.rotation.x=wave?-.5:sw*.5; armR.rotation.z=wave?-2.2+Math.sin(T*9)*.3:-.26;
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
@@ -318,8 +309,9 @@ const shades=new THREE.Group(); face.add(shades);
     const act=OUT.v6Active();
     if(act!=='pretendPitch'&&act!=='batSwing')return;
     const {el}=OUT.v6State(), pitch=act==='pretendPitch';
-    const t=pitch||el<9.32?el:el-BAT_LOOP;
-    const focus=sstep(.25,.85,t)-(pitch?sstep(11.65,12.5,t):sstep(8.4,9.24,t)*(el>9.32?1:0));
+    const t=pitch?OUT.pitchTime(el)[0]:OUT.batTime(el);
+    const gate=pitch?1:1-sstep(6.6,6.95,el)+sstep(9.4,9.8,el)-sstep(12.5,12.75,el);   // 揮空笑一下、打中以後（看球、跑壘、慶祝）不用專注臉
+    const focus=(sstep(.25,.85,t)-(pitch?sstep(11.65,12.5,t):0))*gate;
     if(focus<.001)return;
     const effort=pitch?sstep(5.4,9.55,t)-sstep(10.35,11.8,t):sstep(4.9,5.77,t)-sstep(6.45,7.7,t);
     const blink=eyeVariants[0].lid.visible;

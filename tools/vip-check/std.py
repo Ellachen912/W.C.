@@ -32,6 +32,7 @@ def judge(d,err):
         t=[f'{w} '+seg([q for q in d[k][key] if not ok(q)]) for k,w in W if any(not ok(q) for q in d[k][key])]; A(None if t else True,n,'；'.join(t))
     eye('fast','走路每秒 .25 以內（跳上椅子、鞦韆擺動、開心跑可以）'); eye('down','低頭 25 度以內（鞠躬、撿東西可以）'); eye('downLong','沒有一直低頭（15 度以上連續 6 秒）')
     eye('roll','平常歪頭 14 度以內（大笑、超開心可以）',lambda q:q[2]>25); eye('hide','臉沒有背對主鏡頭 3 秒以上（面對東西做事可以）',lambda q:q[1]-q[0]<3)
+    t=[f'{w} '+seg([q for q in d[k]['neck'] if q[2]>45]) for k,w in W if any(q[2]>45 for q in d[k]['neck'])]; A(None if t else True,'頭比身體多轉 45 度以內（超過 30 度身體就要跟著轉，必讀「六之一」）','；'.join(t))
     A(True if d['lookEach']>=40 else None,'雙人動作有看彼此（朝向對方的時間 40% 以上）',f"{d['lookEach']}%")
     t=[f"{w} {len(d[k]['turns'])} 次（{'、'.join(map(str,d[k]['turns']))} 秒）" for k,w in W]; A(True if max(len(d[k]['turns']) for k,_ in W)<=max(2,E/5.5) else None,'大轉身平均 5.5 秒以上才一次','；'.join(t))
     c=[f'{w} {a}→{b} 秒' for k,w in W for a,b in zip(d[k]['sym'],d[k]['sym'][1:]) if .05<b-a<1.3]; A(None if c else True,'同一人的符號沒有擠在一起（隔 1.3 秒以上）','、'.join(c[:6]))
@@ -43,7 +44,7 @@ def main():
         if os.path.exists('/usr/bin/google-chrome'): kw['executable_path']='/usr/bin/google-chrome'
         b=p.chromium.launch(**kw); js=open(H+'/std.js',encoding='utf8').read(); bad=0; raw={}
         for a in sys.argv[1:]:
-            g=b.new_page(viewport={'width':390,'height':700}); err=[]; g.on('pageerror',lambda e:err.append(str(e)[:200])); g.route('**/*',route)
+            g=b.new_page(viewport={'width':390,'height':700}); err=[]; g.on('pageerror',lambda e:err.append(str(e)[:200])); g.route('**/*',route); g.add_init_script('let q=7;Math.random=()=>(q=(q*16807)%2147483647)/2147483647;'+os.environ.get('PRE',''))
             try:
                 g.goto('http://wc.test/city-v1.3/review.html#'+a); g.wait_for_function("window.__rv&&window.__rv.phase==='play'",timeout=100000,polling=500)
                 g.set_default_timeout(200000); d=json.loads(g.evaluate('async s=>await (new (Object.getPrototypeOf(async function(){}).constructor)(s))()',js)); raw[a]=d

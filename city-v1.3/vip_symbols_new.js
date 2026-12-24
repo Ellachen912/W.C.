@@ -1,6 +1,7 @@
 /* 12-23 表情符號推薦（家長：風格跟目前一致）。這裡只有「推薦」的新符號，已選的（彩虹、咦、拉炮、愛心、小太陽）還沒放進動作，要家長同意才加，其他還沒有；家長選好以後，在動作的符號表寫代號就能用；怎麼動寫在 vip_symbols_fx.js，一個符號一種演法。
    共同規則：128 格畫布、粗外框、扁平色塊、圓角、最多三種顏色；看縮圖也認得出來。全部自己畫的。
    tags＝適合哪一類動作（review-list.js 的 tags 對得上就會自動列出來）。 */
+import { isSay, drawSay } from './vip_symbols_say.js?v=m1224x';
 const TAU=Math.PI*2;
 const dot=(g,x,y,r,c)=>{ g.fillStyle=c; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); };
 const line=(g,w,c,f)=>{ g.lineWidth=w; g.strokeStyle=c; g.lineCap='round'; g.lineJoin='round'; g.beginPath(); f(); g.stroke(); };
@@ -18,11 +19,12 @@ const DRAW={
   cheer(g){ for(const [a,c] of [[-1.1,'#ff82ad'],[-.55,'#ffda24'],[0,'#6fc7f0'],[.55,'#7fd18b'],[1.1,'#ff902b']]){ g.save(); g.translate(0,34); g.rotate(a); line(g,17,'#fff6e2',()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); line(g,11,c,()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); dot(g,0,-86,7.5,c); g.restore(); } g.fillStyle='#c8691a'; g.beginPath(); g.moveTo(-29,20); g.lineTo(29,20); g.lineTo(6,60); g.lineTo(-6,60); g.closePath(); g.fill(); g.fillStyle='#ffb347'; g.beginPath(); g.moveTo(-20,26); g.lineTo(20,26); g.lineTo(2,54); g.lineTo(-2,54); g.closePath(); g.fill(); },
 };
 export const NEW_SYMBOLS=[
-  {k:'heart',label:'愛心',why:'手畫的愛心，西瓜紅、沒有白邊，一顆大的在頭上跳兩下，其他大大小小、歪歪的散在旁邊',tags:['送禮','牽手','動物','親近']},
+  /* 12-23 10:12 家長：愛心＝狗狗專用，其他動作不能用 */
+  {k:'heart',label:'愛心（狗狗專用）',why:'只給有小狗的動作用。手畫的愛心，西瓜紅、沒有白邊，一顆大的在頭上跳兩下，其他大大小小、歪歪的散在旁邊',tags:['小狗']},
   {k:'rainbow',label:'彩虹',why:'一道大彩虹從左邊畫到右邊，兩頭有雲',tags:['泡泡','水','許願']},
   {k:'sun',label:'小太陽',why:'太陽從頭後面升起來，光芒慢慢轉',tags:['休息','戶外','吃東西']},
   {k:'ask',label:'咦？',why:'一大一小兩個方方的問號忽然蹦出來，抖一下停住，再一下子不見；頭跟著歪一下',tags:['想一想','猜']},
   {k:'cheer',label:'拉炮',why:'兩支粉紅色拉炮（圓點、荷葉邊、蝴蝶結），砰！粉彩碎片往外噴，翻轉著飄下來',tags:['完成','慶祝','表演']},
 ];
-export const isNew=k=>!!DRAW[k];
-export const drawNew=(k,g)=>DRAW[k](g);
+export const isNew=k=>!!DRAW[k]||isSay(k);
+export const drawNew=(k,g)=>{ if(isSay(k)){ g.save(); g.scale(.4,.4); g.translate(-160,-160); drawSay(k,g); g.restore(); } else DRAW[k](g); };

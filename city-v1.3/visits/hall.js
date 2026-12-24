@@ -1,19 +1,22 @@
 /* buildings.js H1–H5. The three treads are .08, .16, .22 high.
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
-import { xmasAct } from './xmas-acts.js?v=xm1223';
+import { xmasAct } from './xmas-acts.js?v=m1224x';
+import { hopSeconds } from '../vip_hop.js?v=m1224x'; const SPLASH_SEC=hopSeconds('splash');
+import { splashStart } from '../vip_splash.js?v=m1224x';
 import { countdownHeadwear } from '../vip_countdown.js?v=cd2';
 import { activeFestival } from '../festival.js?v=1ef';
 
 function benchVisit(x,z,yaw,pair='hall-west-bench',doorX=-.20){
   const fx=Math.sin(yaw), fz=Math.cos(yaw);
-  const seats=[-.14,.14].map(offset=>[x+Math.cos(yaw)*offset,z-fx*offset]);
+  const seats=[-.165,.165].map(offset=>[x+Math.cos(yaw)*offset,z-fx*offset]);
   const approach=seats.map(([sx,sz])=>[sx+fx*.45,sz+fz*.45]);
   const lead=[
     [[approach[0][0]*.55,3.35],approach[0]],
     [[(approach[1][0]-.2)/2,(approach[1][1]+3.25)/2],approach[1]],
   ];
-  return {who:['市長','Avery'],max:2,door:[doorX,3.42],in:[],out:[],bench:true,   // 12-18 家長：長椅組（特殊；開始了就整組做完才走）
+  return {who:['市長','Avery'],max:2,byRole:true,door:[doorX,3.42],in:[],out:[],bench:true,   // 12-24 byRole：市長坐左、Avery 坐右，看對方、分享書的方向才對
+       // 12-18 家長：長椅組（特殊；開始了就整組做完才走）
     stay:seats.map(([sx,sz],i)=>({at:[sx,sz],seat:.21,act:'sit',pair,
       face:[sx+fx,sz+fz],stand:approach[i],go:lead[i],sec:[10,10]}))};
 }
@@ -51,7 +54,7 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   /* 12-17 家長：郵筒收賀卡（新春場景按鈕「郵筒」）：市長和 Avery 走到郵筒前，郵筒打開、賀卡跳出來（郵筒的動畫在 spring/hall.js 的 mail.open） */
   { const [mx,mz]=[[1.23,2.25],[1.62,2.38],[1.52,2.39],[1.33,2.46],[1.51,2.72]][lv-1], r=-.34, fx=Math.sin(r), fz=Math.cos(r), px=Math.cos(r), pz=-Math.sin(r), cx=mx+fx*.5, cz=mz+fz*.5;
     cny.vipMail={...plaza,pool:'festival',sync:true,fixed:true,mail:true,who:['市長','Avery'],max:2,sec:[12,12],
-      stay:[{at:[cx-px*.13,cz-pz*.13],act:'look',face:[mx,mz]},{at:[cx+px*.13,cz+pz*.13],act:'look',face:[mx,mz]}]}; }
+      stay:[-1,1].map(s=>({at:[mx+s*px*.30+fx*.06,mz+s*pz*.30+fz*.06],act:'look',face:[mx+fx*.10,mz+fz*.10]}))}; }   // 12-22 家長：要有鏡頭意識 → 站在郵筒左右兩側，不背對鏡頭
   /* 12-17 家長：居民相互拜年（新春場景按鈕「居民拜年」）：兩位居民在市政廳門口面對面，雙手抱拳鞠躬拜年，再聊天（時間照新春場景 kind 8） */
   cny.nyResidents={...plaza,nyBow:true,who:'*',no:['市長','Avery','郵差','公車司機'],max:2,sec:[12,16],
     stay:[{at:a,act:'chat',face:b},{at:b,act:'chat',face:a}]};
@@ -60,6 +63,10 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   const CROWD_AT=[[-.92,.74],[.92,.74],[-1.32,.70],[1.32,.70],[-.62,.96],[.62,.96],[-1.02,1.02],[1.02,1.02],[-1.72,.72],[1.72,.72],[-1.40,.98],[1.40,.98],[-.75,1.22],[.75,1.22]];
   const [tx,tz,h]=[[-1.23,2.00,1.6],[-1.38,2.04,1.9],[-1.23,2.11,2.2],[-1.36,1.75,2.55],[-1.51,1.48,3.144]][lv-1], R=[.568,.573,.493,.606,.697][lv-1];
   const xmas={ xmasTree:xmasAct('xTree',[tx,tz],{door,info:{R,h,lv},go:[[-.25,3.12]]}), xmasCarol:xmasAct('xCarol',[0,gz+.06],{door,go:[],extra:{crowd:{n:6,from:5.2,look:[0,gz+.06],claps:[[17.4,20.0],[36.6,39.8]],sway:[21,35],at:CROWD_AT.map(([a,d])=>[d*Math.sin(a),gz+.06+d*Math.cos(a)])}}}) };
+  /* 12-22 Avery 撥水池的水（只有 Lv4 的水池高度剛好）：市長站在水池左前方看。聖誕期間那裡是聖誕樹，不做。
+     還沒開放給遊戲自己選，只能從看動作的連結叫出來（組名 t_ 開頭），等家長說要放哪裡、什麼時候做 */
+  if(lv===4){ const s=splashStart(); groups.t_splash={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,door,in:[],out:[],sec:[SPLASH_SEC,SPLASH_SEC],
+    stay:[{at:[-1.02,2.02],act:'look',face:[-.45,1.55],go:[[-.62,2.85]],sec:[SPLASH_SEC,SPLASH_SEC]},{at:s.at,act:'splash',face:s.face,go:[[-.60,2.62],[-.82,2.02]],sec:[SPLASH_SEC,SPLASH_SEC]}]}; }
   /* 12-24 家長：元旦動作 12/26～1/1。升市旗＝右邊現有的旗桿（Lv1、2 只有左邊一支，被聖誕樹擋住；Lv5 旗桿貼著樹籬，人站不進去、旗子會插進樹籬 → 都不做）；大合照＝正門前面中間 */
   const pole=[null,null,[1.95,1.25,1.75,0],[1.95,1.25,1.9,-.30],null][lv-1], pz=gz+.06;
   /* 居民（只有 1/1 的提示卡片會叫：newyear_event.js）。at 第三個數字＝哪兩個一對 */

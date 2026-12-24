@@ -1,0 +1,7 @@
+/* 頭、身體自動分配（vip_share.js）的檢查：分之前、分之後，手掌、腳踝移動多少（城市的尺寸），和每格手掌多跳了多少 */
+const T=__T,life=__life(),RV=__review,C=__wc,V=()=>new T.Vector3();RV.life=(l,dt,t,...r)=>{globalThis.__R=r;return 0};RV.frame=()=>{};await new Promise(r=>setTimeout(r,900));
+const PP=__xshow().PP,o={};let tt=0,seen=0;const at=p=>[...p.rigs.map(r=>r.palm),...p.ankles].map(x=>x.getWorldPosition(V())),was={};
+for(let i=0;i<9000;i++){for(const f of C.anims)f(i/30,1/30);life.setNight?.(0);life.update(1/30,i/30,...__R);const s=life.reviewState();const st=s.mv&&s.av&&s.mv.phase==='stay'&&s.av.phase==='stay';if(!st){if(seen)break;if(i>2500)break;continue}seen=1;tt+=1/30;
+ for(const k of ['m','a']){const p=PP[k],S=p.out.share;if(!s[k].P.obj.visible)continue;const e=o[k]??={hand:[0,0],foot:[0,0],free:[0,0],step:[0,0],deg:0,turn:0};S.undo();p.out.obj.updateMatrixWorld(true);const a=at(p),on=p.rigs.map(r=>r.forearm.visible),da=p.out.shareDeg;S.apply();p.out.obj.updateMatrixWorld(true);const b=at(p);e.deg=Math.max(e.deg,p.out.shareDeg||0);e.turn=Math.max(e.turn,Math.abs(p.out.shareTurn||0));
+  b.forEach((q,j)=>{const d=q.distanceTo(a[j]),n=j>1?'foot':on[j]?'hand':'free';if(d>e[n][0])e[n]=[+d.toFixed(4),+tt.toFixed(1)];const w=was[k];if(w&&j<2){const x=q.distanceTo(w.b[j])-a[j].distanceTo(w.a[j]);if(x>e.step[0])e.step=[+x.toFixed(4),+tt.toFixed(1)]}});was[k]={a,b}}}
+return Object.entries(o).map(([k,e])=>k+' 身體多分 '+e.deg.toFixed(1)+' 度、轉 '+e.turn.toFixed(1)+' 度；拿東西的手移動 '+e.hand+'；垂著的手 '+e.free+'；腳 '+e.foot+'；手多跳 '+e.step).join('\n');

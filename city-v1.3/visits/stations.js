@@ -7,17 +7,19 @@ import {CHAT_SECONDS} from '../vip_emotion.js';
      vipHula 草裙舞、vipBat 揮棒（特殊，家長 12-17 23:00：不適合每個地方都跳）：只在市民廣場、公園、市長的家院子。揮棒時 Avery 站著拍手看市長。
    分類（一般、特殊）不寫在這裡，排程查 vip_plan.js 的 ACT_POOL（家長 12-18：分類只寫一個地方）。
    動作要放到哪裡：改這個檔（站點、哪些區塊可以用哪些動作）。 */
+import { hopSeconds } from '../vip_hop.js?v=m1224x';
+import { realSeconds, BAT_SECONDS } from '../vip_v6.js?v=v6d';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart } from '../vip_pair.js?v=pair25';
 import { activeFestival } from '../festival.js?v=1ef';
 import { soloActs } from '../vip_plan.js?v=plan60';
 const D=.45;   // 市長和 Avery 左右相距
 /* [門口, 進來的路, A 市長位置, B 市長位置, A 要繞的點, B 要繞的點]；Avery 在市長右邊 D */
 const S={
-  plaza:{1:{door:[0,3.38],A:[-.8,2.2],B:[-.22,-1.6],goA:[[0,2.6]],goB:[[0,2.6],[-1.6,1.6],[-1.95,0],[-1.25,-1.45]]}},
+  plaza:{1:{door:[0,3.38],A:[-.55,2.15],B:[-.22,-1.6],goA:[[0,2.6]],goB:[[0,2.6],[-1.6,1.6],[-1.95,0],[-1.25,-1.45]]}},
   /* 12-18 09:58 家長：市政廳一般動作站位要調整 → 原本 A、B 擠在正門前、貼著噴泉和長椅，改到左右兩邊的空地（避開正門的路、長椅、噴泉、路燈） */
   hall:{1:{door:[0,3.42],A:[-1.35,2.35],B:[1.15,1.15],goA:[[-.7,2.95]],goB:[[.5,2.9],[.5,1.6]],endB:[-.3,0]},
-        2:{door:[0,3.42],A:[-1.4,2.6],B:[1.2,.85],goA:[[-.7,3.05]],goB:[[.6,3.05],[.6,1.65],[.75,1.0]],endB:[-.3,0]},
-        3:{door:[0,3.42],A:[-1.35,2.45],B:[1.15,1.3],goA:[[-.7,3.0]],goB:[[.6,3.0],[.6,1.5]],endB:[-.25,0]},
+        2:{door:[0,3.42],A:[-1.4,2.6],B:[1.2,.70],goA:[[-.7,3.05]],goB:[[.6,3.05],[.6,1.65],[.75,.9]],endB:[-.3,0]},
+        3:{door:[0,3.42],A:[-1.35,2.45],B:[1.15,2.35],goA:[[-.7,3.0]],goB:[[.6,3.0]],endB:[-.25,0]},
         4:{door:[0,3.42],A:[-1.62,1.65],B:[1.17,1.65],goA:[[-.7,3.0],[-1.0,2.2]],goB:[[.5,3.0],[.85,2.3]]},
         5:{door:[0,3.42],A:[-.95,2.98],B:[.95,2.85],goA:[[-.6,3.25]],goB:[[.5,3.25]]}},   // 11:40 家長畫圖：Lv5 站點 B 在右邊長椅前面的草地（右前角門柱左邊）   // 12-18 10:43 家長畫圖：站點 B 都在建築右邊的地磚（路燈、長椅、旗桿之間）；Lv4 站點 A 往市政廳靠
 
@@ -43,9 +45,10 @@ const S={
 };
 /* 12-19 08:23 家長：「各自做事」——同一個站點附近分開，Avery 站「A 之一」（或「B 之一」）：離市長的站位 1.2（家長選的五、六步），
    斜前方或斜後方（不在正左、正右），位置用遊戲裡的地面量過沒有東西擋（Claude 選，要拍照給家長看）。 */
+/* 12-24 家長：找不會被擋住的站位 → 用 tools/vip-check/view.sh 量過：市政廳 Lv2、Lv3 的 B，Lv2～5 的「之一」被路燈、樹、長椅擋住，移到附近看得到的空地 */
 const SOLO={
-  plaza:{1:{A:[.05,1.35],B:[.63,-2.45]}},
-  hall:{1:{A:[-.5,1.5],B:[2.24,.64]},2:{A:[-.55,1.75],B:[1.71,-.24]},3:{A:[-.66,1.47],B:[2.13,.61]},4:{A:[-2.47,.8],B:[2.02,.8]},5:{A:[-1.7,1.92],B:[1.64,1.87]}},
+  plaza:{1:{A:[.35,1.30],B:[.63,-2.45]}},
+  hall:{1:{A:[-.5,1.5],B:[2.24,.64]},2:{A:[-.4,1.75],B:[2.3,1.3]},3:{A:[-.66,1.47],B:[2.2,1.6]},4:{A:[-2.47,.8],B:[2.17,1.1]},5:{A:[-1.7,1.32],B:[1.64,1.42]}},
   mayor:{1:{A:[2.21,1.53]},3:{A:[-2.48,1.25]},4:{A:[-2.18,1.81]},5:{A:[-1.91,2.04]}},
 };
 const soloOf=(t,lv)=>{ const L=SOLO[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; };
@@ -59,15 +62,18 @@ const FEST_ONLY=new Set(['plaza','hall']);   // 12-19 00:33 家長：節慶時�
 function station(t,lv){ const fe=activeFestival(); if(['xmas','cny','lantern'].includes(fe)&&FEST_ST[t]&&lv in FEST_ST[t]) return FEST_ST[t][lv];
   const L=S[t]; if(!L) return null; let best=null; for(const k of Object.keys(L).map(Number).sort((a,b)=>a-b)) if(k<=lv) best=L[k]; return best; }
 /* 隨機選 A 或 B；回傳 {door,in,out,m,a} */
-function pick(st,solo){
-  const b=!!st.B&&Math.random()<.5, m=b?st.B:st.A,   // 沒有站點 B 就一定用 A
+function pick(st,solo,only){   // only＝'A' 或 'B'：指定站點
+  const b=!!st.B&&(only?only==='B':Math.random()<.5), m=b?st.B:st.A,   // 沒有站點 B 就一定用 A
     a=[+(m[0]+D).toFixed(2),m[1]];
   const door=b&&st.doorB?st.doorB:st.door, go=(b?(st.goB2||st.goB):st.goA)||[];
   return {door,go,m,a,s1:solo?(b?solo.B:solo.A):null};
 }
-const BAT_SEC=[18.4,18.4];   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
-/* 單人動作的秒數：揮棒 18.4、餵鳥 17（vip_v6.js）；舞台動作照 PAIR_DUR；其他 12 */
-const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[17,17],pretendPitch:[20,20]};   // 12-19 16:31 餵鳥加長到 17 秒（vip_v6.js 的 FEED_SECONDS）
+/* 12-24 揮棒的壘包：[半徑, 圓心在本壘的哪個方向]（0＝朝鏡頭、90＝右、180＝後面）。整圈左右各 .10 都量過沒有東西（vip_v6.js 的 setField）；市政廳 Lv4、5 只有站點 B 放得下 */
+const BAT_FIELD={ plaza:{1:[.44,180]}, hall:{1:[.36,90],3:[.42,60],4:[.38,60],5:[.30,180]}, mayor:{1:[.36,90],3:[.44,180],4:[.42,60],5:[.42,90]} };
+const batField=(t,lv)=>{ const L=BAT_FIELD[t]||{1:[.30,180]}; let b=null; for(const k of Object.keys(L).map(Number)) if(k<=lv) b=L[k]; return b; };
+const same=n=>[n,n], BAT_SEC=same(realSeconds('batSwing',BAT_SECONDS));   // 12-19 10:03 家長：揮棒揮兩次再收棒（vip_v6.js 的 BAT_SECONDS 18.37 秒）
+/* 單人動作的秒數：揮棒 18.4、餵鳥 40（vip_feed.js）；舞台動作照 PAIR_DUR；其他 12 */
+const SOLO_SEC={hula:[38,38],batSwing:BAT_SEC,feedBird:[40,40],pretendPitch:same(realSeconds('pretendPitch',hopSeconds('pretendPitch')))};   // 12-22 餵鳥 40 秒（vip_feed.js 的 FEED_SECONDS）
 const one=(at,act,face,go)=>({at,act,face,go,sec:SOLO_SEC[act]||(PAIR_DUR[act]?[PAIR_DUR[act],PAIR_DUR[act]]:SEC)});
 /* 12-19 18:48 家長：特殊的單人動作放在哪些區塊（一般的單人動作每個有站點的區塊都有，不用寫）。現在沒有特殊的單人動作。 */
 const SOLO_PLACE={};
@@ -88,7 +94,8 @@ function groupsFor(t,lv){
      沒有「A 之一」的地方：Avery 在旁邊觀看（不拍手）。組名：揮棒照舊叫 vipSplit／vipBat，其他市長單人動作叫 vipSplit_代號／vipBat_代號。
      （12-19 01:02 揮棒改一般；08:23 各自做事；09:08 吹泡泡回復 Avery 單人） */
   { const here=SOLO_PLACE[t]||[], mActs=soloActs('mayor',here), aActs=soloActs('avery',here);
-    for(const mAct of mActs){ const p=pick(st,soloOf(t,lv)), sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]);
+    for(const mAct of mActs){ const side=mAct==='batSwing'?(t==='hall'&&lv>=4?'B':'A'):null, p=pick(st,soloOf(t,lv),side),   /* 12-23 揮棒要跑一圈（左邊 .92、前後 .54）：只用空地夠大的站點 */
+         sfx=mAct==='batSwing'?'':'_'+mAct, mine=one(p.m,mAct,[p.m[0],p.m[1]+1],[...p.go,[p.m[0],p.m[1]+.25]]); if(mAct==='batSwing') mine.field=batField(t,lv);
       if(p.s1&&aActs.length){ const s1=p.s1, aAct=aActs[Math.floor(Math.random()*aActs.length)];
         g['vipSplit'+sfx]={...base(),split:true,meetAt:p.a,door:p.door,stay:[mine,one(s1,aAct,[s1[0],s1[1]+1],[...p.go,[s1[0],s1[1]+.25]])]}; }
       else {
@@ -126,19 +133,21 @@ const SPOT={picnic:{mayor:{1:{at:[-1.585,2.38],go:[[-.7,3.1]]},2:{at:[-1.585,2.3
   5:{at:[-1.235,2.79],go:[[-.6,3.25]]}}}};   // Lv5 空間很擠：往左、往裡面挪，墊子不壓到前面人行道、噴泉、石板步道、下午茶地磚（12-19 20:04 拍照量過）
 const spotTry=()=>{ try{ const q=new URLSearchParams(location.search).get('pk'); return q?q.split(',').map(Number):null; }catch(e){ return null; } };
 /* 只用某一邊的站點（沒寫＝A、B 隨機）。12-19 19:58 家長：公園的草地野餐只用右邊 B（左邊 A 的墊子會壓到步道） */
-const PLACE_SIDE={picnic:{park:'B'}};
+const PLACE_SIDE={picnic:{park:'B'},paintPlaza:{plaza:'A'},paintPlanets:{art:'A'}};   // 12-23 畫市民廣場只在前面 A：尖塔在畫布後面，看得到要畫的東西；後面 B 會被尖塔擋住
+/* 12-23 家長：合唱要有居民圍過來聽（和報佳音同一套）：站成左右兩邊的半圈，正前方留空 */
+const singCrowd=(C,secs)=>({pair:'singAvery',secs,n:6,from:4.0,look:[C[0],C[1]],claps:[[13.3,15.3],[36.7,42.6]],sway:[16,35.6],at:[[-.92,.78],[.92,.78],[-1.32,.76],[1.32,.76],[-.62,1.00],[.62,1.00],[-1.02,1.05],[1.02,1.05],[-1.70,.80],[1.70,.80],[-1.40,1.02],[1.40,1.02],[-.75,1.24],[.75,1.24]].map(([a,d])=>[+(C[0]+d*Math.sin(a)).toFixed(3),+(C[1]+d*Math.cos(a)).toFixed(3)])});
 function placed(t,lv,st){
   const out={};
   /* 12-18 09:58 家長：噴泉許願（特殊）放市政廳 Lv5（大噴泉）。站位、硬幣落點和測試組 t_wish 一樣 */
   const F=WISH_AT[t]?.includes(lv)&&FOUNTAIN[t]?.[lv];
-  if(F){ const [fx,fz,r,wy]=F, d=r+.3, pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];
+  if(F){ const [fx,fz,r,wy]=F, D2=r+.175, z0=fz+.24, pos=sx=>[+(fx+sx*D2).toFixed(3),+z0.toFixed(3)];   /* 12-23 新分鏡：站噴泉左右兩邊、面對面（原本站正前面，背對鏡頭） */
     out.v_wish={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:st.door,sec:[PAIR_DUR.wish,PAIR_DUR.wish],
-      stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,fz],coin:coin(sx),go:[[pos(sx)[0],pos(sx)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
+      stay:[-1,1].map(sx=>({at:pos(sx),act:'wish',face:[fx,z0+.09],coin:[fx,fz,wy],rim:[fx+r,fz],go:[[pos(sx)[0]*.62,z0+.62],[pos(sx)[0]*.98,z0+.32]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}))}; }
   for(const act of PLACE[t]||[]){ if(PLACE_LV[act]&&!(PLACE_LV[act][t]||[]).includes(lv)) continue;
     const side=PLACE_SIDE[act]?.[t], b=side?side==='B'&&!!st.B:!!st.B&&Math.random()<.5, duration=act==='stationChat'?CHAT_SECONDS:PAIR_DUR[act], s0=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:pairStart(act), SP=act==='flower'?flowerSpot(t,lv):SPOT[act]?.[t]?.[lv], C=(act==='picnic'&&spotTry())||SP?.at||(b?[st.B[0]+D/2,st.B[1]]:[st.A[0]+D/2,st.A[1]]), go=SP?.go||(b?(st.goB2||st.goB):st.goA)||[], en=(b?st.endB:st.endA)||[0,.25];   // en：最後從哪個方向走進站點（預設從前面 .25；站點前面有長椅、灌木時從旁邊進來）
     const pt=q=>[+(C[0]+q[0]).toFixed(3),+(C[1]+q[1]).toFixed(3)], fc=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
-    out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[duration,duration],
-      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:{}),go:[...go,...(act==='flower'&&q===s0.a?[[C[0]+.25,C[1]+.28],[C[0]+.25,C[1]]]:[[pt(q)[0]+en[0],pt(q)[1]+en[1]]])],sec:[duration,duration]}))};
+    out['v_'+act]={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,in:[],out:[],door:b&&st.doorB?st.doorB:st.door,sec:[duration,duration],...(act==='singAvery'?{crowd:singCrowd(C,duration)}:{}),
+      stay:[s0.m,s0.a].map(q=>({at:pt(q),act,face:fc(q),...(act==='plazaWalk'?{center:[0,0],rim:[2.2,0]}:act==='paintPlaza'?{center:[0,0],rim:[1,0]}:{}),go:[...go,...(act==='flower'&&q===s0.a?[[C[0]+.25,C[1]+.28],[C[0]+.25,C[1]]]:[[pt(q)[0]+en[0],pt(q)[1]+en[1]]])],sec:[duration,duration]}))};
   }
   return out;
 }
@@ -157,10 +166,11 @@ function pairTests(t,lv,st){
         {at:pt(s0.a),act,face:fc(s0.a),go:[...(st.goA||[]),[pt(s0.a)[0],pt(s0.a)[1]+.25]],sec:[PAIR_DUR[act],PAIR_DUR[act]]}],PAIR_DUR[act]),door:st.door};
     }
   }
-  const F=FOUNTAIN[t]?.[lv];
-  if(F){ const [fx,fz,r,wy]=F, d=r+.3;
-    const pos=sx=>[+(fx+sx*.188).toFixed(3),+(fz+d).toFixed(3)], coin=sx=>[+(fx+sx*.188*.5).toFixed(3),+(fz+r*.45).toFixed(3),wy];
-    out.t_wish={...test('special',[{at:pos(-1),act:'wish',face:[fx,fz],coin:coin(-1),go:[[pos(-1)[0],pos(-1)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]},{at:pos(1),act:'wish',face:[fx,fz],coin:coin(1),go:[[pos(1)[0],pos(1)[1]+.3]],sec:[PAIR_DUR.wish,PAIR_DUR.wish]}],PAIR_DUR.wish),door:[0,3.42]}; }
+  /* 12-23：單人動作的實景驗收（review.html）。還沒排進遊戲，家長決定地點後才放 */
+  if(t==='plaza'){ const S1=(k,mAct,aAct,mAt,aAt,sec)=>{ out['t_'+k+(k==='bubbles'?'1':'')]={...test('general',[{at:mAt,act:mAct,face:[mAt[0],mAt[1]+1],go:[...(st.goA||[]),[mAt[0],mAt[1]+.25]],sec:[sec,sec]},{at:aAt,act:aAct,face:[aAt[0],aAt[1]+1],go:[...(st.goA||[]),[aAt[0],aAt[1]+.25]],sec:[sec,sec]}],sec),door:st.door}; };
+    const A0=[.05,1.35], M0=[-.8,2.2];
+    for(const k of ['feedBird','bubbles','blocks','bunny','trike']) S1(k,'look',k,k==='trike'?[-1.0,1.55]:M0,k==='trike'?[-.35,1.75]:A0,k==='feedBird'?40:k==='bubbles'?PAIR_DUR.bubbles:k==='blocks'?hopSeconds('blocks'):hopSeconds(k));
+    S1('dribble','dribble','look',[.05,1.75],[1.15,1.75],40); }
   return out;
 }
 /* 12-18 10:43 家長：長凳點心、一起看書放進長椅組（不限市政廳）。有長椅（vipBench）的地方：坐長椅、長凳點心都是長椅組（特殊，開始了就整組做完才走）。

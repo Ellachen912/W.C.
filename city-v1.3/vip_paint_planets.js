@@ -2,6 +2,7 @@
    程式和原本動作庫 草地音樂會（meadow/actions.js）的「畫八大行星」一樣，只把建立物件的小工具換成遊戲用的。
    動作本身（市長走、畫、退後欣賞、Avery 拍手）在 vip_pair.js 的 paintPlanets。 */
 import * as THREE from 'three';
+import { planetsWater, planetInk, WP } from './paint_styles.js?v=m1224x';
 const {sin,cos,PI}=Math, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 function mat(c){ if(!mats.has(c)) mats.set(c,new THREE.MeshStandardMaterial({color:c})); return mats.get(c); }
@@ -27,36 +28,24 @@ box(stand,wood,0,.347,0,.38,.283,.026)
 const surface=box(stand,0xffffff,0,.347,.016,.354,.26,.009)
 box(stand,0xe59e51,0,.208,.018,.4,.022,.05)
 box(stand,gold,0,.482,.026,.066,.025,.012)
-let sky=canvas(900,660),skyMap=printOn(surface,sky),lastQ=-1
-const planets=PLANETS
-function paint(q){
- if(lastQ===q)return;lastQ=q
- const c=sky
- function disk(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
- let bg=c.createLinearGradient(0,0,350,660);bg.addColorStop(0,'#0b1436');bg.addColorStop(.6,'#213871');bg.addColorStop(1,'#552d67')
- c.fillStyle=bg;c.fillRect(0,0,900,660)
- for(let i=1;i<270;i++)disk((i*419.3)%900,(i*i*29.736)%660,i%8?.92:2.4,'#f3edff')
- let sun=c.createRadialGradient(-43,525,38,-43,525,230)
- ;['#fffbc4','#ffad2b','#f97424','#ff67353b','#ff763000'].forEach((v,i)=>sun.addColorStop([0,.48,.5,.67,1][i],v));disk(-43,525,230,sun)
- for(let [x,y] of planets){c.beginPath();c.ellipse(-43,525,Math.hypot(x+43,(525-y)*1.83),Math.hypot((x+43)/1.83,525-y),0,0,2*PI);c.strokeStyle='#9dbde863';c.lineWidth=2;c.stroke()}
- planets.forEach(([x,y,r,color],i)=>{
- if(i>=q)return
- c.save();c.translate(x,y);c.rotate(i===5?-.41:.16)
- c.beginPath();c.arc(0,0,r*(i===5?1.92:1.04)*ease(0,.88,q-i),0,2*PI);c.clip()
- function rings(a,b){for(let j=0;j<3;j++){c.beginPath();c.ellipse(0,0,r*(1.29+j*.23),r*(.31+j*.065),0,a,b);c.strokeStyle=['#e9b578','#ffeab9','#ddb49d'][j];c.lineWidth=[5,10,3][j];c.stroke()}}
- if(i===5)rings(PI,2*PI)
- disk(0,0,r,color);c.save();c.clip()
- if(i===4||i===5||i===1)for(let n=-7;n<8;n++){c.fillStyle=['#fff3d185','#b7563590','#fae1bd70','#9d46244a'][(n+8)%4];c.fillRect(-r,n*r/7,2*r,r*(n%2?.13:.07))}
- if(i===4){c.fillStyle='#b4563e';c.beginPath();c.ellipse(-23,23,19,9,0,0,PI*2);c.fill()}
- if(i===2){for(let j=0;j<10;j++)disk(sin(j*.74)*16,cos(j*1.2)*19,6+j%4,'#83cc83');disk(0,-28,9,'white')}
- if(i===0||i===3)for(let j=0;j<7;j++)disk(.72*r*sin(j*9),.65*r*cos(j*7),.19*r,'#5a253c55')
- let grad=c.createRadialGradient(-r*.57,r*.35,0,-r*.48,r*.3,1.55*r);grad.addColorStop(0,'#ffffff66');grad.addColorStop(.43,'#ffffff00');grad.addColorStop(1,'#02072bd9');disk(0,0,r,grad)
- c.restore();if(i===5)rings(0,PI);c.restore()
- });skyMap.needsUpdate=true
-}
-cyl(brush,0x245c68,0,.013,0,.007,.108);oval(brush,0x245c68,0,-.04,0,.007)
-cyl(brush,0xd99739,0,.07,0,.009,.03);cyl(brush,cream,0,.078,0,.0095,.004)
-oval(brush,0x84432a,0,.098,0,.011,.021,.008);oval(brush,0xffc563,0,.112,0,.006,.009,.005)
+/* 12-23 家長：水彩（B2 深藍夜空），八顆大小協調、木星不特別大；顏色先點一下再慢慢暈開。畫法在 paint_styles.js */
+const sky=canvas(900,660), skyMap=printOn(surface,sky), planets=WP; let bg=null, full=null, key='';
+/* q：畫到第幾顆（小數＝正在暈開）；gone：{第幾顆:0～1} 從畫裡跳出去多少（只剩淡淡水痕）；glow：八顆一起亮一下 */
+function paint(q,gone={},glow=0){ if(!bg){ bg=planetsWater('night',canvas(900,660),0).canvas; full=planetsWater('night',canvas(900,660),8).canvas; }
+ const k=Math.round(q*60)+JSON.stringify(gone,(_,v)=>typeof v==='number'?Math.round(v*20):v)+Math.round(glow*20); if(k===key) return; key=k;
+ sky.globalAlpha=1; sky.drawImage(bg,0,0);
+ planets.forEach(([x,y,r],i)=>{ const u=Math.max(0,Math.min(1,q-i)); if(u<=0) return; const a=Math.min(1,u*1.6)*(1-.84*(gone[i]||0)), R=i===5?r*(u<.72?1.12*ease(0,.60,u)+.06:1.12+.95*ease(.72,1,u)):r*(.12+1.30*ease(0,.92,u));
+  sky.save(); sky.beginPath(); for(let n=0;n<=30;n++){ const t=n/30*2*PI, w=1+.10*(1-u)*(sin(3*t+i)+.6*sin(5*t+2*i)); sky.lineTo(x+R*w*cos(t),y+R*w*sin(t)); } sky.closePath(); sky.clip(); sky.globalAlpha=a; sky.drawImage(full,0,0); sky.restore();
+  if(glow>0){ const g=sky.createRadialGradient(x,y,r*.4,x,y,r*1.9); g.addColorStop(0,'rgba(255,248,214,.55)'); g.addColorStop(1,'rgba(255,248,214,0)'); sky.globalAlpha=glow; sky.fillStyle=g; sky.beginPath(); sky.arc(x,y,r*1.9,0,2*PI); sky.fill(); sky.globalAlpha=1; } });
+ skyMap.needsUpdate=true; }
+cyl(brush,0x2f6f73,0,.016,0,.0056,.092); cyl(brush,0xd9dde2,0,.071,0,.0070,.018); oval(brush,0x6b4a35,0,.090,0,.0078,.014); const tip=oval(brush,0x9c8f98,0,.103,0,.0050,.011); tip.material=tip.material.clone(); brush.tip=tip;
+/* 跳出畫布的小行星：圓球貼上水彩的顏色 */
+const balls=planets.map(([, ,],i)=>{ const g=group(art), c=canvas(256,128), [a,b]=planetInk[i]; c.fillStyle=a; c.fillRect(0,0,256,128);
+ const blot=(x,y,rx,ry,f,al)=>{ for(const d of [-256,0,256]) for(let n=0;n<5;n++){ c.globalAlpha=al/3; c.fillStyle=f; c.beginPath(); c.ellipse(x+d,y,rx*(1.1-n*.12),ry*(1.1-n*.12),0,0,2*PI); c.fill(); } c.globalAlpha=1; };
+ if([1,4,5].includes(i)) for(const [y,h] of [[22,9],[46,13],[74,10],[98,9]]){ c.globalAlpha=.5; c.fillStyle=b; c.beginPath(); c.moveTo(0,y); for(let x=0;x<=256;x+=8) c.lineTo(x,y+2.5*sin(x*PI/64+y)); for(let x=256;x>=0;x-=8) c.lineTo(x,y+h+2.5*sin(x*PI/64+y+1)); c.fill(); c.globalAlpha=1; } else for(let n=0;n<9;n++) blot((n*97)%256,24+(n*53)%84,18+(n*7)%14,10+(n*5)%8,b,.42);
+ for(let n=0;n<6;n++) blot((n*83+30)%256,20+(n*41)%80,16,9,'#ffffff',.16); if(i===4) blot(72,86,17,9,'#bb5638',.9);
+ const m=mesh(g,0xffffff,new THREE.SphereGeometry(1,32,20),0,0,0), map=new THREE.CanvasTexture(c.canvas); map.colorSpace=THREE.SRGBColorSpace; m.material=new THREE.MeshStandardMaterial({map,roughness:.6,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.32});
+ if(i===5) for(const [r1,r2,f] of [[1.32,1.60,'#f0d38c'],[1.66,1.88,'#d9a860']]){ const q=mesh(g,0xffffff,new THREE.RingGeometry(r1,r2,48),0,0,0); q.material=new THREE.MeshStandardMaterial({color:f,side:THREE.DoubleSide,roughness:.7,emissive:f,emissiveIntensity:.25}); q.rotation.x=PI/2; } g.ball=m; g.visible=false; return g; });
 art.traverse(o=>{ o.userData.noMerge=1; o.userData.keep=1; });
-return {art,stand,brush,paint,planets,labels:PLANET_LABELS,reset(){ lastQ=-1; }};
+return {art,stand,brush,surface,balls,paint,planets,labels:PLANET_LABELS,reset(){ key=''; balls.forEach(b=>b.visible=false); }};
 }

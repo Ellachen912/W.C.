@@ -18,3 +18,10 @@
 | `node page.mjs` | 開 `links.html`、`symbols.html` 看有沒有錯誤 |
 
 動作代號、等級、節慶看 `city-v1.3/review-list.js`。照片只給自己檢查，不要放進對話給家長。
+
+
+換底模、改共用程式以後：
+- `OLD=舊版資料夾/ python3 cmpall.py`：全部動作新舊比對，只列有問題的（結果存 `/tmp/cmp`，重跑要先刪 `*_new.*`）。
+- `node c90.mjs 動作 等級 節慶 share.js`：頭和身體自動分配後，手、腳有沒有跑掉。
+- `PRE='globalThis.JT=[開始,結束];' node c90.mjs … turn.js`（頭轉多少）、`touch.js`（兩人手掌多近）、`jump.js`（手一格跳多遠）。
+- `PRE='globalThis.__noShare=1;'`：關掉自動分配來比較。

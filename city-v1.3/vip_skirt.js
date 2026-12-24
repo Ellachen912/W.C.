@@ -31,9 +31,11 @@ export function createSkirt(dress){
   let lastT=-9; const last=new Float32Array(rest);
   const caps=[]; const cap=(a,b,r)=>caps.push([a.x,a.y,a.z,b.x-a.x,b.y-a.y,b.z-a.z,1/Math.max(1e-9,a.distanceToSquared(b)),r]);
   let gx=0,gy=-1,gz=0,floor=-9;   // 身體座標裡的「往下」和地面
-  const q=[0,0,0]; let posts=[];
+  const q=[0,0,0]; let posts=[], bars=[];
   function push(){ for(const c of caps){ const x=q[0]-c[0],y=q[1]-c[1],z=q[2]-c[2],u=clamp((x*c[3]+y*c[4]+z*c[5])*c[6],0,1); const dx=x-c[3]*u,dy=y-c[4]*u,dz=z-c[5]*u,d=Math.hypot(dx,dy,dz); if(d<c[7]&&d>1e-6){ const k=c[7]/d-1; q[0]+=dx*k; q[1]+=dy*k; q[2]+=dz*k; } }
     for(const o of posts){ const x=q[0]-o[0],y=q[1]-o[1],z=q[2]-o[2],h=-(x*gx+y*gy+z*gz); if(h>o[4]||h<-o[4]) continue; const dx=x+gx*h,dy=y+gy*h,dz=z+gz*h,d=Math.hypot(dx,dy,dz); if(d<o[3]&&d>1e-6){ const k=o[3]/d-1; q[0]+=dx*k; q[1]+=dy*k; q[2]+=dz*k; } }
+    /* 12-24 三輪車的桿子在裙子前面：布被桿子擋住，中間往後凹，不會穿過去 */
+    for(const o of bars){ const x=q[0]-o.a.x,y=q[1]-o.a.y,z=q[2]-o.a.z, s=x*o.d.x+y*o.d.y+z*o.d.z; if(s<-.05||s>o.L+.02) continue; const l=Math.abs(x*o.l.x+y*o.l.y+z*o.l.z); if(l>.085) continue; const f=x*o.f.x+y*o.f.y+z*o.f.z, lim=-o.r+Math.max(0,l-o.r)*1.25, k=o.w*(1-sm(.055,.085,l)); if(f>lim){ const m=(lim-f)*k; q[0]+=o.f.x*m; q[1]+=o.f.y*m; q[2]+=o.f.z*m; } }
     const f=q[0]*gx+q[1]*gy+q[2]*gz-floor; if(f>0){ q[0]-=gx*f; q[1]-=gy*f; q[2]-=gz*f; } }
 
   /* 坐著時前面的裙襬：搭在兩腿上、停在襪子前面，兩腿中間微微下凹，外側順著腿垂到地上。
@@ -62,8 +64,9 @@ export function createSkirt(dress){
       for(let r=top+1;r<=H;r++){ const b=(r*nc+c)*3,g=b-nc*3,m=seg[r*nc+c]*1.05,l=Math.hypot(P[b]-P[g],P[b+1]-P[g+1],P[b+2]-P[g+2]); if(l<=m) continue; for(let j=0;j<3;j++) q[j]=P[g+j]+(P[b+j]-P[g+j])*m/l; push(); P[b]=q[0]; P[b+1]=q[1]; P[b+2]=q[2]; } } }   // 不准比原本的裙長長
 
   /* sit：0 站、1 坐在地上。body 已經擺好、腿的關節也擺好之後再呼叫。ground＝坐的地方的高度（例如野餐墊） */
-  function drape({body,legs,knees,sit=0,t=0,things=[],ground=0}){
-    if(dress.geometry!==geo) dress.geometry=geo;
+  function drape({body,legs,knees,sit=0,t=0,things=[],ground=0,rods=[]}){
+    bars=rods.map(({a,b,r,w=1})=>{ const d=b.clone().sub(a), L=d.length(); d.normalize(); const f=new THREE.Vector3(0,0,1); f.addScaledVector(d,-f.dot(d)).normalize(); return {a,d,L,f,l:d.clone().cross(f),r,w}; });   // 身體座標
+    if(dress.geometry!==geo) dress.geometry=geo; dress.userData.skirtNow={P,top,nc,geo};   // skirtNow：vip_share.js 用
     dress.morphTargetInfluences[0]=0; dress.scale.z=1;
     const inv=body.quaternion.clone().invert(), g=new THREE.Vector3(0,-1,0).applyQuaternion(inv); gx=g.x; gy=g.y; gz=g.z;
     floor=body.position.y-ground-.004;   // 世界高度＝body.y －（點・往下）

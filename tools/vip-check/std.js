@@ -2,7 +2,7 @@
    從兩人都到位開始，每 1/30 秒量一次，做完再多看 2 秒（檢查接回走路有沒有跳）。回傳 JSON。 */
 const T=__T,life=__life(),RV=__review,C=__wc;RV.life=(l,dt,t,...r)=>{globalThis.__R=r;return 0};RV.frame=()=>{};await new Promise(r=>setTimeout(r,900));
 const V=()=>new T.Vector3(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),D=57.2958,PP=__xshow().PP;
-const J=[],near=[],face={m:[],a:[]},turn={m:[],a:[]},pit={m:[],a:[]},roll={m:[],a:[]},spd={m:[],a:[]},slide=[],sym={m:{},a:{}},P0={},mate=[],mouth={m:0,a:0};
+const J=[],near=[],face={m:[],a:[]},turn={m:[],a:[]},pit={m:[],a:[]},roll={m:[],a:[]},neck={m:[],a:[]},spd={m:[],a:[]},slide=[],sym={m:{},a:{}},P0={},mate=[],mouth={m:0,a:0};
 let minD=9,minT=0,tt=0,seen=0,after=0,maxArm=0,nan='';
 const add=(L,t,v,gap=.5)=>{const e=L.at(-1);if(e&&t-e[1]<gap){e[1]=t;if(v>e[2])e[2]=v}else L.push([t,t,v])};
 const arm0=new Map(),jumps={};const jump=(n,t,v)=>add(jumps[n]??=[],t,v);
@@ -14,7 +14,7 @@ for(let i=0;i<9000;i++){for(const f of C.anims)f(i/30,1/30);life.setNight?.(0);l
   if(!isFinite(x.h.x+x.b.x+x.pm[0].x+x.pm[1].x))nan=k+tt.toFixed(1);
   const c=P0[k];if(c&&tt>.2){const bd=x.b.distanceTo(c.b),hd=x.h.distanceTo(c.h);if(bd>.05)jump(k+'身體',tt,bd);if(hd>.045)jump(k+'頭',tt,hd);x.pm.forEach((p,j)=>{const d=p.distanceTo(c.pm[j])-bd;if(d>.055)jump(k+'手'+j,tt,d)});
    const dy=Math.abs(wrap(x.yaw-c.yaw))*D;if(dy>18)jump(k+'轉頭',tt,dy);const db=Math.abs(wrap(x.by-c.by))*D;if(db>15)jump(k+'轉身',tt,db);}
-  if(stay){face[k].push(Math.abs(wrap(x.yaw))*D);pit[k].push(-Math.asin(f.y)*D);roll[k].push(Math.abs(Math.asin(r.y))*D);turn[k].push(x.by);spd[k].push([x.b.x,x.b.z]);
+  if(stay){face[k].push(Math.abs(wrap(x.yaw))*D);pit[k].push(-Math.asin(f.y)*D);roll[k].push(Math.abs(Math.asin(r.y))*D);turn[k].push(x.by);neck[k].push(Math.abs(wrap(x.yaw-x.by))*D);spd[k].push([x.b.x,x.b.z]);
    for(const g of o.rigs)for(const m of [g.arm,g.forearm])if(m?.visible){const e=arm0.get(m);if(e===undefined)arm0.set(m,m.scale.y);else maxArm=Math.max(maxArm,Math.abs(m.scale.y/e-1))}}
   P0[k]=x}
  if(!stay||!W.m||!W.a)continue;const d=W.m.h.distanceTo(W.a.h);if(d<minD){minD=d;minT=tt}if(d<.31)near.push([tt,d]);
@@ -28,5 +28,5 @@ const sm=A=>A.map((p,i)=>{const a=A[Math.max(0,i-6)],b=A[Math.min(A.length-1,i+6
 const turns=A=>{let c=0,ref=A[0],L=[];for(let i=15;i<A.length;i++){if(Math.abs(wrap(A[i]-A[i-15]))<.05&&Math.abs(wrap(A[i]-ref))*D>45){c++;L.push(+(i/30).toFixed(1));ref=A[i]}}return L};
 const all=k=>Object.values(sym[k]).flat().map(x=>x[0]).sort((a,b)=>a-b);const pct=(A,f)=>A.length?Math.round(A.filter(f).length/A.length*100):0;
 const R={sec:+(tt-after/30).toFixed(1),nan,jumps,minHead:[+minD.toFixed(3),+minT.toFixed(1)],nearSec:+(near.length/30).toFixed(1),arm:+maxArm.toFixed(3),lookEach:pct(mate,v=>v<55)};
-for(const k of ['m','a'])R[k]={hide:runs(face[k],v=>v>105,.8),hidePct:pct(face[k],v=>v>105),down:runs(pit[k],v=>v>25,.3),downLong:runs(pit[k],v=>v>15,6),roll:runs(roll[k],v=>v>14,.3),fast:runs(sm(spd[k]),v=>v>.25,.4),turns:turns(turn[k]),sym:all(k).map(x=>+x.toFixed(1))};
+for(const k of ['m','a'])R[k]={hide:runs(face[k],v=>v>105,.8),hidePct:pct(face[k],v=>v>105),down:runs(pit[k],v=>v>25,.3),downLong:runs(pit[k],v=>v>15,6),roll:runs(roll[k],v=>v>14,.3),fast:runs(sm(spd[k]),v=>v>.25,.4),turns:turns(turn[k]),neck:runs(neck[k],v=>v>35,1),neckTop:[30,35,40,50].map(q=>+(neck[k].filter(v=>v>q).length/30).toFixed(1)).concat(Math.round(neck[k].reduce((a,b)=>Math.max(a,b),0))),sym:all(k).map(x=>+x.toFixed(1))};
 return JSON.stringify(R);

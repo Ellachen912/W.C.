@@ -3,9 +3,9 @@
    路線只在她的前面和左手邊，不往右（市長常站在右邊）。腳真的踩在踏板上，踏板跟著前輪轉（輪子轉多少＝走多遠）。 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createSkirt } from './vip_skirt.js?v=xm1223';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=xm1223';
-import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=xm1223';
+import { createSkirt } from './vip_skirt.js?v=m1224x';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';
+import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI;
 /* 車子尺寸（人的比例）：前輪、後輪半徑，前輪中心在座位前面多遠 */
@@ -16,16 +16,18 @@ function track(pts){ const c=new THREE.CatmullRomCurve3(pts.map(([x,z])=>V(x,0,z
   for(let i=0;i<=n;i++){ const u=a+(b-a)*i/n, q=c.getPoint(u), d=c.getTangent(u); if(prev) l+=q.distanceTo(prev); prev=q; yaw+=wrapA(Math.atan2(d.x,d.z)-yaw); out.push([l,q.x,q.z,yaw]); } return out; }
 const BR=.54, circle=Array.from({length:11},(_,i)=>{ const a=(i+1)/12*2*PI; return [BR-BR*cos(a),BR*sin(a)]; });
 const T1=track([[0,-.2],[0,0],...circle,[0,0],[.03,.26],[.17,.53],[.44,.66],[.72,.54],[.79,.27],[.60,.02],[.32,-.20],[.17,-.46],[.32,-.72],[.62,-.72],[.79,-.46],[.66,-.16],[.42,.08],[.24,.32],[.17,.58],[.17,.76],[.17,.96]]);
-const T2=track([[.17,.56],[.17,.76],[.27,.98],[.52,1.04],[.74,.88],[.82,.56],[.76,.18],[.56,-.16],[.30,-.36],[.08,-.24],[0,0],[0,.2]]);
+const T2=track([[.17,.56],[.17,.76],[.172,.91],[.29,1.07],[.52,1.07],[.74,.88],[.82,.56],[.76,.18],[.64,-.22],[.48,-.50],[.25,-.58],[.06,-.43],[0,-.2],[0,0],[0,.2]]);
 const L1=T1.at(-1)[0], L2=T2.at(-1)[0], GO1=5.1, ST1=23.2, GO2=29.4, ST2=35.9, YA=T1.at(-1)[3];
 const FLOWER=V(.17+.0,0,.76+.405);
 const along=(t,a,b,ra,rb)=>{ const D=b-a, v=1/(D-ra/2-rb/2), u=t-a; if(u<=0) return 0; if(u>=D) return 1; if(u<ra) return v*u*u/(2*ra); if(u<D-rb) return v*(u-ra/2); const w=D-u; return 1-v*w*w/(2*rb); };
 const at=(T,s)=>{ let a=0,b=T.length-1; while(b-a>1){ const m=(a+b)>>1; T[m][0]<=s?a=m:b=m; } const p=T[a],q=T[b],u=clamp((s-p[0])/max(1e-9,q[0]-p[0]),0,1); return {x:lerp(p[1],q[1],u),z:lerp(p[2],q[2],u),yaw:lerp(p[3],q[3],u)}; };
 function where(t){ if(t<GO2){ const s=L1*along(t,GO1,ST1,1.1,1.4); return {...at(T1,s),s,k:(at(T1,min(L1,s+.05)).yaw-at(T1,max(0,s-.05)).yaw)/.1}; }
   const s=L2*along(t,GO2,ST2,.9,1.2), p=at(T2,s); return {x:p.x,z:p.z,yaw:p.yaw+YA,s:L1+s,k:(at(T2,min(L2,s+.05)).yaw-at(T2,max(0,s-.05)).yaw)/.1}; }
-const FACES=[[0,'normal'],[.8,'smile'],[3.6,'singOpen'],[4.6,'smile'],[6.4,'normal'],[7.6,'smile'],[10.4,'laugh'],[12.0,'smile'],[13.6,'singOpen'],[14.8,'smile'],[17.0,'laugh'],[18.8,'smile'],[20.8,'singOpen'],[22.2,'smile'],[26.2,'normal'],[27.1,'singOpen'],[27.9,'laugh'],[28.5,'smile'],[31.0,'singOpen'],[32.2,'smile'],[36.2,'laugh'],[37.8,'smile'],[39.5,'normal']];
-const FX=fxTables.trike=[[10.5,'flower',null,3],[17.1,'laugh'],[24.2,'flower',null,3],[27.9,'laugh'],[36.4,'star']];
-export const trikeFace=t=>faceAt(FACES,t), trikeFx=(out,t)=>playFx(out,FX,t);
+const FACES=[[0,'normal'],[.8,'smile'],[3.6,'singOpen'],[4.6,'smile'],[6.4,'normal'],[7.6,'smile'],[10.4,'laugh'],[12.0,'smile'],[13.6,'singOpen'],[14.8,'smile'],[17.0,'laugh'],[18.8,'smile'],[20.8,'singOpen'],[22.2,'smile'],[26.2,'normal'],[27.1,'singOpen'],[27.9,'laugh'],[28.5,'smile'],[31.0,'singOpen'],[32.2,'smile'],[38.2,'normal']];
+const FX=fxTables.trike=[[10.5,'flower',null,3],[17.1,'laugh'],[24.0,'exclaim',[]],[27.9,'laugh'],[36.4,'joystar',[0,1]]];
+/* 停好以後多坐 2.8 秒，兩手舉高、超開心（12-23 家長同意），再下車 */
+const HOLD=36.3, trikeT=T=>T<HOLD?T:T<HOLD+2.8?HOLD:T-2.8;
+export const trikeFace=t=>t>HOLD&&t<HOLD+2.7?'laugh':faceAt(FACES,trikeT(t)), trikeFx=(out,t)=>playFx(out,FX,t);
 
 function makeTrike(){
   const g=new THREE.Group(), M=(c,r=.45,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...o}), red=M('#ef6f7f',.35), cream=M('#fff4df',.6), tyre=M('#4a4450',.85), steel=M('#d6dbe2',.3,{metalness:.35}), yel=M('#ffd36b',.4), lav=M('#b79ae6',.6);
@@ -48,23 +50,23 @@ function makeTrike(){
   const pedals=[1,-1].map(s=>{ rod(front,V(s*.038,0,0),V(s*.038,s*CRANK,0),.0055,steel); const p=new THREE.Group(); p.position.set(s*PX,s*CRANK,0); front.add(p); put(p,new RoundedBoxGeometry(.046,.012,.034,3,.004),yel); return p; });
   keep(g); return {g,fork,front,back,pedals,bell}; }
 /* 12-22 家長：忽然長出一朵小花很奇怪 → 改成蝴蝶飛過來，Avery 停下來和牠玩 */
-export function makeButterfly(){ const g=new THREE.Group(), M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,side:THREE.DoubleSide,...o}), body=M('#5a4636'), A=M('#ffb347',{emissive:'#ff9a2e',emissiveIntensity:.18}), B=M('#fff1cf'), C=M('#f47a6b'), s=new THREE.SphereGeometry(1,16,12);
+export function makeButterfly(c1='#ffb347',e1='#ff9a2e',c2='#fff1cf',c3='#f47a6b'){ const g=new THREE.Group(), M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,side:THREE.DoubleSide,...o}), body=M('#5a4636'), A=M(c1,{emissive:e1,emissiveIntensity:.28}), B=M(c2), C=M(c3), s=new THREE.SphereGeometry(1,16,12);
   const put=(p,m,x,y,z,a,b,c,r=0)=>{ const o=new THREE.Mesh(s,m); o.position.set(x,y,z); o.scale.set(a,b,c); o.rotation.y=r; p.add(o); return o; };
   put(g,body,0,0,0,.0055,.0055,.024); put(g,body,0,.003,.026,.0075,.0075,.0075); for(const k of [1,-1]){ const an=new THREE.Mesh(new THREE.CylinderGeometry(.0009,.0009,.024,6),body); an.position.set(k*.006,.014,.036); an.rotation.set(.7,0,-k*.35); g.add(an); }
   g.w=[1,-1].map(k=>{ const w=new THREE.Group(); g.add(w); put(w,A,k*.030,0,.012,.030,.0014,.022,k*-.5); put(w,A,k*.024,0,-.016,.022,.0014,.017,k*.4); put(w,B,k*.036,.0010,.015,.012,.0014,.009,k*-.5); put(w,C,k*.027,.0010,-.018,.009,.0014,.007); return w; }); keep(g); return g; }
 
 export function installTrike(ctx){
-  const {out,body,head,legs,knees,rigs,dress,poseHand,inner}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, K=null, F=null, skirt=null;
-  function build(){ root=new THREE.Group(); root.scale.setScalar(SC); out.obj.add(root); K=makeTrike(); F=makeButterfly(); root.add(K.g,F); F.rotation.order='YXZ'; K.g.rotation.order='YXZ'; if(dress) skirt=createSkirt(dress); root.userData.noMerge=1; }
+  const {out,body,head,legs,knees,rigs,dress,poseHand,inner,hopS}=ctx, rest=legs.map(l=>l.position.clone()); let root=null, K=null, F=null, F2=null, skirt=null;
+  function build(){ root=new THREE.Group(); root.scale.setScalar(SC); out.obj.add(root); K=makeTrike(); F=makeButterfly('#3f8cff','#2a6cf0','#d8efff','#8b5cf0'); F2=makeButterfly('#ff5fa8','#f0408e','#ffe3f1','#9a4fe0'); root.add(K.g,F,F2); F.rotation.order=F2.rotation.order='YXZ';   /* 12-24 家長：兩隻，不要黃色 */ K.g.rotation.order='YXZ'; if(dress) skirt=createSkirt(dress); root.userData.noMerge=1; }
   const ON=[2.05,2.80], OFF=[36.75,37.50];
-  function pose(t){
+  function pose(T){ const t=trikeT(T);
     if(!root) build(); const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), u01=(a,b)=>clamp((t-a)/(b-a),0,1);
     const P=where(t), ride=t<GO2?W(GO1,GO1+1.1,ST1-1.4,ST1):W(GO2,GO2+.9,ST2-1.2,ST2);
     const steer=clamp(P.k*.24,-.62,.62)*ease(0,.4,ride+.25);
     /* 車 */
-    const pop=E(.45,.80)*(1+.10*sin(PI*E(.45,.95)))*(1-E(38.55,39.05)); root.visible=pop>.002||F.scale.x>.01; K.g.visible=pop>.002; K.g.scale.setScalar(max(.001,pop));
+    const pop=hopS.pop; root.visible=pop>.002||F.scale.x>.01; K.g.visible=pop>.002; K.g.scale.setScalar(max(.001,pop));
     const land=sin(PI*u01(2.80,3.05))*.006+sin(PI*u01(36.6,36.75))*.004;
-    K.g.position.set(P.x+X0,.13*sin(PI*u01(.45,.98))+.12*sin(PI*u01(38.45,39.05)),P.z);   /* 出來、收起來都跳一下 */ K.g.rotation.set(0,P.yaw,-.030*clamp(P.k,-2,2)*ride); K.fork.rotation.y=steer;
+    K.g.position.set(P.x+X0,0,P.z);   /* 12-23 跳的是人，不是車子 */ K.g.rotation.set(0,P.yaw,-.030*clamp(P.k,-2,2)*ride); K.fork.rotation.y=steer;
     const turn=P.s/RF; K.front.rotation.x=turn; K.back.forEach(w=>w.rotation.x=P.s/RB); K.pedals.forEach(p=>p.rotation.x=-turn);
     /* 上車、下車：小小跳一下 */
     const j1=u01(...ON), j2=u01(...OFF), on=ease(0,1,j1)-ease(0,1,j2), air=sin(PI*j1)*(j1<1?1:0)+sin(PI*j2)*(j2>0&&j2<1?1:0);
@@ -82,7 +84,7 @@ export function installTrike(ctx){
       const f=gnd.clone().lerp(p,on); f.y+=.095*air+.03*sin(PI*on); f.x+=g*.045*sin(PI*on); legTo({body,legs,knees,ankles:ctx.ankles},i,f,{fwd:V(g*(.10+.25*on),.55*on,1),pitch:.10*sin(ph+(i?PI:0))*ride+.25*air,yaw:g*.12+steer*.5*on,rest}); });
     /* 手：握把手；按鈴 */
     const grip=s=>local(toMe(K.fork.localToWorld(V(s*.110,.350,.036)))), bellAt=()=>local(toMe(K.bell.getWorldPosition(V()).add(V(0,.022*SC,0)))), ring=W(3.45,3.7,4.5,4.8)+W(28.45,28.7,29.05,29.3)+W(13.5,13.75,14.4,14.7), tap=.012*max(0,sin(t*17));
-    const hands=W(2.55,2.95,36.5,36.85), out1=W(.75,1.05,1.35,1.7);
+    const hands=W(2.55,2.95,36.5,36.85), out1=W(.95,1.25,1.5,1.85);
     rigs.forEach((r,i)=>{ const s=i?-1:1; if(!i&&out1>0) poseHand(r,V(.255,.440,.110),out1,true);   // 指一下車子
       if(air>0&&hands<.5) poseHand(r,V(s*.270,.430,.080),air,true);
       if(hands>.001){ const q=grip(s); if(i) q.lerp(bellAt().add(V(0,.016+tap,0)),ring); out.easeHand(r,q,hands,V(s*.9,-.6,-.35)); } });
@@ -90,12 +92,17 @@ export function installTrike(ctx){
     /* 頭：看車、看前面、看彎道裡面；聞花 */
     const h=head.rotation, look=W(.6,1.0,1.9,2.4), hap=W(10.4,10.8,11.6,12.0)+W(17.0,17.4,18.4,18.8);
     h.set(-lean*.55+.13*look+.10*on*(1-ride)*(1-smell)-.10*hap-.12*smell*sniff+.10*smell,.60*look+.30*clamp(P.k,-2,2)*ride*.55-.25*steer*on,-.4*roll+.06*hap*sin(t*7)); h.z+=.10*W(27.2,27.6,28.2,28.6);
-    skirt?.drape({body,legs,knees,sit:0,t});
-    /* 蝴蝶：騎八字形時從遠處飛來 → 她停下來，蝴蝶繞著她飛一圈 → 停在把手上 → 她笑，蝴蝶飛起來跟著她騎一小段再飛走 */
-    { const vis=t>18.6&&t<35.4; F.visible=vis; if(vis){ const me=V(P.x+X0,0,P.z), fy=P.yaw, rot=v=>v.applyAxisAngle(V(0,1,0),fy).add(me), bar=root.worldToLocal(K.fork.localToWorld(V(.0,.352,.066)));
-      const q=(tt)=>{ const a=(tt-23.4)*2.05, ring=rot(V(.27*sin(a+.6),.60+.05*sin(tt*3.1),.16+.25*cos(a+.6))), far=V(1.35,.95,1.75), ahead=rot(V(.20+.05*sin(tt*2.3),.66+.045*sin(tt*4.1),.34)); let p=far.clone().lerp(ahead,ease(18.6,21.6,tt)); p.lerp(ring,ease(22.8,23.9,tt)); p.lerp(bar,ease(26.1,27.0,tt)*(1-ease(28.7,29.3,tt))); p.lerp(ahead,ease(28.7,29.6,tt)); p.lerp(V(-.4,1.15,2.0),ease(32.6,35.4,tt)); return p; };
-      const p=q(t), d=q(t+.05).sub(p), rest=W(26.8,27.1,28.6,28.8); p.y+=.012*sin(t*9)*(1-rest); F.position.copy(p); const yw=Math.atan2(d.x,d.z); F.rotation.set(-.25*(1-rest)-.1,Math.abs(d.x)+Math.abs(d.z)>1e-4&&rest<.5?yw:fy+PI,0); const fl=rest>.5?.75+.45*sin(t*3.2):.25+1.0*sin(t*30); F.w.forEach((w,i)=>w.rotation.z=(i?-1:1)*fl); F.scale.setScalar(1.35*ease(18.6,19.1,t)*(1-ease(34.9,35.4,t))+1e-3); F.at=p;
-      const lk=W(20.6,21.4,32.0,32.8)*(t<23||t>29.6?.45:1); if(lk>0&&p){ const v=p.clone().sub(me).applyAxisAngle(V(0,1,0),-fy), yaw2=clamp(Math.atan2(v.x,v.z),-.75,.75), pit=clamp(-Math.atan2(v.y-.68,Math.hypot(v.x,v.z)),-.35,.30); h.x=lerp(h.x,pit-lean*.8,lk); h.y=lerp(h.y,yaw2,lk); } } }
+    skirt?.drape({body,legs,knees,sit:0,t,rods:on>.01?[{a:local(toMe(K.fork.localToWorld(V(0,.170,-.026)))),b:local(toMe(K.fork.localToWorld(V(0,.236,.004)))),r:.018,w:ease(.5,.95,on)},{a:local(toMe(K.fork.localToWorld(V(0,.232,.002)))),b:local(toMe(K.fork.localToWorld(V(0,.322,.062)))),r:.018,w:ease(.5,.95,on)}]:[]});
+    /* 12-24 兩隻蝴蝶：騎八字形時從遠處飛來 → 她停下來，兩隻在她前面互相繞圈（不繞到背後，頭才不會忽然甩過去）→ 藍的停在把手上、粉紅的在旁邊飛 → 一起飛起來跟著她騎一小段再飛走 */
+    { const vis=t>18.6&&t<35.4; F.visible=F2.visible=vis; if(vis){ const me=V(P.x+X0,0,P.z), fy=P.yaw, rot=v=>v.applyAxisAngle(V(0,1,0),fy).add(me), bar=root.worldToLocal(K.fork.localToWorld(V(.0,.352,.066)));
+      const q=(tt,n)=>{ const a=(tt-23.4)*2.05+n*PI, sd=n?-1:1, ring=rot(V(.27*sin(a),.545+.06*cos(a)+.015*sin(tt*3.1),.40+.05*cos(a*.5))), far=n?V(1.55,1.05,1.45):V(1.35,.95,1.75), ahead=rot(V(sd*.29+.04*sin(tt*2.3+n),.60+.045*sin(tt*4.1+n*2),.36+.04*n)), side=rot(V(-.27+.035*sin(tt*2.1),.56+.03*sin(tt*3.3),.34));
+        let p=far.clone().lerp(ahead,ease(18.6,21.6,tt)); p.lerp(ring,ease(22.8,23.9,tt)); p.lerp(n?side:bar,ease(26.1,27.0,tt)*(1-ease(28.7,29.3,tt))); p.lerp(ahead,ease(28.7,29.6,tt)); p.lerp(n?V(-.1,1.25,2.1):V(-.4,1.15,2.0),ease(32.6,35.4,tt)); return p; };
+      [F,F2].forEach((B,n)=>{ const p=q(t,n), d=q(t+.05,n).sub(p), rest=n?0:W(26.8,27.1,28.6,28.8); p.y+=.012*sin(t*9+n*2)*(1-rest);
+        /* 臉朝著飛的方向，轉彎慢慢轉 */
+        const mv=Math.hypot(d.x,d.z), want=rest>.5||mv<.002?fy+PI:Math.atan2(d.x,d.z), dt=t-(B.t0??-9), k=dt>0&&dt<.1?1-Math.exp(-dt*7):dt===0?0:1; B.yw=(B.yw??want)+wrapA(want-(B.yw??want))*k; B.t0=t;
+        B.position.copy(p); B.rotation.set(-.25*(1-rest)-.1,B.yw,0); const fl=lerp(.25+.95*sin(t*22+n*1.7),.75+.45*sin(t*3.2),rest); B.w.forEach((w,i)=>w.rotation.z=(i?-1:1)*fl); B.scale.setScalar(1.35*ease(18.6,19.1,t)*(1-ease(34.9,35.4,t))+1e-3); B.at=p; });
+      /* 頭看兩隻中間，停在把手上時看藍的 */
+      const p=F.at.clone().lerp(F2.at,.5*(1-W(26.3,27.0,28.7,29.3))), lk=W(20.6,21.4,32.0,32.8)*(.45+.55*W(22.4,23.4,29.0,30.2)); if(lk>0){ const v=p.sub(me).applyAxisAngle(V(0,1,0),-fy), yaw2=clamp(Math.atan2(v.x,max(.05,v.z)),-.75,.75), pit=clamp(-Math.atan2(v.y-.68,Math.hypot(v.x,v.z)),-.35,.30); h.x=lerp(h.x,pit-lean*.8,lk); h.y=lerp(h.y,yaw2,lk); } } }
   }
   function end(){ if(!root) return; root.visible=false; skirt?.restore(); inner.position.set(0,0,0); inner.rotation.set(0,0,0); body.rotation.set(0,0,0); body.position.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(rest[i]); l.rotation.set(0,0,0); }); }
   return {pose,end,debug:{get skirt(){return skirt},where,get K(){return K},get F(){return F},L1,L2,SC}}; }
