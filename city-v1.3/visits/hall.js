@@ -2,6 +2,7 @@
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
 import { xmasAct } from './xmas-acts.js?v=xm1223';
+import { countdownHeadwear } from '../vip_countdown.js?v=cd2';
 import { activeFestival } from '../festival.js?v=1ef';
 
 function benchVisit(x,z,yaw,pair='hall-west-bench',doorX=-.20){
@@ -59,7 +60,13 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   const CROWD_AT=[[-.92,.74],[.92,.74],[-1.32,.70],[1.32,.70],[-.62,.96],[.62,.96],[-1.02,1.02],[1.02,1.02],[-1.72,.72],[1.72,.72],[-1.40,.98],[1.40,.98],[-.75,1.22],[.75,1.22]];
   const [tx,tz,h]=[[-1.23,2.00,1.6],[-1.38,2.04,1.9],[-1.23,2.11,2.2],[-1.36,1.75,2.55],[-1.51,1.48,3.144]][lv-1], R=[.568,.573,.493,.606,.697][lv-1];
   const xmas={ xmasTree:xmasAct('xTree',[tx,tz],{door,info:{R,h,lv},go:[[-.25,3.12]]}), xmasCarol:xmasAct('xCarol',[0,gz+.06],{door,go:[],extra:{crowd:{n:6,from:5.2,look:[0,gz+.06],claps:[[17.4,20.0],[36.6,39.8]],sway:[21,35],at:CROWD_AT.map(([a,d])=>[d*Math.sin(a),gz+.06+d*Math.cos(a)])}}}) };
-  const withCny=g=>activeFestival()==='cny'?{...g,...cny}:activeFestival()==='xmas'?{...g,...xmas}:g;
+  /* 12-24 家長：元旦動作 12/26～1/1。升市旗＝右邊現有的旗桿（Lv1、2 只有左邊一支，被聖誕樹擋住；Lv5 旗桿貼著樹籬，人站不進去、旗子會插進樹籬 → 都不做）；大合照＝正門前面中間 */
+  const pole=[null,null,[1.95,1.25,1.75,0],[1.95,1.25,1.9,-.30],null][lv-1], pz=gz+.06;
+  /* 居民（只有 1/1 的提示卡片會叫：newyear_event.js）。at 第三個數字＝哪兩個一對 */
+  const newYear={ newYearPhoto:xmasAct('xPhoto',[0,pz],{door,go:[],extra:{actionOnly:true,crowd:{n:6,from:.6,gap:.45,free:true,look:[-.1,pz+1.4],claps:[[32.6,35.0],[42.4,46.2]],raise:[29.1,32.0],at:[[-.50,-.14],[.74,-.16],[-.78,-.04],[1.00,-.06],[1.24,-.16],[-.70,-.36],[.92,-.40],[-1.04,-.12]].map(([x,z])=>[x,pz+z])}}}),
+    ...(pole?{newYearFlag:xmasAct('xFlag',[pole[0],pole[1],pole[3]],{door,info:{h:pole[2],r:pole[3],lv},go:[[pole[0]-.75,2.75]],extra:{actionOnly:true,nyPole:pole,crowd:{n:8,from:-.6,gap:.45,free:true,look:[pole[0]-.05,pole[1]+.55],claps:[[26.2,28.6],[30.4,33.6]],raise:[[28.6,30.4],[34.5,37.2]],at:[[-.66,.02],[-.88,.20],[-.92,-.12],[-1.14,.06],[-1.12,.34],[-1.38,.22],[-1.36,-.08],[-1.36,.48],[-1.58,.04],[-1.60,.34],[-.66,.36],[-1.62,.58]].map(([x,z])=>[pole[0]+x,pole[1]+z]),
+      party:{fx:[[26.3,0,'star'],[26.7,3,'laugh'],[27.2,5,'cheer'],[30.9,1,'laugh'],[31.3,4,'star'],[31.8,2,'flower']]}}}})}:{}) };
+  const withCny=g=>activeFestival()==='cny'?{...g,...cny}:activeFestival()==='xmas'?{...g,...xmas,...(countdownHeadwear()?newYear:{})}:g;
   if (!bench) return { get groups() { return withCny(groups); } };
   const { vipBench, ...outdoor } = groups;
   /* 12-18 18:20 家長：「不是還有右邊的長椅嗎？」→ 聖誕期間左邊長椅換成聖誕樹，Lv2、3 改用右邊（東邊）長椅做長椅組；Lv5 聖誕期間兩張都拿掉，沒有長椅組 */

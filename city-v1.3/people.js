@@ -4,6 +4,7 @@ import { makeHeldVisitBalloon } from './visit-balloon.js';
 import {keeperHat} from "./keeper-hat.js";
 import * as THREE from 'three';
 import { activeFestival } from './festival.js?v=1ef';
+import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:0,...o});
@@ -493,11 +494,20 @@ function addAcc(d){ const {head,body,HR,B,H}=d, A={};
   d.acc=A; }
 /* 家長 11-27：斗笠不再當一般居民的配件（農夫的工作服才戴）；職業服裝取自 GitHub residents-professions-v9（b55cd163）：太空人、船長、列車長、畫家、農夫、牧場主人、老師 */
 const CNY_TOPS=['#d99aa6','#c97a5e','#a14a4c','#6e2d38'];   // 粉紅、橘紅、暗紅、深紅
+/* 家長 12-24 10:04：12/26～1/1 居民換元旦的上衣（前後都印 2027），不戴聖誕帽；原本的職業帽、小黃帽照舊戴回來。
+   穿制服的（警察、廚師…）上衣也換成 2027，職業帽、褲子、手上的工具照舊（家長 12-24 11:33）。期間一過重新載入就恢復平常 */
+const NY27=[['#c8404a','#fff3c4','#ffc93c'],['#35508f','#ffd76a','#ffffff'],['#2f7d63','#fff3c4','#ff8fa3'],['#e9ad3a','#c2303a','#fffaf0'],['#d9668c','#fffaf0','#ffe08a'],['#7a5aa6','#ffe08a','#ffffff']], NYT=new Map(); let nyNext=Math.floor(Math.random()*6);   // 顏色輪流，不會好幾個人都一樣
+function print2027(d){ const c=d.ny27??=(nyNext=(nyNext+1)%NY27.length), {B,H}=d; d.mats.mTop.color.set(NY27[c][0]); if(!d.nyPrint){
+    if(!NYT.has(c)){ const cv=document.createElement('canvas'); cv.width=512; cv.height=256; const g=cv.getContext('2d'); g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.font='900 190px "Arial Rounded MT Bold",Huninn,"PingFang TC",Arial,sans-serif'; g.fillStyle=NY27[c][1]; g.strokeStyle=NY27[c][1]; g.lineWidth=10; g.strokeText('2027',256,118,470); g.fillText('2027',256,118,470); g.fillStyle=NY27[c][2]; for(const [x,r] of [[176,13],[256,18],[336,13]]){ g.beginPath(); for(let i=0;i<10;i++){ const q=i%2?r*.48:r, a=i*Math.PI/5-Math.PI/2; g.lineTo(x+q*Math.cos(a),229+q*Math.sin(a)); } g.fill(); } const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; NYT.set(c,new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.05,roughness:.75,polygonOffset:true,polygonOffsetFactor:-2})); }
+    /* 貼著身體的弧面：跟上衣同一條輪廓，外面多 .003 */
+    const prof=[[.155,.136],[.24,.13],[.30,.11],[.335,.08]], rad=y=>{ for(let i=1;i<prof.length;i++) if(y<=prof[i][0]){ const [a,p]=prof[i-1],[b,q]=prof[i], k=(y-a)/(b-a); return p+(q-p)*k; } return .08; }, pos=[], uv=[], idx=[], NX=14, NY=5, A=.80;
+    for(const s of [0,Math.PI]){ const o=pos.length/3; for(let j=0;j<=NY;j++) for(let i=0;i<=NX;i++){ const u=i/NX, v=j/NY, y=.186+.106*v, a=s+(u-.5)*2*A, r=rad(y)*B+.0032; pos.push(Math.sin(a)*r,y*H,Math.cos(a)*r); uv.push(u,v); } for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){ const p=o+j*(NX+1)+i, q=p+NX+1; idx.push(p,p+1,q,p+1,q+1,q); } }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals(); const m=d.nyPrint=new THREE.Mesh(g,NYT.get(c)); m.name='2027 上衣'; m.userData.keep=m.userData.noMerge=1; d.body.add(m); } d.nyPrint.visible=true; }
 function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗','氣球']:['無','菜籃','拐杖','背包','遛狗','嬰兒車','領巾','清潔隊員','警察','醫生','護士','消防員','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','老師','飼育員']; if(!ok.includes(k)) k='無';   // 小孩只能小黃帽＋書包，大人不行
   const vis=new Set(d.acc[k]||[]); for(const arr of Object.values(d.acc)) for(const o of arr) o.visible=vis.has(o);
   d.cur=k; d.hat=['小黃帽＋書包','清潔隊員','警察','消防員','護士','郵差','公車司機','建築工人','廚師','太空人','船長','列車長','畫家','農夫','牧場主人','飼育員'].includes(k);
   /* 家長 12-15：聖誕跨年期間「所有」居民都戴聖誕帽。原本戴職業帽（警察帽、廚師帽、工程帽、小黃帽…）的，把頭上那頂換成聖誕帽，制服、背心、書包照舊；期間一過重新載入就換回原本的帽子 */
-  if(activeFestival()==='xmas'){ if(d.hat) for(const o of d.acc[k]||[]) if(o.parent===d.head) o.visible=false; for(const o of d.acc['聖誕帽']) o.visible=true; d.hat=true; } d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
+  if(activeFestival()==='xmas'&&!countdownHeadwear()){ if(d.hat) for(const o of d.acc[k]||[]) if(o.parent===d.head) o.visible=false; for(const o of d.acc['聖誕帽']) o.visible=true; d.hat=true; } d.holding=['菜籃','拐杖','清潔隊員','遛狗','建築工人','氣球','農夫','牧場主人','老師'].includes(k); d.push=(k==='嬰兒車');
   for(const m of d.sleeves) m.material=k==='醫生'?mCoat:d.mats.mTop;
   // 制服一律穿褲子（男女都一樣）
   const uni=!!UNI[k], P=uni||!d.pantsTop?d.legsP:d.legsN;
@@ -510,6 +520,7 @@ function wear(d,k){ const ok=d.kid?['無','小黃帽＋書包','領巾','遛狗'
   else if(d.saved){ d.mats.mTop.color.setHex(d.saved[0]); d.mats.mBot.color.setHex(d.saved[1]); d.saved=null; }
   /* 家長 12-13：農曆新年期間（2/1～2/20），沒穿制服的居民上衣換成粉紅／橘紅／暗紅／深紅其中一種；期間一過，下次換造型時還原（只有節慶那一天載入遊戲才會生效） */
   if(!U&&activeFestival()==='cny'){ if(d.cnyCol==null) d.cnyCol=CNY_TOPS[Math.floor(Math.random()*CNY_TOPS.length)]; d.cnyOrig=d.mats.mTop.color.getHex(); d.mats.mTop.color.set(d.cnyCol); }
+  if(d.nyPrint) d.nyPrint.visible=false; if(countdownHeadwear()){ print2027(d); for(const m of d.sleeves) m.material=d.mats.mTop; if(k!=='背包') (d.acc[k]||[]).forEach((o,i)=>{ if(o.parent===d.body&&!(k==='建築工人'&&i===2)) o.visible=false; }); }   // 外套、背心、胸前的東西會蓋住 2027，先收起來；帽子、褲子、手上的工具照舊
   setHair(d,d.hairNow||'原本'); }
 function setHair(d,h){ if(d.man&&['長髮','鮑伯頭','丸子頭','馬尾','三顆丸子'].includes(h)) h='原本'; if(!d.man&&d.kind!=='小孩'&&h==='平頭') h='原本';   // 平頭只有男生   // 男生不留長髮、鮑伯頭，不綁馬尾、丸子
   d.hairNow=h; for(const m of d.orig) m.visible=(h==='原本'); for(const b of d.buns) b.visible=(h==='原本')&&!d.hat;
