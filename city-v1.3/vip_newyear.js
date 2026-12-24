@@ -2,7 +2,7 @@
    倒數放煙火 xCount（市民廣場，聖誕老公公前面）、升市旗 xFlag（市政廳 Lv3、4，用現有右邊的旗桿和市旗）、新年大合照 xPhoto（市政廳 Lv1～5）。
    引擎在 vip_xmas_acts.js。m＝市長、a＝Avery，手 0＝左手、1＝右手；舞台 +z 朝正門（小朋友這邊）。
    家長選的樣子：數字燈＝水晶雪球、木星煙火＝放射木星（加大紅斑）、相機＝復古木頭相機。 */
-import { DIGITS, digit, headDigit, streamers, pointCloud, drawShell, digitsShell } from './vip_newyear_fx.js?v=nf2';
+import { DIGITS, digit, goldText, headDigit, streamers, pointCloud, drawShell, digitsShell } from './vip_newyear_fx.js?v=nf3';
 import { takePhoto } from './memories.js?v=mem2';
 import * as THREE_ from 'three';
 const PI=Math.PI, {sin,cos,min,max,abs,hypot}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
@@ -17,7 +17,7 @@ export const C0=7.4, STEP=1.15, ZERO=C0+STEP*10;
 const NUM=['10','9','8','7','6','5','4','3','2','1','2027'], numAt=t=>t<C0?-1:min(10,Math.floor((t-C0)/STEP)), JUMP=ZERO+.05, DUR=.80;
 const beats=Array.from({length:10},(_,i)=>C0+STEP*i);
 const crowdNow=()=>globalThis.__wcCrowd?.()||[], once=(P,k,t,a,f)=>{ (P.did??={}); if(t<a-.5) P.did[k]=false; else if(t>=a&&t<a+1&&!P.did[k]){ P.did[k]=true; f(); } };
-const DG=()=>globalThis.__nyDigit??(+(new URLSearchParams(location.search).get('dg')||1)-1);
+const DG=()=>globalThis.__nyDigit??(+(new URLSearchParams(location.search).get('dg')||2)-1);   // 家長 12-24 選 2 號「金色氣球」，雪球裡也用同一種
 const SKY=-6, RED=[0xff4d5e,0xffb3be], GOLD=[0xffc42e,0xffe68a], BLUE=[0x3f9bff,0xa8dcff], PINK=[0xff6fb5,0xffd0e6], GREEN=[0x39d68a,0xc8ffd9], PURP=[0xa66bff,0xe3ccff];
 /* 都在尖塔的上面和兩邊（尖塔頂大約 7.5 高），一朵一朵越來越熱鬧，最後停一下 → 2027 */
 const SHELL=[[20.4,-1.9,9.0,1.7,GOLD],[21.8,1.9,9.8,1.8,RED],[23.2,-1.7,11.4,1.6,BLUE,'ring'],[24.5,1.7,11.6,2.1,GOLD,'willow'],[25.8,-2.0,9.6,1.8,GREEN],[27.0,1.9,8.9,1.6,PURP],[28.3,-1.8,11.8,1.6,PINK],[28.6,1.9,11.5,1.6,BLUE],[31.0,0,11.5,2.75,GOLD,'jupiter'],
@@ -48,7 +48,7 @@ const count={ cam:1.2, mateCam:1.0, camF:t=>t>19.8&&t<52.1?9:1.2, pre:1.45, hopE
     /* 水晶雪球：綠色底座、金邊、玻璃球；裡面是雪地、數字、飄雪 */
     const G=P.g=group(S); G.position.z=.16; cyl(G,0x2f7d63,0,.034,0,.118,.068,.140); cyl(G,0x256650,0,.006,0,.146,.012); const gold=new THREE.MeshStandardMaterial({color:0xeebb45,roughness:.3,metalness:.45}); for(const [y,r] of [[.030,.134],[.066,.120]]) { const o=put(G,new THREE.TorusGeometry(r,.005,8,40),gold,0,y,0); o.rotation.x=PI/2; }
     const R=.158, cy=.215; P.cy=cy; const snow=put(G,new THREE.SphereGeometry(R*.95,32,16,0,2*PI,PI*.66,PI*.34),M(0xf8fbfd,.95),0,cy,0); snow.castShadow=false; const top=put(G,new THREE.SphereGeometry(R*.82,28,10,0,2*PI,0,PI/2),M(0xf8fbfd,.95),0,cy+R*.95*cos(PI*.66),0); top.scale.y=.13;
-    P.tex=NUM.map(s=>paint(THREE,512,320,g=>{ g.font=`900 ${s.length>2?196:s.length>1?250:300}px Huninn,"PingFang TC","Arial Rounded MT Bold",Arial,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=30; g.strokeStyle='#fffaf0'; g.strokeText(s,256,170); g.fillStyle='#d2303c'; g.fillText(s,256,170); }));
+    P.tex=NUM.map(s=>paint(THREE,512,320,g=>goldText(g,s,256,170,s.length>2?186:s.length>1?250:300)));
     P.num=new THREE.Mesh(new THREE.PlaneGeometry(.272,.170),new THREE.MeshBasicMaterial({map:P.tex[0],transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide})); P.num.position.set(0,cy+.012,.02); P.num.renderOrder=6; G.add(P.num);
     const glass=put(G,new THREE.SphereGeometry(R,40,28),new THREE.MeshStandardMaterial({color:0xc9ecf6,roughness:.08,transparent:true,opacity:.24,depthWrite:false}),0,cy,0); glass.renderOrder=4; glass.castShadow=false;
     const shine=put(G,new THREE.TorusGeometry(R*.80,.0055,6,20,.9),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthWrite:false}),0,cy,.055); shine.rotation.z=1.95; shine.renderOrder=5; shine.castShadow=false;
@@ -121,10 +121,13 @@ const FLASH=[9.15,23.4,31.2], BLINK=[[5.8,9.15],[16.25,23.4],[27.9,31.2]], M0=[-
 const btn=()=>HH().V(CP[0]-.042,.388,CP[1]+.030);
 const PH=t=>{ const H=HH(), out=H.V(CP[0]+CD[0]*.050+.055,.255-.075*E(32.8,34.4,t),CP[1]+CD[1]*.050+.004); if(t<38.2) return out; const hold=H.palms('a').add(H.V(0,.016,0)); return out.lerp(hold,E(38.2,38.8,t)); };
 const side=(s)=>t=>{ const H=HH(), p=PH(min(t,38.19)); return H.V(p.x+.030,p.y-.020+s*.016,p.z+.018*s); };
-const JUP=t=>{ const H=HH(), q=H.pos('m'), home=H.V(q.x-.150,.315+.010*sin(t*2.2),q.z+.055), L=LENS(H,.150); const k=E(21.2,23.0,t)*(1-E(26.2,27.9,t)); const p=home.clone().lerp(L,k); p.y+=.060*sin(PI*k); if(k>.98) p.y+=.006*sin(t*5); return p; };
+const JUP=t=>{ const H=HH(), q=H.pos('m'), home=H.V(q.x-.150,.315+.010*sin(t*2.2),q.z+.055), L=LENS(H,.150);
+  /* 忽然從相機下面「咻」一下冒出來，擋在鏡頭正前面，彈一下才停住（家長 12-24 11:33） */
+  if(t<24.5){ const u=min(1,max(0,(t-22.2)/.34)), y=1-(1-u)**3+.16*sin(PI*min(1,max(0,(t-22.42)/.36))); return H.V(L.x,L.y-.24*(1-y)+(t>22.8?.006*sin((t-22.8)*5):0),L.z); }
+  const k=1-E(26.2,27.9,t), p=home.clone().lerp(L,k); p.y+=.060*sin(PI*k)+(k>.98?.006*sin((t-22.8)*5):0); return p; };
 const PIDS=['2027-01-01-photo-1','2027-01-01-photo-2','2027-01-01-photo-3'];
 /* 每按一次快門都真的拍一張：① 從相機的位置（拍到市長跑回去的背影）② 從鏡頭（小木星塞滿）③ 退後一點，連市政廳一起拍 */
-const SNAP=[{t:9.17,p:()=>[CP[0]-CD[0]*.30,.46,CP[1]-CD[1]*.30],at:[-.02,.27,-.05],fov:62,show:{text:'第一張：市長來不及！',tilt:-4}},{t:23.42,p:()=>[CP[0]+CD[0]*.045,.335,CP[1]+CD[1]*.045],at:[-.02,.325,0],fov:45,show:{text:'第二張：只拍到木星！',tilt:4}},{t:31.22,p:()=>[0,.58,2.05],at:[0,.52,-.4],fov:50,show:{text:'第三張：成功了！',tilt:-2}}];
+const SNAP=[{t:9.17,p:()=>[CP[0]-CD[0]*.30,.46,CP[1]-CD[1]*.30],at:[-.02,.27,-.05],fov:62,show:{text:'哈哈！市長來不及！',tilt:-4}},{t:23.42,p:()=>[CP[0]-CD[0]*.02,.337,CP[1]-CD[1]*.02],at:[-.02,.325,0],fov:47,show:{text:'喔喔！只拍到木星！',tilt:4}},{t:31.22,p:()=>[0,.58,2.05],at:[0,.52,-.4],fov:50,show:{text:'第三張：成功了！',tilt:-2}}];
 /* 家長 12-24 10:04：太快看不清楚 → 每一拍停久一點（slow：在站好不動的地方放慢），鏡頭一段一段靠近正在發生的事 */
 const CAM=[[0,0,-.05,.95],[3.5,4.6,-.32,.52],[6.0,8.0,-.12,.80],[10.0,11.0,.0,.56],[12.6,14.2,-.24,.64],[16.8,19.4,.0,.95],[21.1,22.5,-.20,.60],[24.6,25.6,-.08,.66],[27.9,29.2,.0,1.0],[33.4,34.8,-.10,.62],[38.6,40.4,.0,.52],[44.0,45.0,.0,.95]];
 const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.45],[11.4,12.1,.5],[20.2,21.1,.4],[22.8,23.3,.4],[24.4,25.2,.45],[27.9,28.8,.5],[30.1,30.7,.45],[33.2,34.2,.5],[41.0,42.1,.5],[42.9,43.7,.5]],
@@ -134,11 +137,11 @@ const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.4
   lean:{m:[[4.1,4.6,5.7,6.1,.08],[15.5,15.8,16.2,16.6,.08],[44.5,45.2,45.8,46.5,.42]],a:[[37.9,38.3,38.7,39.1,.08],[44.5,45.2,45.8,46.5,.36]]},
   nod:{m:[[4.7,4.95,5.0,5.25,.08],[43.3,43.5,43.55,43.8,.11]],a:[[43.35,43.55,43.6,43.85,.11]]},
   hop:(k,t)=>{ const u=min(1,max(0,(t-30.92)/.62)); return .095*4*u*(1-u); },
-  face:{m:[[0,'smile'],[.8,'singOpen'],[2.0,'smile'],[4.0,'normal'],[6.0,'smile'],[9.2,'normal'],[11.0,'laugh'],[12.4,'smile'],[15.2,'normal'],[16.2,'smile'],[23.7,'normal'],[25.4,'smile'],[29.3,'laugh'],[34.3,'smile'],[42.6,'laugh'],[44.3,'normal'],[46.3,'smile']],
-        a:[[0,'smile'],[.9,'singOpen'],[2.1,'smile'],[9.2,'normal'],[11.0,'laugh'],[12.4,'smile'],[23.7,'normal'],[25.6,'smile'],[29.3,'laugh'],[34.3,'smile'],[42.6,'laugh'],[44.3,'normal'],[46.3,'smile']]},
-  fx:{m:[[9.25,'startle',[0,1]],[11.05,'laugh'],[23.8,'ask',[0,1]],[31.55,'joystar',[0,1]],[42.8,'star']],a:[[9.25,'startle',[0,1]],[11.05,'laugh'],[23.8,'ask',[0,1]],[31.55,'joystar',[0,1]],[42.8,'star']]},
-  look:{m:[[0,'cam'],[3.2,'mate'],[3.9,()=>LENS(HH(),-.02)],[6.0,'mate'],[10.0,'mate'],[12.6,()=>LENS(HH(),-.02)],[16.6,'mate'],[19.9,'cam'],[21.6,JUP],[28.3,'cam'],[34.0,'mate'],[42.2,'mate'],[43.9,'cam'],[44.5,null],[46.4,'cam']],
-        a:[[0,'cam'],[3.2,'mate'],[19.2,'cam'],[21.6,JUP],[28.3,'cam'],[33.4,t=>PH(t)],[39.1,'mate'],[43.9,'cam'],[44.5,null],[46.4,'cam']]},
+  face:{m:[[0,'smile'],[.8,'singOpen'],[2.0,'smile'],[4.0,'normal'],[6.0,'smile'],[9.2,'normal'],[11.0,'laugh'],[12.4,'smile'],[15.2,'normal'],[16.2,'smile'],[22.4,'normal'],[25.4,'smile'],[29.3,'laugh'],[34.3,'smile'],[42.6,'laugh'],[44.3,'normal'],[46.3,'smile']],
+        a:[[0,'smile'],[.9,'singOpen'],[2.1,'smile'],[9.2,'normal'],[11.0,'laugh'],[12.4,'smile'],[22.45,'normal'],[25.6,'smile'],[29.3,'laugh'],[34.3,'smile'],[42.6,'laugh'],[44.3,'normal'],[46.3,'smile']]},
+  fx:{m:[[9.25,'startle',[0,1]],[11.05,'laugh'],[22.42,'startle',[0,1]],[31.55,'joystar',[0,1]],[42.8,'star']],a:[[9.25,'startle',[0,1]],[11.05,'laugh'],[22.5,'startle',[0,1]],[31.55,'joystar',[0,1]],[42.8,'star']]},
+  look:{m:[[0,'cam'],[3.2,'mate'],[3.9,()=>LENS(HH(),-.02)],[6.0,'mate'],[10.0,'mate'],[12.6,()=>LENS(HH(),-.02)],[16.6,'mate'],[19.9,'cam'],[22.35,JUP],[28.3,'cam'],[34.0,'mate'],[42.2,'mate'],[43.9,'cam'],[44.5,null],[46.4,'cam']],
+        a:[[0,'cam'],[3.2,'mate'],[19.2,'cam'],[22.35,JUP],[28.3,'cam'],[33.4,t=>PH(t)],[39.1,'mate'],[43.9,'cam'],[44.5,null],[46.4,'cam']]},
   gaze:(k,t)=>.5*(IN(3.9,4.5,5.7,6.1,t)+IN(12.6,13.4,16.2,16.6,t)+(k==='a'?IN(36.6,37.4,38.8,39.2,t):0)),
   hands:{m:[[[29.0,29.6,[.24,.63,.05]],[32.2,32.8,null]],
             [[.3,.8,waveAt('m',-1)],[2.8,3.3,null],[4.8,5.4,btn],[5.9,6.4,null],[15.6,16.05,btn],[16.4,16.9,null],[25.2,25.7,t=>HH().front('m',-.135,.50+.040*sin(t*8),.175+.030*cos(t*8))],[27.2,27.7,null],[29.0,29.6,[-.24,.63,.05]],[32.2,32.8,null]]],
@@ -160,13 +163,13 @@ const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.4
       for(const [x,h,c] of [[150,'#6b4a34','#e79a3c'],[198,'#39302c','#58a7e6'],[368,'#8a5b35','#e0719a'],[418,'#4c4038','#7bb661']]) man(x,248,.72,h,'#f6cfae',c,1); man(258,236,1.02,'#2f2a2c','#f7cfae','#2f6b4a',1); man(318,246,.92,'#6a4030','#fbd8bd','#b79be0',1); g.restore(); g.fillStyle='#c2303a'; g.font='700 50px Huninn,"PingFang TC",Arial,sans-serif'; g.textAlign='center'; g.fillText('2027',256,398); });
     P.ph=group(S); const pm=P.pm=new THREE.MeshStandardMaterial({map:pic,roughness:.7,emissive:0xffffff,emissiveMap:pic,emissiveIntensity:.18}); const face=put(P.ph,new THREE.PlaneGeometry(.186,.153),pm,0,0,.0024); face.castShadow=false; box(P.ph,0xfffdf7,0,0,0,.188,.155,.004);
     /* 市長的小木星：飄到鏡頭前面 */
-    P.jup=group(S); const src=PP().m?.out?.jupiter?.jup; let mm=null; src?.traverse(o=>{ if(!mm&&o.isMesh&&o.material?.map) mm=o.material; }); P.ball=put(P.jup,new THREE.SphereGeometry(.038,28,20),mm||M(0xe0a56c,.6)); const halo=put(P.jup,new THREE.SphereGeometry(.049,20,14),new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.22,depthWrite:false})); halo.castShadow=false; return P; },
+    P.jup=group(S); const src=PP().m?.out?.jupiter?.jup; let mm=null; src?.traverse(o=>{ if(!mm&&o.isMesh&&o.material?.map) mm=o.material; }); P.ball=put(P.jup,new THREE.SphereGeometry(.038,28,20),mm||M(0xe0a56c,.6)); const halo=P.halo=put(P.jup,new THREE.SphereGeometry(.049,20,14),new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.22,depthWrite:false})); halo.castShadow=false; return P; },
   props(t,H,K,P){ const z=K.show(t,this); P.cam.scale.setScalar(z+1e-4); P.cam.visible=z>.01;
     P.btn.position.y=.060-.006*(IN(5.4,5.5,5.75,5.9,t)+IN(16.02,16.12,16.25,16.35,t));
     let on=0; for(const [a,b] of BLINK) if(t>a&&t<b){ const u=(t-a)/(b-a); on=sin((t-a)*2*PI*(b-t<1.2?4.5:1.8))>-.1?1:0; } P.lamp.material.color.setHex(on?0xffd23c:0x7a3a20); P.lamp.scale.setScalar(on?1.35:1);
     let f=0; for(const a of FLASH) f=max(f,IN(a,a+.06,a+.12,a+.55,t)); P.fl.visible=f>.01; P.fl.material.opacity=.72*f; P.fl.position.copy(LENS(H,.115)); P.fl.scale.setScalar(.30+.42*f);
     const s=E(32.7,34.4,t)*(1-E(this.hopEnd+.45,this.hopEnd+.85,t)), got=E(38.2,38.9,t); P.ph.visible=t>32.7&&s>.01; P.ph.position.copy(PH(t)); P.ph.scale.setScalar(.45+.55*E(32.7,34.4,t)); if(t>this.hopEnd) P.ph.scale.multiplyScalar(s+1e-4); { const q=H.pos('a'), turn=q.yaw*(1-.75*E(41.6,42.6,t)); P.ph.rotation.set(-.10-.16*got,.35*(1-got)+got*(turn),0,'YXZ'); }
-    SNAP.forEach((q,i)=>once(P,'snap'+i,t,q.t,()=>{ const w=a=>H.S.localToWorld(H.V(...a)); takePhoto({id:PIDS[i],pos:w(q.p()),look:w(q.at),fov:q.fov,hide:[P.cam,P.fl],show:q.show,done:i<2?null:c=>{ const k=document.createElement('canvas'); k.width=512; k.height=420; const g=k.getContext('2d'); g.fillStyle='#fffdf7'; g.fillRect(0,0,512,420); g.drawImage(c,26,22,460,328); g.fillStyle='#c2303a'; g.font='700 46px Huninn,"PingFang TC",Arial,sans-serif'; g.textAlign='center'; g.fillText('2027',256,400); const x=new THREE_.CanvasTexture(k); x.colorSpace=THREE_.SRGBColorSpace; P.pm.map=P.pm.emissiveMap=x; P.pm.needsUpdate=true; }}); }));
-    const j=E(20.2,21.1,t)*(1-E(28.2,29.0,t)); P.jup.visible=j>.01; if(P.jup.visible){ P.jup.position.copy(JUP(t)); P.jup.scale.setScalar(j+1e-4); P.ball.rotation.y=t*1.1; P.ball.rotation.z=.12; } }
+    SNAP.forEach((q,i)=>once(P,'snap'+i,t,q.t,()=>{ const w=a=>H.S.localToWorld(H.V(...a)); takePhoto({id:PIDS[i],pos:w(q.p()),look:w(q.at),fov:q.fov,hide:[P.cam,P.fl,P.halo],show:q.show,done:i<2?null:c=>{ const k=document.createElement('canvas'); k.width=512; k.height=420; const g=k.getContext('2d'); g.fillStyle='#fffdf7'; g.fillRect(0,0,512,420); g.drawImage(c,26,22,460,328); g.fillStyle='#c2303a'; g.font='700 46px Huninn,"PingFang TC",Arial,sans-serif'; g.textAlign='center'; g.fillText('2027',256,400); const x=new THREE_.CanvasTexture(k); x.colorSpace=THREE_.SRGBColorSpace; P.pm.map=P.pm.emissiveMap=x; P.pm.needsUpdate=true; }}); }));
+    const j=E(22.2,22.32,t)*(1-E(28.2,29.0,t)); P.jup.visible=j>.01; if(P.jup.visible){ P.jup.position.copy(JUP(t)); P.jup.scale.setScalar(j*(1+.45*(1-E(26.2,27.9,t)))+1e-4);   /* 擋鏡頭時大一點，手機上才看得清楚 */ P.ball.rotation.y=3.3+.12*sin((t-23.4)*2)+max(0,t-26.2)*1.1; P.ball.rotation.z=.12; } }
 };
 export const NEWYEAR={xCount:count,xFlag:flagAct,xPhoto:photo};
