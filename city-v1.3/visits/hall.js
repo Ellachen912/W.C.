@@ -31,7 +31,7 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   const groups = {
     visitors:{...inside,who:['大人'],no:['市長','Avery','郵差','公車司機'],max:1,sec:[8,16]},
     mayorOffice:{...inside,who:['市長'],max:1,sec:[30,60]},
-    vipOffice:{...inside,who:['市長','Avery'],max:2,sec:[30,45],pool:'general'},   /* 12-17 家長：市長去辦公，Avery 跟著進去 */
+    vipOffice:{...inside,who:['市長','Avery'],max:2,sec:[30,45],pool:'special'},   /* 12-17 家長：市長去辦公，Avery 跟著進去 */
     service:{...plaza,who:driver?['郵差','公車司機']:['郵差'],max:1,sec:[6,12],
       stay:[{at:b,act:'stand',face:a}]},
     mayorGreeting:{...plaza,who:['市長'],max:1,sec:[6,12],

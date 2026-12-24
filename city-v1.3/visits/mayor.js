@@ -91,7 +91,7 @@ function home(approach,withBench=false,dz=0){
     out:[...porch,...steps.slice(0,-1)].reverse(),stairs:true,inside:true,max:1};
   const common={door:frontDoor,in:porch,out:[...porch].reverse(),max:1};
   return {groups:{
-    vipHome:{...inside,who:['市長','Avery'],sec:[15,30]},
+    vipHome:{...inside,who:['市長','Avery'],sec:[15,30],pool:'special'},
     averyDoor:{...common,who:['Avery'],sec:[7,14],stay:[{at:[-.24,.76+dz],act:'waitdoor',face:[-.24,2.76]}]},
     mail:{...common,who:['郵差'],sec:[4,8],stay:[{at:[.25,.85+dz],act:'stand',face:[0,.16+dz]}]},
     ...(withBench?{vipBench:{who:['市長','Avery'],max:2,door:[-.22,3.43],in:[],out:[],

@@ -26,11 +26,12 @@ export const FAMILIES=['dog'];
 /* ★ 動作分類表（家長 12-18 07:03）：每個動作是一般、特殊還是接續，只寫在這裡一次。
    動作放到哪裡（visits/stations.js 等路線檔）都不用再寫分類，排程自動查這張表；要改分類就改這裡，規則文件 docs/市長與Avery新增動作規則（必讀）.md「十、動作總表」照抄這張表。
    新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
+/* 12-24 家長：平常動作全部改成特殊（下面各行舊備註裡的「一般」以這行為準） */
 export const ACT_POOL={
-  feedBird:'general', feedHelp:'general', bubbles:'general', stationChat:'general', bubbleDuo:'general',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
-  flower:'special', jupiter:'general',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
-  hula:'special', batSwing:'general', pretendPitch:'general', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
-  singMayor:'general', singAvery:'general', paintPlanets:'special', readBook:'special',   // 12-19 01:02 家長：唱歌一般、畫八大行星特殊；一起看書是長椅組（特殊）。12-19 15:28 動作已寫進 vip_pair.js，還沒放到任何地點
+  feedBird:'special', feedHelp:'special', bubbles:'special', stationChat:'special', bubbleDuo:'special',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
+  flower:'special', jupiter:'special',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
+  hula:'special', batSwing:'special', pretendPitch:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
+  singMayor:'special', singAvery:'special', paintPlanets:'special', readBook:'special',   // 12-19 01:02 家長：唱歌一般、畫八大行星特殊；一起看書是長椅組（特殊）。12-19 15:28 動作已寫進 vip_pair.js，還沒放到任何地點
   picnic:'special',   // 12-19 19:16 家長：草地野餐算特殊（要很大的空地，放哪裡家長決定）
   smileEach:'bridge', nodEach:'bridge', swayEach:'bridge', clapShort:'bridge', takeHand:'bridge',
 };
