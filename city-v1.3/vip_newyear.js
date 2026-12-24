@@ -119,7 +119,7 @@ function clap(k,i){ return t=>{ const g=abs(sin(t*8.4)); return HH().front(k,(i?
 const CP=[-.375,.425], CL=hypot(.375,.425), CD=[CP[0]*-1/CL,CP[1]*-1/CL], CY=Math.atan2(CD[0],CD[1]), LENS=(H,d=.10)=>H.V(CP[0]+CD[0]*d,.330,CP[1]+CD[1]*d);
 const FLASH=[9.15,23.4,31.2], BLINK=[[5.8,9.15],[16.25,23.4],[27.9,31.2]], M0=[-.545,.450], M1=[-.175,.205], MH=[-.190,0], WP=[-.440,.235], AP=[-.140,.330];
 const btn=()=>HH().V(CP[0]-.042,.388,CP[1]+.030);
-const PH=t=>{ const H=HH(), out=H.V(CP[0]+CD[0]*.050+.055,.255-.075*E(32.8,34.4,t),CP[1]+CD[1]*.050+.004); if(t<38.2) return out; const hold=H.palms('a').add(H.V(0,.016,0)); return out.lerp(hold,E(38.2,38.8,t)); };
+const PH=t=>{ const H=HH(), out=H.V(CP[0]+CD[0]*.050+.055,.255-.075*E(32.8,34.4,t),CP[1]+CD[1]*.050+.004); if(t<38.2) return out; const hold=H.palms('a').add(H.V(0,.012,0)); return out.lerp(hold,E(38.2,38.8,t)); };
 const side=(s)=>t=>{ const H=HH(), p=PH(min(t,38.19)); return H.V(p.x+.030,p.y-.020+s*.016,p.z+.018*s); };
 const JUP=t=>{ const H=HH(), q=H.pos('m'), home=H.V(q.x-.150,.315+.010*sin(t*2.2),q.z+.055), L=LENS(H,.150);
   /* 忽然從相機下面「咻」一下冒出來，擋在鏡頭正前面，彈一下才停住（家長 12-24 11:33） */
@@ -134,7 +134,7 @@ const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.4
   shot(t,wide,camera){ let x=CAM[0][2], w=CAM[0][3]; for(const [a,b,X,W] of CAM.slice(1)){ const k=E(a,b,t); x+=(X-x)*k; w+=(W-w)*k; } const asp=camera?.aspect||(wide?1.44:.46), d=wide?max(1.9,w/(.287*asp))*1.22:w/(.404*asp); return {p:[x*.8,.32+d*(wide?.19:.20),d],at:[x,(wide?.36+.03*d:.32+.115*d),0]}; }, cam:1.15, mateCam:1.0, camF:1.15, pre:1.45, hopEnd:47.0, seconds:48.9, bow:t=>t>44.6&&t<46.7, leanMax:.17,
   move:{m:[[...M0,.50],[3.1,3.9,...M0,1.95],{t0:5.95,t1:9.1,curve:[M0,WP,M1],yaw:1.45},[9.8,10.4,...M1,1.00],[11.8,12.5,...M1,-.55],{t0:12.5,t1:15.6,curve:[M1,WP,M0],yaw:1.95},{t0:16.6,t1:20.3,curve:[M0,WP,MH],yaw:.20},[42.1,42.9,...MH,.85],[43.9,44.5,...MH,.06]],
         a:[[.190,0,-.45],[3.2,4.0,.190,0,-.85],[19.0,20.0,.190,0,-.20],[34.4,38.0,...AP,-1.70],[39.1,42.7,.190,0,-.45],[43.9,44.5,.190,0,-.06]]},
-  lean:{m:[[4.1,4.6,5.7,6.1,.08],[15.5,15.8,16.2,16.6,.08],[44.5,45.2,45.8,46.5,.42]],a:[[37.9,38.3,38.7,39.1,.08],[44.5,45.2,45.8,46.5,.36]]},
+  lean:{m:[[4.1,4.6,5.7,6.1,.08],[15.5,15.8,16.2,16.6,.08],[44.5,45.2,45.8,46.5,.42]],a:[[37.9,38.3,38.7,39.1,.08],[44.5,45.2,45.8,46.5,.20]]},
   nod:{m:[[4.7,4.95,5.0,5.25,.08],[43.3,43.5,43.55,43.8,.11]],a:[[43.35,43.55,43.6,43.85,.11]]},
   hop:(k,t)=>{ const u=min(1,max(0,(t-30.92)/.62)); return .095*4*u*(1-u); },
   face:{m:[[0,'smile'],[.8,'singOpen'],[2.0,'smile'],[4.0,'normal'],[6.0,'smile'],[9.2,'normal'],[11.0,'laugh'],[12.4,'smile'],[15.2,'normal'],[16.2,'smile'],[22.4,'normal'],[25.4,'smile'],[29.3,'laugh'],[34.3,'smile'],[42.6,'laugh'],[44.3,'normal'],[46.3,'smile']],
@@ -145,8 +145,8 @@ const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.4
   gaze:(k,t)=>.5*(IN(3.9,4.5,5.7,6.1,t)+IN(12.6,13.4,16.2,16.6,t)+(k==='a'?IN(36.6,37.4,38.8,39.2,t):0)),
   hands:{m:[[[29.0,29.6,[.24,.63,.05]],[32.2,32.8,null]],
             [[.3,.8,waveAt('m',-1)],[2.8,3.3,null],[4.8,5.4,btn],[5.9,6.4,null],[15.6,16.05,btn],[16.4,16.9,null],[25.2,25.7,t=>HH().front('m',-.135,.50+.040*sin(t*8),.175+.030*cos(t*8))],[27.2,27.7,null],[29.0,29.6,[-.24,.63,.05]],[32.2,32.8,null]]],
-         a:[[[.3,.8,waveAt('a',1)],[2.8,3.3,null],[29.0,29.6,[.24,.63,.05]],[32.2,32.8,null],[37.6,38.2,side(1)],[38.7,39.2,[.070,.350,.165]],[47.45,47.8,null]],
-            [[29.0,29.6,[-.24,.63,.05]],[32.2,32.8,null],[37.6,38.2,side(-1)],[38.7,39.2,[-.070,.350,.165]],[47.45,47.8,null]]]},
+         a:[[[.3,.8,waveAt('a',1)],[2.8,3.3,null],[29.0,29.6,[.24,.63,.05]],[32.2,32.8,null],[37.6,38.2,side(1)],[38.7,39.2,[.086,.352,.160]],[44.3,45.0,[.084,.335,.200]],[45.9,46.5,[.086,.352,.160]],[47.45,47.8,null]],
+            [[29.0,29.6,[-.24,.63,.05]],[32.2,32.8,null],[37.6,38.2,side(-1)],[38.7,39.2,[-.086,.352,.160]],[44.3,45.0,[-.084,.335,.200]],[45.9,46.5,[-.086,.352,.160]],[47.45,47.8,null]]]},
   build(S,H,K){ const {group,oval,cyl,box,put,THREE,M}=K, P={}, wood=0xa9713f, dark=0x7c4d2b, brass=new THREE.MeshStandardMaterial({color:0xe6b347,roughness:.3,metalness:.5});
     /* 復古木頭相機：木盒、伸縮皮、銅鏡頭、三支木腳架（+z＝鏡頭方向） */
     const G=P.cam=group(S,CP[0],0,CP[1]); G.rotation.y=CY; const C=group(G,0,.330,0); box(C,wood,0,0,-.028,.100,.096,.052); box(C,dark,0,.050,-.028,.108,.007,.060); box(C,dark,0,-.050,-.012,.108,.008,.110); for(const x of [-1,1]) box(C,dark,x*.0515,0,-.028,.004,.100,.056);
@@ -168,7 +168,8 @@ const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.4
     P.btn.position.y=.060-.006*(IN(5.4,5.5,5.75,5.9,t)+IN(16.02,16.12,16.25,16.35,t));
     let on=0; for(const [a,b] of BLINK) if(t>a&&t<b){ const u=(t-a)/(b-a); on=sin((t-a)*2*PI*(b-t<1.2?4.5:1.8))>-.1?1:0; } P.lamp.material.color.setHex(on?0xffd23c:0x7a3a20); P.lamp.scale.setScalar(on?1.35:1);
     let f=0; for(const a of FLASH) f=max(f,IN(a,a+.06,a+.12,a+.55,t)); P.fl.visible=f>.01; P.fl.material.opacity=.72*f; P.fl.position.copy(LENS(H,.115)); P.fl.scale.setScalar(.30+.42*f);
-    const s=E(32.7,34.4,t)*(1-E(this.hopEnd+.45,this.hopEnd+.85,t)), got=E(38.2,38.9,t); P.ph.visible=t>32.7&&s>.01; P.ph.position.copy(PH(t)); P.ph.scale.setScalar(.45+.55*E(32.7,34.4,t)); if(t>this.hopEnd) P.ph.scale.multiplyScalar(s+1e-4); { const q=H.pos('a'), turn=q.yaw*(1-.75*E(41.6,42.6,t)); P.ph.rotation.set(-.10-.16*got,.35*(1-got)+got*(turn),0,'YXZ'); }
+    const s=E(32.7,34.4,t)*(1-E(this.hopEnd+.45,this.hopEnd+.85,t)), got=E(38.2,38.9,t); P.ph.visible=t>32.7&&s>.01; P.ph.position.copy(PH(t)); P.ph.scale.setScalar(.45+.55*E(32.7,34.4,t)); if(t>this.hopEnd) P.ph.scale.multiplyScalar(s+1e-4); { /* 兩手扶著左右兩邊：相片的方向跟著兩隻手的連線，寬度剛好在兩手中間，手不會從中間穿出來（家長 12-24 12:11） */
+      const a=H.palm('a',0), b=H.palm('a',1), dx=a.x-b.x, dz=a.z-b.z, w=hypot(dx,dz), face=E(38.7,39.3,t); P.ph.rotation.set(-.10-.08*got,.35*(1-got)+got*(face*Math.atan2(-dz,dx)+(1-face)*H.pos('a').yaw),0,'YXZ'); { const y=P.ph.rotation.y, f=.016*face; P.ph.position.x+=sin(y)*f; P.ph.position.z+=cos(y)*f; P.ph.position.y+=.010*face; } P.ph.scale.multiplyScalar(1+(min(1,max(.6,(w-.010)/.188))-1)*face); }
     SNAP.forEach((q,i)=>once(P,'snap'+i,t,q.t,()=>{ const w=a=>H.S.localToWorld(H.V(...a)); takePhoto({id:PIDS[i],pos:w(q.p()),look:w(q.at),fov:q.fov,hide:[P.cam,P.fl,P.halo],show:q.show,done:i<2?null:c=>{ const k=document.createElement('canvas'); k.width=512; k.height=420; const g=k.getContext('2d'); g.fillStyle='#fffdf7'; g.fillRect(0,0,512,420); g.drawImage(c,26,22,460,328); g.fillStyle='#c2303a'; g.font='700 46px Huninn,"PingFang TC",Arial,sans-serif'; g.textAlign='center'; g.fillText('2027',256,400); const x=new THREE_.CanvasTexture(k); x.colorSpace=THREE_.SRGBColorSpace; P.pm.map=P.pm.emissiveMap=x; P.pm.needsUpdate=true; }}); }));
     const j=E(22.2,22.32,t)*(1-E(28.2,29.0,t)); P.jup.visible=j>.01; if(P.jup.visible){ P.jup.position.copy(JUP(t)); P.jup.scale.setScalar(j*(1+.45*(1-E(26.2,27.9,t)))+1e-4);   /* 擋鏡頭時大一點，手機上才看得清楚 */ P.ball.rotation.y=3.3+.12*sin((t-23.4)*2)+max(0,t-26.2)*1.1; P.ball.rotation.z=.12; } }
 };

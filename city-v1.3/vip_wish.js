@@ -1,7 +1,7 @@
 /* 噴泉許願「噴泉把願望變出來」：家長 12-23 11:52 同意的分鏡 9。用市政廳真的噴泉（Lv4 小噴泉、Lv5 大噴泉）。
    市長站噴泉左邊、Avery 右邊，面對面。舞台座標：x 往右、z 往鏡頭；C＝噴泉中心（y 是水面），R＝水池半徑。 */
 import * as THREE from 'three';
-import { waterRabbit, waterDolphin, waterJupiter, drops, ripple } from './vip_water.js?v=all1224e';
+import { waterRabbit, waterDolphin, waterJupiter, drops, ripple } from './vip_water.js?v=all1224f';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,abs}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x)), sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const LOOK='C1';   /* 效果不好改 'C4'（軟軟果凍） */
 /* 12-24 家長：木星改成另一種動物（水海豚），最後和兔子撞在一起變成大木星；結尾不再回頭向水池鞠躬，前面多一段互動（兩人一起晃三下、數一二三再丟）。

@@ -2,8 +2,8 @@
    2026/12/31 → 跨年倒數（市民廣場）；2027/1/1 → 升市旗＋新年大合照（市政廳）。平常不會自己演。
    按「等一下」或還有次數時，畫面下面留一個小按鈕。蝴蝶結：升完旗以後掛在旗子上到 1/1，1/2 就沒有（家長 12-24 11:33）。
    測試網址：?nyday=1231 或 ?nyday=0101（要和 countdown=2027&festival=xmas 一起），測試時次數不存檔。 */
-import { K } from './vip_xmas_acts.js?v=all1224e';
-import { makeBow, BOW_AT } from './vip_newyear.js?v=ny4';
+import { K } from './vip_xmas_acts.js?v=all1224f';
+import { makeBow, BOW_AT } from './vip_newyear.js?v=ny5';
 import { shotOf, directorTick, restore } from './act_director.js?v=dir1';
 import * as MEM from './memories.js?v=mem2';
 import * as THREE from 'three';
