@@ -8,7 +8,7 @@ import { forceFestival } from './festival.js';
 forceFestival(null);   // 平常時間（聖誕期間市政廳 Lv2 西邊長椅會換成聖誕樹）
 import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
-import { makeMayor, makeAvery } from './people_vip.js?v=m1224h';
+import { makeMayor, makeAvery } from './people_vip.js?v=m1224i';
 
 const $=s=>document.querySelector(s), main=$('main');
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,.05,80), gl=new THREE.WebGLRenderer({antialias:true}), ctl=new OrbitControls(cam,gl.domElement);
