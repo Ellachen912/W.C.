@@ -28,6 +28,9 @@ export function photoTick(){ if(!G||!queue.length) return; const o=queue.shift()
   o.before?.(); const off=(o.hide||[]).filter(x=>x&&x.visible); off.forEach(x=>x.visible=false); const sh=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false;
   renderer.setViewport(0,0,w/pr,h/pr); renderer.render(scene,cam);
   const c=document.createElement('canvas'); c.width=W; c.height=H; { const g=c.getContext('2d'), q=g.createLinearGradient(0,0,0,H), cs=(getComputedStyle(document.body).backgroundImage.match(/rgba?\([^)]*\)/g)||['#8fd3f5','#bfe8fa','#e3f6fd']); cs.forEach((x,i)=>q.addColorStop(cs.length>2?[0,.5,1][i]??1:i,x)); g.fillStyle=q; g.fillRect(0,0,W,H); }   /* 天空是網頁的底色，自己補上 */ c.getContext('2d').drawImage(el,0,el.height-h,w,h,0,0,W,H);
+  /* dim：主角太亮時，同一刻用低一點的曝光再拍一次，只把主角那一塊柔柔地疊上去（只改相片，場景的燈不動；家長 12-24 13:53） */
+  if(o.dim){ const D=o.dim, ex=renderer.toneMappingExposure; renderer.toneMappingExposure=ex*D.k; renderer.render(scene,cam); renderer.toneMappingExposure=ex;
+    const m=document.createElement('canvas'); m.width=W; m.height=H; const g=m.getContext('2d'); g.drawImage(el,0,el.height-h,w,h,0,0,W,H); g.globalCompositeOperation='destination-in'; g.save(); g.translate(D.x*W,D.y*H); g.scale(D.rx*W,D.ry*H); const r=g.createRadialGradient(0,0,D.in??.45,0,0,1); r.addColorStop(0,'rgba(0,0,0,1)'); r.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=r; g.fillRect(-20,-20,40,40); g.restore(); c.getContext('2d').drawImage(m,0,0); }
   o.after?.(); off.forEach(x=>x.visible=true); renderer.setViewport(old); renderer.render(scene,camera); renderer.shadowMap.autoUpdate=sh;   // 馬上畫回原本的畫面，不會閃一下
   if(o.id) saveMemory(o.id,c.toDataURL('image/jpeg',.82)); o.done?.(c); if(o.show) showPhoto(c,o.show); }
 
