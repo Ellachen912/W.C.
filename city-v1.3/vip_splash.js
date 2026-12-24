@@ -3,8 +3,8 @@
    水池（12-22 實際量市政廳 Lv4 smallFountain）：中心 (0,1.8)、石盆半徑 .42（底 .44）、盆口高 .20、水面半徑 .36 高 .215；地面 .05。六道水柱落在 0、60、120…度，所以站在 210 度（兩道中間）。
    Lv5 的水池太高（水面到肩膀），撥不到，這個動作只能用在 Lv4。 */
 import * as THREE from 'three';
-import { createSkirt } from './vip_skirt.js?v=m1224n';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224n';
+import { createSkirt } from './vip_skirt.js?v=m1224o';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224o';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min,exp}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const POOL={x:0,z:1.8,rim:.42,base:.44,water:.36,top:.20,surf:.216,ground:.05}, STAND=.487, BACK=.27, ANG=210*PI/180;

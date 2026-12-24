@@ -9,14 +9,14 @@
    ④ 手臂用午後花園 V6 的手臂解法（vip_common.js 的 poseHandV6），和測試頁一樣。 */
 import * as THREE from 'three';
 import { dialogue } from './vip_emotion.js';
-import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224n';   // 12-18 畫市民廣場
-import { makePlanetEasel } from './vip_paint_planets.js?v=m1224n';   // 12-19 畫八大行星
-import { createSkirt } from './vip_skirt.js?v=m1224n';   // 12-22 裙子自然垂放
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224n';
-import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224n';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
-import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224n';   // 12-23 噴泉許願：噴泉把願望變出來
-import { hopMap, hopSeconds } from './vip_hop.js?v=m1224n';   // 12-23 道具出現、收走時人跳一下
-import { makePicnic } from './vip_picnic.js?v=m1224n';   // 12-19 草地野餐
+import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224o';   // 12-18 畫市民廣場
+import { makePlanetEasel } from './vip_paint_planets.js?v=m1224o';   // 12-19 畫八大行星
+import { createSkirt } from './vip_skirt.js?v=m1224o';   // 12-22 裙子自然垂放
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224o';
+import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224o';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
+import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224o';   // 12-23 噴泉許願：噴泉把願望變出來
+import { hopMap, hopSeconds } from './vip_hop.js?v=m1224o';   // 12-23 道具出現、收走時人跳一下
+import { makePicnic } from './vip_picnic.js?v=m1224o';   // 12-19 草地野餐
 
 const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SNACK_EXTRA=10.5, SNACK_END=17.72+SNACK_EXTRA;
@@ -25,7 +25,10 @@ const PICNIC_GAP=4.5, PICNIC_EXTRA=3*PICNIC_GAP; // 增加三段聊天時間，�
 const PICNIC_LATE=PICNIC_EXTRA+4.3;   // 12-23 小鳥先停在旁邊、再跳過去：後面整段晚 4.3 秒
 const JUP_END=34.8;   // 12-23 19:57 家長：拿掉「木星帶著兩人繞一圈」（原本 43.4 秒）
 //   // 12-22 木星旅行：22 秒以後照家長同意的新分鏡重做（實際秒數）
-const RAW_DUR={bubbleDuo:40,bubbles:hopSeconds('bubbles'),benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:WISH_SEC,flower:16,hop:38,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:JUP_END*1.5,paintPlaza:PLAZA_SEC,plazaWalk:50,
+/* 12-24 14:59 家長：跳格子好慢 → 只有「跳」的時候加快（一格 .9、1.3 秒 → 約 .55、.6 秒），走路、拍手、站好照原速。分鏡的秒數（38 秒）不變，HOP_SEC 是真的秒數 */
+const HOP_FAST=[[2.0,6.45,.62],[6.45,7.35,1],[7.35,11.45,.62],[18.0,24.5,.46],[24.5,25.55,1],[25.55,31.8,.48]], HOP_MAP=(()=>{ const S=[0], N=1900; for(let i=1;i<=N;i++){ const t=(i-.5)*38/N; let v=1; for(const [a,b,k] of HOP_FAST) if(t>=a&&t<b) v=k; S.push(S[i-1]+38/N*v); } return S; })();
+const HOP_SEC=HOP_MAP.at(-1), hopT=real=>{ let lo=0,hi=HOP_MAP.length-1; if(real>=HOP_SEC) return 38; while(hi-lo>1){ const m=lo+hi>>1; HOP_MAP[m]<=real?lo=m:hi=m; } return (lo+(real-HOP_MAP[lo])/(HOP_MAP[hi]-HOP_MAP[lo]))*38/(HOP_MAP.length-1); };
+const RAW_DUR={bubbleDuo:40,bubbles:hopSeconds('bubbles'),benchSnack:(BENCH_READ+BENCH_STRETCH+BENCH_EAT)*1.25,wish:WISH_SEC,flower:16,hop:HOP_SEC,smileEach:3,nodEach:3,swayEach:3.6,clapShort:3,takeHand:4,jupiter:JUP_END*1.5,paintPlaza:PLAZA_SEC,plazaWalk:50,
   singMayor:hopSeconds('singMayor'),singAvery:hopSeconds('singAvery'),paintPlanets:PLANET_SEC,picnic:46.5+PICNIC_LATE,readBook:16};   // 原版長度。12-19 家長：草地音樂會還沒接進遊戲的五個（市長唱歌、Avery 唱歌、畫八大行星、草地野餐、一起看書）照原樣接進來（還沒放到任何地點）
 /* 12-18 12:41 家長：另一個 AI 的動作太慢，「比照遊戲其他動作決定」→ 整段照比例加快（姿勢、先後順序都不變）。
    比照：遊戲裡站著做的動作 12～16 秒（草裙舞、揮棒 12 秒，發紅包 14～16 秒，郵筒 12 秒）；坐著、安靜的動作比較長（新春茶座 23 秒）；Avery 平常走路每秒約 .22。
@@ -294,7 +297,7 @@ export function installPair(out,ctx){
     let t=(avery&&both)?P.mayor.pairT:Math.min(D,el); if(!avery) out.pairT=t;
     const k=ease(0,.55,t)-ease(D-.55,D,t), j=avery?1:0;
     const pw=mode===12&&stageAct===act&&props?.walk?props.walk:null, wu=pw?walkU(t):0;
-    base(dt,{...st,face:mode===11?plazaFaces(t,avery):mode===15?planetFaces(t,avery):mode===19?wishFaces(t,avery):mode===4?hopFace(t,avery):mode===10?jupiterFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?(hopMap('singAvery',t).u!=null?'smile':duetFace(hopMap('singAvery',t).t,j)):mode===16?picnicSocial(t,j).face:k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
+    base(dt,{...st,face:mode===11?plazaFaces(t,avery):mode===15?planetFaces(t,avery):mode===19?wishFaces(t,avery):mode===4?hopFace(hopT(t),avery):mode===10?jupiterFace(t,avery):mode===3&&t>(avery?11.38:10.84)&&t<(avery?13.18:12.72)?'laugh':mode===18?duoFace(t,avery):mode===9?(t>3.14+j*.1?'smile':'normal'):mode===0&&!avery&&popFace(t)?'laugh':(mode===13||mode===14)?(hopMap('singAvery',t).u!=null?'smile':duetFace(hopMap('singAvery',t).t,j)):mode===16?picnicSocial(t,j).face:k>.3?'smile':'normal',...(pw&&t>PW.a+.05&&t<PW.b-.05?{walk:true,ph:wu*2*PI*pw.Rw*25/(avery?.45:.56)}:{})});
     if(!both||!M||!A) return;   // 等兩人都開始
     /* 舞台：兩人都開始的那一刻，用兩人實際的位置算一次 */
     if(stageAct!==act||!stage){ const root=P.mayor.obj.parent; if(!props){ props=buildProps(root); stage=props.st; }
@@ -707,6 +710,7 @@ const BUBBLE_FX=fxTables.bubbles=[[12.3,'flower',null,3],[20.35,'exclaim',[0]],[
 const BIG={r0:.012,r1:.074,grow:[16.45,19.5],off:19.6,pop:27.0};
 function pose(mode,t,dt,M,A){
   const D=[45.8,20,13,16,38,3,3,3.6,3,4,JUP_END*1.5,PLAZA_SEC,50,45,45,PLANET_SEC,46.5+PICNIC_LATE,16,40,WISH_SEC][mode];
+  const real=t; if(mode===4) t=hopT(t);
   const HP=mode===14?hopMap('singAvery',t):mode===0&&!M?hopMap('bubbles',t):null; if(HP) t=HP.t;   // 12-23 開始、結束人跳一下，道具才出現、收走
   const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d), k=W(0,.55,D-.55,D), w=sin(t*PI*2);
   const world=o=>{ M?.apply(); A.apply(); return stage.worldToLocal(o.getWorldPosition(V())); };
@@ -934,7 +938,7 @@ function pose(mode,t,dt,M,A){
     if(t<11.7){
       hop(A,u,W(1.83,2.26,11.15,11.45)*(1-W(6.17,6.45,7.35,7.58)),false,t<6.9?0:1);
       hopTurn(A,6.40,7.40,0,PI);
-      if(t>1.8)beat(M,W(1.8,2.1,11.45,11.7),9*t);
+      if(t>1.8)beat(M,W(1.8,2.1,11.2,11.7),9*real);
       look(M,A.obj.position.clone().add(V(0,.35,0)),1);
     }else if(t<13.5){
       const pride=W(12.35,12.58,13.12,13.4); A.obj.rotation.y=faceA;
@@ -944,18 +948,18 @@ function pose(mode,t,dt,M,A){
       M.obj.rotation.y=t<12.12?1.12:faceM;
       if(t<12.95)look(M,A.obj.position.clone().add(V(0,.35,0)),E(11.8,12.12));
       twoStep(M,12.12,12.92,1.12,faceM);
-      beat(M,W(12.85,13.05,13.2,13.45),9*t);
+      beat(M,W(12.85,13.05,13.2,13.45),9*real);
     }else if(t<18){
       if(t<15.15)move(A,start,escape,13.5,15.15,faceA,0);
       else move(A,escape,spectator,15.15,16.7,0,-2.32);
       if(t>=15.85)move(M,waiting,V(.17,0,-.45),15.85,18,faceM,0);
       else { M.obj.rotation.y=faceM;look(M,A.obj.position.clone().add(V(0,.35,0)),.8); }
-      if(t>16.7){ A.obj.position.copy(spectator);A.obj.rotation.y=-2.32;beat(A,W(16.7,17.1,17.6,18),8*t); }
+      if(t>16.7){ A.obj.position.copy(spectator);A.obj.rotation.y=-2.32;beat(A,W(16.7,17.1,17.6,18),8*real); }
     }else{
       A.obj.position.copy(spectator); A.obj.rotation.y=-2.32;
       hop(M,v,W(18,18.4,31.55,31.8),true,t<25?0:1);
       hopTurn(M,24.5,25.55,0,PI);
-      beat(A,W(18,18.3,32,32.4),9*t+.4);
+      beat(A,W(18,18.3,32,32.4),9*real+.4);
       if(t<32.1)look(A,M.obj.position.clone().add(V(0,.4,0)),.85);
       if(t>32.1){
         M.obj.rotation.y=faceEnd;
@@ -964,8 +968,8 @@ function pose(mode,t,dt,M,A){
         M.r.head.rotation.x=-.12*proud;
         for(const i of [0,1])hand(M,i,(i?-1:1)*.26,.39,.075,proud);
         if(t>33.02&&t<34.85)for(const p of [M,A])p.out.reaction('star',t-33.02); if(t>34.9&&t<36.1)for(const p of [M,A])p.out.reaction('laugh',t-34.9);
-        beat(A,W(33.35,33.57,34.2,34.55),8*t);
-        if(t>34.3){beat(M,W(34.35,34.65,35.7,36.1),7*t);beat(A,W(34.55,34.8,35.9,36.2),7*t+.5);}
+        beat(A,W(33.35,33.57,34.2,34.55),8*real);
+        if(t>34.3){beat(M,W(34.35,34.65,35.7,36.1),7*real);beat(A,W(34.55,34.8,35.9,36.2),7*real+.5);}
       }
     }
     if(t<1.7||t>=finish)for(const p of [M,A])jump(p,t<1.7?.32:finish);
