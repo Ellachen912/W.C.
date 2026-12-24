@@ -5,9 +5,16 @@
    主角還不會跳過去：之後把 onGo(pid,{dog}) 接上 life.js 就好。
    規則：專案《Winston City 階段15 按鈕帶主角出去玩》。文字全部要有注音，新句子加在 zy.js 最後面。 */
 export const HALL_LV=4, FULL=6;
-/* 可以去的地點；一開始開放的三個（市民廣場、市政廳、市長的家）不放。還沒準備好的地點先拿掉就不會有按鈕 */
-export const PLACES={ gym:2, art:2, aquarium:2, observatory:2, music:2, zoo:2, dino:2, park:2,
-  breakfast:1, bakery:1, icecream:1, burger:1, japanese:1, donut:1, boba:1, hotpot:1 };
+/* 12-24 18:07～18:09 家長：蓋好的建築都有「去這裡玩」，包含一開始開放的三個；不分群組，每一棟各自獨立。
+   用幾個 0.5 顆：三個開放的地方不用木星、美食區 0.5 顆、其他 1 顆 */
+const FREE=['plaza','hall','mayor'], FOOD=['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket'];
+export const costOf=t=>FREE.includes(t)?0:FOOD.includes(t)?1:2;
+/* 不適合玩的地方：一樣有按鈕，按了說明為什麼，不扣木星、主角不會去（一句話、給 7 歲小朋友看，要有注音） */
+export const NO={ power:'這裡有很強的電，很危險。', water:'這裡的水池很深，很危險。', sewage:'這裡的水髒髒的，不能玩。', trash:'這裡有大垃圾車，很危險。', agri:'這裡的機器在轉，很危險。',
+  hospital:'生病的人要安靜休息。', clinic:'生病的人要安靜休息。', firedept:'消防員要準備去救火。', firestation:'消防員要準備去救火。', police:'警察正在忙著工作。', policebox:'警察正在忙著工作。',
+  bank:'大人在這裡辦事情。', home:'這是別人的家，不能隨便進去。' };
+/* 第一次指引先帶去這些比較好玩的地方 */
+const FUN=['zoo','dino','park','aquarium','gym','art','music','observatory',...FOOD];
 
 const CSS=`
 .goR{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -21,8 +28,8 @@ body.goOn #sndBtn{top:calc(max(14px,env(safe-area-inset-top)) + 162px)}
 .goDog .bx{width:32px;height:32px;flex:none;border-radius:9px;border:3px solid #8d86a6;display:grid;place-items:center}.goDog .bx svg{width:20px;height:20px;opacity:0}.goDog img{height:42px;margin-left:auto}
 .goDog[aria-checked=true]{border-color:var(--accent);background:#fff4e6}.goDog[aria-checked=true] .bx{background:var(--accent);border-color:var(--accent)}.goDog[aria-checked=true] .bx svg{opacity:1}
 .goHint{animation:goP 1.6s ease-in-out infinite}@keyframes goP{50%{box-shadow:0 0 0 9px rgba(255,159,67,.3)}}
-#goSay{position:fixed;left:50%;top:max(96px,22%);transform:translateX(-50%);z-index:20;background:#fff;color:var(--ink);border-radius:22px;padding:14px 22px;font-size:24px;font-weight:700;line-height:1.9;text-align:center;box-shadow:0 10px 30px rgba(59,53,80,.32);max-width:94vw;box-sizing:border-box}
-#goSay[hidden]{display:none}#goSay div{white-space:nowrap}@media(max-width:600px){#goSay{font-size:min(20px,4.9vw);padding:12px 14px;top:230px}}
+#goSay{position:fixed;left:50%;top:max(96px,22%);transform:translateX(-50%);z-index:20;background:#fff;color:var(--ink);border-radius:22px;padding:14px 22px;font-size:24px;font-weight:700;line-height:1.9;text-align:center;box-shadow:0 10px 30px rgba(59,53,80,.32);width:max-content;max-width:94vw;box-sizing:border-box}
+#goSay[hidden]{display:none}#goSay .eq{white-space:nowrap}#goSay div{text-wrap:balance}@media(max-width:600px){#goSay{font-size:min(20px,4.9vw);padding:12px 14px;top:230px}}
 #goTip{position:fixed;z-index:6;transform:translate(-50%,-100%);background:var(--accent);color:#fff;border-radius:18px;padding:8px 16px;font-size:21px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 5px 16px rgba(59,53,80,.3)}
 #goTip[hidden]{display:none}#goTip::after{content:"";position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);border:11px solid transparent;border-bottom:0;border-top-color:var(--accent)}
 body:has(.lvup) #goTip,body:has(.lvup) #goSay,body.nyshow #goPill{display:none}
@@ -54,20 +61,22 @@ export function createGoOut(c){
 
   /* ---- 今天的三顆木星（跟著存檔走；換日就補滿） ---- */
   const go=()=>{ const g=S.go||(S.go={d:'',left:FULL,dog:false,seen:0,dogSeen:0,done:0}), t=c.todayKey(); if(g.d!==t){ g.d=t; g.left=FULL; c.save(); } return g; };
-  const open=()=>c.bestLv(S.b,'hall')>=HALL_LV, built=()=>Object.keys(S.b).filter(p=>PLACES[S.b[p].t]), ready=()=>open()&&built().length>0;
+  const open=()=>c.bestLv(S.b,'hall')>=HALL_LV, built=()=>Object.keys(S.b).filter(p=>costOf(S.b[p].t)&&!NO[S.b[p].t]), ready=()=>open()&&built().length>0;
   const dogOK=()=>Object.values(S.b).some(r=>r.t==='mayor'&&r.lv>=3&&r.dog);
   let shown='';
   function refresh(){ const on=ready(); document.body.classList.toggle('goOn',on); pill.hidden=!on; if(!on) return; const g=go(), k=g.left+'|'+S.zy; if(k===shown) return; shown=k; pill.innerHTML=`<b>${text('今天出去玩')}</b>${row(g.left)}`; pill.setAttribute('aria-label',`今天出去玩，還有 ${num(g.left)}木星，點一下看說明`); }
-  let sayT=0; function tell(...L){ say.innerHTML=L.map(t=>`<div>${text(t)}</div>`).join(''); say.hidden=false; clearTimeout(sayT); sayT=setTimeout(()=>say.hidden=true,4200); }
+  let sayT=0; function tell(...L){ say.innerHTML=L.map(t=>`<div${t.includes('＝')?' class="eq"':''}>${text(t)}</div>`).join(''); say.hidden=false; clearTimeout(sayT); sayT=setTimeout(()=>say.hidden=true,4200); }
 
   /* ---- 建築卡 ---- */
-  function cardHtml(pid){ const r=S.b[pid]; if(!r||!PLACES[r.t]||!open()) return ''; const g=go();
-    return `<div class="goBox">${dogOK()?`<button class="goDog" id="goDog" type="button" role="checkbox" aria-checked="${!!g.dog}">${TICK}<span>${text('帶小狗一起去')}</span><img src="thumbs/dog.png?v=1" alt=""></button>`:''}<button class="go${g.done?'':' goHint'}" id="goGo" type="button">${text('去這裡玩')}</button></div>`; }
+  function cardHtml(pid){ const r=S.b[pid]; if(!r||!open()) return ''; const g=go();
+    return `<div class="goBox">${dogOK()&&!NO[r.t]?`<button class="goDog" id="goDog" type="button" role="checkbox" aria-checked="${!!g.dog}">${TICK}<span>${text('帶小狗一起去')}</span><img src="thumbs/dog.png?v=1" alt=""></button>`:''}<button class="go${g.done||NO[r.t]||!costOf(r.t)?'':' goHint'}" id="goGo" type="button">${text('去這裡玩')}</button></div>`; }
   function wire(pid){ const b=$('goGo'); if(!b) return; endTip(); const g=go(), d=$('goDog');
     if(d) d.onclick=()=>{ g.dog=!g.dog; d.setAttribute('aria-checked',String(g.dog)); c.save(); };
     b.onclick=()=>press(pid);
     if(d&&g.seen&&!g.dogSeen) intro([DOG]); }   // 說明看過以後才養小狗：第一次看到打勾時補教一次
-  function press(pid){ const g=go(), r=S.b[pid], cost=PLACES[r.t], name=c.nameOfT(r.t);
+  function press(pid){ const g=go(), r=S.b[pid], cost=costOf(r.t), name=c.nameOfT(r.t);
+    if(NO[r.t]){ tell('這裡不適合玩。',NO[r.t]); return; }
+    if(!cost){ c.closeSheet(); c.setHi([]); tell('去'+name+'！','不用木星'); api.onGo?.(pid,{dog:dogOK()&&!!g.dog}); return; }
     if(!g.left){ tell('今天已經很累了，','明天再出來玩'); return; }
     if(g.left<cost){ tell(name+'要 1 顆，','現在只有 0.5 顆，','可以去美食店'); return; }
     const was=g.left; g.left-=cost; g.done=1; c.save(); refresh(); $('goGo')?.classList.remove('goHint');
@@ -94,7 +103,7 @@ export function createGoOut(c){
 
   /* ---- 第一次帶著玩：飛到一棟可以去的建築，寫「點這裡試試看」 ---- */
   let tipPid=null;
-  function startTip(){ const L=built(); if(!L.length||go().done) return; tipPid=L.sort((a,b)=>PLACES[S.b[b].t]-PLACES[S.b[a].t])[0]; c.setHi([tipPid]); c.flyTo(c.plotPos(tipPid,S.b[tipPid]),S.b[tipPid].t,tipPid); tip.innerHTML=text('點這裡試試看'); requestAnimationFrame(tipTick); }
+  function startTip(){ const L=built(); if(!L.length||go().done) return; const rk=p=>{ const i=FUN.indexOf(S.b[p].t); return i<0?99:i; }; tipPid=L.sort((a,b)=>rk(a)-rk(b))[0]; c.setHi([tipPid]); c.flyTo(c.plotPos(tipPid,S.b[tipPid]),S.b[tipPid].t,tipPid); tip.innerHTML=text('點這裡試試看'); requestAnimationFrame(tipTick); }
   function endTip(){ if(tipPid==null) return; tipPid=null; tip.hidden=true; c.setHi([]); }
   function tipTick(){ if(tipPid==null) return; const r=S.b[tipPid]; if(!r||c.isMoving()){ endTip(); return; } const p=c.plotPos(tipPid,r), v=c.camera.position.clone().set(p.x,2.6,p.z).project(c.camera); const on=v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95; tip.hidden=!on; if(on){ tip.style.left=(v.x+1)/2*innerWidth+'px'; tip.style.top=(1-v.y)/2*innerHeight+'px'; } requestAnimationFrame(tipTick); }
 
