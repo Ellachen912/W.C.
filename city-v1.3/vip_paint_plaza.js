@@ -1,7 +1,7 @@
 /* 畫市民廣場：畫架、畫布、彩色鉛筆和畫的內容（家長 12-18）。
    程式和原本動作庫的 plaza-paint/actions.js 一樣（動作庫 12-19 已刪，以這份為準）（畫架打直、彩色鉛筆畫廣場尖塔），只把建立物件的小工具換成遊戲用的。 */
 import * as THREE from 'three';
-import { oilPlan, plazaTop } from './paint_styles.js?v=m1224l';
+import { oilPlan, plazaTop } from './paint_styles.js?v=m1224n';
 const {sin,cos,PI}=Math, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 function mat(c){ if(!mats.has(c)) mats.set(c,new THREE.MeshStandardMaterial({color:c})); return mats.get(c); }
@@ -34,10 +34,11 @@ function paint(q){ plan??=oilPlan('soft'); let ch=false;
  /* 12-24 每一格都把整張畫送進顯示卡會卡 → 一秒最多送 15 次 */
  dirty||=ch; const now=performance.now(); if(dirty&&(now-sent>66||done.every((n,i)=>n===plan.parts[i].length))){ skyMap.needsUpdate=true; sent=now; dirty=false; } }
 let dirty=false; sky.__soft=1;   // 一圈一圈露出來時，雕塑後面的淡光不要越疊越白
-/* 只讓尖塔上的行星雕塑亮起來：一圈柔柔的金光，貼在畫布前面一點點 */
-const gc=canvas(128,128), gr=gc.createRadialGradient(64,64,4,64,64,64); gr.addColorStop(0,'rgba(255,236,170,1)'); gr.addColorStop(.35,'rgba(255,208,96,.62)'); gr.addColorStop(1,'rgba(255,190,60,0)'); gc.fillStyle=gr; gc.fillRect(0,0,128,128);
-const halo=new THREE.Mesh(new THREE.PlaneGeometry(.100,.100),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc.canvas),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); halo.position.set(.002,.347+(.5-190/900)*.354,.0225); halo.visible=false; halo.renderOrder=3; stand.add(halo);
-function shine(k){ halo.visible=k>.01; halo.material.opacity=.62*k; halo.scale.setScalar(.85+.25*k); }
+/* 12-24 14:48 家長選 1 號：沒有光圈（原本像燈泡），只有五顆行星自己的顏色變明亮，慢慢亮、慢慢暗。另外一層透明的畫，貼在畫布前面一點點 */
+const LW=660, LH=330, lc=canvas(LW,LH), lmap=new THREE.CanvasTexture(lc.canvas); lmap.colorSpace=THREE.SRGBColorSpace; lmap.anisotropy=4; let lit=false;
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(.26,.354*LH/900),new THREE.MeshBasicMaterial({map:lmap,transparent:true,opacity:0,depthWrite:false})); glow.position.set(0,.347+.177-.177*LH/900,.0215); glow.visible=false; glow.renderOrder=3; stand.add(glow);
+function light(){ lc.clearRect(0,0,LW,LH); for(const [x,y,r,c] of [[238,216,22,'#2f9dff'],[330,172,27,'#ffac2e'],[418,108,19,'#ffa01f'],[424,268,26,'#ff5a1c'],[540,146,11,'#22d3e6']]){ lc.save(); lc.beginPath(); lc.arc(x,y,r,0,7); lc.clip(); lc.drawImage(sky.canvas,0,0); lc.globalCompositeOperation='screen'; lc.globalAlpha=.62; const g=lc.createRadialGradient(x-r*.3,y-r*.35,1,x,y,r*1.1); g.addColorStop(0,'#ffe9b0'); g.addColorStop(.3,c); g.addColorStop(1,c+'66'); lc.fillStyle=g; lc.fillRect(x-r,y-r,2*r,2*r); lc.restore(); } lmap.needsUpdate=true; }
+function shine(k){ glow.visible=k>.01; glow.material.opacity=k; if(k>.01&&!lit){ light(); lit=true; } if(k<=0) lit=false; }
 const {brush2,towel}=paintTools(art,brush);
 art.traverse(o=>{ o.userData.noMerge=1; o.userData.keep=1; });
 return {art,stand,brush,brush2,towel,surface,paint,shine,reset(){ done=[0,0,0,0,0,0]; top=-1; blank(); skyMap.needsUpdate=true; }};

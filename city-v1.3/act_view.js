@@ -6,6 +6,8 @@ const D=Math.PI/180, YAW=[0,-14,14,-28,28,-42,42], EL=[24,33,43], ray=new THREE.
 const near=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 /* 人真正在哪裡：左右前後看身體，高度看腳 */
 export function whereIs(p,out){ const y=p.obj.getWorldPosition(out).y; if(p.body){ p.body.getWorldPosition(out); out.y=y; } return out; }
+/* 12-24 家長同意：看不清楚的小地方，那一段鏡頭拉近。動作每一格寫 globalThis.__actClose={k:0～1, at:世界座標}，演完寫 0。遊戲和驗收頁都從這裡拿 */
+export const closeUp=()=>{ const c=globalThis.__actClose; return c&&c.k>.001?c:null; }, CLOSE=.56;   // 最近時的距離剩幾成
 export function createActView(){
   let key=null, list=[], cur=0, n=0, bad=0, wait=0, yaw=0, el=EL[0]*D, vy=0, ve=0;
   const cand=[]; for(const e of EL) for(const y of YAW) cand.push({y:y*D,e:e*D,s:-1});

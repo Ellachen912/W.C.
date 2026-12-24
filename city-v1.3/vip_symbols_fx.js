@@ -3,8 +3,8 @@
    都不從臉前面經過。呼叫：fx=symbolFx(頭,是不是Avery); fx(代號,開始後幾秒)；代號不是新符號就全部收起來。 */
 import * as T from 'three';
 import { faceCam } from './vip_face_cam.js?v=x1';
-import { drawNew, isNew } from './vip_symbols_new.js?v=m1224l';
-import { isSay, drawSay, SAY_SYMBOLS, SAY_LEN, SAY_TIP } from './vip_symbols_say.js?v=m1224l';
+import { drawNew, isNew } from './vip_symbols_new.js?v=m1224n';
+import { isSay, drawSay, SAY_SYMBOLS, SAY_LEN, SAY_TIP } from './vip_symbols_say.js?v=m1224n';
 export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6,...Object.fromEntries(SAY_SYMBOLS.map(s=>[s.k,SAY_LEN]))};
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();

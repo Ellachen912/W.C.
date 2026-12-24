@@ -246,23 +246,23 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=m1224l",
-    "./visit.js?v=roadYield1220": "./visit.js?v=m1224l",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=m1224l",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=m1224l",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224l",
-    "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224l",
+    "./life.js?v=chat1220": "./life.js?v=m1224n",
+    "./visit.js?v=roadYield1220": "./visit.js?v=m1224n",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=m1224n",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=m1224n",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224n",
+    "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224n",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=short1",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=m1224l",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224l",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=m1224n",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224n",
     "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
-    "./vip_emotion.js": "./vip_emotion.js?v=m1224l",
+    "./vip_emotion.js": "./vip_emotion.js?v=m1224n",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=m1224l",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=m1224l",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=m1224l",
-    "./vip_common.js?v=run1": "./vip_common.js?v=m1224l"
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=m1224n",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=m1224n",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=m1224n",
+    "./vip_common.js?v=run1": "./vip_common.js?v=m1224n"
   }
 }
 </script>
@@ -314,7 +314,7 @@ import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
-import { createActView, whereIs } from './act_view.js?v=m1224l';
+import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=m1224n';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -754,7 +754,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=m1224l').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=m1224n').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -1133,10 +1133,11 @@ function followTick(dt){
   const acting=vv&&vv.phase==='stay'&&!CLEAN&&!vv.G.inside&&(follow.p.mayor||follow.p.avery)&&groupOf[vv.pid];
   if(acting){ const S=LIFE.reviewState(), ppl=[S.m,S.a].filter(w=>w?.vis&&w.vis.pid===vv.pid&&w.vis.phase==='stay'&&w.P.obj.visible&&w.P.obj.position.distanceTo(o.position)<1.7).map(w=>({obj:w.P.obj,body:w.P.actBody,mayor:!!w.P.mayor}));
     if(ppl.length){ followTarget.set(0,0,0); for(const q of ppl) followTarget.add(whereIs(q,cleanMid)); followTarget.divideScalar(ppl.length); followTarget.y+=.36; }
+    const cu=closeUp(), dist=follow.distance*(1-(cu?cu.k*(1-CLOSE):0)); if(cu&&cu.at.distanceTo(followTarget)<1.5) followTarget.lerp(cu.at,cu.k*.85);
     const st=vv.G.stage, front=groupOf[vv.pid].rotation.y+(st?.[2]||0), near=[groupOf[vv.pid],...Object.values(groupOf).filter(q=>q&&q!==groupOf[vv.pid]&&q.position.distanceTo(followTarget)<7)];
-    const w=actView.tick(dt,{groups:near,people:ppl.length?ppl:[{obj:o,body:follow.p.actBody,mayor:!!follow.p.mayor}],at:followTarget,front,dist:follow.distance,id:vv});
-    const el=THREE.MathUtils.clamp(w.el+follow.elev-FOLLOW_ELEVATION,8*Math.PI/180,70*Math.PI/180), dir=w.yaw+follow.yaw, hz=follow.distance*Math.cos(el);
-    followOffset.set(Math.sin(dir)*hz,follow.distance*Math.sin(el),Math.cos(dir)*hz); follow.vang=null;
+    const w=actView.tick(dt,{groups:near,people:ppl.length?ppl:[{obj:o,body:follow.p.actBody,mayor:!!follow.p.mayor}],at:followTarget,front,dist,id:vv});
+    const el=THREE.MathUtils.clamp(w.el+follow.elev-FOLLOW_ELEVATION,8*Math.PI/180,70*Math.PI/180), dir=w.yaw+follow.yaw, hz=dist*Math.cos(el);
+    followOffset.set(Math.sin(dir)*hz,dist*Math.sin(el),Math.cos(dir)*hz); follow.vang=null;
   } else if(vg&&(inYard||CLEAN)){
     vg.getWorldPosition(followWant); let ang=Math.atan2(followTarget.x-followWant.x,followTarget.z-followWant.z);
     if(Math.hypot(followTarget.x-followWant.x,followTarget.z-followWant.z)<.4) ang=vg.rotation.y;   // 人在建築正中間時，看正門那一側
@@ -1312,7 +1313,7 @@ renderer.setAnimationLoop(()=>{
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
 });
 window.__ready=true;
-if(window.__review) import('./review.js?v=m1224l');
+if(window.__review) import('./review.js?v=m1224n');
 window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
 </script>
 </body>
