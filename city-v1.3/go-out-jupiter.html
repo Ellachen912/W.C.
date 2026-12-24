@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>三顆木星平面圖</title>
-<meta name="claude:search" content="遊戲介面的平面圖：畫面右上角用三顆木星表示今天還能去幾個地方。可以按按鈕試玩，木星會用掉 1 顆或 0.5 顆，下面有四種樣子可以比較。">
+<meta name="claude:search" content="遊戲介面的平面圖：畫面右上角用三顆木星表示今天還能去幾個地方。可以按按鈕試玩，木星會用掉 1 顆或 0.5 顆。">
 <style>
 :root{color-scheme:light;--ink:#3b3550;--muted:#6d6785;--card:#fff;--accent:#ff9f43}
 *{box-sizing:border-box;min-width:0}
@@ -48,19 +48,6 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
  <button id="re" class="re" type="button">重新開始</button>
 </div>
 </div>
-<style>
-.pick{background:#fff}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:16px}
-.opts button{background:#eef8fc;border-radius:22px;padding:18px 12px;text-align:center;border:4px solid transparent}
-.opts button[aria-pressed=true]{border-color:var(--accent);background:#fff4e6}
-.opts strong{display:block;font-size:22px}.opts span{color:var(--muted);font-size:15px}
-.opts .three{margin:0 0 10px}
-</style>
-<div class="pick"><div class="w">
-<h2>選一種樣子</h2>
-<p>四種都畫成「用了 1.5 顆，還剩 1.5 顆」。點一種，上面的畫面會跟著換。</p>
-<div class="opts" id="opts"></div>
-</div></div>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -80,7 +67,7 @@ function planet(left,s){
     let g;
     if(on) g=full+`<g clip-path="url(#${id}${k})">${body}</g><path d="${s==='D'?d:(k?'M0-44A44 44 0 0 1 0 44':'M0-44A44 44 0 0 0 0 44')}" fill="none" stroke="#a9743f" stroke-width="3"/>`;
     else if(s==='A') g=full+`<g clip-path="url(#${id}${k})" opacity=".22">${body}</g>`;
-    else if(s==='B'||s==='D') g=`<path d="${d}" fill="#fff" stroke="#8d86a6" stroke-width="3.5" stroke-dasharray="8 7"/>`;
+    else if(s==='B'||s==='D') g=`<path d="${d}" fill="#f7e7bd" stroke="#b98f4a" stroke-width="3.5" stroke-dasharray="8 7"/>`;
     else g=`<path d="${d}" fill="#c3cfdc"/>`;
     return `<g transform="translate(${dx})">${g}</g>`;
   };
@@ -88,12 +75,10 @@ function planet(left,s){
 }
 const row=(pts,s)=>[0,1,2].map(i=>planet(Math.max(0,Math.min(2,pts-i*2)),s)).join('');
 const words=p=>p/2+' 顆';
-const styles=[['A','用掉的變淡'],['B','用掉的變虛線'],['C','用掉的變灰藍色'],['D','切成兩半，中間有縫']];
-let pts=6, pickd='A';
+let pts=6, pickd='B';
 function draw(msg){
   $('top').innerHTML=row(pts,pickd);
   $('say').innerHTML=(msg||'還有 '+words(pts)).split('\n').map((t,i)=>`<div class="${i?'eq':''}">${Z(t)}</div>`).join('');
-  $('opts').innerHTML=styles.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===pickd}"><div class="three">${row(3,k)}</div><strong>${k}</strong><span>${t}</span></button>`).join('');
 }
 function go(cost,name){
   if(!pts){ draw('今天已經很累了，明天再出來玩'); return; }
@@ -105,7 +90,6 @@ $('coin').innerHTML='<span style="width:34px;height:34px;display:block">'+planet
 $('zoo').onclick=()=>go(2,'動物園');
 $('food').onclick=()=>go(1,'麵包店');
 $('re').onclick=()=>{pts=6;draw();};
-$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickd=b.dataset.k;draw();$('opts').querySelector(`[data-k=${pickd}]`).focus({preventScroll:true});};
 $('tt').innerHTML=Z('今天出去玩');
 for(const i of ['zoo','food','re']) $(i).innerHTML=Z($(i).textContent);
 draw();

@@ -55,7 +55,7 @@ function planet(left,s){
     let g;
     if(on) g=full+`<g clip-path="url(#${id}${k})">${body}</g><path d="${s==='D'?d:(k?'M0-44A44 44 0 0 1 0 44':'M0-44A44 44 0 0 0 0 44')}" fill="none" stroke="#a9743f" stroke-width="3"/>`;
     else if(s==='A') g=full+`<g clip-path="url(#${id}${k})" opacity=".22">${body}</g>`;
-    else if(s==='B'||s==='D') g=`<path d="${d}" fill="#fff" stroke="#8d86a6" stroke-width="3.5" stroke-dasharray="8 7"/>`;
+    else if(s==='B'||s==='D') g=`<path d="${d}" fill="#f7e7bd" stroke="#b98f4a" stroke-width="3.5" stroke-dasharray="8 7"/>`;
     else g=`<path d="${d}" fill="#c3cfdc"/>`;
     return `<g transform="translate(${dx})">${g}</g>`;
   };
