@@ -378,6 +378,7 @@
 
 ### 11-7 給家長驗收
 - **只給家長一個網址，以後更新都放在那一頁**（12-24 14:29 家長）：`https://raw.githack.com/Ellachen912/W.C./body-v2-1224/city-v1.3/body-check.html`。網址用分支名，不寫版本號；頁面自己找最新提交。改好動作就改那一頁的 `DATA`（`s`：wait／new／ok，`t`：幾點更新、改了什麼），不要另外給單一動作的網址。
+- **推驗收分支以前一定要打包（12-24 20:46）：`node tools/review-build.mjs`**，把 `review-app.js`、`review-index.html` 一起提交；忘了打包，家長看到的還是舊的。原因：手機每開一個動作要抓 280 個檔案，githack 會回 429 整個擋掉；打包後只剩二十幾個。這兩個檔案不要帶進 `main`。
 - 全部動作在 `links.html`，表情符號在 `symbols.html`。
 - 說明要短：改了什麼、和分鏡哪裡不一樣、還沒檢查什麼。只說照片裡真的看得到的事。沒用 iPhone、iPad 看過就要說。
 

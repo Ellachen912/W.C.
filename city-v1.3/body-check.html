@@ -40,7 +40,7 @@ const DATA=[["請您看的：單人動作改成兩人一起", [{"k": "bat", "n":
 const T={fix:'<span class="tag fix">修改中</span>',new:'<span class="tag new">剛更新</span>',mine:'<span class="tag ok">不用看</span>',ok:'<span class="tag ok">已通過</span>',wait:''};
 function draw(base){ let i=0; document.querySelector('#out').innerHTML=DATA.map(([h,L])=>'<h2>'+h+'</h2>'+L.map(a=>`<div class="row r-${a.s}"><div class="what"><b>${++i}. ${a.n}</b>${T[a.s]}<small>${a.p}${a.t?'｜'+a.t:''}</small></div><div class="lv">${a.lv.map(l=>`<a class="btn" href="${base}review.html#${a.k}/${l}/${a.f}">${a.lv.length>1?'Lv'+l:'看動作'}</a>`).join('')}</div></div>`).join('')).join(''); }
 draw(''); const ver=document.querySelector('#ver');
-try{ const c=await fetch('https://api.github.com/repos/'+REPO+'/commits/'+BRANCH,{cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }); draw('https://raw.githack.com/'+REPO+'/'+c.sha+'/city-v1.3/');
+try{ const c=await fetch('https://api.github.com/repos/'+REPO+'/commits/'+BRANCH,{cache:'no-store'}).then(r=>{ if(!r.ok) throw 0; return r.json(); }); draw('https://rawcdn.githack.com/'+REPO+'/'+c.sha+'/city-v1.3/');
   ver.textContent='最新版：'+new Date(c.commit.committer.date).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' 更新'; }
 catch(e){ ver.textContent='查不到更新時間，照樣可以看；如果看起來是舊的，請過幾分鐘再打開。'; }
 </script></main></body></html>

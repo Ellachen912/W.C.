@@ -240,14 +240,14 @@ body:has(.tree) .pan{display:none}
 </style>
 <script>/* 驗收模式：網址有 review=動作 才會開（review.html 會帶過來）；正式遊戲不受影響 */
 if(new URLSearchParams(location.search).get('review')){ window.__review={key:new URLSearchParams(location.search).get('review'),speed:1}; document.documentElement.classList.add('review');
-/* 12-24 20:40 手機第一次開新版要抓兩百多個檔案，少一個就整頁卡住、沒有提示 → 顯示進度；有檔案沒抓到，或 45 秒還沒好，就自己重新打開（最多 4 次，抓過的不用再抓） */
+/* 12-24 20:40 手機第一次開新版要抓兩百多個檔案，少一個就整頁卡住、沒有提示 → 顯示進度；有檔案沒抓到，或 45 秒還沒好，就自己重新打開（最多 3 次，越等越久，免得被當成抓太多） */
 { const st=document.createElement('style'); st.textContent='html.review body>*:not(#c):not(#rv):not(#rvBoot){display:none!important}#rvBoot{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9998;padding:18px 24px;border-radius:18px;background:#fffdf6;color:#23423a;font:700 17px/1.5 system-ui,"PingFang TC",sans-serif;text-align:center}#rvBoot button{font:inherit;border:0;border-radius:99px;padding:9px 18px;margin-top:10px;background:#2f6b57;color:#fff}'; document.head.append(st);
   let n=0; try{ n=+sessionStorage.getItem('rvTry')||0; }catch(e){} let box=null, gone=false; const T0=Date.now(), files=()=>performance.getEntriesByType('resource').length;
   const again=auto=>{ if(gone) return; gone=true; try{ sessionStorage.setItem('rvTry',auto?n+1:0); }catch(e){} location.reload(); };
-  const fail=()=>{ if(gone||window.__rv) return; if(n<4){ if(box) box.textContent='有檔案沒抓到，重新打開中…'; setTimeout(()=>again(true),1500); } else if(box){ clearInterval(tm); box.innerHTML='網路太慢，還沒打開<br><button>再試一次</button>'; box.querySelector('button').onclick=()=>again(false); } };
+  const fail=()=>{ if(gone||window.__rv) return; if(n<3){ gone=true; const w=[3,20,45][n]; if(box) box.textContent='有檔案沒抓到，等 '+w+' 秒再試…'; setTimeout(()=>{ gone=false; again(true); },w*1000); } else if(box){ clearInterval(tm); box.innerHTML='下載的網站暫時擋住了，過幾分鐘再按<br><button>再試一次</button>'; box.querySelector('button').onclick=()=>again(false); } };
   addEventListener('error',e=>{ if(e.target&&e.target.tagName==='SCRIPT') fail(); },true);
   let lastF=-1; const tm=setInterval(()=>{ if(!box&&document.body){ box=document.createElement('div'); box.id='rvBoot'; document.body.append(box); } if(window.__rv){ clearInterval(tm); box?.remove(); try{ sessionStorage.removeItem('rvTry'); }catch(e){} return; }
-    if(!gone&&box&&n<=4) box.textContent='下載中… '+files()+' 個檔案'+(n?'（第 '+(n+1)+' 次）':''); if(Date.now()-T0>45000){ const f=files(); if(f===lastF) fail(); lastF=f; } },1000); } }</script>
+    if(!gone&&box&&n<=3) box.textContent='下載中… '+files()+' 個檔案'+(n?'（第 '+(n+1)+' 次）':''); if(Date.now()-T0>45000){ const f=files(); if(f===lastF) fail(); lastF=f; } },1000); } }</script>
 <script type="importmap">
 {
   "imports": {
