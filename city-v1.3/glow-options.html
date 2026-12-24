@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>畫裡的行星怎麼亮</title><link rel="stylesheet" href="board.css?v=x1">
+<style>.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.c canvas{width:100%;border-radius:10px;display:block}.c b{font-size:18px}.c small{color:var(--soft);display:block}</style></head><body><main>
+<header><h1>畫裡的行星怎麼亮</h1><p>畫市民廣場快結束時，尖塔上的行星雕塑亮一下。選一個號碼告訴我就好。</p><p><a href="https://raw.githack.com/Ellachen912/W.C./body-v2-1224/city-v1.3/body-check.html">回到動作驗收清單</a></p></header><div class="g" id="g"></div>
+<script type="module">
+import { oilPlan, plazaTop } from './paint_styles.js?v=m1224x';
+const W=660,H=900,PI=Math.PI, sm=(a,b,t)=>{ t=Math.max(0,Math.min(1,(t-a)/(b-a))); return t*t*(3-2*t); };
+const mk=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return c.getContext('2d'); };
+const base=mk(W,H); base.fillStyle='#fffaf0'; base.fillRect(0,0,W,H); const plan=oilPlan('soft'); plan.parts.forEach(L=>L.forEach(s=>plan.draw(base,s))); plazaTop(base,1);
+/* 五顆行星：x,y,半徑,亮起來的顏色 */
+const P=[[238,216,22,'#8fd0ff'],[330,172,27,'#ffe2ad'],[418,108,19,'#ffd49a'],[424,268,26,'#ffa878'],[540,146,11,'#a9ecf2']], O=[[330,190,250,58],[330,190,176,40]];
+const lit=(c,[x,y,r,col],k)=>{ if(k<=0) return; c.save(); c.beginPath(); c.arc(x,y,r,0,7); c.clip(); c.globalCompositeOperation='screen'; c.globalAlpha=.62*k; const g=c.createRadialGradient(x-r*.3,y-r*.35,1,x,y,r*1.1); g.addColorStop(0,'#fff6da'); g.addColorStop(.5,col); g.addColorStop(1,col+'55'); c.fillStyle=g; c.fillRect(x-r,y-r,2*r,2*r); c.restore(); };
+const star=(c,x,y,s,a)=>{ if(a<=0||s<=0) return; c.save(); c.translate(x,y); c.globalAlpha=a; c.fillStyle='#ffd75e'; c.beginPath(); for(let i=0;i<8;i++){ const q=i%2?s*.30:s, t=i*PI/4-PI/2; c[i?'lineTo':'moveTo'](q*Math.cos(t),q*Math.sin(t)); } c.closePath(); c.fill(); c.fillStyle='#fff7d2'; c.beginPath(); c.arc(0,0,s*.2,0,7); c.fill(); c.restore(); };
+const arc=(c,[x,y,a,b],t0,len,k)=>{ for(let i=0;i<26;i++){ const u=i/26, q=t0-len*u, X=x+a*Math.cos(q), Y=y+b*Math.sin(q); c.globalAlpha=k*(1-u)**1.5; c.fillStyle=i<2?'#fff8dc':'#ffd368'; c.beginPath(); c.arc(X,Y,7.5*(1-u*.75),0,7); c.fill(); } c.globalAlpha=1; };
+const env=t=>sm(.4,1,t)*(1-sm(3,3.7,t));
+const OPT=[
+ ['行星自己變亮','沒有光圈，只有五顆行星的顏色變明亮，慢慢亮、慢慢暗',(c,t)=>P.forEach(p=>lit(c,p,env(t)))],
+ ['一顆接一顆亮','從左到右，行星一顆一顆亮起來，最後一起亮',(c,t)=>P.forEach((p,i)=>lit(c,p,sm(.4+i*.32,.75+i*.32,t)*(1-sm(3,3.7,t))))],
+ ['軌道上跑一圈光','金色的光沿著行星軌道跑一圈，跑到哪裡，行星就亮（我最推薦）',(c,t)=>{ const u=sm(.3,3.1,t), q=PI+2*PI*u, k=sm(.3,.6,t)*(1-sm(3,3.5,t)); O.forEach((o,i)=>arc(c,o,q+i*.5,1.5,k)); P.forEach(p=>{ const a=Math.atan2((p[1]-190)/50,(p[0]-330)/215), d=((q-a)%(2*PI)+2*PI)%(2*PI); lit(c,p,k*Math.max(.25*u,Math.exp(-d*.75))); }); }],
+ ['小星星一閃一閃','行星旁邊冒出幾顆小金星，閃一閃就不見',(c,t)=>{ P.forEach(p=>lit(c,p,.45*env(t))); [[282,140,.4],[380,150,.7],[455,88,1],[200,190,1.25],[372,250,1.5],[566,122,1.75],[300,232,2],[466,240,2.2]].forEach(([x,y,s])=>{ const u=(t-s)/1.1; if(u>0&&u<1) star(c,x,y,21*Math.sin(PI*u),Math.sin(PI*u)); }); }],
+ ['金光掃過去','一道淡淡的金光從左掃到右，掃過的行星亮一下',(c,t)=>{ const x=-80+820*sm(.3,2.8,t); c.save(); c.globalCompositeOperation='screen'; const g=c.createLinearGradient(x-90,0,x+90,60); g.addColorStop(0,'rgba(255,214,110,0)'); g.addColorStop(.5,'rgba(255,226,150,.42)'); g.addColorStop(1,'rgba(255,214,110,0)'); c.fillStyle=g; c.fillRect(0,0,W,420); c.restore(); P.forEach(p=>lit(c,p,Math.exp(-(((x-p[0])/90)**2)))); }],
+ ['金色細邊','每顆行星外面亮一圈細細的金邊，像描了金線',(c,t)=>{ const k=env(t); P.forEach(p=>{ lit(c,p,.5*k); c.globalAlpha=k; c.strokeStyle='#ffd25a'; c.lineWidth=4; c.beginPath(); c.arc(p[0],p[1],p[2]+5,0,7); c.stroke(); c.globalAlpha=1; }); }]];
+const X0=80,Y0=30,CW=560,CH=310;
+const cards=OPT.map(([n,d,f],i)=>{ const e=document.createElement('div'); e.className='c'; const v=mk(CW+190,CH); e.append(v.canvas); e.insertAdjacentHTML('beforeend',`<b>${i+1}. ${n}</b><small>${d}</small>`); document.querySelector('#g').append(e); return {v,f,full:mk(W,H)}; });
+document.querySelector('header').insertAdjacentHTML('beforeend','<p>左邊放大看，右邊是整張畫。</p>');
+globalThis.__draw=t=>{ for(const {v,f,full} of cards){ full.globalAlpha=1; full.drawImage(base.canvas,0,0); f(full,t); full.globalAlpha=1; v.fillStyle='#e9e2cf'; v.fillRect(0,0,CW+190,CH); v.drawImage(full.canvas,X0,Y0,CW,CH,0,0,CW,CH); v.drawImage(full.canvas,CW+12,42,166,226); } };
+const loop=ms=>{ if(!globalThis.__hold) __draw(ms/1000%4.2); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+</script></main></body></html>

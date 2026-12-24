@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>畫風和水兔子 選樣子</title><style>
+body{margin:0;background:#f6f1e6;color:#33443c;font-family:"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1060px;margin:0 auto;padding:22px 14px 60px}h1{font-size:26px;margin:0 0 6px}p{color:#5e6b62;line-height:1.6;margin:0 0 14px}h2{font-size:22px;margin:34px 0 4px}
+.g{display:grid;gap:16px}.o{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.w{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.c{background:#fffdf7;border:1px solid #e4dcc8;border-radius:16px;padding:12px}.c h3{font-size:19px;margin:10px 0 2px;display:flex;align-items:center;gap:8px}.c b{background:#3f6b57;color:#fff;min-width:38px;height:34px;border-radius:17px;display:grid;place-items:center}.c p{margin:0;font-size:15px}canvas{display:block;width:100%;height:auto;border-radius:8px}</style></head><body><main>
+<h1>選樣子</h1><p>三題各選一個，回我代號就好，例如「A1、B2、C3」。</p>
+<h2>A　畫市民廣場：油畫</h2><p>構圖都一樣，只有筆觸不同。</p><div class="g o" id="a"></div>
+<h2>B　畫八大行星：水彩</h2><p>八顆行星大小協調，木星不特別大。</p><div class="g w" id="b"></div>
+<h2>C　噴泉許願：水做的小兔子和木星</h2><p>Avery 的願望是兔子，市長的願望是木星，從噴泉的水裡跳出來。</p><div class="g w" id="c"></div>
+</main><script type="module">
+import { plazaRef, plazaTop, oil, planetsWater } from './paint_styles.js?v=m1224x';
+const card=(box,id,name,note,w,h)=>{ const d=document.createElement('div'); d.className='c'; const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.setAttribute('role','img'); cv.setAttribute('aria-label',id+' '+name); d.append(cv); d.insertAdjacentHTML('beforeend',`<h3><b>${id}</b>${name}</h3><p>${note}</p>`); document.getElementById(box).append(d); return cv.getContext('2d'); };
+const ref=plazaRef();
+[['short','短短厚厚','一筆一筆短短的，顏料看起來厚厚的'],['soft','長長柔柔','筆觸長而順，畫面比較平靜'],['dots','一點一點','用圓圓的小點拼起來，亮亮的'],['knife','大色塊','像用刮刀抹上去，筆觸大又粗']].forEach(([k,n,t],i)=>{ const g=card('a','A'+(i+1),n,t,660,900); oil(ref,k,g); plazaTop(g); });
+[['paper','白紙淡淡的','白色畫紙，淡藍色暈開，最清爽'],['night','深藍夜空','深藍色星空，行星很明顯'],['pastel','粉彩星雲','粉紅、淡紫、淡藍混在一起'],['ink','細線＋水彩','先有細細的線，再上淡淡的顏色']].forEach(([k,n,t],i)=>{ const g=card('b','B'+(i+1),n,t,900,660); planetsWater(k,g); });
+/* C：水做的兔子、木星 */
+const W=620,H=460,{sin,cos,PI}=Math;
+function scene(g){ const s=g.createLinearGradient(0,0,0,H); s.addColorStop(0,'#cfe7d6'); s.addColorStop(1,'#a9cf98'); g.fillStyle=s; g.fillRect(0,0,W,H); const E=(x,y,a,b,f)=>{ g.fillStyle=f; g.beginPath(); g.ellipse(x,y,a,b,0,0,7); g.fill(); }; E(310,404,286,54,'#d9ccb0'); E(310,388,286,56,'#efe5cf'); E(310,390,258,45,'#6cc4e0'); E(310,386,240,38,'#86d3ea'); g.strokeStyle='#dff5fc'; g.lineWidth=4; for(const [x,a] of [[196,60],[430,66]]){ g.beginPath(); g.ellipse(x,392,a,11,0,0,7); g.stroke(); } }
+function rabbit(p){ const e=(x,y,a,b,r=0)=>{ p.ellipse(x,y,a,b,r,0,2*PI); p.closePath(); }; const q=(...a)=>{ const z=new Path2D(); z.ellipse(...a,0,2*PI); p.addPath(z); }; q(196,300,62,56,0); q(196,214,50,44,0); q(172,140,16,48,-.16); q(222,140,16,48,.16); q(166,346,26,15,0); q(228,346,26,15,0); q(252,314,17,17,0); q(170,282,15,20,.5); q(222,282,15,20,-.5); }
+const jup=p=>{ p.arc(430,222,70,0,2*PI); };
+function drops(g,list,f){ for(const [x,y,r] of list){ g.fillStyle=f; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle='#ffffffcc'; g.beginPath(); g.arc(x-r*.3,y-r*.35,r*.3,0,7); g.fill(); } }
+function solid(style){ const o=document.createElement('canvas'); o.width=W; o.height=H; const g=o.getContext('2d'), P=new Path2D(), J=new Path2D(); rabbit(P); jup(J); const S=style;
+  for(const [sh,cx,cy,R] of [[P,196,240,140],[J,430,222,70]]){ g.save(); g.lineJoin='round'; g.strokeStyle=S.edge; g.lineWidth=S.lw*2; if(S.lw){ g.stroke(sh); g.globalCompositeOperation='destination-out'; g.fillStyle='#000'; g.fill(sh); } const gr=g.createRadialGradient(cx-R*.35,cy-R*.45,R*.08,cx,cy,R*1.12); S.fill.forEach(([a,c])=>gr.addColorStop(a,c)); g.globalCompositeOperation='source-over'; g.fillStyle=gr; g.fill(sh); g.restore(); }
+  g.save(); g.clip(J); g.globalAlpha=S.band; for(const [y,h,w] of [[170,16,5],[200,20,-5],[236,16,5],[264,13,-4]]){ g.fillStyle=S.bandC; g.beginPath(); g.moveTo(355,y); g.bezierCurveTo(400,y-w,460,y+w*2,505,y); g.lineTo(505,y+h); g.bezierCurveTo(460,y+h+w*2,400,y+h-w,355,y+h); g.fill(); } g.beginPath(); g.ellipse(406,248,15,9,0,0,7); g.fillStyle=S.spot; g.fill(); g.restore();
+  g.fillStyle=S.eye; for(const x of [178,214]){ g.beginPath(); g.ellipse(x,212,5.5,7,0,0,7); g.fill(); } g.beginPath(); g.ellipse(196,226,5,3.6,0,0,7); g.fill();
+  g.lineCap='round'; g.strokeStyle='#ffffff'; g.globalAlpha=S.shine; g.lineWidth=9; for(const [x,y,r,a,b] of [[196,214,38,3.5,4.4],[196,300,49,3.3,4.0],[430,222,56,3.5,4.5]]){ g.beginPath(); g.arc(x,y,r,a,b); g.stroke(); } g.lineWidth=5; g.beginPath(); g.moveTo(166,112); g.lineTo(168,158); g.moveTo(216,112); g.lineTo(214,158); g.stroke(); g.globalAlpha=1; return o; }
+const D1=[[96,180,8],[118,120,5],[292,150,6],[306,250,8],[520,150,7],[540,260,5],[350,120,5],[88,290,6],[330,310,5]];
+const C=[
+ ['透明水滴','像水滴一樣透明，邊緣亮亮的',g=>{ g.globalAlpha=.80; g.drawImage(solid({edge:'#e9fbff',lw:5,fill:[[0,'#ffffff'],[.25,'#c9f0fb'],[.7,'#7fd0ea'],[1,'#4fb0d8']],band:.35,bandC:'#3f9cc6',spot:'#2f86b3',eye:'#2a6d93',shine:.95}),0,0); g.globalAlpha=1; drops(g,D1,'#7fd0eacc'); }],
+ ['水花兔子','身邊有很多水花，像剛從水裡跳出來',g=>{ const r=(i)=>{ const q=sin(i*127.1)*43758.5; return q-Math.floor(q); }; g.lineCap='round'; for(const [cx,w] of [[196,92],[430,70]]) for(let i=0;i<13;i++){ const u=i/12*2-1, h=46+40*r(i+cx)*(1-u*u*.4); g.strokeStyle='#d8f4fccc'; g.lineWidth=13*(1-Math.abs(u)*.4); g.beginPath(); g.moveTo(cx+u*w,382); g.quadraticCurveTo(cx+u*w*1.12,382-h*.7,cx+u*w*1.42,382-h); g.stroke(); drops(g,[[cx+u*w*1.5,370-h,5+4*r(i*3)]],'#9adcf0'); }
+   g.globalAlpha=.88; g.drawImage(solid({edge:'#f4fdff',lw:6,fill:[[0,'#ffffff'],[.35,'#bdeaf8'],[1,'#58bbe0']],band:.4,bandC:'#469fca',spot:'#3186b5',eye:'#24688e',shine:.9}),0,0); g.globalAlpha=1; for(let i=0;i<34;i++) drops(g,[[60+500*r(i+5),70+260*r(i+50),2.5+4*r(i+90)]],'#aee4f4'); }],
+ ['彩色泡泡','薄薄的泡泡，邊緣有淡淡的彩虹色',g=>{ const o=solid({edge:'#ffffff',lw:3,fill:[[0,'#ffffff55'],[.55,'#dff4ff44'],[.80,'#ffc9ea99'],[.92,'#b9d6ffcc'],[1,'#a6f0dfdd']],band:.30,bandC:'#8fb4ea',spot:'#d78fc0',eye:'#5b7fae',shine:1}); g.drawImage(o,0,0); drops(g,D1.map(([x,y,r])=>[x,y,r*1.5]),'#ffd9f077'); }],
+ ['軟軟果凍','顏色比較深，圓滾滾、最看得清楚',g=>{ g.globalAlpha=.97; g.drawImage(solid({edge:'#3a9ccb',lw:4,fill:[[0,'#e6faff'],[.3,'#8edcf3'],[.75,'#4db9e2'],[1,'#2f95c6']],band:.5,bandC:'#c9f1fb',spot:'#1f78a8',eye:'#114b6d',shine:.95}),0,0); g.globalAlpha=1; drops(g,D1,'#4db9e2'); }],
+];
+C.forEach(([n,t,f],i)=>{ const g=card('c','C'+(i+1),n,t,W,H); scene(g); f(g); });
+window.ok=1;
+</script></body></html>

@@ -1,26 +1,15 @@
 /* 12-20 家長：把「盪鞦韆、下午茶、望遠鏡、跟小狗玩、摸麋鹿、看舞獅、發紅包、收賀卡、放天燈」放進同一個測試頁。
    做法：直接開真正的遊戲（index.html?dev=1…&vipgo=組名），讓市長和 Avery 馬上去做那一組；用的就是遊戲裡的程式，沒有另一份。
    新增：在下面 LIVE 加一行（組名＝visits/*.js 裡的 groups 名稱）。 */
-const LIVE=[
-  {k:'handWalk',label:'走路牽手',handwalk:true,t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},   // 12-22
-  {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
-  {k:'xmasSwing',label:'聖誕盪鞦韆・接雪花',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['xmas']},
-  {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','xmas','cny','lantern']},
-  {k:'scope',label:'望遠鏡',go:'yardScope',t:'mayor',lv:[5],fest:['none','cny','lantern']},
-  /* 12-23 跟小狗玩六組（洗澡聖誕期間不排） */
+import {LIVE as LIST,FEST,reviewUrl} from './review-list.js?v=m1224x';   // 12-22 清單搬到 review-list.js；實景改用驗收模式（review.js）
+const LIVE=[{k:'handWalk',label:'走路牽手',handwalk:true,t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogFetch',label:'小狗・撿球',go:'dogFetch',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogSnack',label:'小狗・點心時間',go:'dogSnack',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogTug',label:'小狗・拔河',go:'dogTug',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogBath',label:'小狗・洗澡',go:'dogBath',t:'mayor',lv:[3,4,5],fest:['none','cny','lantern']},
   {k:'dogDig',label:'小狗・挖寶',go:'dogDig',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
   {k:'dogHide',label:'小狗・躲貓貓',go:'dogHide',t:'mayor',lv:[3,4,5],fest:['none','xmas','cny','lantern']},
-  {k:'deer',label:'摸麋鹿',go:'yardDeer',t:'mayor',lv:[3,4,5],fest:['xmas'],tag:'聖誕'},
-  {k:'lion',label:'看舞獅',go:'yardLion',t:'mayor',lv:[3,4,5],fest:['cny'],tag:'春節'},
-  {k:'env',label:'發紅包',go:'vipRedEnvelope',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
-  {k:'mail',label:'收賀卡',go:'vipMail',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
-  {k:'lantern',label:'放天燈',go:'festivalLantern',t:'plaza',lv:[1],fest:['lantern'],tag:'元宵'},
-];
-const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
+  ...LIST.filter(a=>!a.k.startsWith('dog'))];
 const $=id=>document.getElementById(id);
 const S={a:LIVE[1],fest:'none',lv:3};
 const mk=(box,items,cur,on,dis)=>{ box.innerHTML=''; for(const [v,label] of items){ const b=document.createElement('button'); b.textContent=label; if(String(v)===String(cur)) b.className='on'; if(dis&&dis(v)) b.classList.add('dis'); b.onclick=()=>on(v); box.appendChild(b); } };
@@ -33,9 +22,10 @@ function render(){
 }
 function run(){
   render();
-  const q=new URLSearchParams({dev:'1',nl:'all',types:S.a.t,nllv:S.lv,festival:S.fest,dog:'1',clean:'1',_:Date.now()});
-  if(S.a.handwalk) q.set('handwalk','1'); else q.set('vipgo',S.a.go);
-  const fr=$('liveFrame'); fr.src='./index.html?'+q;
+  const q=new URLSearchParams({dev:'1',nl:'all',types:S.a.t,nllv:S.lv,festival:S.fest,dog:'1',_:Date.now()});
+  const own=S.a.handwalk||S.a.k.startsWith('dog');   // 牽手、小狗用遊戲原本的畫面
+  if(S.a.handwalk) q.set('handwalk','1'); else { q.set('clean','1'); q.set('vipgo',S.a.go); }
+  const fr=$('liveFrame'); fr.src=own?'./index.html?'+q:reviewUrl(S.a,S.fest,S.lv); if(!own) return;
   /* 強制白天（遊戲晚上市長會去睡覺），遊戲載入好之後設一次 */
   let n=0; const iv=setInterval(()=>{ try{ const w=fr.contentWindow, L=w.__life&&w.__life(); if(L&&L.setNight){ L.setNight(0); if(++n>8) clearInterval(iv); } }catch(e){} if(++n>200) clearInterval(iv); },1500);
 }
