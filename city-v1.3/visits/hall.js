@@ -2,8 +2,8 @@
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
 import { xmasAct } from './xmas-acts.js?v=m1224x';
-import { hopSeconds } from '../vip_hop.js?v=m1224x'; const SPLASH_SEC=hopSeconds('splash');
-import { splashStart } from '../vip_splash.js?v=m1224x';
+import { hopSeconds } from '../vip_hop.js?v=m1224x'; import { ixHold } from '../vip_ix.js?v=s1'; const SPLASH_SEC=hopSeconds('splash')+ixHold('splash');
+import { splashStart } from '../vip_splash.js?v=s1';
 import { countdownHeadwear } from '../vip_countdown.js?v=cd2';
 import { activeFestival } from '../festival.js?v=1ef';
 
@@ -66,7 +66,7 @@ function floor({lv,approach,steps,entry,meeting,bench,driver=false}){
   /* 12-22 Avery 撥水池的水（只有 Lv4 的水池高度剛好）：市長站在水池左前方看。聖誕期間那裡是聖誕樹，不做。
      還沒開放給遊戲自己選，只能從看動作的連結叫出來（組名 t_ 開頭），等家長說要放哪裡、什麼時候做 */
   if(lv===4){ const s=splashStart(); groups.t_splash={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,door,in:[],out:[],sec:[SPLASH_SEC,SPLASH_SEC],
-    stay:[{at:[-1.02,2.02],act:'look',face:[-.45,1.55],go:[[-.62,2.85]],sec:[SPLASH_SEC,SPLASH_SEC]},{at:s.at,act:'splash',face:s.face,go:[[-.60,2.62],[-.82,2.02]],sec:[SPLASH_SEC,SPLASH_SEC]}]}; }
+    stay:[{at:[0.126,1.206],act:'look',support:'splash',face:[0,1.8],go:[[.62,2.85],[.82,1.95],[.50,1.28]],sec:[SPLASH_SEC,SPLASH_SEC]},{at:s.at,act:'splash',face:s.face,go:[[-.60,2.62],[-.82,2.02]],sec:[SPLASH_SEC,SPLASH_SEC]}]}; }
   /* 12-24 家長：元旦動作 12/26～1/1。升市旗＝右邊現有的旗桿（Lv1、2 只有左邊一支，被聖誕樹擋住；Lv5 旗桿貼著樹籬，人站不進去、旗子會插進樹籬 → 都不做）；大合照＝正門前面中間 */
   const pole=[null,null,[1.95,1.25,1.75,0],[1.95,1.25,1.9,-.30],null][lv-1], pz=gz+.06;
   /* 居民（只有 1/1 的提示卡片會叫：newyear_event.js）。at 第三個數字＝哪兩個一對 */

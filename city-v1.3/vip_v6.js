@@ -18,10 +18,13 @@ const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 const leaf=[0x74b780,0x519974,0x9acc79], pink=[0xff8666,0xfff8df,0xffb5a6];
 import { installFeed, feedFace, feedFx, FEED_SECONDS } from './vip_feed.js?v=m1224x';
 import { installBunny, bunnyFace, bunnyFx } from './vip_bunny.js?v=m1224x';
-import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=m1224x';
-import { installSplash, splashFace, splashFx } from './vip_splash.js?v=m1224x';
+import { installTrike, trikeFace, trikeFx } from './vip_trike.js?v=s1';
+import { installSplash, splashFace, splashFx } from './vip_splash.js?v=s1';
 import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';   // 12-22 Avery 餵鳥 40 秒版
-export const V6_ACTS=new Set(['feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
+import { installSupportProps } from './vip_support_props.js?v=s1';
+import { IX, SPL, SPL_ADD, splWarp } from './vip_ix.js?v=s1';
+import { installSupport, mateFx, mateFace } from './vip_support.js?v=s1';
+export const V6_ACTS=new Set(['support','feedBird','hula','batSwing','feedHelp','pretendPitch','dribble','blocks','bunny','trike','splash']);
 const SOLO40={bunny:[bunnyFace,bunnyFx],trike:[trikeFace,trikeFx],splash:[splashFace,splashFx]};   // 12-22 Avery 單人 40 秒新動作   // 12-18 feedHelp：餵鳥時市長幫 Avery 拿飼料袋（新動作）
 const V6P={};   // 12-18：市長、Avery 互相看得到（餵鳥時市長要知道小鳥和 Avery 的手在哪）
 const clampN=THREE.MathUtils.clamp;
@@ -34,7 +37,7 @@ export const PITCH_SECONDS=hopSeconds('pretendPitch');   // 12-22 家長：重�
 export { FEED_SECONDS };   // 12-22 家長：40 秒版在 vip_feed.js；下面舊的 17 秒寫法留著參考，不再播放
 /* 12-19 10:03 家長：揮棒改成揮兩次再收棒 → 揮棒那一段（2.95 秒握好棒～9.32 秒回到握棒姿勢，一模一樣的一輪）做兩次，其他時間點都不動；總長 12＋6.37＝18.37 秒 */
 /* 12-24 16:15 家長：揮棒一開始、投球有點慢 → 這幾段整體快一點（手、頭、道具、符號一起快）。[從, 到, 幾倍]，用分鏡原本的秒數；其他時間照原速。標準見 docs/動作自檢標準.md「速度」 */
-const TEMPO={batSwing:[[1.5,5.0,1.5],[6.3,9.3,1.5],[9.3,11.4,1.45]], pretendPitch:[[1.5,8.3,1.4],[8.3,45.0,1.25]]};
+const TEMPO={batSwing:[[1.5,5.0,1.5],[6.3,9.3,1.5],[9.3,11.4,1.45],[20.1,21.9,.70]], pretendPitch:[[1.5,8.3,1.4],[8.3,45.0,1.25]]};
 const tempo=(act,el)=>{ let k=1; for(const [a,b,r] of TEMPO[act]||[]) k+=(r-1)*(THREE.MathUtils.smoothstep(el,a-.15,a+.15)-THREE.MathUtils.smoothstep(el,b-.15,b+.15)); return k; };
 /* 分鏡秒數 → 真的演幾秒 */
 export const realSeconds=(act,sec)=>{ let n=0; for(let t=.005;t<sec;t+=.01) n+=.01/tempo(act,t); return +n.toFixed(1); };
@@ -69,7 +72,7 @@ export function installV6(out,ctx){
     const yaw=clampN(Math.atan2(l.x,l.z),-yMax,yMax), pit=clampN(-Math.atan2(l.y,Math.hypot(l.x,l.z)),-.6,pMax);
     h.rotation.x+=(pit-h.rotation.x)*w; h.rotation.y+=(yaw-h.rotation.y)*w; h.rotation.z*=1-w; }
   const headW=()=>h.localToWorld(V(0,.12,.05));
-  out.v6State=()=>({cur,el,headW,palmW:()=>rigs[1].palm.getWorldPosition(V()),feedW:()=>feed?feed.getWorldPosition(V()):rigs[1].palm.getWorldPosition(V()),
+  out.v6State=()=>({cur,el,ixI,ixU,headW,palmW:()=>rigs[1].palm.getWorldPosition(V()),feedW:()=>feed?feed.getWorldPosition(V()):rigs[1].palm.getWorldPosition(V()),
     birdW:()=>bird&&bird.visible?bird.getWorldPosition(V()).add(V(0,.02,0)):lastBird,fwd:()=>V(0,0,1).transformDirection(out.obj.matrixWorld).setY(0).normalize()});
 
   /* ---------- 換衣服（草裙舞）：garden.js 的 costume 清單，改用貼圖標記找衣服 ---------- */
@@ -267,7 +270,7 @@ export function installV6(out,ctx){
       loose.visible=bye<.99; loose.position.lerpVectors(tossP,end,u); loose.position.y=tossP.y+(end.y-tossP.y)*u+4*.62*u*(1-u)+.075*sin(PI*v);
       const spin=new THREE.Quaternion().setFromAxisAngle(V(.15,0,1).normalize(),-4*PI*u); loose.quaternion.copy(tossQ.clone().slerp(lie,ease(.55,1,u))).premultiply(spin); loose.rotateZ(.22*sin(PI*v)); loose.scale.setScalar(Math.max(.001,1-bye)); }
     /* 一壘：外側的手握拳往上舉；二壘：兩手張開像飛機、身體往彎道裡傾；三壘：對大家揮手 */
-    const g1=F(AT[0]-.25,AT[0]+.05,AT[0]+.75,AT[0]+1.1), g2=F(AT[1]-.45,AT[1],AT[1]+1.0,AT[1]+1.4), g3=F(AT[2]-.25,AT[2]+.10,AT[2]+1.0,AT[2]+1.35), grab=(r,p,k,pole)=>{ if(k>.001) out.easeHand?out.easeHand(rigs[r],p,k,pole):poseHand(rigs[r],p,k,true,pole); };
+    const g1=paired()?0:F(AT[0]-.25,AT[0]+.05,AT[0]+.75,AT[0]+1.1), g2=F(AT[1]-.45,AT[1],AT[1]+1.0,AT[1]+1.4), g3=F(AT[2]-.25,AT[2]+.10,AT[2]+1.0,AT[2]+1.35), grab=(r,p,k,pole)=>{ if(k>.001) out.easeHand?out.easeHand(rigs[r],p,k,pole):poseHand(rigs[r],p,k,true,pole); };
     grab(0,V(.225,.600+.030*sin((el-AT[0])*PI*4),.075),g1); for(const r of [0,1]) grab(r,V((r?-1:1)*.300,.425-(r?-1:1)*.035,.010),g2); body.rotation.z+=.10*g2; h.rotation.z-=.05*g2;
     grab(1,V(-.235+.040*sin((el-AT[2])*PI*4.4),.600,.080),g3); h.rotation.y-=.75*g3;
     /* 回到本壘：雙手握拳往下拉兩下 → 手叉腰、得意 */
@@ -557,12 +560,54 @@ export function installV6(out,ctx){
   out.feedAct=feedAct;
   const cx={out,body,head:h,legs,knees,ankles,rigs,dress,poseHand,inner,hopS}, solo=avery?{bunny:installBunny(cx),trike:installTrike(cx),splash:installSplash(cx)}:{};
   out.solo40=solo;
+  /* 12-24 輔助的人（vip_support.js）：主角是誰、現在幾秒、眼睛要看哪裡 */
+  const support=installSupport({...cx,avery,look,props:installSupportProps({...cx,look,bagKit:()=>{ if(!bag) buildBag(); return {bag,pour}; }})}), FACE_OF={feedBird:q=>feedFace(q),blocks:q=>blocksFace(q),dribble:q=>q>=DRIBBLE_PROUD[0]&&q<DRIBBLE_PROUD[1]?'proudSmile':dribbleFace(q),pretendPitch:q=>q>=41&&q<44?'proudSmile':faceAt(PITCH_FACES,q),batSwing:q=>faceAt(BAT_FACES,q),bunny:bunnyFace,trike:trikeFace,splash:splashFace};
+  out.support=support; let mateList=null, mateKey='';
+  out.mateDir=()=>{ const o=out.obj.worldToLocal(V6P[avery?'mayor':'avery'].actBody.getWorldPosition(V())), p=inner.position; return Math.atan2(o.x-p.x,o.z-p.z); };
+  out.given=()=>V6P[avery?'mayor':'avery']?.v6State?.().cur==='support';
+  out.v6Main={out, flies:()=>{ const F=solo.trike?.debug.F; return F?.visible?F.getWorldPosition(V()):null; }, boatHold:()=>solo.splash.debug.boats?.[0].parent.localToWorld((out.boatHold||V(0,.4,.17)).clone()), birds:()=>{ const L=(feedAct?.birds()||[]).filter(b=>b.g.visible); if(!L.length) return lastBird?.clone(); const p=V(); L.forEach(b=>p.add(b.g.getWorldPosition(V()))); return p.divideScalar(L.length); },  fwd:()=>V(0,0,1).transformDirection(out.obj.matrixWorld).setY(0).normalize(), focus:()=>body.getWorldPosition(V()).add(V(0,.22*body.getWorldScale(V()).y,0)).lerp(headW(),.6), ball:()=>cur==='batSwing'?out.obj.localToWorld(ballAt(Math.min(el,HIT+3.4))):headW().add(V(0,.55,0)).add(V(0,0,1).transformDirection(out.obj.matrixWorld).multiplyScalar(1.6))};
+  /* 12-24 20:16 家長：木星不要在做動作時自己消失 → 不收起來，慢慢飄到市長外側肩膀旁邊繞小圈（side：1 左邊、-1 右邊、2 背後），做完再飄回胸前 */
+  const jupAside=(k,side)=>{ const J=out.jupiter, at=(a,u)=>{ const p=J.at(a,u), q=[(side===2?.10:side*.42)+.070*Math.cos(a),(side===2?.70:.60)+.018*Math.sin(u*1.8),(side===2?-.46:-.12)+.075*Math.sin(a)]; return p.map((v,i)=>v+(q[i]-v)*k); }; J.jup.position.set(...at(J.angle(),J.time())); J.orbit.tick(J.angle(),J.time(),at); };
+  function supporting(dt,st){ const M=V6P[avery?'mayor':'avery'], s=M?.v6State?.(), act=st.support, on=s&&s.cur===act;
+    if(!on){ base(dt,{...st,act:'look'}); return; }
+    el=s.el; const sw=act==='splash'?splWarp(el):null, S9=sw&&sw.s>=0&&sw.s<90?sw.s:-1; const H=HOP[act]?hopMap(act,sw?sw.el:el):null, q=H?H.t:el, len=actLen(act)+(sw?SPL_ADD:0), k=ease(.05,.7,el)*(1-ease(len-.75,len-.1,el));
+    base(dt,{...st,act:undefined,look:undefined,face:S9>=0?(S9>1.7&&S9<2.5?'normal':S9<1.5?'smile':'laugh'):IX[act]?.[s.ixI]&&s.ixU>.2?IX[act][s.ixI].face:H?.u!=null?'smile':mateFace(FACE_OF[act](q))});
+    support.pose(act,q,el,dt,M.v6Main,k,H,{i:s.ixI,u:s.ixU,spl:S9}); if(s.ixI>=0) meetEyes('mate');
+    if(!avery&&out.jupiter&&(act==='feedBird'||act==='splash'||act==='trike'||act==='bunny'||act==='blocks')) jupAside(ease(.05,.95,el)*(1-ease(len-1.1,len-.1,el)),act==='bunny'||act==='blocks'?2:act==='splash'?1:-1);   // 讓開手、小鳥、紙船；站在 Avery 的另一邊
+    if(mateKey!==act){ mateKey=act; mateList=null; } mateList=mateFx(act,fxTables[act],act==='dribble'?DRIBBLE_PROUD[0]:act==='pretendPitch'?41:null);
+    if(S9>=0) playFx(out,[[1.78,'startle'],[4.25,'laugh'],[6.25,'rainbow']],S9); else if(H?.u==null) playFx(out,mateList,q); }
+  /* 12-24 21:16 互動（vip_ix.js）：兩人同一刻看著對方。停下來的互動由主角的時鐘控制，輔助的人跟著 */
+  const paired=()=>V6P[avery?'mayor':'avery']?.v6State?.().cur==='support', offOf=act=>HOP[act]?hopSeconds(act)-1.4-(HOP[act].end-HOP[act].from)-HOP[act].from:0;
+  const yawD=()=>{ const o=V6P[avery?'mayor':'avery'].actBody.getWorldPosition(V()), b=body.getWorldPosition(V()), f=V(0,0,1).transformDirection(body.matrixWorld); return angTo(0,Math.atan2(o.x-b.x,o.z-b.z)-Math.atan2(f.x,f.z),1); };
+  let ixUndo=null, ixTurn=0; const unIx=()=>{ if(ixUndo){ ixUndo(); ixUndo=null; } };
+  /* 強度：開頭、結尾各 .4 秒慢慢進出（腳要轉身的 .75 秒） */
+  const ixW=(x,u,r=.40)=>u<0?0:ease(0,r,u)*(1-ease((x.hold||x.dur)-r,x.hold||x.dur,u));
+  function meetEyes(role){ unIx(); const M=role==='main'?out:V6P[avery?'mayor':'avery'], s=M.v6State(), x=IX[s.cur]?.[s.ixI]; if(!x||s.ixU<0) return; const g=x[role], u=s.ixU, w=ixW(x,u); if(w<=.001) return;
+    const L=x.hold||x.dur; out.obj.updateMatrixWorld(true);
+    /* 主角轉身：腳踏步，轉到對方在身體前面 40 度左右 */
+    let add=0; if(role==='main'&&x.turn){ if(u<.1||ixTurn===0){ const a=yawD(); ixTurn=Math.sign(a)*Math.max(0,Math.abs(a)-.62); } const k=ixW(x,u,.80); add=ixTurn*k; const mv=sin(PI*Math.min(1,u/.8))*(u<.8?1:0)+sin(PI*Math.min(1,Math.max(0,(u-L+.8)/.8))), st=legs.map((l,i)=>.34*Math.max(0,sin(u*13+(i?PI:0)))*mv*Math.min(1,Math.abs(ixTurn)*2));
+      inner.rotation.y+=add; legs.forEach((l,i)=>{ l.rotation.x-=st[i]; knees[i].rotation.x+=2*st[i]; ankles[i].rotation.x-=st[i]; });
+      const a0=add; ixUndo=()=>{ inner.rotation.y-=a0; legs.forEach((l,i)=>{ l.rotation.x+=st[i]; knees[i].rotation.x-=2*st[i]; ankles[i].rotation.x+=st[i]; }); }; }
+    /* 跳一下 */
+    if(g.hop){ const h2=hopShape(u-.45>0&&u-.45<1.4?u-.45:null), b=h2.bend; if(h2.air||b){ const y=.085*h2.air, d=.203*(1-cos(b)), prev=ixUndo; inner.position.y+=y; body.position.y-=d; legs.forEach((l,i)=>{ l.rotation.x-=b; knees[i].rotation.x+=2*b; ankles[i].rotation.x-=b; }); ixUndo=()=>{ inner.position.y-=y; body.position.y+=d; legs.forEach((l,i)=>{ l.rotation.x+=b; knees[i].rotation.x-=2*b; ankles[i].rotation.x+=b; }); prev?.(); }; } }
+    out.obj.updateMatrixWorld(true); const a=yawD(), side=g.h??(a>0?0:1), P=(r,p,k,q)=>out.easeHand(rigs[r],p,k,q), sg=r=>r?-1:1;
+    if(g.k==='wave') P(side,V(sg(side)*(.225+.045*sin(2*PI*2.1*u)),.590,.12),w,V(sg(side)*.65,-1,.05));
+    if(g.k==='cheer') for(const r of [0,1]) P(r,V(sg(r)*(.240+.012*sin(u*17)),.565+.022*sin(u*17+r),.085),w,V(sg(r)*.65,-1,.05));
+    if(g.k==='fist') for(const r of [0,1]) P(r,V(sg(r)*.095,.445-.060*(.5+.5*sin(2*PI*2.0*u)),.165),w,V(sg(r)*.65,-1,.05));
+    if(g.k==='show') P(0,V(.120,.450+.012*sin(u*7),.200),w,V(.65,-1,.05));
+    if(g.bunny){ const B=solo.bunny?.debug?.B?.g; if(B) B.rotateY(THREE.MathUtils.clamp(a,-.8,.8)*w); }
+    /* 眼睛：看對方的臉 */
+    { const near=s.cur==='feedBird'; look(V6P[avery?'mayor':'avery'].v6State().headW(),w*.96,near?Math.max(.45,1.18-Math.abs(angTo(0,inner.rotation.y,1))):1.12,.30); }   // 站很近的時候轉到側前方就好，臉才看得到
+    if(g.k==='nod') for(const n of [.35,.85]) h.rotation.x+=.20*w*(ease(n,n+.16,u)-ease(n+.18,n+.42,u));
+    if(x.face==='laugh') h.rotation.x+=.018*sin(u*15)*w; }
+  const ixFace=(act,f)=>{ const x=IX[act]?.[ixI]; return x&&ixU>.15&&ixU<(x.hold||x.dur)-.1&&paired()?x.face:f; };
   function end(){   // 動作結束或被打斷：道具收好、衣服換回、跳起來的高度歸零
     if(mitt)mitt.visible=false;
     if(cur==='dribble') dribble.end();
     if(cur==='blocks') blocks.end();
     if(cur==='feedBird') feedAct.end();
     if(solo[cur]) solo[cur].end();
+    if(cur==='support') support.end(supAct);
     inner.position.y=0;
     knees.forEach(k=>k.rotation.set(0,0,0)); ankles.forEach(a=>a.rotation.set(0,0,0)); rigs.forEach(r=>r.arm.rotation.set(0,0,0));   // 揮棒用旋轉量直接擺膝蓋、腳踝；手臂用 IK 擺，收尾時全部歸零，不留側歪
     if(hula){ changeClothes(false); if(cur==='hula')inner.rotation.y=0; }
@@ -575,45 +620,50 @@ export function installV6(out,ctx){
   }
 
   /* ---------- 接在 out.anim 外面：照 garden.js 的順序「先跑基本動畫、再用動作覆蓋姿勢」 ---------- */
-  const base=out.anim; let cur=null, el=0;
-  out.anim=(dt,st)=>{
+  const base=out.anim; let cur=null, el=0, supAct=null, ixI=-1, ixU=-1, ixDone=[];
+  const actLen=act=>HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS;
+  const animMain=(dt,st)=>{
     const act=!st.walk&&V6_ACTS.has(st.act)&&(st.act!=='pretendPitch'||!avery)&&(st.act!=='dribble'||!avery)&&(st.act!=='blocks'||avery)&&(!SOLO40[st.act]||avery)&&(st.act!=='feedBird'||avery)&&(st.act!=='batSwing'||!avery)&&(st.act!=='feedHelp'||!avery)?st.act:null;
-    if(act!==cur){ if(cur) end(); cur=act; el=0; out.shareYaw=1; if(act==='dribble') dribble.start(); }
+    if(act!==cur){ if(cur) end(); cur=act; el=0; ixI=ixU=-1; ixDone=[]; out.shareYaw=1; if(act==='dribble') dribble.start(); if(act==='support'){ supAct=st.support; support.start(); } }
     if(!act){ base(dt,st); return; }
-    el=Math.min(HOP[act]?hopSeconds(act):act==='dribble'?DRIBBLE_SECONDS:act==='batSwing'?BAT_SECONDS:act==='hula'?HULA_SECONDS:act==='feedBird'||act==='feedHelp'?FEED_SECONDS:V6_SECONDS,el+dt*tempo(act,el));
-    const H=HOP[act]?hopMap(act,el):null, q=H?H.t:el, sh=hopShape(H?.u); if(H) Object.assign(hopS,H,{y:sh.air*.103});
+    if(act==='support'){ supporting(dt,st); return; }
+    { const L=paired()&&IX[act]||[], off=offOf(act), more=act==='splash'&&L.length?SPL_ADD:0; let nx=Math.min(actLen(act)+more,el+dt*tempo(act,el)); ixI=-1; ixU=-1;
+      for(let i=0;i<L.length;i++){ const x=L[i], a=x.at+off+(more&&x.at>SPL.at?more:0); if(x.hold){ if((ixDone[i]||0)<x.hold&&nx>=a){ ixDone[i]=(ixDone[i]||0)+dt; if(ixDone[i]===dt) ixTurn=0; nx=a; ixI=i; ixU=Math.min(x.hold,ixDone[i]); break; } }
+        else if(nx>=a&&(ixDone[i]||0)<x.dur){ ixDone[i]=(ixDone[i]||0)+dt; ixI=i; ixU=ixDone[i]; } }
+      el=nx; }
+    const sw=act==='splash'&&paired()?splWarp(el):null; out.splS=sw?sw.s:-1; const H=HOP[act]?hopMap(act,sw?sw.el:el):null, q=H?H.t:el, sh=hopShape(H?.u); if(H) Object.assign(hopS,H,{y:sh.air*.103});
     const jump=held=>{ if(!H||H.u==null) return; inner.position.y+=sh.air*.103; body.position.y-=.203*(1-cos(sh.bend)); legs.forEach((l,i)=>{ l.rotation.x-=sh.bend; knees[i].rotation.x+=2*sh.bend; ankles[i].rotation.x-=sh.bend; });
       if(!held) for(const i of [0,1]) { if(act==='blocks'){ if(hopArm(H.u)>.001) out.easeHand(rigs[i],V(...HOP_HAND(i)),hopArm(H.u),V(i?-.9:.9,-.6,-.3)); } else poseHand(rigs[i],V(...HOP_HAND(i)),hopArm(H.u),true); if(act==='pretendPitch') softPalm(rigs[i],hopArm(H.u)); } };   // 手上抱著東西時手不張開
     if(H) inner.position.y=0;
     if(act==='blocks'){
-      base(dt,{...st,act:undefined,face:H.u!=null?'smile':blocksFace(q)});
-      blocks.pose(q); jump();
+      base(dt,{...st,act:undefined,face:ixFace(act,H.u!=null?'smile':blocksFace(q))});
+      blocks.pose(q); jump(); 
       blocksFx(out,q);
       return;
     }
     if(SOLO40[act]){ const [face,fx]=SOLO40[act];
-      base(dt,{...st,act:undefined,face:H.u!=null?'smile':face(q)}); solo[act].pose(q,st); jump(act==='bunny'); fx(out,q); return; }
+      base(dt,{...st,act:undefined,face:out.splS>=0&&out.splS<90?(out.splS<1.3?'smile':'laugh'):ixFace(act,H.u!=null?'smile':face(q))}); solo[act].pose(q,st); jump(act==='bunny'); { const z=out.splS; if(act==='splash'&&z>=0&&z<90){ let w=0; for(const [a,b] of [[.15,1.05],[1.75,3.3],[4.05,5.7],[6.5,8.9]]) w=Math.max(w,ease(a,a+.35,z)-ease(b-.3,b,z)); out.obj.updateMatrixWorld(true); look(V6P[avery?'mayor':'avery'].v6State().headW(),w*.95,1.12,.25); h.rotation.x+=.018*sin(z*15)*w; playFx(out,[[4.15,'laugh'],[6.15,'rainbow']],z); return; } }  fx(out,q); return; }
     if(act==='feedBird'){
-      base(dt,{...st,act:undefined,face:feedFace(el)});
+      base(dt,{...st,act:undefined,face:ixFace(act,feedFace(el))});
       feedAct.pose(el);
       feedFx(out,el);
       return;
     }
     if(act==='dribble'){
       const proud=el>=DRIBBLE_PROUD[0]&&el<DRIBBLE_PROUD[1];
-      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:dribbleFace(el)});
-      dribble.pose(el); dribbleFx(out,el);
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:ixFace(act,dribbleFace(el))});
+      dribble.pose(el);  dribbleFx(out,el);
       return;
     }
     if(act==='pretendPitch'){
       const proud=q>=41&&q<44;
-      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:H.u!=null?(el<5?'normal':'proudSmile'):faceAt(PITCH_FACES,q)});
-      pretendPitch(q); jump(); playFx(out,PITCH_FX,q);
+      base(dt,{...st,act:proud?'proudJoy':undefined,face:proud?undefined:ixFace(act,H.u!=null?(el<5?'normal':'proudSmile'):faceAt(PITCH_FACES,q))});
+      pretendPitch(q); jump();  playFx(out,PITCH_FX,q);
       return;
     }
     if(act==='feedHelp'){ const A=V6P.avery?.v6State?.(); if(A&&A.cur==='feedBird') el=A.el;   // 時間跟 Avery 的餵鳥走
       base(dt,{...st,act:undefined,face:'smile'}); feedHelp(el); return; }
-    if(act==='batSwing'){ const F=st.field||[.44,180]; if(F[0]!==FLD[0]||F[1]!==FLD[1]) setField(F); out.shareYaw=el<WATCH+.4?0:1; base(dt,{...st,act:undefined,face:faceAt(BAT_FACES,el)}); pose(act,el); playFx(out,BAT_FX,el); return; }
+    if(act==='batSwing'){ const F=st.field||[.44,180]; if(F[0]!==FLD[0]||F[1]!==FLD[1]) setField(F); out.shareYaw=el<WATCH+.4?0:1; base(dt,{...st,act:undefined,face:ixFace(act,faceAt(BAT_FACES,el))}); pose(act,el); playFx(out,BAT_FX,el); return; }
     const social=el-(avery?.22:0);
     const happy=act==='hula'&&[[5.2,7.7],[13.3,15.4],[20.9,27],[34.1,37.4]].some(([a,b])=>social>=a&&social<b);
     const smiling=act==='hula'&&[[2,5.2],[8.9,12],[16,19],[28.3,31.8]].some(([a,b])=>social>=a&&social<b);
@@ -623,5 +673,6 @@ export function installV6(out,ctx){
       if(social>=at&&social<at+len)out.reaction(k,social-at,k==='flower'?3:false);
     }
   };
+  out.anim=(dt,st)=>{ unIx(); animMain(dt,st); if(cur&&cur!=='support'&&ixI>=0&&paired()) meetEyes('main'); };
   out.v6Active=()=>cur;
 }

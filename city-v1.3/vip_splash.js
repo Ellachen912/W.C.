@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { createSkirt } from './vip_skirt.js?v=m1224x';
 import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
+import { SPL } from './vip_ix.js?v=s1';
 const {sin,cos,PI,abs,max,min,exp}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const POOL={x:0,z:1.8,rim:.42,base:.44,water:.36,top:.20,surf:.216,ground:.05}, STAND=.487, BACK=.27, ANG=210*PI/180;
 /* 走過去的起點：路線把 Avery 帶到這裡、面向水池（遊戲和測試頁都用這個） */
@@ -20,7 +21,7 @@ const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[19.5,'rainbow'],
 export const splashFace=t=>faceAt(FACES,t), splashFx=(out,t)=>playFx(out,FX,t);
 export const SPLASH={POOL,TAPS};
 
-function makeBoat(col='#fffaf0'){ const g=new THREE.Group(), pos=[], P=V, add=(...v)=>v.forEach(p=>pos.push(p.x,p.y,p.z));   // 摺紙船：船身兩片、船頭船尾尖、中間小三角帆
+export function makeBoat(col='#fffaf0'){ const g=new THREE.Group(), pos=[], P=V, add=(...v)=>v.forEach(p=>pos.push(p.x,p.y,p.z));   // 摺紙船：船身兩片、船頭船尾尖、中間小三角帆
   const L=.062,W=.021,H=.022, a=P(-L,H*1.15,0), b=P(L,H*1.15,0), k1=P(-L*.55,0,0), k2=P(L*.55,0,0), s1=P(0,H*.80,W), s2=P(0,H*.80,-W), top=P(0,.056,0), i1=P(-L*.42,H*.62,0), i2=P(L*.42,H*.62,0);
   add(k1,k2,s1, k1,s1,a, k2,b,s1, k2,k1,s2, k1,a,s2, k2,s2,b, i1,i2,top, a,s1,i1, b,i2,s1, a,i1,s2, b,s2,i2);
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals();
@@ -49,15 +50,17 @@ export function installSplash(ctx){
   const rnd=(i,a)=>{ const q=sin(i*127.1+a*311.7)*43758.5453; return q-Math.floor(q); };
   function pose(t){
     if(!root) build(); const E=(a,b)=>ease(a,b,t), W=(a,b,c,d)=>E(a,b)-E(c,d); root.visible=true; rings.forEach(m=>m.visible=false); dk=0;
-    const up=UPS.reduce((v,a)=>v+ease(a-.12,a+.16,t)-ease(a+.30,a+.75,t),0), dipU=UPS.reduce((v,a)=>v+ease(a-.62,a-.22,t)-ease(a-.12,a+.05,t),0), bw=(a,b,c,d)=>BOATS.reduce((v,[,,p])=>v+ease(p+a,p+b,t)-ease(p+c,p+d,t),0);
+    /* 12-24 21:24 對著市長潑：tu＝這一段自己的時間；身體、手、水花都轉向市長 */
+    const spl=ctx.out.splS??-1, on9=spl>=0&&spl<90, HITS=on9?SPL.hit:spl===99?[]:UPS, tu=on9?spl:t, toM=on9?ctx.out.mateDir?.()??.9:0, turn9=on9?ease(.1,.9,spl)*(1-ease(8.1,8.9,spl)):0, inY=.62*toM*turn9;
+    const up=HITS.reduce((v,a)=>v+ease(a-.12,a+.16,tu)-ease(a+.30,a+.75,tu),0), dipU=HITS.reduce((v,a)=>v+ease(a-.62,a-.22,tu)-ease(a-.12,a+.05,tu),0), bw=(a,b,c,d)=>BOATS.reduce((v,[,,p])=>v+ease(p+a,p+b,t)-ease(p+c,p+d,t),0);
     /* 走過去、最後退回來 */
-    const go=E(.35,2.15)-E(39.5,41.35), mv=W(.35,.6,1.9,2.15)+W(39.5,39.75,41.05,41.35), stride=.40*sin(2*PI*1.35*(t<20?t-.35:t-39.5))*mv; inner.position.set(0,0,BACK*go); inner.rotation.set(0,0,0);
+    const go=E(.35,2.15)-E(39.5,41.35), mv=W(.35,.6,1.9,2.15)+W(39.5,39.75,41.05,41.35), stride=.40*sin(2*PI*1.35*(t<20?t-.35:t-39.5))*mv; inner.position.set(0,0,BACK*go); inner.rotation.set(0,inY,0); const mv9=on9?sin(PI*ease(.1,.9,spl))+sin(PI*ease(8.1,8.9,spl)):0;
     /* 上身：趴著看 → 點水 → 撥水 → 站直 → 放船 */
     const near=W(2.3,3.1,23.2,24.1), low=E(6.2,6.9)*(1-E(23.0,23.9)), boatIn=bw(-1.85,-.95,.45,1.15), q=(t-SW0)*PI*1.62, sw=W(SW0,SW0+.5,SW1,SW1+.5), press=0;
     const lean=.40*near*(1-low)+.56*low+.56*boatIn-.10*up+.05*dipU+.03*sin(t*1.8)*(1-near), twist=.15*sin(q)*sw, shiver=0;
     const laugh=.7*W(15.2,15.5,16.7,17.0)+.7*W(20.9,21.2,21.7,22.0);
-    const local=placeBody(body,{lean,yaw:twist+.05*shiver,roll:-.03*sin(q)*sw,drop:.012*(near+boatIn)-.004*laugh*abs(sin(t*11)),z:-.028*(near+boatIn)});
-    legs.forEach((_,i)=>{ const g=i?-1:1, a=(i?-1:1)*stride, f=V(g*.064,ANK+max(0,-a*(t<20?1:-1))*.05,.19*a); legTo({body,legs,knees,ankles},i,f,{fwd:V(g*.12,0,1),pitch:0,yaw:g*.12,rest}); });
+    const local=placeBody(body,{lean,yaw:twist+.05*shiver+.30*toM*turn9,roll:-.03*sin(q)*sw,drop:.012*(near+boatIn)-.004*laugh*abs(sin(t*11)),z:-.028*(near+boatIn)});
+    legs.forEach((_,i)=>{ const g=i?-1:1, a=(i?-1:1)*stride, f=V(g*.064,ANK+max(0,-a*(t<20?1:-1))*.05+.028*mv9*max(0,sin(spl*13+(i?PI:0))),.19*a); legTo({body,legs,knees,ankles},i,f,{fwd:V(g*.12,0,1),pitch:0,yaw:g*.12,rest}); });
     /* 手 */
     const surf=(x,z,y=0)=>V(x,WY+.030+y,EDGE+z), rim=s=>V(s*.150,RY+.034,RIMZ+.045), base=s=>V(s*.165,.285,.03);
         rigs.forEach((r,i)=>{ const s=i?-1:1, w=W(2.45,3.05,39.6,40.1); let p=rim(s);   // 先算盆口、水面上的點，再換成身體座標
@@ -79,18 +82,22 @@ export function installSplash(ctx){
     /* 水波 */
     let k=0; for(const [at,,x,z] of TAPS) for(const d of [0,.22]){ ripple(k++,x,z,(t-at-d)/1.7,.15,.8-.25*(d>0)); if(k>7) k=0; }
     if(t>SW0&&t<SW1+1.6) for(let i=0;i<8;i++){ const at=SW0+.31+i*.617; if(at<SW1+.2) for(const d of [0,.14]) ripple(8+(i%4)*2+(d>0),(i%2?-1:1)*(.06+.05*d*7),.045+.03*(i%3),(t-at-d)/1.25,.18,.75); }
-    for(const [i,a] of UPS.entries()) for(const [n,d] of [0,.13,.30,.62].entries()) ripple(16+(i%2)*4+n,(n%2?-1:1)*.035*(n>0),.06+.02*n,(t-a-d)/1.5,.26,.85);
+    if(!on9&&spl!==99) for(const [i,a] of UPS.entries()) for(const [n,d] of [0,.13,.30,.62].entries()) ripple(16+(i%2)*4+n,(n%2?-1:1)*.035*(n>0),.06+.02*n,(t-a-d)/1.5,.26,.85);
     for(const [b,[,pt_,ps]] of BOATS.entries()) for(const [i,at] of [pt_,ps,ps+.55].entries()) ripple(24+b*3+i,(b?-.03:.03)+.02*i,.055+.03*i,(t-at)/1.6,.13,.6);
     /* 水花：左右撥時順著手的方向甩出一片；往上潑時像一朵打開的水花，水珠掉回水面再彈出小水圈 */
     for(let i=0;i<8;i++){ const at=SW0+.31+i*.617, d=i%2?-1:1; if(at>SW1) break; for(let j=0;j<84;j++){ const f=j/83, fan=(rnd(i,j+20)-.35);
         drop(V(d*(.035+.08*f),WY+.004,MOVE+EDGE+.035+.05*rnd(i,j+31)),V(d*(.14+.62*f*rnd(i,j)+.12),.52+.86*rnd(i,j+9)*(1-.35*f),fan*.60),t-at+.10-.10*f,.92,.0110+.0165*rnd(i,j+3)**2); } }
-    for(const [n,a] of UPS.entries()) for(let j=0;j<130;j++){ const th=2*PI*rnd(j,1+n), out_=rnd(j,2+n), inner_=j%3===0;
+    if(on9) for(const [n,a] of SPL.hit.entries()){ const B=SPL.big[n], N=Math.round(210*B), sy=sin(toM), cy=cos(toM), rt=(x,z)=>[x*cy+z*sy,z*cy-x*sy];
+        for(let j=0;j<N;j++){ const f=rnd(j,2+n), wide=(rnd(j,5+n)-.5), [ox,oz]=rt(wide*.16,.16+.05*rnd(j,6)), sp=(1.05+.95*f)*(.94+.10*n), [vx,vz]=rt(wide*(.55+.25*n),sp); drop(V(ox,WY+.03+.06*rnd(j,7),MOVE+EDGE*.55+oz),V(vx,1.02+.62*rnd(j,3+n)+.10*n,vz),spl-a+.03-.07*rnd(j,8),1.05,(.0105+.0175*rnd(j,9+n)**2)*(.95+.08*n)); }
+        for(const [m,d] of [0,.13,.30,.62].entries()) ripple(16+(n%2)*4+m,(m%2?-1:1)*.05*(m>0)+.05,.05+.02*m,(spl-a-d)/1.5,.28,.9); }
+    else if(spl!==99) for(const [n,a] of UPS.entries()) for(let j=0;j<130;j++){ const th=2*PI*rnd(j,1+n), out_=rnd(j,2+n), inner_=j%3===0;
         drop(V((rnd(j,5)-.5)*.13,WY+.012,MOVE+EDGE+.055+.04*(rnd(j,6)-.5)),V(cos(th)*(inner_?.10:.30)*(.4+out_),(inner_?1.55:.95)+.55*rnd(j,3+n),.10+max(-.10,sin(th)*(inner_?.10:.30)*(.4+out_))),t-a-.05*rnd(j,8),1.0,.0100+.0165*rnd(j,9+n)**2); }
     for(let n=0;n<TAPS.length;n++) for(let j=0;j<11;j++) drop(V(TAPS[n][2],WY+.004,MOVE+EDGE+TAPS[n][3]),V(.17*cos(j*.57+n),.34+.18*rnd(n,j),.17*sin(j*.57+n)),t-TAPS[n][0]-.02,.42,.0066+.0035*rnd(n,j+4));
     drops.count=dk; drops.instanceMatrix.needsUpdate=true;
     /* 兩艘小紙船：第一艘先漂到右邊慢慢轉，第二艘跟過去，一左一右；最後一起跳一下不見 */
     const held=rigs.map(r=>r.palm.position.clone().applyQuaternion(r.arm.quaternion).add(r.arm.position).applyQuaternion(body.quaternion).add(body.position)); held[0].lerp(held[1],.5).add(V(0,-.016,MOVE*go));
-    for(const [n,boat] of boats.entries()){ const [o,pt_,ps]=BOATS[n], bye=1-hopS.pop, bs=ease(o,o+.35,t)*(1+.12*sin(PI*ease(o,o+.5,t)))*(1-bye); boat.visible=bs>.01; boat.scale.setScalar(max(.001,bs*BOAT)); if(!boat.visible) continue;
+    out.boatHold=held[0].clone();
+    for(const [n,boat] of boats.entries()){ const [o,pt_,ps]=BOATS[n], bye=1-hopS.pop, bs=(ctx.out.given?.()?(t>o+.10?1:0):ease(o,o+.35,t)*(1+.12*sin(PI*ease(o,o+.5,t))))*(1-bye);   /* 12-24 市長在旁邊時，紙船是市長給的：接到手上才出現（vip_support_props.js） */  boat.visible=bs>.01; boat.scale.setScalar(max(.001,bs*BOAT)); if(!boat.visible) continue;
       const f=ease(ps-.1,ps+4,t), g=1-(1-clamp((t-ps+.1)/5.2,0,1))**1.8, sg=n?-1:1, side=n?.17:.24, on=ease(pt_-.2,pt_,t);
       const sail=V(sg*side*g*g+.018*sin(t*1.3+n)*f,WY+.004+.0025*sin(t*3.1+n*2),MOVE+EDGE+.060+(n?.20:.27)*g+.012*sin(t*.9+n)*f);
       boat.position.copy(held[0]).lerp(sail,on); boat.position.y+=.05*sin(PI*bye); boat.rotation.set(.05*sin(t*2.7+n)*on,sg*(-1.15*ease(ps,ps+2.3,t))+.10*sin(t*1.1+n)*f,.06*sin(t*3.3+1+n)*on,'YXZ'); }
