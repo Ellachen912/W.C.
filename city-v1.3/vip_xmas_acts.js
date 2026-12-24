@@ -5,13 +5,13 @@
    ・手的目標寫 [x,y,z] ＝自己身體的座標（跟著身體彎）；寫函式＝舞台座標（跟著道具）。 */
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=xm1223';
-import { createSkirt } from './vip_skirt.js?v=all1224';
+import { createSkirt } from './vip_skirt.js?v=all1224c';
 import { puff } from './vip_star_fx.js?v=xm1223';
-import { faceAt, playFx } from './vip_act_fx.js?v=all1224';
+import { faceAt, playFx } from './vip_act_fx.js?v=all1224c';
 import { PLAZA } from './vip_xmas_plaza.js?v=xm1223';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
 import { YARD } from './vip_xmas_yard.js?v=xm1223';
-import { NEWYEAR } from './vip_newyear.js?v=ny1224';
+import { NEWYEAR } from './vip_newyear.js?v=ny2';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -110,7 +110,7 @@ export function installXmasActs(out,ctx){
     /* 眼睛看哪裡 → 頭和上半身要轉多少 */
     o.updateMatrixWorld(true); let L=t<0?'mate':null; for(const [a,f] of d.look[k]) if(t>=a) L=f; else break;
     const want=L==='mate'?H.front(avery?'m':'a',0,avery?.60:.62,.05):L==='cam'?H.front(k,0,.62,0).add(V(.12*sin(t*.5),0,1.2)):typeof L==='function'?L(t):L?V(...L):null;
-    const [ty,tp]=lookTarget(want&&S.localToWorld(want),sit?1.25:1.12,sit?0:o.rotation.y-S.rotation.y,sit?9:L==='mate'?(d.mateCam||1.3):typeof L==='function'&&d.camF?d.camF:d.cam||1.3,typeof L==='function'&&d.gaze?d.gaze(k,t):L==='mate'&&d.gazeMate?d.gazeMate(k,t):0);   /* 看對方時臉也要留給鏡頭（mateCam） */ { const g=1-Math.exp(-dt*11); HS.ty=(HS.ty||0)+(ty-(HS.ty||0))*g; HS.tp=(HS.tp||0)+(tp-(HS.tp||0))*g; } spring('y','vy',HS.ty,6.4,dt); spring('p','vp',HS.tp,6.6,dt); A.tw=.28*HS.y;
+    const [ty,tp]=lookTarget(want&&S.localToWorld(want),sit?1.25:1.12,sit?0:o.rotation.y-S.rotation.y,sit?9:L==='mate'?(d.mateCam||1.3):typeof L==='function'&&d.camF?(typeof d.camF==='function'?d.camF(t):d.camF):d.cam||1.3,typeof L==='function'&&d.gaze?d.gaze(k,t):L==='mate'&&d.gazeMate?d.gazeMate(k,t):0);   /* 看對方時臉也要留給鏡頭（mateCam） */ { const g=1-Math.exp(-dt*11); HS.ty=(HS.ty||0)+(ty-(HS.ty||0))*g; HS.tp=(HS.tp||0)+(tp-(HS.tp||0))*g; } spring('y','vy',HS.ty,6.4,dt); spring('p','vp',HS.tp,6.6,dt); A.tw=.28*HS.y;
     /* 身體：真的蹲、一點點前傾；手搆東西時重心移過去（腳不動） */
     const sq=win(d.squat?.[k],t)+.42*HP.bend, lean0=win(d.lean?.[k],t), lean=d.bow?.(t)?lean0:clamp(lean0,-.14,d.leanMax||.15), roll=clamp(win(d.tilt?.[k],t)+.45*clamp(win(d.headTilt?.[k],t),-.12,.12),-.06,.06),   /* 歪頭時身體也跟著斜一點 */ twist=win(d.twist?.[k],t)+A.tw; A.sq=sq; { const g=1-Math.exp(-dt*7); /* 兩個人的頭不可以碰在一起：太近就不再往對方那邊移 */
       const mp=mate?.on===act&&mate.head?mate.head.getWorldPosition(V()):null; if(mp&&!sit){ const hp=head.getWorldPosition(V()), dx=mp.x-hp.x, dz=mp.z-hp.z, dd=hypot(dx,dz); if(dd<.30){ const v=V(dx/dd,0,dz/dd).applyAxisAngle(V(0,1,0),-o.rotation.y), to=A.need[0]*v.x+A.need[1]*v.z, back=(.30-dd)*1.6; const cut=max(0,to)*min(1,(.30-dd)/.03)+(dd<.275&&sq>.5?back:0); A.need[0]-=v.x*cut; A.need[1]-=v.z*cut; } }

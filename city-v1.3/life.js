@@ -605,14 +605,17 @@ export function initLife(ctx){
   /* ---------- 白天晚上：照手機的時間；測試模式可以切換 ---------- */
   const T={force:null};
   /* 家長 11-18、11-19 23:40：下午五點到九點是傍晚（色調要像晚霞），九點以後才是晚上 → 12-18 23:26 改成九點半以後才是晚上 */
-  const night=()=>{ if(T.force!=null) return T.force; const d=new Date(), h=d.getHours()+d.getMinutes()/60;
+  /* 12-24 跨年倒數：天色慢慢變成夜晚，煙火才亮（只有畫面變暗，居民不會回家）（動作檔的 sky(t)）；網址 ?day=1 關掉 */
+  const evSky=()=>{ const h=globalThis.__xshow?.().show; return h?.def.sky&&!/[?&]day=1/.test(location.search)?h.def.sky(h.t):0; };
+  const night=()=>{ const r=night0(); return T.cap?Math.min(.5,r):r; }, dusk=()=>dusk0();   // cap：元旦卡片的動作演到一半不會被「晚上回家睡覺」打斷
+  const night0=()=>{ if(T.force!=null) return T.force; const d=new Date(), h=d.getHours()+d.getMinutes()/60;
     if(h>=6.5&&h<17) return 0;
     if(h>=17&&h<20.8) return (h-17)/3.8*.22;                 // 傍晚只稍微暗一點，天空交給晚霞
     /* 12-18 23:26 家長：晚上九點半才進入晚上（市長、Avery 九點半才回家睡覺）；原本九點 */
     if(h>=20.8&&h<21.5) return .22+(h-20.8)/.7*.28;          // 八點四十八分起慢慢變暗，九點半前都還不算晚上
     if(h>=21.5&&h<21.9) return .5+(h-21.5)/.4*.5;            // 九點半過後就是晚上，再整個暗下來
     if(h>=21.9||h<5.5) return 1; return 1-(h-5.5); };
-  const dusk=()=>{ if(T.force!=null) return T.force===.5?1:0; const h=new Date().getHours()+new Date().getMinutes()/60;
+  const dusk0=()=>{ if(T.force!=null) return T.force===.5?1:0; const h=new Date().getHours()+new Date().getMinutes()/60;
     if(h<16.2||h>21.9) return 0;
     if(h<17) return (h-16.2)/.8;                             // 四點多開始染上晚霞
     if(h<20.4) return 1;                                     // 五點～八點二十：整片晚霞
@@ -850,6 +853,7 @@ export function initLife(ctx){
     VIS.afterReset();
     const roadVIPs=[mayor,avery].filter(w=>w&&w.P.obj.visible&&roadActor(w)&&!VISIT).map(w=>({p:w.P.obj.position,dir:roadDirection(w),r:w===mayor?.145:.12}));
     for(const w of walkers){ if(w!==mayor&&w!==avery&&yieldResident(w,roadVIPs,dt,raining))continue; if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else if(w===mayor&&avery&&avery.mode==='follow') w.update(dt,raining,avery.speed); else w.update(dt,raining); }
+    if(evPid) evClear();
     VIS.afterWalkers(dt);   /* 12-17 春節：市長發紅包給小朋友（手、紅包在人物動作之後才擺） */
     globalThis.__wcAfterWalkers?.(dt);   /* 12-17 元宵吃湯圓：手和碗要在人物動作更新之後才擺 */
     if(mayor&&avery){ visitTick(dt); if(!paused){ startPlace(dt); vipStats(dt); strollTick(dt); tripTick(dt); soloTick(dt); } hidePair(); }
@@ -884,6 +888,7 @@ export function initLife(ctx){
       else if(a.kind==='squirrel'||a.kind==='bird'){ animSmall(a,t); }   // 公園的松鼠、小鳥（家長 11-13 10:21：要會動）
       else if(a.kind==='egret'){ g.position.x=a.x0+Math.sin(k*.4)*a.r; g.rotation.y=Math.cos(k*.4)>0?.2:Math.PI-.2; } }
     // 雲、鳥
+    clouds.visible=!evSky();   // 看煙火時鏡頭往上看，雲的底面會擋住
     for(const c of clouds.children){ c.position.x+=dt*c.userData.v; if(c.position.x>70) c.position.x=-70; }
     birdT-=dt; if(birdT<0&&!birds.visible){ birds.visible=true; birds.position.set(-70,14,-20+Math.random()*30); birds.userData.v=6; } if(birds.visible){ birds.position.x+=dt*birds.userData.v; birds.children.forEach(b=>b.children.forEach(w=>w.rotation.z=w.userData.s*Math.sin(t*9)*.6)); if(birds.position.x>70){ birds.visible=false; birdT=20+Math.random()*30; } }
     // 天氣
@@ -892,7 +897,7 @@ export function initLife(ctx){
     if(W.rainbow>0){ W.rainbow-=dt; } const rbA=W.rainbow>0&&night()<.3?Math.min(1,W.rainbow/2,((W.rbMax||10)-W.rainbow)/1.5)*.6:0;   // 家長 11-18：晚上不要彩虹
     rainbow.children.forEach(m=>m.material.opacity=rbA); rainbow.visible=rbA>0;   /* 11-25：這行原本被接在註解後面沒有執行，彩虹一直沒出現 */
     // 白天晚上
-    const n=night(), dk=dusk(), wet=W.kind==='rain'?1:W.kind==='cloud'?.6:0;
+    const evk=evSky(), n=night()+(Math.max(night(),.78)-night())*evk, dk=dusk()*(1-evk), wet=W.kind==='rain'?1:W.kind==='cloud'?.6:0;
     window.__wcNight=n; window.__wcDusk=dk; window.__wcRain=W.kind==='rain';   // 12-08：讓廣場雕塑之類的東西知道現在多暗（0 白天～1 晚上）
     // 家長 11-18：晚上不要太暗，改成月光（偏藍白的主光留 45%、天空光留 72%），天上有月亮
     const dayDim=(1-(1-n)*.2)*(1-(W.rainbow>0?.12:0));   /* 12-09 家長：白天太亮、建築細節看不到 → 白天整體降 20%，彩虹時再降 12% */
@@ -991,7 +996,13 @@ export function initLife(ctx){
     VIS.resetChain(mayor); const pid=VIS.findGroup(mayor,avery,gn); if(!pid) return false;
     const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); for(const w of [mayor,avery]) w.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
     startState=2; tripT=1e9; if(!startTrip(pid,null,gn)) return false; tripT=1e9; return {pid}; }
+  /* 12-24 元旦提示卡片（newyear_event.js）：馬上去演 gn；晚上九點半以後也可以（先撐在晚霞，演完再變晚上） */
+  const hasGroup=gn=>!!(mayor&&avery&&VIS.findGroup(mayor,avery,gn)), eventReady=()=>!!(mayor&&avery&&ready), poleOf=pid=>{ const F=pid&&VIS.files.hall, G=F?.lv?.[curB()[pid]?.lv]?.groups; return G?.newYearFlag?.nyPole||HALL_POLE[curB()[pid]?.lv]; }, HALL_POLE={3:[1.95,1.25],4:[1.95,1.25]};
+  function eventStart(gn){ if(!eventReady()) return false; T.cap=true; VIS.crowdClear(); const r=reviewStart(gn); evPid=r?r.pid:null; return r&&r.pid; }
+  /* 演出時路過的人不要走到鏡頭前面、走進相片裡：那一格附近的先看不到，演完再出現 */
+  let evPid=null; function evClear(){ const h=evPid&&hexOf(evPid); for(const w of walkers){ if(w===mayor||w===avery) continue; const o=w.P.obj, near=h&&!w.crowd&&(w.vis?.pid===evPid||Math.hypot(o.position.x-h.x,o.position.z-h.z)<9); if(near){ if(o.visible){ o.visible=false; w.evHide=1; } } else if(w.evHide){ w.evHide=0; o.visible=true; } } }
+  function eventEnd(){ T.cap=false; evPid=null; evClear(); for(const w of [mayor,avery]) if(w?.vis?.phase==='stay') w.vis.left=0; tripT=6; }
   const reviewSnap=()=>{ for(const w of [mayor,avery]) if(w?.vis) VIS.reviewSnap(w); };
   const reviewState=()=>({m:mayor,a:avery,mv:mayor?.vis,av:avery?.vis});
-  return { reviewStart, reviewState, reviewSnap, movers, vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:mayor?.vis?.gname==='v_stationChat'}), talk, WALK, walkers, visits:VIS, vipStatus, vipActivity, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
+  return { hasGroup, eventReady, poleOf, eventStart, eventEnd, reviewStart, reviewState, reviewSnap, movers, vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:mayor?.vis?.gname==='v_stationChat'}), talk, WALK, walkers, visits:VIS, vipStatus, vipActivity, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }

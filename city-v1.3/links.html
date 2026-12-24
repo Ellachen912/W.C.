@@ -4,11 +4,12 @@
 <div id="out"></div>
 <script type="module">
 /* 自動列出：實景來自 review-list.js 的 LIVE，測試頁來自 vip-act-test.js 的 ACTS。新動作加在那兩個地方就會出現 */
-import { LIVE, NOTE } from './review-list.js?v=all1224';
+import { LIVE, NOTE } from './review-list.js?v=all1224c';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), PLACE={mayor:'市長的家',hall:'市政廳',plaza:'市民廣場',art:'美術館',park:'公園'};
 const live=(L,f)=>L.map(a=>{ const n=NOTE[a.k+(f==='xmas'?'':'')]||NOTE[a.k], fest=f||a.fest[0]; return `<div class="row"><div class="what"><b>${esc(a.label)}</b>${n?'<span class="new">要看的</span>':''}<small>${PLACE[a.t]||''}${n?'｜'+esc(n):''}</small></div><div class="lv">${a.lv.map(l=>`<a class="btn${a.lv.length>1&&l!==a.lv.at(-1)?' lite':''}" href="review.html#${a.k}/${l}/${fest}">${a.lv.length>1?'Lv'+l:'看動作'}</a>`).join('')}</div></div>`; }).join('');
 let h=''; const Y=LIVE.filter(a=>a.tag==='元旦'), X=LIVE.filter(a=>a.fest.includes('xmas')&&a.k!=='dog'&&a.tag!=='元旦'), N=LIVE.filter(a=>a.fest.includes('none')), O=LIVE.filter(a=>a.tag&&a.tag!=='聖誕'&&a.tag!=='元旦');
-h+='<h2 id="newyear">元旦（實景，12/26～1/1）</h2>'+live(Y,'xmas')+'<h2 id="xmas">聖誕（實景）</h2>'+live(X,'xmas')+'<h2 id="none">平常（實景）</h2>'+live(N,'none')+'<h2 id="other">春節、元宵（實景）</h2>'+live(O);
+const EVT='index.html?nl=all&types=plaza,hall,mayor&nllv=4&festival=xmas&countdown=2027&nyday=', one=(t,d,u,b)=>`<div class="row"><div class="what"><b>${t}</b><span class="new">要看的</span><small>${d}</small></div><div class="lv"><a class="btn" href="${u}">${b}</a></div></div>`;
+h+='<h2 id="newyear">元旦（實景，12/31 和 1/1）</h2>'+one('12/31 整套','從跳卡片開始，跟那天打開遊戲一樣（等 5 秒左右跳出來）',EVT+'1231','從頭看')+one('1/1 整套','跳卡片 → 升旗 → 大合照',EVT+'0101','從頭看')+one('頭上的倒數數字','12 種，選號碼','ny-digits.html','選數字')+one('相片','城市回憶錄要用的 4 張','memories.html','看相片')+live(Y,'xmas')+'<h2 id="xmas">聖誕（實景）</h2>'+live(X,'xmas')+'<h2 id="none">平常（實景）</h2>'+live(N,'none')+'<h2 id="other">春節、元宵（實景）</h2>'+live(O);
 const src=await fetch('./vip-act-test.js').then(r=>r.text()).catch(()=>''), T=[...src.matchAll(/^  (\w+)\s*:\s*\{label:'([^']+)',kind:'([^']+)',who:'([^']+)'/gm)].map(m=>({k:m[1],label:m[2],kind:m[3],who:m[4]}));
 h+='<h2 id="test">測試頁（空白草地）</h2>'+T.map(a=>`<div class="row"><div class="what"><b>${esc(a.label)}</b>${NOTE['t_'+a.k]?'<span class="new">要看的</span>':''}<small>${esc(a.kind)}・${esc(a.who)}${NOTE['t_'+a.k]?'｜'+esc(NOTE['t_'+a.k]):''}</small></div><div class="lv"><a class="btn" href="vip-act-test.html#${a.k}">看動作</a></div></div>`).join('');
 document.querySelector('#out').innerHTML=h; document.querySelector('header p').insertAdjacentHTML('afterend',`<p>旁邊有<span class="new">要看的</span>＝等您確認，一共 ${document.querySelectorAll('#out .new').length} 個，在「元旦」和「平常」。沒有標的不用看。</p>`); if(location.hash) document.querySelector(location.hash)?.scrollIntoView();

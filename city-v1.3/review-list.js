@@ -10,7 +10,7 @@ export const LIVE=[
   {k:'santa',label:'市長扮聖誕老公公',go:'xmasSanta',t:'plaza',lv:[1],fest:['xmas'],tag:'聖誕'},
   {k:'tree',label:'裝飾聖誕樹',go:'xmasTree',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
   {k:'carol',label:'報佳音',go:'xmasCarol',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
-  {k:'count',label:'倒數放煙火',go:'newYearCount',t:'plaza',lv:[1],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[4.9,0,12]},
+  {k:'count',label:'跨年倒數',go:'newYearCount',t:'plaza',lv:[1],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[4.9,0,12]},
   {k:'flag',label:'升市旗',go:'newYearFlag',t:'hall',lv:[3,4],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[4.2,0,24]},
   {k:'photo',label:'新年大合照',go:'newYearPhoto',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[3.0,0,20]},
   {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','cny','lantern']},
@@ -58,7 +58,7 @@ export const TAGS={
 };
 /* 等家長確認的動作（links.html 標「要看的」；t_ 開頭是測試頁）。家長確認或上傳後，就把那一個刪掉 */
 export const NOTE={
-  count:'元旦新動作：水晶雪球倒數、放煙火，最後一朵是木星',flag:'元旦新動作：用現有的旗桿和市旗，Avery 繫金色緞帶',photo:'元旦新動作：市長來不及、木星擋鏡頭，第三次拍成功',
+  count:'從 10 倒數、不蹲低、居民頭上數字和彩帶、高空煙火、2027、大家擁抱、紀念照',flag:'居民到齊才升、一路升到頂、居民放彩帶、蝴蝶結留著',photo:'每按一次快門都跳出真的相片',
   paint:'畫的速度放慢、身體面向畫、不擊掌、只亮行星；市長看畫的姿勢等您選（看 arms.html）',planets:'行星改在兩人中間、眼睛高度；兩手舉著搖；行星回去時看畫布',wish:'新故事：一起晃三下再丟、水海豚、撞在一起變大木星',
   jupiter:'拿掉繞圈，約 35 秒',hop:'跳到底改成跳起來轉半圈；轉向對方走兩步',bench:'市長坐左、Avery 坐右，看得到對方；用撐的坐上去',picnic:'小鳥先停在旁邊，再跳過去啄草莓；結尾不再跳一格',
   scope:'第二版：跳著上下屋頂、星星繞一圈停在市長手心、變大散成金色煙火',bat:'重做後半：指著球看、甩棒轉兩圈、真的壘包跑一圈、兩腳跳回本壘',pitch:'手不再閃；結尾表情不再跳來跳去',
