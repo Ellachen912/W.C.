@@ -1251,13 +1251,21 @@ let ambTick=0; const ambList=[];
 /* 12-05 家長「進行優化」：畫面太卡時自動把解析度調低一點（最低 1 倍），順了再慢慢調回來（最高 1.5 倍）。
    每 2 秒看一次平均一格花多久：超過 1/30 秒就降、低於 1/50 秒就升 */
 const PR_MAX=Math.min(devicePixelRatio,1.5), PR_MIN=Math.min(1,PR_MAX); let prNow=PR_MAX, prAcc=0, prN=0, prLast=performance.now();
+/* 12-25 家長：玩到後來有點發熱 → 沒在碰螢幕時每秒畫 30 次就好（少一半的力氣）；手指在轉畫面、鏡頭在飛、升級畫面時照樣 60 次。
+   網址加 ?cool=0 可以關掉，用來比較 */
+const COOL=new URLSearchParams(location.search).get('cool')!=='0'; let touchT=performance.now(), frameT=-1e9, cooled=false;
+for(const e of ['pointerdown','pointermove','wheel','keydown']) addEventListener(e,ev=>{ if(e==='pointermove'&&ev.pointerType==='mouse'&&!ev.buttons) return; touchT=performance.now(); },{capture:true,passive:true});
+function skipFrame(ts){ const c=COOL&&!window.__review&&!fly&&performance.now()-touchT>1500&&!document.querySelector('.lvup'); if(c!==cooled){ cooled=c; prAcc=0; prN=0; }
+  if(ts-frameT<(c?1000/30:1000/60)-4) return true; frameT=ts; return false; }
 function adaptPR(){ const now=performance.now(), f=now-prLast; prLast=now; if(f>250||document.hidden) return; prAcc+=f; prN++; if(prAcc<2000) return;
+  if(cooled){ const a=prAcc/prN; prAcc=0; prN=0; if(a>45&&prNow>PR_MIN){ prNow=Math.max(PR_MIN,prNow-.15); renderer.setPixelRatio(prNow); } return; }   /* 省電時本來就是一格 1/30 秒，不能當成「太卡」去降畫質 */
   const avg=prAcc/prN; prAcc=0; prN=0; let next=prNow;
   if(avg>33&&prNow>PR_MIN) next=Math.max(PR_MIN,prNow-.15); else if(avg<20&&prNow<PR_MAX) next=Math.min(PR_MAX,prNow+.1);
   if(next!==prNow){ prNow=next; renderer.setPixelRatio(prNow); } }
 window.__prNow=()=>prNow;
-renderer.setAnimationLoop(()=>{
+renderer.setAnimationLoop(ts=>{
   if(springModal?.open)return;
+  if(skipFrame(ts??performance.now())) return;
   adaptPR();
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
