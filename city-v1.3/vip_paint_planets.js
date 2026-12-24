@@ -2,7 +2,7 @@
    程式和原本動作庫 草地音樂會（meadow/actions.js）的「畫八大行星」一樣，只把建立物件的小工具換成遊戲用的。
    動作本身（市長走、畫、退後欣賞、Avery 拍手）在 vip_pair.js 的 paintPlanets。 */
 import * as THREE from 'three';
-import { planetsWater, planetInk, WP } from './paint_styles.js?v=m1224s';
+import { planetsWater, planetInk, WP } from './paint_styles.js?v=m1224t';
 const {sin,cos,PI}=Math, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const sphere=new THREE.SphereGeometry(1,16,12), mats=new Map();
 function mat(c){ if(!mats.has(c)) mats.set(c,new THREE.MeshStandardMaterial({color:c})); return mats.get(c); }

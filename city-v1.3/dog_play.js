@@ -5,7 +5,7 @@
    走路、轉頭、蹲下的算法和 vip_xmas_acts.js 相同（同一位家長確認過的做法）。 */
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=x1';
-import { createSkirt } from './vip_skirt.js?v=m1224s';
+import { createSkirt } from './vip_skirt.js?v=m1224t';
 import { PLAY_A } from './dog_acts_a.js?v=1';
 import { PLAY_B } from './dog_acts_b.js?v=1';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
