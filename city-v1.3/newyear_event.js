@@ -2,11 +2,11 @@
    2026/12/31 → 跨年倒數（市民廣場）；2027/1/1 → 升市旗＋新年大合照（市政廳）。平常不會自己演。
    按「等一下」或還有次數時，畫面下面留一個小按鈕。蝴蝶結：升完旗以後掛在旗子上到 1/1，1/2 就沒有（家長 12-24 11:33）。
    測試網址：?nyday=1231 或 ?nyday=0101（要和 countdown=2027&festival=xmas 一起），測試時次數不存檔。 */
-import { K } from './vip_xmas_acts.js?v=all1224j';
-import { makeBow, BOW_AT } from './vip_newyear.js?v=ny9';
+import { K } from './vip_xmas_acts.js?v=all1224k';
+import { makeBow, BOW_AT } from './vip_newyear.js?v=ny10';
 import { shotOf, directorTick, restore } from './act_director.js?v=dir1';
 import * as MEM from './memories.js?v=mem2';
-import { preloadDog } from './dog_watch.js?v=dw1';
+import { preloadDog, dogStay } from './dog_watch.js?v=dw2';
 import * as THREE from 'three';
 const q=new URLSearchParams(location.search), FAKE=q.get('nyday'), KEY='winston-city-newyear2027', MAX=3;
 let mem={}; const load=()=>{ if(FAKE) return mem; try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return mem; } }, store=o=>{ mem=o; if(!FAKE) try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} };
@@ -38,7 +38,7 @@ body.nyshow>*:not(canvas):not(#nyVeil):not(#nyLeave):not(#nyBlock):not(#wcPhoto)
     else if(r.phase==='go'){ life.reviewSnap(); if(sh&&shotOf(sh)){ r.phase='play'; r.show=sh; r.t=0; if(!r.i){ const s=load(); s[r.e.id]=(s[r.e.id]||0)+1; store(s); } } else if(r.t>12){ finish(); ctx.UI.toast('等一下再試試看'); return false; } }
     else if(r.phase==='play'){ if(r.t>.25) veil.classList.remove('on'); if(sh!==r.show){ r.i++; r.t=0; if(r.i<r.acts.length){ r.phase='wait'; veil.innerHTML=`<div>${zt('接著來拍大合照')}<button type="button">${zt('點一下繼續')}</button></div>`; veil.classList.add('on'); const b=veil.querySelector('button'); b.focus({preventScroll:true}); veil.onclick=()=>{ if(run!==r||r.phase!=='wait') return; veil.onclick=null; b.remove(); r.phase='veil'; r.t=0; };   /* 要點一下才接著拍（家長 12-24 11:33） */ } else { r.phase='done'; finish(); return false; } } }
     if(r.show&&sh===r.show){ directorTick(sh,dt,{...ctx,snap:true}); ctx.camera.lookAt(ctx.controls.target); return true; } return !!r.show; }
-  function after(dt,t){ MEM.photoTick(); bowTick(t); tick+=dt; if(tick<1) return; tick=0; if(run||card||window.__review) return; const e=ev(); if(!e){ pillOn(); return; } if(asked!==today()){ if(left(e)<1||!ctx.life()?.eventReady?.()||ctx.busy()||document.querySelector('.lvup,.sheet.on')) return; asked=today(); ask(e); return; } pillOn(); }
+  function after(dt,t){ MEM.photoTick(); bowTick(t); dogStay(dt,ctx.camera,!!run); tick+=dt; if(tick<1) return; tick=0; if(run||card||window.__review) return; const e=ev(); if(!e){ pillOn(); return; } if(asked!==today()){ if(left(e)<1||!ctx.life()?.eventReady?.()||ctx.busy()||document.querySelector('.lvup,.sheet.on')) return; asked=today(); ask(e); return; } pillOn(); }
   /* 旗子上的蝴蝶結：建築重畫（升級、搬家）時會自己補回來 */
   const bowOn=()=>{ const d=today(); return d==='0101'&&((load().hall||0)>0)||q.get('bow')==='1'; };
   function bowTick(t){ const sh=globalThis.__xshow?.().show, B=ctx.curB(), pid=Object.keys(B).find(p=>B[p].t==='hall'), g=pid&&ctx.groupOf[pid], info=ctx.life()?.poleOf?.(pid); if(bow&&(bow.g!==g||!bowOn())){ bow.P.rb.removeFromParent(); bow=null; }

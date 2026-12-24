@@ -1,9 +1,9 @@
 /* buildings.js H1–H5. The three treads are .08, .16, .22 high.
    The west benches at Lv2/3/5 use the existing life.js COURT.hall seats and approach. */
 import { hallChristmasActive } from '../festival_hall_xmas.js?v=7train';
-import { xmasAct } from './xmas-acts.js?v=all1224j';
-import { hopSeconds } from '../vip_hop.js?v=all1224j'; const SPLASH_SEC=hopSeconds('splash');
-import { splashStart } from '../vip_splash.js?v=all1224j';
+import { xmasAct } from './xmas-acts.js?v=all1224k';
+import { hopSeconds } from '../vip_hop.js?v=all1224k'; const SPLASH_SEC=hopSeconds('splash');
+import { splashStart } from '../vip_splash.js?v=all1224k';
 import { countdownHeadwear } from '../vip_countdown.js?v=cd2';
 import { activeFestival } from '../festival.js?v=1ef';
 
