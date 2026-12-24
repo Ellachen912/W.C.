@@ -70,6 +70,10 @@ body.clean>*:not(#c):not(#err){display:none!important}/* 12-23 測試畫面（?c
 .big:focus-visible,.sheet button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sheet{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);transform:translateX(-50%);width:min(380px,calc(100vw - 24px));max-height:min(46vh,calc(100vh - 150px));overflow:auto;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 26px rgba(59,53,80,.28);padding:12px 14px 14px;display:none;touch-action:pan-y;box-sizing:border-box}
 .sheet.on{display:block}
+/* 12-24 17:50 家長：關閉的叉叉固定浮在卡片右上角外面，紅色、有字，小朋友看得懂；卡片裡面原本的小叉叉收起來 */
+#closeX{position:fixed;z-index:8;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px 0 14px;border:3px solid #fff;border-radius:27px;background:#e4533d;color:#fff;font:inherit;font-size:21px;font-weight:700;box-shadow:0 5px 16px rgba(59,53,80,.35);cursor:pointer;white-space:nowrap}
+#closeX[hidden]{display:none}#closeX svg{width:26px;height:26px;flex:none}#closeX:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sheet>.x,.tree .x{display:none}body:has(.tree) #sndBtn,body:has(.tree) #goPill,body:has(.tree) #vipNow,body:has(.tree) #nyPill,body:has(.sheet.tall.on) #goPill,body:has(.sheet.pw.on) #goPill{display:none}
 /* 12-08 家長：卡片不能擋住點的那棟建築。橫的螢幕：卡片靠左、建築往右放；佔兩格的（動物園、恐龍博物館…）卡片在下面、改成橫的兩欄 */
 .sheet.side{left:max(14px,env(safe-area-inset-left));transform:none;width:min(360px,36vw);max-height:calc(100vh - 190px)}
 .sheet.wide{width:min(780px,calc(100vw - 28px));max-height:min(32vh,280px);padding-right:52px}
@@ -243,14 +247,14 @@ body:has(.tree) .pan{display:none}
   "imports": {
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
-    "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=m1224x",
-    "./visit.js?v=roadYield1220": "./visit.js?v=m1224x",
+    "./data.js?v=m1211": "./data.js?v=go4",
+    "./life.js?v=chat1220": "./life.js?v=go4",
+    "./visit.js?v=roadYield1220": "./visit.js?v=go4",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=m1224x",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=m1224x",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=m1224x",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=m1224x",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=ny4",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=go4",
     "./vip_common.js?v=pair25": "./vip_common.js?v=m1224x",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224x",
     "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
@@ -303,7 +307,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=dogLie1223';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=short1223';
+import { initUI } from './ui.js?v=go4';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
@@ -356,7 +360,7 @@ import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=erentry2'
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1ef';
 import { ART_LV, ART_TOP } from './s2_art.js?v=jets3';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=1222i';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=1222a';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=go4';
 import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=1222b';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
@@ -1089,7 +1093,7 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])canvas.addEventList
 const FOLLOW_AZIMUTH=Math.PI/4, FOLLOW_ELEVATION=8*Math.PI/180, FOLLOW_DISTANCE=3.6;   /* 家長 11-27 12:23：跟著小人物的鏡頭低一點、接近平視（原本 25 度） */
 const followTarget=new THREE.Vector3(), followOffset=new THREE.Vector3(), followWant=new THREE.Vector3();
 window.__wcTapPerson=p=>{ if(p) followPerson(p); };
-function followPerson(p){ fly=null; selPid=null; setHi([]);
+function followPerson(p){ if(document.querySelector('.sheet.on,.tree')) UI.closeSheet();   /* 12-24 家長：一次只開一個介面，跟著人走時先把卡片、建造清單關掉 */ fly=null; selPid=null; setHi([]);
   if(!follow) follow={p,enabled:controls.enabled,distance:FOLLOW_DISTANCE,yaw:0,elev:FOLLOW_ELEVATION}; else follow.p=p;
   controls.enabled=false; controls.minDistance=.3; controls.maxPolarAngle=1.46;
   if(UI&&UI.toast) UI.toast('用手指滑可以轉鏡頭');

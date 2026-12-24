@@ -271,6 +271,8 @@ const KEY='winston-city-v2';
 const fresh=()=>({ver:4,explore:{},stars:0,slog:[],pass:'1234',city:'Winston City',zy:true,b:{'HEX-026':{t:'hall',lv:1},'HEX-027':{t:'mayor',lv:1}}});
 export const S=fresh();
 const int=(v,a,b)=>{ v=Math.floor(+v); return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a; };
+/* 階段15 出去玩（go_out.js）：今天日期、剩幾個 0.5 顆、帶不帶小狗、看過說明沒有 */
+const cleanGo=g=>g&&typeof g==='object'?{d:/^\d{4}-\d\d-\d\d$/.test(g.d)?g.d:'',left:int(g.left,0,6),dog:g.dog===true,seen:g.seen?1:0,dogSeen:g.dogSeen?1:0,done:g.done?1:0}:undefined;
 const cleanName=v=>{ v=String(v||'').trim().slice(0,8); return v||undefined; };
 /* 地圖改分區後（11-25），舊存檔裡蓋在「已經不是這一區」的建築：幫它找一塊同一區的空地搬過去（不會不見） */
 function findHome(b,t){ const ty=TYPES[t];
@@ -283,7 +285,7 @@ const MOVED={'HEX-042':{sewage:'HEX-052'},'HEX-043':{trash:'HEX-053'},'HEX-052':
 /* 把任何版本的存檔整理成合法的版本 3（舊存檔：市政廳、市長的家、學校搬到新地圖的位置） */
 const OLD3=Object.fromEntries(Object.keys(ART_LV).map(t=>[t,[1,1,2]]));
 function normalize(j){
-  const out={ver:4,explore:cleanExplore(j.explore),stars:int(j.stars,0,99999),pass:/^\d{4}$/.test(j.pass)?j.pass:'1234',city:String(j.city||'Winston City').trim().slice(0,16)||'Winston City',zy:j.zy!==false,
+  const out={ver:4,explore:cleanExplore(j.explore),go:cleanGo(j.go),stars:int(j.stars,0,99999),pass:/^\d{4}$/.test(j.pass)?j.pass:'1234',city:String(j.city||'Winston City').trim().slice(0,16)||'Winston City',zy:j.zy!==false,
     slog:(Array.isArray(j.slog)?j.slog:[]).slice(-500).map(e=>({d:String(e.d||'').slice(0,10),t:e.t?String(e.t).slice(0,10):undefined,why:String(e.why||'').slice(0,40),n:int(e.n,-99,99)})),b:{}};
   const homeless=[];
   if(j.b&&typeof j.b==='object'){
@@ -305,8 +307,12 @@ function normalize(j){
   if(!instances(out.b,'mayor').length) out.b[HOME_PLOT.mayor]={t:'mayor',lv:1};
   return out;
 }
-try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&typeof j==='object') Object.assign(S,normalize(j)); }catch(e){}
-export function save(){ if(SB.on) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+/* ?goout=1：給家長看「出去玩」介面的示範城市，不讀也不寫存檔（goout=nodog 沒養小狗、goout=lv3 市政廳還差一級） */
+const DEMO=typeof location==='undefined'?null:new URLSearchParams(location.search).get('goout');
+if(DEMO) Object.assign(S,{stars:30,b:{'HEX-026':{t:'hall',lv:DEMO==='lv3'?3:4},'HEX-027':{t:'mayor',lv:3,...(DEMO==='nodog'?{}:{dog:'小黃'})},'HEX-024':{t:'home',lv:2},'HEX-017':{t:'school',lv:1},'HEX-018':{t:'library',lv:1},'HEX-041':{t:'power',lv:2},'HEX-001':{t:'water',lv:2},'HEX-052':{t:'sewage',lv:1},'HEX-002':{t:'garden',lv:2},'HEX-003':{t:'ranch',lv:2},'HEX-023':{t:'market',lv:2},'HEX-028':{t:'hospital',lv:1},'HEX-042-A':{t:'firestation',lv:1},'HEX-042-B':{t:'policebox',lv:1},
+  'HEX-037-A':{t:'park',lv:2,occ:['HEX-037-B']},'HEX-019':{t:'art',lv:1},'HEX-011':{t:'zoo',lv:1,occ:['HEX-012']},'HEX-035-A':{t:'breakfast',lv:1},'HEX-035-B':{t:'bakery',lv:1},'HEX-036-B':{t:'icecream',lv:1}}});
+else try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&typeof j==='object') Object.assign(S,normalize(j)); }catch(e){}
+export function save(){ if(SB.on||DEMO) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 export function reset(){ for(const k of Object.keys(S)) delete S[k]; Object.assign(S,fresh()); save(); }
 save();   // 舊存檔讀進來後馬上存成新版本
 
@@ -317,7 +323,7 @@ const pad=n=>String(n).padStart(2,'0');
 export const todayKey=()=>{ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
 export function givenToday(){ const t=todayKey(), md=t.slice(5).replace('-','/'); return S.slog.filter(e=>e.t?e.t===t:e.d===md).reduce((a,e)=>a+e.n,0); }
 /* 匯出／匯入存檔：一串文字，貼到 LINE Keep 記事本就能搬到另一台（舊的 WC1 文字也讀得懂） */
-export function exportSave(){ return 'WC1:'+btoa(unescape(encodeURIComponent(JSON.stringify({ver:4,explore:S.explore,stars:S.stars,pass:S.pass,city:S.city,zy:S.zy,b:S.b,slog:S.slog})))); }
+export function exportSave(){ return 'WC1:'+btoa(unescape(encodeURIComponent(JSON.stringify({ver:4,explore:S.explore,stars:S.stars,pass:S.pass,city:S.city,zy:S.zy,go:S.go,b:S.b,slog:S.slog})))); }
 export function parseSave(text){
   try{
     text=String(text||'').trim();
