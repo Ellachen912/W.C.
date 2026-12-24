@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { M, add } from './people.js?v=nb1224c';
+import { M, add } from './people.js?v=nb1224d';
 
 const pine='#3e4c32', ivory='#f1dfb7';
 const textures=new Map();

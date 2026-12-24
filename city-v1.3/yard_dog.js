@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {dogXmasHat} from './dog_hat.js?v=2';
 import {dogHome} from './dog-home.js?v=lie1223b';
 import {createDogYield, createDogWalk} from './dog-yield.js?v=dogWalk1220c';
-import {findYardPath} from './yard-path.js?v=nb1224c';
+import {findYardPath} from './yard-path.js?v=nb1224d';
 import {dogFace} from './dog_face.js?v=5';
 import {dogReactions} from './dog_emotion.js?v=nb1224d';
 import {dogGames,playingDog,chaseTail,plantPaws} from './dog-games.js?v=lie1223b';

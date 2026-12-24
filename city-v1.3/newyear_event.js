@@ -4,7 +4,7 @@
    測試網址：?nyday=1231 或 ?nyday=0101（要和 countdown=2027&festival=xmas 一起），測試時次數不存檔。 */
 import { K } from './vip_xmas_acts.js?v=nb1224d';
 import { makeBow, BOW_AT } from './vip_newyear.js?v=nb1224d';
-import { shotOf, directorTick, restore } from './act_director.js?v=nb1224c';
+import { shotOf, directorTick, restore } from './act_director.js?v=nb1224d';
 import * as MEM from './memories.js?v=nb1224d';
 import { preloadDog, dogStay } from './dog_watch.js?v=nb1224d';
 import * as THREE from 'three';

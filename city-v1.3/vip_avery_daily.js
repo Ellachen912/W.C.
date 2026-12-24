@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { M, add } from './people.js?v=nb1224c';
+import { M, add } from './people.js?v=nb1224d';
 
 const cream=M('#fff4e7',{roughness:.86});
 const lilac=M('#a994cb',{roughness:.86});

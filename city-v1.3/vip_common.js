@@ -5,7 +5,7 @@ import {dialogue,reactions} from './vip_emotion.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
-import { M, add, prune, bake } from './people.js?v=nb1224c';
+import { M, add, prune, bake } from './people.js?v=nb1224d';
 import { installV6 } from './vip_v6.js?v=v6d';
 import { installDogPlay } from './dog_play.js?v=nb1224d';
 import { installXmasActs } from './vip_xmas_acts.js?v=nb1224d';

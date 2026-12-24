@@ -1,7 +1,7 @@
 import { create2027Headband } from './vip_2027_headband.js?v=nb1224d';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
-import { M, add } from './people.js?v=nb1224c';
+import { M, add } from './people.js?v=nb1224d';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
 import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';

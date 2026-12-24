@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=nb1224d';
 import { LIVE, FEST, reviewUrl } from './review-list.js?v=nb1224d';
-import { shotOf, directorTick, restore } from './act_director.js?v=nb1224c';
+import { shotOf, directorTick, restore } from './act_director.js?v=nb1224d';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv):not(#wcPhoto){display:none!important}

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { M, add } from './people.js?v=nb1224c';
+import { M, add } from './people.js?v=nb1224d';
 
 function texture(size, draw){
   const canvas=document.createElement('canvas');
