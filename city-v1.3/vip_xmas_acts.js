@@ -5,10 +5,10 @@
    ・手的目標寫 [x,y,z] ＝自己身體的座標（跟著身體彎）；寫函式＝舞台座標（跟著道具）。 */
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=xm1223';
-import { createSkirt } from './vip_skirt.js?v=m1224o';
+import { createSkirt } from './vip_skirt.js?v=m1224p';
 import { puff } from './vip_star_fx.js?v=xm1223';
-import { faceAt, playFx } from './vip_act_fx.js?v=m1224o';
-import { PLAZA } from './vip_xmas_plaza.js?v=m1224o';
+import { faceAt, playFx } from './vip_act_fx.js?v=m1224p';
+import { PLAZA } from './vip_xmas_plaza.js?v=m1224p';
 import { HALL } from './vip_xmas_hall.js?v=xm1223';
 import { YARD } from './vip_xmas_yard.js?v=xm1223';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));

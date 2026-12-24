@@ -8,8 +8,8 @@ forceFestival(null);
 /* 測試頁上架用：網頁空間不能放 .glb，所以尖塔模型另外包成 orbit-glb.js（只有測試頁會找這個檔；找不到就照原本下載 .glb） */
 { const f0=window.fetch.bind(window); window.fetch=async(u,o)=>{ if(String(u.url||u).includes('plaza-orbit.glb')){ try{ const m=await import(/* @vite-ignore */ './'+'orbit-glb.js'); const b=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0)); return new Response(b,{status:200}); }catch(e){} } return f0(u,o); }; }
 import { PLAZA_LV } from './s2_plaza.js';
-import { makeMayor, makeAvery } from './people_vip.js?v=m1224o';
-import { PAIR_DUR, pairStart, resetPairStage } from './vip_pair.js?v=m1224o';
+import { makeMayor, makeAvery } from './people_vip.js?v=m1224p';
+import { PAIR_DUR, pairStart, resetPairStage } from './vip_pair.js?v=m1224p';
 
 const $=s=>document.querySelector(s), main=$('main');
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,.05,80), gl=new THREE.WebGLRenderer({antialias:true}), ctl=new OrbitControls(cam,gl.domElement);
