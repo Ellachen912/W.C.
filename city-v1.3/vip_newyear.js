@@ -3,6 +3,7 @@
    引擎在 vip_xmas_acts.js。m＝市長、a＝Avery，手 0＝左手、1＝右手；舞台 +z 朝正門（小朋友這邊）。
    家長選的樣子：數字燈＝水晶雪球、木星煙火＝放射木星（加大紅斑）、相機＝復古木頭相機。 */
 import { DIGITS, digit, goldText, headDigit, streamers, pointCloud, drawShell, digitsShell } from './vip_newyear_fx.js?v=nf3';
+import { watchDog, preloadDog } from './dog_watch.js?v=dw1';
 import { takePhoto, showPhoto } from './memories.js?v=mem2';
 import * as THREE_ from 'three';
 const PI=Math.PI, {sin,cos,min,max,abs,hypot}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
@@ -89,6 +90,8 @@ function flagAct({h,r=0,lv}){
   const knot=(dx,dy,dz=.045)=>t=>onFlag(AX+dx,FY(t)-.150+dy,dz,t);
   const RB=t=>{ const H=HH(), hand=H.palms('a').add(H.V(0,.006,0)), k=E(13.4,14.1,t); return hand.lerp(onFlag(AX,FY(t)-.158,.018+flap(AX,t),t),k); };
   const flagAtM=t=>HH().V(.08,FY(t),.36), folk=()=>HH().V(-.95,.36,.55);   // 看旗子時臉留一點給鏡頭；folk＝居民那邊
+  /* 小狗坐在市長和居民中間的前面看升旗（家長 12-24 12:28） */
+  const mayorAt=H=>H.front('m',0,.60,.05), FDOG={at:lv===3?[-.44,.70,1.15]:[-.30,.72,1.0],look:[[-2,mayorAt],[1.0,()=>folk()],[5.0,mayorAt],[6.6,(H,t)=>H.V(.10,FY(t),.10)],[30.6,mayorAt],[33.6,()=>folk()],[36.6,H=>H.V(CX,.55,2.2)]],act:[[26.35,'joy'],[30.9,'bye'],[34.5,'bye']],woof:[26.6,35.0]};
   return { cam:1.25, mateCam:1.05, camF:1.5, leanMax:.17, pre:1.45, hopEnd:38.0, seconds:39.9, shotFar:6,
     shot(t,wide){ const k=IN(17.5,25,29.5,32,t); return {p:[CX,(wide?1.75:2.35)-.55*k,(wide?3.3:4.7)+(wide?.9:.8)*k],at:[-.40,(wide?.45:.62)+(wide?.45:.42)*k,0]}; },
     move:{m:[[-.165,.135,1.30],[.2,1.0,-.165,.135,-.35],[5.0,5.9,-.165,.135,1.30],[28.8,30.4,-.24,.36,.85,1],[33.2,34.1,-.24,.36,-.55],[36.9,37.7,-.24,.36,.05]],
@@ -104,13 +107,13 @@ function flagAct({h,r=0,lv}){
     hands:{m:[0,1].map(i=>[...(i?[[.8,1.3,waveAt('m',-1)],[3.8,4.3,null]]:[]),[5.7,6.2,grip(-1,i)],[11.2,11.8,null],[16.2,16.8,grip(-1,i)],[26.6,27.2,null],[30.6,31.1,clap('m',i)],[33.0,33.5,null],...(i?[]:[[34.1,34.6,waveAt('m',1)],[36.7,37.2,null]])]),
            a:[0,1].map(i=>[[-1.0,-.6,t=>HH().front('a',(i?-1:1)*.055,.36,.17)],[11.9,12.5,knot((i?-1:1)*-.012,-.010+.012*i,.062)],[14.9,15.4,null],[16.5,17.0,grip(1,i)],[26.6,27.2,null],[30.6,31.1,clap('a',i)],[33.0,33.5,null],...(i?[]:[[34.2,34.7,waveAt('a',1)],[36.7,37.2,null]])])},
     build(S,H,K){ const {THREE}=K, P={}; let best=null, bd=.4; H.lot.updateMatrixWorld(true); H.lot.traverse(o=>{ if(o.name==='元旦蝴蝶結') o.visible=false; const im=o.isMesh&&o.material?.map?.image; if(!im||im.width!==550||im.height!==340) return; const p=S.worldToLocal(o.getWorldPosition(H.V())), d=hypot(p.x,p.z); if(d<bd){ bd=d; best=o; } }); P.flag=best; if(best) P.y0=best.position.y;
-      Object.assign(P,makeBow(K,S,H)); P.rib=streamers(S,8,2);
+      Object.assign(P,makeBow(K,S,H)); P.rib=streamers(S,8,2); P.dog=watchDog(H,FDOG,t=>K.show(t,this));
       const cm=new THREE.MeshStandardMaterial({color:0x9a6b3c,roughness:.9}); P.cord=[-1,1].map(s=>{ const o=new THREE.Mesh(new THREE.CylinderGeometry(.0052,.0052,1,7),cm); S.add(o); const a=H.V(s*.022,TOP,.035), b=H.V(s*.038,.06,.120), d=b.clone().sub(a); o.position.copy(a).addScaledVector(d,.5); o.quaternion.setFromUnitVectors(H.V(0,1,0),d.clone().normalize()); o.L=d.length(); return o; }); return P; },
     props(t,H,K,P){ const z=K.show(t,this), z0=E(-1.0,-.6,t); if(P.flag){ P.flag.position.y=P.y0+(FY(t)-Y1); P.flag.rotation.y=turn(t); }
       P.cord.forEach(o=>{ o.visible=z>.02; o.scale.set(z+1e-4,o.L,z+1e-4); });
       const p=RB(t), on=E(13.4,14.1,t); P.rb.position.copy(p); P.rb.scale.setScalar(z0+1e-4); P.rb.visible=z0>.01; P.rb.rotation.set(0,-.35*(1-on)+(turn(t)-r)*on,0); P.wave(t,.35+.65*E(18,20,t));
-      const at=c=>H.S.worldToLocal(c.P.d.head.getWorldPosition(H.V())); [26.05,31.0].forEach((a,j)=>once(P,'rib'+j,t,a,()=>P.rib.fire(crowdNow().map(at).map(q=>q.setY(q.y+.06)),t))); P.rib.tick(t); },
-    end(H){ if(H.props.flag){ H.props.flag.position.y=H.props.y0; H.props.flag.rotation.y=0; } }
+      const at=c=>H.S.worldToLocal(c.P.d.head.getWorldPosition(H.V())); [26.05,31.0].forEach((a,j)=>once(P,'rib'+j,t,a,()=>P.rib.fire(crowdNow().map(at).map(q=>q.setY(q.y+.06)),t))); P.rib.tick(t); P.dog.tick(t); },
+    end(H){ H.props.dog?.end(); if(H.props.flag){ H.props.flag.position.y=H.props.y0; H.props.flag.rotation.y=0; } }
   };
 }
 function clap(k,i){ return t=>{ const g=abs(sin(t*8.4)); return HH().front(k,(i?-1:1)*(.012+.050*g),.385,.165); }; }
@@ -129,7 +132,10 @@ const PIDS=['2027-01-01-photo-1','2027-01-01-photo-2','2027-01-01-photo-3'];
 /* 每按一次快門都真的拍一張：① 從相機的位置（拍到市長跑回去的背影）② 從鏡頭（小木星塞滿）③ 退後一點，連市政廳一起拍 */
 const SNAP=[{t:9.17,pop:10.25,p:()=>[CP[0]-CD[0]*.30,.46,CP[1]-CD[1]*.30],at:[-.02,.27,-.05],fov:62,show:{text:'哈哈！市長來不及！',tilt:-4}},{t:23.42,p:()=>[CP[0]-CD[0]*.02,.337,CP[1]-CD[1]*.02],at:[-.02,.325,0],fov:47,show:{text:'喔喔！只拍到木星！',tilt:4}},{t:31.22,p:()=>[0,.58,2.05],at:[0,.52,-.4],fov:50,show:{text:'第三張：成功了！',tilt:-2}}];
 /* 家長 12-24 10:04：太快看不清楚 → 每一拍停久一點（slow：在站好不動的地方放慢），鏡頭一段一段靠近正在發生的事 */
-const CAM=[[0,0,-.05,.95],[3.5,4.6,-.32,.52],[6.0,8.0,-.12,.80],[10.0,11.0,.0,.56],[12.6,14.2,-.24,.64],[16.8,19.4,.0,.95],[21.1,22.5,-.20,.60],[24.6,25.6,-.08,.66],[27.9,29.2,.0,1.0],[33.4,34.8,-.10,.62],[38.6,40.4,.0,.52],[44.0,45.0,.0,.95]];
+const CAM=[[0,0,-.05,.95],[3.5,4.6,-.32,.52],[6.0,8.0,-.12,.80],[10.0,11.0,.04,.60],[12.6,14.2,-.24,.64],[16.8,19.4,.0,.95],[21.1,22.5,-.08,.66],[24.6,25.6,-.06,.70],[27.9,29.2,.0,1.0],[33.4,34.8,-.04,.68],[38.6,40.4,.06,.60],[44.0,45.0,.0,.95]];
+/* 小狗坐在右前方，和大家一起看鏡頭；大家嚇一跳、開心、鞠躬的時候牠也一起（家長 12-24 12:28） */
+const pM=H=>H.front('m',0,.60,.05), pA=H=>H.front('a',0,.60,.05), pC=H=>H.V(-.05,.55,2.6), pL=H=>LENS(H,0);
+const PDOG={at:[.375,.285,-.40],look:[[-2,pC],[3.2,pM],[8.6,pL],[10.4,pM],[12.4,pM],[19.2,pL],[22.35,(H,t)=>JUP(t)],[28.3,pC],[33.2,pM],[34.4,(H,t)=>PH(t)],[39.4,pA],[43.9,pC]],act:[[9.40,'startle'],[11.2,'joy'],[22.60,'startle'],[30.75,'joy'],[42.9,'bye'],[44.6,'bow']],woof:[11.4,31.7]};
 const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.45],[11.4,12.1,.5],[20.2,21.1,.4],[22.8,23.3,.4],[24.4,25.2,.45],[27.9,28.8,.5],[30.1,30.7,.45],[33.2,34.2,.5],[41.0,42.1,.5],[42.9,43.7,.5]],
   shot(t,wide,camera){ let x=CAM[0][2], w=CAM[0][3]; for(const [a,b,X,W] of CAM.slice(1)){ const k=E(a,b,t); x+=(X-x)*k; w+=(W-w)*k; } const asp=camera?.aspect||(wide?1.44:.46), d=wide?max(1.9,w/(.287*asp))*1.22:w/(.404*asp); return {p:[x*.8,.32+d*(wide?.19:.20),d],at:[x,(wide?.36+.03*d:.32+.115*d),0]}; }, cam:1.15, mateCam:1.0, camF:1.15, pre:1.45, hopEnd:47.0, seconds:48.9, bow:t=>t>44.6&&t<46.7, leanMax:.17,
   move:{m:[[...M0,.50],[3.1,3.9,...M0,1.95],{t0:5.95,t1:9.1,curve:[M0,WP,M1],yaw:1.45},[9.8,10.4,...M1,1.00],[11.8,12.5,...M1,-.55],{t0:12.5,t1:15.6,curve:[M1,WP,M0],yaw:1.95},{t0:16.6,t1:20.3,curve:[M0,WP,MH],yaw:.20},[42.1,42.9,...MH,.85],[43.9,44.5,...MH,.06]],
@@ -163,8 +169,9 @@ const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.4
       for(const [x,h,c] of [[150,'#6b4a34','#e79a3c'],[198,'#39302c','#58a7e6'],[368,'#8a5b35','#e0719a'],[418,'#4c4038','#7bb661']]) man(x,248,.72,h,'#f6cfae',c,1); man(258,236,1.02,'#2f2a2c','#f7cfae','#2f6b4a',1); man(318,246,.92,'#6a4030','#fbd8bd','#b79be0',1); g.restore(); g.fillStyle='#c2303a'; g.font='700 50px Huninn,"PingFang TC",Arial,sans-serif'; g.textAlign='center'; g.fillText('2027',256,398); });
     P.ph=group(S); const pm=P.pm=new THREE.MeshStandardMaterial({map:pic,roughness:.7,emissive:0xffffff,emissiveMap:pic,emissiveIntensity:.18}); const face=put(P.ph,new THREE.PlaneGeometry(.186,.153),pm,0,0,.0024); face.castShadow=false; box(P.ph,0xfffdf7,0,0,0,.188,.155,.004);
     /* 市長的小木星：飄到鏡頭前面 */
-    P.jup=group(S); const src=PP().m?.out?.jupiter?.jup; let mm=null; src?.traverse(o=>{ if(!mm&&o.isMesh&&o.material?.map) mm=o.material; }); P.ball=put(P.jup,new THREE.SphereGeometry(.038,28,20),mm||M(0xe0a56c,.6)); const halo=P.halo=put(P.jup,new THREE.SphereGeometry(.049,20,14),new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.22,depthWrite:false})); halo.castShadow=false; return P; },
-  props(t,H,K,P){ const z=K.show(t,this); P.cam.scale.setScalar(z+1e-4); P.cam.visible=z>.01;
+    P.jup=group(S); const src=PP().m?.out?.jupiter?.jup; let mm=null; src?.traverse(o=>{ if(!mm&&o.isMesh&&o.material?.map) mm=o.material; }); P.ball=put(P.jup,new THREE.SphereGeometry(.038,28,20),mm||M(0xe0a56c,.6)); const halo=P.halo=put(P.jup,new THREE.SphereGeometry(.049,20,14),new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:.22,depthWrite:false})); halo.castShadow=false; P.dog=watchDog(H,PDOG,t=>K.show(t,this)); return P; },
+  end(H){ H.props.dog?.end(); },
+  props(t,H,K,P){ P.dog.tick(t); const z=K.show(t,this); P.cam.scale.setScalar(z+1e-4); P.cam.visible=z>.01;
     P.btn.position.y=.060-.006*(IN(5.4,5.5,5.75,5.9,t)+IN(16.02,16.12,16.25,16.35,t));
     let on=0; for(const [a,b] of BLINK) if(t>a&&t<b){ const u=(t-a)/(b-a); on=sin((t-a)*2*PI*(b-t<1.2?4.5:1.8))>-.1?1:0; } P.lamp.material.color.setHex(on?0xffd23c:0x7a3a20); P.lamp.scale.setScalar(on?1.35:1);
     let f=0; for(const a of FLASH) f=max(f,IN(a,a+.06,a+.12,a+.55,t)); P.fl.visible=f>.01; P.fl.material.opacity=.72*f; P.fl.position.copy(LENS(H,.115)); P.fl.scale.setScalar(.30+.42*f);
@@ -175,4 +182,5 @@ const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.4
     SNAP.forEach((q,i)=>{ if(q.pop) once(P,'pop'+i,t,q.pop,()=>{ if(P['shot'+i]) showPhoto(P['shot'+i],q.show); }); });
     const j=E(22.2,22.32,t)*(1-E(28.2,29.0,t)); P.jup.visible=j>.01; if(P.jup.visible){ P.jup.position.copy(JUP(t)); P.jup.scale.setScalar(j*(1+.45*(1-E(26.2,27.9,t)))+1e-4);   /* 擋鏡頭時大一點，手機上才看得清楚 */ P.ball.rotation.y=3.3+.12*sin((t-23.4)*2)+max(0,t-26.2)*1.1; P.ball.rotation.z=.12; } }
 };
+setTimeout(preloadDog,9000);
 export const NEWYEAR={xCount:count,xFlag:flagAct,xPhoto:photo};

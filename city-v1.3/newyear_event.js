@@ -2,10 +2,11 @@
    2026/12/31 → 跨年倒數（市民廣場）；2027/1/1 → 升市旗＋新年大合照（市政廳）。平常不會自己演。
    按「等一下」或還有次數時，畫面下面留一個小按鈕。蝴蝶結：升完旗以後掛在旗子上到 1/1，1/2 就沒有（家長 12-24 11:33）。
    測試網址：?nyday=1231 或 ?nyday=0101（要和 countdown=2027&festival=xmas 一起），測試時次數不存檔。 */
-import { K } from './vip_xmas_acts.js?v=all1224h';
-import { makeBow, BOW_AT } from './vip_newyear.js?v=ny7';
+import { K } from './vip_xmas_acts.js?v=all1224i';
+import { makeBow, BOW_AT } from './vip_newyear.js?v=ny8';
 import { shotOf, directorTick, restore } from './act_director.js?v=dir1';
 import * as MEM from './memories.js?v=mem2';
+import { preloadDog } from './dog_watch.js?v=dw1';
 import * as THREE from 'three';
 const q=new URLSearchParams(location.search), FAKE=q.get('nyday'), KEY='winston-city-newyear2027', MAX=3;
 let mem={}; const load=()=>{ if(FAKE) return mem; try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ return mem; } }, store=o=>{ mem=o; if(!FAKE) try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} };
@@ -24,7 +25,7 @@ body.nyshow>*:not(canvas):not(#nyVeil):not(#nyLeave):not(#nyBlock):not(#wcPhoto)
 .nyart{display:block;margin:0 auto 6px;width:min(230px,58vw)}`; document.head.append(css);
   const el=(t,id,h='')=>{ const o=document.createElement(t); o.id=id; o.innerHTML=h; if(t==='button') o.type='button'; document.body.append(o); return o; }, veil=el('div','nyVeil'), block=el('div','nyBlock'), leave=el('button','nyLeave',zt('離開'));
   const ev=()=>EV[today()], left=e=>MAX-(load()[e.id]||0), has=gn=>!!ctx.life()?.hasGroup?.(gn), built=e=>Object.values(ctx.curB()).some(r=>r.t===e.need);
-  function ask(e){ if(card) return; const ok=built(e), flag=e.id!=='hall'||has('newYearFlag'); card=document.createElement('div'); card.className='lvup'; card.setAttribute('role','dialog'); card.setAttribute('aria-modal','true');
+  function ask(e){ if(card) return; if(e.id==='hall') preloadDog(); const ok=built(e), flag=e.id!=='hall'||has('newYearFlag'); card=document.createElement('div'); card.className='lvup'; card.setAttribute('role','dialog'); card.setAttribute('aria-modal','true');
     card.innerHTML=`<div class="lvsc" style="width:min(380px,100%)"><div class="lvbox">${art(e.id)}<div class="lvt">${zt(e.title)}</div><div class="lvc" style="font-size:20px">${zt(ok?(flag?e.ask:e.askNoFlag):e.miss)}</div>${ok?`<button class="go" type="button" data-y>${zt(e.yes)}</button><button class="go" type="button" data-n style="background:#f1eef7;color:var(--ink)">${zt('等一下')}</button>`:`<button class="go" type="button" data-n>${zt('知道了')}</button>`}</div></div>`;
     document.body.append(card); const close=()=>{ card.remove(); card=null; pillOn(); }; card.querySelector('[data-y]')?.addEventListener('click',()=>{ close(); play(e); }); card.querySelector('[data-n]').onclick=close; (card.querySelector('[data-y]')||card.querySelector('[data-n]')).focus({preventScroll:true}); }
   function pillOn(){ const e=ev(), n=e?left(e):0; if(!e||n<1||!built(e)||asked!==today()||run){ pill?.remove(); pill=null; return; } pill??=(()=>{ const b=el('button','nyPill'); b.onclick=()=>play(ev()); return b; })(); const h=zt(n===MAX?e.yes:e.again)+(n===MAX?'':`<small>${zt(`還有 ${n} 次`)}</small>`); if(pill._h!==h) pill.innerHTML=pill._h=h; }
