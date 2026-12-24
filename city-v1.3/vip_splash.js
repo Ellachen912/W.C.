@@ -20,7 +20,7 @@ const FX=fxTables.splash=[[4.0,'flower',null,3],[15.4,'laugh'],[19.5,'rainbow'],
 export const splashFace=t=>faceAt(FACES,t), splashFx=(out,t)=>playFx(out,FX,t);
 export const SPLASH={POOL,TAPS};
 
-function makeBoat(col='#fffaf0'){ const g=new THREE.Group(), pos=[], P=V, add=(...v)=>v.forEach(p=>pos.push(p.x,p.y,p.z));   // 摺紙船：船身兩片、船頭船尾尖、中間小三角帆
+export function makeBoat(col='#fffaf0'){ const g=new THREE.Group(), pos=[], P=V, add=(...v)=>v.forEach(p=>pos.push(p.x,p.y,p.z));   // 摺紙船：船身兩片、船頭船尾尖、中間小三角帆
   const L=.062,W=.021,H=.022, a=P(-L,H*1.15,0), b=P(L,H*1.15,0), k1=P(-L*.55,0,0), k2=P(L*.55,0,0), s1=P(0,H*.80,W), s2=P(0,H*.80,-W), top=P(0,.056,0), i1=P(-L*.42,H*.62,0), i2=P(L*.42,H*.62,0);
   add(k1,k2,s1, k1,s1,a, k2,b,s1, k2,k1,s2, k1,a,s2, k2,s2,b, i1,i2,top, a,s1,i1, b,i2,s1, a,i1,s2, b,s2,i2);
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals();
@@ -90,7 +90,8 @@ export function installSplash(ctx){
     drops.count=dk; drops.instanceMatrix.needsUpdate=true;
     /* 兩艘小紙船：第一艘先漂到右邊慢慢轉，第二艘跟過去，一左一右；最後一起跳一下不見 */
     const held=rigs.map(r=>r.palm.position.clone().applyQuaternion(r.arm.quaternion).add(r.arm.position).applyQuaternion(body.quaternion).add(body.position)); held[0].lerp(held[1],.5).add(V(0,-.016,MOVE*go));
-    for(const [n,boat] of boats.entries()){ const [o,pt_,ps]=BOATS[n], bye=1-hopS.pop, bs=ease(o,o+.35,t)*(1+.12*sin(PI*ease(o,o+.5,t)))*(1-bye); boat.visible=bs>.01; boat.scale.setScalar(max(.001,bs*BOAT)); if(!boat.visible) continue;
+    out.boatHold=held[0].clone();
+    for(const [n,boat] of boats.entries()){ const [o,pt_,ps]=BOATS[n], bye=1-hopS.pop, bs=(ctx.out.given?.()?(t>o+.10?1:0):ease(o,o+.35,t)*(1+.12*sin(PI*ease(o,o+.5,t))))*(1-bye);   /* 12-24 市長在旁邊時，紙船是市長給的：接到手上才出現（vip_support_props.js） */  boat.visible=bs>.01; boat.scale.setScalar(max(.001,bs*BOAT)); if(!boat.visible) continue;
       const f=ease(ps-.1,ps+4,t), g=1-(1-clamp((t-ps+.1)/5.2,0,1))**1.8, sg=n?-1:1, side=n?.17:.24, on=ease(pt_-.2,pt_,t);
       const sail=V(sg*side*g*g+.018*sin(t*1.3+n)*f,WY+.004+.0025*sin(t*3.1+n*2),MOVE+EDGE+.060+(n?.20:.27)*g+.012*sin(t*.9+n)*f);
       boat.position.copy(held[0]).lerp(sail,on); boat.position.y+=.05*sin(PI*bye); boat.rotation.set(.05*sin(t*2.7+n)*on,sg*(-1.15*ease(ps,ps+2.3,t))+.10*sin(t*1.1+n)*f,.06*sin(t*3.3+1+n)*on,'YXZ'); }

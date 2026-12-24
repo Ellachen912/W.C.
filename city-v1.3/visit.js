@@ -561,6 +561,7 @@ export function createVisits(o){
       else if(sit&&v.seatY!=null){ const drop=P.sitDrop!=null?P.sitDrop:.125; o3.position.y=v.seatW&&!v.standing?climbY(ground,v.seatY-drop,P.mountK??k):ground+(v.seatY-drop-ground)*kY; }
       const turned=!(v.seatW||v.hopW)||!v.faceW||(P.sitK||0)>.05||Math.abs(((Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)-o3.rotation.y+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)<.35;   // 先轉身背對椅子才坐
       const ex={act:(v.G.sync&&waitMate)?'stand':v.act,sit:sit&&!v.standing&&turned,climb:!!(sit&&(v.seatW||v.hopW)&&!v.standing),hopSeat:!!v.hopW,deepSeat:!!v.hopW,   /* 12-23 12:30 家長：下午茶的椅子大，腳垂下來會穿過去 → 用野餐那種腿往前伸平的坐法 */mountHands:sit&&v.seatW&&!v.standing&&v.seatY!=null&&!P.avery?seatHands(v.handW||v.seatW,v.seatDir,v.seatY,false,THREE.Vector3):null};   // Avery 不手撐（椅面在她肩膀高度）   /* 12-17：兩人一起演的節慶演出（sync），等兩人都到了才一起開始，不然時間對不上會變成站著發呆 */ if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW) ex.coin=v.coinW;   /* 12-17 噴泉許願：硬幣落點（場景本來的噴泉） */ if(v.act==='look'&&v.faceW){ ex.look={x:v.faceW.x,z:v.faceW.z}; if(v.st&&v.st.up) ex.up=v.st.up; }
+      if(v.st?.support&&ex.act==='look'&&!v.waitMeet&&!v.bridge&&!v.met){ ex.act='support'; ex.support=v.st.support; ex.look=undefined; }   // 12-24 輔助的人（vip_support.js）
       if(v.st?.field) ex.field=v.st.field;   // 揮棒的壘包（visits/stations.js 的 BAT_FIELD）
       if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW){ ex.coin=v.coinW; ex.rim=v.rimW; ex.lot=v.g; }
       let waitGuest=false;
@@ -716,7 +717,7 @@ export function createVisits(o){
     if(!v.G||v.G.family==='dog'||!av||av.pid!==v.pid||av.gname!==v.gname||av.phase!=='stay') return false;
     const acts=(v.G.stay||[]).map(s=>s.treat||s.act);
     if(!needsBridge(v.G,acts)) return false;
-    const pool=BRIDGES.filter(b=>!(b==='clapShort'&&acts.some(x=>CLAPPED.has(x))));
+    const pool=(v.G.stay||[]).some(s=>s.support)?['smileEach']:BRIDGES.filter(b=>!(b==='clapShort'&&acts.some(x=>CLAPPED.has(x))));
     const b=pool[Math.floor(Math.random()*pool.length)], d=PAIR_DUR[b];
     for(const x of [v,av]){ x.bridge=b; x.bridged=true; x.left=d+(x===av?.2:0); }
     return true; }
