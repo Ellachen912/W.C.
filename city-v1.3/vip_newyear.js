@@ -4,7 +4,7 @@
    家長選的樣子：數字燈＝水晶雪球、木星煙火＝放射木星（加大紅斑）、相機＝復古木頭相機。 */
 import { DIGITS, digit, goldText, headDigit, streamers, pointCloud, drawShell, digitsShell } from './vip_newyear_fx.js?v=nf3';
 import { watchDog, preloadDog } from './dog_watch.js?v=dw2';
-import { takePhoto, showPhoto } from './memories.js?v=mem3';
+import { takePhoto, showPhoto } from './memories.js?v=mem4';
 import * as THREE_ from 'three';
 const PI=Math.PI, {sin,cos,min,max,abs,hypot}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
