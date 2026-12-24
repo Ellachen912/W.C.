@@ -4,7 +4,7 @@
    家長選的樣子：數字燈＝水晶雪球、木星煙火＝放射木星（加大紅斑）、相機＝復古木頭相機。 */
 import { DIGITS, digit, goldText, headDigit, streamers, pointCloud, drawShell, digitsShell } from './vip_newyear_fx.js?v=nf3';
 import { watchDog, preloadDog } from './dog_watch.js?v=dw2';
-import { takePhoto, showPhoto } from './memories.js?v=mem2';
+import { takePhoto, showPhoto } from './memories.js?v=mem3';
 import * as THREE_ from 'three';
 const PI=Math.PI, {sin,cos,min,max,abs,hypot}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
@@ -65,7 +65,7 @@ const count={ cam:1.2, mateCam:1.0, camF:t=>t>19.8&&t<52.1?9:1.2, pre:1.45, hopE
     [ZERO+.1,32.6,46.5,56.1].forEach((a,j)=>once(P,'rib'+j,t,a,()=>P.rib.fire(crowdNow().map(at).map(p=>p.setY(p.y+.06)),t))); P.rib.tick(t);
     P.pc.scale(1.6); P.pc.start(); for(const s of SHELL) if(t>s.t&&t<s.t+10) drawShell(P.pc,s,t); if(t>BIG.t) P.big(P.pc,BIG,t); P.pc.end();
     /* 紀念照：大家在前面，2027 在天上 */
-    once(P,'photo',t,61.5,()=>{ const w=(x,y,z)=>H.S.localToWorld(H.V(x,y,z)); const o=P.pc.o, k=.44; takePhoto({id:'2026-12-31-countdown',pos:w(0,.85,4.2),look:w(0,1.14,0),fov:43,before:()=>{ o.scale.setScalar(k); o.position.set(0,2.72-BIG.y*k,-1.15-SKY*k); o.material.uniforms.k.value=k; o.updateMatrixWorld(true); },after:()=>{ o.scale.setScalar(1); o.position.set(0,0,0); o.material.uniforms.k.value=1; o.updateMatrixWorld(true); },show:{text:'2026 再見！2027 你好！',tilt:-2}}); }); }
+    once(P,'photo',t,61.5,()=>{ const w=(x,y,z)=>H.S.localToWorld(H.V(x,y,z)); const o=P.pc.o, k=.44; takePhoto({id:'2026-12-31-countdown',pos:w(0,.85,4.2),look:w(0,1.14,0),fov:43,dim:{x:.5,y:.80,rx:.20,ry:.21,k:.58},before:()=>{ o.scale.setScalar(k); o.position.set(0,2.72-BIG.y*k,-1.15-SKY*k); o.material.uniforms.k.value=k; o.updateMatrixWorld(true); },after:()=>{ o.scale.setScalar(1); o.position.set(0,0,0); o.material.uniforms.k.value=1; o.updateMatrixWorld(true); },show:{text:'2026 再見！2027 你好！',tilt:-2}}); }); }
 };
 
 /* ===== B 升市旗（1/1）===== 舞台原點＝右邊那支旗桿；info.h＝旗桿高。旗面是建築本來那一面（只移動高度，做完放回原位）
@@ -129,14 +129,14 @@ const JUP=t=>{ const H=HH(), q=H.pos('m'), home=H.V(q.x-.150,.315+.010*sin(t*2.2
   if(t<24.5){ const u=min(1,max(0,(t-22.2)/.34)), y=1-(1-u)**3+.16*sin(PI*min(1,max(0,(t-22.42)/.36))); return H.V(L.x,L.y-.24*(1-y)+(t>22.8?.006*sin((t-22.8)*5):0),L.z); }
   const k=1-E(26.2,27.9,t), p=home.clone().lerp(L,k); p.y+=.060*sin(PI*k)+(k>.98?.006*sin((t-22.8)*5):0); return p; };
 const PIDS=['2027-01-01-photo-1','2027-01-01-photo-2','2027-01-01-photo-3'];
-/* 每按一次快門都真的拍一張：① 從相機的位置（拍到市長跑回去的背影）② 從鏡頭（小木星塞滿）③ 退後一點，連市政廳一起拍 */
-const SNAP=[{t:9.17,pop:10.25,p:()=>[CP[0]-CD[0]*.30,.46,CP[1]-CD[1]*.30],at:[-.02,.27,-.05],fov:62,show:{text:'哈哈！市長來不及！',tilt:-4}},{t:23.42,p:()=>[CP[0]-CD[0]*.02,.337,CP[1]-CD[1]*.02],at:[-.02,.325,0],fov:47,show:{text:'喔喔！只拍到木星！',tilt:4}},{t:31.22,p:()=>[0,.58,2.05],at:[0,.52,-.4],fov:50,show:{text:'第三張：成功了！',tilt:-2}}];
+/* 每按一次快門都真的拍一張：① 正面拍（市長還在跑）② 小木星塞在鏡頭前面 ③ 退後一點，連市政廳一起拍 */
+const SNAP=[{t:9.17,pop:10.25,p:()=>[.05,.46,1.28],at:[.10,.27,0],fov:44,show:{text:'哈哈！市長來不及！',tilt:-4}},{t:23.42,p:()=>{ const j=JUP(23.42); return [j.x-.02,j.y+.02,j.z+.160]; },at:[-.075,.31,0],fov:61,show:{text:'喔喔！只拍到木星！',tilt:4}},{t:31.22,p:()=>[.08,.56,2.0],at:[.08,.50,-.4],fov:42,show:{text:'第三張：成功了！',tilt:-2}}];
 /* 家長 12-24 10:04：太快看不清楚 → 每一拍停久一點（slow：在站好不動的地方放慢），鏡頭一段一段靠近正在發生的事 */
 const CAM=[[0,0,-.05,.95],[3.5,4.6,-.32,.52],[6.0,8.0,-.12,.80],[10.0,11.0,.04,.60],[12.6,14.2,-.24,.64],[16.8,19.4,.0,.95],[21.1,22.5,-.08,.66],[24.6,25.6,-.06,.70],[27.9,29.2,.0,1.0],[33.4,34.8,-.04,.68],[38.6,40.4,.06,.60],[44.0,45.0,.0,.95]];
 /* 小狗和大家坐同一排，在 Avery 旁邊，不往前站；大家嚇一跳、開心、鞠躬的時候牠也一起（家長 12-24 12:28） */
 const pM=H=>H.front('m',0,.58,.05), pA=H=>H.front('a',0,.58,.05), pC=H=>H.V(.38,.46,3);   // 平常輪流看市長、Avery；要拍照、鞠躬時身體和頭都轉回正面（家長 12-24 13:14）
-const PDOG={at:[.475,.030,-.05],turn:[[-2,-.05],[2.6,-.42],[8.2,-.05],[10.3,-.45],[15.4,-.05],[24.6,-.35],[27.8,-.05],[33.6,-.42],[43.7,-.05]],
-  look:[[-2,pC],[2.6,pM],[4.7,pC],[6.4,pM],[8.2,pC],[10.3,pM],[11.9,pA],[13.4,pM],[15.4,pC],[17.2,pM],[18.8,pC],[22.4,(H,t)=>JUP(t)],[23.2,pC],[24.6,pM],[26.4,(H,t)=>JUP(t)],[27.8,pC],[33.6,pA],[35.2,(H,t)=>PH(t)],[37.4,pA],[39.6,pC],[41.2,pA],[42.7,pM],[43.7,pC]],act:[[9.40,'startle'],[11.2,'joy'],[22.60,'startle'],[30.75,'joy'],[42.9,'bye'],[44.6,'bow']],woof:[11.4,31.7]};
+const PDOG={at:[.475,.030,-.05],turn:[[-2,-.05],[2.6,-.42],[8.2,-.05],[10.3,-.45],[15.4,-.05],[22.4,-.22],[24.6,-.35],[27.8,-.05],[33.6,-.42],[43.7,-.05]],
+  look:[[-2,pC],[2.6,pM],[4.7,pC],[6.4,pM],[8.2,pC],[10.3,pM],[11.9,pA],[13.4,pM],[15.4,pC],[17.2,pM],[18.8,pC],[22.4,(H,t)=>JUP(t)],[24.6,pM],[26.4,(H,t)=>JUP(t)],[27.8,pC],[33.6,pA],[35.2,(H,t)=>PH(t)],[37.4,pA],[39.6,pC],[41.2,pA],[42.7,pM],[43.7,pC]],act:[[9.40,'startle'],[11.2,'joy'],[22.60,'startle'],[30.75,'joy'],[42.9,'bye'],[44.6,'bow']],woof:[11.4,31.7]};
 const photo={ shotFar:6, rate:.92, slow:[[2.4,3.2,.45],[4.7,5.4,.5],[9.9,10.9,.45],[11.4,12.1,.5],[20.2,21.1,.4],[22.8,23.3,.4],[24.4,25.2,.45],[27.9,28.8,.5],[30.1,30.7,.45],[33.2,34.2,.5],[41.0,42.1,.5],[42.9,43.7,.5]],
   shot(t,wide,camera){ let x=CAM[0][2], w=CAM[0][3]; for(const [a,b,X,W] of CAM.slice(1)){ const k=E(a,b,t); x+=(X-x)*k; w+=(W-w)*k; } const asp=camera?.aspect||(wide?1.44:.46), d=wide?max(1.9,w/(.287*asp))*1.22:w/(.404*asp); return {p:[x*.8,.32+d*(wide?.19:.20),d],at:[x,(wide?.36+.03*d:.32+.115*d),0]}; }, cam:1.15, mateCam:1.0, camF:1.15, pre:1.45, hopEnd:47.0, seconds:48.9, bow:t=>t>44.6&&t<46.7, leanMax:.17,
   move:{m:[[...M0,.50],[3.1,3.9,...M0,1.95],{t0:5.95,t1:9.1,curve:[M0,WP,M1],yaw:1.45},[9.8,10.4,...M1,1.00],[11.8,12.5,...M1,-.55],{t0:12.5,t1:15.6,curve:[M1,WP,M0],yaw:1.95},{t0:16.6,t1:20.3,curve:[M0,WP,MH],yaw:.20},[42.1,42.9,...MH,.85],[43.9,44.5,...MH,.06]],
