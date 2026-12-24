@@ -13,21 +13,21 @@ forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種�
 import { BUILDINGS } from './buildings.js';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
-import { splashStart } from './vip_splash.js?v=m1224o';
+import { splashStart } from './vip_splash.js?v=nb1224c';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, DRIBBLE_SECONDS, BLOCKS_SECONDS, SOLO_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';   // 長椅坐法（和 visit.js 同一份）
 
-import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, DOG_HAT_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=m1224o';
+import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, DOG_HAT_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=nb1224c';
 
 /* ===== 動作清單：一個動作一行 =====
    label：名字　kind：分類（一般／特殊／節慶／接續）　who：誰做（雙人／市長單人／Avery 單人）
    場地 place：'grass'（草地）、'bench'（長椅，坐下才開始做）、'wish'（噴泉）
    站法：pair('代號')＝照 vip_pair.js 的 pairStart 站位（兩人一起做的舞台動作）
          two('市長的動作','Avery 的動作',秒數)＝兩人並排各做各的（單人動作另一人寫 'look' 觀看、或 null 站著） */
-import { NEW_SYMBOLS } from './vip_symbols_new.js?v=m1224o';
-import { NEW_LEN } from './vip_symbols_fx.js?v=m1224o';
-import { SAY_SYMBOLS } from './vip_symbols_say.js?v=m1224o';
+import { NEW_SYMBOLS } from './vip_symbols_new.js?v=nb1224c';
+import { NEW_LEN } from './vip_symbols_fx.js?v=nb1224c';
+import { SAY_SYMBOLS } from './vip_symbols_say.js?v=nb1224c';
 const G=[0,0];   // 草地中心
 const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };

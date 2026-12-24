@@ -10,6 +10,9 @@ export const LIVE=[
   {k:'santa',label:'市長扮聖誕老公公',go:'xmasSanta',t:'plaza',lv:[1],fest:['xmas'],tag:'聖誕'},
   {k:'tree',label:'裝飾聖誕樹',go:'xmasTree',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
   {k:'carol',label:'報佳音',go:'xmasCarol',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
+  {k:'count',label:'跨年倒數',go:'newYearCount',t:'plaza',lv:[1],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[4.9,0,12]},
+  {k:'flag',label:'升市旗',go:'newYearFlag',t:'hall',lv:[3,4],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[4.2,0,24]},
+  {k:'photo',label:'新年大合照',go:'newYearPhoto',t:'hall',lv:[1,2,3,4,5],fest:['xmas'],tag:'元旦',q:{countdown:'2027'},view:[3.0,0,20]},
   {k:'swing',label:'盪鞦韆',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['none','cny','lantern']},
   {k:'tea',label:'下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['none','cny','lantern']},
   {k:'scope',label:'望遠鏡',go:'yardScope',t:'mayor',lv:[5],f:'m',fest:['none','cny','lantern']},
@@ -43,10 +46,11 @@ export const LIVE=[
   {k:'mail',label:'收賀卡',go:'vipMail',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
   {k:'lantern',label:'放天燈',go:'festivalLantern',t:'plaza',lv:[1],fest:['lantern'],tag:'元宵'},
 ];
-export function reviewUrl(a,fest,lv){ return './index.html?'+new URLSearchParams({dev:'1',review:a.k,nl:'all',types:a.t,nllv:lv,festival:fest,dog:'1',_:Date.now()}); }
+export function reviewUrl(a,fest,lv){ return './index.html?'+new URLSearchParams({dev:'1',review:a.k,nl:'all',types:a.t,nllv:lv,festival:fest,dog:'1',...(a.q||{}),_:Date.now()}); }
 
 /* 每個動作是哪一類（表情符號推薦用：vip_symbols_new.js 的 tags 對得上，就會自動列在 symbols.html）。新動作在這裡加一行 */
 export const TAGS={
+  count:['慶祝','完成'],flag:['完成','慶祝','用力'],photo:['木星','慶祝','完成'],
   snowman:['完成','慶祝','用力'],snowball:['運動','慶祝'],santa:['送禮','木星','慶祝'],tree:['牽手','完成','慶祝'],carol:['唱歌','表演'],deer:['動物','親近'],xmasSwing:['休息','親近'],xmasTea:['吃東西','休息'],
   swing:['休息','親近','動物'],tea:['吃東西','休息'],scope:['想一想'],dog:['動物','親近'],picnic:['吃東西','戶外','動物'],jupiter:['木星','親近'],bat:['運動','完成','慶祝'],pitch:['運動','想一想','完成'],duo:['泡泡','親近'],sing:['唱歌','表演'],hop:['運動','完成'],hula:['跳舞','表演'],paint:['想一想','完成'],bench:['吃東西','休息'],wish:['許願','水'],splash:['水','想一想'],
   lion:['表演','動物'],env:['送禮','親近'],mail:['送禮'],lantern:['許願','親近'],
@@ -54,6 +58,7 @@ export const TAGS={
 };
 /* 等家長確認的動作（links.html 標「要看的」；t_ 開頭是測試頁）。家長確認或上傳後，就把那一個刪掉 */
 export const NOTE={
+  count:'換成新身材，請看擁抱',flag:'換成新身材，請看拉繩子、綁蝴蝶結',photo:'換成新身材，請看按相機、拿相片',
   paint:'畫的速度放慢、身體面向畫、不擊掌、只亮行星；市長叉腰看畫；新身材',planets:'行星改在兩人中間、眼睛高度；兩手舉著搖；行星回去時看畫布',wish:'新故事：一起晃三下再丟、水海豚、撞在一起變大木星',
   jupiter:'拿掉繞圈，約 35 秒',hop:'跳到底改成跳起來轉半圈；轉向對方走兩步',bench:'市長坐左、Avery 坐右，看得到對方；用撐的坐上去',picnic:'小鳥先停在旁邊，再跳過去啄草莓；結尾不再跳一格',
   scope:'第二版：跳著上下屋頂、星星繞一圈停在市長手心、變大散成金色煙火',bat:'重做後半：指著球看、甩棒轉兩圈、真的壘包跑一圈、兩腳跳回本壘',pitch:'手不再閃；結尾表情不再跳來跳去',

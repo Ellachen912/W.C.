@@ -1,18 +1,18 @@
-import { create2027Headband } from './vip_2027_headband.js?v=glow1';
+import { create2027Headband } from './vip_2027_headband.js?v=nb1224c';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
-import { M, add } from './people.js';
+import { M, add } from './people.js?v=nb1224c';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
 import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
-import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=v6a';
+import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=nb1224c';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
 
-import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
+import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=nb1224c';
 
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 
-import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYearFabric, newYearLanternPrint } from './vip_mayor_new_year.js?v=nocollar6';
+import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYearFabric, newYearLanternPrint } from './vip_mayor_new_year.js?v=nb1224c';
 
 const daily=MAYOR_DAILY_PALETTE;
 

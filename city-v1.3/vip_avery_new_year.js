@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { M, add } from './people.js';
+import { M, add } from './people.js?v=nb1224c';
 
 const palette={
   shirt:'#d68e9c',rib:'#ba7284',skirt:'#a34c59',check:'#a34c59',line:'#f1cc77',green:'#a34c59',lace:'#a34c59',

@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { talkFace } from './vip_expressions.js';
-import { isNew, drawNew } from './vip_symbols_new.js?v=m1224o';   // 12-23 新符號的圖
+import { isNew, drawNew } from './vip_symbols_new.js?v=nb1224c';   // 12-23 新符號的圖
 import { faceCam } from './vip_face_cam.js?v=x1';
-import { symbolFx } from './vip_symbols_fx.js?v=m1224o';          // 新符號的演法（一個符號一種，不是三個小的一起冒）
+import { symbolFx } from './vip_symbols_fx.js?v=nb1224c';          // 新符號的演法（一個符號一種，不是三個小的一起冒）
 const maps=new Map();
 export function icon(kind){
  if(maps.has(kind))return maps.get(kind);

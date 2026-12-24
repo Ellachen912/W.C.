@@ -1,5 +1,5 @@
 /* 12-22 市民廣場的聖誕動作：堆小雪人、丟雪球、市長扮聖誕老公公。引擎在 vip_xmas_acts.js。m＝市長、a＝Avery，手 0＝左手、1＝右手。 */
-import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
+import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=nb1224c';
 import { makeLop, drawLop } from './vip_xmas_toy.js?v=xm1223';
 import { starBurst, BODY, SMALL } from './vip_star_fx.js?v=xm1223';   // 變身星光（共用）
 import { softPeople } from './people_light.js?v=xm1223';

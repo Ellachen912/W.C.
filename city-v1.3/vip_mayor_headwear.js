@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M, add } from './people.js';
+import { M, add } from './people.js?v=nb1224c';
 
 const red=M('#ae292f',{roughness:.88});
 const cream=M('#fff0d7',{roughness:.9});

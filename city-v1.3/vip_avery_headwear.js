@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M, add } from './people.js';
+import { M, add } from './people.js?v=nb1224c';
 
 function extrude(outline,depth,bevel){
   return new THREE.ExtrudeGeometry(outline,{
