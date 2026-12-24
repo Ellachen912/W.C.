@@ -2,7 +2,7 @@
    不是 V6 測試頁的角色模組。一個動作 12 秒；另一個人站著拍手、看向做動作的人。 */
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { makeMayor, makeAvery } from './people_vip.js?v=all1224i';
+import { makeMayor, makeAvery } from './people_vip.js?v=all1224j';
 const $=s=>document.querySelector(s), main=$('main');
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(32,1,.05,60), gl=new T.WebGLRenderer({antialias:true}), ctl=new OrbitControls(cam,gl.domElement);
 main.append(gl.domElement); gl.setPixelRatio(Math.min(2,devicePixelRatio)); ctl.enablePan=false; ctl.maxPolarAngle=1.54; ctl.minDistance=.5; ctl.maxDistance=6;
