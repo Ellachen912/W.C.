@@ -3,7 +3,7 @@
    不要立體、不要手繪線、不要反光、不要粗外框、不要文字（前兩版家長都不要）。
    用法：const sym=dogReactions(pet,head); 每一格 sym(代號,開始後幾秒,鏡頭)，不要符號就 sym()。同時只出現一種，時間到自己淡掉。 */
 import * as T from 'three';
-import { handHeart, askT } from './vip_symbols_fx.js?v=all1224c';   // 12-23 10:32 家長：愛心用新的手繪西瓜紅、小狗專用；問號（躲貓貓找人）用同一個方方的問號
+import { handHeart, askT } from './vip_symbols_fx.js?v=all1224d';   // 12-23 10:32 家長：愛心用新的手繪西瓜紅、小狗專用；問號（躲貓貓找人）用同一個方方的問號
 const maps={};
 function icon(kind){ if(maps[kind]) return maps[kind];
   const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.translate(64,64); g.lineCap=g.lineJoin='round';

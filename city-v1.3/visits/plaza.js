@@ -4,7 +4,7 @@
    路線：從前面入口 (0,3.38) 直直走進來，繞雕塑半圈到後面看，再照原路回去。 */
 import { activeFestival, SEASONAL } from '../festival.js?v=1ef';
 import { countdownHeadwear } from '../vip_countdown.js?v=cd2';
-import { xmasAct } from './xmas-acts.js?v=all1224c';
+import { xmasAct } from './xmas-acts.js?v=all1224d';
 import { lanternPhase } from '../festival_lantern.js?v=spring13';
 
 const R=1.2, P=a=>[+(Math.sin(a)*R).toFixed(2),+(Math.cos(a)*R).toFixed(2)];
@@ -45,9 +45,9 @@ const christmas = {
    居民兩個兩個一對（第三個數字一樣的會互相擁抱），站在左右，中間留給主角 */
 const newYear={ ...christmas,
   newYearCount: xmasAct('xCount',[0,2.44],{door,go:[],extra:{actionOnly:true,crowd:{n:8,from:.4,gap:.5,free:true,look:[0,2.7],at:[[-.70,2.36,0],[.70,2.36,1],[-.98,2.28,0],[.98,2.28,1],[-.86,1.98,2],[.86,1.98,3],[-1.16,1.94,2],[1.16,1.94,3]],
-    claps:[[7.6,18.4],[31.3,33.4],[45.0,48.2]],raise:[[18.9,20.2],[40.3,43.4],[55.2,58.6]],
-    party:{skyAt:[0,-6],sky:[[20.0,46.0]],camAt:[0,9],cam:[[5.6,20.0],[54.6,60.6]],hug:[49.6,54.0],
-      fx:[[19.6,0,'laugh'],[19.9,3,'star'],[31.5,1,'star'],[31.9,2,'laugh'],[42.2,0,'cheer'],[42.5,5,'star'],[42.8,3,'laugh'],[50.6,0,'flower'],[50.9,3,'star'],[51.6,4,'laugh'],[52.2,1,'flower'],[55.4,2,'star'],[55.7,5,'laugh']]}}}}),
+    claps:[[7.6,18.4],[32.6,38.0],[49.5,52.7]],raise:[[18.9,20.2],[44.8,47.9],[59.7,63.1]],
+    party:{skyAt:[0,-6],sky:[[20.0,50.5]],camAt:[0,9],cam:[[5.6,20.0],[59.1,65.1]],hug:[54.1,58.5],
+      fx:[[19.6,0,'laugh'],[19.9,3,'star'],[32.9,1,'star'],[33.3,2,'laugh'],[46.7,0,'cheer'],[47,5,'star'],[47.3,3,'laugh'],[55.1,0,'flower'],[55.4,3,'star'],[56.1,4,'laugh'],[56.7,1,'flower'],[59.9,2,'star'],[60.2,5,'laugh']]}}}}),
 };
 export const lanternSite={x:0,y:.065,z:-1.91};
 export const lanternSpots=[.342,-.311];

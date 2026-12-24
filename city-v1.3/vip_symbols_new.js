@@ -1,7 +1,7 @@
 /* 12-23 表情符號推薦（家長：風格跟目前一致）。這裡只有「推薦」的新符號，已選的（彩虹、咦、拉炮、愛心、小太陽）還沒放進動作，要家長同意才加，其他還沒有；家長選好以後，在動作的符號表寫代號就能用；怎麼動寫在 vip_symbols_fx.js，一個符號一種演法。
    共同規則：128 格畫布、粗外框、扁平色塊、圓角、最多三種顏色；看縮圖也認得出來。全部自己畫的。
    tags＝適合哪一類動作（review-list.js 的 tags 對得上就會自動列出來）。 */
-import { isSay, drawSay } from './vip_symbols_say.js?v=all1224c';
+import { isSay, drawSay } from './vip_symbols_say.js?v=all1224d';
 const TAU=Math.PI*2;
 const dot=(g,x,y,r,c)=>{ g.fillStyle=c; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); };
 const line=(g,w,c,f)=>{ g.lineWidth=w; g.strokeStyle=c; g.lineCap='round'; g.lineJoin='round'; g.beginPath(); f(); g.stroke(); };

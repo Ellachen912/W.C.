@@ -1,4 +1,4 @@
-import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=all1224c';
+import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=all1224d';
 import {CHAT_SECONDS,chatState,chatSide,reactions} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
    1. 誰去哪裡：照人物表（WORK、FREE），有路線檔（visits/建築代號.js）的建築才會去。
@@ -10,19 +10,19 @@ import {CHAT_SECONDS,chatState,chatSide,reactions} from './vip_emotion.js';
    動作、表情由 people.js（A-1）、vip_*.js（A-2）做；這裡只送 act／face／look／talk／cover／sit 給 P.anim()。 */
 import * as THREE from 'three';
 import { deerSites, sleighDepthOffset } from './xmas-layout.js?v=back1218';
-import { findYardPath } from './yard-path.js?v=all1224c';   // 12-22 庭院被對方擋住時找路繞過去
+import { findYardPath } from './yard-path.js?v=all1224d';   // 12-22 庭院被對方擋住時找路繞過去
 import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, turnBy, angle } from './hand-walk.js?v=hand2';   // 12-22 走路牽手
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=all1224c';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=all1224d';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
-import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=all1224c';   // 12-23 市長、Avery 和小狗一起玩
+import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=all1224d';   // 12-23 市長、Avery 和小狗一起玩
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=g1';
 
@@ -45,7 +45,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'all1224c':t==='plaza'?'all1224c':t==='mayor'?'all1224c':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'all1224d':t==='plaza'?'all1224d':t==='mayor'?'all1224d':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -879,7 +879,7 @@ export function createVisits(o){
   const crowdClock=m=>{ const C=m?.vis?.G?.crowd; if(!C) return null; if(!C.pair) return xmasShow(); return m.P.pairCur===C.pair?{t:m.P.pairT||0,def:{seconds:C.secs}}:null; };   // 12-23：平常的雙人動作（vip_pair.js）用自己的時間
   function crowdSpots(m){ const v=m.vis, G=v.G, C=G.crowd, base=v.pts[v.pts.length-1].y, S=routeMeshes(v.g), good=[]; for(const [x,z,pair] of C.at){ const ys=[[0,0],[.10,0],[-.10,0],[0,.10],[0,-.10]].map(([a,b])=>probe(S,toW(v.g,x+a,z+b),base,.6)); if(ys.every(y=>Math.abs(y-base)<.055)) good.push([x,z,pair]); if(good.length>=(C.n||6)) break; } return good; }
   function crowdPick(m){ const cam=o.camera, p=V(0,0,0), seen=w=>{ if(!cam) return 0; p.copy(w.P.obj.position).project(cam); return Math.abs(p.x)<1.02&&Math.abs(p.y)<1.05&&p.z<1; };
-    const free=m.vis.G.crowd.free, busy=w=>free&&(w.P.d?.holding||w.P.d?.cur==='氣球'||w.P.d?.cur==='遛狗'); return walkers.filter(w=>!w.vis&&!busy(w)&&!isVip(w)&&!w.gone&&!w.soc&&!w.nightCop&&!(w.hold>0)&&w.P.d&&!w.P.d.push&&role(w)!=='嬰兒車'&&role(w)!=='公車司機'&&w.P.obj.visible&&!seen(w)).sort(()=>Math.random()-.5)[0]||(()=>{ let w=o.spawnResident?.(); for(let i=0;w&&i<6&&busy(w);i++){ w.gone=true; w=o.spawnResident(); } return w; })(); }   /* free：只請手上沒拿東西的居民（要擁抱、丟彩帶） */
+    const free=m.vis.G.crowd.free, busy=w=>free&&(w.P.d?.holding||!['無','背包','小黃帽＋書包'].includes(w.P.d?.cur)); return walkers.filter(w=>!w.vis&&!busy(w)&&!isVip(w)&&!w.gone&&!w.soc&&!w.nightCop&&!(w.hold>0)&&w.P.d&&!w.P.d.push&&role(w)!=='嬰兒車'&&role(w)!=='公車司機'&&w.P.obj.visible&&!seen(w)).sort(()=>Math.random()-.5)[0]||(()=>{ let w=o.spawnResident?.(); for(let i=0;w&&i<12&&busy(w);i++){ w.gone=true; w=o.spawnResident(); } return w; })(); }   /* free：只請手上沒拿東西的居民（要擁抱、丟彩帶） */
   function crowdTick(m,dt){ const v=m.vis, C=v?.G?.crowd, H=C&&crowdClock(m); if(C&&v.phase==='stay'&&H&&H.t>C.from&&H.t<(H.def.seconds||40)-8&&night()<=.5){
       v.crowdAt??=crowdSpots(m); v.crowdT=(v.crowdT||0)-dt; if(v.crowdT<=0&&v.crowdAt.length){ v.crowdT=C.gap||.55+Math.random()*.5; const at=v.crowdAt.shift(), w=crowdPick(m); if(w){ const G2={who:'*',max:9,sec:[99,99],door:v.G.door,in:[],out:[],stay:[{at,act:'look',face:C.look}]};
         const node=nodeNear(toW(v.g,v.G.door[0],v.G.door[1]),v.pid), N=WALK.nodes[node]; if(N) w.P.obj.position.set(N.x,SW_Y,N.z); const vv=build(w,v.pid,'crowd'+(crowdNo++),G2); if(vv){ w.vis=vv; w.hold=0; w.wave=0; w.st=null; w.soc=null; w.crowd=true; w.baseS??=w.P.obj.scale.x; const e=vv.pts[vv.pts.length-1]; w.P.obj.position.copy(e); vv.i=vv.pts.length; vv.phase='stay'; vv.left=99; w.P.obj.rotation.y=Math.atan2(vv.faceW.x-e.x,vv.faceW.z-e.z); w.P.obj.scale.setScalar(1e-3); CROWD.push({w,vv,host:m,C,P:w.P,n:(v.crowdN=(v.crowdN??-1)+1),pair:at[2],home:e.clone(),y:e.y,age:0,ph:Math.random()*6}); } } } } }
