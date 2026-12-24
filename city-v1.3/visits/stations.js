@@ -168,8 +168,8 @@ function pairTests(t,lv,st){
   }
   /* 12-23：單人動作的實景驗收（review.html）。還沒排進遊戲，家長決定地點後才放 */
   if(t==='plaza'){ const S1=(k,mAct,aAct,mAt,aAt,sec0)=>{ const sec=sec0+ixHold(k); out['t_'+k+(k==='bubbles'?'1':'')]={...test('general',[{at:mAt,act:mAct,face:mAct==='look'&&k!=='bubbles'&&k!=='feedBird'&&k!=='trike'?aAt:[mAt[0],mAt[1]+1],...(mAct==='look'&&k!=='bubbles'?{support:k}:{}),go:[...(st.goA||[]),[mAt[0],mAt[1]+.25]],sec:[sec,sec]},{at:aAt,act:aAct,face:aAct==='look'?mAt:[aAt[0],aAt[1]+1],...(aAct==='look'?{support:k}:{}),go:[...(st.goA||[]),[aAt[0],aAt[1]+.25]],sec:[sec,sec]}],sec),door:st.door}; };
-    const A0=[.05,1.35], M0=[-.86,1.46];
-    for(const k of ['feedBird','bubbles','blocks','bunny','trike']) S1(k,'look',k,k==='trike'?[-.42,1.78]:k==='feedBird'?[A0[0]-.42,A0[1]]:M0,k==='trike'?[.05,1.78]:A0,k==='feedBird'?40:k==='bubbles'?PAIR_DUR.bubbles:k==='blocks'?hopSeconds('blocks'):hopSeconds(k));
+    const A0=[.05,1.35], M0=[-.86,1.46], NEAR=[-.52,1.44];
+    for(const k of ['feedBird','bubbles','blocks','bunny','trike']) S1(k,'look',k,k==='trike'?[-.42,1.78]:k==='bunny'||k==='blocks'?NEAR:k==='feedBird'?[A0[0]-.42,A0[1]]:M0,k==='trike'?[.05,1.78]:A0,k==='feedBird'?40:k==='bubbles'?PAIR_DUR.bubbles:k==='blocks'?hopSeconds('blocks'):hopSeconds(k));
     S1('dribble','dribble','look',[.05,1.75],[1.15,1.75],40); }
   return out;
 }

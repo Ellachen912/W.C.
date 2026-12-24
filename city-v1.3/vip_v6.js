@@ -566,14 +566,14 @@ export function installV6(out,ctx){
   out.mateDir=()=>{ const o=out.obj.worldToLocal(V6P[avery?'mayor':'avery'].actBody.getWorldPosition(V())), p=inner.position; return Math.atan2(o.x-p.x,o.z-p.z); };
   out.given=()=>V6P[avery?'mayor':'avery']?.v6State?.().cur==='support';
   out.v6Main={out, flies:()=>{ const F=solo.trike?.debug.F; return F?.visible?F.getWorldPosition(V()):null; }, boatHold:()=>solo.splash.debug.boats?.[0].parent.localToWorld((out.boatHold||V(0,.4,.17)).clone()), birds:()=>{ const L=(feedAct?.birds()||[]).filter(b=>b.g.visible); if(!L.length) return lastBird?.clone(); const p=V(); L.forEach(b=>p.add(b.g.getWorldPosition(V()))); return p.divideScalar(L.length); },  fwd:()=>V(0,0,1).transformDirection(out.obj.matrixWorld).setY(0).normalize(), focus:()=>body.getWorldPosition(V()).add(V(0,.22*body.getWorldScale(V()).y,0)).lerp(headW(),.6), ball:()=>cur==='batSwing'?out.obj.localToWorld(ballAt(Math.min(el,HIT+3.4))):headW().add(V(0,.55,0)).add(V(0,0,1).transformDirection(out.obj.matrixWorld).multiplyScalar(1.6))};
-  /* 12-24 20:16 家長：木星不要在做動作時自己消失 → 不收起來，慢慢飄到市長外側肩膀旁邊繞小圈（side：1 左邊、-1 右邊），做完再飄回胸前 */
-  const jupAside=(k,side)=>{ const J=out.jupiter, at=(a,u)=>{ const p=J.at(a,u), q=[side*.42+.070*Math.cos(a),.60+.018*Math.sin(u*1.8),-.12+.075*Math.sin(a)]; return p.map((v,i)=>v+(q[i]-v)*k); }; J.jup.position.set(...at(J.angle(),J.time())); J.orbit.tick(J.angle(),J.time(),at); };
+  /* 12-24 20:16 家長：木星不要在做動作時自己消失 → 不收起來，慢慢飄到市長外側肩膀旁邊繞小圈（side：1 左邊、-1 右邊、2 背後），做完再飄回胸前 */
+  const jupAside=(k,side)=>{ const J=out.jupiter, at=(a,u)=>{ const p=J.at(a,u), q=[(side===2?.10:side*.42)+.070*Math.cos(a),(side===2?.70:.60)+.018*Math.sin(u*1.8),(side===2?-.46:-.12)+.075*Math.sin(a)]; return p.map((v,i)=>v+(q[i]-v)*k); }; J.jup.position.set(...at(J.angle(),J.time())); J.orbit.tick(J.angle(),J.time(),at); };
   function supporting(dt,st){ const M=V6P[avery?'mayor':'avery'], s=M?.v6State?.(), act=st.support, on=s&&s.cur===act;
     if(!on){ base(dt,{...st,act:'look'}); return; }
     el=s.el; const sw=act==='splash'?splWarp(el):null, S9=sw&&sw.s>=0&&sw.s<90?sw.s:-1; const H=HOP[act]?hopMap(act,sw?sw.el:el):null, q=H?H.t:el, len=actLen(act)+(sw?SPL_ADD:0), k=ease(.05,.7,el)*(1-ease(len-.75,len-.1,el));
     base(dt,{...st,act:undefined,look:undefined,face:S9>=0?(S9>1.7&&S9<2.5?'normal':S9<1.5?'smile':'laugh'):IX[act]?.[s.ixI]&&s.ixU>.2?IX[act][s.ixI].face:H?.u!=null?'smile':mateFace(FACE_OF[act](q))});
     support.pose(act,q,el,dt,M.v6Main,k,H,{i:s.ixI,u:s.ixU,spl:S9}); if(s.ixI>=0) meetEyes('mate');
-    if(!avery&&out.jupiter&&(act==='feedBird'||act==='splash'||act==='trike')) jupAside(ease(.05,.95,el)*(1-ease(len-1.1,len-.1,el)),act==='splash'?1:-1);   // 讓開手、小鳥、紙船；站在 Avery 的另一邊
+    if(!avery&&out.jupiter&&(act==='feedBird'||act==='splash'||act==='trike'||act==='bunny'||act==='blocks')) jupAside(ease(.05,.95,el)*(1-ease(len-1.1,len-.1,el)),act==='bunny'||act==='blocks'?2:act==='splash'?1:-1);   // 讓開手、小鳥、紙船；站在 Avery 的另一邊
     if(mateKey!==act){ mateKey=act; mateList=null; } mateList=mateFx(act,fxTables[act],act==='dribble'?DRIBBLE_PROUD[0]:act==='pretendPitch'?41:null);
     if(S9>=0) playFx(out,[[1.78,'startle'],[4.25,'laugh'],[6.25,'rainbow']],S9); else if(H?.u==null) playFx(out,mateList,q); }
   /* 12-24 21:16 互動（vip_ix.js）：兩人同一刻看著對方。停下來的互動由主角的時鐘控制，輔助的人跟著 */
