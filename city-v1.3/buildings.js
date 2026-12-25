@@ -1,4 +1,4 @@
-import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=fd2';
+import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=fd3';
 /* Winston City 建築模型：市政廳 H1–H5、學校 S1–S3。每棟建築一組自己的零件，升級重複使用。 */
 import * as THREE from 'three';
 import { addHallChristmasTree } from './festival_hall_xmas.js?v=7train';

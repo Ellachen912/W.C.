@@ -1,8 +1,8 @@
 // 聖誕鞦韆專用：兩人共用已坐穩後的 40 秒時鐘；平常與新春不呼叫。
 import * as T from 'three';
 import { talkFace } from './vip_expressions.js';
-import { faceAt } from './vip_act_fx.js?v=fd2';
-import { makeButterfly } from './vip_trike.js?v=fd2';
+import { faceAt } from './vip_act_fx.js?v=fd3';
+import { makeButterfly } from './vip_trike.js?v=fd3';
 export const XMAS_SWING_SECONDS=40;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};

@@ -4,7 +4,7 @@
          藍白條紋波浪遮雨棚、「甜甜圈」招牌、壁燈；門口甜甜圈造型小圓凳＋小桌、菜單立牌、盆栽。
    座標同冰淇淋店的半格：建地中心為原點、正門朝 +z。 */
 import { shopSign } from './logos.js';
-import { shopEntrance } from './visit-doors.js?v=fd2';
+import { shopEntrance } from './visit-doors.js?v=fd3';
 import * as THREE from 'three';
 import * as L from './lib.js';
 const { add, rbox, cyl, sphere, mat, tree } = L;
@@ -91,7 +91,7 @@ function donutStool(x,z,glaze){ cyl(.025,.03,.2,'#d9d5cc',x,.09,z,6);
   const d=add(new THREE.Mesh(new THREE.TorusGeometry(.1,.055,8,18),mat(DOUGH,{roughness:.7}))); d.rotation.x=Math.PI/2; d.position.set(x,.32,z);
   const gl=add(new THREE.Mesh(new THREE.TorusGeometry(.1,.058,6,18),mat(glaze,{roughness:.45}))); gl.rotation.x=Math.PI/2; gl.position.set(x,.345,z); gl.scale.set(1,1,.5); }
 function table(x,z){ cyl(.17,.17,.025,TRIM,x,.5,z,16); cyl(.02,.02,.41,'#d9d5cc',x,.09,z,6); cyl(.1,.1,.015,'#d9d5cc',x,.09,z,10);
-  cyl(.09,.09,.012,'#ffffff',x,.525,z,14); miniDonut(x-.03,.56,z,.035,GLAZE[1]); miniDonut(x+.04,.56,z+.02,.035,GLAZE[4]);
+  cyl(.09,.09,.012,'#ffffff',x,.525,z,14); miniDonut(x-.03,.56,z,.035,GLAZE[3]); miniDonut(x+.04,.56,z+.02,.035,GLAZE[4]);
   donutStool(x-.3,z,GLAZE[0]); donutStool(x+.3,z,GLAZE[3]); }
 function aBoard(x,z,ry){ const g=grp(x,.09,z,ry), tex=L.canvasTex((c,S)=>{ c.fillStyle='#2f3a40'; c.fillRect(0,0,S,S); c.textAlign='center';
     c.fillStyle='#fbe9d4'; c.font='bold 46px sans-serif'; c.fillText('今日口味',S/2,62); c.font='bold 36px sans-serif';

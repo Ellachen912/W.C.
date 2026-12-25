@@ -4,7 +4,7 @@
    Lv5 的水池太高（水面到肩膀），撥不到，這個動作只能用在 Lv4。 */
 import * as THREE from 'three';
 import { createSkirt } from './vip_skirt.js?v=m1224x';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd2';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd3';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 import { SPL } from './vip_ix.js?v=s1';
 const {sin,cos,PI,abs,max,min,exp}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;

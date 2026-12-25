@@ -3,6 +3,8 @@
 export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
   {k:'foodIce',label:'美食・冰淇淋店',go:'vipFood',t:'icecream',lv:[1],fest:['none','xmas'],tag:'美食'},
+  {k:'foodIceSit',label:'美食・冰淇淋店坐著吃',go:'vipFoodSit',t:'icecream',lv:[1],fest:['none','xmas'],tag:'美食'},
+  {k:'foodDonutSit',label:'美食・甜甜圈店坐著吃',go:'vipFoodSit',t:'donut',lv:[1],fest:['none','xmas'],tag:'美食'},
   {k:'foodDonut',label:'美食・甜甜圈店',go:'vipFood',t:'donut',lv:[1],fest:['none','xmas'],tag:'美食'},
   {k:'shopBook',label:'購物・書店',go:'vipShop',t:'bookstore',lv:[1],fest:['none','xmas'],tag:'購物'},
   {k:'shopStat',label:'購物・文具店',go:'vipShop',t:'stationery',lv:[1],fest:['none','xmas'],tag:'購物'},
