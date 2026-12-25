@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createSkirt } from './vip_skirt.js?v=m1224x';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd1';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd2';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 const wrapA=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI;

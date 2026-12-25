@@ -15,9 +15,9 @@ import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, tur
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
-import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd1';
+import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd2';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=fd1';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=fd2';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
@@ -46,7 +46,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'fd1':t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'fd2':t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 

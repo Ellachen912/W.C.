@@ -6,7 +6,7 @@
          粉白條紋圓弧波浪邊遮雨棚；壁燈、窗台花箱；門口兩組小圓桌、一台冰淇淋推車（陽傘）、立牌；淺色石板地。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
 import { shopSign } from './logos.js';
-import { shopEntrance } from './visit-doors.js?v=fd1';
+import { shopEntrance } from './visit-doors.js?v=fd2';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, anims } from './lib.js';

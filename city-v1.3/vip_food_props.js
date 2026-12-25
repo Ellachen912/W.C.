@@ -1,5 +1,5 @@
 /* 12-25 美食組的食物（家長 12:52 從平面圖選的；平面圖在 food-props.html）。
-   原點＝手握的地方，+y 往上、+z 是正面。尺寸是人物自己的比例（人高約 .99）。每種食物有兩個樣子：完整、咬一口（真的缺一塊）。
+   原點＝手握的地方，+y 往上、+z 是正面。尺寸是人物自己的比例（人高約 .99）。每種食物有好幾個樣子：完整、咬一口、越吃越少…最後吃光（家長 12-25 15:58：星星出來前一定要吃完）。edge＝每個樣子要咬的那一邊有多高。
    同一種樣子合併成一個模型（頂點上色），手機只多畫一次。 */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -23,22 +23,24 @@ function scoop(c,r,col,seed,bite,inner){ const g=paint(new THREE.SphereGeometry(
   const lip=paint(new THREE.TorusGeometry(r*.88,r*.20,10,52),col), Q=lip.attributes.position; for(let i=0;i<Q.count;i++){ const a=Math.atan2(Q.getY(i),Q.getX(i)), w=.5+.5*sin(a*6+seed*2)*cos(a*2+seed); p.set(Q.getX(i),-Q.getZ(i)-(Q.getZ(i)>0?w*r*.30:0),Q.getY(i)); p.y+=-r*.52; p.add(c); Q.setXYZ(i,p.x,p.y,p.z); }
   g.computeVertexNormals(); lip.computeVertexNormals(); return [dent(g,c,bite,inner),dent(lip,c,bite,inner)]; }
 function iceCream({cols,inner,dots,extra}){ const g=new THREE.Group(), y0=.052, a=V(0,y0+.026,0), b=V(0,y0+.075,0), ra=.041, rb=.033;
-  const cone=new THREE.Mesh(new THREE.CylinderGeometry(.036,.004,.118,24,1),waffle()); cone.position.y=y0-.059; cone.castShadow=true; g.add(cone);
-  const bite={c:V(.014,y0+.108,.022),r:.036}, make=B=>{ const L=[paint(new THREE.TorusGeometry(.0365,.0052,8,28),'#d69c55',at(0,y0-.002,0,PI/2)),...scoop(a,ra,cols[0],1,B,inner),...scoop(b,rb,cols[1],2.4,B,inner)];
-      for(let i=0;i<46;i++){ const up=i<24, c=up?b:a, r=(up?rb:ra)*1.015, q=onBall(c,r,i*2.39996,up?.15+1.15*sqrt((i+.5)/24):.95+.62*rnd(i),dots?dot:rod,dots?'#ffffff':SPRINK[i%6],i*1.7); if(!inside(q.p,B)&&q.p.distanceTo(b)>rb*.99) L.push(q.g()); }
-      L.push(...extra(B,b,rb)); return mesh(g,L); };
-  const full=make(null), bit=make(bite); return {g,full,bit,eat:.150,up:.004}; }
+  const cone=(p,top,h)=>{ const o=new THREE.Mesh(new THREE.CylinderGeometry(.004+.032*(top-y0+.118)/.118,.004,h,24,1),waffle()); o.position.y=top-h/2; o.castShadow=true; p.add(o); };
+  const bite={c:V(.014,y0+.108,.022),r:.036}, make=(B,one)=>{ const q0=new THREE.Group(); g.add(q0); cone(q0,y0,.118); const L=[paint(new THREE.TorusGeometry(.0365,.0052,8,28),'#d69c55',at(0,y0-.002,0,PI/2)),...scoop(a,ra,cols[0],1,B,inner),...(one?[]:scoop(b,rb,cols[1],2.4,B,inner))];
+      for(let i=0;i<46;i++){ const up=i<24; if(one&&up) continue; const c=up?b:a, r=(up?rb:ra)*1.015, q=onBall(c,r,i*2.39996,up?.15+1.15*sqrt((i+.5)/24):.95+.62*rnd(i),dots?dot:rod,dots?'#ffffff':SPRINK[i%6],i*1.7); if(!inside(q.p,B)&&(one||q.p.distanceTo(b)>rb*.99)) L.push(q.g()); }
+      if(!one) L.push(...extra(B,b,rb)); mesh(q0,L); return q0; };
+  /* 只剩甜筒：上面一點點冰淇淋，邊邊咬得一口一口的 */
+  const stub=(top,h)=>{ const q0=new THREE.Group(); g.add(q0); cone(q0,top,h); const r=.004+.032*(top-y0+.118)/.118, L=[paint(new THREE.SphereGeometry(1,20,12),cols[0],at(0,top,0,0,0,0,[r*.93,r*.42,r*.93]))]; for(let i=0;i<7;i++){ const w=i/7*2*PI; L.push(paint(new THREE.SphereGeometry(r*.24,8,6),'#d69c55',at(r*.92*cos(w),top+(i%2?.002:-.002),r*.92*sin(w)))); } mesh(q0,L); return q0; };
+  return {g,stages:[make(null),make(bite),make({c:V(.020,y0+.066,.024),r:.030},true),stub(y0,.118),stub(y0-.052,.066)],edge:[.146,.126,.106,.050,-.004],eat:.150,up:.004}; }
 const cherry=(B,b,r)=>B?[]:[paint(new THREE.SphereGeometry(.0115,16,12),'#d63f45',at(0,b.y+r+.008,0)),paint(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(0,b.y+r+.017,0),V(.002,b.y+r+.032,0),V(.014,b.y+r+.038,0)),8,.0015,6),'#7a5233')];
 const sprig=(B,b)=>{ const L=[paint(new THREE.CylinderGeometry(.0018,.0018,.06,6),'#7a9a68',at(-.036,b.y+.012,-.014,0,0,.42))]; for(let i=0;i<6;i++) for(const s of [-1,1]){ const u=.018+i*.0085; L.push(paint(new THREE.SphereGeometry(1,8,6),i%2?'#9a7cc8':'#8567b5',at(-.036-u*sin(.42)+s*.0042,b.y+.012+u*cos(.42)+s*.001,-.014+(i%2?.003:-.003),0,0,.42,[.0052,.0066,.0052]))); } return L; };
 
 /* ---------- 甜甜圈：立起來拿，洞朝正面 ---------- */
-function donut(ic,top){ const g=new THREE.Group(), R=.049, r=.0265, cy=.072, gap=.62, a0=PI*.5+.35;   // 缺口在上面偏旁邊
-  const make=B=>{ const arc=B?2*PI-2*gap:2*PI, s=B?a0+gap:0, L=[paint(new THREE.TorusGeometry(R,r,16,56,arc),'#e2ac6c',at(0,cy,0,0,0,s))];
+function donut(ic,top){ const g=new THREE.Group(), R=.049, r=.0265, cy=.072, a0=PI*.5+.35;   // 缺口在上面偏旁邊
+  const make=gap=>{ const B=gap>0, arc=B?2*PI-2*gap:2*PI, s=B?a0+gap:0, L=[paint(new THREE.TorusGeometry(R,r,16,56,arc),'#e2ac6c',at(0,cy,0,0,0,s))];
     const gl=paint(new THREE.TorusGeometry(R,r*1.06,16,96,arc),ic), P=gl.attributes.position, p=V(), keep=[]; for(let i=0;i<P.count;i++){ p.fromBufferAttribute(P,i); const a=Math.atan2(p.y,p.x)+s, w=.0035*sin(a*7+1)+.002*sin(a*4); if(p.z<.003+w) p.z=.003+w-.0035; P.setXYZ(i,p.x,p.y,p.z); }
     gl.applyMatrix4(at(0,cy,0,0,0,s)); gl.computeVertexNormals(); L.push(gl);
     if(B) for(const e of [a0+gap,a0-gap]){ const x=R*cos(e), y=R*sin(e); L.push(paint(new THREE.SphereGeometry(r*.985,18,14),'#f7dfae',at(x,cy+y,0,0,0,e,[1,.36,1]))); for(let j=0;j<3;j++) L.push(paint(new THREE.SphereGeometry(r*.34,10,8),'#fbeac6',at(x+(j-1)*r*.55*cos(e),cy+y+(j-1)*r*.55*sin(e),(j%2?.4:-.3)*r,0,0,e,[1,.75,1]))); }
     const off=a=>B&&Math.abs(((a-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI)<gap+.12; L.push(...top(R,r,cy,off)); return mesh(g,L); };
-  return {g,full:make(false),bit:make(true),eat:cy+R,up:.004,hole:cy}; }
+  return {g,stages:[make(0),make(.62),make(1.45),make(2.30)],edge:[.122,.108,.078,.040],eat:cy+R,up:.004,hole:cy}; }
 const FOOD={
   berryCone:()=>iceCream({cols:['#f4a7b9','#f8c6d0'],inner:'#fbdbe2',dots:false,extra:cherry}),
   lavCone:()=>iceCream({cols:['#a78dcf','#c9b6e6'],inner:'#e2d6f3',dots:true,extra:sprig}),
@@ -46,7 +48,7 @@ const FOOD={
   marshDonut:()=>donut('#fff3dc',(R,r,cy,off)=>{ const L=[]; for(let i=0;i<8;i++){ const a=i/8*2*PI+.2, x=R*cos(a), y=cy+R*sin(a), t=(rnd(i)-.5)*.9; if(off(a)) continue; const c=new THREE.CapsuleGeometry(.0102,.005,5,14); c.rotateX(PI/2); L.push(paint(c,'#f27fa3',at(x,y,r+.0065,t*.5,t*.6,0,[1.12,1.12,.95]))); L.push(paint(new THREE.SphereGeometry(.0102,14,10),'#f8a9c0',at(x,y,r+.0135,t*.5,t*.6,0,[1.06,1.06,.55]))); } return L; }),
 };
 export const FOODS_ALL=Object.keys(FOOD);
-export function makeFood(n){ const o=FOOD[n](); o.name=n; o.bite=b=>{ o.full.visible=!b; o.bit.visible=!!b; }; o.bite(false); return o; }
+export function makeFood(n){ const o=FOOD[n](); o.name=n; o.bite=b=>o.stages.forEach((x,i)=>{ x.visible=i===b; }); o.bite(0); return o; }
 
 /* ---------- 好冰：圓圓小雪花，一閃一閃（家長選 冰1） ---------- */
 const flakeTex={}; function tex(c){ if(flakeTex[c]) return flakeTex[c]; const e=document.createElement('canvas'); e.width=e.height=128; const g=e.getContext('2d'); g.translate(64,64); const draw=(col,k)=>{ g.strokeStyle=g.fillStyle=col; g.lineCap='round'; g.lineWidth=13+k; for(let i=0;i<3;i++){ g.save(); g.rotate(i*PI/3); g.beginPath(); g.moveTo(0,-40); g.lineTo(0,40); g.stroke(); for(const s of [-1,1]){ g.beginPath(); g.arc(0,s*42,11+k/2,0,7); g.fill(); } g.restore(); } }; draw('#ffffff',9); draw(c,0); g.fillStyle='#fff'; g.beginPath(); g.arc(0,0,14,0,7); g.fill(); const t=new THREE.CanvasTexture(e); t.colorSpace=THREE.SRGBColorSpace; return flakeTex[c]=t; }

@@ -4,7 +4,7 @@
          藍白條紋波浪遮雨棚、「甜甜圈」招牌、壁燈；門口甜甜圈造型小圓凳＋小桌、菜單立牌、盆栽。
    座標同冰淇淋店的半格：建地中心為原點、正門朝 +z。 */
 import { shopSign } from './logos.js';
-import { shopEntrance } from './visit-doors.js?v=fd1';
+import { shopEntrance } from './visit-doors.js?v=fd2';
 import * as THREE from 'three';
 import * as L from './lib.js';
 const { add, rbox, cyl, sphere, mat, tree } = L;
