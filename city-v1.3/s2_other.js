@@ -1,4 +1,4 @@
-import { registerVisitDoor } from './visit-doors.js?v=sh2';
+import { registerVisitDoor } from './visit-doors.js?v=sh3';
 /* Winston City 第二階段：其他區的小建築（家長 2026-11-18 15:44「先繼續做其他」）
    派出所（半格、1 級、最多 3 間）：紅磚、白色平屋簷與分格窗，藍底白字「木星派出所」，屋頂紅藍警示燈輪流閃，門口停 Kenney 警車，市旗，巡邏箱
    台灣傳統廟（最多 2 間）：Lv1 半格小廟（紅柱、橘黃屋頂、燕尾翹脊、龍珠、匾額「木星宮」、香爐冒煙、紅燈籠、石獅）；

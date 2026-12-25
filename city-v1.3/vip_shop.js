@@ -5,8 +5,8 @@
    引擎在 vip_xmas_acts.js（舞台 +z 朝玩家）；道具在 vip_shop_props.js；站位、路線在 visits/shop-acts.js（寫在 stageInfo）。
    座標：手 [x,y,z] 是自己身體的比例；k＝m 市長（畫面左）、a Avery（畫面右）；o＝外側（市長 -1、Avery +1）。 */
 import * as THREE from 'three';
-import { makeBag, makeItem } from './vip_shop_props.js?v=sh2';
-import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=sh2';
+import { makeBag, makeItem } from './vip_shop_props.js?v=sh3';
+import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=sh3';
 const {sin,cos,PI,min,max,hypot,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1};
@@ -22,7 +22,7 @@ const KIND={
 const lastPick={}; function choose(kind,k){ const L=KIND[kind].item[k]; if(L.length===1) return L[0]; const force=new URLSearchParams(location.search).get('buy'), f=force&&L.find(x=>force.split(',').includes(x)); if(f) return f; const key=kind+k, M=L.filter(x=>x!==lastPick[key]), p=M[Math.floor(Math.random()*M.length)]; return lastPick[key]=p; }
 
 const len=L=>{ let s=0; for(let i=1;i<L.length;i++) s+=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); return s; }, SPD=.205, secs=L=>len(L)/SPD/(1-.12), dir=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
-const BS=1.3, IS=1.75;   // 袋子、戰利品大小（縮到手機大小也看得清楚）
+const BS=1.3, IS=1.75, sizeOf=(k,n)=>k==='a'&&/Book$/.test(n)?1.2:IS;   // Avery 的書小一點（12-25 家長：太大、會擋住她）   // 袋子、戰利品大小（縮到手機大小也看得清楚）
 const GAP=.29;   // 兩人離中間多遠（中心相距 .58）
 
 export function shopAct(kind){
@@ -57,11 +57,11 @@ export function shopAct(kind){
       /* 符號（家長 04:44）：秀的人星光、看的人驚嘆；一起舉袋子時兩人超開心（手上有袋子，只有星星） */
       fx[k]=first?[[Q(9.0),'star'],[Q(20.9),'exclaim',[]],[Q(26.0),'joystar',[]]]:[[Q(11.9),'exclaim',[]],[Q(18.0),'star'],[Q(26.0),'joystar',[]]];
       /* 手 */
-      const t0=OUTAT[k], outer=[], inner=[], carry=tote?[o*.135,.405,.105]:[o*.172,.292,.045], pair=two(k);
+      const t0=OUTAT[k], outer=[], inner=[], carry=tote?[o*.135,.405,.105]:[o*.172,.292,.045], pair=two(k), hw=k==='a'&&kind==='lib'?.071:.098;
       if(market){ for(const [L,s] of [[outer,o],[inner,-o]]) L.push([arr[k]-.1,arr[k]+.5,[s*.11,.33,.17]],[HOPB-.1,HOPB+.25,null]); }
       outer.push([t0-.1,market?t0+.6:t0,carry]);
       if(tote){
-        const dig=pair?[[o*.095,.345,.170],[-o*.005,.345,.170]]:[[o*.125,.325,.165],[o*.005,.350,.172]], show=pair?[[o*.106,.352,.185],[-o*.106,.352,.185]]:[[o*.098,.352,.185],[-o*.098,.352,.185]], low=show.map(([a,b,c])=>[a,b-.050,c-.030]);
+        const dig=pair?[[o*.095,.345,.170],[-o*.005,.345,.170]]:[[o*.125,.325,.165],[o*.005,.350,.172]], show=pair?[[o*.106,.352,.185],[-o*.106,.352,.185]]:[[o*hw,.352,.185],[-o*hw,.352,.185]], low=show.map(([a,b,c])=>[a,b-.050,c-.030]);
         [outer,inner].forEach((L,j)=>L.push([S0[k],S0[k]+.75,dig[j]],[S0[k]+1.4,UP[k],show[j]],[DOWN[k],DOWN[k]+.7,low[j]],[PUT,PUT+.6,dig[j]]));
         outer.push([PUT+1.2,PUT+1.9,carry]); inner.push([PUT+1.2,PUT+1.9,null]);
       } else {
@@ -129,8 +129,8 @@ function bagAndItems(k,t,H,P,def){ const D=def.T, A=PP()[k], p=P[k], s=SC[k], o=
   p.mouth=mouth;
   /* 戰利品：從袋口拿出來時跟著手，正面朝玩家；放回去時縮進袋子 */
   const g0=D.S0[k]+1.05, g1=D.PUT+.55, on=E(g0,g0+.55,t)*(1-E(g1,g1+.45,t)), n=p.items.length, ps=[];
-  p.items.forEach((it,j)=>{ const vis2=on>.02&&vis; it.g.visible=vis2; let at; if(n===2) at=palm(j?ii:io).add(F(0,it.up*IS,.024)); else if(tote) at=palm(0).lerp(palm(1),.5).add(F(0,(it.mid??.030)*IS,.026)); else at=palm(ii).add(F(0,it.up*IS,.014));
-    const inBag=mouth.clone().add(V(0,-.05*s,0)); at.lerp(inBag,1-on); it.g.position.copy(at); it.g.rotation.set(it.tilt||0,yaw+(it.yaw||0),0); it.g.scale.setScalar(IS*s*(.45+.55*on)*(vis2?1:1e-3)); ps.push(at); });
+  p.items.forEach((it,j)=>{ const z=sizeOf(k,it.name), vis2=on>.02&&vis; it.g.visible=vis2; let at; if(n===2) at=palm(j?ii:io).add(F(0,it.up*z,.024)); else if(tote) at=palm(0).lerp(palm(1),.5).add(F(0,(it.mid??.030)*z,.026)); else at=palm(ii).add(F(0,it.up*z,.014));
+    const inBag=mouth.clone().add(V(0,-.05*s,0)); at.lerp(inBag,1-on); it.g.position.copy(at); it.g.rotation.set(it.tilt||0,yaw+(it.yaw||0),0); it.g.scale.setScalar(z*s*(.45+.55*on)*(vis2?1:1e-3)); ps.push(at); });
   p.itemP=ps[0].clone().lerp(ps.at(-1),.5); }
 
 export const SHOPS={xShopBook:shopAct('book'),xShopStat:shopAct('stat'),xShopLib:shopAct('lib'),xShopMarket:shopAct('market'),xShopMall:shopAct('mall')};

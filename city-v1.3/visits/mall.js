@@ -2,7 +2,7 @@
    量法：頂視格線 + 模型 JUPITER / JUPITER HOTEL 招牌。
    左邊「JUPITER」百貨大門在 x≈-.75，雨棚前緣 z≈2.0；右邊「JUPITER HOTEL」大門在 x≈1.75，棕色雨棚前緣 z≈2.1。
    廣場：左右各一個花圃（x -2.3~-.95 與 x .85~1.85，z 2.3~3.1），中間有幾根短柱（x -.56 z 2.8、x 1.0 z 2.65），路線繞開。 */
-import { shopVisit } from './shop-acts.js?v=sh2';   // 12-25 購物組
+import { shopVisit } from './shop-acts.js?v=sh3';   // 12-25 購物組
 const SHOP_DOOR=[-.2,3.5], HOTEL_DOOR=[2.2,3.5];
 const shopIn=[[-.2,3.0],[-.2,2.4],[-.5,2.05],[-.75,1.75],[-.75,1.5]];
 const hotelIn=[[2.2,3.0],[2.2,2.4],[1.95,2.0],[1.75,1.75],[1.75,1.5]];

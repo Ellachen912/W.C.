@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { kit } from './s1_kit.js';
 import { ROOT, mat, rbox } from './lib.js';
-import { shopEntrance } from './visit-doors.js?v=sh2';
+import { shopEntrance } from './visit-doors.js?v=sh3';
 
 const modelUrl=new URL('./models/mall/jupiter-mall.glb?v=2',import.meta.url);
 

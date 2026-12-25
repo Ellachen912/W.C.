@@ -257,10 +257,10 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=sh2",
-    "./visit.js?v=roadYield1220": "./visit.js?v=sh2",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=sh2",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=sh2",
+    "./life.js?v=chat1220": "./life.js?v=sh3",
+    "./visit.js?v=roadYield1220": "./visit.js?v=sh3",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=sh3",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=sh3",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=fuse1",
     "./christmas_lights.js?v=19": "./christmas_lights.js?v=20",
     "./poinsettia.js?v=1222": "./poinsettia.js?v=inst1",
@@ -269,18 +269,18 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=ix1",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=ix1",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=now1225",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=sh2",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=sh2",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=sh3",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=sh3",
     "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
     "./vip_emotion.js": "./vip_emotion.js?v=m1224x",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=sh2",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=sh2",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=sh2",
-    "./vip_common.js?v=run1": "./vip_common.js?v=sh2",
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=sh3",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=sh3",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=sh3",
+    "./vip_common.js?v=run1": "./vip_common.js?v=sh3",
     "./people.js?v=nykid1": "./people.js?v=ny2027b",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=sh2"
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=sh3"
   }
 }
 </script>
@@ -314,12 +314,12 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
 import * as THREE from 'three';
 import './light_cull.js?v=1';   /* 12-24 優化：投射燈照不到的地方不算 */
 import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airport.js?v=campull1';
-import { MALL_LV, MALL_TOP } from './s2_mall.js?v=sh2';
+import { MALL_LV, MALL_TOP } from './s2_mall.js?v=sh3';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=musicSign3';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=sh2';
+import { BUILDINGS } from './buildings.js?v=sh3';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=short1223';
@@ -328,13 +328,13 @@ import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=1222g';
 import { TRASH_LV, trashBlink } from './s1_trash.js?v=clip1';
-import { HOME_LV } from './s1_home.js?v=sh2';
+import { HOME_LV } from './s1_home.js?v=sh3';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
-import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=sh2';
-import { initNewYear } from './newyear_event.js?v=sh2';
+import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=sh3';
+import { initNewYear } from './newyear_event.js?v=sh3';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -375,8 +375,8 @@ import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=erentry2'
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1ef';
 import { ART_LV, ART_TOP } from './s2_art.js?v=jets3';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=1222i';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=sh2';
-import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=sh2';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=sh3';
+import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=sh3';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
 THREE.DefaultLoadingManager.setURLModifier(u=>u.replace('/Textures/','/textures/'));
@@ -706,7 +706,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'sh2':n==='mayor'?'dogLie1223':'mailCity1')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'sh3':n==='mayor'?'dogLie1223':'mailCity1')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -774,7 +774,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=sh2').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=sh3').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -1349,7 +1349,7 @@ renderer.setAnimationLoop(ts=>{
 });
 window.__ready=true;
 window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
-if(window.__review) import('./review.js?v=sh2');
+if(window.__review) import('./review.js?v=sh3');
 </script>
 </body>
 </html>

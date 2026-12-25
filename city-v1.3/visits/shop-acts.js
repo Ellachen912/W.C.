@@ -1,6 +1,6 @@
 /* 12-25 購物組放在哪裡（動作在 vip_shop.js）。五棟的組名都叫 vipShop，還沒排進平常的行程（OPEN 沒有這幾棟），由「去這裡玩」叫。
    at＝兩人秀戰利品的地方（中間那一點）；way＝從那裡走進去經過的點（最後一點在門裡面、看不到了；市場＝攤位前面）；face＝市場看攤位的方向；go＝從人行道走進來經過的點。都是建築自己的座標，實際量過（12-25）。 */
-import { xmasAct } from './xmas-acts.js?v=sh2';
+import { xmasAct } from './xmas-acts.js?v=sh3';
 const PI=Math.PI, same=w=>({m:w,a:w});
 const SPOT={
   bookstore:{act:'xShopBook',1:{door:[0,3.2],go:[[0,2.85]],at:[0,2.25],way:same([[0,1.62],[0,1.30],[0,1.0]])}},
