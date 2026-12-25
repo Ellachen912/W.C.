@@ -1,4 +1,4 @@
-import { recessedEntryWall, visitorArchDoor } from '../visit-doors.js?v=fd3';
+import { recessedEntryWall, visitorArchDoor } from '../visit-doors.js?v=fd5';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 const {Vector3,Vector2,BoxGeometry,MathUtils,BufferGeometry,Float32BufferAttribute}=THREE

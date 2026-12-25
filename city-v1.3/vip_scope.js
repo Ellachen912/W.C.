@@ -3,7 +3,7 @@
    → 市長跳一下從屋頂不見，兩人在門前跳一下出現、面對面 → 星星拖著金粉繞房子前面一大圈（驚嘆）→ 停在市長手心 → 飄上去變大 → 散成金色煙火慢慢落下（超開心星星＋拍手）。
    座標：屋頂用 scene（房子），門口用 lot（整塊地，和路線檔 visits/mayor.js 一樣）。 */
 import * as THREE from 'three';
-import { approachVisitDoor, visitDoorFor } from './visit-doors.js?v=fd3';
+import { approachVisitDoor, visitDoorFor } from './visit-doors.js?v=fd5';
 const V=(...p)=>new THREE.Vector3(...p), {sin,cos,PI,min,max,hypot}=Math, cl=(x,a=0,b=1)=>max(a,min(b,x));
 const sm=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), wr=a=>Math.atan2(sin(a),cos(a)), turn=(a,b,k)=>a+wr(b-a)*k;
 const SP=.235, STEP=25;

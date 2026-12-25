@@ -10,7 +10,7 @@ import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunt
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
 import { kit, FT, FUR, COM, SUB, MKT } from './s1_kit.js';
 import { plasticStool as makeStool } from './stool.js';
-import { shopEntrance } from './visit-doors.js?v=fd3';
+import { shopEntrance } from './visit-doors.js?v=fd5';
 const WHITE='#fbfaf6', DARK='#4d4a63', SOIL='#7a5a3a';
 function scaled(k,fn){ const prev=ROOT, g=new THREE.Group(); g.scale.setScalar(k); prev.add(g); setRoot(g); fn(); setRoot(prev); }
 const libStone=()=>texMat('lib',stoneTex(LIB.wall,'rgba(140,100,60,.3)'),4,2);

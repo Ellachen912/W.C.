@@ -8,7 +8,7 @@ const {sin,cos,PI}=Math, V=(...p)=>new THREE.Vector3(...p), clamp=(x,a,b)=>Math.
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), lerp=(a,b,k)=>a+(b-a)*k;
 const angTo=(a,b,k)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d*k; };
 export const FEED_SECONDS=40;
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd3';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd5';
 const FACES=[[0,'normal'],[3.8,'smile'],[5.2,'normal'],[6.9,'smile'],[9.6,'normal'],[10.4,'smile'],[12.4,'normal'],[13.4,'smile'],[15.2,'normal'],[16.2,'smile'],[18.1,'normal'],[18.8,'smile'],[19.95,'laugh'],[21.8,'smile'],[23.4,'normal'],[25.4,'smile'],[27.2,'smile'],[30.2,'normal'],[31.4,'smile'],[34.3,'laugh'],[35.8,'smile'],[37.2,'smile'],[39.4,'normal']];
 const FX=fxTables.feedBird=[[4.3,'flower',null,3],[10.45,'flower',null,3],[20.05,'laugh'],[28.3,'sun'],[34.2,'flower',null,3]]   /* 12-24 16:25 家長：最後彩虹改成小花 */;
 export const feedFace=t=>faceAt(FACES,t), feedFx=(out,t)=>playFx(out,FX,t);

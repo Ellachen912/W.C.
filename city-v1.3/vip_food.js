@@ -4,11 +4,14 @@
    甜甜圈：舉在眼前從洞裡看 → 兩人一起往左、往右大大歪身體，都錯過 → 看到了！往後跳 → 笑、一起咬一大口。
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
-import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd3';
-import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd3';
-import { SHOPKIT } from './vip_shop.js?v=fd3';
+import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
+import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
+import { SHOPKIT } from './vip_shop.js?v=fd5';
 const {sin,cos,PI,min,max,hypot,abs}=Math, {E,IN,SC,OUT,GAP,HH,PP,secs,dir,near,IN_SPD,OUT_SPD,heights,fade,aside,closeCam}=SHOPKIT, V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const KIND={ ice:{m:'lavCone',a:'berryCone',size:1.55}, donut:{m:'marshDonut',a:'berryDonut',size:1.55} };
+
+/* 吃的時候（家長 12-25 16:43）：用原本的小花 flower，一次三朵；兩個人同一刻出現，和最後的星星不重疊 */
+const eatFx=(...T)=>T.map(b=>[b+.1,'flower',null,3]);
 
 function foodAct(kind){
   const ice=kind==='ice', Z=KIND[kind].size;
@@ -35,7 +38,7 @@ function foodAct(kind){
       const F=[[0,'smile'],[show[0],'laugh'],[show[0]+2.2,'smile'],[wow,'singOpen'],[wow+1.1,'smile'],...BT.flatMap((b,i)=>[[b-(i?.42:.55)+d,'singOpen'],[b+.05+d,'smile']])];
       if(ice) F.push([COLD+d,'cold'],[Q(19.4),'smile'],[LAUGH,'laugh'],[LAUGH+2.1,'smile']); else F.push([Q(10.9),'normal'],[SEE,'oh'],[SEE+1.1,'laugh'],[Q(18.9),'smile'],[LAUGH,'laugh'],[LAUGH+2.0,'smile']);
       face[k]=F.sort((p,q)=>p[0]-q[0]);
-      fx[k]=[[UP[k]+.4,'star'],[wow,'exclaim',[]],...(ice?[]:[[SEE,'exclaim',[]]]),[LAUGH+.1,'joystar',[]]].sort((p,q)=>p[0]-q[0]);
+      fx[k]=[[UP[k]+.4,'star'],[wow,'exclaim',[]],...(ice?[]:[[SEE,'exclaim',[]]]),...(ice?eatFx(BT[1],BT[3]-.1):eatFx(BT[0],BT[2]-.05)),[LAUGH+.1,'joystar',[]]].sort((p,q)=>p[0]-q[0]);
       /* 手：外側的手拿食物（鏡頭看得到），內側的手一起托著、捧臉頰 */
       const out=[], inn=[], carry=[o*.135,.315,.150], showP=[o*.085,.335,.185], mouth=()=>HH().props?.[k]?.grip?.clone()||HH().front(k,o*.055,.45,.18), eye=()=>{ const A=PP()[k], S=HH().S; return S.worldToLocal(A.head.localToWorld(V(o*.092,-.118,.225))); }, chest=[o*.120,.345,.150];
       out.push([back[k]-.6,back[k]-.1,carry],[S0[k],UP[k],showP],[DOWN[k],DOWN[k]+.7,chest]); inn.push([S0[k]+.1,UP[k],[-o*.035,.300,.185]],[DOWN[k],DOWN[k]+.7,null]);
@@ -102,7 +105,7 @@ function sitAct(kind){ const ice=kind==='ice', K0=SITK[kind];
         [E0+.35,itemAt(k)],[BT[0]+.35,'mate'],[BT[1]-.55,itemAt(k)],[BT[1]+.35,'mate'],[BT[2]-.55,itemAt(k)],[BT[2]+.35,'mate'],[BT[3]-.55,itemAt(k)],[ATE,ice?itemAt(k):'mate'],[JD-.25,cam]];
       nod[k]=[[.25,.48,.52,.8,.13],...(ice?[]:BT.map(b=>[b-.28+d,b+d,b+.06+d,b+.34+d,.13]))]; lean[k]=[...BT.map(b=>[b-.30+d,b+d,b+.06+d,b+.36+d,.06]),...(ice?[[PUTD,PUTD+.35,PUTD+.5,PUTD+.85,.10]]:[])]; squat[k]=[];
       face[k]=[[0,'smile'],[Q(-.25),'laugh'],[Q(.55),'smile'],...BT.flatMap(b=>[[b-.36+d,'singOpen'],[b+.08+d,'smile']]),[BT[1]+.5,'laugh'],[BT[2]-.6,'smile'],[JD,'laugh'],[LAUGH+2.2,'smile']].sort((p,q)=>p[0]-q[0]);
-      fx[k]=[[LAUGH,'joystar',[]]];   // 家長 16:29：坐著吃不展示、不推近，只留最後的星星
+      fx[k]=[...eatFx(BT[0],BT[2]),[LAUGH,'joystar',[]]];   // 家長 16:29：坐著吃不展示、不推近，只留最後的星星
       /* 外側的手拿食物；內側的手托著、拿湯匙 */
       const out=[], inn=[], carry=[o*.120,.325,.165], lap=ice?[o*.070,.372,.200]:[o*.085,.375,.185], P=()=>HH().props?.[k], mouth=()=>P()?.grip?.clone()||HH().front(k,o*.055,.45,.18), sp=()=>P()?.spoonGrip?.clone()||HH().front(k,-o*.09,.42,.17), tab=()=>P()?.tab?.clone()||HH().front(k,0,.42,.2);
       out.push([back[k]-.6,back[k]-.1,carry],[UPJ[k]+.55,UPJ[k]+1.0,lap]);

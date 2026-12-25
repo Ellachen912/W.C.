@@ -1,5 +1,5 @@
 /* s2_icecream.js：門在 x=.70。兩桌由正面進場；VIP 在同一張桌兩側站著吃。 */
-import { shopVisit, sitVisit } from './shop-acts.js?v=fd3';   // 12-25 美食組
+import { shopVisit, sitVisit } from './shop-acts.js?v=fd5';   // 12-25 美食組
 const entrance = {
   inside:true, stairs:true, door:[.85,1.50],
   in:[[.82,1.12],[.70,.56],[.70,.24],[.70,-.17],[.70,-.33]],

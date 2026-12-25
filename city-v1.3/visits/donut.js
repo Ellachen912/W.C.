@@ -1,6 +1,6 @@
 /* s2_donut.js：木門在 x=.75（門檻 z≈-.07）。兩張小圓桌在 (-1.2,1.05)、(.45,1.05)，桌子兩側是甜甜圈小圓凳（x±.30）；
    客人進店（淡入店裡）或坐在門口小桌；市長、Avery 站在桌邊。沒有店員、不做櫃台動作。避開：立牌(1.75,.5)、盆栽。 */
-import { shopVisit, sitVisit } from './shop-acts.js?v=fd3';   // 12-25 美食組
+import { shopVisit, sitVisit } from './shop-acts.js?v=fd5';   // 12-25 美食組
 const entrance = {
   inside:true, stairs:true, door:[.75,1.50],
   in:[[.75,1.45],[1.05,1.05],[1.05,.45],[.75,.10],[.75,-.30]],
