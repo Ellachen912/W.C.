@@ -5,8 +5,8 @@
    引擎在 vip_xmas_acts.js（舞台 +z 朝玩家）；道具在 vip_shop_props.js；站位、路線在 visits/shop-acts.js（寫在 stageInfo）。
    座標：手 [x,y,z] 是自己身體的比例；k＝m 市長（畫面左）、a Avery（畫面右）；o＝外側（市長 -1、Avery +1）。 */
 import * as THREE from 'three';
-import { makeBag, makeItem } from './vip_shop_props.js?v=sh6';
-import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=sh6';
+import { makeBag, makeItem } from './vip_shop_props.js?v=sh7';
+import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=sh7';
 const {sin,cos,PI,min,max,hypot,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1};
@@ -33,7 +33,7 @@ export function shopAct(kind){
     const d0=k=>dir(WI[k][0],WI[k][1]), dE=k=>{ const L=rev(W[k]); return dir(L[0],L[1]); }, home={m:.80,a:-.80};
     /* 進去：市長先、Avery 跟在後面；出來：Avery 先、市長跟上。市場兩個人同時走去各自的攤位 */
     const go={m:1.0,a:market?1.0:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), HOPB=TIN+.75;
-    const back=market?{m:HOPB+1.5,a:HOPB+1.35}:{a:TIN+.7,m:TIN+2.25}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)}, B=max(home1.m,home1.a);
+    const back=market?{m:HOPB+1.5,a:HOPB+1.35}:{a:TIN+.7,m:TIN+2.55}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)}, B=max(home1.m,home1.a);
     const T0=B+0-6, Q=q=>q+T0+(q>=21.8?1.2:0), two=k=>KIND[kind].item[k].some(Array.isArray), OUTAT={m:market?HOPB+.65:back.m-.5,a:market?HOPB+.65:back.a-.5};
     const io={m:1,a:0}, ii={m:0,a:1};   // 外側、內側是哪一隻手
     const stall=info.face||{m:PI,a:PI};

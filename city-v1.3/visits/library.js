@@ -1,6 +1,6 @@
 /* s1_more.js: all three floors retain the front door and portico.
    Source coordinates multiplied by the model's 1.3 scale. Lv3 stays left of the bookmobile. */
-import { shopVisit } from './shop-acts.js?v=sh6';   // 12-25 購物組
+import { shopVisit } from './shop-acts.js?v=sh7';   // 12-25 購物組
 const door=[0,3.40];
 function level(approach,lv=1){
   const inPath=[...approach,[0,.94],[0,.72],[0,.08]];
