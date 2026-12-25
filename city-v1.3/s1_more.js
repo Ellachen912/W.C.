@@ -10,6 +10,7 @@ import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunt
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
 import { kit, FT, FUR, COM, SUB, MKT } from './s1_kit.js';
 import { plasticStool as makeStool } from './stool.js';
+import { shopEntrance } from './visit-doors.js?v=sh2';
 const WHITE='#fbfaf6', DARK='#4d4a63', SOIL='#7a5a3a';
 function scaled(k,fn){ const prev=ROOT, g=new THREE.Group(); g.scale.setScalar(k); prev.add(g); setRoot(g); fn(); setRoot(prev); }
 const libStone=()=>texMat('lib',stoneTex(LIB.wall,'rgba(140,100,60,.3)'),4,2);
@@ -61,7 +62,9 @@ function library(lv){ hexPad('#e6dccb'); scaled(1.3,()=>{
     const og=add(new THREE.Mesh(new THREE.CircleGeometry(.12,20),glassMat)); og.position.set(0,1.62,fz+.025); }
   for(const z of [cz-.35,cz+.35]){ libWin(W/2+.005,.42,z,Math.PI/2); libWin(-W/2-.005,.42,z,-Math.PI/2); }
   // 兩柱門廊＋三角山牆（大書嵌在山牆裡）、壁燈
-  door(0,.16,fz+.005,.46,.78,P.roof,0,P.trim);
+  /* 12-25 家長：走進去之前門要打開 → 兩扇往外推開的門，門後看得到書架 */
+  for(const s of [-1,1]) rbox(.05,.83,.075,P.trim,s*.255,.16,fz+.02,.012); rbox(.56,.05,.075,P.trim,0,.94,fz+.02,.012);
+  shopEntrance(ROOT,rbox,{y:.18,z:fz+.022,width:.46,height:.76,kind:'books',style:'swing',color:P.roof,frame:P.trim});
   rbox(1.0,.08,.55,'#e6dccb',0,.1,fz+.25,.02);
   for(const s of [-1,1]) column(s*.38,fz+.42,.95,P.trim,.07,.18);
   rbox(1.0,.12,.55,P.trim,0,1.13,fz+.25,.02); prism(1.04,.55,.38,P.trim,0,1.25,fz+.25); prism(.9,.04,.3,P.roof,0,1.27,fz+.53);
@@ -367,7 +370,7 @@ function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                    
       rbox(.1,.1,.05,TR,x,1.93,z0+D/2+.08,.01);
     }
     rbox(.8,.05,.2,TR,0,1.62,z0+D/2+.06,.01); const ar=add(new THREE.Mesh(new THREE.TorusGeometry(.4,.06,8,24,Math.PI),mat(TR))); ar.position.set(0,.95,z0+D/2+.04);
-    rbox(.8,.8,.04,'#3b3550',0,.16,z0+D/2+.01,.01); woodSign(0,1.45,z0+D/2+.09,.9,.28);
+    rbox(.8,.90,.05,'#3b3550',0,.075,z0+D/2+.075,.01);   /* 12-25 家長：從中間拱門走進去；門洞做到地面，不用跨門檻 */ woodSign(0,1.45,z0+D/2+.09,.9,.28);
     rbox(W+.12,.14,.14,TR,0,top-.02,z0+D/2+.02,.01);
     rbox(1.4,.3,.7,TR,0,top,z0,.02); for(const sz of [-1,1]){ const r=rbox(1.5,.04,.42,MK.brick2,0,top+.38,z0+sz*.18,.01); r.rotation.x=sz*.35; }   // 屋頂通風天窗
     for(let i=0;i<5;i++) rbox(.18,.12,.02,glassMat,-.5+i*.25,top+.1,z0+.36,.005);
@@ -375,7 +378,7 @@ function market(lv){ hexPad('#ddd6c8',.38); scaled(1.3,()=>{                    
     for(const x of [-1.3,-.65,0,.65,1.3]) for(const y of [.45,1.3]) mkWin(x,y,z0-D/2-.012,Math.PI,.46); for(const sx of [-1,1]) for(const zz of [z0-.4,z0+.25]) for(const y of [.45,1.3]) mkWin(sx*(W/2+.012),y,zz,sx*Math.PI/2,.46);   /* 12-22：背面、側面補拱窗 */
     for(const sx of [-1,1]) for(let y=.25;y<2.1;y+=.3) rbox(.14,.16,.14,TR,sx*W/2,y,z0-D/2,.01);
     const az=z0+D/2+.55;
-    arcadeRow(-1.65,1.65,az,1.0,MK.brick);
+    for(const x of [-1.65,-1.05,-.45,.75,1.35]) rbox(.12,1.0,.12,MK.brick,x,.08,az,.01);   /* 12-25 家長：擋在拱門前面的那根柱子拿掉 */
     rbox(W+.1,.12,.7,marketRoofMat(),0,1.08,az-.3,.02);
     rbox(W+.18,.036,.73,MK.trim,0,1.20,az-.3,.009);
     rbox(W+.05,.031,.65,marketRoofMat(),0,1.237,az-.3,.007);

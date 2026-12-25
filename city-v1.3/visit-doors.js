@@ -107,3 +107,26 @@ export function updateVisitDoors(dt) {
     if (door.progress===0 && target===0) moving.delete(door);
   }
 }
+
+/* 12-25 家長：圖書館、百貨公司走進去之前門要打開。
+   opening：門洞裡看得到的室內（一張暖色的圖貼在牆前面，人走過去就被它擋住，看起來像走進去）
+   leaves：'swing' 兩扇往外推開、'slide' 兩片玻璃往左右滑開。座標、大小都是呼叫的人那一層的比例。 */
+let inside={};
+function insideTex(kind){ if(inside[kind]) return inside[kind]; const c=document.createElement('canvas'); c.width=256; c.height=256; const g=c.getContext('2d'), R=(x,y,w,h,f)=>{ g.fillStyle=f; g.fillRect(x,y,w,h); };
+  const wall=g.createLinearGradient(0,0,0,256); wall.addColorStop(0,'#7c5a3c'); wall.addColorStop(.72,'#c79a66'); R(0,0,256,256,kind==='books'?wall:'#e8d3ae');
+  g.fillStyle=kind==='books'?'#8d6240':'#c9b08a'; g.beginPath(); g.moveTo(0,256); g.lineTo(58,186); g.lineTo(198,186); g.lineTo(256,256); g.fill();
+  const C=['#d9694f','#f0bd55','#7fb6cf','#8cc08a','#f3a9a0','#6a5aa8'];
+  if(kind==='books'){ R(58,34,140,152,'#5b3d28'); for(let r=0;r<4;r++){ R(64,40+r*36,128,31,'#3f2a1c'); let x=66,i=r*2; while(x<186){ const w=7+(i*5%6), h=20+(i*7%9); R(x,71+r*36-h,w,h,C[i%6]); x+=w+1.5; i++; } } for(const s of [0,1]){ g.fillStyle='#4a3120'; g.beginPath(); g.moveTo(s*256,0); g.lineTo(s?198:58,34); g.lineTo(s?198:58,186); g.lineTo(s*256,256); g.fill(); } }
+  else { R(58,40,140,146,'#f4e6cb'); for(let r=0;r<2;r++) for(let q=0;q<3;q++){ R(68+q*42,70+r*56,36,40,'#d8bd90'); R(76+q*42,82+r*56,20,24,C[(q+r*2)%6]); } for(const s of [0,1]){ g.fillStyle='#d5bb91'; g.beginPath(); g.moveTo(s*256,0); g.lineTo(s?198:58,40); g.lineTo(s?198:58,186); g.lineTo(s*256,256); g.fill(); } g.fillStyle='#e07a5f'; g.beginPath(); g.moveTo(88,256); g.lineTo(112,186); g.lineTo(144,186); g.lineTo(168,256); g.fill(); }
+  for(let i=0;i<3;i++){ const x=74+i*54, q=g.createRadialGradient(x,18,2,x,18,34); q.addColorStop(0,'rgba(255,246,210,.95)'); q.addColorStop(1,'rgba(255,226,150,0)'); g.fillStyle=q; g.fillRect(x-36,0,72,56); }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return inside[kind]=t; }
+export function shopEntrance(parent, box, {x=0,y,z,width:w,height:h,kind='shop',style='slide',color,frame,handle='#d8b56a',glass}) {
+  const entrance=new THREE.Group(); entrance.name='Visitor entrance'; entrance.position.set(x,y,z); parent.add(entrance);
+  const t=insideTex(kind), room=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35,roughness:1,userData:{noNightGlow:true}})); room.position.set(0,h/2,.001); room.userData.noRay=true; entrance.add(room);
+  const half=w/2, leaves=[-1,1].map(s=>{ const g=new THREE.Group(); g.userData.moving=true; entrance.add(g);
+    if(style==='swing'){ g.position.set(s*half,0,.020); const c=-s*half/2; box(half-.006,h-.012,.030,color,c,.006,0,.006,g); for(const k of [.10,.54]) box(half*.66,h*.34,.036,frame,c,h*k,0,.004,g); box(.018,h*.15,.05,handle,-s*(half-.035),h*.42,0,.006,g); }
+    else { g.position.set(s*half/2,0,.022); const pw=half-.004; box(pw,h-.012,.008,glass,0,.006,0,.002,g); for(const k of [-1,1]) box(.014,h-.012,.018,frame,k*(pw/2-.007),.006,0,.003,g); for(const k of [0,h-.026]) box(pw,.014,.018,frame,0,.006+k,0,.003,g); box(.014,h*.16,.022,handle,-s*(pw/2-.030),h*.40,.004,.004,g); }
+    return g; });
+  registerVisitDoor(entrance,p=>leaves.forEach((g,i)=>{ const s=i?1:-1; if(style==='swing') g.rotation.y=s*p*1.75; else { g.position.x=s*(half/2+p*(half-.03)); g.position.z=.022+.012*Math.min(1,p*6); } }));
+  return entrance;
+}

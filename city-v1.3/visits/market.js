@@ -1,7 +1,7 @@
 /* Market stalls are drawn at scale 1.3 (s1_more.js). Each visit can pause
    at one of two counters. The selling aisle runs left to right; the paved
    forecourt connects the far side back to the core's shared sidewalk door. */
-import { shopVisit } from './shop-acts.js?v=sh1';   // 12-25 購物組
+import { shopVisit } from './shop-acts.js?v=sh2';   // 12-25 購物組
 function market({door,aisle,stops,exit},lv){
   return {groups:{...shopVisit('market',lv),...Object.fromEntries(stops.map(([at,face,extraIn,extraOut],i)=>[
     'stall'+(i+1),{who:'*',no:['市長','Avery'],max:1,sec:[6,11],door,
