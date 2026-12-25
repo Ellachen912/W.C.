@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吃東西的特效</title>
+<style>
+body{margin:0;background:#f6f1e6;color:#4a3b30;font-family:"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6}
+main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 2px}p{margin:0 0 12px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.c{background:#fffdf8;border-radius:16px;padding:10px 10px 12px;text-align:center}
+.c svg{width:100%;height:auto;display:block}
+.c b{display:block;font-size:19px}.c span{font-size:15px}
+
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.04,.95)}45%{transform:translateY(-11px) scale(.98,1.03)}}.hop{animation:hop .62s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wig{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}.wig{animation:wig .5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+@keyframes tw{0%,100%{transform:scale(.55) rotate(0);opacity:.35}50%{transform:scale(1.05) rotate(30deg);opacity:1}}.tw{animation:tw 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes fl{0%{opacity:0;transform:translate(0,6px) scale(.5)}25%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(0,-20px) scale(1.08)}}.fl{animation:fl 2s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+
+@keyframes sw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}.sw{animation:sw 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes b1{0%{opacity:0;transform:translate(0,0) scale(.2)}18%{opacity:1;transform:translate(calc(var(--x)*.45),calc(var(--y)*.55)) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}.b1{animation:b1 1.3s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes ring{0%{transform:scale(.4);opacity:0}25%{opacity:1}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1.15);opacity:0}}.ring{animation:ring 1.3s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes ck{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}.ck{animation:ck .65s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+</style></head><body><main>
+<h1>吃東西的特效</h1><p>每咬一口就冒出來一次。可以選 1 個，也可以選 2 個一起用，例如「吃1」或「吃1、吃3」。圖會動。</p>
+<div id="o"></div></main>
+<script>
+let n=0;const id=()=>'k'+(++n);
+const el=(t,a,inner='')=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${inner}</${t}>`;
+const R=(x,y,w,h,f,r=0,e={})=>el('rect',{x,y,width:w,height:h,fill:f,rx:r,...e});
+const C=(x,y,r,f,e={})=>el('circle',{cx:x,cy:y,r,fill:f,...e});
+const E=(x,y,rx,ry,f,e={})=>el('ellipse',{cx:x,cy:y,rx,ry,fill:f,...e});
+const P=(d,f,e={})=>el('path',{d,fill:f,...e});
+const L=(d,s,w=5,e={})=>el('path',{d,fill:'none',stroke:s,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...e});
+const clip=(shape,inner)=>{const i=id();return `<clipPath id="${i}">${shape}</clipPath><g clip-path="url(#${i})">${inner}</g>`};
+const G=(t,inner)=>`<g transform="${t}">${inner}</g>`;
+const star=(x,y,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return P(d+'Z',f,{stroke:f,'stroke-width':r*.25,'stroke-linejoin':'round'})};
+const planet=(x,y,r)=>clip(C(x,y,r,'#000'),R(x-r,y-r,2*r,2*r,'#f3cf9b')+R(x-r,y-r*.62,2*r,r*.26,'#d9925a')+R(x-r,y-r*.12,2*r,r*.36,'#e4a76c')+R(x-r,y+r*.5,2*r,r*.2,'#d9925a')+E(x+r*.36,y+r*.08,r*.24,r*.14,'#c2623f'));
+const shadow=E(102,186,62,7,'#e7dfcf');
+const svg=s=>`<svg viewBox="0 0 200 200" role="img">${s}</svg>`;
+
+
+
+const INK='#4a3026', d=(t)=>({style:`animation-delay:-${t}s`});
+const gr=(cls,inner,t=0)=>`<g class="${cls}" style="animation-delay:-${t}s">${inner}</g>`;
+/* 臉：以臉中心為 0,0，大約 ±34 */
+const blush=(c='#ef9c86')=>E(-22,10,6,3.6,c,{opacity:.6})+E(22,10,6,3.6,c,{opacity:.6});
+const rosy=E(-23,9,8,5.4,'#f58f96',{opacity:.75})+E(23,9,8,5.4,'#f58f96',{opacity:.75});
+const squeeze=L('M-19 -6L-10 -1L-19 4M19 -6L10 -1L19 4',INK,3.6);
+const arc=L('M-20 1Q-14 -7 -8 1M20 1Q14 -7 8 1',INK,3.6);
+const FACE={
+ sq:squeeze+L('M-7 13Q-3.5 18 0 13.5Q3.5 18 7 13',INK,3.2)+rosy,
+ wink:L('M-19 -6L-10 -1L-19 4',INK,3.6)+E(14,-1,4.6,6,INK)+C(12.6,-3.4,1.7,'#fff')+P('M-8 10H8Q8 18 0 18Q-8 18 -8 10Z','#9a463c',{stroke:INK,'stroke-width':2.2})+P('M-1 13H7V19Q7 24 3 24Q-1 24 -1 19Z','#f58f96')+rosy,
+ yum:arc+P('M-9 9H9Q8 21 0 21Q-8 21 -9 9Z','#9a463c',{stroke:INK,'stroke-width':2.2})+E(0,18,4.6,2.6,'#f58f96')+rosy,
+ o:arc+E(0,14,4.2,4.8,'#9a463c',{stroke:INK,'stroke-width':2.2})+rosy };
+/* 頭：m 市長（帽子）、a Avery（短髮、兔子髮夾）；cold＝額頭變藍 */
+const hd=(k,f,c=0)=>k==='m'
+ ? E(-37,2,6,8,'#dba886')+E(37,2,6,8,'#dba886')+P('M-39 -4C-40 -44 40 -44 39 -4L34 6H-34Z','#2b2422')+E(0,2,36,33,'#e6b695')+FACE[f]+P('M-40 -16C-42 -58 42 -58 40 -16Q0 -28 -40 -16Z','#c3a266')+P('M-40 -16Q0 -30 40 -16Q46 -8 36 -10Q0 -20 -36 -10Q-46 -8 -40 -16Z','#a88a50')+planet(0,-36,7)
+ : P('M-42 14C-50 -56 50 -56 42 14Q36 26 28 18V-8H-28V18Q-36 26 -42 14Z','#5a3a2a')+E(0,4,35,31,'#eec0a2')+FACE[f]+P('M-37 -2C-38 -48 38 -48 37 -2C30 -20 14 -22 0 -20C-14 -22 -30 -20 -37 -2Z','#5a3a2a')+G('translate(27 -27) rotate(16)',E(-4,-7,2.6,6,'#fff')+E(4,-7,2.6,6,'#fff')+C(0,0,6.5,'#fff')+C(-2,0,1,INK)+C(2,0,1,INK));
+/* 全身：兩手捧著臉頰，開心蹦蹦跳 */
+const body=(k)=>k==='m'
+ ? L('M-8 -24L-10 -10M8 -24L10 -10','#3f5f86',12)+E(-11,-5,10,6,'#6d4327')+E(11,-5,10,6,'#6d4327')+R(-18,-54,36,34,'#6f9060',12)+planet(0,-36,7)
+ : L('M-7 -18L-8 -9M7 -18L8 -9','#eec0a2',8)+E(-9,-5,9,5.5,'#e58fa3')+E(9,-5,9,5.5,'#e58fa3')+P('M-13 -52H13L24 -17Q0 -9 -24 -17Z','#bda3dc');
+const hands=(k)=>{const c=k==='m'?'#6f9060':'#eec0a2',q=k==='m'?'#e6b695':'#eec0a2';return L('M-15 -47Q-31 -46 -30 -60M15 -47Q31 -46 30 -60',c,8.5)+C(-28,-64,6.5,q)+C(28,-64,6.5,q)};
+const fig=(k,x,y,s,f,top='')=>G(`translate(${x} ${y}) scale(${s})`,body(k)+G('translate(0 -82)',hd(k,f)+top)+hands(k));
+const pair=(f,tm='',ta='')=>gr('hop',fig('m',58,182,.9,f,tm))+gr('hop',fig('a',143,182,.82,f,ta),.31);
+const gnd=E(58,184,32,5,'#e7dfcf')+E(143,184,29,5,'#e7dfcf');
+
+/* 特效：都是圓圓的、淡淡的 */
+const flake=(x,y,r,c='#9fd3ee')=>G(`translate(${x} ${y})`,[0,60,120].map(a=>G(`rotate(${a})`,L(`M0 ${-r}V${r}`,c,r*.34)+C(0,-r,r*.27,c)+C(0,r,r*.27,c))).join('')+C(0,0,r*.36,'#fff'));
+const heart=(x,y,s,c='#f7a8b4')=>G(`translate(${x} ${y}) scale(${s})`,P('M0 9C-16 -2 -9 -13 0 -6C9 -13 16 -2 0 9Z',c));
+const spark=(x,y,r,c)=>P(`M${x} ${y-r}Q${x+r*.18} ${y-r*.18} ${x+r} ${y}Q${x+r*.18} ${y+r*.18} ${x} ${y+r}Q${x-r*.18} ${y+r*.18} ${x-r} ${y}Q${x-r*.18} ${y-r*.18} ${x} ${y-r}Z`,c);
+const snowman=G('translate(0 -41)',P('M-34 8C-38 -4 -22 -10 -12 -8C-4 -14 10 -13 14 -8C26 -10 38 -2 34 8Q0 -3 -34 8Z','#fff',{stroke:'#cfe6f2','stroke-width':2.6})+C(0,-14,12,'#fff',{stroke:'#cfe6f2','stroke-width':2.4})+C(0,-32,9.5,'#fff',{stroke:'#cfe6f2','stroke-width':2.4})+C(-3.4,-34,1.6,INK)+C(3.4,-34,1.6,INK)+P('M0 -31.5L7 -30L0 -28.8Z','#f2953b')+L('M-8 -23Q0 -19 8 -23','#f58f96',4.5)+L('M7 -22L11 -14','#f58f96',4));
+const cloud=(x,y,s)=>G(`translate(${x} ${y}) scale(${s})`,P('M-20 9C-32 9 -31 -7 -19 -7C-17 -19 1 -21 6 -12C17 -17 28 -6 21 2C27 10 17 14 11 9Z','#eaf6fd',{stroke:'#a9d8ef','stroke-width':3,'stroke-linejoin':'round'})+L('M-11 -2Q-8 -6 -5 -2M5 -2Q8 -6 11 -2',INK,2.4)+L('M-3 2Q0 5 3 2',INK,2.2)+E(-13,3,3,1.8,'#f7a8b4')+E(13,3,3,1.8,'#f7a8b4'));
+const wind=(x,y,s=1)=>G(`translate(${x} ${y}) scale(${s})`,L('M-30 0H14Q28 0 26 -11Q22 -21 12 -15','#a9dcec',5)+L('M-22 11H22Q32 12 30 20Q26 27 18 22','#c4e8e0',5));
+
+/* 吃東西的兩個人：一手拿食物湊到嘴邊 */
+const cone=(c1,c2)=>P('M-9 0H9L1 26Q0 28 -1 26Z','#e0ac66')+C(0,-6,11,c1)+C(0,-19,8.5,c2)+C(0,-29,3.6,'#d63f45');
+const ringD=(c)=>P('M-15 0a15 15 0 1 0 30 0a15 15 0 1 0 -30 0M-5.5 0a5.5 5.5 0 1 1 11 0a5.5 5.5 0 1 1 -11 0','#e2ac6c',{'fill-rule':'evenodd'})+P('M-13 -1a13 13 0 1 0 26 0a13 13 0 1 0 -26 0M-6.5 -1a6.5 6.5 0 1 1 13 0a6.5 6.5 0 1 1 -13 0',c,{'fill-rule':'evenodd'});
+const arms=(k)=>{const c=k==='m'?'#6f9060':'#eec0a2',q=k==='m'?'#e6b695':'#eec0a2';return L('M-15 -47Q-20 -34 -5 -38M15 -47Q20 -34 6 -38',c,8.5)+C(-3,-39,6,q)+C(5,-39,6,q)};
+const eat=(k,x,y,s,food)=>G(`translate(${x} ${y}) scale(${s})`,body(k)+G('translate(0 -82)',hd(k,'yum'))+arms(k)+G('translate(1 -46)',food));
+const two=gr('sw',eat('m',58,182,.9,ringD('#a5d2f2')))+gr('sw',eat('a',143,182,.82,cone('#f7a9bb','#fffaf0')),.65);
+const burst=(cx,cy,L0,t)=>L0.map(([x,y,inner],i)=>`<g transform="translate(${cx} ${cy})"><g class="b1" style="--x:${x}px;--y:${y}px;animation-delay:${-(t+i*.05)}s">${inner}</g></g>`).join('');
+const crumb=(c,r=4)=>R(-r,-r*.45,r*2,r*.9,c,r*.45);
+const COL=['#f27fa3','#ffc94d','#6fc3e8','#7fcf8f','#b79be6'];
+const note=(c)=>L('M0 6V-12L11 -15V3',c,3.6)+E(-4,7,5,3.8,c)+E(7,4,5,3.8,c)+L('M0 -12L11 -15',c,5);
+const flower=(c)=>[0,1,2,3,4].map(i=>C((7*Math.cos(i*1.2566)).toFixed(1),(7*Math.sin(i*1.2566)).toFixed(1),5.4,c)).join('')+C(0,0,4,'#ffd84f');
+const both=(f)=>f(58,116,0)+f(143,122,.65);
+const fx=[
+['愛心一顆一顆冒出來',gnd+two+both((x,y,t)=>burst(x,y,[[-34,-62,heart(0,0,1.25,'#f58aa4')],[2,-82,heart(0,0,1.6,'#f58aa4')],[36,-60,heart(0,0,1.2,'#f9b1c1')]],t))],
+['彩色小糖粒彈開',gnd+two+both((x,y,t)=>burst(x,y,[[-44,-16],[-40,-44],[-22,-68],[4,-78],[28,-64],[44,-40],[46,-12],[-30,8],[32,10]].map(([a,b],i)=>[a,b,G(`rotate(${i*47})`,crumb(COL[i%5],5.5))]),t))],
+['音符飄起來，像在唱歌',gnd+two+both((x,y,t)=>burst(x,y,[[-38,-58,note('#f27fa3')],[6,-84,note('#5fb3dc')],[42,-54,note('#f2b32f')]],t))],
+['小花朵朵開',gnd+two+both((x,y,t)=>burst(x,y,[[-42,-40,flower('#f9a9bd')],[-20,-72,flower('#fff')],[14,-80,flower('#c3aeea')],[42,-44,flower('#a9d9f2')]],t))],
+['頭上亮晶晶一圈',gnd+two+both((x,y,t)=>gr('ring',[...Array(7)].map((_,i)=>{const a=Math.PI*(1.08+i*.14);return spark(x+46*Math.cos(a),y-6+52*Math.sin(a),i%2?6:9,'#ffd257')}).join(''),t))]];
+const sec=(t,p,pre,arr)=>`<h2>${t}</h2><p>${p}</p><div class="g" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${arr.map((a,i)=>`<div class="c">${svg(a[1])}<b>${pre}${i+1}</b><span>${a[0]}</span></div>`).join('')}</div>`;
+document.getElementById('o').innerHTML=sec('每咬一口，就冒出來','兩個人都有，輪流一人一下。','吃',fx);
+</script></body></html>
