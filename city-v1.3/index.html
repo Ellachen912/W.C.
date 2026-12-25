@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
 <title>Winston City</title>
@@ -45,13 +45,13 @@ body{background:linear-gradient(var(--sky-top),var(--sky-low) 65%);font-family:v
 .cityStack .city{pointer-events:auto}
 /* 家長 12-22 23:27：市長和 Avery 分開寫現在在做什麼；按那一列（放大鏡）鏡頭就直接去找他，不再跳大視窗 */
 /* 12-25 家長：字再大一點、每一句都有注音 */
-#vipNow{display:flex;flex-direction:column;gap:3px;width:430px;max-width:calc(100vw - 150px);box-sizing:border-box;background:var(--card);border-radius:16px;padding:4px;box-shadow:0 3px 12px rgba(59,53,80,.14);pointer-events:auto}
-.vn{display:flex;align-items:center;gap:8px;min-height:76px;padding:5px 7px 5px 13px;border:0;border-radius:12px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-.vn .vt{flex:1;min-width:0;line-height:1.2}.vn .vw{display:block;font-size:19px;color:var(--muted)}.vn .va{display:block;font-size:30px;font-weight:700;white-space:nowrap}.vn .va.long{font-size:26.5px}.vn .va .zy .z{font-size:.44em}
-.vn .vf{flex:none;width:46px;height:46px;border-radius:50%;background:#f7882a;display:flex;align-items:center;justify-content:center;font-size:23px}
+#vipNow{display:flex;flex-direction:column;gap:2px;width:372px;max-width:calc(100vw - 150px);box-sizing:border-box;background:var(--card);border-radius:16px;padding:4px;box-shadow:0 3px 12px rgba(59,53,80,.14);pointer-events:auto}
+.vn{display:flex;align-items:center;gap:8px;min-height:64px;padding:4px 6px 4px 12px;border:0;border-radius:12px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.vn .vt{flex:1;min-width:0;line-height:1.2}.vn .vw{display:block;font-size:16px;color:var(--muted)}.vn .va{display:block;font-size:26px;font-weight:700;white-space:nowrap}.vn .va.long{font-size:23px}.vn .va .zy .z{font-size:.44em}
+.vn .vf{flex:none;width:40px;height:40px;border-radius:50%;background:#f7882a;display:flex;align-items:center;justify-content:center;font-size:23px}
 .vn.on{background:#fff0dc}
 body:has(.sheet.on) #vipNow{display:none}   /* 打開建築卡時先收起來，不和卡片疊在一起 */
-@media(max-width:600px),(max-height:500px){#vipNow{width:278px;max-width:calc(100vw - 112px)}.vn{min-height:48px;padding:3px 5px 3px 8px;gap:4px}.vn .vw{font-size:13px}.vn .va{font-size:20px}.vn .va.long{font-size:16.5px}.vn .vf{width:32px;height:32px;font-size:16px}}
+@media(max-width:600px),(max-height:500px){#vipNow{width:252px;max-width:calc(100vw - 112px)}.vn{min-height:44px;padding:3px 5px 3px 8px;gap:4px}.vn .vw{font-size:12px}.vn .va{font-size:18px}.vn .va.long{font-size:15px}.vn .vf{width:30px;height:30px;font-size:16px}}
 /* 跟著人走的時候，上面的「離開」；按了才離開，鏡頭就可以自由轉 */
 #leaveB{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 22px;border:0;border-radius:27px;background:#3b3550;color:#fff;font:inherit;font-size:24px;font-weight:700;box-shadow:0 6px 18px rgba(59,53,80,.3);cursor:pointer}
 #leaveB[hidden]{display:none}
@@ -155,7 +155,7 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 .confetti i{position:absolute;top:-16px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards;will-change:transform}
 @keyframes fall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(40px,110vh,0) rotate(540deg)}}   /* 11-20：彩帶改用 transform 往下掉（原本改 top，手機每一格都要重新排版，慶祝畫面會卡） */
 .jx{width:1em;height:1em;vertical-align:-.14em}
-.sheet textarea{user-select:text;-webkit-user-select:text;width:100%;height:84px;box-sizing:border-box;font:inherit;font-size:13px;border:2px solid #d9d4e3;border-radius:12px;padding:8px;margin:6px 0;color:var(--ink);resize:none}
+.sheet textarea{user-select:text;-webkit-user-select:text;width:100%;height:84px;box-sizing:border-box;font:inherit;font-size:16px;border:2px solid #d9d4e3;border-radius:12px;padding:8px;margin:6px 0;color:var(--ink);resize:none}
 .lvup{position:fixed;inset:0;z-index:10;background:rgba(40,30,70,.5);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;animation:fadein .25s}
 .lvbox{background:#fff;border-radius:26px;padding:18px 16px 16px;width:min(380px,100%);box-sizing:border-box;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:pop .55s cubic-bezier(.2,1.5,.4,1)}
 .lvt{font-size:28px;font-weight:700;color:#e8741c;line-height:1.2}
@@ -307,6 +307,7 @@ import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airpor
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=fd5';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=musicSign3';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { guardTouches } from './touch_guard.js?v=1226';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=fd5';
@@ -386,7 +387,7 @@ scene.fog=new THREE.Fog(0xd6f0fb,150,320);       // 遠方的海慢慢融進天�
 const camera=new THREE.PerspectiveCamera(32,1,1,420);
 const HOME={target:new THREE.Vector3(0,0,2), pos:new THREE.Vector3(36,86,110)};
 camera.position.copy(HOME.pos);
-const controls=new OrbitControls(camera,canvas);
+guardTouches(canvas); const controls=new OrbitControls(camera,canvas);
 controls.target.copy(HOME.target);
 Object.assign(controls,{enableDamping:true,screenSpacePanning:false,minDistance:1.2,maxDistance:150,minPolarAngle:.35,maxPolarAngle:1.25});
 /* 家長 11-26 14:18：一指拖曳＝旋轉；兩指＝縮放（也能移動）；按住不動半秒再拖＝平移 */
