@@ -15,9 +15,9 @@ import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, tur
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
-import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=sh3';
+import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=sh5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=sh3';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=sh5';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
@@ -46,7 +46,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'sh3':t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'sh5':t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -111,7 +111,7 @@ export function createVisits(o){
   const capB=pid=>String(pid).length>7?2:3;
 
   /* ---------- 排一趟 ---------- */
-  function build(w,pid,gname,G,alreadyInside=false){ const g=lotGroup(pid); if(!g||g.userData.visitLoading) return null; g.updateMatrixWorld(true);
+  function build(w,pid,gname,G,alreadyInside=false){ const g=lotGroup(pid); if(!g||g.userData.visitLoading||G.stage&&g.userData.modelsLoading) return null; g.updateMatrixWorld(true);   // 12-25 家長：腳陷下去 → 模型載好才量地、才開始
     let si=-1, st=null;
     if(!G.inside&&G.stay&&G.stay.length){ const free=G.stay.map((s,i)=>i).filter(i=>!stayTaken(pid,gname,i)); if(!free.length) return null; si=(G.byRole||G.gardenAction==='lantern')?(w.P.avery?1:0):pickA(free.filter(i=>!G.stay[i].act||can(w,G.stay[i].act)).length?free.filter(i=>!G.stay[i].act||can(w,G.stay[i].act)):free);   /* 12-17：市長、Avery 各站自己的位置（第 0 個市長、第 1 個 Avery），不會站到對方的動作位置 */ if(!free.includes(si))return null; st=G.stay[si]; }
     let act=st?st.act||'stand':null, at=st?st.at:null;
