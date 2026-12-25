@@ -1,0 +1,6 @@
+const T=__T,life=__life(),C=__wc;const S=()=>life.reviewState();let n=0;while(!__xshow().show&&n++<300)await new Promise(r=>setTimeout(r,100));
+const ray=new T.Raycaster();ray.camera=C.camera;const D=__xshow().show.def.T,out=[];const own=()=>new Set([S().m.P.obj,S().a.P.obj,__xshow().show.S]);
+const g=(q,o)=>{ray.set(new T.Vector3(q.x,q.y+.25,q.z),new T.Vector3(0,-1,0));ray.far=1;const h=ray.intersectObjects(C.scene.children,true).find(h=>{for(let n=h.object;n;n=n.parent)if(o.has(n)||!n.visible)return false;return h.object.isMesh&&!h.object.isSprite});return h?h.point.y:NaN};
+let t=performance.now()/1000,mn={m:9,a:9},mx={m:-9,a:-9},w={},py={},dj=0;const old=__review.life;__review.life=()=>{};
+while(__xshow().show&&__xshow().show.t<D.B+1){t+=1/30;life.update(1/30,t,new T.Vector3(),390,700);const s=__xshow().show;if(!s)break;const o=own();for(const k of ['m','a']){const p=S()[k].P.obj.getWorldPosition(new T.Vector3());if(py[k]!=null){const j=Math.abs(p.y-py[k]);if(j>dj){dj=j;w.j=k+s.t.toFixed(1)}}py[k]=p.y;if(s.t>D.arr[k]-.3&&s.t<D.back[k]+.4&&D.TIN>3)continue;const d=p.y-g(p,o);if(d<mn[k]){mn[k]=d;w[k]=s.t.toFixed(1)}if(d>mx[k]){mx[k]=d;w['x'+k]=s.t.toFixed(1)}}}
+return '腳離地 m '+mn.m.toFixed(3)+'@'+w.m+'~'+mx.m.toFixed(3)+'@'+w.xm+' a '+mn.a.toFixed(3)+'@'+w.a+'~'+mx.a.toFixed(3)+'@'+w.xa+' 一格最大高低 '+dj.toFixed(3)+'@'+w.j;
