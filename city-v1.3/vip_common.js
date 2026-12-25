@@ -62,7 +62,7 @@ function smoothArm(upper,[r0,r1]){
   const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(P,3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('normal',new THREE.BufferAttribute(Q,3).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(I); geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,-.1,0),.35);
   const mesh=new THREE.Mesh(geo,upper.material); mesh.castShadow=upper.castShadow; mesh.receiveShadow=upper.receiveShadow; mesh.visible=false; Object.assign(mesh.userData,upper.userData,{keep:1,noMerge:1});
   const v=()=>new THREE.Vector3(), S=v(),E=v(),W=v(),A=v(),B=v(),d=v(),u=v(),w=v(),n=v(),c=v(),t=v(),x=v();
-  mesh.userData.bend=(fore,palm)=>{
+  mesh.userData.bend=(fore,palm)=>{ if(globalThis.__vipHide) return;   // 12-26 優化：鏡頭看不到他們時不用重彎
     d.set(0,-1,0).applyQuaternion(fore.quaternion); E.copy(fore.position).addScaledVector(d,-.06*fore.scale.y); W.copy(palm); S.set(0,-.012,0);
     u.copy(E).sub(S); const l0=u.length()||1e-6; u.divideScalar(l0); w.copy(W).sub(E); const l1=w.length()||1e-6; w.divideScalar(l1);
     const cut=Math.min(.052,l0*.85,l1*.80); A.copy(E).addScaledVector(u,-cut); B.copy(E).addScaledVector(w,cut);

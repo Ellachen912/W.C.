@@ -164,7 +164,13 @@ const UNI={'飼育員':{top:'#527951',bot:'#b29668'},'老師':{top:'#a7c9df',bot
 const mHard=M('#f5c234',{roughness:.35}), mVest=M('#f27a24',{roughness:.6,side:THREE.DoubleSide}), mRefl=M('#eef3f6',{roughness:.25,metalness:.3}),
   mStraw=M('#e2c98c',{roughness:.9,flatShading:true}), mStrawD=M('#b99a5a',{roughness:.9}), mChef=M('#fbfbf8',{roughness:.7}), mCoat=M('#ffffff',{roughness:.55,side:THREE.DoubleSide,emissive:'#6a6e72'}), mCoatL=M('#d9dde2',{roughness:.6}), mBtn=M('#9aa3ad',{roughness:.4});
 function canvasTex(size,draw){ const c=document.createElement('canvas'); c.width=c.height=size; draw(c.getContext('2d'),size); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
-function addAcc(d){ const {head,body,HR,B,H}=d, A={};
+/* 12-26 優化：每多一個居民，原本都要把四十種配件的形狀重做一次（用不到的馬上丟掉），畫面會頓一下。
+   尺寸一樣的形狀留著共用；bake 會先複製再合併，不會改到這裡的 */
+const shapeBox=new Map(), shared=(name,C)=>function(...a){ const k=name+JSON.stringify(a); let g=shapeBox.get(k); if(!g) shapeBox.set(k,g=new C(...a)); return g; };
+const SHAPES=Object.assign({},THREE), RoundedShared=shared('R',RoundedBoxGeometry);
+for(const n of ['CylinderGeometry','SphereGeometry','TorusGeometry','ConeGeometry','CircleGeometry','BoxGeometry','LatheGeometry']) SHAPES[n]=shared(n,THREE[n]);
+function addAcc(d){ return addAccWith(d,SHAPES,RoundedShared); }
+function addAccWith(d,THREE,RoundedBoxGeometry){ const {head,body,HR,B,H}=d, A={};
   const lerpR=(pts,y)=>{ if(y<=pts[0][0]) return pts[0][1]; for(let i=1;i<pts.length;i++) if(y<=pts[i][0]){ const [y0,r0]=pts[i-1],[y1,r1]=pts[i]; return r0+(r1-r0)*(y-y0)/(y1-y0); } return pts[pts.length-1][1]; };
   const TOP=[[.155*H,.136*B],[.24*H,.13*B],[.3*H,.11*B],[.335*H,.08*B]], VEST=[[.165*H,.149*B],[.2*H,.148*B],[.25*H,.143*B],[.29*H,.128*B],[.315*H,.106*B]];
   const topR=y=>lerpR(TOP,y), vestR=y=>lerpR(VEST,y);

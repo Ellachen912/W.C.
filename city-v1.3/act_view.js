@@ -2,6 +2,7 @@
    市長、Avery 做動作時，自動挑一個看得到臉、中間沒有東西擋住的角度；擋住了就慢慢轉開。遊戲的跟隨鏡頭（index.html）和驗收頁（review.js）共用。
    做法：在建築正前方左右 42 度內試 21 個角度，每次只試一個（很省），記住每個角度看得到幾成；現在的角度被擋住、別的明顯比較好，才換過去。 */
 import * as THREE from 'three';
+import { blocked } from './fast_ray.js?v=1226';
 const D=Math.PI/180, YAW=[0,-14,14,-28,28,-42,42], EL=[24,33,43], ray=new THREE.Raycaster(), eye=new THREE.Vector3(), dir=new THREE.Vector3(), box=new THREE.Box3();
 const near=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 /* 人真正在哪裡：左右前後看身體，高度看腳 */
@@ -26,7 +27,7 @@ export function createActView(){
   function score(k,at,front,dist){ const y=front+k.y, h=Math.cos(k.e)*dist; eye.set(at.x+Math.sin(y)*h,at.y+Math.sin(k.e)*dist,at.z+Math.cos(y)*h); let see=0, all=0;
     /* 人的左右兩邊也要空，畫面旁邊才不會被柱子、樹叢佔掉 */
     const n0=pts.length; for(const d of [-.42,.42]) pts.push([new THREE.Vector3(at.x+Math.cos(y)*d,at.y,at.z-Math.sin(y)*d),.9]);
-    for(const [q,w] of pts){ all+=w; dir.copy(q).sub(eye); const l=dir.length(); ray.set(eye,dir.divideScalar(l)); ray.near=.05; ray.far=l-.07; if(!ray.intersectObjects(list,false).length) see+=w; }
+    for(const [q,w] of pts){ all+=w; dir.copy(q).sub(eye); const l=dir.length(); ray.set(eye,dir.divideScalar(l)); ray.near=.05; ray.far=l-.07; if(!blocked(ray,list)) see+=w; }
     pts.length=n0; k.see=see/all; k.s=k.see-.10*Math.abs(k.y)-.10*(k.e-EL[0]*D); return k; }
   return {
     get yaw(){ return yaw; }, get el(){ return el; }, get see(){ return cand[cur].see; }, cand,

@@ -243,7 +243,8 @@ body:has(.tree) .pan{display:none}
 {
   "imports": {
     "./plaza_brick_beds.js?v=1222": "./plaza_brick_beds.js?v=bed1225",
-    "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=fast1",
+    "./vip_xmas_plaza.js?v=m1224x": "./vip_xmas_plaza.js?v=hide1",
+    "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=hide1",
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
@@ -259,7 +260,7 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=now1225",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=fd5",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=hide1",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=fd5",
     "./vip_expressions.js": "./vip_expressions.js?v=fd5",
     "./vip_emotion.js": "./vip_emotion.js?v=fd5",
@@ -268,8 +269,8 @@ body:has(.tree) .pan{display:none}
     "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=fd5",
     "./people_vip.js?v=pair25": "./people_vip.js?v=fd5",
     "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=fd5",
-    "./vip_common.js?v=run1": "./vip_common.js?v=fd5",
-    "./people.js?v=nykid1": "./people.js?v=ny2027b",
+    "./vip_common.js?v=run1": "./vip_common.js?v=hide1",
+    "./people.js?v=nykid1": "./people.js?v=share1",
     "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=fd5"
   }
 }
@@ -307,6 +308,7 @@ import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airpor
 import { MALL_LV, MALL_TOP } from './s2_mall.js?v=fd5';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=musicSign3';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createPrewarm } from './prewarm.js?v=1226';
 import { guardTouches } from './touch_guard.js?v=1226';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
@@ -324,7 +326,7 @@ import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
-import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=fd5';
+import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=ray1';
 import { initNewYear } from './newyear_event.js?v=fd5';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
@@ -1123,6 +1125,11 @@ document.getElementById('vnM').onclick=()=>findVip('mayor'); document.getElement
 const CLEAN=(q=>q.get('dev')==='1'&&q.get('clean')==='1')(new URLSearchParams(location.search)), cleanMid=new THREE.Vector3();
 if(CLEAN) document.body.classList.add('clean');
 function cleanTick(){ if(follow||!LIFE) return; const v=LIFE.vipStatus().find(x=>x.key==='mayor'); if(v&&v.P.obj.parent&&v.P.obj.visible) followPerson(v.P); }
+/* 12-26 優化：市長、Avery 都不在畫面裡，或小到看不清楚時，裙子、手臂、圍巾這些細節不用每一格重算（動作照樣演） */
+const PREWARM=window.__prewarm=createPrewarm({renderer,scene,camera});
+const hideP=new THREE.Vector3(); let vipPs=null;
+function vipHidden(){ if(follow) return false; if(!vipPs||vipPs.length<2||vipPs.some(P=>!P.obj.parent)) vipPs=LIFE.walkers.filter(w=>w.P.mayor||w.P.avery).map(w=>w.P); if(vipPs.length<2) return false;
+  for(const P of vipPs){ P.obj.getWorldPosition(hideP); hideP.y+=.4; const d=hideP.distanceTo(camera.position); if(d<6) return false; if(d>70) continue; hideP.project(camera); if(hideP.z<1&&Math.abs(hideP.x)<1.25&&Math.abs(hideP.y)<1.25) return false; } return true; }
 const cine=createCine(), actView=createActView();   // 12-24 家長：做動作時鏡頭不要被擋住（act_view.js）
 function followTick(dt){
   cine.pre(camera,controls);   // 12-25 秀東西的時候鏡頭推近（act_view.js）
@@ -1324,9 +1331,11 @@ renderer.setAnimationLoop(ts=>{
 
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
+  if(LIFE) globalThis.__vipHide=!window.__review&&!NY?.run&&vipHidden();
   if(NY?.hold()){}   /* 相片還沒點掉：停在那一刻等小朋友看完 */
   else if(LIFE&&RV?.life) RV.life(LIFE,dt,t,v3,W,H2);
   else if(LIFE) LIFE.update(dt,t,v3,W,H2);
+  if(activeFestival()==='xmas'&&!window.__review) PREWARM.tick(dt);   /* 12-26 優化：傍晚的燈先準備好（prewarm.js） */
   NY?.after(dt,t);   /* 12-24 元旦提示卡片、拍照（newyear_event.js） */
   if(t>=vipNowT){ vipNowT=t+.25; const P=follow&&follow.p;
     for(const r of vipRows){ const now=LIFE?LIFE.vipActivity(r.k):'準備中', go=now.startsWith('走去');   /* 「走去」放在小字那一行，大字只寫要做的事，框才不會忽大忽小 */

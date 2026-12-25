@@ -73,7 +73,7 @@ export function createSkirt(dress){
   function normals(){ N.fill(0); for(let t=0;t<idx.length;t+=3){ const a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3, x=P[c]-P[b],y=P[c+1]-P[b+1],z=P[c+2]-P[b+2],u=P[a]-P[b],v=P[a+1]-P[b+1],w=P[a+2]-P[b+2], nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u; N[a]+=nx;N[a+1]+=ny;N[a+2]+=nz; N[b]+=nx;N[b+1]+=ny;N[b+2]+=nz; N[c]+=nx;N[c+1]+=ny;N[c+2]+=nz; }
     for(let i=0;i<N.length;i+=3){ const l=1/(Math.sqrt(N[i]*N[i]+N[i+1]*N[i+1]+N[i+2]*N[i+2])||1); N[i]*=l; N[i+1]*=l; N[i+2]*=l; } }
   /* sit：0 站、1 坐在地上。body 已經擺好、腿的關節也擺好之後再呼叫。ground＝坐的地方的高度（例如野餐墊） */
-  function drape({body,legs,knees,sit=0,t=0,things=[],ground=0,rods=[]}){
+  function drape({body,legs,knees,sit=0,t=0,things=[],ground=0,rods=[]}){ if(globalThis.__vipHide&&dress.geometry===geo) return;   // 12-26 優化：鏡頭看不到她時不用算布
     bars=rods.map(({a,b,r,w=1})=>{ const d=b.clone().sub(a), L=d.length(); d.normalize(); const f=new THREE.Vector3(0,0,1); f.addScaledVector(d,-f.dot(d)).normalize(); return {a,d,L,f,l:d.clone().cross(f),r,w}; });   // 身體座標
     if(dress.geometry!==geo) dress.geometry=geo; dress.userData.skirtNow={P,top,nc,geo};   // skirtNow：vip_share.js 用
     dress.morphTargetInfluences[0]=0; dress.scale.z=1;
