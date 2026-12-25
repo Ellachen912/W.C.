@@ -13,7 +13,7 @@ import { dialogue } from './vip_emotion.js';
 import { makePlazaEasel } from './vip_paint_plaza.js?v=m1224x';   // 12-18 畫市民廣場
 import { makePlanetEasel } from './vip_paint_planets.js?v=m1224x';   // 12-19 畫八大行星
 import { createSkirt } from './vip_skirt.js?v=m1224x';   // 12-22 裙子自然垂放
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd1';
 import { posePlaza, posePlanets, plazaFaces, planetFaces, PLAZA_SEC, PLANET_SEC } from './vip_paint_act.js?v=m1224x';   // 12-23 畫市民廣場（油畫）、畫八大行星（水彩）
 import { poseWish, wishFaces, wishEnd, WISH_SEC } from './vip_wish.js?v=m1224x';   // 12-23 噴泉許願：噴泉把願望變出來
 import { hopMap, hopSeconds, HOP_HAND, hopArm } from './vip_hop.js?v=m1224x';   // 12-23 道具出現、收走時人跳一下

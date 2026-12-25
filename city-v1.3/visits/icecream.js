@@ -1,4 +1,5 @@
 /* s2_icecream.js：門在 x=.70。兩桌由正面進場；VIP 在同一張桌兩側站著吃。 */
+import { shopVisit } from './shop-acts.js?v=fd1';   // 12-25 美食組
 const entrance = {
   inside:true, stairs:true, door:[.85,1.50],
   in:[[.82,1.12],[.70,.56],[.70,.24],[.70,-.17],[.70,-.33]],
@@ -15,7 +16,7 @@ function table(x,pair){
   };
 }
 
-export default {t:'icecream', lv:{1:{groups:{
+export default {t:'icecream', lv:{1:{groups:{...shopVisit('icecream',1),
   work:{...entrance,who:['廚師'],max:1,sec:[30,60]},
   guests:{...entrance,who:['小孩','小女孩','小黃帽＋書包','大人'],no:['廚師','市長','Avery'],max:1},
   leftTable:table(-1.4,'ice-left'),

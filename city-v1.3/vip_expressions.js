@@ -44,10 +44,16 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
  mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005);
  if(name.startsWith('say'))mouths[name].add(faceFill(0,mouthPitch,pts.map(([x,y])=>[x*.87,-.044+(y+.042)*.77]),'#e97260',.006));
 }
+/* 好冰（12-25 家長選 臉1）：眼睛瞇緊 ＞＜、抿嘴偷笑、臉頰粉紅 */
+{ const g=new THREE.Group(); face.add(g); g.visible=false;
+  for(const s of [-1,1]){ const L=Array.from({length:13},(_,i)=>{ const u=i/12; return mouthPoint(0,mouthPitch,s*.021*(1-2*u)+s*.0205,-.030-.0125*Math.sin(Math.PI*u),.006); }); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),16,.0042,8,false),mInk));
+    const pts=Array.from({length:28},(_,i)=>{ const a=i*Math.PI/14; return [.036*Math.cos(a),.023*Math.sin(a)]; }), c=faceFill(s*.56,-.21,pts,'#f58f96',.0022); c.material.transparent=true; c.material.opacity=.62; c.material.depthWrite=false; g.add(c); }
+  mouths['好冰']=g; }
 return {mouths,smileEyes,calmEyes,squeezeEyes};
 }
+export const SQUEEZE=new Set(['用力閉眼','好冰']);
 
-const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼'};
+const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼',cold:'好冰'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);

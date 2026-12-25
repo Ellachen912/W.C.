@@ -3,7 +3,7 @@
    兔子是自己設計的：白色長耳朵、薰衣草色蝴蝶結、格子補丁。 */
 import * as THREE from 'three';
 import { createSkirt } from './vip_skirt.js?v=m1224x';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd1';
 import { placeBody, sitLegs, sitDrop, keep } from './vip_pose.js?v=x1';
 const {sin,cos,PI,abs,max,min}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), SC=.448;
 export const BUNNY_SECONDS=40;

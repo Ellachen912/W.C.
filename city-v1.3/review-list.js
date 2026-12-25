@@ -2,6 +2,8 @@
    go＝visits/*.js 的組名；t＝哪一棟；lv＝哪幾級有；fest＝哪些節慶；view＝一開始的鏡頭 [離多遠, 左右轉幾度, 高度角] */
 export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
+  {k:'foodIce',label:'美食・冰淇淋店',go:'vipFood',t:'icecream',lv:[1],fest:['none','xmas'],tag:'美食'},
+  {k:'foodDonut',label:'美食・甜甜圈店',go:'vipFood',t:'donut',lv:[1],fest:['none','xmas'],tag:'美食'},
   {k:'shopBook',label:'購物・書店',go:'vipShop',t:'bookstore',lv:[1],fest:['none','xmas'],tag:'購物'},
   {k:'shopStat',label:'購物・文具店',go:'vipShop',t:'stationery',lv:[1],fest:['none','xmas'],tag:'購物'},
   {k:'shopLib',label:'購物・圖書館',go:'vipShop',t:'library',lv:[1,2],fest:['none','xmas'],tag:'購物'},

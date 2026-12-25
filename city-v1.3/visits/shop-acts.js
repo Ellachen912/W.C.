@@ -1,6 +1,6 @@
 /* 12-25 購物組放在哪裡（動作在 vip_shop.js）。五棟的組名都叫 vipShop，還沒排進平常的行程（OPEN 沒有這幾棟），由「去這裡玩」叫。
    at＝兩人秀戰利品的地方（中間那一點）；from＝一開始站的地方（門口旁邊）和走進去的路；way＝出來走到秀的地方的路，倒過來寫（最後一點在門裡面、看不到了；市場＝攤位前面）；face＝市場看攤位的方向；go＝從人行道走進來經過的點。都是建築自己的座標，實際量過（12-25）。 */
-import { xmasAct } from './xmas-acts.js?v=sh7';
+import { xmasAct } from './xmas-acts.js?v=fd1';
 const PI=Math.PI, same=w=>({m:w,a:w});
 const SPOT={
   bookstore:{act:'xShopBook',1:{door:[0,3.2],go:[[0,2.85]],at:[0,2.25],from:{m:[[-.22,1.86],[0,1.52],[0,1.0]],a:[[.28,1.92],[.02,1.60],[0,1.0]]},way:same([[0,1.62],[0,1.30],[0,1.0]])}},
@@ -11,7 +11,10 @@ const SPOT={
     1:{door:[-.10,3.2],go:[[-.1,2.4]],at:[-.25,1.42],from:{m:[[-.80,1.30],[-.95,1.0]],a:[[-.26,1.36],[-.45,1.0]]},way:{m:[[-.95,1.0]],a:[[-.26,1.27],[-.45,1.0]]}},
     2:{door:[0,3.2],go:[[0,2.5]],at:[-.35,1.86],from:{m:[[-1.12,1.74],[-1.45,1.50]],a:[[-.60,1.74],[-.92,1.50]]},way:{m:[[-1.45,1.50]],a:[[-.92,1.50]]},face:{m:PI,a:-2.35}},
     3:{enter:true,fade:.16,deep:.10,door:[-.55,3.38],go:[[0,2.8]],at:[.05,1.95],from:{m:[[-.24,1.24],[0,.88],[0,.27]],a:[[.28,1.32],[.03,.95],[0,.27]]},way:same([[0,1.35],[0,.70],[0,.27]])}},
+  /* 美食組（動作在 vip_food.js，組名 vipFood）：避開門前的小圓桌、椅子、推車 */
+  icecream:{act:'xFoodIce',1:{fade:.16,deep:.05,door:[.85,1.50],go:[],at:[.93,1.40],from:{m:[[.70,.62],[.70,.32],[.70,-.05]],a:[[1.08,.80],[.80,.46],[.70,-.05]]},way:same([[.80,.86],[.70,.36],[.70,-.05]])}},
+  donut:{act:'xFoodDonut',1:{fade:.16,deep:.05,door:[1.10,1.50],go:[],at:[1.17,1.40],from:{m:[[1.00,.62],[.80,.28],[.75,-.05]],a:[[1.36,.78],[.96,.42],[.75,-.05]]},way:same([[1.08,.92],[.94,.44],[.76,.14],[.75,-.05]])}},
   mall:{act:'xShopMall',1:{door:[-.2,3.5],go:[[-.2,3.05]],at:[0,2.72],fade:.16,deep:.05,from:{m:[[-.62,2.30],[-.768,2.04],[-.768,1.74]],a:[[-.10,2.30],[-.55,2.06],[-.75,1.94],[-.768,1.74]]},way:same([[-.45,2.26],[-.768,2.04],[-.768,1.74]])}},
 };
 export function shopVisit(type,lv){ const T=SPOT[type], p=T[lv]||T[1], [cx,cz]=p.at, L=w=>w.map(([x,z])=>[+(x-cx).toFixed(3),+(z-cz).toFixed(3)]);
-  return {vipShop:xmasAct(T.act,[cx,cz,0],{door:p.door,go:p.go,info:{type,lv,way:{m:L(p.way.m),a:L(p.way.a)},from:{m:L(p.from.m),a:L(p.from.a)},face:p.face,enter:p.enter,deep:p.deep,fade:p.fade},extra:{pool:'special'}})}; }
+  return {[T.act.startsWith('xFood')?'vipFood':'vipShop']:xmasAct(T.act,[cx,cz,0],{door:p.door,go:p.go,info:{type,lv,way:{m:L(p.way.m),a:L(p.way.a)},from:{m:L(p.from.m),a:L(p.from.a)},face:p.face,enter:p.enter,deep:p.deep,fade:p.fade},extra:{pool:'special'}})}; }

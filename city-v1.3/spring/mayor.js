@@ -1,7 +1,7 @@
 import {makeYardDog} from '../yard_dog.js?v=m1224x';
 import {DOG_BOWL, yardDogObstacles} from '../dog-yield.js?v=dogWalk1220c';
-import { scopeStep } from '../vip_scope.js?v=sh7';
-import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=sh7';
+import { scopeStep } from '../vip_scope.js?v=fd1';
+import { recessedEntryWall, visitorArchDoor, approachVisitDoor, updateVisitDoors, visitDoorFor } from '../visit-doors.js?v=fd1';
 import { mergeDecorations } from '../exact-batches.js';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'

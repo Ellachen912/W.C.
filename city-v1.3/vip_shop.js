@@ -5,8 +5,8 @@
    引擎在 vip_xmas_acts.js（舞台 +z 朝玩家）；道具在 vip_shop_props.js；站位、路線在 visits/shop-acts.js（寫在 stageInfo）。
    座標：手 [x,y,z] 是自己身體的比例；k＝m 市長（畫面左）、a Avery（畫面右）；o＝外側（市長 -1、Avery +1）。 */
 import * as THREE from 'three';
-import { makeBag, makeItem } from './vip_shop_props.js?v=sh7';
-import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=sh7';
+import { makeBag, makeItem } from './vip_shop_props.js?v=fd1';
+import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd1';
 const {sin,cos,PI,min,max,hypot,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1};
@@ -100,7 +100,7 @@ function aside(out,k){ const J=out.jupiter, at=(a,u)=>{ const p=J.at(a,u), q=[.2
 
 /* 鏡頭（家長給的動物森友會影片）：戰利品舉出來時很快推近那個人（.6 秒），停 2.5 秒，退回來看另一個人驚嘆；一起舉袋子時推近兩個人 */
 function closeCam(t,H,P,T){ const c=globalThis.__actClose??={k:0,at:V(0,0,0)}, za=IN(...T.ZA,t), zm=IN(...T.ZM,t), zb=IN(...T.ZB,t), k=max(za,zm,zb); c.cine=1; c.front=1; c.k=k; if(k<=0) return; const w=k===zb?'b':k===za?'a':'m', S=H.S, q=w==='b'?null:H.pos(w,t), at=w==='b'?V(0,.31,0):V(q.x+OUT[w]*.025,(w==='a'?.235:.295),q.z);
-  c.at.copy(S.localToWorld(at)); const f=S.localToWorld(V(0,0,1)).sub(S.localToWorld(V(0,0,0))); c.yaw=Math.atan2(f.x,f.z); c.el=(w==='b'?12:9)*PI/180; c.w=w==='b'?1.06:w==='a'?.45:.55; c.h=w==='b'?.90:w==='a'?.62:.76; }
+  c.at.copy(S.localToWorld(at)); const f=S.localToWorld(V(0,0,1)).sub(S.localToWorld(V(0,0,0))); c.yaw=Math.atan2(f.x,f.z); c.el=(w==='b'?12:9)*PI/180; c.w=w==='b'?T.W||1.06:w==='a'?.45:.55; c.h=w==='b'?T.H||.90:w==='a'?.62:.76; }
 
 /* 腳踩的高度：照兩個人實際會走過的每一點往下量（一開始量一次），上台階前就先抬腳，不會陷進去 */
 function heights(S,H,W,span,deep){ const list=[], ray=new THREE.Raycaster(), T={}, dt=.1; H.lot.updateMatrixWorld(true); S.updateMatrixWorld(true);
@@ -136,3 +136,5 @@ function bagAndItems(k,t,H,P,def){ const D=def.T, A=PP()[k], p=P[k], s=SC[k], o=
   p.itemP=ps[0].clone().lerp(ps.at(-1),.5); }
 
 export const SHOPS={xShopBook:shopAct('book'),xShopStat:shopAct('stat'),xShopLib:shopAct('lib'),xShopMarket:shopAct('market'),xShopMall:shopAct('mall')};
+/* 走路、鏡頭、淡入淡出、量腳的高度：美食組（vip_food.js）共用 */
+export const SHOPKIT={E,IN,SC,OUT,GAP,HH,PP,secs,dir,near,IN_SPD,OUT_SPD,heights,fade,aside,closeCam};
