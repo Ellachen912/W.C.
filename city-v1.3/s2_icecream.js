@@ -6,6 +6,7 @@
          粉白條紋圓弧波浪邊遮雨棚；壁燈、窗台花箱；門口兩組小圓桌、一台冰淇淋推車（陽傘）、立牌；淺色石板地。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
 import { shopSign } from './logos.js';
+import { shopEntrance } from './visit-doors.js?v=fd5';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, anims } from './lib.js';
@@ -155,10 +156,8 @@ function showcase(x,y,z,w,h){ const g=grp(x,y,z);   // 往外凸出的展示窗�
   // 窗台花箱
   rbox(w,.12,.14,MINT2,0,-.14,D+.08,.01,g); for(let i=0;i<7;i++) sphere(.055,mat(i%2?'#7cae6a':'#8dbb78',{flatShading:true}),-w/2+.12+i*(w-.24)/6,-.02,D+.09,{},g);
   for(let i=0;i<6;i++) sphere(.025,['#f4c6cf','#ffffff','#f1e3b8'][i%3],-w/2+.2+i*(w-.4)/5,.03,D+.13,{},g); }
-function door(x,y,z){ const g=grp(x,y,z); rbox(.52,.9,.06,MINT2,0,0,0,.01,g); rbox(.42,.84,.04,MINT,0,.02,.02,.008,g);
-  rbox(.32,.36,.02,mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.3}),0,.42,.045,.003,g); rbox(.3,.2,.02,MINT2,0,.12,.045,.004,g);
-  sphere(.025,'#c9a35a',.15,.42,.06,{},g); rbox(.6,.05,.14,TRIM,0,.93,.03,.01,g); rbox(.62,.03,.2,'#cfc6b6',0,-.02,.08,.004,g);
-  const sign=rbox(.2,.06,.01,'#ffffff',0,.68,.055,.002,g); }   // 門上掛「營業中」小牌
+function door(x,y,z){ const g=grp(x,y,z); rbox(.52,.9,.06,MINT2,0,0,0,.01,g); /* 12-25 家長：進店時門要打開（visit-doors.js） */
+  shopEntrance(g,rbox,{x:0,y:.02,z:.031,width:.42,height:.84,kind:'ice',style:'single',leaf:q=>{ rbox(.42,.84,.03,MINT,0,0,.014,.008,q); rbox(.32,.36,.014,mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.3}),0,.40,.028,.003,q); rbox(.3,.2,.014,MINT2,0,.10,.028,.004,q); sphere(.025,'#c9a35a',.15,.40,.044,{},q); rbox(.2,.06,.008,'#ffffff',0,.66,.034,.002,q); }}); rbox(.6,.05,.14,TRIM,0,.93,.03,.01,g); rbox(.62,.03,.2,'#cfc6b6',0,-.02,.08,.004,g); }   // 門上掛「營業中」小牌
 function wallLamp(x,y,z){ rbox(.03,.12,.03,DARK,x,y,z,.004); const l=sphere(.05,mat('#fff3d0',{emissive:new THREE.Color('#ffd98a'),emissiveIntensity:.6}),x,y-.02,z+.06); cyl(.06,.03,.04,DARK,x,y+.03,z+.06,10); }
 function bistro(x,z){ cyl(.16,.16,.02,'#f7f4ee',x,.5,z,16); cyl(.02,.02,.41,'#d9d5cc',x,.09,z,6); cyl(.1,.1,.015,'#d9d5cc',x,.09,z,10);
   for(const s of [-1,1]){ const cx=x+s*.29; cyl(.09,.09,.02,MINT,cx,.33,z,12); for(const k of [-1,1]) cyl(.01,.01,.24,'#d9d5cc',cx+k*.05,.09,z,4); rbox(.16,.18,.02,MINT,cx+s*.12,.36,z,.004).rotation.y=Math.PI/2; }   // 12-06 家長：坐下會穿過椅背 → 椅背往外挪

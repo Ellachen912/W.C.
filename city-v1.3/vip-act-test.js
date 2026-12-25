@@ -10,10 +10,10 @@ import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 import { forceFestival as forceFestival2 } from './festival.js?v=1ef';
 forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種網址都有人用，兩個都要設；不然聖誕期間長椅會變成聖誕樹）
-import { BUILDINGS } from './buildings.js';
+import { BUILDINGS } from './buildings.js?v=fd5';
 import { MAYOR } from './mayor.js';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
-import { splashStart } from './vip_splash.js?v=s1';
+import { splashStart } from './vip_splash.js?v=fd5';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, realSeconds, DRIBBLE_SECONDS, BLOCKS_SECONDS, SOLO_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';   // 長椅坐法（和 visit.js 同一份）

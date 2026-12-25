@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { VSCALE, wrapUp, pickA, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController, makeProudPose, makeStartleFace } from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose, makeStartleFace , SQUEEZE} from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
@@ -130,7 +130,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   }
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyes,...normalLashes];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=e==='用力閉眼'; const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'&&e!=='用力閉眼'; for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'&&e!=='用力閉眼'; for(const m of eyes) m.visible=!happy&&e!=='閉眼'&&e!=='用力閉眼'; };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'&&!SQUEEZE.has(e); for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'&&!SQUEEZE.has(e); for(const m of eyes) m.visible=!happy&&e!=='閉眼'&&!SQUEEZE.has(e); };
   const expressions=expressionController(setExpr);
   const proudPose=makeProudPose(face,eyes,normalBrows,normalLashes); let proudWeight=0;
   const pupilRest=eyes.map(e=>e.children.map(m=>m.position.y));
@@ -158,7 +158,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
     for(const [i,e] of eyes.entries()){e.scale.y=closed?.004:.034;e.children.forEach((m,j)=>m.position.y=pupilRest[i][j]-.10*proudWeight);}
-    proudPose(proudWeight,closed||expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||expr==='用力閉眼'); };
+    proudPose(proudWeight,closed||expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||SQUEEZE.has(expr)); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:true,expressions,face,headwear,radius:HR,dress});
   return OUT; }

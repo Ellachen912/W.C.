@@ -4,6 +4,7 @@
          藍白條紋波浪遮雨棚、「甜甜圈」招牌、壁燈；門口甜甜圈造型小圓凳＋小桌、菜單立牌、盆栽。
    座標同冰淇淋店的半格：建地中心為原點、正門朝 +z。 */
 import { shopSign } from './logos.js';
+import { shopEntrance } from './visit-doors.js?v=fd5';
 import * as THREE from 'three';
 import * as L from './lib.js';
 const { add, rbox, cyl, sphere, mat, tree } = L;
@@ -65,10 +66,12 @@ function showcase(x,y,z,w,h){ const g=grp(x,y,z), D=.3;   // 往外凸出的櫥�
   for(let i=0;i<5;i++) sphere(.022,['#f4a9bf','#ffffff','#f6d57a'][i%3],-w/2+.2+i*(w-.4)/4,.02,D+.12,{},g); }
 
 function door(x,y,z){ const g=grp(x,y,z);
-  rbox(.54,.92,.06,CHOC2,0,0,0,.01,g); rbox(.44,.86,.04,CHOC,0,.02,.02,.008,g);
-  const ring=add(new THREE.Mesh(new THREE.TorusGeometry(.12,.025,8,20),mat(TRIM)),g); ring.position.set(0,.6,.05);
-  const gl=add(new THREE.Mesh(new THREE.CircleGeometry(.115,20),mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.3})),g); gl.position.set(0,.6,.043);
-  sphere(.025,'#d9b064',.15,.4,.06,{metalness:.4,roughness:.35},g);
+  rbox(.54,.92,.06,CHOC2,0,0,0,.01,g);
+  /* 12-25 家長：進店時門要打開（visit-doors.js） */
+  shopEntrance(g,rbox,{x:0,y:.02,z:.031,width:.44,height:.86,kind:'donut',style:'single',leaf:q=>{ rbox(.44,.86,.03,CHOC,0,0,.014,.008,q);
+    const ring=add(new THREE.Mesh(new THREE.TorusGeometry(.12,.025,8,20),mat(TRIM)),q); ring.position.set(0,.58,.034);
+    const gl=add(new THREE.Mesh(new THREE.CircleGeometry(.115,20),mat('#fff3e6',{emissive:new THREE.Color('#ffe2c4'),emissiveIntensity:.3})),q); gl.position.set(0,.58,.031);
+    sphere(.025,'#d9b064',.15,.38,.044,{metalness:.4,roughness:.35},q); }});
   rbox(.62,.05,.14,TRIM,0,.94,.03,.01,g); rbox(.64,.03,.2,'#cfc6b6',0,-.02,.08,.004,g); }
 
 /* 藍白條紋波浪邊遮雨棚 */
@@ -88,7 +91,7 @@ function donutStool(x,z,glaze){ cyl(.025,.03,.2,'#d9d5cc',x,.09,z,6);
   const d=add(new THREE.Mesh(new THREE.TorusGeometry(.1,.055,8,18),mat(DOUGH,{roughness:.7}))); d.rotation.x=Math.PI/2; d.position.set(x,.32,z);
   const gl=add(new THREE.Mesh(new THREE.TorusGeometry(.1,.058,6,18),mat(glaze,{roughness:.45}))); gl.rotation.x=Math.PI/2; gl.position.set(x,.345,z); gl.scale.set(1,1,.5); }
 function table(x,z){ cyl(.17,.17,.025,TRIM,x,.5,z,16); cyl(.02,.02,.41,'#d9d5cc',x,.09,z,6); cyl(.1,.1,.015,'#d9d5cc',x,.09,z,10);
-  cyl(.09,.09,.012,'#ffffff',x,.525,z,14); miniDonut(x-.03,.56,z,.035,GLAZE[1]); miniDonut(x+.04,.56,z+.02,.035,GLAZE[4]);
+  cyl(.09,.09,.012,'#ffffff',x,.525,z,14); miniDonut(x-.03,.56,z,.035,GLAZE[3]); miniDonut(x+.04,.56,z+.02,.035,GLAZE[4]);
   donutStool(x-.3,z,GLAZE[0]); donutStool(x+.3,z,GLAZE[3]); }
 function aBoard(x,z,ry){ const g=grp(x,.09,z,ry), tex=L.canvasTex((c,S)=>{ c.fillStyle='#2f3a40'; c.fillRect(0,0,S,S); c.textAlign='center';
     c.fillStyle='#fbe9d4'; c.font='bold 46px sans-serif'; c.fillText('今日口味',S/2,62); c.font='bold 36px sans-serif';

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
-import { where, trikeT, YAW_END } from './vip_trike.js?v=s1';
+import { where, trikeT, YAW_END } from './vip_trike.js?v=fd5';
 const {sin,cos,PI,abs,max}=Math, V=(...p)=>new THREE.Vector3(...p), lerp=THREE.MathUtils.lerp, clamp=THREE.MathUtils.clamp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 const SC=.56, X0=.30, R=.118, BZ=-.175, FZ=.215, BB=V(0,.094,.022), CR=.036, PX=.056, HIPY=.300, SEAT=HIPY-.052;
 export function makeBike(){

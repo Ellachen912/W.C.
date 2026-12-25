@@ -1,6 +1,6 @@
 import {makeYardDog} from './yard_dog.js?v=m1224x';
 import {DOG_BOWL, yardDogObstacles} from './dog-yield.js?v=dogWalk1220c';
-import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=foyer1';
+import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=fd5';
 import { deerSites } from './xmas-layout.js?v=back1218';
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'

@@ -4,7 +4,7 @@
    座標：Avery 自己的比例，原點是兩腳中間、+z 是面向的方向。手腳固定長度，只轉關節；手要真的碰到積木兩側。 */
 import {createSkirt} from './vip_skirt.js?v=m1224x';
 import { hopSeconds } from './vip_hop.js?v=m1224x';
-import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=m1224x';
+import { faceAt, playFx, fxTables } from './vip_act_fx.js?v=fd5';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const {sin,cos,PI,max,min,abs,sqrt,exp}=Math, V=(...p)=>new THREE.Vector3(...p);

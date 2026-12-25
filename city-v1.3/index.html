@@ -247,30 +247,30 @@ body:has(.tree) .pan{display:none}
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=now1225",
-    "./visit.js?v=roadYield1220": "./visit.js?v=ix1",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=ix1",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=sp1",
-    "./vip_pair.js?v=pair25": "./vip_pair.js?v=fuse1",
+    "./life.js?v=chat1220": "./life.js?v=fd5",
+    "./visit.js?v=roadYield1220": "./visit.js?v=fd5",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=fd5",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=fd5",
+    "./vip_pair.js?v=pair25": "./vip_pair.js?v=fd5",
     "./christmas_lights.js?v=19": "./christmas_lights.js?v=20",
     "./poinsettia.js?v=1222": "./poinsettia.js?v=inst1",
     "./festival_mayor_extras.js?v=n1211": "./festival_mayor_extras.js?v=perf1",
     "./festival_mayor_xmas.js?v=roof4": "./festival_mayor_xmas.js?v=perf1",
-    "./vip_v6.js?v=v6d": "./vip_v6.js?v=ix1",
-    "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=ix1",
+    "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
+    "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=now1225",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=m1224x",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=m1224x",
-    "./vip_expressions.js": "./vip_expressions.js?v=dogUp1223",
-    "./vip_emotion.js": "./vip_emotion.js?v=m1224x",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=fd5",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=fd5",
+    "./vip_expressions.js": "./vip_expressions.js?v=fd5",
+    "./vip_emotion.js": "./vip_emotion.js?v=fd5",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=m1224x",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=m1224x",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=m1224x",
-    "./vip_common.js?v=run1": "./vip_common.js?v=m1224x",
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=fd5",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=fd5",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=fd5",
+    "./vip_common.js?v=run1": "./vip_common.js?v=fd5",
     "./people.js?v=nykid1": "./people.js?v=ny2027b",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=m1224x"
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=fd5"
   }
 }
 </script>
@@ -304,12 +304,12 @@ body:has(.tree) .pan{display:none}
 import * as THREE from 'three';
 import './light_cull.js?v=1';   /* 12-24 優化：投射燈照不到的地方不算 */
 import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airport.js?v=campull1';
-import { MALL_LV, MALL_TOP } from './s2_mall.js?v=1';
+import { MALL_LV, MALL_TOP } from './s2_mall.js?v=fd5';
 import { MUSIC_LV, MUSIC_TOP, unlockMusic, updateMusic, toggleMusic, muteHiddenMusic } from './s2_music.js?v=musicSign3';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=dogLie1223';
+import { BUILDINGS } from './buildings.js?v=fd5';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=short1223';
@@ -318,13 +318,13 @@ import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=1222g';
 import { TRASH_LV, trashBlink } from './s1_trash.js?v=clip1';
-import { HOME_LV } from './s1_home.js?v=lamp1';
+import { HOME_LV } from './s1_home.js?v=fd5';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=matte2';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
-import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=m1224x';
-import { initNewYear } from './newyear_event.js?v=perf1';
+import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=fd5';
+import { initNewYear } from './newyear_event.js?v=fd5';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -348,8 +348,8 @@ import { ICE_LV, BURGER_LV, JP_LV, FOOD2_TOP } from './s2_food.js';
 import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=shop1214';
 import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js?v=shop1214';
 import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=twofloors1';
-import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=n1210';
-import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=shop1214';
+import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=fd5';
+import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=fd5';
 import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=shop1214';
 import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=win3';
 import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=shoprear1';
@@ -365,8 +365,8 @@ import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=erentry2'
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1ef';
 import { ART_LV, ART_TOP } from './s2_art.js?v=jets3';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=1222i';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=1222a';
-import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=1222b';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=fd5';
+import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=fd5';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
 THREE.DefaultLoadingManager.setURLModifier(u=>u.replace('/Textures/','/textures/'));
@@ -647,7 +647,8 @@ function buildLot(id,sig,draw,cx,cz){ const lens=LISTS().map(a=>a.length), pl=pe
   const known=[...own[0][1].map(x=>x.m),...own[2][1].map(x=>x.g),...own[3][1].map(x=>x.d),...own[4][1],...own[5][1].map(x=>x.m),...own[6][1],...own[7][1],...own[11][1]];
   const o=lots[id]={sig,g,own,mine,known,c:new THREE.Sphere(new THREE.Vector3(cx,1.5,cz),id==='__rail'?1e4:7)}; shadowDirty=true;
   /* 下載的模型要等載好才合併（不然模型零件一個都沒合到）；載好前先照原樣畫 */
-  if(ps.length){ o.wait=1; Promise.all(ps).then(()=>{ if(lots[id]!==o) return; o.wait=0; bakeQ.push(id); shadowDirty=true; if(bakeQ.length<=3) bakeSome(1e9); }); } else bakeQ.push(id);
+  if(ps.length){ const gd=g.userData, done=()=>{ gd.modelsLoading=false; }; gd.modelsLoading=true; Promise.all(ps).then(done,done);   /* 12-25：模型還沒下載完，地面高度不對，先不要開始動作（visit.js） */
+    o.wait=1; Promise.all(ps).then(()=>{ if(lots[id]!==o) return; o.wait=0; bakeQ.push(id); shadowDirty=true; if(bakeQ.length<=3) bakeSome(1e9); }); } else bakeQ.push(id);
   return g; }
 /* 合併零件放到之後慢慢做（每一格畫面做一點），一打開遊戲不會因此多等；只蓋一兩棟時馬上做完 */
 const bakeQ=[];
@@ -696,7 +697,7 @@ function springPhase(){return springNow()&&springLantern()}
 function ensureSpring(){
  if(!springNow()||springPending||seasonalKit)return
  springPending=true
- Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'visitWeather1':n==='mayor'?'dogLie1223':'mailCity1')))).then(([p,h,m,v])=>{
+ Promise.all(['plaza','hall','mayor','visit'].map(n=>import('./spring/'+n+'.js?v='+(n==='visit'?'13':n==='plaza'?'fd5':n==='mayor'?'dogLie1223':'mailCity1')))).then(([p,h,m,v])=>{
  seasonalKit={plaza:p.default,hall:h.default,mayor:m.default,visit:v.visit}
  if(springNow())renderCity()
  }).catch(e=>console.error('新春場景載入失敗',e))
@@ -764,7 +765,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=m1224x').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=fd5').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -1105,7 +1106,7 @@ function followPerson(p){ fly=null; selPid=null; setHi([]);
   leaveB.hidden=false; vipNowT=0;
 }
 const leaveB=document.getElementById('leaveB'); leaveB.innerHTML=UI.zt('離開');
-function stopFollow(){ if(follow){ controls.enabled=true; follow=null; followDrag=null; controls.minDistance=1.2; controls.maxPolarAngle=1.25; leaveB.hidden=true; vipNowT=0; } }
+function stopFollow(){ if(follow){ cine.clear(); controls.enabled=true; follow=null; followDrag=null; controls.minDistance=1.2; controls.maxPolarAngle=1.25; leaveB.hidden=true; vipNowT=0; } }
 /* 按「離開」：鏡頭留在原地，太低或太近的時候慢慢抬高、退後一點（不然一動手指畫面會跳一下） */
 leaveB.onclick=()=>{ if(!follow) return; stopFollow();
   const t1=controls.target.clone(); t1.x=Math.max(-44,Math.min(44,t1.x)); t1.z=Math.max(-32,Math.min(36,t1.z)); t1.y=Math.max(0,Math.min(2.5,t1.y));
@@ -1121,8 +1122,9 @@ document.getElementById('vnM').onclick=()=>findVip('mayor'); document.getElement
 const CLEAN=(q=>q.get('dev')==='1'&&q.get('clean')==='1')(new URLSearchParams(location.search)), cleanMid=new THREE.Vector3();
 if(CLEAN) document.body.classList.add('clean');
 function cleanTick(){ if(follow||!LIFE) return; const v=LIFE.vipStatus().find(x=>x.key==='mayor'); if(v&&v.P.obj.parent&&v.P.obj.visible) followPerson(v.P); }
-const actView=createActView();   // 12-24 家長：做動作時鏡頭不要被擋住（act_view.js）
+const cine=createCine(), actView=createActView();   // 12-24 家長：做動作時鏡頭不要被擋住（act_view.js）
 function followTick(dt){
+  cine.pre(camera,controls);   // 12-25 秀東西的時候鏡頭推近（act_view.js）
   if(CLEAN) cleanTick();
   if(!follow) return false;
   const o=follow.p.obj; if(!o.parent){ stopFollow(); return false; }
@@ -1164,6 +1166,7 @@ function followTick(dt){
   followWant.copy(followTarget).add(followOffset);
   const k=CLEAN&&(follow.n=(follow.n||0)+1)<4?1:1-Math.exp(-dt*6);   // 測試畫面一開始直接到位，不用等鏡頭飛過去
   controls.target.lerp(followTarget,k); camera.position.lerp(followWant,k);
+  cine.post(camera,controls,dt,!!acting&&!followDrag);
   return true;
 }
 // 移動範圍限制：不會把城市拖出畫面

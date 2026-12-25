@@ -2,12 +2,13 @@
    量法：頂視格線 + 模型 JUPITER / JUPITER HOTEL 招牌。
    左邊「JUPITER」百貨大門在 x≈-.75，雨棚前緣 z≈2.0；右邊「JUPITER HOTEL」大門在 x≈1.75，棕色雨棚前緣 z≈2.1。
    廣場：左右各一個花圃（x -2.3~-.95 與 x .85~1.85，z 2.3~3.1），中間有幾根短柱（x -.56 z 2.8、x 1.0 z 2.65），路線繞開。 */
+import { shopVisit } from './shop-acts.js?v=fd5';   // 12-25 購物組
 const SHOP_DOOR=[-.2,3.5], HOTEL_DOOR=[2.2,3.5];
 const shopIn=[[-.2,3.0],[-.2,2.4],[-.5,2.05],[-.75,1.75],[-.75,1.5]];
 const hotelIn=[[2.2,3.0],[2.2,2.4],[1.95,2.0],[1.75,1.75],[1.75,1.5]];
 const rev=a=>a.slice(0,-1).reverse();
 export default {t:'mall',lv:{
-  1:{groups:{
+  1:{groups:{...shopVisit('mall',1),
     /* 百貨公司：大人、拿背包的、放學的小朋友（跟大人一樣走進去逛） */
     shoppers:{who:['大人','菜籃','背包','小黃帽＋書包','老師'],no:['市長','Avery','警察','郵差'],max:3,sec:[10,24],inside:true,
       door:SHOP_DOOR,in:shopIn,out:rev(shopIn)},

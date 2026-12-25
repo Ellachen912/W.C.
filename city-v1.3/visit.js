@@ -15,9 +15,9 @@ import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, tur
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
-import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=foyer1';
+import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=m1224x';
+import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=fd5';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
@@ -46,7 +46,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'fd5':t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -107,11 +107,13 @@ export function createVisits(o){
   const active=()=>walkers.filter(w=>w.vis);
   const countB=pid=>active().filter(w=>w.vis.pid===pid).length;
   const countG=(pid,gn)=>active().filter(w=>w.vis.pid===pid&&w.vis.gname===gn).length;
+  /* 同一張桌子不會兩組人一起坐：G.clears＝這一組在的時候，哪幾組不能用（反過來也是） */
+  const clash=(pid,gn,G)=>active().some(w=>w.vis.pid===pid&&((G.clears||[]).includes(w.vis.gname)||(w.vis.G?.clears||[]).includes(gn)));
   const stayTaken=(pid,gn,i)=>active().some(w=>w.vis.pid===pid&&w.vis.gname===gn&&w.vis.si===i);
   const capB=pid=>String(pid).length>7?2:3;
 
   /* ---------- 排一趟 ---------- */
-  function build(w,pid,gname,G,alreadyInside=false){ const g=lotGroup(pid); if(!g||g.userData.visitLoading) return null; g.updateMatrixWorld(true);
+  function build(w,pid,gname,G,alreadyInside=false){ const g=lotGroup(pid); if(!g||g.userData.visitLoading||G.stage&&g.userData.modelsLoading) return null; g.updateMatrixWorld(true);   // 12-25 家長：腳陷下去 → 模型載好才量地、才開始
     let si=-1, st=null;
     if(!G.inside&&G.stay&&G.stay.length){ const free=G.stay.map((s,i)=>i).filter(i=>!stayTaken(pid,gname,i)); if(!free.length) return null; si=(G.byRole||G.gardenAction==='lantern')?(w.P.avery?1:0):pickA(free.filter(i=>!G.stay[i].act||can(w,G.stay[i].act)).length?free.filter(i=>!G.stay[i].act||can(w,G.stay[i].act)):free);   /* 12-17：市長、Avery 各站自己的位置（第 0 個市長、第 1 個 Avery），不會站到對方的動作位置 */ if(!free.includes(si))return null; st=G.stay[si]; }
     let act=st?st.act||'stand':null, at=st?st.at:null;
@@ -143,7 +145,7 @@ export function createVisits(o){
   function start(w,pid,force){ w._why='?'; const B=curB(), r=B[pid]; if(!r) return false; const file=FILES[r.t]; if(!file) return false;
     const L=lvOf(file,artLv(r.t,r.lv)); if(!L) return false; const rain=o.rain();
     if(!force){ if(active().length>=6||countB(pid)>=capB(pid)) return false; if(night()>.5&&!NIGHT_OK.includes(r.t)) return false; }
-    const gs=Object.entries(L.groups).filter(([gn,G])=>fits(G,w,rain)&&countG(pid,gn)<(G.max||2));
+    const gs=Object.entries(L.groups).filter(([gn,G])=>fits(G,w,rain)&&countG(pid,gn)<(G.max||2)&&!clash(pid,gn,G));
     /* 上班的人走「上班」那一組；其他人不走上班那一組 */
     const r0=role(w), mine=gs.filter(([gn,G])=>Array.isArray(G.who)&&r0&&G.who.includes(r0)), others=gs.filter(([gn,G])=>!(Array.isArray(G.who)&&r0&&G.who.includes(r0)));
     const own=w.key&&w.key.split(':')[0]===pid, list=own&&mine.length?mine:others.length?others:mine;
@@ -352,7 +354,7 @@ export function createVisits(o){
   /* hall:mayorGreeting＝市長叉腰看城市＋握手：家長 12-17 19:57 取消，不再恢復 */
   const VIP_OFF=new Set(['temple:vipPrayer','zoo:gate','boba:guests','icecream:vip','hotpot:vip','donut:vip','park:vipBirds','plaza:vip','hall:vipPlaza','hall:mayorGreeting']);
   const pairGroups=(pid,m,a,rain,any=false)=>{ const B=curB(), file=FILES[B[pid].t]; if(!any&&!BLOCK_OF[B[pid].t]) return [];   /* 12-17 22:37 家長：市長、Avery 只去這幾個區塊（vip_plan.js 的 BLOCKS） */ const L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!L) return [];
-    return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor'&&B[pid].t!=='hall')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0); };
+    return Object.entries(L.groups).filter(([gn,G])=>!VIP_OFF.has(B[pid].t+':'+gn)&&!(G.inside&&B[pid].t!=='mayor'&&B[pid].t!=='hall')&&Array.isArray(G.who)&&G.who.includes('市長')&&G.who.includes('Avery')&&(G.max||2)>=2&&fits(G,m,rain)&&fits(G,a,rain)&&countG(pid,gn)===0&&!clash(pid,gn,G)); };
   /* ---------- 12-17 家長：區域連續互動 ----------
      附近（同一棟＋隔壁一圈）優先、附近的特殊優先、附近只剩一般就做一般（vip_plan.js 的 chooseNear）。
      同一棟最多連做 3 個、同一區（data.js 的 zone）最多 4 個或約 90 秒，之後換地方；最近 3 個做過的不算。 */
