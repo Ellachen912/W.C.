@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美食區道具平面圖</title>
+<style>
+body{margin:0;background:#f6f1e6;color:#4a3b30;font-family:"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6}
+main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 2px}p{margin:0 0 12px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.c{background:#fffdf8;border-radius:16px;padding:10px 10px 12px;text-align:center}
+.c svg{width:100%;height:auto;display:block}
+.c b{display:block;font-size:19px}.c span{font-size:15px}
+</style></head><body><main>
+<h1>美食區道具平面圖</h1><p>跟我說號碼就好，例如「莓1、薰2、奶1」。這是平面圖，還沒做成立體。</p>
+<div id="o"></div></main>
+<script>
+let n=0;const id=()=>'k'+(++n);
+const el=(t,a,inner='')=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${inner}</${t}>`;
+const R=(x,y,w,h,f,r=0,e={})=>el('rect',{x,y,width:w,height:h,fill:f,rx:r,...e});
+const C=(x,y,r,f,e={})=>el('circle',{cx:x,cy:y,r,fill:f,...e});
+const E=(x,y,rx,ry,f,e={})=>el('ellipse',{cx:x,cy:y,rx,ry,fill:f,...e});
+const P=(d,f,e={})=>el('path',{d,fill:f,...e});
+const L=(d,s,w=5,e={})=>el('path',{d,fill:'none',stroke:s,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...e});
+const clip=(shape,inner)=>{const i=id();return `<clipPath id="${i}">${shape}</clipPath><g clip-path="url(#${i})">${inner}</g>`};
+const G=(t,inner)=>`<g transform="${t}">${inner}</g>`;
+const star=(x,y,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return P(d+'Z',f,{stroke:f,'stroke-width':r*.25,'stroke-linejoin':'round'})};
+const planet=(x,y,r)=>clip(C(x,y,r,'#000'),R(x-r,y-r,2*r,2*r,'#f3cf9b')+R(x-r,y-r*.62,2*r,r*.26,'#d9925a')+R(x-r,y-r*.12,2*r,r*.36,'#e4a76c')+R(x-r,y+r*.5,2*r,r*.2,'#d9925a')+E(x+r*.36,y+r*.08,r*.24,r*.14,'#c2623f'));
+const shadow=E(102,186,62,7,'#e7dfcf');
+const svg=s=>`<svg viewBox="0 0 200 200" role="img">${s}</svg>`;
+
+
+const RD=(n)=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+const SPR=['#e5604f','#5b9bd0','#ffd84f','#62b56b','#ffffff','#a07bd0'];
+/* 糖粒：撒在橢圓裡 */
+const sprink=(cx,cy,rx,ry,n,seed=1,cols=SPR,w=4.5,hole=0)=>[...Array(n)].map((_,i)=>{const a=i*2.39996+seed,r=hole+(1-hole)*Math.sqrt((i+.5)/n),x=cx+rx*r*Math.cos(a),y=cy+ry*r*Math.sin(a),t=RD(i+seed*9)*Math.PI;return L(`M${(x-4*Math.cos(t)).toFixed(1)} ${(y-4*Math.sin(t)).toFixed(1)}L${(x+4*Math.cos(t)).toFixed(1)} ${(y+4*Math.sin(t)).toFixed(1)}`,cols[i%cols.length],w)}).join('');
+const shine=(x,y,rx,ry,a=20,o=.45)=>E(x,y,rx,ry,'#fff',{opacity:o,transform:`rotate(${a} ${x} ${y})`});
+
+/* 冰淇淋 */
+const cone=(y=112)=>clip(P(`M66 ${y}H134L104 184Q100 190 96 184Z`,'#000'),R(50,y-4,100,90,'#e0ac66')+[-3,-2,-1,0,1,2,3,4,5].map(k=>L(`M${40+k*18} ${y-6}l60 90M${160-k*18} ${y-6}l-60 90`,'#bd8443',3)).join(''))+R(61,y-6,78,13,'#d69c55',6);
+const drip=(cx,y,w,c)=>P(`M${cx-w} ${y-8}H${cx+w}V${y+2}`+[0,1,2,3,4].map(k=>{const s=2*w/5,d=[9,15,8,13,10][k];return `q${-s*.02} ${d} ${-s/2} ${d} t${-s/2} ${-d}`}).join('')+'Z',c);
+const scoop=(cx,cy,r,c)=>C(cx,cy,r,c)+drip(cx,cy+r*.62,r*.98,c);
+const cherry=(x,y)=>L(`M${x} ${y}Q${x+3} ${y-16} ${x+14} ${y-20}`,'#7a5233',4)+C(x,y,9,'#d63f45')+C(x-3,y-3,2.5,'#fff',{opacity:.7});
+const swirl=(c,d)=>P('M58 108C52 92 66 84 74 86C64 74 74 62 84 66C78 54 92 38 108 24C106 38 124 46 120 64C132 64 136 78 127 86C142 86 148 98 142 108Z',c)+L('M72 87C92 97 112 95 127 86M83 66C95 74 108 73 120 64',d,4);
+const flakes=(cx,cy,rx,ry,n,seed)=>[...Array(n)].map((_,i)=>{const a=i*2.39996+seed,r=Math.sqrt((i+.5)/n);return C((cx+rx*r*Math.cos(a)).toFixed(1),(cy+ry*r*Math.sin(a)).toFixed(1),i%3?1.8:2.8,'#fff')}).join('');
+const lavender=(x,y,rot)=>G(`translate(${x} ${y}) rotate(${rot})`,L('M0 26V-6','#7a9a68',3.5)+[-22,-14,-6,2].map((k,i)=>E(-4,k,4.5,5.5,'#8567b5')+E(4,k-3,4.5,5.5,'#9a7cc8')).join('')+E(0,-29,4,6,'#8567b5'));
+const LV='#b9a2dc',LV2='#a78dcf';
+const iceA=[
+['一球草莓、彩色糖粒',shadow+cone()+scoop(100,76,44,'#f4a7b9')+shine(80,58,7,14)+sprink(100,62,34,24,17,2)],
+['兩球草莓、糖粒、櫻桃',shadow+cone()+scoop(100,86,37,'#f4a7b9')+scoop(100,50,29,'#f8c6d0')+shine(86,40,5,10)+sprink(100,44,20,13,9,3,SPR,4)+sprink(100,96,28,9,8,5,SPR,4)+cherry(100,25)]];
+const iceM=[
+['一球薰衣草、白色糖霜淋面',shadow+cone()+lavender(142,44,24)+scoop(100,76,44,LV)+clip(C(100,76,44,'#000'),P('M50 20H150V72q-6 16 -15 0q-6 -8 -13 4q-7 22 -16 2q-6 -10 -13 0q-8 18 -17 -1q-6 -9 -12 2q-7 10 -14 -9Z','#fffaf4'))+shine(82,52,6,11,20,.9)+sprink(100,58,32,15,10,4,['#a78dcf','#d9c9ef'],4)],
+['兩球薰衣草、灑糖霜',shadow+cone()+lavender(136,44,30)+scoop(100,86,37,LV2)+scoop(100,50,29,'#c9b6e6')+flakes(100,42,23,17,24,1)+flakes(100,90,32,14,18,2)+shine(86,38,5,9)],
+['薰衣草霜淇淋、灑糖霜',shadow+cone()+lavender(142,58,26)+swirl(LV,LV2)+flakes(100,74,30,34,36,1)]];
+
+/* 飲料 */
+const cupShape='M56 62H144L132 176Q131 184 123 184H77Q69 184 68 176Z';
+const pearls=(n0)=>[...Array(17)].map((_,i)=>{const row=i<5?0:i<11?1:2,k=row?(i-5)%6:i;return C(row?70+k*12+(row===2?2:0):76+k*12,row===0?176:row===1?165:154,6.3,'#3a2219')+C((row?70+k*12+(row===2?2:0):76+k*12)-2,(row===0?176:row===1?165:154)-2,1.6,'#fff',{opacity:.6})}).join('');
+const straw=(c,x=112,y=18,h=60)=>G(`rotate(8 ${x} ${y+h})`,R(x-6,y,12,h,c,3)+R(x-6,y+10,12,7,'#fff',0,{opacity:.6})+R(x-6,y+28,12,7,'#fff',0,{opacity:.6}));
+const label=planet(100,112,19);
+const boba=[
+['圓蓋、粉紅吸管',shadow+straw('#ee9fae',108,8,60)+clip(P(cupShape,'#000'),R(40,60,120,130,'#fbf6ee')+R(40,76,120,120,'#d5a67b')+E(100,76,60,7,'#e6c29b')+pearls())+P('M56 62C58 34 142 34 144 62Z','#dfeff2',{opacity:.75})+R(50,57,100,10,'#fff',5)+L('M70 78L78 150','#fff',5,{opacity:.55})],
+['封膜、木星標誌',shadow+straw('#7fb6cf',112,8,62)+clip(P(cupShape,'#000'),R(40,60,120,130,'#d5a67b')+pearls())+R(50,56,100,11,'#f3cf9b',5)+R(50,60,100,3,'#d9925a')+C(100,112,25,'#fffaf0')+label+L('M68 76L74 140','#fff',5,{opacity:.5})],
+['黑糖虎斑、大珍珠',shadow+straw('#a8703f',108,8,60)+clip(P(cupShape,'#000'),R(40,60,120,130,'#f0dcc0')+['M60 66C74 92 58 112 74 150','M88 62C80 90 98 108 86 150','M118 62C108 86 128 112 114 148','M142 66C130 96 146 112 130 150'].map(d=>L(d,'#8a5330',9,{opacity:.75})).join('')+pearls())+P('M56 62C58 34 142 34 144 62Z','#dfeff2',{opacity:.75})+R(50,57,100,10,'#fff',5)]];
+const soy=[
+['玻璃杯豆漿',shadow+clip(P('M62 52H138L130 176Q129 184 121 184H79Q71 184 70 176Z','#000'),R(40,40,120,150,'#e4f0f1')+R(40,72,120,120,'#fbf0d6')+E(100,72,40,6,'#fffaf0'))+P('M62 52H138L130 176Q129 184 121 184H79Q71 184 70 176Z','none',{stroke:'#b9cdd0','stroke-width':4})+L('M76 64L82 160','#fff',6,{opacity:.8})],
+['外帶杯豆漿、黃豆圖案',shadow+straw('#58a86a',110,10,60)+clip(P(cupShape,'#000'),R(40,60,120,130,'#fbf0d6')+R(40,100,120,46,'#8fae6b'))+P(cupShape,'none',{stroke:'#e3d3ae','stroke-width':3})+R(50,56,100,11,'#fff',5,{stroke:'#e3d3ae','stroke-width':2})+E(84,124,11,14,'#f2cf77',{transform:'rotate(24 84 124)'})+E(114,122,11,14,'#f2cf77',{transform:'rotate(-20 114 122)'})+L('M88 120Q90 126 86 130M111 118Q109 124 113 128','#c79a45',3)]];
+
+/* 甜甜圈：外圈＋中間的洞 */
+const ringI=(cx,cy,r,r2,f,e={})=>P(`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0M${cx-r2} ${cy}a${r2} ${r2} 0 1 1 ${2*r2} 0a${r2} ${r2} 0 1 1 ${-2*r2} 0`,f,{'fill-rule':'evenodd',...e});
+const wavy=(cx,cy,r,r2,f)=>{let d='';for(let i=0;i<=72;i++){const a=i/72*2*Math.PI,q=r+3.5*Math.sin(a*7+1)+2*Math.sin(a*4);d+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1)}return P(d+`Z M${cx-r2} ${cy}a${r2} ${r2} 0 1 0 ${2*r2} 0a${r2} ${r2} 0 1 0 ${-2*r2} 0`,f,{'fill-rule':'evenodd'})};
+const donut=(ic,deco)=>shadow+ringI(100,106,74,20,'#e2ac6c')+wavy(100,104,63,25,ic)+deco;
+const dA=[
+['草莓糖霜、彩色糖粒',donut('#f4a9bf',sprink(100,104,54,54,22,1,SPR,5.5,.58)+shine(62,72,6,13,45))],
+['草莓糖霜、白色糖絲',donut('#f4a9bf',clip(ringI(100,104,62,26,'#000',{'clip-rule':'evenodd'}),L('M30 70L170 40M30 96L170 66M30 122L170 92M30 148L170 118M30 174L170 144','#fffaf4',6))+star(58,80,7,'#ffe08a')+star(142,122,7,'#ffe08a')+star(92,54,7,'#ffe08a')+star(88,152,7,'#ffe08a'))]];
+const puff=(x,y,r,a=0,c='#f6b7c8')=>G(`translate(${x} ${y}) rotate(${a})`,R(-r,-r*.8,2*r,r*1.7,c,r*.55)+E(0,-r*.55,r*.92,r*.42,'#fcd9e2')+L(`M${-r*.45} ${r*.1}V${r*.45}`,'#fff',3,{opacity:.6}));
+const around=(n,R0,f,off=0)=>[...Array(n)].map((_,i)=>{const a=i/n*2*Math.PI+off;return f(100+R0*Math.cos(a),104+R0*Math.sin(a),i)}).join('');
+const dM=[
+['奶油淋面、粉紅棉花糖',donut('#fff3dc',around(7,45,(x,y,i)=>puff(x,y,12.5,i*37%50-25),.3))],
+['夾奶油、粉紅棉花糖',shadow+P('M28 130C28 160 172 160 172 130Z','#d39a58')+R(26,108,148,26,'#fff6e4',13)+[40,64,88,112,136,160].map(x=>C(x,132,10,'#fff6e4')).join('')+P('M26 112C26 52 174 52 174 112Q174 118 168 118H32Q26 118 26 112Z','#e2ac6c')+P('M34 98C40 48 160 48 166 98q-6 12 -14 0q-9 14 -19 2q-9 12 -18 0q-9 16 -20 0q-9 12 -18 -1q-9 13 -19 0q-7 8 -14 -1Z','#f8c3d0')+puff(70,66,13,-14)+puff(100,54,14,6)+puff(131,66,13,16)]];
+
+/* 麵包 */
+const bearFace=(ex=16,ey=106)=>C(100-ex*1.5,ey,5,'#4a3026')+C(100+ex*1.5,ey,5,'#4a3026')+E(100,ey+20,19,14,'#f6dcae')+E(100,ey+14,6,4.5,'#4a3026')+L(`M100 ${ey+18}V${ey+23}M92 ${ey+25}Q100 ${ey+31} 108 ${ey+25}`,'#4a3026',3)+E(100-42,ey+16,8,5,'#ef9c86',{opacity:.6})+E(100+42,ey+16,8,5,'#ef9c86',{opacity:.6});
+const bA=[
+['小熊麵包、原味',shadow+C(52,62,22,'#c98743')+C(148,62,22,'#c98743')+C(52,62,11,'#f0c98c')+C(148,62,11,'#f0c98c')+E(100,116,68,62,'#d9974f')+E(100,96,52,34,'#e6ad68',{opacity:.7})+bearFace()],
+['小熊麵包、耳朵沾巧克力',shadow+C(54,60,23,'#6b4330')+C(146,60,23,'#6b4330')+E(100,116,68,62,'#eabf82')+clip(E(100,116,68,62,'#000'),P('M20 40H180V84q-12 16 -26 2q-12 -9 -26 4q-14 16 -28 0q-13 -12 -27 -2q-13 12 -27 -2q-12 -10 -46 0Z','#6b4330'))+shine(70,72,5,11,50,.3)+bearFace(16,114)]];
+const pine=(c,l)=>shadow+P('M26 140C26 60 174 60 174 140C174 168 160 180 134 180H66C40 180 26 168 26 140Z','#d08d42')+clip(P('M32 134C34 58 166 58 168 134Q160 144 148 137Q134 148 120 138Q104 148 88 138Q74 148 58 137Q42 146 32 134Z','#000'),R(20,50,160,110,c)+[-4,-3,-2,-1,0,1,2,3,4].map(k=>L(`M${100+k*24-50} 40Q${100+k*24} 90 ${100+k*24+34} 160M${100+k*24+50} 40Q${100+k*24} 90 ${100+k*24-34} 160`,l,4)).join(''))+shine(70,90,6,16,50,.4);
+const bM=[['菠蘿麵包',pine('#f4cc62','#d79b36')],['菠蘿麵包、夾奶油',pine('#f4cc62','#d79b36')+P('M27 148Q100 164 173 148V158Q100 176 27 158Z','#fff3c4')+R(120,150,36,16,'#ffe27a',4,{transform:'rotate(-6 138 158)'})]];
+
+/* 披薩、漢堡 */
+const slice='M36 62Q100 36 164 62L108 176Q100 186 92 176Z';
+const pizzaBase=(deco)=>shadow+P(slice,'#e8b566')+P('M46 72Q100 50 154 72L106 164Q100 172 94 164Z','#f9d566')+deco+L('M36 62Q100 36 164 62','#cf9145',15);
+const pep=(x,y,r)=>C(x,y,r,'#cf4b3b')+C(x-r*.3,y-r*.2,r*.17,'#e88a72')+C(x+r*.3,y+r*.3,r*.17,'#e88a72');
+const basil=(x,y,a)=>G(`translate(${x} ${y}) rotate(${a})`,P('M-10 0Q0 -9 10 0Q0 9 -10 0Z','#5da05a')+L('M-7 0H7','#3f7f43',2));
+const pizzas=[
+['臘腸、起司',pizzaBase(pep(78,88,12)+pep(120,86,12)+pep(100,120,12)+basil(98,72,10)+basil(116,110,-40)+basil(90,146,50))],
+['鳳梨、火腿',pizzaBase([[72,86],[104,80],[116,108]].map(([x,y])=>P(`M${x-10} ${y+8}L${x} ${y-9}L${x+10} ${y+8}Z`,'#f3a93b',{stroke:'#d98a24','stroke-width':2.5,'stroke-linejoin':'round'})).join('')+[[132,82],[88,112],[102,142]].map(([x,y],i)=>R(x-8,y-7,16,14,'#ef9aa0',4,{transform:`rotate(${i*30-20} ${x} ${y})`})).join('')+basil(84,68,-15)+basil(108,128,35))]];
+const burger=(mid)=>shadow+P('M30 156H170Q170 184 144 184H56Q30 184 30 156Z','#d99a4d')+mid+P('M28 98C28 34 172 34 172 98Q172 104 164 104H36Q28 104 28 98Z','#e2a656')+[[66,70],[90,58],[114,58],[136,72],[100,76],[78,84],[124,86]].map(([x,y],i)=>E(x,y,5,3,'#fff3d6',{transform:`rotate(${i*40} ${x} ${y})`})).join('');
+const wave=(y,c,h=12)=>P(`M24 ${y}H176V${y+5}`+[0,1,2,3,4,5,6].map(()=>`q-5 ${h} -10.9 ${h} t-10.8 ${-h}`).join('')+'Z',c);
+const burgers=[
+['牛肉、起司、生菜',burger(R(28,134,144,24,'#7a4630',11)+P('M34 128H166L140 150L120 130L96 152L74 130Z','#fbc944')+R(38,116,124,13,'#e0553f',6)+wave(104,'#7cbd5c'))],
+['雙層起司漢堡',burger(R(28,142,144,18,'#7a4630',9)+P('M34 138H166L146 152L126 140L100 154L72 140Z','#fbc944')+R(28,120,144,18,'#7a4630',9)+P('M34 116H166L132 131L112 118L82 132L62 118Z','#fbc944')+wave(103,'#7cbd5c',9))]];
+
+/* 早餐 */
+const bao=(x,y,s=1)=>G(`translate(${x} ${y}) scale(${s})`,P('M-27 14C-30 -6 -12 -20 0 -22C12 -20 30 -6 27 14C22 24 -22 24 -27 14Z','#fff7e8',{stroke:'#dfcfb2','stroke-width':2.5})+L('M0 -20C-8 -12 -15 -5 -19 7M0 -20C-3 -10 -6 -2 -7 9M0 -20C3 -10 6 -2 7 9M0 -20C8 -12 15 -5 19 7','#d9c6a4',2.5)+C(0,-21,4,'#ecdcbf'));
+const steam=(x,y)=>L(`M${x} ${y}q-7 -9 0 -18t0 -18`,'#cfc6b8',5,{opacity:.75});
+const rim=(front)=>P('M24 118V158C24 178 176 178 176 158V118Z','#d2a05c')+L('M25 138C30 158 170 158 175 138','#a8763a',4)+[52,100,148].map(x=>L(`M${x} ${x===100?146:140}v20`,'#a8763a',4)).join('')+front;
+const steamers=[
+['蒸籠、三顆小籠湯包',shadow+steam(66,56)+steam(100,48)+steam(134,56)+rim(E(100,118,76,24,'#e6bd7c')+E(100,118,66,18,'#f4ead2'))+bao(68,108)+bao(132,108)+bao(100,120)],
+['蒸籠、五顆、有蓋子',shadow+G('rotate(-14 60 60)',E(66,62,58,16,'#d2a05c')+E(66,57,58,16,'#e6bd7c')+[38,52,66,80,94].map(x=>L(`M${x} 46V69`,'#c08d48',2.5)).join('')+R(58,34,16,12,'#a8763a',5))+steam(150,66)+rim(E(100,118,76,24,'#e6bd7c')+E(100,118,66,18,'#f4ead2'))+bao(72,104,.75)+bao(128,104,.75)+bao(100,100,.75)+bao(82,120,.8)+bao(118,120,.8)]];
+const you=(dy=0)=>G(`translate(0 ${dy})`,R(12,86,176,22,'#cf8b3a',11)+R(14,102,172,22,'#dc9c4a',11)+L('M22 104H178','#a9672a',3)+L('M40 92H80M104 92H150M56 114H96M124 114H160','#edbd74',4,{opacity:.8}));
+const ses=(L0)=>L0.map(([x,y],i)=>E(x,y,4.5,2.6,'#fff6dd',{transform:`rotate(${i*47} ${x} ${y})`})).join('');
+const shaobing=[
+['燒餅夾油條、長的',shadow+P('M26 118H174V136Q174 146 164 146H36Q26 146 26 136Z','#d9a55b')+you()+P('M26 94V74Q26 62 38 62H162Q174 62 174 74V94Q100 86 26 94Z','#e8bd78')+L('M44 84Q70 78 92 83M112 82Q136 78 156 84','#cf9a4e',3,{opacity:.7})+ses([[44,72],[62,76],[80,70],[98,76],[116,70],[134,76],[152,70],[163,79]])+L('M46 134H150','#c08a42',3,{opacity:.6})],
+['燒餅夾油條、包紙袋',shadow+G('rotate(-32 100 110)',P('M44 110H156Q158 140 140 142H60Q42 140 44 110Z','#d9a55b')+you()+P('M42 96Q40 62 64 60H136Q160 62 158 96Q100 86 42 96Z','#e3b36a')+ses([[62,72],[82,80],[98,68],[118,78],[136,70]])+P('M8 78L96 52V150L8 136Z','#fffaf0',{stroke:'#e3d3ae','stroke-width':3,'stroke-linejoin':'round'})+[24,42,60,78].map(x=>L(`M${x} ${77-x*.16}V${137+x*.1}`,'#e79a5b',5,{opacity:.6})).join(''))]];
+
+/* 日式 */
+const ball=(y,c,h)=>C(100,y,27,c)+shine(89,y-11,5,9,40,.6);
+const dango=[
+['三色糰子',shadow+G('rotate(18 100 110)',R(96,24,8,160,'#c99a5a',4)+ball(140,'#a9c98a')+C(100,94,28.5,'#e3d5bb')+ball(94,'#fffaf0')+ball(48,'#f6b3c2'))],
+['三色糰子、有表情',shadow+G('rotate(18 100 110)',R(96,24,8,160,'#c99a5a',4)+ball(140,'#a9c98a')+C(100,94,28.5,'#e3d5bb')+ball(94,'#fffaf0')+ball(48,'#f6b3c2')+[48,94,140].map(y=>C(91,y+3,3,'#4a3026')+C(109,y+3,3,'#4a3026')+L(`M95 ${y+10}Q100 ${y+14} 105 ${y+10}`,'#4a3026',2.5)+E(84,y+9,4,2.6,'#ef8f8f',{opacity:.6})+E(116,y+9,4,2.6,'#ef8f8f',{opacity:.6})).join(''))]];
+const tai=(extra)=>shadow+P('M20 112C34 66 92 52 132 82C146 74 158 58 180 58C172 82 172 134 182 160C158 160 146 146 132 138C92 172 34 158 20 112Z','#d6924a',{stroke:'#b06f2f','stroke-width':5,'stroke-linejoin':'round'})+P('M78 66Q92 36 122 52L118 74Z','#d6924a',{stroke:'#b06f2f','stroke-width':4,'stroke-linejoin':'round'})+C(48,100,7,'#6d431f')+C(46,98,2,'#fff')+L('M30 122Q40 130 50 124','#8f5522',4)+L('M70 78Q86 110 70 146','#8f5522',4)+[[88,92],[108,92],[98,110],[118,110],[88,128],[108,128]].map(([x,y])=>L(`M${x-7} ${y-5}Q${x+5} ${y} ${x-7} ${y+7}`,'#9c5f27',3.5)).join('')+L('M146 90L166 78M148 110H168M146 130L166 142','#9c5f27',4)+extra;
+const taiyaki=[
+['鯛魚燒',tai('')],
+['鯛魚燒、包紙袋',tai(P('M104 56L196 44V176L104 164Z','#fffaf0',{stroke:'#e3d3ae','stroke-width':3,'stroke-linejoin':'round'})+[0,1,2,3].map(r=>[0,1,2,3].map(c=>C(118+c*20+(r%2)*6,76+r*24,4,'#7fb6cf')).join('')).join(''))]];
+
+const card=(pre,arr)=>arr.map((a,i)=>`<div class="c">${svg(a[1])}<b>${pre}${i+1}</b><span>${a[0]}</span></div>`).join('');
+const sec=(shop,rows)=>`<h2>${shop}</h2>`+rows.map(([d,pre,arr])=>`<p style="margin:10px 0 6px">${d}</p><div class="g">${card(pre,arr)}</div>`).join('');
+document.getElementById('o').innerHTML=
+sec('冰淇淋店',[['Avery：草莓甜筒，選 1 個。','莓',iceA],['市長：薰衣草加糖霜，選 1 個。','薰',iceM]])+
+sec('珍珠奶茶店',[['兩個人都拿珍珠奶茶，選 1 個。','奶',boba]])+
+sec('甜甜圈店',[['Avery：草莓，選 1 個。','圈',dA],['市長：奶油、粉紅棉花糖，選 1 個。','棉',dM]])+
+sec('麵包店',[['Avery：小熊麵包，選 1 個。','熊',bA],['市長：菠蘿麵包，選 1 個。','菠',bM]])+
+sec('漢堡披薩店',[['進披薩店：兩個人都拿披薩，選 1 個。','披',pizzas],['進漢堡店：兩個人都拿漢堡，選 1 個。','堡',burgers]])+
+sec('早餐店',[['兩個人一手都是豆漿，選 1 個。','豆',soy],['另一手：小籠湯包，選 1 個。','湯',steamers],['另一手：燒餅夾油條，選 1 個。','燒',shaobing]])+
+sec('日式料理店',[['Avery：三色糰子，選 1 個。','糰',dango],['市長：鯛魚燒，選 1 個。','魚',taiyaki]]);
+</script></body></html>
