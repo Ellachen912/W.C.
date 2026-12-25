@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好冰 表情和特效</title>
+<style>
+body{margin:0;background:#f6f1e6;color:#4a3b30;font-family:"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6}
+main{max-width:900px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:20px;margin:34px 0 2px}p{margin:0 0 12px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.c{background:#fffdf8;border-radius:16px;padding:10px 10px 12px;text-align:center}
+.c svg{width:100%;height:auto;display:block}
+.c b{display:block;font-size:19px}.c span{font-size:15px}
+
+@keyframes sh{0%,100%{transform:translateX(-1.8px)}50%{transform:translateX(1.8px)}}.sh{animation:sh .11s linear infinite}
+@keyframes up{0%{opacity:0;transform:translateY(8px)}30%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}.up{animation:up 1.5s ease-out infinite}
+@keyframes pop{0%,8%{transform:scale(.5);opacity:0}22%,100%{transform:scale(1);opacity:1}}.pop{animation:pop 2.6s ease-out infinite;transform-box:fill-box;transform-origin:50% 60%}
+@keyframes a{0%,58%{opacity:1}60%,100%{opacity:0}}@keyframes b{0%,58%{opacity:0;transform:scale(.8)}62%{opacity:1}88%{opacity:1;transform:scale(1.18)}100%{opacity:0;transform:scale(1.25)}}
+.fa{animation:a 3s linear infinite}.fb{animation:b 3s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes fall{0%{transform:translateY(-14px);opacity:0}20%{opacity:1}100%{transform:translateY(34px);opacity:0}}.fall{animation:fall 1.9s linear infinite}
+</style></head><body><main>
+<h1>冰淇淋店「好冰！」</h1><p>表情選 1 個，特效選 1 個，例如「臉2、冰4」。圖會動，看的是感覺；還沒做成立體。</p>
+<div id="o"></div></main>
+<script>
+let n=0;const id=()=>'k'+(++n);
+const el=(t,a,inner='')=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${inner}</${t}>`;
+const R=(x,y,w,h,f,r=0,e={})=>el('rect',{x,y,width:w,height:h,fill:f,rx:r,...e});
+const C=(x,y,r,f,e={})=>el('circle',{cx:x,cy:y,r,fill:f,...e});
+const E=(x,y,rx,ry,f,e={})=>el('ellipse',{cx:x,cy:y,rx,ry,fill:f,...e});
+const P=(d,f,e={})=>el('path',{d,fill:f,...e});
+const L=(d,s,w=5,e={})=>el('path',{d,fill:'none',stroke:s,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...e});
+const clip=(shape,inner)=>{const i=id();return `<clipPath id="${i}">${shape}</clipPath><g clip-path="url(#${i})">${inner}</g>`};
+const G=(t,inner)=>`<g transform="${t}">${inner}</g>`;
+const star=(x,y,r,f)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return P(d+'Z',f,{stroke:f,'stroke-width':r*.25,'stroke-linejoin':'round'})};
+const planet=(x,y,r)=>clip(C(x,y,r,'#000'),R(x-r,y-r,2*r,2*r,'#f3cf9b')+R(x-r,y-r*.62,2*r,r*.26,'#d9925a')+R(x-r,y-r*.12,2*r,r*.36,'#e4a76c')+R(x-r,y+r*.5,2*r,r*.2,'#d9925a')+E(x+r*.36,y+r*.08,r*.24,r*.14,'#c2623f'));
+const shadow=E(102,186,62,7,'#e7dfcf');
+const svg=s=>`<svg viewBox="0 0 200 200" role="img">${s}</svg>`;
+
+
+
+const INK='#4a3026', d=(t)=>({style:`animation-delay:-${t}s`});
+const gr=(cls,inner,t=0)=>`<g class="${cls}" style="animation-delay:-${t}s">${inner}</g>`;
+/* 臉：以臉中心為 0,0，大約 ±34 */
+const blush=(c='#ef9c86')=>E(-22,10,6,3.6,c,{opacity:.6})+E(22,10,6,3.6,c,{opacity:.6});
+const squeeze=L('M-20 -8L-9 -2L-20 4M20 -8L9 -2L20 4',INK,4);
+const wavyM=L('M-13 17q3.3 -6 6.5 0t6.5 0t6.5 0t6.5 0',INK,3.6);
+const teeth=R(-13,10,26,13,'#fff',5,{stroke:INK,'stroke-width':3})+L('M-6.5 11V22M0 11V22M6.5 11V22M-12 16.5H12',INK,1.8);
+const big=(x)=>E(x,-3,8,9.5,'#fff',{stroke:INK,'stroke-width':2.6})+C(x,-3,2.8,INK);
+const puffO=E(0,17,5.5,6.5,'#8a3f34',{stroke:INK,'stroke-width':2.6});
+const sadBrow=L('M-22 -15L-11 -19M22 -15L11 -19',INK,3.4), upBrow=L('M-20 -20Q-14 -25 -8 -21M20 -20Q14 -25 8 -21',INK,3.2);
+const FACE={ squeeze:squeeze+wavyM+blush(), teeth:big(-14)+big(14)+upBrow+teeth, blow:squeeze+sadBrow+puffO+blush(), happy:L('M-20 0Q-14 -8 -8 0M20 0Q14 -8 8 0',INK,3.6)+P('M-10 9H10Q9 23 0 23Q-9 23 -10 9Z','#8a3f34',{stroke:INK,'stroke-width':2.4})+blush() };
+/* 頭：m 市長（帽子）、a Avery（短髮、兔子髮夾）；cold＝額頭變藍 */
+const cold=(o=.6)=>{const i=id();return `<linearGradient id="${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb4e8" stop-opacity="${o}"/><stop offset="1" stop-color="#6fb4e8" stop-opacity="0"/></linearGradient>`+E(0,-6,36,30,`url(#${i})`)};
+const hd=(k,f,c=0)=>k==='m'
+ ? E(-37,2,6,8,'#dba886')+E(37,2,6,8,'#dba886')+P('M-39 -4C-40 -44 40 -44 39 -4L34 6H-34Z','#2b2422')+E(0,2,36,33,'#e6b695')+(c?cold():'')+FACE[f]+P('M-40 -16C-42 -58 42 -58 40 -16Q0 -28 -40 -16Z','#c3a266')+P('M-40 -16Q0 -30 40 -16Q46 -8 36 -10Q0 -20 -36 -10Q-46 -8 -40 -16Z','#a88a50')+planet(0,-36,7)
+ : P('M-42 14C-50 -56 50 -56 42 14Q36 26 28 18V-8H-28V18Q-36 26 -42 14Z','#5a3a2a')+E(0,4,35,31,'#eec0a2')+(c?cold():'')+FACE[f]+P('M-37 -2C-38 -48 38 -48 37 -2C30 -20 14 -22 0 -20C-14 -22 -30 -20 -37 -2Z','#5a3a2a')+G('translate(26 -28) rotate(16)',E(-4,-7,2.6,6,'#fff')+E(4,-7,2.6,6,'#fff')+C(0,0,6.5,'#fff')+C(-2,0,1,INK)+C(2,0,1,INK));
+/* 縮起來的全身：兩手抱著自己、膝蓋彎 */
+const bodyC=(k)=>k==='m'
+ ? L('M-8 -24L-13 -11M8 -24L13 -11','#3f5f86',12)+E(-14,-5,10,6,'#6d4327')+E(14,-5,10,6,'#6d4327')+R(-19,-54,38,34,'#5f7d52',12)+L('M-18 -47Q-22 -32 -4 -34M18 -47Q22 -32 4 -36','#5f7d52',9)+C(-3,-34,5.5,'#e6b695')+C(5,-37,5.5,'#e6b695')
+ : L('M-7 -18L-10 -9M7 -18L10 -9','#eec0a2',8)+E(-11,-5,9,5.5,'#e58fa3')+E(11,-5,9,5.5,'#e58fa3')+P('M-13 -52H13L24 -17Q0 -9 -24 -17Z','#bda3dc')+L('M-13 -46Q-18 -32 -3 -33M13 -46Q18 -32 4 -35','#eec0a2',8)+C(-3,-33,5,'#eec0a2')+C(4,-36,5,'#eec0a2');
+const fig=(k,x,y,s,f,c=1)=>G(`translate(${x} ${y}) scale(${s})`,bodyC(k)+G('translate(0 -82)',hd(k,f,c)));
+const pair=(f,c=1,s=.92)=>gr('sh',fig('m',58,182,s,f,c))+gr('sh',fig('a',143,182,s*.9,f,c),.05);
+const gnd=E(58,184,34,5,'#e7dfcf')+E(143,184,31,5,'#e7dfcf');
+
+/* 特效 */
+const flake=(x,y,r,c='#7fbfe8',w=3.4)=>G(`translate(${x} ${y})`,[0,60,120].map(a=>G(`rotate(${a})`,L(`M0 ${-r}V${r}M${-r*.3} ${-r*.82}L0 ${-r*.52}L${r*.3} ${-r*.82}M${-r*.3} ${r*.82}L0 ${r*.52}L${r*.3} ${r*.82}`,c,w))).join(''));
+const quake=(x,y,h,dir)=>L(`M${x} ${y}q${dir*7} ${h/8} 0 ${h/4}t0 ${h/4}t0 ${h/4}t0 ${h/4}`,'#5fa8dc',4);
+const breath=(x,y,s=1)=>G(`translate(${x} ${y}) scale(${s})`,C(0,0,9,'#dff1fb')+C(11,-4,11,'#eaf6fd')+C(23,1,8,'#dff1fb')+C(12,6,9,'#eaf6fd'));
+const icicles=(w)=>P(`M${-w} 0`+[0,1,2,3,4,5].map(i=>{const st=2*w/6,h=[15,22,13,24,17,20][i];return `L${-w+st*(i+.5)} ${h}L${-w+st*(i+1)} 0`}).join('')+`Q${w} -14 0 -16Q${-w} -14 ${-w} 0Z`,'#bfe4f8',{stroke:'#7fbfe8','stroke-width':2.4,'stroke-linejoin':'round'});
+const block=(x,y,w,h)=>R(x,y,w,h,'#a9dcf7',14,{'fill-opacity':.55,stroke:'#6db6e2','stroke-width':4})+L(`M${x+12} ${y+16}V${y+h*.45}M${x+24} ${y+14}V${y+h*.26}`,'#fff',6,{opacity:.9})+L(`M${x+w-26} ${y+h-34}L${x+w-14} ${y+h-22}M${x+w-22} ${y+h-54}L${x+w-12} ${y+h-44}`,'#fff',4,{opacity:.8});
+const shard=(x,y,r,a)=>G(`translate(${x} ${y}) rotate(${a})`,P(`M0 ${-r}L${r*.7} ${r*.5}L${-r*.6} ${r*.7}Z`,'#bfe4f8',{stroke:'#6db6e2','stroke-width':3,'stroke-linejoin':'round'}));
+const crystal=(x,y,h,a)=>G(`translate(${x} ${y}) rotate(${a})`,P(`M-8 0L-8 ${-h*.7}L0 ${-h}L8 ${-h*.7}L8 0Z`,'#bfe4f8',{stroke:'#6db6e2','stroke-width':3,'stroke-linejoin':'round'})+L(`M0 ${-h}V0`,'#fff',2.6,{opacity:.9}));
+const fx=[
+['雪花飄、旁邊抖抖線',gnd+pair('squeeze')+quake(14,92,56,-1)+quake(101,92,56,1)+quake(188,98,50,1)+gr('fall',flake(30,22,11),.2)+gr('fall',flake(100,16,13),1)+gr('fall',flake(170,26,11),.6)+gr('fall',flake(136,12,8),1.4)],
+['頭上結霜、冰柱垂下來',gnd+gr('sh',fig('m',58,182,.92,'squeeze',1)+G('translate(58 80) scale(.92)',icicles(43)))+gr('sh',fig('a',143,182,.83,'squeeze',1)+G('translate(143 92) scale(.83)',icicles(44)),.05)+flake(101,30,9)+flake(186,44,7)+flake(16,36,7)],
+['腳下長出冰晶、吐白煙',gnd+gr('pop',crystal(20,184,34,-22)+crystal(98,184,30,16)+crystal(34,186,20,-8)+crystal(84,186,18,8))+gr('pop',crystal(112,184,28,-18)+crystal(180,184,34,22)+crystal(166,186,18,8),.2)+pair('blow')+gr('up',breath(88,92,.8),.3)+gr('up',breath(168,98,.75),1)],
+['整個人凍成冰塊，再「啪」碎開',gnd+gr('fa',fig('m',58,182,.88,'teeth',1)+fig('a',143,182,.8,'teeth',1)+block(12,52,92,134)+block(104,62,80,124))+gr('fb',fig('m',58,182,.88,'happy',0)+fig('a',143,182,.8,'happy',0)+[[10,70,11,20],[100,44,12,70],[190,66,11,200],[8,130,9,130],[100,120,9,300],[192,132,10,40],[52,26,9,10],[148,34,9,100]].map(q=>shard(...q)).join(''))]];
+const big1=(f)=>gr('sh',G('translate(56 112) scale(1.05)',hd('m',f,1)))+gr('sh',G('translate(145 116) scale(.98)',hd('a',f,1)),.05);
+const faces=[
+['眼睛用力閉、嘴巴抖',big1('squeeze')],
+['眼睛瞪大、牙齒打顫',big1('teeth')],
+['眼睛閉緊、嘴巴呼白煙',big1('blow')+gr('up',breath(72,158,.8),.2)+gr('up',breath(160,160,.75),.9)]];
+const sec=(t,p,pre,arr)=>`<h2>${t}</h2><p>${p}</p><div class="g" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${arr.map((a,i)=>`<div class="c">${svg(a[1])}<b>${pre}${i+1}</b><span>${a[0]}</span></div>`).join('')}</div>`;
+document.getElementById('o').innerHTML=sec('表情','兩個人一樣的表情，選 1 個。額頭會變藍。','臉',faces)+sec('特效','全身縮起來發抖時出現，選 1 個。','冰',fx);
+</script></body></html>
