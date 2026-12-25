@@ -8,7 +8,7 @@ import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6d';
 import { installDogPlay } from './dog_play.js?v=m1224x';
-import { installXmasActs } from './vip_xmas_acts.js?v=sh5';
+import { installXmasActs } from './vip_xmas_acts.js?v=sh6';
 import { installShare } from './vip_share.js?v=m1224x';
 import { installPair } from './vip_pair.js?v=pair25';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;

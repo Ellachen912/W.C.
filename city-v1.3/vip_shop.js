@@ -5,8 +5,8 @@
    引擎在 vip_xmas_acts.js（舞台 +z 朝玩家）；道具在 vip_shop_props.js；站位、路線在 visits/shop-acts.js（寫在 stageInfo）。
    座標：手 [x,y,z] 是自己身體的比例；k＝m 市長（畫面左）、a Avery（畫面右）；o＝外側（市長 -1、Avery +1）。 */
 import * as THREE from 'three';
-import { makeBag, makeItem } from './vip_shop_props.js?v=sh5';
-import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=sh5';
+import { makeBag, makeItem } from './vip_shop_props.js?v=sh6';
+import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=sh6';
 const {sin,cos,PI,min,max,hypot,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1};
@@ -21,7 +21,7 @@ const KIND={
 /* 隨機拿：同一個人不會連續兩次一樣 */
 const lastPick={}; function choose(kind,k){ const L=KIND[kind].item[k]; if(L.length===1) return L[0]; const force=new URLSearchParams(location.search).get('buy'), f=force&&L.find(x=>force.split(',').includes(x)); if(f) return f; const key=kind+k, M=L.filter(x=>x!==lastPick[key]), p=M[Math.floor(Math.random()*M.length)]; return lastPick[key]=p; }
 
-const len=L=>{ let s=0; for(let i=1;i<L.length;i++) s+=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); return s; }, SPD=.205, IN_SPD=.36, OUT_SPD=.40, secs=(L,v=SPD)=>len(L)/v/(1-.12), dir=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
+const len=L=>{ let s=0; for(let i=1;i<L.length;i++) s+=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); return s; }, SPD=.205, IN_SPD=.36, OUT_SPD=.21, secs=(L,v=SPD)=>len(L)/v/(1-.12), dir=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
 const BS=1.3, IS=1.75, sizeOf=(k,n)=>k==='a'&&/Book$/.test(n)?1.2:IS;   // Avery 的書小一點（12-25 家長：太大、會擋住她）   // 袋子、戰利品大小（縮到手機大小也看得清楚）
 const near=a=>a*.62;   // 一開始身體半側向對方，頭轉過去對看
 const GAP=.29;   // 兩人離中間多遠（中心相距 .58）
@@ -29,12 +29,12 @@ const GAP=.29;   // 兩人離中間多遠（中心相距 .58）
 export function shopAct(kind){
   const def=info=>{
     const tote=KIND[kind].bag.m.startsWith('tote'), market=kind==='market'&&!info.enter, at={m:[-GAP,0],a:[GAP,0]}, W={}, rev=L=>[...L].reverse();
-    for(const k of ['m','a']) W[k]=[at[k],...info.way[k]]; const WI=info.from;   /* 12-25 家長：進去、出來太慢 → 一開始就站在門口旁邊（WI），走快一點，兩人接著進去 */
+    for(const k of ['m','a']) W[k]=[at[k],...info.way[k]]; const WI=info.from;   /* 12-25 家長：進去、出來太慢 → 一開始就站在門口旁邊（WI），小跑步進去；出來用走的（家長 11:20） */
     const d0=k=>dir(WI[k][0],WI[k][1]), dE=k=>{ const L=rev(W[k]); return dir(L[0],L[1]); }, home={m:.80,a:-.80};
     /* 進去：市長先、Avery 跟在後面；出來：Avery 先、市長跟上。市場兩個人同時走去各自的攤位 */
-    const go={m:1.15,a:market?1.15:1.95}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), HOPB=TIN+.75;
-    const back=market?{m:HOPB+1.5,a:HOPB+1.35}:{a:TIN+.8,m:TIN+1.95}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)}, B=max(home1.m,home1.a);
-    const T0=B+.6-6, Q=q=>q+T0+(q>=21.8?1.2:0), two=k=>KIND[kind].item[k].some(Array.isArray), OUTAT={m:market?HOPB+.65:back.m-.5,a:market?HOPB+.65:back.a-.5};
+    const go={m:1.0,a:market?1.0:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), HOPB=TIN+.75;
+    const back=market?{m:HOPB+1.5,a:HOPB+1.35}:{a:TIN+.7,m:TIN+2.25}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)}, B=max(home1.m,home1.a);
+    const T0=B+0-6, Q=q=>q+T0+(q>=21.8?1.2:0), two=k=>KIND[kind].item[k].some(Array.isArray), OUTAT={m:market?HOPB+.65:back.m-.5,a:market?HOPB+.65:back.a-.5};
     const io={m:1,a:0}, ii={m:0,a:1};   // 外側、內側是哪一隻手
     const stall=info.face||{m:PI,a:PI};
     const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, twist={};
@@ -44,12 +44,12 @@ export function shopAct(kind){
       const curve=(L,t0,yaw,v)=>({t0,t1:t0+secs(L,v),curve:L,yaw,steady:true});
       const f0=WI[k][0], hy=near(home[k]); move[k]=[[...f0,hy],[go[k]-.75,go[k]+.05,...f0,d0(k)],curve(WI[k],go[k]+.05,market?stall[k]:PI,IN_SPD)];
       if(market) move[k].push([back[k]-.95,back[k],...end,dE(k)]); else move[k].push([TIN+.12,TIN+.6,...end,dE(k)]);
-      move[k].push(curve(rev(W[k]),back[k],market&&first?.45:home[k]*.5,OUT_SPD),[B+.15,B+.85,x,0,0]);
+      move[k].push(curve(rev(W[k]),back[k],first?(market?.45:-.35):.50,OUT_SPD)); if(first) move[k].push([home1.a+.1,home1.a+.9,x,0,0]);
       if(first) move[k].push([Q(13.0),Q(13.8),x,0,-.45],[Q(22.0),Q(22.8),x,0,-.62],[Q(26.5),Q(27.3),x,0,0],[Q(30.4),Q(31.2),x,0,-.55],[Q(31.7),Q(32.5),x,0,0]);
-      else move[k].push([Q(6.0),Q(6.9),x,0,.50],[Q(14.0),Q(14.9),x,0,0],[Q(22.0),Q(22.8),x,0,.62],[Q(26.5),Q(27.3),x,0,0],[Q(30.4),Q(31.2),x,0,.55],[Q(31.7),Q(32.5),x,0,0]);
+      else move[k].push([Q(14.0),Q(14.9),x,0,0],[Q(22.0),Q(22.8),x,0,.62],[Q(26.5),Q(27.3),x,0,0],[Q(30.4),Q(31.2),x,0,.55],[Q(31.7),Q(32.5),x,0,0]);
       /* 看哪裡 */
       const bagAt=j=>()=>HH().props?.[j]?.mouth?.clone()||HH().front(j,0,.36,.15), itemAt=j=>()=>HH().props?.[j]?.itemP?.clone()||HH().front(j,0,.40,.18), cam=()=>HH().front(k,0,.80,1.6), shelf=()=>HH().front(k,0,.25,.35);
-      look[k]=[[0,'mate'],[go[k]-.6,null],...(market?[[arr[k]-.4,shelf],[HOPB+.6,bagAt(k)],[back[k]-.5,null]]:[]),[B-.6,'mate'],[B+.35,cam],
+      look[k]=[[0,'mate'],[go[k]-.6,null],...(market?[[arr[k]-.4,shelf],[HOPB+.6,bagAt(k)],[back[k]-.5,null]]:[]),[home1[k]-.7,'mate'],
         ...(first?[[Q(6.0),bagAt(k)],[Q(8.0),itemAt(k)],[Q(8.8),cam],[Q(13.0),'mate'],[Q(15.3),bagAt(K)],[Q(17.9),itemAt(K)],[Q(21.0),'mate']]:[[Q(6.2),bagAt(K)],[Q(8.6),itemAt(K)],[Q(12.6),'mate'],[Q(14.8),bagAt(k)],[Q(17.0),itemAt(k)],[Q(17.8),cam],[Q(21.9),'mate']]),
         [Q(22.5),bagAt(k)],[Q(23.7),'mate'],[Q(26.6),cam],[Q(30.4),'mate'],[Q(32.2),cam]];
       nod[k]=[[.25,.48,.52,.8,.13],...(first?[[Q(21.79)+.1,Q(21.79)+.35,Q(21.79)+.4,Q(21.79)+.7,.10]]:[[Q(13.7),Q(13.95),Q(14),Q(14.3),.12]]),[Q(31.0),Q(31.2),Q(31.25),Q(31.55),.12]];
@@ -76,6 +76,7 @@ export function shopAct(kind){
     return { jupKeep:true, absY:true, cam:1.3, mateCam:1.15, camF:1.5, leanMax:.12, seconds:Q(33.7), hopEnd:HOPE, hops:market?[HOPB]:[], move, look, face, fx, hands, nod, lean,
       fade:info.fade??.30,
       gaze:(k,t)=>max(.75*IN(S0[k],S0[k]+.4,UP[k]-.5,UP[k],t),.75*IN(PUT,PUT+.3,PUT+1.1,PUT+1.5,t)),
+      run:(k,t,q)=>t>go[k]&&t<arr[k]?IN(go[k]+.05,go[k]+.4,99,100,t):0,
       hop(k,t){ return ground(k,t); },
       T:{S0,UP,DOWN,PUT,RAISE,LOW,OUTAT,HOPE,ZA:[Q(8.45),Q(9.05),Q(11.6),Q(12.3)],ZM:[Q(17.45),Q(18.05),Q(20.6),Q(21.3)],ZB:[Q(25.8),Q(26.4),Q(29.3),Q(30.1)],HOPB,B,TIN,back,arr},
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
