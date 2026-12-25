@@ -136,7 +136,7 @@ export function installXmasActs(out,ctx){
     const toBody=f=>typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
     A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,V((i?-1:1)*.75,-1,-.25)):poseHand(rigs[i],h.p,h.w,true,V((i?-1:1)*.75,-1,-.25)); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
     if(skirt&&sit) skirt.drape({body,legs,knees,sit:1,t,ground:out.sitDrop/s});
-    if(skirt&&!sit){ const sk=d.sitK?d.sitK(k,t):0; if(going) skirt.restore(); else skirt.drape(sk>.02?{body,legs,knees,sit:sk,t,ground:out.sitDrop/s*sk}:{body,legs,knees,sit:0,t}); }
+    if(skirt&&!sit){ const sk=d.sitK?d.sitK(k,t):0; if(going) skirt.restore(); else skirt.drape(sk>.02?{body,legs,knees,sit:sk,t,ground:(d.sitSink?.[k]??out.sitDrop)/s*sk}:{body,legs,knees,sit:0,t}); }
     o.updateMatrixWorld(true);
     let raw='normal'; for(const [a,f] of faces) if(t>=a) raw=f; else break;
     const bq=body.rotation; head.rotation.set(HS.p-bq.x,HS.y-bq.y*0-A.tw,-bq.z*.7); head.rotation.x-=.035*min(1,abs(HS.vy)/2.2)*-1; head.position.copy(hr).add(V(.010*sin(HS.y),-.006*min(1,abs(HS.vy)/2.5),.016*HS.p));
