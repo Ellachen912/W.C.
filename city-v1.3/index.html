@@ -1231,14 +1231,20 @@ if(previewPlaza || previewHall || previewMayor){
 /* 測試用：?nl=all 把所有建築種類都放出來（每種各一棟）。12-09 夜間投射燈系統（lights.js）已拿掉，改用窗戶燈和路燈 */
 if(new URLSearchParams(location.search).get('nl')==='all'){
   const button=document.getElementById('tmB'), want=(new URLSearchParams(location.search).get('types')||'').split(',').filter(Boolean);
-  const lvq=Number(new URLSearchParams(location.search).get('nllv'))||1;
+  /* 12-26 22:40 家長：全部放進去看看 → full=1：48 種全部、都升到最高級，剩下的空地也蓋滿（測最重的城市） */
+  const full=new URLSearchParams(location.search).get('full')==='1', lvq=Number(new URLSearchParams(location.search).get('nllv'))||(full?9:1);
   const B={}; window.__nlAll={};
   (async()=>{
     const D=await import('./data.js?v=m1211');
-    const types=want.length?want:Object.keys(D.TYPES);
+    let types=want.length?want:Object.keys(D.TYPES);
+    /* 照正式版的分區放：指定地點的先放（機場、碼頭⋯），再來佔兩格的；分區對的空地優先，別人指定的地最後才用 */
+    const only=D.TILE_ONLY, sure=t=>Object.values(only).some(v=>v.includes(t)), rankT=t=>D.TYPES[t]?.size===2?(sure(t)?0:1):sure(t)?2:3;
+    const rankP=(t,pid)=>{ const p=D.PLOTS[pid], o=only[p.tile]; return o?(o.includes(t)?0:3):p.zone===D.TYPES[t].zone?1:2; }, near=k=>Math.abs(parseInt(k.slice(4))-26);
+    /* 佔兩格的先放，不然最後找不到相連的空地（動物園、天文台、機場以前都沒放進去） */
+    types=[...types].sort((a,b)=>rankT(a)-rankT(b)); if(full) for(let k=1;k<12;k++) for(const t of Object.keys(D.TYPES)) if((D.TYPES[t].max||1)>k&&!want.length) types.push(t);
     for(const t of types){ if(!D.TYPES[t]) continue;
-      for(const pid of Object.keys(D.PLOTS).sort((m,n)=>Math.abs(parseInt(m.slice(4))-26)-Math.abs(parseInt(n.slice(4))-26))){ if(B[pid]) continue; const c=D.canPlace(B,t,pid,true); if(c.why) continue;
-        const rec={t,lv:Math.min(lvq,D.TYPES[t].maxLv||1)}; if(D.TYPES[t].size===2&&D.PAIR[D.PLOTS[pid].tile]) rec.occ=[D.PAIR[D.PLOTS[pid].tile]]; else if(D.TYPES[t].size===2) continue;
+      for(const pid of Object.keys(D.PLOTS).sort((m,n)=>rankP(t,m)-rankP(t,n)||near(m)-near(n))){ if(B[pid]) continue; const c=D.canPlace(B,t,pid,true); if(c.why) continue;
+        const rec={t,lv:Math.min(lvq,D.TYPES[t].maxLv||1)}; if(D.TYPES[t].size===2&&c.occ?.length) rec.occ=c.occ; else if(D.TYPES[t].size===2) continue;
         if(D.PLOTS[pid].half&&D.TYPES[t].size!=='half'&&D.TYPES[t].size!==2) continue;
         B[pid]=rec; window.__nlAll[t]=pid; break; } }
     /* 12-26 10:27 家長：試玩網址點建築沒有介紹 → 存檔裡沒有這些建築，卡片打不開。照「測試模式」換一份測試的城市（不存檔） */
@@ -1267,7 +1273,7 @@ if(new URLSearchParams(location.search).get('handwalk')==='1'){   /* 測試用�
  },250);
 }
 const NY=initNewYear({life:()=>LIFE,UI,scene,camera,controls,renderer,groupOf,curB,stopFollow:()=>{ stopFollow(); fly=null; setHi([]); },flyTo:p=>flyTo(p),busy:()=>!!fly||UI.isMoving()}); if(new URLSearchParams(location.search).get('dev')==='1') window.__ny=NY;
-if(FPSBOX) import('./speedtest.js?v=1').then(m=>m.initSpeedTest({renderer,camera,controls,lots,life:()=>LIFE,tap:P=>followPerson(P),getPR:()=>prNow,setPR:v=>{ prNow=v; renderer.setPixelRatio(v); }}));   /* 測試版專用 */
+if(FPSBOX) import('./speedtest.js?v=2').then(m=>m.initSpeedTest({renderer,camera,controls,lots,life:()=>LIFE,tap:P=>followPerson(P),home:()=>flyTo(null),getPR:()=>prNow,setPR:v=>{ prNow=v; renderer.setPixelRatio(v); }}));   /* 測試版專用 */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
 /* 11-25：鏡頭看不到的建築，裡面的小動畫、旗子不用動（看得到的照常動） */
