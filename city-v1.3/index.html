@@ -263,7 +263,7 @@ body:has(.tree) .pan{display:none}
     "./festival_mayor_xmas.js?v=roof4": "./festival_mayor_xmas.js?v=perf1",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
-    "./ambient.js?v=sl1": "./ambient.js?v=bgm1",
+    "./ambient.js?v=sl1": "./ambient.js?v=bgm2",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=now1226",
     "./vip_common.js?v=pair25": "./vip_common.js?v=hide1",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=fd5",
@@ -320,9 +320,9 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=fd5';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=card1226';
+import { initUI } from './ui.js?v=card1226b';
 import * as AMB from './ambient.js?v=sl1';
-import { bgmTick } from './bgm.js?v=1226';
+import { bgmTick } from './bgm.js?v=1226b';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=1222g';
@@ -1241,7 +1241,9 @@ if(new URLSearchParams(location.search).get('nl')==='all'){
         const rec={t,lv:Math.min(lvq,D.TYPES[t].maxLv||1)}; if(D.TYPES[t].size===2&&D.PAIR[D.PLOTS[pid].tile]) rec.occ=[D.PAIR[D.PLOTS[pid].tile]]; else if(D.TYPES[t].size===2) continue;
         if(D.PLOTS[pid].half&&D.TYPES[t].size!=='half'&&D.TYPES[t].size!==2) continue;
         B[pid]=rec; window.__nlAll[t]=pid; break; } }
-    TM.on=true; TM.b=B; button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試'; renderCity();
+    /* 12-26 10:27 家長：試玩網址點建築沒有介紹 → 存檔裡沒有這些建築，卡片打不開。照「測試模式」換一份測試的城市（不存檔） */
+    TM.bak=JSON.parse(JSON.stringify(D.S)); D.SB.on=true; for(const k of Object.keys(D.S.b)) delete D.S.b[k]; Object.assign(D.S.b,B); D.S.stars=9999; UI.refreshTop();
+    TM.on=true; TM.b=D.S.b; button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試'; renderCity();
   })();
 }
 /* 夜晚打燈試做用：?nl=1 一次放市政廳（Lv3）、夜市、動物園，看傍晚和晚上的燈 */

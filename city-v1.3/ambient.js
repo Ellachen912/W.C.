@@ -19,7 +19,7 @@ export function onMute(f){ listeners.push(f); }
 export function setMuted(m){ muted=!!m; window.__wcMuted=muted; try{ localStorage.setItem(KEY,muted?'off':'on'); }catch(e){}
   if(master&&ctx) master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.08); listeners.forEach(f=>f(muted)); }
 
-export function unlock(){ if(ctx){ if(ctx.state==='suspended'&&!document.hidden) ctx.resume().catch(()=>{}); return; }
+export function unlock(){ if(ctx){ if(ctx.state!=='running'&&!document.hidden) ctx.resume().catch(()=>{}); return; }
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
   ctx=new AC(); comp=ctx.createDynamicsCompressor(); comp.threshold.value=-24; comp.ratio.value=6; comp.connect(ctx.destination);
   master=ctx.createGain(); master.gain.value=muted?0:1; master.connect(comp);

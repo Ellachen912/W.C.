@@ -80,6 +80,10 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   /* 12-26 08:08 家長：建築介紹打開以後，點旁邊的畫面、轉畫面、按別的按鈕，介紹就自己收起來（兩指縮放不收）。
      點到另一棟建築照樣換成那一棟的介紹 */
   { const canvas=document.getElementById('c'), fingers=new Set(); let d=null, many=false;
+    /* 12-26 10:27 家長：手機點建築看不到介紹。原因：手指放開時介紹打開，瀏覽器接著送出同一下的「點擊」，剛好落在新跳出來的「關閉」上，馬上又關掉。
+       → 從畫面上按下去的那一下，不可以算成按到後來才出現的按鈕 */
+    let from=null; addEventListener('pointerdown',e=>{ from=e.target; },true);
+    addEventListener('click',e=>{ if(e.isTrusted&&from===canvas&&e.target!==canvas&&e.detail!==0){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
     const card=()=>sheet.classList.contains('on')&&sheet.dataset.pid, hide=()=>{ d=null; closeSheet(); setHi([]); };
     addEventListener('pointerdown',e=>{ if(e.target!==canvas) return; if(e.isPrimary) fingers.clear(); fingers.add(e.pointerId); if(fingers.size>1){ many=true; d=null; return; } many=false; d=card()?{x:e.clientX,y:e.clientY,el:sheet.firstChild}:null; },true);
     addEventListener('pointermove',e=>{ if(d&&!many&&card()&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>14) hide(); },true);
