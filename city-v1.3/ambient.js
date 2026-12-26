@@ -33,6 +33,7 @@ document.addEventListener('visibilitychange',()=>{ if(!ctx) return; if(document.
 
 /* ---- 5. 讓位：別的聲音響的時候，環境音降到 15%，結束後 1 秒回來 ---- */
 let duckG=null, duckUntil=0;
+export const audioOut=()=>ctx&&{ctx,master}, ducked=()=>!!ctx&&ctx.currentTime<duckUntil, sleighOn=()=>!!sleighSrc;   // 背景音樂（bgm.js）用
 export function duck(sec=2){ if(!ctx) return; const now=ctx.currentTime, end=Math.max(duckUntil,now+sec); duckUntil=end;
   duckG.gain.cancelScheduledValues(now); duckG.gain.setTargetAtTime(.15,now,.08); duckG.gain.setTargetAtTime(1,end,.35); }
 

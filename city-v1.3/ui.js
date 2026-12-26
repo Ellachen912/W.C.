@@ -69,7 +69,24 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   function toast(t){ const e=$('toast'); e.innerHTML=zt(t); e.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>e.style.display='none',3000); }
   function refreshTop(){ $('stage').innerHTML=zt(STAGES[bestLv(S.b,'hall')]||STAGES[1]); $('cityN').textContent=S.city; $('starN').textContent=S.stars; }
   { const g=$('flagc').getContext('2d'); g.drawImage(L.cityFlagTex.image,0,0,110,68); }
-  function closeSheet(){ sheet.classList.remove('on','side','wide','lotc'); delete sheet.dataset.pid; sheet.innerHTML=''; shiftView(); }
+  /* 12-24、12-26 家長：叉叉要大、要明顯 → 一顆紅色「✕ 關閉」浮在卡片（或建造清單）右上角的外面，內容怎麼滑都看得到。
+     一次只開一個：開卡片就關建造清單，開建造清單就關卡片 */
+  const panel=()=>document.querySelector('.tree')||(sheet.classList.contains('on')?sheet:null);
+  const cx=document.createElement('button'); cx.id='closeX'; cx.type='button'; cx.hidden=true; document.body.appendChild(cx);
+  cx.onclick=()=>{ closeSheet(); setHi([]); pending=null; };
+  let cxOn=false;
+  function closeTick(){ const p=panel(); if(!p){ cx.hidden=true; cxOn=false; return; } const r=p.getBoundingClientRect(), h=cx.offsetHeight||50; cx.style.left=Math.min(innerWidth-8,r.right)-(cx.offsetWidth||110)+'px'; cx.style.top=Math.max(8,r.top-h-6)+'px'; requestAnimationFrame(closeTick); }
+  function showX(){ cx.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>${zt('關閉')}`; cx.hidden=false; if(!cxOn){ cxOn=true; closeTick(); } }
+  /* 12-26 08:08 家長：建築介紹打開以後，點旁邊的畫面、轉畫面、按別的按鈕，介紹就自己收起來（兩指縮放不收）。
+     點到另一棟建築照樣換成那一棟的介紹 */
+  { const canvas=document.getElementById('c'), fingers=new Set(); let d=null, many=false;
+    const card=()=>sheet.classList.contains('on')&&sheet.dataset.pid, hide=()=>{ d=null; closeSheet(); setHi([]); };
+    addEventListener('pointerdown',e=>{ if(e.target!==canvas) return; if(e.isPrimary) fingers.clear(); fingers.add(e.pointerId); if(fingers.size>1){ many=true; d=null; return; } many=false; d=card()?{x:e.clientX,y:e.clientY,el:sheet.firstChild}:null; },true);
+    addEventListener('pointermove',e=>{ if(d&&!many&&card()&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>14) hide(); },true);
+    addEventListener('pointerup',e=>{ fingers.delete(e.pointerId); const q=d; d=null; if(q&&!many&&e.target===canvas) setTimeout(()=>{ if(card()&&sheet.firstChild===q.el) hide(); },0); },true);
+    addEventListener('pointercancel',e=>{ fingers.delete(e.pointerId); d=null; },true);
+    addEventListener('click',e=>{ if(card()&&e.target!==canvas&&e.isTrusted&&!e.target.closest?.('#sheet,#closeX,.lvup,#toast,.tag,#tmc,#tmW')) hide(); },true); }
+  function closeSheet(){ document.querySelector('.tree')?.remove(); sheet.classList.remove('on','side','wide','lotc'); delete sheet.dataset.pid; sheet.innerHTML=''; shiftView(); }
   function shiftView(){ // 卡片打開時：把建築放在「標題列」和「卡片」中間，空間不夠就縮小一點
     const W=innerWidth,H=innerHeight;
     if(sheet.dataset.pid) return;   // 12-08：建築卡片由 index.html 的 cardFrameTick 每一格對準
@@ -78,7 +95,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     else { camera.zoom=1; camera.clearViewOffset(); }
     camera.updateProjectionMatrix();
   }
-  function openSheet(html,back){ sheet.classList.remove('pw','tall','side','wide','lotc'); delete sheet.dataset.pid; sheet.innerHTML=`<button class="x" aria-label="關閉" type="button">✕</button>`+(back?`<button class="back" type="button">‹ 返回</button>`:'')+html; sheet.classList.add('on'); fitSheet(); sheet.querySelector('.x').onclick=()=>{ closeSheet(); setHi([]); }; if(back) sheet.querySelector('.back').onclick=back; sheet.scrollTop=0; shiftView(); }
+  function openSheet(html,back){ document.querySelector('.tree')?.remove(); sheet.classList.remove('pw','tall','side','wide','lotc'); delete sheet.dataset.pid; sheet.innerHTML=`<button class="x" aria-label="關閉" type="button">✕</button>`+(back?`<button class="back" type="button">‹ 返回</button>`:'')+html; sheet.classList.add('on'); fitSheet(); sheet.querySelector('.x').onclick=()=>{ closeSheet(); setHi([]); }; if(back) sheet.querySelector('.back').onclick=back; sheet.scrollTop=0; shiftView(); showX(); }
 
   /* ---- 聲音和慶祝（尊重「減少動態」設定） ---- */
   let actx;
@@ -281,7 +298,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     let k=0; const html=g[0].map(ts=>col(ts,++k)).join('')+gate(3)+g[1].map(ts=>col(ts,++k)).join('')+(g[2].length?gate(4)+g[2].map(ts=>col(ts,++k)).join(''):'')+(g[3].length?gate(5)+g[3].map(ts=>col(ts,++k)).join(''):'');
     const o=document.createElement('div'); o.className='tree'; o.setAttribute('role','dialog');
     o.innerHTML=`<div class="thd"><h2>${zt('建造')}</h2><span class="sub">${zt('從左邊往右，一步一步蓋')}</span><button class="tz" type="button">${zt('用分區看')}</button><button class="x" aria-label="關閉" type="button">✕</button></div><div class="tsc">${html}</div>`;
-    document.body.appendChild(o);
+    document.body.appendChild(o); showX();
     const shut=()=>o.remove(); o.querySelector('.x').onclick=shut; o.querySelector('.tz').onclick=()=>{ shut(); menuCats(true); };
     const first=o.querySelector('.tc.can')||o.querySelector('.tc.lock'); if(first){ const sc=o.querySelector('.tsc'); sc.scrollLeft=Math.max(0,first.closest('.tstep').offsetLeft-40); }
     o.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{ const t=b.dataset.tt; o.querySelectorAll('.need').forEach(e=>e.classList.remove('need'));
@@ -301,7 +318,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
       const any=Object.keys(PLOTS).find(pid=>PLOTS[pid].zone===ty.zone), why=any?canPlace(S.b,t,any).why:'';
       return `<div class="row dim"><b>${ruby(ty.name)}<br><small>${zt(ty.soon?'還在設計，之後開放':why==='這塊地已經有建築了'?'沒有空地了':why)}</small></b>${pic(t)}</div>`; };
     openSheet(`<h2>${zt(n)}</h2><div class="sub">${zt('點一棟看看')}</div>`+items.map(row).join(''),menuCats);
-    sheet.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const pid=b.dataset.p; flyTo(plotPos(pid,S.b[pid]),S.b[pid].t); openCard(pid,()=>menuItems(i)); });
+    sheet.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const pid=b.dataset.p; flyTo(plotPos(pid,S.b[pid]),S.b[pid].t,pid); openCard(pid,()=>menuItems(i)); });
     sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>pickPlot(b.dataset.t));
     sheet.querySelectorAll('[data-need]').forEach(b=>b.onclick=()=>needView(b.dataset.need,1));
   }
@@ -385,7 +402,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   /* 「帶我去」：蓋好了→飛過去打開那一棟（看升級）；還沒蓋、可以蓋→能蓋的空地亮起來；還不能蓋→再看它要先做什麼 */
   function goNeed(t){ const ins=instances(S.b,t);
     document.querySelector('.tree')?.remove(); closeSheet();   /* 12-10 家長：按 GO 跳到要蓋的那一棟時，建造畫面（iPad 的建造樹）沒關，兩個畫面疊在一起 → 先關掉 */
-    if(ins.length){ const pid=ins.reduce((a,p)=>S.b[p].lv>S.b[a].lv?p:a); closeSheet(); setHi([]); flyTo(plotPos(pid,S.b[pid]),t); openCard(pid); return; }
+    if(ins.length){ const pid=ins.reduce((a,p)=>S.b[p].lv>S.b[a].lv?p:a); closeSheet(); setHi([]); flyTo(plotPos(pid,S.b[pid]),t,pid); openCard(pid); return; }
     if(eligible(t).length){ pickPlot(t); return; }
     if(unmet(S.b,t,1).length){ needView(t,1); return; }
     toast(TYPES[t].name+'現在沒有空地可以蓋'); }

@@ -47,3 +47,5 @@
 | xmas-quiet.mp3 | 聖誕期間點市民廣場、市長的家、市政廳 | 家長提供的「We Wish You a Merry Christmas」（檔名 mfcc-we-wish-you-a-merry-christmas-632958），剪前面安靜的 9 秒 |
 
 | sleigh-jingle.mp3 | 聖誕飛天雪橇在飛的時候的配樂 | 家長提供的「Jingle Bells」（檔名 lnplusmusic-jingle-bells-445113），取前 36 秒、轉單聲道、淡入淡出；家長已取得授權 |
+
+| bgm-golden-sunset.mp3 | 整個遊戲的背景音樂（很小聲、循環） | 家長提供的「Golden Sunset Piano Music」（檔名 clavier-music-golden-sunset-piano-music-200136），剪掉結尾空白、轉 128k |

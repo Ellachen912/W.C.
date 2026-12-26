@@ -71,6 +71,10 @@ body.clean>*:not(#c):not(#err){display:none!important}/* 12-23 測試畫面（?c
 .big:focus-visible,.sheet button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sheet{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);transform:translateX(-50%);width:min(380px,calc(100vw - 24px));max-height:min(46vh,calc(100vh - 150px));overflow:auto;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 26px rgba(59,53,80,.28);padding:12px 14px 14px;display:none;touch-action:pan-y;box-sizing:border-box}
 .sheet.on{display:block}
+/* 12-24、12-26 家長：關閉的叉叉固定浮在卡片右上角外面，紅色、有字；卡片裡面原本的小叉叉收起來 */
+#closeX{position:fixed;z-index:8;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 18px 0 14px;border:3px solid #fff;border-radius:27px;background:#e4533d;color:#fff;font:inherit;font-size:21px;font-weight:700;box-shadow:0 5px 16px rgba(59,53,80,.35);cursor:pointer;white-space:nowrap}
+#closeX[hidden]{display:none}#closeX svg{width:26px;height:26px;flex:none}#closeX:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sheet>.x,.tree .x{display:none}body:has(.tree) #sndBtn,body:has(.tree) #vipNow,body:has(.tree) #nyPill{display:none}
 /* 12-08 家長：卡片不能擋住點的那棟建築。橫的螢幕：卡片靠左、建築往右放；佔兩格的（動物園、恐龍博物館…）卡片在下面、改成橫的兩欄 */
 .sheet.side{left:max(14px,env(safe-area-inset-left));transform:none;width:min(360px,36vw);max-height:calc(100vh - 190px)}
 .sheet.wide{width:min(780px,calc(100vw - 28px));max-height:min(32vh,280px);padding-right:52px}
@@ -259,7 +263,8 @@ body:has(.tree) .pan{display:none}
     "./festival_mayor_xmas.js?v=roof4": "./festival_mayor_xmas.js?v=perf1",
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=now1225",
+    "./ambient.js?v=sl1": "./ambient.js?v=bgm1",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=now1226",
     "./vip_common.js?v=pair25": "./vip_common.js?v=hide1",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=fd5",
     "./vip_expressions.js": "./vip_expressions.js?v=fd5",
@@ -315,8 +320,9 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=fd5';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=short1223';
+import { initUI } from './ui.js?v=card1226';
 import * as AMB from './ambient.js?v=sl1';
+import { bgmTick } from './bgm.js?v=1226';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=1222g';
@@ -1026,13 +1032,14 @@ canvas.addEventListener('pointerup',e=>{
 /* 點名牌：鏡頭飛過去；「看全城」飛回來 */
 let fly=null;
 function flyTo(pos,t,pid){ stopFollow();
+  controls.enableDamping=false; controls.update(); controls.enableDamping=true;   // 12-26：剛剛轉畫面的餘力先停掉，不然飛到以後角度會再偏一點
   const tg=pos?new THREE.Vector3(pos.x,t==='aquarium'?2.0:t==='mall'?2.4:1.2,pos.z+(t==='school'?-.6:0)):HOME.target.clone();
   const p=pos?tg.clone().add(t==='music'?new THREE.Vector3(2.7,3.2,5.25):t==='aquarium'?new THREE.Vector3(4,4.5,9.2):(t==='dino'||t==='zoo')?new THREE.Vector3(5.1,8.8,canvas.clientWidth<canvas.clientHeight?23:17):t==='school'?new THREE.Vector3(7,15,14):t==='airport'?new THREE.Vector3(3,10,20):new THREE.Vector3(9,12,17)):HOME.pos.clone();
   /* 12-08 家長：半格建築背對鏡頭（上面那半轉了 180 度）→ 鏡頭慢慢繞到它正面，用繞圈的方式轉，不要直直穿過去，比較不會暈 */
   let sph=false;
   if(pos&&pid&&PLOTS[pid]?.half&&Math.abs(pos.rot||0)>1){ p.sub(tg); p.x=-p.x; p.z=-p.z; p.add(tg); sph=true; }   // 12-08 家長：轉到正面後的高度、角度要跟一般正面的建築一樣（之前調高了，只看得到屋頂）
   else if(pos&&pid){ const now=camera.position.clone().sub(controls.target), want=p.clone().sub(tg); if(now.x*want.x+now.z*want.z<0) sph=true; }
-  fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:tg,p1:p,k:0,sph};
+  fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:tg,p1:p,k:0,sph,pid}; if(pid) cf=null;   // 12-26：點同一棟第二次也要重新對準，不然角度、遠近會和第一次不一樣
 }
 const flyS0=new THREE.Spherical(), flyS1=new THREE.Spherical(), flyOff=new THREE.Vector3();
 function flyStep(dt){ if(!fly) return;
@@ -1045,7 +1052,7 @@ function flyStep(dt){ if(!fly) return;
     camera.position.copy(controls.target).add(flyOff); }
   if(fly.k>=1) fly=null; }
 /* 12-08 家長：卡片打開時，算出「沒被卡片、上面標題、下面按鈕擋到」的空間，把建築整棟放進去（太大就縮小） */
-const probe=new THREE.PerspectiveCamera(); let cf=null; const cfV=new THREE.Vector3();
+const probe=new THREE.PerspectiveCamera(); let cf=null; const cardPose=new Map(), cfV=new THREE.Vector3();
 function lotBox(pid){ const g=groupOf[pid], B=curB(), r=B[pid]; if(!g||!r) return null; const p=plotPos(pid,r), two=TYPES[r.t]&&TYPES[r.t].size===2, R=two?8.6:(PLOTS[pid]?.half&&TYPES[r.t]?.size!=='full'?2.6:4.3);
   const b=new THREE.Box3(), ob=new THREE.Box3(); const parts=[]; g.traverse(o=>{ if(!o.isMesh||!o.visible||o.isSprite) return; ob.setFromObject(o,false); if(ob.max.y-ob.min.y<.25&&ob.max.y<.4) return; b.union(ob); parts.push(ob.clone()); }); b.parts=parts;   // 地面、草皮這種扁平的不算，只框建築本身
   if(b.isEmpty()) b.setFromCenterAndSize(new THREE.Vector3(p.x,1,p.z),new THREE.Vector3(3,2,3));
@@ -1065,7 +1072,7 @@ function cardFreeRect(sh){ const W=innerWidth,H=innerHeight, sr=sh.getBoundingCl
   if(fx1-fx0<80||fy1-fy0<80) return null;
   return {nx:(fx0+fx1)/W-1, ny:1-(fy0+fy1)/H, hx:(fx1-fx0)/W*.92, hy:(fy1-fy0)/H*.9}; }   // NDC：中心和半寬、半高（留一點邊）
 function cardFitPose(box,dir,fr){ box.getCenter(fitC); fitD.copy(dir).normalize();
-  let d=Math.max(4,camera.position.distanceTo(controls.target));
+  let d=20;   // 12-26 家長：每次點同一棟都要一樣 → 從固定的距離開始算，不看鏡頭現在在哪裡
   probe.fov=camera.fov; probe.aspect=camera.aspect; probe.near=.1; probe.far=2000; probe.zoom=1; probe.clearViewOffset(); probe.updateProjectionMatrix();
   let x0,x1,y0,y1;
   const shoot=()=>{ probe.position.copy(fitC).addScaledVector(fitD,d); probe.lookAt(fitC); probe.updateMatrixWorld();
@@ -1084,10 +1091,13 @@ function cardFrameTick(dt){ const sh=document.getElementById('sheet'); const pid
   if(cf&&cf.pid===pid&&cf.done) return;   // 對準過了：之後鏡頭完全交給小朋友
   if(cf&&cf.pid!==pid) cf=null;
   cf=cf||{pid,wait:0}; if(++cf.wait<2) return;   // 等卡片排版好（一兩格）再量空位
-  const fr=cardFreeRect(sh), box=lotBox(pid); if(!fr||!box){ cf={pid,done:1}; return; }
-  const dir=fly?fly.p1.clone().sub(fly.t1):camera.position.clone().sub(controls.target);
-  const pose=cardFitPose(box,dir,fr);
-  if(fly){ fly.t1=pose.t; fly.p1=pose.p; }   // 正在飛過去：直接改終點，不會飛兩次
+  const B=curB(), fr=cardFreeRect(sh); if(!fr){ cf={pid,done:1}; return; }
+  /* 12-26 07:31 家長：介紹打開時，同一棟建築每次都是同一個角度、同樣遠近（打開以後一樣可以自己轉、自己縮放） */
+  const wt=cf.wait; if(fly?.pid!==pid) flyTo(plotPos(pid,B[pid]),B[pid].t,pid); cf={pid,wait:wt};
+  const key=[pid,B[pid].t,B[pid].lv,...[fr.nx,fr.ny,fr.hx,fr.hy].map(v=>v.toFixed(2)),camera.aspect.toFixed(2)].join(); let pose=cardPose.get(key);
+  if(!pose){ const g=groupOf[pid], s=g.scale.clone(); g.scale.set(1,1,1); g.updateWorldMatrix(true,true); const box=lotBox(pid); g.scale.copy(s); if(!box){ cf={pid,done:1}; return; }   // 點下去建築會彈一下，量的時候先放回原本大小
+    pose=cardFitPose(box,fly.p1.clone().sub(fly.t1),fr); cardPose.set(key,pose); }
+  if(fly){ fly.t1=pose.t.clone(); fly.p1=pose.p.clone(); }   // 正在飛過去：直接改終點，不會飛兩次
   else { stopFollow(); fly={t0:controls.target.clone(),p0:camera.position.clone(),t1:pose.t,p1:pose.p,k:0}; }
   cf={pid,done:1}; }
 /* ---------- 點到人物：鏡頭拉近、跟著他走（家長 11-19 17:18）；點別的地方、按「看全城」或箭頭就停 ---------- */
@@ -1102,7 +1112,8 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])canvas.addEventList
 const FOLLOW_AZIMUTH=Math.PI/4, FOLLOW_ELEVATION=8*Math.PI/180, FOLLOW_DISTANCE=3.6;   /* 家長 11-27 12:23：跟著小人物的鏡頭低一點、接近平視（原本 25 度） */
 const followTarget=new THREE.Vector3(), followOffset=new THREE.Vector3(), followWant=new THREE.Vector3();
 window.__wcTapPerson=p=>{ if(p) followPerson(p); };
-function followPerson(p){ fly=null; selPid=null; setHi([]);
+function followPerson(p){ if(document.querySelector('.sheet.on,.tree')) UI.closeSheet();   /* 一次只開一個介面 */
+  fly=null; selPid=null; setHi([]);
   if(!follow) follow={p,enabled:controls.enabled,distance:FOLLOW_DISTANCE,yaw:0,elev:FOLLOW_ELEVATION}; else follow.p=p;
   controls.enabled=false; controls.minDistance=.3; controls.maxPolarAngle=1.46;
   if(UI&&UI.toast) UI.toast('用手指滑可以轉鏡頭');
@@ -1290,7 +1301,7 @@ renderer.setAnimationLoop(ts=>{
   const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
   /* 12-05 家長：建築環境音（ambient.js）。音樂廳在響時環境音讓位 */
   if((ambTick++%30)===0){ const B=curB(); ambList.length=0; for(const pid in B){ if(!groupOf[pid]||!AMB.HAS(B[pid].t)) continue; const p=plotPos(pid,B[pid]); const two=TYPES[B[pid].t]&&TYPES[B[pid].t].size===2; ambList.push({key:pid,t:B[pid].t,x:p.x,z:p.z,r:two?8.5:4.4,thr:two?36:32}); } }
-  AMB.tick(camera.position,controls.target,ambList,musicNear&&!musicMuted);
+  AMB.tick(camera.position,controls.target,ambList,musicNear&&!musicMuted); bgmTick(musicNear&&!musicMuted);
   if(musicControls.hidden===musicNear) musicControls.hidden=!musicNear;
   if(!reduce){
     /* 家長 11-25 17:14：海浪平常幾乎看不到（只有一開始看全城時看得到）→ 只有鏡頭拉遠看全城時才動，而且每 3 格才算 1 次 */
