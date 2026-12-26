@@ -69,7 +69,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   function toast(t){ const e=$('toast'); e.innerHTML=zt(t); e.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>e.style.display='none',3000); }
   function refreshTop(){ $('stage').innerHTML=zt(STAGES[bestLv(S.b,'hall')]||STAGES[1]); $('cityN').textContent=S.city; $('starN').textContent=S.stars; }
   { const g=$('flagc').getContext('2d'); g.drawImage(L.cityFlagTex.image,0,0,110,68); }
-  /* 12-24、12-26 家長：叉叉要大、要明顯 → 一顆紅色「✕ 關閉」浮在卡片（或建造清單）右上角的外面，內容怎麼滑都看得到。
+  /* 12-24、12-26 家長：叉叉要大、要明顯 → 一顆橘黃色「✕ 關閉」浮在卡片（或建造清單）右上角的外面，內容怎麼滑都看得到。
      一次只開一個：開卡片就關建造清單，開建造清單就關卡片 */
   const panel=()=>document.querySelector('.tree')||(sheet.classList.contains('on')?sheet:null);
   const cx=document.createElement('button'); cx.id='closeX'; cx.type='button'; cx.hidden=true; document.body.appendChild(cx);
