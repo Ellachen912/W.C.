@@ -1282,14 +1282,20 @@ const PR_MAX=Math.min(devicePixelRatio,1.5), PR_MIN=Math.min(1,PR_MAX); let prNo
    網址加 ?cool=0 可以關掉，用來比較 */
 const COOL=new URLSearchParams(location.search).get('cool')!=='0'; let touchT=performance.now(), frameT=-1e9, cooled=false;
 for(const e of ['pointerdown','pointermove','wheel','keydown']) addEventListener(e,ev=>{ if(e==='pointermove'&&ev.pointerType==='mouse'&&!ev.buttons) return; touchT=performance.now(); },{capture:true,passive:true});
-function skipFrame(ts){ const c=COOL&&!window.__review&&!fly&&performance.now()-touchT>1500&&!document.querySelector('.lvup'); if(c!==cooled){ cooled=c; prAcc=0; prN=0; }
+/* 12-26 21:13 家長：看動作的時候還是有點卡 → 省電的「每秒 30 次」不可以用在看動作的時候。
+   跟著人、或市長和 Avery 就在鏡頭前面時照樣 60 次；看別的地方、看全城沒碰螢幕才降到 30 次。
+   機器真的跑不到 60（忽快忽慢比穩穩的 30 還卡）：先把畫質降一點點，還是不夠就固定 30 次、畫質調回來，10 分鐘後再試 */
+let watchOn=false, watchTick=0, slowTill=0, prTop=PR_MAX, prKeep=0;
+const watching=()=>{ if((watchTick++%10)===0) watchOn=!!follow||(!!LIFE&&!vipHidden()&&!!vipPs&&vipPs.some(P=>P.obj.visible&&P.obj.getWorldPosition(hideP).distanceTo(camera.position)<16)); return watchOn&&performance.now()>slowTill; };
+function watchSlow(avg){ if(avg<=21||!watchOn||performance.now()-touchT<1500) return false; if(prNow>1.25){ prKeep=Math.max(prKeep,prNow); prNow=prTop=Math.max(1.2,prNow-.15); renderer.setPixelRatio(prNow); } else { slowTill=performance.now()+600000; prTop=PR_MAX; if(prKeep){ prNow=prKeep; prKeep=0; renderer.setPixelRatio(prNow); } } return true; }
+function skipFrame(ts){ const c=COOL&&!window.__review&&!fly&&!watching()&&performance.now()-touchT>1500&&!document.querySelector('.lvup'); if(c!==cooled){ cooled=c; prAcc=0; prN=0; }
   if(ts-frameT<(c?1000/30:1000/60)-4) return true; frameT=ts; return false; }
 function adaptPR(){ const now=performance.now(), f=now-prLast; prLast=now; if(f>250||document.hidden) return; prAcc+=f; prN++; if(prAcc<2000) return;
   if(cooled){ const a=prAcc/prN; prAcc=0; prN=0; if(a>45&&prNow>PR_MIN){ prNow=Math.max(PR_MIN,prNow-.15); renderer.setPixelRatio(prNow); } return; }   /* 省電時本來就是一格 1/30 秒，不能當成「太卡」去降畫質 */
-  const avg=prAcc/prN; prAcc=0; prN=0; let next=prNow;
-  if(avg>33&&prNow>PR_MIN) next=Math.max(PR_MIN,prNow-.15); else if(avg<20&&prNow<PR_MAX) next=Math.min(PR_MAX,prNow+.1);
+  const avg=prAcc/prN; prAcc=0; prN=0; if(COOL&&watchSlow(avg)) return; let next=prNow;
+  if(avg>33&&prNow>PR_MIN) next=Math.max(PR_MIN,prNow-.15); else if(avg<20&&prNow<prTop) next=Math.min(prTop,prNow+.1);
   if(next!==prNow){ prNow=next; renderer.setPixelRatio(prNow); } }
-window.__prNow=()=>prNow;
+window.__prNow=()=>prNow; window.__cool=()=>({watch:watchOn,cooled,pr:prNow,slow:performance.now()<slowTill});
 renderer.setAnimationLoop(ts=>{
   if(springModal?.open)return;
   if(skipFrame(ts??performance.now())) return;
@@ -1348,7 +1354,7 @@ renderer.setAnimationLoop(ts=>{
   if(NY?.hold()){}   /* 相片還沒點掉：停在那一刻等小朋友看完 */
   else if(LIFE&&RV?.life) RV.life(LIFE,dt,t,v3,W,H2);
   else if(LIFE) LIFE.update(dt,t,v3,W,H2);
-  if(activeFestival()==='xmas'&&!window.__review) PREWARM.tick(dt);   /* 12-26 優化：傍晚的燈先準備好（prewarm.js） */
+  if(activeFestival()==='xmas'&&!window.__review&&!watchOn) PREWARM.tick(dt);   /* 12-26 優化：傍晚的燈先準備好（prewarm.js） */
   NY?.after(dt,t);   /* 12-24 元旦提示卡片、拍照（newyear_event.js） */
   if(t>=vipNowT){ vipNowT=t+.25; const P=follow&&follow.p;
     for(const r of vipRows){ const now=LIFE?LIFE.vipActivity(r.k):'準備中', go=now.startsWith('走去');   /* 「走去」放在小字那一行，大字只寫要做的事，框才不會忽大忽小 */
