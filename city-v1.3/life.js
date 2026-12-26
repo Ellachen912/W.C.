@@ -790,6 +790,7 @@ export function initLife(ctx){
     if((night()>.5&&pidOf('mayor'))||VISIT||mayor.vis||avery.vis||lanternRequest){ startState=2; return; }
     if(!Object.keys(curB()).length){ if(++startFail>15) startState=2; return; }
     const only=new URLSearchParams(location.search).get('vipgo');   // 測試：?vipgo=yardLion 直接去做那一組
+    if(only==='vipFood'&&!pidOf('boba')){ const id=Object.keys(HEX).find(k=>!curB()[k]&&HEX[k].half); if(id){ curB()[id]={t:'boba',lv:1}; globalThis.rebuildCity?.(); } }
     if(only){ const pid=VIS.findGroup(mayor,avery,only); if(!pid){ if(++startFail>600) startState=2; return; }   // 12-23：載入慢也等，不改做別的
      
       const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
