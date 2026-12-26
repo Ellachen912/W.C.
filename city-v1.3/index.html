@@ -1273,12 +1273,21 @@ if(new URLSearchParams(location.search).get('handwalk')==='1'){   /* 測試用�
  },250);
 }
 const NY=initNewYear({life:()=>LIFE,UI,scene,camera,controls,renderer,groupOf,curB,stopFollow:()=>{ stopFollow(); fly=null; setHi([]); },flyTo:p=>flyTo(p),busy:()=>!!fly||UI.isMoving()}); if(new URLSearchParams(location.search).get('dev')==='1') window.__ny=NY;
-if(FPSBOX) import('./speedtest.js?v=2').then(m=>m.initSpeedTest({renderer,camera,controls,lots,life:()=>LIFE,tap:P=>followPerson(P),home:()=>flyTo(null),getPR:()=>prNow,setPR:v=>{ prNow=v; renderer.setPixelRatio(v); }}));   /* 測試版專用 */
+if(FPSBOX) import('./speedtest.js?v=3').then(m=>m.initSpeedTest({renderer,camera,controls,lots,life:()=>LIFE,tap:P=>followPerson(P),home:()=>flyTo(null),setNear:r=>{ nearR=r; nearTick=0; },getNear:()=>nearR,getPR:()=>prNow,setPR:v=>{ prNow=v; renderer.setPixelRatio(v); }}));   /* 測試版專用 */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
 /* 11-25：鏡頭看不到的建築，裡面的小動畫、旗子不用動（看得到的照常動） */
 const frus=new THREE.Frustum(), pv=new THREE.Matrix4(), lotSeen={}; let shadowTick=0;
 function updateSeen(){ pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); frus.setFromProjectionMatrix(pv); for(const id in lots) lotSeen[id]=frus.intersectsSphere(lots[id].c); }
+/* 12-26 23:06 家長：跟著人看的時候只畫附近的建築（iPad 量過：全部畫 48～55，只畫附近 60）。離開跟隨就全部畫回來。
+   裡面有燈的建築（廣場、市政廳、市長的家）不藏：燈的數量一變，全部材質要重新準備，反而會停一下 */
+let nearR=18, nearTick=0; const nearHid=new Set();
+function nearOnly(){ if(!follow||!nearR||window.__bench?.all){ if(nearHid.size){ for(const G of nearHid) G.visible=true; nearHid.clear(); } return; }
+  if((nearTick++%10)===0){ const P=follow.p.P?.obj||follow.p.obj; if(!P) return; P.getWorldPosition(dv); const x=dv.x, z=dv.z;
+    for(const id in groupOf){ const G=groupOf[id], o=lots[id]; if(!o||!o.baked||o.wait) continue; if(o.lit===undefined){ o.lit=false; G.traverse(q=>{ if(q.isLight) o.lit=true; }); } if(o.lit) continue;
+      const d=Math.hypot(o.c.center.x-x,o.c.center.z-z), h=nearHid.has(G); if(!h&&G.visible&&d>nearR+1.5){ G.visible=false; nearHid.add(G); } else if(h&&d<nearR){ G.visible=true; nearHid.delete(G); } }
+    for(const G of nearHid) if(!G.parent) nearHid.delete(G); }
+  for(const id in groupOf) if(nearHid.has(groupOf[id])) lotSeen[id]=false; }
 const seen=o=>!o.__lot||lotSeen[o.__lot]!==false;
 let seaTick=0, lvFrame=0, detailTick=0; const dv=new THREE.Vector3(), DETAIL_K=.0022;
 let ambTick=0; const ambList=[];
@@ -1324,7 +1333,7 @@ renderer.setAnimationLoop(ts=>{
     const f=(Math.sin(t*1.3)+1)/2; foam.color.setRGB(.88+.12*f,.96+.04*f,1); foam2.color.setRGB(.6+.1*f,.92,.95);
     for(const g of pulses){ if(g.material.transparent) g.material.opacity=.18+.22*(Math.sin(t*2.2)+1)/2; else g.position.y+=Math.sin(t*3)*.002; }
     hiMat.opacity=.3+.3*(Math.sin(t*4)+1)/2;
-    updateSeen();
+    updateSeen(); nearOnly();
     for(const fl of L.flags){ if(!seen(fl)) continue; const p=fl.m.geometry.attributes.position; for(let i=0;i<p.count;i++){ const x=fl.base[i*3]; p.array[i*3+2]=Math.sin(x*9-t*4)*.04*x/.55; } p.needsUpdate=true; }
     for(const sp of L.spinners) sp.rotation.y+=dt*.35*(LIFE?LIFE.boostOf(sp):1);
     for(const r of rotors) r.rotation.z+=dt*1.6*(LIFE?LIFE.boostOf(r):1);                                         // 風車葉片、抽水機輪子
@@ -1353,7 +1362,8 @@ renderer.setAnimationLoop(ts=>{
   const heliZoom=1/(1+(reduce||follow?0:Math.max(.45*heliCamPull(groupOf[selPid]),1.0*pierCamPull(groupOf[selPid]),1.1*(curB()[selPid]&&curB()[selPid].t==='airport'?airportCamPull():0))));   /* 12-04：船出港繞圈時鏡頭拉遠（碼頭拉得比直升機多，因為船會開到外海） */
   const wantZoom=heliZoom;   /* 12-10：卡片不再用 zoom 縮小（會變形），改成鏡頭退後 */
   if(camera.zoom!==wantZoom){ camera.zoom=wantZoom; camera.updateProjectionMatrix(); }
-  if(!BN||BN.draw) renderer.render(scene,camera);
+  if(!BN||BN.draw){ const all=renderer.shadowMap.needsUpdate&&nearHid.size; if(all) for(const G of nearHid) G.visible=true;   /* 重算影子的那一格要全部都在，不然遠處的影子會不見 */
+    renderer.render(scene,camera); if(all) for(const G of nearHid) G.visible=false; }
   if(BN){ BN.n++; BN.ms+=performance.now()-bn0; }
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
