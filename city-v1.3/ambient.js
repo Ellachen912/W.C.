@@ -16,12 +16,15 @@ window.__wcMuted=muted;
 const listeners=[];
 export const isMuted=()=>muted;
 export function onMute(f){ listeners.push(f); }
-export function setMuted(m){ muted=!!m; window.__wcMuted=muted; try{ localStorage.setItem(KEY,muted?'off':'on'); }catch(e){}
+export function setMuted(m){ muted=!!m; window.__wcMuted=muted; session(); try{ localStorage.setItem(KEY,muted?'off':'on'); }catch(e){}
   if(master&&ctx) master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.08); listeners.forEach(f=>f(muted)); }
 
+/* 12-26 11:16 家長：iPhone 聽不到音樂。iPhone、iPad 開靜音模式時，網頁遊戲的聲音預設會一起被關掉（影片、音樂 App 不會）。
+   改成跟音樂 App 一樣：遊戲的喇叭開著就有聲音；要安靜就按遊戲裡的喇叭，這時也不佔用手機的聲音。iOS 17 以上才有，其他裝置略過 */
+const session=()=>{ try{ if(navigator.audioSession) navigator.audioSession.type=muted?'auto':'playback'; }catch(e){} };
 export function unlock(){ if(ctx){ if(ctx.state!=='running'&&!document.hidden) ctx.resume().catch(()=>{}); return; }
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-  ctx=new AC(); comp=ctx.createDynamicsCompressor(); comp.threshold.value=-24; comp.ratio.value=6; comp.connect(ctx.destination);
+  session(); ctx=new AC(); comp=ctx.createDynamicsCompressor(); comp.threshold.value=-24; comp.ratio.value=6; comp.connect(ctx.destination);
   master=ctx.createGain(); master.gain.value=muted?0:1; master.connect(comp);
   duckG=ctx.createGain(); duckG.gain.value=1; duckG.connect(master);
   ambG=ctx.createGain(); ambG.gain.value=0; ambG.connect(duckG);

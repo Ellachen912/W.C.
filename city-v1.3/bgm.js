@@ -17,4 +17,9 @@ for(const ev of ['pointerup','touchend','click','keydown']) document.addEventLis
 /* 每一格叫一次。quiet：音樂廳在響 */
 export function bgmTick(quiet){ if(!src) return; const other=quiet||AMB.sleighOn(); want=other?0:AMB.busyLeft()>1||AMB.ducked()?LEVEL*.3:LEVEL; if(want===last) return;
   const t=AMB.audioOut().ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(want,t,last<0?1.2:want>last?1.2:.25); last=want; }
+/* 測試用：網址加 snd=1，畫面下方寫出聲音現在卡在哪一步（家長截圖給我看） */
+if(new URLSearchParams(location.search).get('snd')==='1'){ const d=document.createElement('div'); d.style.cssText='position:fixed;left:8px;right:8px;top:50%;z-index:99;padding:8px 12px;border-radius:10px;background:rgba(30,30,45,.85);color:#fff;font:14px/1.6 system-ui;pointer-events:none;white-space:pre-wrap'; document.body.appendChild(d); let an=null,data,peak=0,touch=0;
+  document.addEventListener('touchend',()=>touch++,true);
+  setInterval(()=>{ const A=AMB.audioOut(); if(A&&g&&!an){ an=A.ctx.createAnalyser(); an.fftSize=1024; data=new Uint8Array(1024); A.master.connect(an); } if(an){ an.getByteTimeDomainData(data); peak=0; for(const v of data) peak=Math.max(peak,Math.abs(v-128)); }
+    d.textContent=`聲音檢查（請截圖給 Claude）\n點了 ${touch} 下｜遊戲喇叭：${AMB.isMuted()?'關':'開'}\n聲音系統：${A?A.ctx.state:'還沒開始'}｜模式：${navigator.audioSession?.type||'沒有'}\n音樂檔：${buf?'讀好了':loading?'讀取中':err||'還沒讀'}｜播放：${src?'有':'沒有'}｜音量 ${g?g.gain.value.toFixed(2):0}｜輸出 ${peak}`; },400); }
 window.__bgm=()=>({playing:!!src,ctx:AMB.audioOut()?.ctx.state,gain:g?+g.gain.value.toFixed(3):0,want,err});
