@@ -85,6 +85,10 @@ const FOOD={
   lavCone:()=>iceCream({cols:['#a78dcf','#c9b6e6'],inner:'#e2d6f3',dots:true,extra:sprig}),
   berryDonut:()=>donut('#f4a9bf',(R,r,cy,off)=>{ const L=[]; for(let i=0;i<30;i++){ const a=i*2.39996, u=(rnd(i)-.5)*1.7, q=R+r*1.05*sin(u), z=r*1.075*cos(u); if(off(a)) continue; L.push(paint(rod(),SPRINK[i%6],at(q*cos(a),cy+q*sin(a),z,0,0,i*1.9))); } return L; }),
   marshDonut:()=>donut('#fff3dc',(R,r,cy,off)=>{ const L=[]; for(let i=0;i<8;i++){ const a=i/8*2*PI+.2, x=R*cos(a), y=cy+R*sin(a), t=(rnd(i)-.5)*.9; if(off(a)) continue; const c=new THREE.CapsuleGeometry(.0102,.005,5,14); c.rotateX(PI/2); L.push(paint(c,'#f27fa3',at(x,y,r+.0065,t*.5,t*.6,0,[1.12,1.12,.95]))); L.push(paint(new THREE.SphereGeometry(.0102,14,10),'#f8a9c0',at(x,y,r+.0135,t*.5,t*.6,0,[1.06,1.06,.55]))); } return L; }),
+  bobaCup:()=>{ const g=new THREE.Group(), cup=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.026,0],[.035,.092],[.037,.096],[.034,.096]].map(p=>new THREE.Vector2(...p)),24),new THREE.MeshStandardMaterial({color:'#eef8fc',transparent:true,opacity:.40,roughness:.15,side:THREE.DoubleSide,depthWrite:false})); cup.renderOrder=3; g.add(cup);
+    const L=[lathe([[0,.003],[.024,.003],[.032,.078],[0,.078]],'#d9a773'),lathe([[0,.078],[.032,.078],[.033,.086],[0,.086]],'#fff4df'),paint(new THREE.TorusGeometry(.035,.0035,8,24),'#f27fa3',at(0,.094,0,PI/2)),paint(new THREE.CylinderGeometry(.0042,.0042,.095,10),'#f27fa3',at(.006,.092,0,0,0,-.14))];
+    for(let i=0;i<10;i++){ const a=i*2.39996, r=.010+.010*(i%2); L.push(paint(new THREE.SphereGeometry(.0052,8,6),'#332822',at(r*cos(a),.009+(i%3)*.004,r*sin(a)))); }
+    const q=new THREE.Group(); g.add(q); mesh(q,L); return {g,stages:[q],edge:[.135],eat:.140,up:.004}; },
 };
 export const FOODS_ALL=Object.keys(FOOD);
 export function makeFood(n){ const o=FOOD[n](); o.name=n; o.bite=b=>o.stages.forEach((x,i)=>{ x.visible=i===b; }); o.bite(0); return o; }

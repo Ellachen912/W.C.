@@ -148,4 +148,55 @@ function sitAct(kind){ const ice=kind==='ice', K0=SITK[kind];
     const cup=f.g.position.clone().add(V(-o*.006,f.cup[min(n,4)]*z,.016*s).applyQuaternion(q)), tip=cup.lerp(mo,u).add(V(0,.05*s*sin(PI*u),.035*s*sin(PI*u))), L=.092*z, g=tip.clone().add(V(-o*.060,-.070,.030).normalize().multiplyScalar(L*.92).applyQuaternion(bq)); p.spoonGrip=g;
     const palm=H.palm(k,hand(k,false)), dirv=tip.clone().sub(palm); dirv.normalize(); m.g.position.copy(tip); m.g.quaternion.setFromUnitVectors(V(0,1,0),dirv); m.g.scale.setScalar(z*w+1e-4); m.b.visible=!!load; if(w>0&&t<T.PUTD) p.itemP=f.g.position.clone().add(V(0,.09*z,0)); if(t>=T.PUTD) p.itemP=p.tab.clone(); }
   return def; }
-export const FOODS={xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut')};
+function bobaAct(){
+  const Z=1.55;
+  const def=info=>{
+    const at={m:[-GAP,0],a:[GAP,0]}, W={}, WI=info.from, rev=L=>[...L].reverse(); for(const k of ['m','a']) W[k]=[at[k],...info.way[k]];
+    const go={m:1.0,a:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), back={a:TIN+.7,m:TIN+2.55}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)}, B=max(home1.m,home1.a), Q=q=>B+q;
+    const SHOW=Q(.2), SIP=Q(4.2), JIG=Q(8.2), SPIN=Q(11.8), LAUGH=Q(14.0), END=LAUGH+3.2;
+    const STEP=.60, JEND=SPIN+STEP*2, jig=t=>t>JIG&&t<JEND?(t-JIG)/STEP:null;
+    const roll=(t,k)=>{ const u=jig(t); return u==null?0:(Math.floor(u)%2?-1:1)*.24*sin(PI*(u%1)); };
+    const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={};
+    for(const k of ['m','a']){ const o=OUT[k], x=at[k][0], end=W[k].at(-1), first=k==='a', d=k==='a'?.10:0;
+      const curve=(L,t0,yaw,v)=>({t0,t1:t0+secs(L,v),curve:L,yaw,steady:true}), f0=WI[k][0], dE=(()=>{ const L=rev(W[k]); return dir(L[0],L[1]); })(), home={m:.80,a:-.80}[k];
+      move[k]=[[...f0,near(home)],[go[k]-.75,go[k]+.05,...f0,dir(WI[k][0],WI[k][1])],curve(WI[k],go[k]+.05,PI,IN_SPD),[TIN+.12,TIN+.6,...end,dE],curve(rev(W[k]),back[k],first?-.35:.5,OUT_SPD),
+        [home1[k]+.1,home1[k]+.8,x,0,-o*.25],[SHOW,SHOW+.8,x,0,-o*.18],[SIP,SIP+.6,x,0,-o*.32],[JIG-.4,JIG,x,0,-o*.12],
+        ...[0,1,2,3,4,5].map(i=>[JIG+i*.6+.04,JIG+i*.6+.56,x+(i===5?0:(i%2?-1:1)*.075),0,-o*.12,1]),
+        [LAUGH-.2,LAUGH+.4,x,0,-o*.22],[LAUGH+2.1,LAUGH+2.8,x,0,0]];
+      const itemAt=j=>()=>HH().props?.[j]?.itemP?.clone()||HH().front(j,0,.40,.18), cam=()=>HH().front(k,0,.80,1.6);
+      look[k]=[[0,'mate'],[go[k]-.6,null],[home1[k]-.7,'mate'],[SHOW,cam],[SHOW+2.2,'mate'],[SIP,itemAt(k)],[SIP+2.6,'mate'],[JIG,cam],[LAUGH,'mate'],[LAUGH+.4,cam]];
+      nod[k]=[[.25,.48,.52,.8,.13]];
+      lean[k]=[[SHOW,SHOW+.4,SHOW+1.8,SHOW+2.4,.04],[SIP+.4,SIP+.9,SIP+2.2,SIP+2.7,.08]];
+      squat[k]=[[SIP+.5,SIP+.9,SIP+2.1,SIP+2.5,.20]];
+      face[k]=[[0,'smile'],[SHOW+.2,'laugh'],[SHOW+2.8,'smile'],[SIP+.5,'singOpen'],[SIP+2.2,'smile'],[JIG,'laugh'],[LAUGH+2.2,'smile']].sort((p,q)=>p[0]-q[0]);
+      fx[k]=[[SHOW+.6,'star'],[SIP+2.0,'flower',null,3],[LAUGH+.1,'joystar',[]]].sort((p,q)=>p[0]-q[0]);
+      const out=[], inn=[], carry=[o*.135,.315,.150], showP=[o*.085,.355,.195], chest=[o*.110,.345,.155], mouth=()=>HH().props?.[k]?.grip?.clone()||HH().front(k,o*.055,.45,.18);
+      out.push([back[k]-.6,back[k]-.1,carry],[SHOW,SHOW+.6,showP],[SHOW+2.8,SHOW+3.3,chest],[SIP+.2+d,SIP+.8+d,mouth],[SIP+2.4+d,SIP+3.0+d,chest],[LAUGH-.05,LAUGH+.40,[o*.235,.630,.060]],[LAUGH+2.0,LAUGH+2.6,null]);
+      inn.push([SHOW+.1,SHOW+.6,[-o*.035,.310,.185]],[SHOW+2.8,SHOW+3.3,[-o*.045,.340,.155]],[JIG,JIG+.4,[-o*.055,.350,.155]],[LAUGH-.05,LAUGH+.40,[-o*.235,.630,.060]],[LAUGH+2.0,LAUGH+2.6,null]);
+      hands[k]=[]; hands[k][k==='m'?1:0]=out; hands[k][k==='m'?0:1]=inn; }
+    return { jupKeep:true, absY:true, cam:1.3, mateCam:1.15, camF:1.5, leanMax:.12, seconds:END, hopEnd:null, hops:[LAUGH+2.0], move, look, face, fx, hands, nod, lean, squat,
+      run:(k,t)=>t>go[k]&&t<arr[k]?IN(go[k]+.05,go[k]+.4,99,100,t):0,
+      hop(k,t){ const u=jig(t); return ground(k,t)+(u==null?0:.085*sin(PI*(u%1))); },
+      spin:(k,t)=>-OUT[k]*2*PI*E(SPIN-.25,JEND+.05,t),
+      T:{SHOW,SIP,JIG,LAUGH,B,TIN,back,arr},
+      end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
+      build(S,H){ const P={}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const f=makeFood('bobaCup'); S.add(f.g); P[k]={f}; } P.door=visitDoorFor(H.lot); return P; },
+      actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
+        if(P.door&&(t>go[k]&&t<arr[k]+.3||t>back[k]-.4&&t<home1[k])) approachVisitDoor(P.door,A.out.obj.position); P[k].a=a; fade(A,a);
+        const r=roll(t,k); if(r){ const z=new THREE.Quaternion().setFromAxisAngle(V(0,0,1),r); A.body.quaternion.multiply(z); z.invert(); A.legs.forEach(l=>l.quaternion.premultiply(z)); A.body.position.x-=r*.10; }
+        const u=jig(t); if(u!=null){ const i=Math.floor(u)%2, w=sin(PI*min(1,(u%1)*1.1)); A.legs[i].rotation.x-=.85*w; A.legs[i].rotation.z+=(i?.50:-.50)*w; A.knees[i].rotation.x+=1.15*w; }
+        if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(LAUGH+1.4,LAUGH+2.7,t))); },
+      actorEnd(k,A){ fade(A,1); },
+      props(t,H,K,P){ const bq=new THREE.Quaternion(), sq=new THREE.Quaternion(); for(const k of ['m','a']) if(PP()[k]?.on){ const A=PP()[k], p=P[k], s=SC[k], o=OUT[k], S=H.S, f=p.f, d=k==='a'?.10:0;
+        const on=E(back[k]-.4,back[k]-.1,t)*(1-E(LAUGH+2.1,LAUGH+2.5,t)), vis=on>.02&&(p.a??1)>.35; f.g.visible=vis;
+        const eat=IN(SIP+.2+d,SIP+.8+d,SIP+2.2+d,SIP+2.8+d,t);
+        A.body.getWorldQuaternion(bq); S.getWorldQuaternion(sq).invert(); bq.premultiply(sq);
+        const q=bq.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.22*eat,0,o*.08*eat-o*.06*(1-eat),'YXZ'))), z=Z*s;
+        const palm=H.palm(k,k==='m'?1:0); f.g.position.copy(palm).add(V(0,.004*z,.022*s).applyQuaternion(q)); f.g.quaternion.copy(q); f.g.scale.setScalar(z*on+1e-4);
+        const c=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.094:-.067,.238))).add(V(0,-.11*z,.004).applyQuaternion(q)); p.grip=c; if(eat>0) f.g.position.lerp(c.clone(),eat);
+        p.itemP=palm.clone().add(V(0,.09*z,0).applyQuaternion(q)); } } };
+    function ground(k,t){ const P=HH()?.props; return P?.y?P.y(k,t):0; }
+  };
+  def.soft=true; return def;
+}
+export const FOODS={xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut'),xFoodBoba:bobaAct()};
