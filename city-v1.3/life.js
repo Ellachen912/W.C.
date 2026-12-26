@@ -604,7 +604,8 @@ export function initLife(ctx){
   { const r=Math.random(); if(r<.12){ W.kind='rain'; W.rainLeft=60+Math.random()*60; } else if(r<.27){ W.kind='sun'; W.rainbow=W.rbMax=120; } }   // 家長：不要陰天，改成偶爾出彩虹
   function setWeather(k){ if(k==='rainbow'){ W.kind='sun'; W.rainLeft=0; W.rainbow=W.rbMax=120; return; } W.kind=k; W.rainLeft=k==='rain'?70:0; W.rainbow=0; }
   /* ---------- 白天晚上：照手機的時間；測試模式可以切換 ---------- */
-  const T={force:null};
+  /* 12-26 22:16 家長：試玩版（nl=all）不管現在幾點都是白天，不然晚上看不到動作。要看真的時間加 time=real */
+  const QT=new URLSearchParams(location.search), T={force:QT.get('nl')==='all'&&QT.get('time')!=='real'?0:null};
   /* 家長 11-18、11-19 23:40：下午五點到九點是傍晚（色調要像晚霞），九點以後才是晚上 → 12-18 23:26 改成九點半以後才是晚上 */
   /* 12-24 跨年倒數：天色慢慢變成夜晚，煙火才亮（只有畫面變暗，居民不會回家）（動作檔的 sky(t)）；網址 ?day=1 關掉 */
   const evSky=()=>{ const h=globalThis.__xshow?.().show; return h?.def.sky&&!/[?&]day=1/.test(location.search)?h.def.sky(h.t):0; };

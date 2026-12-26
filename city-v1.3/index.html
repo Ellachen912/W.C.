@@ -252,7 +252,7 @@ body:has(.tree) .pan{display:none}
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=fd5",
+    "./life.js?v=chat1220": "./life.js?v=day1226",
     "./visit.js?v=roadYield1220": "./visit.js?v=fd5",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=fd5",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=fd5",
@@ -1267,6 +1267,7 @@ if(new URLSearchParams(location.search).get('handwalk')==='1'){   /* 測試用�
  },250);
 }
 const NY=initNewYear({life:()=>LIFE,UI,scene,camera,controls,renderer,groupOf,curB,stopFollow:()=>{ stopFollow(); fly=null; setHi([]); },flyTo:p=>flyTo(p),busy:()=>!!fly||UI.isMoving()}); if(new URLSearchParams(location.search).get('dev')==='1') window.__ny=NY;
+if(FPSBOX) import('./speedtest.js?v=1').then(m=>m.initSpeedTest({renderer,camera,controls,lots,life:()=>LIFE,tap:P=>followPerson(P),getPR:()=>prNow,setPR:v=>{ prNow=v; renderer.setPixelRatio(v); }}));   /* 測試版專用 */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock(); const v3=new THREE.Vector3();
 /* 11-25：鏡頭看不到的建築，裡面的小動畫、旗子不用動（看得到的照常動） */
@@ -1288,9 +1289,9 @@ for(const e of ['pointerdown','pointermove','wheel','keydown']) addEventListener
 let watchOn=false, watchTick=0, slowTill=0, prTop=PR_MAX, prKeep=0;
 const watching=()=>{ if((watchTick++%10)===0) watchOn=!!follow||(!!LIFE&&!vipHidden()&&!!vipPs&&vipPs.some(P=>P.obj.visible&&P.obj.getWorldPosition(hideP).distanceTo(camera.position)<16)); return watchOn&&performance.now()>slowTill; };
 function watchSlow(avg){ if(avg<=21||!watchOn||performance.now()-touchT<1500) return false; if(prNow>1.25){ prKeep=Math.max(prKeep,prNow); prNow=prTop=Math.max(1.2,prNow-.15); renderer.setPixelRatio(prNow); } else { slowTill=performance.now()+600000; prTop=PR_MAX; if(prKeep){ prNow=prKeep; prKeep=0; renderer.setPixelRatio(prNow); } } return true; }
-function skipFrame(ts){ const c=COOL&&!window.__review&&!fly&&!watching()&&performance.now()-touchT>1500&&!document.querySelector('.lvup'); if(c!==cooled){ cooled=c; prAcc=0; prN=0; }
+function skipFrame(ts){ if(window.__bench) return false; const c=COOL&&!window.__review&&!fly&&!watching()&&performance.now()-touchT>1500&&!document.querySelector('.lvup'); if(c!==cooled){ cooled=c; prAcc=0; prN=0; }
   if(ts-frameT<(c?1000/30:1000/60)-4) return true; frameT=ts; return false; }
-function adaptPR(){ const now=performance.now(), f=now-prLast; prLast=now; if(f>250||document.hidden) return; prAcc+=f; prN++; if(prAcc<2000) return;
+function adaptPR(){ const now=performance.now(), f=now-prLast; prLast=now; if(window.__bench){ prAcc=0; prN=0; return; } if(f>250||document.hidden) return; prAcc+=f; prN++; if(prAcc<2000) return;
   if(cooled){ const a=prAcc/prN; prAcc=0; prN=0; if(a>45&&prNow>PR_MIN){ prNow=Math.max(PR_MIN,prNow-.15); renderer.setPixelRatio(prNow); } return; }   /* 省電時本來就是一格 1/30 秒，不能當成「太卡」去降畫質 */
   const avg=prAcc/prN; prAcc=0; prN=0; if(COOL&&watchSlow(avg)) return; let next=prNow;
   if(avg>33&&prNow>PR_MIN) next=Math.max(PR_MIN,prNow-.15); else if(avg<20&&prNow<prTop) next=Math.min(prTop,prNow+.1);
@@ -1299,7 +1300,7 @@ window.__prNow=()=>prNow; window.__cool=()=>({watch:watchOn,cooled,pr:prNow,slow
 renderer.setAnimationLoop(ts=>{
   if(springModal?.open)return;
   if(skipFrame(ts??performance.now())) return;
-  adaptPR();
+  adaptPR(); const BN=window.__bench, bn0=BN?performance.now():0;
   /* 家長 11-20 12:43：「蓋好了／升級」畫面打開時，後面的城市被半透明蓋住，只要每 3 格畫 1 次，手機把力氣留給彩帶和彈出動畫，不會卡 */
   if(document.querySelector('.lvup')){ if((lvFrame++%3)!==0) return; } else lvFrame=0;
   const RV=window.__review; const dt=Math.min(clk.getDelta(),.05)*(RV?.speed??1), t=RV?.clock?RV.clock(dt):clk.elapsedTime;   /* 驗收模式：慢動作、暫停（review.js） */
@@ -1346,8 +1347,8 @@ renderer.setAnimationLoop(ts=>{
   const heliZoom=1/(1+(reduce||follow?0:Math.max(.45*heliCamPull(groupOf[selPid]),1.0*pierCamPull(groupOf[selPid]),1.1*(curB()[selPid]&&curB()[selPid].t==='airport'?airportCamPull():0))));   /* 12-04：船出港繞圈時鏡頭拉遠（碼頭拉得比直升機多，因為船會開到外海） */
   const wantZoom=heliZoom;   /* 12-10：卡片不再用 zoom 縮小（會變形），改成鏡頭退後 */
   if(camera.zoom!==wantZoom){ camera.zoom=wantZoom; camera.updateProjectionMatrix(); }
-  renderer.render(scene,camera);
-
+  if(!BN||BN.draw) renderer.render(scene,camera);
+  if(BN){ BN.n++; BN.ms+=performance.now()-bn0; }
   if(FPSBOX){ FPSN++; const nw=performance.now(); if(nw-FPST>=1000){ const i=renderer.info.render; FPSBOX.textContent=Math.round(FPSN*1000/(nw-FPST))+' fps · '+i.calls+' 次繪製 · '+Math.round(i.triangles/1000)+'k 三角形'; FPSN=0; FPST=nw; } }   /* 12-09：?fps=1 才有，量真機速度用 */
   const W=innerWidth,H2=innerHeight;
   if(LIFE) globalThis.__vipHide=!window.__review&&!NY?.run&&vipHidden();

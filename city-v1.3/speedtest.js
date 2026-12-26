@@ -1,0 +1,19 @@
+/* 12-26 22:16 測試版專用（網址有 fps=1 才會載入，正式遊戲不會）：按一次「測速度」，自動跟著市長，換 6 種畫法各量幾秒，
+   家長截圖一次就知道是哪一段拖慢：iPad 省電模式／畫素太多／遠處建築太多／晚上的燈／計算太久 */
+export function initSpeedTest({renderer,camera,controls,lots,life,tap,setPR,getPR}){
+  const css='position:fixed;z-index:99998;font:700 17px/1.6 system-ui;border-radius:16px;';
+  const b=document.createElement('button'); b.type='button'; b.id='spB'; b.textContent='測速度（約 40 秒）'; b.style.cssText=css+'left:50%;transform:translateX(-50%);bottom:110px;min-height:56px;padding:0 24px;border:3px solid #fff;background:#f7882a;color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.35)'; document.body.appendChild(b);
+  const o=document.createElement('div'); o.id='spO'; o.hidden=true; o.style.cssText=css+'left:12px;right:12px;top:28%;max-width:560px;margin:auto;padding:14px 18px;background:rgba(30,30,45,.9);color:#fff;white-space:pre-wrap;pointer-events:none;font-weight:600'; document.body.appendChild(o);
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  b.onclick=async()=>{ b.hidden=true; o.hidden=false; const L=life(), m=L?.walkers.find(w=>w.P.mayor); const S=window.__bench={n:0,ms:0,draw:true}, pr0=getPR(), rows=[], hidden=[];
+    const measure=async(name,settle=1200,ms=3000)=>{ o.textContent=rows.join('\n')+'\n正在量：'+name+'⋯'; await wait(settle); S.n=0; S.ms=0; const t=performance.now(); await wait(ms); const s=(performance.now()-t)/1000, f=Math.round(S.n/s); const i=renderer.info.render; rows.push(`${name}：${f}（算 ${(S.ms/Math.max(1,S.n)).toFixed(1)} 毫秒${S.draw?`，${i.calls} 次，${Math.round(i.triangles/1000)} 千面`:''}）`); return f; };
+    try{ if(m) tap(m.P); await wait(2500);
+      const now=await measure('1 現在這樣'); S.draw=false; const idle=await measure('2 只算不畫',600); S.draw=true;
+      setPR(1); const p1=await measure('3 畫質低一點'); setPR(.6); const p2=await measure('4 畫質很低'); setPR(pr0);
+      for(const id in lots){ const G=lots[id].g; if(G&&G.visible&&G.position.distanceTo(controls.target)>9){ G.visible=false; hidden.push(G); } } const near=await measure('5 只畫附近'); for(const G of hidden.splice(0)) G.visible=true;
+      L?.setNight(1); const nt=await measure('6 晚上',5000); L?.setNight(0);
+      const why=idle<40?'不畫也只有 '+idle+' → iPad 自己限制在 30（請看設定裡的「低耗電模式」有沒有打開）':now>=50?'白天已經順了':p1-now>=8||p2-now>=12?'畫素太多':near-now>=8?'遠處的建築太多':'要再看數字';
+      o.textContent=`測速度結果（請截圖給 Claude）\n${rows.join('\n')}\n畫質 ${pr0.toFixed(2)}｜螢幕 ${innerWidth}×${innerHeight}×${devicePixelRatio}\n看起來是：${why}`;
+    }catch(e){ o.textContent='測速度出錯：'+e.message; }
+    for(const G of hidden) G.visible=true; setPR(pr0); window.__bench=null; b.textContent='再測一次'; b.hidden=false; };
+}
