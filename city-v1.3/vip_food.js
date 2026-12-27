@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
-import { BREAKFAST_ACT } from './vip_breakfast.js?v=bf1227r6';
+import { BREAKFAST_ACT } from './vip_breakfast.js?v=bf1227r7';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 const {sin,cos,PI,min,max,hypot,abs}=Math, {E,IN,SC,OUT,GAP,HH,PP,secs,dir,near,IN_SPD,OUT_SPD,heights,fade,aside,closeCam}=SHOPKIT, V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const KIND={ ice:{m:'lavCone',a:'berryCone',size:1.55}, donut:{m:'marshDonut',a:'berryDonut',size:1.55} };

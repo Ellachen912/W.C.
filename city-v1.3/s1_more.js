@@ -444,18 +444,28 @@ function breakfast(lv){
   const W=lv>=2?2.9:1.8, D=.85, cx=lv>=2?0:-.35, cz=-.75, fz=cz+D/2;
   // 在原門框內留出玄關。地磚接門檻，後牆在整個人物進入後方才遮住他。
   const dx=cx-W/2+.42, top=1.26, left=dx-.22, right=dx+.22;
-  const split=(w,h,d,c,y,r)=>{
-    for(const [a,b] of [[cx-w/2,left],[right,cx+w/2]])rbox(b-a,h,d,c,(a+b)/2,y,cz,r);
+  const split=(w,h,d,c,y,r,name)=>{
+    for(const [a,b] of [[cx-w/2,left],[right,cx+w/2]]){
+      const mesh=rbox(b-a,h,d,c,(a+b)/2,y,cz,r);
+      if(name)mesh.name=name;
+    }
   };
   const walls=wallMat(BF.wall,Math.max(W,D),1);
   split(W+.16,.16,D+.16,'#d9bf8c',0,.02);
-  split(W,1,D,walls,.16,.012);
+  // 家長同意：消除玄關內側的共平面。每一高度只保留一層牆，
+  // 不再把磨石子、壓條套在完整主牆外（手機斜看仍會出現三角形閃爍）。
+  // 原門洞 x=left..right、原總牆高 .16..1.16、外側寬深皆保留。
+  // 地磚與桌椅、門扇及人物路線不變。上下相接但不重疊。
+  const upper=walls.clone();
+  upper.map=walls.map.clone();upper.map.repeat.y=walls.map.repeat.y*.68;
+  upper.map.offset.y=walls.map.offset.y+walls.map.repeat.y*.32;upper.map.needsUpdate=true;
+  const stone=texMat('bfterr',terrazzoTex,3,.5).clone();
+  stone.map=stone.map.clone();stone.map.repeat.y*=.29/.30;stone.map.needsUpdate=true;
+  split(W+.02,.29,D+.02,stone,.16,.008,'breakfast entry stone');
+  split(W+.05,.03,D+.05,'#a49d90',.45,.006,'breakfast entry trim');
+  split(W,.68,D,upper,.48,.012,'breakfast entry tile');
   rbox(.44,.30,D,walls,dx,.86,cz,.004);
   rbox(W+.12,.1,D+.12,BF.trim,cx,1.16,cz,.03);
-  // 玄關內側與主牆原本共平面，磨石子及壓條使用獨立材質深度偏移；不改模型尺寸。
-  const depthLayer=(m,n)=>{const layer=m.clone();layer.polygonOffset=true;layer.polygonOffsetFactor=-n;layer.polygonOffsetUnits=-n;return layer;};
-  split(W+.02,.3,D+.02,depthLayer(texMat('bfterr',terrazzoTex,3,.5),2),.16,.008);
-  split(W+.05,.03,D+.05,depthLayer(mat('#a49d90'),4),.45,.006);
   rbox(.44,.035,.64,'#d9bf8c',dx,.06,fz-.19,.003);
   rbox(.44,.77,.05,'#c6ab7c',dx,.09,fz-.455,.003);
   rbox(W,.08,D,'#e8d3a2',cx,top,cz,.02); for(const sz of [-1,1]) rbox(W+.1,.14,.06,BF.trim,cx,top,cz+sz*(D/2+.02),.01); for(const sx of [-1,1]) rbox(.06,.14,D+.1,BF.trim,cx+sx*(W/2+.02),top,cz,.01);   // 女兒牆
@@ -466,8 +476,7 @@ function breakfast(lv){
   rbox(ow-.105,.028,.009,'#fff1cb',windowX,.672,fz+.051,.003);
   rbox(ow+.014,.038,.064,BF.trim,windowX,.158,fz+.039,.006);
   // 與冰淇淋店、甜甜圈店共用正式進出店系統，保留早餐店橘框玻璃門。
-  const fixedFrame=depthLayer(mat(BF.orange),3);
-  for(const side of [-1,1]) rbox(.03,.765,.033,fixedFrame,dx+side*.235,.095,fz+.020,.005);
+  for(const side of [-1,1]) rbox(.03,.765,.033,BF.orange,dx+side*.235,.095,fz+.020,.005);
   const entrance=shopEntrance(ROOT,rbox,{x:dx,y:.095,z:fz+.029,width:.44,height:.765,style:'slide',
     frame:BF.orange,handle:'#c9ced6',glass:mat('#a5c9cb',{transparent:true,opacity:.68,roughness:.18,depthWrite:false})});
   const interior=entrance.children.find(o=>o.isMesh&&o.userData.noRay);
