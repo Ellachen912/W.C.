@@ -10,6 +10,7 @@ import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunt
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
 import { kit, FT, FUR, COM, SUB, MKT } from './s1_kit.js';
 import { plasticStool as makeStool } from './stool.js';
+import { BREAKFAST_LAYOUT } from './breakfast-layout.js?v=bf2';
 import { shopEntrance } from './visit-doors.js?v=fd5';
 const WHITE='#fbfaf6', DARK='#4d4a63', SOIL='#7a5a3a';
 function scaled(k,fn){ const prev=ROOT, g=new THREE.Group(); g.scale.setScalar(k); prev.add(g); setRoot(g); fn(); setRoot(prev); }
@@ -422,7 +423,7 @@ function griddle(x,z,w){ rbox(w,.45,.4,BF.steel,x,0,z,.02); rbox(w,.03,.42,'#9aa
     kit('models/sk/bf_steamer.glb',x+w*.27,z-.03,{h:.24,y0:.46,then:fx}); kit('models/sk/bf_steamer.glb',x+w*.27+.17,z+.05,{h:.17,y0:.46,rot:.8,then:fx}); }   // 竹蒸籠（家長下載的 Bamboo steamer baskets，CC-BY-NC-SA；11-19 取代原本畫的）
   puff(x+w*.3,.7,z,{r:.085,rise:.6,drift:.08,n:4,op:.6,speed:.4});   /* 蒸籠冒熱氣（家長 11-13：試試看） */
   cyl(.09,.09,.24,BF.steel,x+w/2+.15,.0,z,14); cyl(.095,.095,.03,'#9aa0ab',x+w/2+.15,.24,z,14); }   // 豆漿桶
-function plasticStool(x,z){ const st=makeStool('#d9a14a'); st.position.set(x,0,z); st.rotation.y=x>0?Math.PI/2:-Math.PI/2; st.scale.setScalar(.62); ROOT.add(st); }   // 自己畫的台灣塑膠椅，淡橘色（家長 11-19 11:06；早餐店有 scaled(1.25)，所以縮小）
+function plasticStool(x,z){ const st=makeStool('#d9a14a'); st.position.set(x,0,z); st.rotation.y=x>0?Math.PI/2:-Math.PI/2; st.scale.set(BREAKFAST_LAYOUT.chairWidthScale,BREAKFAST_LAYOUT.chairHeight/(BREAKFAST_LAYOUT.chairTop*BREAKFAST_LAYOUT.buildingScale),BREAKFAST_LAYOUT.chairWidthScale); ROOT.add(st); }   // 自己畫的台灣塑膠椅，淡橘色（家長 11-19 11:06；早餐店有 scaled(1.25)，所以縮小）
 function foldTable(x,z){ rbox(.42,.03,.32,'#e2cfa3',x,.36,z,.005); for(const dx of [-.17,.17]) rbox(.03,.36,.03,'#9aa0ab',x+dx,0,z,.004);
   for(const [dx,dz] of [[-.32,0],[.32,0]]) plasticStool(x+dx,z+dz); }
 /* A 字立牌：兩片木框板子上端用鉸鍊接在一起、下面往外撐開，中間一條鏈子（參考市售 A-frame 黑板：高約 78cm、寬 45cm、底部撐開約 40cm） */
