@@ -2,9 +2,9 @@
    資料與建造入口待家長驗收再登記；模型可直接供正式城市 setRoot() 呼叫。 */
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, canvasTex } from './lib.js';
-const IVORY='#fff0d7', GOLD='#c49a51', STONE='#e9d4b9', DARK='#765c4e';
-const blue={wall:'#a8c5e0',deep:'#507fae',roof:'#477bb5',shade:'#6497ca',trim:IVORY,wood:'#395a80',awning:'#588cc4',light:'#c2dcea'};
-const rose={wall:'#efbacb',deep:'#c66b8f',roof:'#c86186',shade:'#e58eaa',trim:IVORY,wood:'#875770',awning:'#e78daa',light:'#fad7df'};
+const IVORY='#F1E8D6', GOLD='#BDA169', STONE='#E5DAC7', DARK='#88745E';
+const blue={wall:'#A7B8BC',deep:'#657F8D',roof:'#657F8D',shade:'#8EA4AA',trim:'#E5DAC7',wood:'#536975',awning:'#8DA2AB',light:'#BBCACB'};
+const rose={wall:'#E7D6A0',deep:'#8F795B',roof:'#84957E',shade:'#E7D6A0',trim:IVORY,wood:'#987E63',light:'#C0CECB',dress:'#D9B7B0',hat:'#C4AD87'};
 const F=.01, BACK=-1.40, CZ=(BACK+F)/2, W=3.45, D=F-BACK, Y=.11;
 function group(p,x=0,y=0,z=0,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;(p||ROOT).add(g);return g;}
 function mesh(g,c,p,x=0,y=0,z=0){const m=add(new THREE.Mesh(g,c?.isMaterial?c:mat(c)),p);m.position.set(x,y,z);return m;}
@@ -23,8 +23,64 @@ function sign(p,text,w,h,c,x,y,z){
   box(p,w+.055,h+.045,.05,GOLD,x,y-.022,z-.021,.012);
   mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.8}),p,x,y+h/2,z+.012);
 }
-const paving=canvasTex((g,s)=>{g.fillStyle='#cbbfb1';g.fillRect(0,0,s,s);let cols=['#e9e0d6','#e2d9ce','#e9dcd0','#e6ddd1'];for(let j=0;j<8;j++)for(let i=0;i<8;i++){g.fillStyle=cols[(i*3+j*5)%4];g.fillRect(i*s/8+1,j*s/8+1,s/8-2,s/8-2);}},256);
-const pave=mat('#ffffff',{map:paving,roughness:.9});
+// 可重複的建築貼圖；每塊磚略有色差，磚縫及細微礦物顆粒不是額外小模型。
+function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+function brickTexture(pal,rustic){
+  return canvasTex((g,s)=>{
+    const rand=rng(rustic?712:381), colors=rustic?
+      ['#E7D6A0','#DFCD9A','#E9D9AA','#E2D09D','#EBDCB0','#D9C598']:
+      ['#A7B8BC','#A0B1B5','#ADBCC0','#9EAFB4','#B3C0C1','#A5B4B9'];
+    g.fillStyle=rustic?'#C9BD9F':'#8D9C9F';g.fillRect(0,0,s,s);
+    const rows=6, cw=s/4, ch=s/rows;
+    for(let j=0;j<rows;j++)for(let i=-1;i<5;i++){
+      const x=i*cw+(j%2?cw*.5:0),y=j*ch, gap=rustic?4:3;
+      const delta=rustic?(rand()-.5)*3:0;
+      g.fillStyle=colors[Math.floor(rand()*colors.length)];
+      g.fillRect(x+gap,y+gap+delta,cw-2*gap,ch-2*gap);
+      g.fillStyle='rgba(255,255,255,.15)';g.fillRect(x+gap,y+gap+delta,cw-2*gap,2);
+      g.fillStyle='rgba(64,60,49,.10)';g.fillRect(x+gap,y+ch-gap-2+delta,cw-2*gap,2);
+    }
+    for(let k=0;k<5200;k++){
+      const x=rand()*s,y=rand()*s;g.fillStyle=rand()<.5?'rgba(69,65,51,.075)':'rgba(255,255,255,.11)';g.fillRect(x,y,1+rand()*2,1+rand()*2);
+    }
+  },512);
+}
+const wallBlue=new THREE.MeshStandardMaterial({map:brickTexture(blue,false),roughness:.91});
+const wallCountry=new THREE.MeshStandardMaterial({map:brickTexture(rose,true),roughness:.94});
+function masonryUV(m,rustic){
+  const g=m.geometry, p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+  const uScale=rustic?1/1.32:1/1.17,vScale=rustic?1/.68:1/.57;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i)+m.position.x,y=p.getY(i)+m.position.y,z=p.getZ(i)+m.position.z;
+    uv.setXY(i,(Math.abs(n.getZ(i))>=Math.abs(n.getX(i))?x:z)*uScale,y*vScale);
+  }
+  uv.needsUpdate=true;return m;
+}
+function brickBox(p,w,h,d,pal,x,y,z,r){
+  return masonryUV(box(p,w,h,d,pal===rose?wallCountry:wallBlue,x,y,z,r),pal===rose);
+}
+const metalTex=canvasTex((g,s)=>{
+  const rand=rng(285);g.fillStyle=blue.roof;g.fillRect(0,0,s,s);
+  for(let i=0;i<1200;i++){g.fillStyle=rand()<.5?'rgba(220,231,233,.065)':'rgba(42,55,60,.065)';g.fillRect(rand()*s,rand()*s,8+rand()*58,.8+rand()*1.2);}
+  for(let j=0;j<4;j++){const y=j*s/4;g.fillStyle='rgba(10,35,44,.08)';g.fillRect(0,y,s,2);g.fillStyle='rgba(238,244,244,.13)';g.fillRect(0,y+2,s,1.5);}
+},256);
+const metalRoof=new THREE.MeshStandardMaterial({map:metalTex,roughness:.84,metalness:.10,side:THREE.DoubleSide});
+const clayTex=canvasTex((g,s)=>{
+  const rand=rng(145), cols=['#84957E','#8B9B83','#7D8E79','#8A9780','#798A76','#93A18A'];
+  const w=s/4,h=s/4;
+  g.fillStyle='#667564';g.fillRect(0,0,s,s);
+  // 交錯圓角筒瓦，頂部略暗、下緣有厚度；細微自然陶土顆粒。
+  for(let j=0;j<4;j++)for(let i=-1;i<5;i++){
+    const x=i*w+(j%2?w*.5:0), y=j*h, base=cols[Math.floor(rand()*cols.length)];
+    g.fillStyle=base;g.beginPath();g.moveTo(x+2,y);g.lineTo(x+w-2,y);g.lineTo(x+w-2,y+h*.76);g.quadraticCurveTo(x+w*.5,y+h*1.08,x+2,y+h*.76);g.closePath();g.fill();
+    const shade=g.createLinearGradient(x,y,x+w,y);shade.addColorStop(0,'rgba(22,37,23,.17)');shade.addColorStop(.35,'rgba(250,250,232,.12)');shade.addColorStop(.75,'rgba(240,240,224,.01)');shade.addColorStop(1,'rgba(22,37,23,.22)');g.fillStyle=shade;g.fill();
+    g.strokeStyle='rgba(40,51,36,.16)';g.lineWidth=2;g.stroke();
+  }
+  for(let k=0;k<2900;k++){g.fillStyle=rand()<.5?'rgba(37,51,33,.08)':'rgba(230,232,210,.08)';g.fillRect(rand()*s,rand()*s,2,1);}
+},512);
+const clayRoof=new THREE.MeshStandardMaterial({map:clayTex,roughness:.96,side:THREE.DoubleSide,flatShading:true});
+const paving=canvasTex((g,s)=>{g.fillStyle='#AAA69B';g.fillRect(0,0,s,s);let cols=['#C5BFB2','#D2CBBE','#C7C1B6','#CCC6BB'];for(let j=0;j<8;j++)for(let i=0;i<8;i++){g.fillStyle=cols[(i*3+j*5)%4];g.fillRect(i*s/8+1,j*s/8+1,s/8-2,s/8-2);}},256);
+const pave=new THREE.MeshStandardMaterial({map:paving,roughness:.91});
 function pad(p){
   const R=4.2,H=Math.sqrt(3)*R,oz=-H*.24,s=new THREE.Shape(),inset=.18,hw=z=>R-(z-oz)/(H/2)*(R/2),z0=oz+inset,z1=oz+H/2-inset;
   [[-hw(z0)+inset,z0],[hw(z0)-inset,z0],[hw(z1)-inset,z1],[-hw(z1)+inset,z1]].forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();
@@ -32,7 +88,7 @@ function pad(p){
   const uv=geo.attributes.uv,pos=geo.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/3.6+.5,pos.getZ(i)/3.6+.5);
   mesh(geo,pave,p);
 }
-function clothesGlass(pal){return pal===rose?'#c5d7df':pal.light;}
+function clothesGlass(pal){return pal.light;}
 function glassMat(pal){const m=mat(clothesGlass(pal),{roughness:.32,metalness:.05,emissive:new THREE.Color('#ffcc82'),emissiveIntensity:.0});m.userData.night=true;return m;}
 function upperWindow(p,pal,w,h,x,y,z,ry=0,flowers=false){
   const q=group(p,x,y,z,ry);arch(q,w+.11,h+.075,.05,IVORY,0,0,0);
@@ -53,15 +109,35 @@ function blossom(p,c,x,y,z,r=.042){
   const dot=ball(p,r*.26,'#e6ae59',x,y+.006,z+.011,1,.8,.7);return m;
 }
 function flowerBox(p,w,x,y,z){
-  const q=group(p,x,y,z);
-  box(q,w,.105,.21,'#b98b58',0,0,0,.02);box(q,w+.035,.035,.24,'#d3a676',0,.092,0,.006);
-  const n=Math.max(3,Math.round(w/.16));
-  for(let i=0;i<n;i++){let dx=(i-(n-1)/2)*w/n;ball(q,.075,['#7ca94e','#8cb45b','#709b4c'][i%3],dx,.148,.01,1.1,.65,.9);blossom(q,['#f2c6d2','#f7e5af','#f8f2dd'][i%3],dx,.197,.071,.046);}
+  const q=group(p,x,y,z),n=Math.max(3,Math.round(w/.17));
+  box(q,w,.102,.20,'#987E63',0,0,0,.018);
+  box(q,w+.025,.029,.225,'#B29B7D',0,.092,0,.006);
+  box(q,w-.035,.018,.19,'#77634B',0,.121,0,.003);
+  // 葉形有長短與方向差異：常綠、鼠尾草、橄欖綠，不放彩花。
+  // 葉片為帶抬高葉脈的尖葉網格。從同一株基部向外展開，
+  // 以不同長度、前後角度與綠色層次形成自然窗台植栽。
+  const geom=new THREE.BufferGeometry();
+  geom.setAttribute('position',new THREE.Float32BufferAttribute([
+    0,0,0, -.52,.38,0, 0,.40,.13, .52,.38,0,
+    -.35,.72,.02, 0,.75,.17, .35,.72,.02, 0,1,.10
+  ],3));
+  geom.setIndex([0,1,2,0,2,3,1,4,5,1,5,2,2,5,6,2,6,3,4,7,5,5,7,6]);
+  geom.computeVertexNormals();
+  const colors=['#839675','#748B67','#9BAC81','#66845E','#A0AD86'];
+  for(let i=0;i<n;i++){
+    const dx=(i-(n-1)/2)*w/n;
+    for(let j=0;j<6;j++){
+      const leaf=mesh(geom,mat(colors[(i*3+j)%colors.length],{side:THREE.DoubleSide,roughness:.94}),q,dx+((j%3)-1)*.025,.122,(j%2-.5)*.070);
+      leaf.scale.set(.085+(j%2)*.025,.17+((i+j)%3)*.034,.10);
+      leaf.rotation.set(j===5?1.0:(j%2?.64:-.42),j*.96,(j%3-1)*.64+(i%2?.13:-.13));
+    }
+  }
+
 }
 function planter(p,x,z,variant=0){
   const q=group(p,x,Y,z);cyl(.16,.12,.24,IVORY,0,0,0,12,q);cyl(.176,.16,.035,STONE,0,.22,0,12,q);cyl(.146,.146,.018,'#78583d',0,.254,0,12,q);
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(q,.095,['#729d55','#83b062'][i%2],Math.sin(a)*.09,.31,Math.cos(a)*.09,1,.7,1);const c=variant?['#c8acd9','#f0abc4','#e8d7f6']:['#f3d18e','#f8c4d7','#f7e8b0'];blossom(q,c[i%3],Math.sin(a)*.086,.38+(i%2)*.025,Math.cos(a)*.086+.026,.06);}
-  blossom(q,variant?'#e7c4e8':'#fae1a0',0,.443,.04,.055);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(q,.095,['#82996C','#91A27C'][i%2],Math.sin(a)*.09,.31,Math.cos(a)*.09,1,.7,1);const c=variant?['#D7C8B0','#E4D8A5','#E7DCCC']:['#D6C099','#D8B8B0','#E7DDC8'];blossom(q,c[i%3],Math.sin(a)*.086,.38+(i%2)*.025,Math.cos(a)*.086+.026,.06);}
+  blossom(q,variant?'#D8CBA1':'#E0CBA9',0,.443,.04,.055);
 }
 function lamp(p,x,y,z){
   const q=group(p,x,y,z);box(q,.085,.25,.045,GOLD,0,0,0,.02);box(q,.15,.035,.15,GOLD,0,.024,.09,.008);box(q,.14,.19,.14,mat('#ffe5ac',{emissive:new THREE.Color('#ffc35b'),emissiveIntensity:0}),0,.06,.09,.018).material.userData.night=true;
@@ -94,15 +170,37 @@ function sneaker(p,x,y,z,scale,col,ry=0,detail=true){
   const sole=(h,k)=>a=>{let [a1,a2]=foot(a,k);return [a1,h,a2];};
   ringMesh(q,[sole(.025,0.001),sole(.025,.92),sole(.045,1.04),sole(.12,1.04),sole(.14,.98),sole(.14,.001)],N,IVORY);
   ringMesh(q,[sole(.054,1.043),sole(.075,1.046)],N,GOLD);
-  const upper=(k,h,t=0)=>a=>{const [xx,zz]=foot(a,k),co=Math.cos(a);return [xx+t,.14+h*(.65+.35*co)+.015*Math.sin(a)**2,zz];};
-  const collar=(h,k)=>a=>[.26+.20*k*Math.cos(a),h+.05*Math.cos(a),.128*k*Math.sin(a)];
-  const rr=[sole(.14,.96),upper(.96,.18),upper(.82,.28,.03),a=>{const co=Math.cos(a),si=Math.sin(a);return [.16+.37*co,.29+.15*co,.185*si];},collar(.455,1),collar(.457,.78),collar(.32,.73),a=>[.26,.30,0]];
-  ringMesh(q,rr,N,col,(j,a)=>j>=6?'#4f627e':j===5||j===4?IVORY:Math.cos(a)<-.67?'#f8f3e8':col);
-  for(let j=0;j<(detail?4:2);j++){const t=j/(detail?3:1),lx=-.32+t*.40,ly=.285+t*.105,lw=.105+t*.016;tube(q,[[lx-.025,ly,-lw],[lx,ly+.035,0],[lx+.025,ly,lw]],detail?.021:.023,IVORY,6,6);}
+  // 從真實鞋底輪廓逐段縮至鞋口：前掌圓潤、鞋背逐漸升高、後跟厚實。
+  // 鞋口位於後半部，最後兩圈向內、向下，僅開口處有凹陷。
+  const profile=[
+    [-.585,.53,.14,.14,.231],
+    [-.558,.545,.205,.24,.247],
+    [-.505,.54,.273,.335,.239],
+    [-.423,.52,.321,.414,.218],
+    [-.285,.493,.358,.468,.192],
+    [-.115,.47,.400,.492,.155],
+    [.045,.455,.436,.497,.131]
+  ];
+  const rr=profile.map(([toe,heel,ty,hy,w])=>a=>{
+    const c=Math.cos(a),si=Math.sin(a),t=(c+1)/2;
+    return [toe+(heel-toe)*t,ty+(hy-ty)*t+.012*si*si,w*si*(1-.075*c)];
+  });
+  const collar=(k,dy)=>a=>[.25+.205*k*Math.cos(a),.467+.0305*Math.cos(a)+dy,.131*k*Math.sin(a)];
+  rr.push(collar(.94,.017),collar(.78,.009),collar(.70,-.100),a=>[.25,.30,0]);
+  ringMesh(q,rr,N,col,(j,a)=>j>=9?'#53646A':j>=7?IVORY:Math.cos(a)<-.76&&j<4?'#EDE5D5':col);
+  // 鞋帶貼於上升鞋背之上，中間微拱，兩側服貼。
+  for(let j=0;j<(detail?5:2);j++){
+    const t=j/(detail?4:1),lx=-.34+t*.39,ly=.348+t*.100,lw=.095+t*.020;
+    tube(q,[[lx-.021,ly-.012,-lw],[lx,ly+.020,0],[lx+.021,ly-.012,lw]],detail?.018:.020,IVORY,7,6);
+  }
   if(detail){
-    const s=starShape(.12);extrude(q,s,.025,'#f2c759',.215,.25,.225,.009,3);
-    tube(q,[[-.48,.18,.155],[-.37,.27,.183],[-.25,.29,.179]],.009,IVORY,8,5);
-    tube(q,[[.47,.33,-.093],[.48,.48,-.07],[.48,.48,.07],[.47,.33,.093]],.018,col,9,6);
+    const s=starShape(.12);extrude(q,s,.021,GOLD,.15,.255,.228,.007,3);
+    // 鞋面拼片縫線隨外殼弧度走，不是漂浮的貼片。
+    for(const side of [-1,1]){
+      const pts=[];for(let k=0;k<=8;k++){const a=side*(2.68-k*.105),v=rr[2](a);pts.push([v[0],v[1]+.004,v[2]+side*.006]);}
+      tube(q,pts,.008,'#D6D1C3',8,5);
+    }
+    tube(q,[[.49,.33,-.080],[.49,.48,-.064],[.49,.51,0],[.49,.48,.064],[.49,.33,.080]],.016,col,10,6);
   }
   return q;
 }
@@ -120,8 +218,8 @@ function dress(p,x,y,z,s,col,detail=true){
   ringMesh(q,[skirt(.51,.135,.0),skirt(.60,.125,0),skirt(.76,.205,0),skirt(.83,.178,0),skirt(.85,.085,0)],N,col);
   // 領口、頸部與腰帶。
   cyl(.085,.095,.115,'#e6c8a6',0,.81,0,12,q);
-  ringMesh(q,[skirt(.50,.139,0),skirt(.55,.139,0)],N,'#d76b95');
-  bow(q,0,.535,.114,.34,'#d75e8e');
+  ringMesh(q,[skirt(.50,.139,0),skirt(.55,.139,0)],N,'#B28F87');
+  bow(q,0,.535,.114,.34,'#B5978D');
   if(detail){tube(q,[[-.155,.81,.075],[-.07,.735,.121],[0,.707,.14],[.07,.735,.121],[.155,.81,.075]],.017,IVORY,12,6);}
   return q;
 }
@@ -130,10 +228,10 @@ function jacketOutfit(p,x,y,z,s){
   const pts=[[0,.045],[.12,.045],[.21,.08],[.18,.37],[.12,.44]].map(v=>new THREE.Vector2(...v));
   const sk=mesh(new THREE.LatheGeometry(pts,20),IVORY,q);sk.scale.z=.66;
   const bod=new THREE.Shape();bod.moveTo(-.15,.36);bod.lineTo(.15,.36);bod.lineTo(.18,.63);bod.lineTo(.25,.51);bod.lineTo(.37,.55);bod.quadraticCurveTo(.31,.81,.18,.86);bod.lineTo(.08,.89);bod.lineTo(-.08,.89);bod.lineTo(-.18,.86);bod.quadraticCurveTo(-.31,.81,-.37,.55);bod.lineTo(-.25,.51);bod.lineTo(-.18,.63);bod.closePath();
-  extrude(q,bod,.15,'#7299c7',0,0,-.075,.018,5);
+  extrude(q,bod,.15,'#8F9DA1',0,0,-.075,.018,5);
   const shirt=new THREE.Shape();shirt.moveTo(-.08,.85);shirt.lineTo(.08,.85);shirt.lineTo(.057,.40);shirt.lineTo(-.057,.40);shirt.closePath();
   extrude(q,shirt,.012,IVORY,0,0,.097,.004,1);
-  for(const sg of [-1,1]){const lapel=new THREE.Shape();lapel.moveTo(sg*.08,.87);lapel.lineTo(sg*.16,.82);lapel.lineTo(sg*.07,.65);lapel.closePath();extrude(q,lapel,.013,'#a7c3db',0,0,.111,.003,1);}
+  for(const sg of [-1,1]){const lapel=new THREE.Shape();lapel.moveTo(sg*.08,.87);lapel.lineTo(sg*.16,.82);lapel.lineTo(sg*.07,.65);lapel.closePath();extrude(q,lapel,.013,'#A6B6B9',0,0,.111,.003,1);}
   for(const yy of [.46,.56,.66])ball(q,.020,GOLD,.09,yy,.12,1,1,.4);
   cyl(.075,.09,.10,'#dfbd98',0,.87,0,12,q);
   return q;
@@ -141,26 +239,26 @@ function jacketOutfit(p,x,y,z,s){
 function hat(p,x,y,z,s){
   const q=group(p,x,y,z);q.scale.setScalar(s);q.rotation.x=.11;q.rotation.z=-.18;
   const pts=[[0,.05],[.21,.045],[.43,.025],[.51,.075],[.48,.12],[.25,.14],[.23,.17],[.24,.27],[.20,.36],[.12,.41],[0,.42]].map(v=>new THREE.Vector2(...v));
-  mesh(new THREE.LatheGeometry(pts,40),rose.shade,q);
-  const band=new THREE.Mesh(new THREE.CylinderGeometry(.243,.248,.055,32,1,true),mat(rose.deep,{side:THREE.DoubleSide}));band.position.y=.17;q.add(band);
-  bow(q,0,.17,.245,.43,'#ce5e8a');return q;
+  mesh(new THREE.LatheGeometry(pts,40),rose.hat,q);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(.243,.248,.055,32,1,true),mat('#987E63',{side:THREE.DoubleSide}));band.position.y=.17;q.add(band);
+  bow(q,0,.17,.245,.43,'#B5978D');return q;
 }
 function plinthAndWalls(p,pal){
   box(p,W+.12,.13,D+.12,pal.deep,0,Y,CZ,.045);
   box(p,W+.17,.045,D+.15,IVORY,0,Y+.13,CZ,.01);
-  box(p,W,1.10,D,pal.wall,0,.285,CZ,.055);
+  brickBox(p,W,1.10,D,pal,0,.285,CZ,.055);
   box(p,W+.16,.075,D+.16,STONE,0,1.37,CZ,.015);box(p,W+.23,.065,D+.22,IVORY,0,1.445,CZ,.014);
-  box(p,W-.045,1.01,D-.025,pal.wall,0,1.51,CZ,.05);
+  brickBox(p,W-.045,1.01,D-.025,pal,0,1.51,CZ,.05);
   for(const x of [-1.62,1.62]){
     for(const [j,k] of [[.29,1.06],[1.51,.98]]){box(p,.12,k,.13,IVORY,x,j,F+.012,.014);box(p,.18,.075,.17,STONE,x,j,F+.02,.012);box(p,.18,.07,.16,IVORY,x,j+k-.05,F+.025,.009);}
   }
   box(p,W+.18,.065,D+.16,STONE,0,2.49,CZ,.014);box(p,W+.26,.07,D+.22,IVORY,0,2.555,CZ,.015);
   // 左、右牆及背牆的窗台與窗楣，旋轉觀看不只正面有細節。
   for(const side of [-1,1]){
-    upperWindow(p,pal,.49,.66,side*(W/2-.01),1.66,CZ,side*Math.PI/2,false);
+    upperWindow(p,pal,.49,.66,side*(W/2-.01),1.66,CZ,side*Math.PI/2,true);
     upperWindow(p,pal,.48,.60,side*(W/2+.005),.55,CZ,side*Math.PI/2,false);
   }
-  for(const x of [-.76,.76])upperWindow(p,pal,.61,.66,x,1.67,BACK+.008,Math.PI,false);
+  for(const x of [-.76,.76])upperWindow(p,pal,.61,.66,x,1.67,BACK+.008,Math.PI,true);
   upperWindow(p,pal,.72,.65,-.83,.53,BACK-.003,Math.PI,false);
   upperWindow(p,pal,.72,.65,.70,.53,BACK-.003,Math.PI,false);
 }
@@ -169,20 +267,20 @@ function displayChest(p,pal,clothes){
   // 深盒櫥窗，鞋與衣物都是真模型；半透明門面只做非常淡的玻璃反光。
   box(q,1.68,.87,.10,IVORY,0,0,.055,.045);
   box(q,1.57,.78,.10,pal.deep,0,.045,.113,.025);
-  box(q,1.46,.69,.055,'#e5b981',0,.092,.167,.02);
-  box(q,1.46,.052,.29,'#fff0d1',0,.083,.277,.01);
+  box(q,1.46,.69,.055,'#BCA98F',0,.092,.167,.02);
+  box(q,1.46,.052,.29,'#F1E8D6',0,.083,.277,.01);
   box(q,1.46,.052,.29,IVORY,0,.777,.277,.01);
   for(const sx of [-1,1])box(q,.06,.72,.29,IVORY,sx*.751,.09,.277,.012);
   if(clothes){
     jacketOutfit(q,-.35,.16,.29,.61);
-    dress(q,.34,.16,.29,.61,'#efa1bc',false);
+    dress(q,.34,.16,.29,.61,rose.dress,false);
     // mannequin poles and stands
     for(const x of [-.35,.34]){cyl(.12,.12,.023,GOLD,x,.135,.28,14,q);cyl(.022,.022,.10,DARK,x,.154,.28,9,q);}
   }else{
     for(const yy of [.15,.45]){
       for(const xx of [-.35,.35]){
         cyl(.27,.25,.035,IVORY,xx,yy,.295,16,q);
-        sneaker(q,xx,yy+.035,.295,.40,yy<.3?(xx<0?'#d39a52':'#dd799d'):(xx<0?'#558ac8':'#d889a0'),-.10,false);
+        sneaker(q,xx,yy+.035,.295,.40,yy<.3?(xx<0?'#AF9C7D':'#BFA19B'):(xx<0?'#829CA9':'#B1A69A'),-.10,false);
       }
     }
   }
@@ -207,50 +305,60 @@ function hanging(p,pal,clothes){
   box(q,.06,.30,.07,GOLD,0,0,0,.012);const dx=clothes?1:-1;
   tube(q,[[0,.245,0],[dx*.19,.25,0],[dx*.35,.25,0],[dx*.40,.22,0]],.024,GOLD,10,8);
   const sq=group(q,dx*.29,-.04,0);const a=mesh(new THREE.CylinderGeometry(.205,.205,.055,24),IVORY,sq);a.rotation.x=Math.PI/2;const b=mesh(new THREE.CylinderGeometry(.17,.17,.057,24),pal.deep,sq,0,0,.018);b.rotation.x=Math.PI/2;
-  if(clothes)dress(sq,0,-.11,.061,.29,'#f8d6e2',false);else sneaker(sq,0,-.073,.057,.245,IVORY,0,false);
+  if(clothes)dress(sq,0,-.11,.061,.29,rose.dress,false);else sneaker(sq,0,-.073,.057,.245,IVORY,0,false);
 }
 function barrelRoof(p){
   // 弧形立縫屋頂：單一封閉的曲面段，正面奶油白拱形山牆及雙層線腳。
   const rx=1.83,ry=.52,z0=BACK-.08,z1=F+.09,py=2.625,N=26;
-  const verts=[],ix=[];
-  for(let i=0;i<=N;i++){const a=i*Math.PI/N;const xx=rx*Math.cos(a),yy=py+ry*Math.sin(a);verts.push(xx,yy,z0,xx,yy,z1);}
+  const verts=[],ix=[],uv=[];
+  for(let i=0;i<=N;i++){const a=i*Math.PI/N;const xx=rx*Math.cos(a),yy=py+ry*Math.sin(a);verts.push(xx,yy,z0,xx,yy,z1);uv.push(i/N*3,0,i/N*3,1);}
   for(let i=0;i<N;i++){let a=2*i;ix.push(a,a+1,a+2,a+1,a+3,a+2);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(ix);g.computeVertexNormals();mesh(g,mat(blue.roof,{side:THREE.DoubleSide}),p);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(ix);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();mesh(g,metalRoof,p);
   // 封閉拱形山牆，拱帶向前錯位。
-  for(const z of [z0,z1+.012]){const s=new THREE.Shape();s.moveTo(-rx,0);s.lineTo(rx,0);s.absellipse(0,0,rx,ry,0,Math.PI,false,0);s.closePath();extrude(p,s,.038,blue.wall,0,py,z,.005,15);arcBand(p,3.66,.55,.10,STONE,0,py,z+.045,.033);arcBand(p,3.78,.60,.055,IVORY,0,py-.005,z+.088,.027);}
+  for(const z of [z0,z1+.012]){const s=new THREE.Shape();s.moveTo(-rx,0);s.lineTo(rx,0);s.absellipse(0,0,rx,ry,0,Math.PI,false,0);s.closePath();masonryUV(extrude(p,s,.038,wallBlue,0,py,z,.005,15),false);arcBand(p,3.66,.55,.10,STONE,0,py,z+.045,.033);arcBand(p,3.78,.60,.055,IVORY,0,py-.005,z+.088,.027);}
   for(const z of [z0+.13,z0+.51,z0+.91,z1-.11]){let pts=[];for(let j=0;j<=22;j++){const a=j*Math.PI/22;pts.push([(rx+.007)*Math.cos(a),py+(ry+.014)*Math.sin(a),z]);}tube(p,pts,.019,blue.deep,22,6);}
   for(const x of [-1.79,1.79])box(p,.16,.085,D+.27,blue.deep,x,2.61,CZ,.018);
 }
 function mansardRoof(p){
-  // 法式折坡屋頂：下層較陡，頂端低平，搭配垂直拼板收邊。
-  const rings=[[2.625,1.83,.79],[3.03,1.55,.52],[3.16,1.47,.44]],v=[],id=[];
-  for(const [y,x,z] of rings)v.push(-x,y,CZ-z,x,y,CZ-z,x,y,CZ+z,-x,y,CZ+z);
-  for(let j=0;j<2;j++)for(let i=0;i<4;i++){const a=j*4+i,b=j*4+(i+1)%4;id.push(a,b,b+4,a,b+4,a+4);}id.push(8,9,10,8,10,11);
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(id);g.computeVertexNormals();mesh(g,mat(rose.roof,{side:THREE.DoubleSide,flatShading:true}),p);
-  for(const s of [-1,1])for(let i=-6;i<=6;i++){const t=i/6;const pts=[[1.83*t,2.632,CZ+s*.796],[1.55*t,3.037,CZ+s*.526],[1.47*t,3.167,CZ+s*.447]];tube(p,pts,.009,rose.deep,5,5);}
-  box(p,3.75,.05,1.64,IVORY,0,2.61,CZ,.014);box(p,2.98,.045,.90,rose.deep,0,3.16,CZ,.02);
+  // 法式折坡瓦屋頂。每面以沿簷寬度和斜面弧長鋪瓦，頂蓋單獨處理。
+  const rings=[[2.625,1.83,.79],[3.03,1.55,.52],[3.16,1.47,.44]];
+  const corners=([y,x,z])=>[[-x,y,CZ-z],[x,y,CZ-z],[x,y,CZ+z],[-x,y,CZ+z]];
+  const pos=[],uv=[],id=[],c=rings.map(corners);
+  for(let i=0;i<4;i++){
+    let dist=0;
+    for(let j=0;j<2;j++){
+      const a=c[j][i],b=c[j][(i+1)%4],d=c[j+1][i],e=c[j+1][(i+1)%4];
+      const wa=Math.hypot(b[0]-a[0],b[2]-a[2]),wb=Math.hypot(e[0]-d[0],e[2]-d[2]);
+      const sl=Math.hypot(d[1]-a[1],(i%2?d[0]-a[0]:d[2]-a[2]));
+      const k=pos.length/3;pos.push(...a,...b,...e,...d);
+      uv.push(-wa/.99,dist/.56,wa/.99,dist/.56,wb/.99,(dist+sl)/.56,-wb/.99,(dist+sl)/.56);
+      id.push(k,k+1,k+2,k,k+2,k+3);dist+=sl;
+    }
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(id);g.computeVertexNormals();mesh(g,clayRoof,p);
+  box(p,3.75,.05,1.64,IVORY,0,2.61,CZ,.014);
+  box(p,2.98,.045,.90,rose.roof,0,3.16,CZ,.02);
+  // 屋頂蓋緣棱線，低調遮住斜瓦收口。
+  for(const x of [-1.47,1.47])box(p,.058,.065,.92,'#72846F',x,3.16,CZ,.012);
+  for(const z of [CZ-.44,CZ+.44])box(p,2.96,.065,.056,'#72846F',0,3.16,z,.012);
   // 中央弧形女兒牆，比鞋店的整幅圓拱更纖巧。
   const sh=new THREE.Shape();sh.moveTo(-1.18,0);sh.bezierCurveTo(-1.07,.25,-.86,.34,-.54,.36);sh.bezierCurveTo(-.49,.72,-.23,.90,0,.9);sh.bezierCurveTo(.23,.9,.49,.72,.54,.36);sh.bezierCurveTo(.86,.34,1.07,.25,1.18,0);sh.closePath();
-  extrude(p,sh,.095,IVORY,.2,2.59,F+.045,.012,12);const inner=extrude(p,sh,.061,rose.shade,.2,2.62,F+.151,.007,12);inner.scale.set(.91,.90,1);
+  extrude(p,sh,.095,IVORY,.2,2.59,F+.045,.012,12);const inner=masonryUV(extrude(p,sh,.061,wallCountry,.2,2.62,F+.151,.007,12),true);inner.scale.set(.91,.90,1);
 }
 function makeShop(pal,clothes){
   const p=group(ROOT);p.name=clothes?'木星服飾店':'木星鞋店';pad(p);plinthAndWalls(p,pal);
   displayChest(p,pal,clothes);door(p,pal);
-  upperWindow(p,pal,.92,.81,-.83,1.65,F+.02,0,!clothes);upperWindow(p,pal,.82,.79,.81,1.65,F+.02,0,true);
+  upperWindow(p,pal,.92,.81,-.83,1.65,F+.02,0,true);upperWindow(p,pal,.82,.79,.81,1.65,F+.02,0,true);
   if(clothes){
-    // 左窗的小陽台，空氣感的欄杆，而非厚實的整片板。
-    box(p,1.18,.075,.41,IVORY,-.83,1.575,F+.17,.012);box(p,1.16,.04,.06,IVORY,-.83,1.89,F+.375,.009);
-    for(let i=0;i<7;i++){const x=-1.35+i*.174;cyl(.025,.025,.25,IVORY,x,1.64,F+.375,8,p);ball(p,.035,IVORY,x,1.76,F+.375,.8,1,.8);}
-    for(const x of [-1.38,-.28])box(p,.055,.27,.06,IVORY,x,1.63,F+.375,.008);
     mansardRoof(p);
-    const d=dress(p,.42,2.68,F+.32,1.05,'#f4a9c5',true);d.rotation.y=-.07;
+    const d=dress(p,.42,2.68,F+.32,1.05,rose.dress,true);d.rotation.y=-.07;
     hat(p,-.98,3.06,-.28,1.23);
   }else{
-    barrelRoof(p);box(p,1.62,.075,.40,blue.deep,.0,3.12,F-.14,.024);const s=sneaker(p,.03,3.19,F+.03,1.58,'#467dbd',-.26,true);s.rotation.z=.05;
+    barrelRoof(p);box(p,1.62,.075,.40,blue.deep,.0,3.12,F-.14,.024);const s=sneaker(p,.03,3.19,F+.03,1.58,'#829CA9',-.26,true);s.rotation.z=.05;
     // 小煙囪是屋頂建築配件，避免兩側剪影過於對稱。
     box(p,.27,.35,.25,blue.deep,1.27,2.93,CZ-.32,.015);box(p,.35,.075,.32,IVORY,1.27,3.28,CZ-.32,.014);
   }
-  awning(p,pal,1.68,-.77,1.38,F+.145);
+  if(!clothes)awning(p,pal,1.68,-.77,1.38,F+.145);
   // 門上的圓弧招牌蓋住建築分割線，繁體中文。
   arch(p,1.18,.45,.10,IVORY,.96,1.11,F+.085,.016);
   arch(p,1.04,.39,.075,pal.deep,.96,1.13,F+.207,.009);
@@ -259,13 +367,14 @@ function makeShop(pal,clothes){
   hanging(p,pal,clothes);
   planter(p,-1.96,.55,clothes?1:0);planter(p,1.81,.59,clothes?1:0);
   // 路口及門前中線不塞道具。
-  if(!clothes){for(let i=0;i<2;i++){box(p,.31,.105,.22,i?'#de97a6':'#cfac72',.06,Y+i*.11,.60,.009);box(p,.33,.025,.24,i?'#efd2ae':'#e9c68d',.06,Y+.096+i*.11,.60,.004);}}
-  else{const q=group(p,-.08,Y,.70,-.17);const b=box(q,.31,.40,.045,DARK,0,0,0,.012);b.rotation.x=-.16;sign(q,'新款',.23,.13,rose.deep,0,.13,.045);for(const x of [-.13,.13]){const l=box(q,.035,.40,.035,'#b7895b',x,0,.075,.004);l.rotation.x=.23;}}
+  if(!clothes){for(let i=0;i<2;i++){box(p,.31,.105,.22,i?'#BFA8A1':'#B5A083',.06,Y+i*.11,.60,.009);box(p,.33,.025,.24,i?'#D8C7AC':'#D4C1A0',.06,Y+.096+i*.11,.60,.004);}}
+  else{const q=group(p,-.08,Y,.70,-.17);const b=box(q,.31,.40,.045,DARK,0,0,0,.012);b.rotation.x=-.16;sign(q,'新款',.23,.13,rose.deep,0,.13,.045);for(const x of [-.13,.13]){const l=box(q,.035,.40,.035,'#987E63',x,0,.075,.004);l.rotation.x=.23;}}
   // 半格左右後方留出街道視野；現有城市樹種。
-  tree(-2.84,-1.04,.60);tree(2.80,-1.04,.56,'#79b95b');
+  tree(-2.84,-1.04,.60,'#899D73');tree(2.80,-1.04,.56,'#839675');
   return p;
 }
 export function shoeStore(){return makeShop(blue,false);}
 export function clothingStore(){return makeShop(rose,true);}
 export const SHOE_LV=[['shoe','鞋店',shoeStore,'half']],SHOE_TOP=[0,4.06];
 export const CLOTH_LV=[['clothing','服飾店',clothingStore,'half']],CLOTH_TOP=[0,3.78];
+

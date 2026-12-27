@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {setRoot} from '../city-v1.3/lib.js';
 import {bakeLot} from '../city-v1.3/perf.js';
-import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=1';
+import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=2';
 const holder=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#d7e2ec');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.NoToneMapping;
@@ -31,3 +31,4 @@ document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>setView(e.data
 new ResizeObserver(resize).observe(holder);show('shoe');renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
 window.__wcReady=true;window.__wcPreview={units,show,setView,renderer,scene,camera,metrics,get mode(){return mode}};document.querySelector('#fallback').classList.remove('show');renderer.domElement.removeAttribute('hidden');
+
