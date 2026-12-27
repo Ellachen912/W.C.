@@ -2,7 +2,7 @@
    go＝visits/*.js 的組名；t＝哪一棟；lv＝哪幾級有；fest＝哪些節慶；view＝一開始的鏡頭 [離多遠, 左右轉幾度, 高度角] */
 export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
-  {k:'breakfast',label:'早餐店・一起吃湯包',go:'vipBreakfast',t:'breakfast',lv:[1],fest:['none'],view:[2.55,0,25]},
+  {k:'breakfast',label:'早餐店・湯包與豆漿',go:'vipBreakfast',t:'breakfast',lv:[1],fest:['none'],view:[2.55,0,25]},
   {k:'xmasSwing',label:'盪鞦韆接雪花',go:'yardSwing',t:'mayor',lv:[3,4,5],fest:['xmas'],tag:'聖誕'},
   {k:'xmasTea',label:'薑餅人下午茶',go:'yardTea',t:'mayor',lv:[4,5],fest:['xmas'],tag:'聖誕'},
   {k:'deer',label:'摸麋鹿',go:'yardDeer',t:'mayor',lv:[1,2,3,4,5],fest:['xmas'],tag:'聖誕'},
@@ -57,7 +57,7 @@ export const TAGS={
 };
 /* 等家長確認的動作（links.html 標「要看的」；t_ 開頭是測試頁）。家長確認或上傳後，就把那一個刪掉 */
 export const NOTE={
-  breakfast:'12-27 竹蒸籠、四顆湯包、同時展示與吃湯包',
+  breakfast:'12-27 每人一杯豆漿、兩顆湯包，自然用餐，不展示',
   paint:'畫的速度放慢、身體面向畫、不碰拳、只亮行星；市長叉腰看畫；新身材',planets:'行星改在兩人中間、眼睛高度；兩手舉著搖；行星回去時看畫布',wish:'新故事：一起晃三下再丟、水海豚、撞在一起變大木星',
   jupiter:'拿掉繞圈，約 35 秒',hop:'跳到底改成跳起來轉半圈；轉向對方走兩步',bench:'市長坐左、Avery 坐右，看得到對方；用撐的坐上去',picnic:'小鳥先停在旁邊，再跳過去啄草莓；結尾不再跳一格',
   scope:'第二版：跳著上下屋頂、星星繞一圈停在市長手心、變大散成金色煙火',bat:'重做後半：指著球看、甩棒轉兩圈、真的壘包跑一圈、兩腳跳回本壘',pitch:'手不再閃；結尾表情不再跳來跳去',
