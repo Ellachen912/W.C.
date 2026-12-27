@@ -106,7 +106,7 @@ export function createSkirt(dress){
     let move=0; for(let i=(H*nc)*3,j=0;j<m*3;j++) move=Math.max(move,Math.abs(P[i+j]-rest[i+j])); const fold=sm(0,.05,move);
     for(let r=H+1;r<R;r++) for(let c=0;c<m;c++){ const b=(r*nc+c)*3,h=(H*nc+c)*3,u=((H-(r-H))*nc+c)*3; for(let k=0;k<3;k++) P[b+k]=rest[b+k]+(P[u+k]-(k===1?0:.02*P[u+k])-rest[b+k])*fold; }
     for(let r=0;r<R;r++){ const a=r*nc*3,b=a+m*3; P[b]=P[a]; P[b+1]=P[a+1]; P[b+2]=P[a+2]; }
-    if(belly>0)for(let i=0;i<n;i++){const b=i*3,y=rest[b+1],z=rest[b+2],r=Math.hypot(rest[b],z);if(y>.29&&y<.48&&z>0&&r>.001)P[b+2]+=.025*belly*Math.sin(Math.PI*(y-.29)/.19)**2*(z/r)**2;}
+    if(belly>0)for(let i=0;i<n;i++){const b=i*3,y=rest[b+1],z=rest[b+2],r=Math.hypot(rest[b],z);if(y>.29&&y<.48&&z>0&&r>.001)P[b+2]+=.034*belly*Math.sin(Math.PI*(y-.29)/.19)**2*(z/r)**2;}
     normals(); const blend=sm(0,.03,move);
     for(let r=0;r<R;r++){ const a=r*nc*3,b=a+m*3; for(let k=0;k<3;k++) N[a+k]=N[b+k]=N[a+k]+N[b+k]; }
     for(let i=0;i<n;i++){ const b=i*3; let l=Math.sqrt(N[b]*N[b]+N[b+1]*N[b+1]+N[b+2]*N[b+2])||1; if(N[b]*rn[b]+N[b+1]*rn[b+1]+N[b+2]*rn[b+2]<0&&blend<.5) l=-l; const w=i<top*nc?0:i<(top+3)*nc?blend*(Math.floor(i/nc)-top)/3:blend; for(let k=0;k<3;k++) N[b+k]=rn[b+k]+(N[b+k]/l-rn[b+k])*w; }

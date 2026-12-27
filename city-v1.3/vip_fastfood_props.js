@@ -63,8 +63,19 @@ export function pizzaBox(parent){
  return {g,lid};
 }
 export function cheeseStrings(parent){
- // 可見的三根微彎牽絲；僅起司可拉長。食物、人物、手腳尺寸不變。
- const g=group(parent),strands=[],mat=new T.MeshStandardMaterial({color:'#ffd77b',roughness:.62}),Y=new T.Vector3(0,1,0);
- for(let i=0;i<4;i++){const row=[];for(let j=0;j<6;j++){const m=mesh(g,new T.CylinderGeometry(.0024,.0024,1,6),mat);row.push(m);}strands.push(row);}
- return {g,update(from,to,w){g.visible=w>.02;for(let i=0;i<4;i++){const at=u=>{const x=from.clone().lerp(to,u);x.x+=(i-1.5)*.006+Math.sin(u*PI)*(.006*(i-1.5));x.y-=.018*Math.sin(PI*u);return x;};for(let j=0;j<6;j++){const a=at(j/6),b=at((j+1)/6),d=b.clone().sub(a),m=strands[i][j];m.position.copy(a).lerp(b,.5);m.scale.set(w,d.length()+.0004,w);m.quaternion.setFromUnitVectors(Y,d.normalize());}}}};
+ // 真正的熔起司：寬的黏稠薄片被拉成不等粗的帶狀網，分支漸細、先後拉斷。
+ const g=group(parent),N=20,R=8,mat=new T.MeshStandardMaterial({color:'#ffd88c',roughness:.31,metalness:0,side:T.DoubleSide}),ribbons=[];
+ for(let i=0;i<3;i++){const geo=new T.BufferGeometry(),p=new Float32Array((N+1)*R*3),idx=[];
+  for(let j=0;j<N;j++)for(let k=0;k<R;k++){const a=j*R+k,b=j*R+(k+1)%R,c=a+R,d=b+R;idx.push(a,b,c,b,d,c);}
+  geo.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));geo.setIndex(idx);const m=mesh(g,geo,mat);m.frustumCulled=false;ribbons.push(m);
+ }
+ return {g,update(from,to,w){g.visible=w>.02;
+  const delta=to.clone().sub(from),len=delta.length();if(len<.002){g.visible=false;return;}const axis=delta.clone().normalize(),side=new T.Vector3().crossVectors(axis,new T.Vector3(0,1,0));if(side.lengthSq()<.01)side.set(1,0,0);side.normalize();const normal=new T.Vector3().crossVectors(side,axis).normalize();
+  for(let i=0;i<3;i++){const m=ribbons[i],a=m.geometry.attributes.position,breakAt=[.03,.35,.56][i],fade=Math.min(1,Math.max(0,(w-breakAt)*4));m.visible=fade>.015;if(!m.visible)continue;
+   for(let j=0;j<=N;j++){const u=j/N,bulge=Math.sin(Math.PI*u),spread=[0,-.015,.019][i],sag=[.004,.017,.009][i],center=from.clone().lerp(to,u).addScaledVector(side,spread*(.15+.85*u)+Math.sin(u*5.2+i)*bulge*.002).add(new T.Vector3(0,-sag*bulge,0));
+    const base=[.020,.0065,.0048][i],web=(.46+1.15*Math.pow(u,3)+.38*Math.pow(1-u,5)),neck=1/(1+len*3.0),width=base*web*neck*(.78+.22*Math.cos(u*7+i))*fade,thick=Math.max(.0008,width*.27);
+    for(let k=0;k<R;k++){const th=2*Math.PI*k/R,p=center.clone().addScaledVector(side,width*Math.cos(th)).addScaledVector(normal,thick*Math.sin(th));a.setXYZ(j*R+k,p.x,p.y,p.z);}
+   }a.needsUpdate=true;m.geometry.computeVertexNormals();
+  }
+ }};
 }
