@@ -7,7 +7,7 @@ import { SHOPKIT } from './vip_shop.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 const { E,IN,SC,OUT,HH,PP,secs,dir,heights,fade,aside }=SHOPKIT;
 const {PI,sin,cos,max,min,hypot}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const R=.106, L=.170, SHAFT=.124, M=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+const R=.106, L=.196, SHAFT=.136, M=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
 const bamboo=M('#dfb77b'), trim=M('#bc8548'), pale=M('#f7dfad'), dough=new THREE.MeshStandardMaterial({color:'#fff4dc',roughness:.72,emissive:'#fff2d8',emissiveIntensity:.12}), spoonMat=new THREE.MeshStandardMaterial({color:'#fffdf6',roughness:.34,emissive:'#fff3dc',emissiveIntensity:.13});
 function mesh(parent,geo,mat,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
 function ring(parent,r,y,t,material){const g=new THREE.TorusGeometry(r,t,6,48);g.rotateX(PI/2);return mesh(parent,g,material,0,y,0);}
@@ -44,13 +44,13 @@ function spoon(parent){
 }
 const SIDE={m:1,a:-1}, facing={m:-.89,a:.89}, hand={m:0,a:1}, rev=a=>[...a].reverse(), fwd=(yaw)=>V(sin(yaw),0,cos(yaw));
 const curve=(path,t,yaw,speed)=>({t0:t,t1:t+secs(path,speed),curve:path,yaw,steady:true});
-const slot=(k,j)=>V(SIDE[k]*.048,.017,j===0?.038:-.038);
+const slot=(k,j)=>V(SIDE[k]*.062,.017,j===0?.032:-.032);
 const lerp=(a,b,s)=>a.clone().lerp(b,s);
 function breakfast(info){
   const W=info.way, F=info.from, table=info.table, seat=info.seat, go={m:1.5,a:3.7}, speed={m:.20,a:.18}, entryJog=.35; // 原分鏡：空手開心小跑進店；取餐後才正常步行。
   const arr={m:go.m+secs(F.m,entryJog),a:go.a+secs(F.a,entryJog)}, inside=max(arr.m,arr.a), back={m:inside+.6,a:inside+4.1};
   const ret={m:back.m+secs(W.m,speed.m),a:back.a+secs(W.a,speed.a)}, placeM=ret.m+.45, dropM=placeM+.85, placeA=max(ret.a,dropM+.8)+.25, dropA=placeA+.75;
-  const stand={m:[seat.x,.30],a:[-seat.x,.30]}, sit={m:[seat.x-.047,.026],a:[-seat.x+.045,.026]};
+  const stand={m:[seat.x-.035,.169],a:[-seat.x+.035,.169]}, sit={m:[seat.x-.047,.026],a:[-seat.x+.045,.026]};
   const ms=dropM+.30, as=dropA+.25, steps={m:secs([W.m[0],stand.m],speed.m),a:secs([W.a[0],stand.a],speed.a)}, ready={m:ms+.90+steps.m+1.10,a:as+.90+steps.a+1.10}, up={m:ready.m+.25,a:ready.a+.25}, C=max(up.m,up.a)+1.35, Q=q=>C+q;
   const grab=Q(.85), pick=[Q(1.65),Q(9.45)], show=Q(3.45), blow=Q(5.55), bites=[[Q(7.2),Q(8.0)],[Q(11.55),Q(12.35)]], empty=Q(12.7), put=Q(13.0), down={m:Q(14.0),a:Q(14.35)}, joy=Q(15.8), end=Q(18.3);
   const move={},look={},face={},fx={},hands={},nod={},lean={},squat={};
@@ -60,36 +60,38 @@ function breakfast(info){
     const target=[...stand[k]], seatTo=sit[k];
     move[k]=[[...p,isM?.92:-.92],[go[k]-.58,go[k],...p,dir(F[k][0],F[k][1])],curve(F[k],go[k],PI,entryJog),curve(out,back[k],PI,speed[k]),
       [r+.05,r+.40,...close,PI],[moving,moving+.90,...close,dir(close,target)],curve([close,target],moving+.90,dir(close,target),speed[k]),[moving+.90+steps[k],ready[k],...target,yaw],
-      [up[k]+.44,up[k]+.95,...seatTo,yaw,1],
-      [down[k]+.38,down[k]+.92,...target,yaw,1],[down[k]+1.02,down[k]+1.52,...target,0]];
+      [up[k],up[k]+1.05,...seatTo,yaw,1],
+      [down[k],down[k]+1.04,...target,yaw,1],[down[k]+1.09,down[k]+1.66,...target,0]];
     look[k]=[[0,'mate'],[go[k]-.5,null],[r-.5,tableLook],[moving,null],[ready[k],'mate'],[pick[0]-.2,tableLook],[show,'mate'],[blow,item(k)],[bites[0][0]-.42,item(k)],[bites[0][1]+.35,'mate'],[pick[1]-.1,tableLook],[pick[1]+1.3,item(k)],[bites[1][1]+.3,'mate'],[put,tableLook],[down[k]-.1,null],[joy,'mate']];
     face[k]=[[0,'smile'],[back[k],'smile'],[C,'laugh'],[pick[0],'smile'],[show,'laugh'],[show+1.55,'smile'],[blow+d,'blow'],[blow+1.0+d,'smile'],...bites.flatMap(B=>B.flatMap(b=>[[b-.37+d,'singOpen'],[b+.08+d,'smile']])),[bites[0][1]+.30+d,'laugh'],[pick[1],'smile'],[empty,'laugh'],[put,'smile'],[joy,'laugh'],[end-.55,'smile']].sort((a,b)=>a[0]-b[0]);
     nod[k]=[[.35,.58,.75,1.12,.12],...bites.flatMap(B=>B.map(b=>[b-.24+d,b+d,b+.08+d,b+.32+d,.10]))];lean[k]=[[pick[0],pick[0]+.45,pick[0]+1.1,pick[0]+1.6,.10],[blow+d,blow+.35+d,blow+.65+d,blow+1.1+d,.06],[pick[1],pick[1]+.4,pick[1]+1.0,pick[1]+1.5,.10],...bites.flatMap(B=>B.map(b=>[b-.20+d,b+d,b+.08+d,b+.33+d,.055]))];
-    squat[k]=[[up[k]-.20,up[k],up[k]+.12,up[k]+.34,.20],[down[k]+.98,down[k]+1.12,down[k]+1.23,down[k]+1.4,.20]];
+    squat[k]=[[up[k]-.10,up[k]+.26,up[k]+.31,up[k]+.70,.14],[down[k]+.36,down[k]+.65,down[k]+.73,down[k]+1.07,.13]];
     fx[k]=[[bites[0][1]+.34,'flower',null,3],[bites[1][1]+.34,'flower',null,3],[joy,'joystar',[]]];
     const carry= isM? [ [ .115,.49,.175],[-.115,.49,.175] ] : [[.115,.38,.15],[-.115,.38,.15]];
-    const liftHand=i=>()=>HH().props.grip[k][i];
+    const liftHand=i=>()=>HH().props.grip[k][i].clone();
     const take=hand[k], a=[];
     for(let i=0;i<2;i++){
-      let h=[[back[k]+.08,back[k]+.8,carry[i]],[isM?placeM:placeA,drop,liftHand(i)],[drop+.05,drop+.38,null]];
-      if(i===take) h.push([C+.05,grab,()=>HH().props[k].grip],[put,put+.60,()=>HH().props[k].grip],[put+.67,put+1.02,null]);
+      let h=[[back[k]+.03,back[k]+.54,carry[i]]];
+      if(!isM)h.push([r-1.6,r-.45,[i?-.15:.15,.565,.155]]);
+      h.push([isM?placeM:placeA,drop,liftHand(i)],[drop+.05,drop+.38,null]);
+      if(i===take) h.push([C+.05,grab,()=>HH().props[k].grip.clone()],[put,put+.60,()=>HH().props[k].grip.clone()],[put+.67,put+1.02,null]);
       h.push([joy-.2,joy+.45,[i?-.23:.23,.63,.055]],[end-.8,end-.2,null]);a.push(h);
     }
     hands[k]=a;
   }
-  const sitK=(k,t)=>E(up[k]+.23,up[k]+.74,t)*(1-E(down[k]+.70,down[k]+1.12,t));
-  const HOP=(k,t,P)=>{const u=t-up[k], v=t-down[k], g=P.ground[k], top=P.top, h=P.lift[k], high=top-.012;
-    if(u<0)return P.y(k,min(t,ready[k]));
-    if(u<1.15)return u<.43?g+(high-g)*sin(PI/2*min(1,u/.43)):u<.95?high:high+(h-high)*E(.95,1.15,u);
-    if(v<0)return h;
-    if(v<1.2)return v<.36?h+(high-h)*E(0,.36,v):v<.92?high:high+(g-high)*E(.92,1.2,v);
-    return g+.036*(sin(PI*E(joy+.2,joy+.85,t))**2+sin(PI*E(joy+.95,joy+1.6,t))**2);};
+  // 雙腳走到椅前後向後坐，椅面承重。沒有空中停留或高於落座高度的位移。
+  const sitK=(k,t)=>E(up[k]+.15,up[k]+1.02,t)*(1-E(down[k]+.02,down[k]+.87,t));
+  function heightAt(k,t,P){
+    if(t<ready[k])return P.y(k,t);
+    const h=P.ground[k], sit=sitK(k,t);
+    return h+(P.lift[k]-h)*sit+.036*(sin(PI*E(joy+.2,joy+.85,t))**2+sin(PI*E(joy+.95,joy+1.6,t))**2);
+  }
   const tableP=()=>V(0,HH().props.ty,.005);
   const spoonRest=k=>V(SIDE[k]*.235,HH().props.ty+.010,.138), restDir=k=>V(-SIDE[k],0,0), restTip=k=>spoonRest(k).addScaledVector(restDir(k),L);
   const foodPos=(k,j)=>tableP().add(slot(k,j));
   const gripFor=(k,i,H)=>{const P=H.props, y=P.ty+.007;
     if(k==='m') return V(i?-.069:.069,y+.012,.099);
-    const who=i?'a':'m'; return spoonRest(who).addScaledVector(restDir(who),SHAFT);
+    const who=i?'m':'a'; return spoonRest(who).addScaledVector(restDir(who),SHAFT);
   };
   function target(k,t,H,P){
     const d=k==='a'?.18:0, j=t<pick[1]-.58?0:1, B=bites[j], o=SIDE[k], dir=fwd(H.pos(k).yaw);
@@ -110,14 +112,17 @@ function breakfast(info){
   return {soft:true,jupKeep:true,absY:true,seconds:end,hopEnd:null,hops:[],cam:1.55,mateCam:1.7,camF:1.8,leanMax:.13,move,look,face,fx,hands,nod,lean,squat,sitK,sitSink:seat.sink,
     T:{C,grab,pick,show,blow,bites,empty,put,joy,end,placeM,dropM,placeA,dropA,up,down,ready},
     run:(k,t)=>t>go[k]&&t<arr[k]?IN(go[k],go[k]+.4,arr[k]-.3,arr[k],t):0,
-    toe:(k,t)=>(k==='m'?.050:.065)*IN(k==='m'?placeM:placeA,k==='m'?placeM+.3:placeA+.28,k==='m'?dropM:dropA,k==='m'?dropM+.3:dropA+.28,t),
-    hop(k,t){const P=HH()?.props;return P?.y?HOP(k,t,P):0;},
+
+    hop(k,t){const P=HH()?.props;return P?.y?heightAt(k,t,P):0;},
     pose(k,t,A,{body,legs,knees,ankles}){const sk=sitK(k,t);if(sk<.001)return; const q=new THREE.Quaternion(), w=IN(C,C+.6,empty,empty+.4,t);
       for(let i=0;i<2;i++){const sw=sin(t*4+i*PI+(k==='a'?.9:0));legs[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(k==='m'?-1.76:-1.58,i?.08:-.08,0,'YXZ')),sk);knees[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(1.43-.22*w*max(0,sw),0,0)),sk);ankles[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(.10,0,0)),sk);}
       body.position.multiplyScalar(1-sk);
     },
     build(S,H){const P={};const baseY=S.getWorldPosition(V()).y, sy=H.lot.localToWorld(V(0,seat.y,0)).y-baseY;P.ty=H.lot.localToWorld(V(0,table.y,0)).y-baseY;P.top=sy;P.lift={m:sy-seat.sink.m,a:sy-seat.sink.a};
-      P.y=heights(S,H,W,{m:[0,ready.m],a:[0,ready.a]},info.deep||.15);P.ground={m:P.y('m',ready.m),a:P.y('a',ready.a)};
+      // 桌椅比射線起點低，不能把家具當地面。以同一塊實際紅磚地面定高，門口照台階量。
+      const sample=heights(S,H,W,{m:[0,ret.m],a:[0,ret.a]},info.deep||.15);
+      P.ground={m:sample('m',0),a:sample('a',0)};
+      P.y=(k,t)=>H.pos(k,t).z>-.85?P.ground[k]:sample(k,t);
       P.basket=basket(S);P.bun={m:[bun(S),bun(S)],a:[bun(S),bun(S)]};
       P.grip={m:[V(),V()],a:[V(),V()]};for(const k of ['m','a'])P[k]={spoon:spoon(S),grip:V(),foodP:V(),a:1};P.door=visitDoorFor(H.lot);return P;},
     actor(k,t,A,H){const P=H.props,q=H.pos(k),e=F[k].at(-1),d=hypot(q.x-e[0],q.z-e[1]);const a=t>go[k]&&t<ret[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade||.17))):1;
@@ -133,10 +138,11 @@ function breakfast(info){
       P.basket.visible=t>back.m+.35&&P.m.a>.35&&t<joy+.75;P.basket.scale.setScalar(1-E(joy+.35,joy+.75,t)+1e-4);
       for(const k of ['m','a']){
         const p=P[k], att=target(k,t,H,P);p.grip.copy(att.g);
-        const ii=k==='m'?0:1, held=H.palm('a',ii), q=fwd(H.pos('a').yaw), laid=E(placeA,dropA,t), rest=spoonRest(k), rd=restDir(k);
+        const ii=k==='m'?1:0, held=H.palm('a',ii), q=fwd(H.pos('a').yaw), laid=E(placeA,dropA,t), rest=spoonRest(k), rd=restDir(k);
         let direction=q.clone().lerp(rd,laid).normalize();
         // Avery 握在匙柄靠碗的一段，放下時手掌正好跟著該點。
-        const pos=held.clone().addScaledVector(direction,-SHAFT*laid).lerp(rest,laid);
+        const high=E(ret.a-1.65,ret.a-.50,t);
+        const pos=held.clone().addScaledVector(direction,-SHAFT*(high+(1-high)*laid)).lerp(rest,laid);
         if(att.near){const w=E(grab,grab+.18,t)*(1-E(put+.58,put+.76,t));const palm=H.palm(k,hand[k]),v=att.tip.clone().sub(palm),dist=v.length();v.normalize();const gripOffset=max(0,min(SHAFT,L-dist)),root=palm.clone().addScaledVector(v,-gripOffset);pos.lerp(root,w);direction.lerp(v,w).normalize();}
         else if(t>=put+.67){pos.copy(rest);direction.copy(rd);}
         p.spoon.position.copy(pos);p.spoon.quaternion.setFromUnitVectors(V(0,0,1),direction);const tip=pos.clone().addScaledVector(direction,L);

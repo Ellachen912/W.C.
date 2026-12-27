@@ -10,7 +10,7 @@ import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunt
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
 import { kit, FT, FUR, COM, SUB, MKT } from './s1_kit.js';
 import { plasticStool as makeStool } from './stool.js';
-import { BREAKFAST_LAYOUT } from './breakfast-layout.js?v=bf2';
+import { BREAKFAST_LAYOUT } from './breakfast-layout.js?v=bf4';
 import { shopEntrance } from './visit-doors.js?v=fd5';
 const WHITE='#fbfaf6', DARK='#4d4a63', SOIL='#7a5a3a';
 function scaled(k,fn){ const prev=ROOT, g=new THREE.Group(); g.scale.setScalar(k); prev.add(g); setRoot(g); fn(); setRoot(prev); }
@@ -424,7 +424,10 @@ function griddle(x,z,w){ rbox(w,.45,.4,BF.steel,x,0,z,.02); rbox(w,.03,.42,'#9aa
   puff(x+w*.3,.7,z,{r:.085,rise:.6,drift:.08,n:4,op:.6,speed:.4});   /* 蒸籠冒熱氣（家長 11-13：試試看） */
   cyl(.09,.09,.24,BF.steel,x+w/2+.15,.0,z,14); cyl(.095,.095,.03,'#9aa0ab',x+w/2+.15,.24,z,14); }   // 豆漿桶
 function plasticStool(x,z){ const st=makeStool('#d9a14a'); st.position.set(x,0,z); st.rotation.y=x>0?Math.PI/2:-Math.PI/2; st.scale.set(BREAKFAST_LAYOUT.chairWidthScale,BREAKFAST_LAYOUT.chairHeight/(BREAKFAST_LAYOUT.chairTop*BREAKFAST_LAYOUT.buildingScale),BREAKFAST_LAYOUT.chairWidthScale); ROOT.add(st); }   // 自己畫的台灣塑膠椅，淡橘色（家長 11-19 11:06；早餐店有 scaled(1.25)，所以縮小）
-function foldTable(x,z){ rbox(.42,.03,.32,'#e2cfa3',x,.36,z,.005); for(const dx of [-.17,.17]) rbox(.03,.36,.03,'#9aa0ab',x+dx,0,z,.004);
+function foldTable(x,z){
+  const thickness=.020, leg=BREAKFAST_LAYOUT.tableHeight/BREAKFAST_LAYOUT.buildingScale-thickness;
+  rbox(.42,thickness,.32,'#e2cfa3',x,leg,z,.005);
+  for(const dx of [-.17,.17]) rbox(.03,leg,.03,'#9aa0ab',x+dx,0,z,.004);
   for(const [dx,dz] of [[-.32,0],[.32,0]]) plasticStool(x+dx,z+dz); }
 /* A 字立牌：兩片木框板子上端用鉸鍊接在一起、下面往外撐開，中間一條鏈子（參考市售 A-frame 黑板：高約 78cm、寬 45cm、底部撐開約 40cm） */
 function aSign(x,z,rot=0){ inRot(x,z,rot,()=>{ const h=.66, w=.46, a=Math.atan2(.2,h);
@@ -437,20 +440,36 @@ function aSign(x,z,rot=0){ inRot(x,z,rot,()=>{ const h=.66, w=.46, a=Math.atan2(
   rbox(.008,.008,.3,'#9aa0ab',0,h*.45,0,.002); }); }
 function breakfast(lv){
   halfPad(paveMat('bfbrick',brickTiles('#b8705a','#d9c8b0')));                          // 底盤貼合半格；用餐區鋪紅磚（11-19 15:05）
-  scaled(1.25,()=>{
+  scaled(BREAKFAST_LAYOUT.buildingScale,()=>{
   const W=lv>=2?2.9:1.8, D=.85, cx=lv>=2?0:-.35, cz=-.75, fz=cz+D/2;
-  const top=block(cx,cz,W,D,1.0,BF.wall,{base:'#d9bf8c',trim:BF.trim});
-  { const tm=texMat('bfterr',terrazzoTex,3,.5); rbox(W+.02,.3,D+.02,tm,cx,.16,cz,.01); rbox(W+.05,.03,D+.05,'#a49d90',cx,.45,cz,.006); }   // 下半段一圈磨石子腰牆（11-19 15:05）
+  // 在原門框內留出玄關。地磚接門檻，後牆在整個人物進入後方才遮住他。
+  const dx=cx-W/2+.42, top=1.26, left=dx-.22, right=dx+.22;
+  const split=(w,h,d,c,y,r)=>{
+    for(const [a,b] of [[cx-w/2,left],[right,cx+w/2]])rbox(b-a,h,d,c,(a+b)/2,y,cz,r);
+  };
+  const walls=wallMat(BF.wall,Math.max(W,D),1);
+  split(W+.16,.16,D+.16,'#d9bf8c',0,.02);
+  split(W,1,D,walls,.16,.012);
+  rbox(.44,.30,D,walls,dx,.86,cz,.004);
+  rbox(W+.12,.1,D+.12,BF.trim,cx,1.16,cz,.03);
+  split(W+.02,.3,D+.02,texMat('bfterr',terrazzoTex,3,.5),.16,.008);
+  split(W+.05,.03,D+.05,'#a49d90',.45,.006);
+  rbox(.44,.035,.64,'#d9bf8c',dx,.06,fz-.19,.003);
+  rbox(.44,.77,.05,'#c6ab7c',dx,.09,fz-.455,.003);
   rbox(W,.08,D,'#e8d3a2',cx,top,cz,.02); for(const sz of [-1,1]) rbox(W+.1,.14,.06,BF.trim,cx,top,cz+sz*(D/2+.02),.01); for(const sx of [-1,1]) rbox(.06,.14,D+.1,BF.trim,cx+sx*(W/2+.02),top,cz,.01);   // 女兒牆
-  const dx=cx-W/2+.42, ow=W-.95, windowX=cx+W/2-.15-ow/2;
+  const ow=W-.95, windowX=cx+W/2-.15-ow/2;
   const brightGlass=mat('#ffe6ae',{emissive:0xffbf68,emissiveIntensity:.21,roughness:.38,userData:{keep:true,noNightGlow:true}});
   rbox(ow,.62,.026,BF.wood,windowX,.16,fz+.023,.009);
   rbox(ow-.075,.535,.012,brightGlass,windowX,.202,fz+.043,.004);
   rbox(ow-.105,.028,.009,'#fff1cb',windowX,.672,fz+.051,.003);
   rbox(ow+.014,.038,.064,BF.trim,windowX,.158,fz+.039,.006);
-  rbox(.5,.7,.03,BF.orange,dx,.16,fz+.015,.01); rbox(.44,.62,.02,mat('#cfeaf5',{transparent:true,opacity:.55,roughness:.1}),dx,.2,fz+.03,.004);   // 左邊玻璃門（家長 08:39：要有門）
-  rbox(.02,.62,.025,'#8a5a32',dx,.2,fz+.035,.004); for(const sx of [-1,1]) rbox(.02,.16,.03,'#c9ced6',dx+sx*.05,.4,fz+.05,.004);
-  rbox(.6,.06,.05,BF.orange,dx,.86,fz+.03,.01); rbox(.5,.04,.06,'#d9bf8c',dx,.13,fz+.1,.01);   // 門楣、門口台階
+  // 與冰淇淋店、甜甜圈店共用正式進出店系統，保留早餐店橘框玻璃門。
+  for(const side of [-1,1]) rbox(.03,.765,.033,BF.orange,dx+side*.235,.095,fz+.020,.005);
+  const entrance=shopEntrance(ROOT,rbox,{x:dx,y:.095,z:fz+.029,width:.44,height:.765,style:'slide',
+    frame:BF.orange,handle:'#c9ced6',glass:mat('#a5c9cb',{transparent:true,opacity:.68,roughness:.18,depthWrite:false})});
+  const interior=entrance.children.find(o=>o.isMesh&&o.userData.noRay);
+  if(interior)interior.position.z=-.45;
+  rbox(.6,.06,.05,BF.orange,dx,.86,fz+.03,.01);   // 門楣、門口台階
   aSign(cx-W/2-.35,.2,.35);                                                          // 門口 A 字立牌（家長 08:37：兩片上面靠在一起、腳往外撐）
   { const mx=cx+W/2+.03, mz=cz+.05; rbox(.05,.5,.62,'#8a5a32',mx,.4,mz,.01);              // 菜單板：掛在店的右側牆上（家長 08:30：立牌很奇怪）
     const f=new THREE.Mesh(new THREE.PlaneGeometry(.54,.42),new THREE.MeshStandardMaterial({map:menuTex,roughness:.8})); f.position.set(mx+.03,.65,mz); f.rotation.y=Math.PI/2; add(f); }
