@@ -30,4 +30,4 @@ document.querySelectorAll('[data-shop]').forEach(e=>e.onclick=()=>show(e.dataset
 document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>setView(e.dataset.view));document.querySelector('#reset').onclick=()=>setView('angle');
 new ResizeObserver(resize).observe(holder);show('shoe');renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
-window.__wcReady=true;window.__wcPreview={units,show,setView,renderer,scene,camera,metrics,get mode(){return mode}};document.querySelector('#error').classList.remove('show');
+window.__wcReady=true;window.__wcPreview={units,show,setView,renderer,scene,camera,metrics,get mode(){return mode}};document.querySelector('#fallback').classList.remove('show');renderer.domElement.removeAttribute('hidden');
