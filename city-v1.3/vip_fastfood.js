@@ -16,7 +16,7 @@ function fastfood(info){
  const down=pair(k=>Q((pizza?20:25.5)+(k==='a'?.25:0))),joy=Q(pizza?23:22.3),end=Q(pizza?25.2:28.5);
  const belly=(k,t)=>pizza?0:bite[k].reduce((n,b)=>n+E(b+.15,b+1.1,t)/3,0)*(1-E(Q(23.2),Q(25.0),t));
  const move={},look={},face={},fx={},hands={},nod={},lean={},squat={};
- const tableY=()=>HH().props.ty, cupAt=k=>V(side[k]*.165,tableY(),pizza?.095:(k==='m'?.09:-.07)),boxAt=()=>V(0,tableY(),.077),lip=(k,H)=>{const A=PP()[k];return H.S.worldToLocal(A.out.blowPoint?.()||A.head.localToWorld(V(0,-.09,.22)));};
+ const tableY=()=>HH().props.ty, cupAt=k=>V(side[k]*.165,tableY(),pizza?-.09:(k==='m'?-.09:.09)),boxAt=()=>V(0,tableY(),.077),lip=(k,H)=>{const A=PP()[k];return H.S.worldToLocal(A.out.blowPoint?.()||A.head.localToWorld(V(0,-.09,.22)));};
  const faceDir=(k,H)=>{const A=PP()[k],p=lip(k,H),c=H.S.worldToLocal(A.head.getWorldPosition(V()));p.sub(c);p.y=0;return p.normalize();};
  const cupGrip=(k,p)=>p.clone().addScaledVector(fwd(yaw[k]),-CUP_R*.8).add(V(0,.044,0));
  const cupPos=(k,t,H)=>cupAt(k).lerp(lip(k,H).addScaledVector(faceDir(k,H),.046).add(V(0,-CUP_TOP,0)),max(...sip[k].map(s=>IN(s-.55,s+.1,s+.9,s+1.55,t))));
