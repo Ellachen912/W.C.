@@ -13,7 +13,7 @@ import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tiledHip, canvasTex, anims } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
-import { food } from './food_mini.js';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
+import { food } from './food_mini.js?v=jp1228z1';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
 
 const WOODD='#4a2f1f', WOOD='#7a4e30', WOODL='#a8784e', PLASTER='#efe9dc', TILE='#5d636b', INDIGO='#2c3e66', STONE='#b9b4aa', STONE2='#9d978c', SAND='#ece6d6';
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
@@ -34,7 +34,9 @@ const norenTex=rectTex(128,256,(g,W,H)=>{ g.fillStyle=INDIGO; g.fillRect(0,0,W,H
 
 /* 木格子（縱向細木條） */
 function koshi(w,h,x,y,z,n=null,parent,trim=.04){ const g=grp(x,y,z,0,parent); rbox(w,h,.02,mat('#ffe7c2',{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:.25}),0,0,-.02,.002,g);
-  const k=n||Math.round(w/.05); for(let i=0;i<=k;i++) rbox(.018,h,.03,WOODD,-w/2+i*w/k,0,.0,.002,g);
+  // 格柵與上下橫木接合，避免同深度的表面相疊。門扇的端木也收在門片內。
+  const k=n||Math.round(w/.05), inset=trim===0?.009:0;
+  for(let i=0;i<=k;i++) rbox(.018,h-.07,.03,WOODD,-w/2+inset+i*(w-2*inset)/k,.035,0,.002,g);
   rbox(w+trim,.035,.04,WOODD,0,0,.005,.003,g); rbox(w+trim,.035,.04,WOODD,0,h-.035,.005,.003,g); return g; }
 /* 屋簷下的木椽：一排小方塊 */
 function rafters(w,x,y,z){ for(let i=0;i<Math.round(w/.12);i++) rbox(.035,.035,.18,WOODD,x-w/2+.06+i*.12,y,z,.002); }
@@ -89,25 +91,26 @@ function japanese(){ halfPad();
   rbox(.44,.19,.024,'#e6b66e',dx,Y+.49,-.84,.003);
   for(let i=0;i<6;i++)rbox(.62,.002,.004,'#90633e',dx,Y+.121,.08-i*.15,.001);
   for(let i=0;i<Math.round(W/.09);i++){const x=wallL+.05+i*.09;if(x<left-.01||x>right+.01)rbox(.012,.3,.012,WOODD,x,Y+.11,fz+.006,.001);}
-  for(const x of [cx-W/2+.03,cx+W/2-.03,cx-.2,cx+.62]) rbox(.07,h1,.07,WOODD,x,Y+.1,fz+.01,.005);    // 柱子
+  for(const x of [cx-W/2+.03,cx+W/2-.03,cx-.2,cx+.62]) rbox(.07,h1-.07,.07,WOODD,x,Y+.1,fz+.01,.005);    // 柱子
   rbox(W+.04,.07,.07,WOODD,cx,Y+.1+h1-.07,fz+.01,.005);                                             // 樑
-  shopSign('japanese',cx+.06,Y+.1+h1+.35,fz+.052,1.44);   // 招牌（12-02 商標）
+  shopSign('japanese',cx+.06,Y+.1+h1+.35,fz+.052,1.44).position.z+=.012;   // 招牌（12-02 商標）
   // 一樓左：食物樣品玻璃櫥窗
   { const sx=cx-.94, sw=1.16, sh=.745, sy=Y+.432; const g=grp(sx,sy,fz+.02);
-    rbox(sw+.08,.06,.26,WOODD,0,-.06,.1,.005,g); rbox(sw+.08,.06,.26,WOODD,0,sh,.1,.005,g); for(const s of [-1,1]) rbox(.05,sh+.06,.26,WOODD,s*(sw/2+.015),-.03,.1,.005,g);   /* 只有木框，裡面看得到 */ rbox(sw,sh,.02,mat('#fff3e0',{emissive:new THREE.Color('#ffdcaa'),emissiveIntensity:.6}),0,0,-.0,.003,g);
+    rbox(sw+.08,.06,.26,WOODD,0,-.06,.1,.005,g); rbox(sw+.08,.06,.26,WOODD,0,sh,.1,.005,g); for(const s of [-1,1]) rbox(.05,sh,.26,WOODD,s*(sw/2+.015),0,.1,.005,g);   /* 只有木框，裡面看得到 */ rbox(sw,sh,.02,mat('#fff3e0',{emissive:new THREE.Color('#ffdcaa'),emissiveIntensity:.6}),0,0,-.0,.003,g);
     rbox(sw,.03,.2,WOODL,0,.02,.1,.003,g); rbox(sw,.03,.2,WOODL,0,.357,.1,.003,g);
-    rbox(sw,sh,.01,new THREE.MeshStandardMaterial({color:'#e8f4f6',transparent:true,opacity:.2,roughness:.05}),0,0,.21,.002,g);
+    const glass=rbox(sw,sh,.01,new THREE.MeshStandardMaterial({color:'#e8f4f6',transparent:true,opacity:.2,roughness:.05,depthWrite:false}),0,0,.21,.002,g);
+    glass.castShadow=false; glass.receiveShadow=false;
     rbox(.025,sh,.025,WOODD,0,0,.225,.002,g);
     food('ramen',-.3,.1,{w:.3,y0:.05,parent:g}); food('platter',.25,.08,{w:.36,y0:.05,parent:g});
     food('sushiPlate',-.28,.1,{w:.24,y0:.387,parent:g}); food('nigiri',.1,.1,{w:.12,y0:.387,parent:g}); food('roll',.32,.1,{w:.1,y0:.387,parent:g});
     for(const [x,y] of [[-.3,.05],[.25,.05],[-.28,.387],[.2,.387]]) rbox(.07,.03,.005,'#ffffff',x,y+.01,.2,.001,g); }   // 白色小價格牌
   // 一樓中：入口（拉門＋暖簾）
   { const entrance=grp(dx,Y+.1,fz+.045); entrance.name='Visitor entrance';
-    for(const sign of [-1,1])rbox(.045,1.142,.045,WOODD,sign*.337,0,0,.004,entrance);
+    for(const sign of [-1,1])rbox(.045,1.065,.045,WOODD,sign*.337,.042,0,.004,entrance);
     rbox(.72,.035,.05,WOODD,0,1.107,0,.004,entrance);
     rbox(.72,.027,.048,WOODD,0,.015,0,.004,entrance);
-    const leaves=[-1,1].map(sign=>{const leaf=grp(sign*.151,.03,0,0,entrance); leaf.userData.moving=true; koshi(.298,1.055,0,0,0,5,leaf,0); return leaf;});
-    registerVisitDoor(entrance, v=>leaves.forEach((g,i)=>{const sign=i?1:-1;g.position.x=sign*(.151+.323*v);g.position.z=.012+i*.008+.004*v;}));
+    const leaves=[-1,1].map(sign=>{const leaf=grp(sign*.151,.03,.040,0,entrance); leaf.userData.moving=true; koshi(.298,1.055,0,0,0,5,leaf,0); return leaf;});
+    registerVisitDoor(entrance, v=>leaves.forEach((g,i)=>{const sign=i?1:-1;g.position.x=sign*(.151+.323*v);g.position.z=.040+.004*v;}));
     for(let i=0;i<3;i++){ const n=new THREE.Mesh(new THREE.PlaneGeometry(.21,.465),new THREE.MeshStandardMaterial({map:norenTex,side:THREE.DoubleSide,roughness:.9})); n.position.set(dx-.22+i*.22,Y+1.126,fz+.12); add(n); }
     rbox(.74,.025,.025,WOODL,dx,Y+1.365,fz+.12,.002);   // 暖簾的橫桿
     rbox(.74,.04,.2,STONE,dx,Y+.06,fz+.14,.004); }
@@ -141,7 +144,7 @@ function japanese(){ halfPad();
     cyl(.004,.004,.1,'#555',0,-.1,0,4,piv);   /* 風鈴：家長給的模型太細又是骨架動畫，遊戲縮小後看不到，改成自己畫 */
     const bell=sphere(.055,new THREE.MeshStandardMaterial({color:'#cfe8f2',transparent:true,opacity:.8,roughness:.15}),0,-.15,0,{},piv); bell.scale.y=.85;
     for(const k of [0,1,2]){ const d=sphere(.012,['#c8322a','#2c5f8a','#c8322a'][k],Math.cos(k*2.1)*.05,-.15,Math.sin(k*2.1)*.05,{},piv); }
-    cyl(.003,.003,.12,'#888',0,-.32,0,4,piv); const tz=rbox(.05,.12,.004,'#e8e2d0',0,-.44,0,.002,piv); rbox(.02,.08,.005,'#c8322a',0,-.42,0,.001,piv);
+    cyl(.003,.003,.12,'#888',0,-.32,0,4,piv); const tz=rbox(.05,.12,.004,'#e8e2d0',0,-.44,0,.002,piv); rbox(.02,.08,.005,'#c8322a',0,-.42,.008,.001,piv).castShadow=false;
     anims.push(t=>{ piv.rotation.z=Math.sin(t*1.7+i*2)*.12; piv.rotation.x=Math.sin(t*1.3+i)*.06; }); });
   /* 家長 11-19 13:38：水池造景（白砂、石燈籠、竹筒流水）拿掉，多放竹子 */
   for(const [x,z] of [[cx+.21,fz+.45],[cx+.15,fz+.8],[cx+.25,fz+1.15]]){ const s=cyl(.15,.15,.04,STONE,x,.1,z,8); s.scale.set(1,1,.75); s.rotation.y=x; }   // 到門口的踏腳石
