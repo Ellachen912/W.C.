@@ -33,9 +33,9 @@ const norenTex=rectTex(128,256,(g,W,H)=>{ g.fillStyle=INDIGO; g.fillRect(0,0,W,H
   g.fillStyle=INDIGO; g.beginPath(); g.arc(W*.36,H*.41,4,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(0,H-10,W,4); });
 
 /* 木格子（縱向細木條） */
-function koshi(w,h,x,y,z,n=null,parent){ const g=grp(x,y,z,0,parent); rbox(w,h,.02,mat('#ffe7c2',{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:.25}),0,0,-.02,.002,g);
+function koshi(w,h,x,y,z,n=null,parent,trim=.04){ const g=grp(x,y,z,0,parent); rbox(w,h,.02,mat('#ffe7c2',{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:.25}),0,0,-.02,.002,g);
   const k=n||Math.round(w/.05); for(let i=0;i<=k;i++) rbox(.018,h,.03,WOODD,-w/2+i*w/k,0,.0,.002,g);
-  rbox(w+.04,.035,.04,WOODD,0,0,.005,.003,g); rbox(w+.04,.035,.04,WOODD,0,h-.035,.005,.003,g); return g; }
+  rbox(w+trim,.035,.04,WOODD,0,0,.005,.003,g); rbox(w+trim,.035,.04,WOODD,0,h-.035,.005,.003,g); return g; }
 /* 屋簷下的木椽：一排小方塊 */
 function rafters(w,x,y,z){ for(let i=0;i<Math.round(w/.12);i++) rbox(.035,.035,.18,WOODD,x-w/2+.06+i*.12,y,z,.002); }
 /* 魚形瓦飾（鯱）：一條往上翹的魚 */
@@ -87,7 +87,7 @@ function japanese(){ halfPad();
   for(const x of [dx-.27,dx,dx+.27]) rbox(.022,.88,.018,WOOD,x,Y+.12,-.85,.002);
   rbox(.62,.035,.02,WOOD,dx,Y+.84,-.848,.003);
   rbox(.44,.19,.024,'#e6b66e',dx,Y+.49,-.84,.003);
-  for(let i=0;i<6;i++)rbox(.62,.002,.004,'#90633e',dx,Y+.118,.08-i*.15,.001);
+  for(let i=0;i<6;i++)rbox(.62,.002,.004,'#90633e',dx,Y+.121,.08-i*.15,.001);
   for(let i=0;i<Math.round(W/.09);i++){const x=wallL+.05+i*.09;if(x<left-.01||x>right+.01)rbox(.012,.3,.012,WOODD,x,Y+.11,fz+.006,.001);}
   for(const x of [cx-W/2+.03,cx+W/2-.03,cx-.2,cx+.62]) rbox(.07,h1,.07,WOODD,x,Y+.1,fz+.01,.005);    // 柱子
   rbox(W+.04,.07,.07,WOODD,cx,Y+.1+h1-.07,fz+.01,.005);                                             // 樑
@@ -97,7 +97,7 @@ function japanese(){ halfPad();
     rbox(sw+.08,.06,.26,WOODD,0,-.06,.1,.005,g); rbox(sw+.08,.06,.26,WOODD,0,sh,.1,.005,g); for(const s of [-1,1]) rbox(.05,sh+.06,.26,WOODD,s*(sw/2+.015),-.03,.1,.005,g);   /* 只有木框，裡面看得到 */ rbox(sw,sh,.02,mat('#fff3e0',{emissive:new THREE.Color('#ffdcaa'),emissiveIntensity:.6}),0,0,-.0,.003,g);
     rbox(sw,.03,.2,WOODL,0,.02,.1,.003,g); rbox(sw,.03,.2,WOODL,0,.357,.1,.003,g);
     rbox(sw,sh,.01,new THREE.MeshStandardMaterial({color:'#e8f4f6',transparent:true,opacity:.2,roughness:.05}),0,0,.21,.002,g);
-    rbox(.025,sh,.025,WOODD,0,0,.21,.002,g);
+    rbox(.025,sh,.025,WOODD,0,0,.225,.002,g);
     food('ramen',-.3,.1,{w:.3,y0:.05,parent:g}); food('platter',.25,.08,{w:.36,y0:.05,parent:g});
     food('sushiPlate',-.28,.1,{w:.24,y0:.387,parent:g}); food('nigiri',.1,.1,{w:.12,y0:.387,parent:g}); food('roll',.32,.1,{w:.1,y0:.387,parent:g});
     for(const [x,y] of [[-.3,.05],[.25,.05],[-.28,.387],[.2,.387]]) rbox(.07,.03,.005,'#ffffff',x,y+.01,.2,.001,g); }   // 白色小價格牌
@@ -106,8 +106,8 @@ function japanese(){ halfPad();
     for(const sign of [-1,1])rbox(.045,1.142,.045,WOODD,sign*.337,0,0,.004,entrance);
     rbox(.72,.035,.05,WOODD,0,1.107,0,.004,entrance);
     rbox(.72,.027,.048,WOODD,0,.015,0,.004,entrance);
-    const leaves=[-1,1].map(sign=>{const leaf=grp(sign*.151,.03,0,0,entrance); leaf.userData.moving=true; koshi(.298,1.055,0,0,0,5,leaf); return leaf;});
-    registerVisitDoor(entrance, v=>leaves.forEach((g,i)=>{const sign=i?1:-1;g.position.x=sign*(.151+.323*v);g.position.z=.002+.004*v;}));
+    const leaves=[-1,1].map(sign=>{const leaf=grp(sign*.151,.03,0,0,entrance); leaf.userData.moving=true; koshi(.298,1.055,0,0,0,5,leaf,0); return leaf;});
+    registerVisitDoor(entrance, v=>leaves.forEach((g,i)=>{const sign=i?1:-1;g.position.x=sign*(.151+.323*v);g.position.z=.012+i*.008+.004*v;}));
     for(let i=0;i<3;i++){ const n=new THREE.Mesh(new THREE.PlaneGeometry(.21,.465),new THREE.MeshStandardMaterial({map:norenTex,side:THREE.DoubleSide,roughness:.9})); n.position.set(dx-.22+i*.22,Y+1.126,fz+.12); add(n); }
     rbox(.74,.025,.025,WOODL,dx,Y+1.365,fz+.12,.002);   // 暖簾的橫桿
     rbox(.74,.04,.2,STONE,dx,Y+.06,fz+.14,.004); }
