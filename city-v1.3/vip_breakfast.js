@@ -47,8 +47,8 @@ const curve=(path,t,yaw,speed)=>({t0:t,t1:t+secs(path,speed),curve:path,yaw,stea
 const slot=(k,j)=>V(SIDE[k]*.048,.017,j===0?.038:-.038);
 const lerp=(a,b,s)=>a.clone().lerp(b,s);
 function breakfast(info){
-  const W=info.way, F=info.from, table=info.table, seat=info.seat, go={m:1.5,a:3.7}, speed={m:.20,a:.18};
-  const arr={m:go.m+secs(F.m,speed.m),a:go.a+secs(F.a,speed.a)}, inside=max(arr.m,arr.a), back={m:inside+.6,a:inside+4.1};
+  const W=info.way, F=info.from, table=info.table, seat=info.seat, go={m:1.5,a:3.7}, speed={m:.20,a:.18}, entryJog=.35; // 原分鏡：空手開心小跑進店；取餐後才正常步行。
+  const arr={m:go.m+secs(F.m,entryJog),a:go.a+secs(F.a,entryJog)}, inside=max(arr.m,arr.a), back={m:inside+.6,a:inside+4.1};
   const ret={m:back.m+secs(W.m,speed.m),a:back.a+secs(W.a,speed.a)}, placeM=ret.m+.45, dropM=placeM+.85, placeA=max(ret.a,dropM+.8)+.25, dropA=placeA+.75;
   const stand={m:[seat.x,.30],a:[-seat.x,.30]}, sit={m:[seat.x-.047,.026],a:[-seat.x+.045,.026]};
   const ms=dropM+.30, as=dropA+.25, steps={m:secs([W.m[0],stand.m],speed.m),a:secs([W.a[0],stand.a],speed.a)}, ready={m:ms+.90+steps.m+1.10,a:as+.90+steps.a+1.10}, up={m:ready.m+.25,a:ready.a+.25}, C=max(up.m,up.a)+1.35, Q=q=>C+q;
@@ -58,7 +58,7 @@ function breakfast(info){
   for(const k of ['m','a']){
     const o=SIDE[k], yaw=facing[k], isM=k==='m', p=F[k][0], last=F[k].at(-1), out=rev(W[k]), start=out[0], r=ret[k], drop=isM?dropM:dropA, moving=isM?ms:as, d=k==='a'?.18:0, close=W[k][0];
     const target=[...stand[k]], seatTo=sit[k];
-    move[k]=[[...p,isM?.92:-.92],[go[k]-.58,go[k],...p,dir(F[k][0],F[k][1])],curve(F[k],go[k],PI,speed[k]),curve(out,back[k],PI,speed[k]),
+    move[k]=[[...p,isM?.92:-.92],[go[k]-.58,go[k],...p,dir(F[k][0],F[k][1])],curve(F[k],go[k],PI,entryJog),curve(out,back[k],PI,speed[k]),
       [r+.05,r+.40,...close,PI],[moving,moving+.90,...close,dir(close,target)],curve([close,target],moving+.90,dir(close,target),speed[k]),[moving+.90+steps[k],ready[k],...target,yaw],
       [up[k]+.44,up[k]+.95,...seatTo,yaw,1],
       [down[k]+.38,down[k]+.92,...target,yaw,1],[down[k]+1.02,down[k]+1.52,...target,0]];
@@ -109,7 +109,7 @@ function breakfast(info){
   }
   return {soft:true,jupKeep:true,absY:true,seconds:end,hopEnd:null,hops:[],cam:1.55,mateCam:1.7,camF:1.8,leanMax:.13,move,look,face,fx,hands,nod,lean,squat,sitK,sitSink:seat.sink,
     T:{C,grab,pick,show,blow,bites,empty,put,joy,end,placeM,dropM,placeA,dropA,up,down,ready},
-    run:()=>0,
+    run:(k,t)=>t>go[k]&&t<arr[k]?IN(go[k],go[k]+.4,arr[k]-.3,arr[k],t):0,
     toe:(k,t)=>(k==='m'?.050:.065)*IN(k==='m'?placeM:placeA,k==='m'?placeM+.3:placeA+.28,k==='m'?dropM:dropA,k==='m'?dropM+.3:dropA+.28,t),
     hop(k,t){const P=HH()?.props;return P?.y?HOP(k,t,P):0;},
     pose(k,t,A,{body,legs,knees,ankles}){const sk=sitK(k,t);if(sk<.001)return; const q=new THREE.Quaternion(), w=IN(C,C+.6,empty,empty+.4,t);
