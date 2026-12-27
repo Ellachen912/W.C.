@@ -63,12 +63,12 @@ function breakfast(info){
   const timing=k=>{const d=k==='a'?.50:0;return {grab:Q(.8+d),scoop:[Q(1.75+d),Q(9.10+d)],blow:[Q(2.65+d),Q(10.0+d)],bite:[Q(4.04+d),Q(11.38+d)],sip:[[Q(5.2+d),Q(5.98+d),Q(6.95+d),Q(7.70+d)],[Q(12.55+d),Q(13.32+d),Q(14.26+d),Q(15.05+d)]],put:Q(12.35+d)};};
   const T={m:timing('m'),a:timing('a')}, empty=Q(15.55), down={m:Q(16),a:Q(16.35)}, joy=Q(17.9), end=Q(20.45);
   const move={},look={},face={},fx={},hands={},nod={},lean={},squat={};
+  const cupDrop=k=>[up[k]+1.04,up[k]+1.90];
   const tableY=()=>HH().props.ty;
   const basketAt=k=>V(SIDE[k]*.158,tableY(),.015);
-  const cupAt=k=>V(SIDE[k]*.194,tableY(),.133);
-  const restDir=()=>V(0,0,-1);
-  const restRoot=k=>basketAt(k).add(V(SIDE[k]*.047,.043,.063));
-  const restTip=k=>restRoot(k).addScaledVector(restDir(),L);
+  const cupAt=k=>V(SIDE[k]*.195,tableY(),-.105);
+  const restDir=k=>V(-SIDE[k],.02,-.08).normalize();
+  const restTip=k=>basketAt(k).add(V(SIDE[k]*.027,.095,.027));
   const lipAt=(k,H)=>{ const A=PP()[k]; return A?H.S.worldToLocal(A.out.blowPoint?.()||A.head.localToWorld(V(0,-.099,.218))):H.front(k,0,.68,.18); };
   const cupF=k=>fwd(facing[k]);
   const cupGrip=(k,p)=>p.clone().addScaledVector(cupF(k),-CUP_R*.80).add(V(0,.042,0));
@@ -77,18 +77,19 @@ function breakfast(info){
   // 同一湯匙的固定握點：匙柄起點到手掌 .021，手掌到匙面中心 .086。
   // 以匙面與方向求握點；顯示時嚴格使用實際手掌作為旋轉基準。
   function spoonPlan(k,t,H){
-    const A=T[k], o=SIDE[k], rd=restDir(), q=fwd(H.pos(k).yaw), lip=lipAt(k,H);
+    const A=T[k], o=SIDE[k], rd=restDir(k), q=fwd(H.pos(k).yaw), lip=lipAt(k,H);
     let tip=restTip(k), dir=rd.clone();
     for(let j=0;j<2;j++){
       const p=A.scoop[j], blow=A.blow[j], bite=A.bite[j];
-      const food=basketAt(k).add(slot(k,j)), trayTip=food.clone().add(V(0,.000,0)), trayDir=V(-o,-.14,-.12).normalize();
+      const food=basketAt(k).add(slot(k,j)), trayTip=food.clone(), trayDir=V(-o,-.10,-.04).normalize();
       const blowTip=lip.clone().addScaledVector(q,.085).add(V(0,-.052,0));
       const eatTip=lip.clone().addScaledVector(q,.026).add(V(0,-.032,0));
       const blowDir=q.clone().add(V(0,.12,0)).normalize();
       const eatDir=q.clone().add(V(0,.30,0)).normalize();
       if(t<p-.9||t>bite+1.03)continue;
-      tip.lerp(trayTip,E(p-.90,p,t));dir.lerp(trayDir,E(p-.90,p,t)).normalize();
-      if(t>p+.13){const v=E(p+.13,blow-.10,t);tip.lerp(blowTip,v);dir.lerp(blowDir,v).normalize();}
+      const above=trayTip.clone().add(V(0,.065,0));
+      tip.lerp(above,E(p-.90,p-.48,t)).lerp(trayTip,E(p-.48,p,t));dir.lerp(trayDir,E(p-.90,p,t)).normalize();
+      if(t>p+.13){tip.lerp(above,E(p+.13,p+.40,t));const v=E(p+.40,blow-.10,t);tip.lerp(blowTip,v);dir.lerp(blowDir,v).normalize();}
       if(t>blow+.65){const v=E(blow+.65,bite-.12,t);tip.lerp(eatTip,v);dir.lerp(eatDir,v).normalize();}
       if(t>bite+.16){const v=E(bite+.16,bite+1.03,t);tip.lerp(restTip(k),v);dir.lerp(rd,v).normalize();}
       break;
@@ -105,7 +106,7 @@ function breakfast(info){
     move[k]=[[...p,isM?.92:-.92],[go[k]-.58,go[k],...p,dir(F[k][0],F[k][1])],curve(F[k],go[k],PI,entryJog),curve(out,back[k],PI,speed[k]),
       [r+.05,r+.40,...close,PI],[moving,moving+.90,...close,dir(close,target)],curve([close,target],moving+.90,dir(close,target),speed[k]),[moving+.90+steps[k],ready[k],...target,yaw],
       [up[k],up[k]+1.05,...seatTo,yaw,1],[down[k],down[k]+1.04,...target,yaw,1],[down[k]+1.09,down[k]+1.66,...target,0]];
-    look[k]=[[0,'mate'],[go[k]-.5,null],[r-.5,tableLook(k)],[moving,null],[ready[k],'mate']];
+    look[k]=[[0,'mate'],[go[k]-.5,null],[r-.5,tableLook(k)],[drop-.55,null],[moving,null],[ready[k],'mate']];
     face[k]=[[0,'smile'],[back[k],'smile'],[C,'smile']];
     nod[k]=[[.35,.58,.75,1.12,.12]];lean[k]=[];fx[k]=[];
     for(let j=0;j<2;j++){
@@ -120,8 +121,10 @@ function breakfast(info){
     const take=hand[k],other=1-take,h=[];
     for(let i=0;i<2;i++){
       const carry=[i?-.145:.145,isM?.49:.48,.15], putGrip=()=>i===take?basketGrip(k,basketAt(k)):cupGrip(k,cupAt(k));
-      const list=[[back[k]+.03,back[k]+.54,carry],[r-1.45,r-.45,[i?-.146:.146,.58,.14]],[place,drop,putGrip],[drop+.05,drop+.45,null]];
-      if(i===take) list.push([A.grab-.55,A.grab,t=>spoonPlan(k,t,HH()).grip],[A.put,A.put+.40,t=>spoonPlan(k,t,HH()).grip],[A.put+.42,A.put+.90,null]);
+      const base=[[back[k]+.03,back[k]+.54,carry],[r-1.45,r-.45,[i?-.146:.146,.58,.14]]];
+      const [cd0,cd1]=cupDrop(k);
+      const list=i===take?[...base,[place,drop,putGrip],[drop+.05,drop+.45,null]]:[...base,[place,drop,[i?-.145:.145,.49,.15]],[cd0,cd1,putGrip],[cd1+.05,cd1+.40,null]];
+      if(i===take) for(let j=0;j<2;j++)list.push([A.scoop[j]-1.25,A.scoop[j]-.83,t=>spoonPlan(k,t,HH()).grip],[A.bite[j]+.20,A.bite[j]+.82,null]);
       else for(const [a0,a1,a2,a3] of A.sip)list.push([a0-.50,a0,t=>cupGrip(k,cupPlan(k,t,HH()))],[a3,a3+.40,null]);
       list.push([joy-.2,joy+.45,[i?-.23:.23,.63,.055]],[end-.8,end-.2,null]);h.push(list);
     }
@@ -146,7 +149,8 @@ function breakfast(info){
         p.basket.position.copy(palm.clone().addScaledVector(q,.027).add(V(0,.009,0)).lerp(basketAt(k),laid));
         p.basket.rotation.y=(H.pos(k).yaw-PI)*(1-laid);
         p.basket.updateMatrix();
-        p.cup.position.copy(cp.clone().addScaledVector(q,CUP_R*.8).add(V(0,-.042,0)).lerp(cupAt(k),laid));
+        const [cd0,cd1]=cupDrop(k), cupLaid=E(cd0,cd1,t);
+        p.cup.position.copy(cp.clone().addScaledVector(q,CUP_R*.8).add(V(0,-.042,0)).lerp(cupAt(k),cupLaid));
         let cupHeld=0,sipTilt=0;for(const [a0,a1,a2,a3] of A.sip){cupHeld=max(cupHeld,IN(a0,a0+.13,a3-.02,a3+.12,t));sipTilt=max(sipTilt,IN(a0+.25,a1,a2,a3-.15,t));}
         p.cup.quaternion.identity();
         if(cupHeld>0){
@@ -158,13 +162,14 @@ function breakfast(info){
           p.cup.position.lerp(cp.clone().sub(gripLocal.applyQuaternion(p.cup.quaternion)),cupHeld);
         }
         const sp=spoonPlan(k,t,H);
-        const root=V(o*.047,.043,.063).applyMatrix4(p.basket.matrix),rd=V(0,0,-1).applyQuaternion(p.basket.quaternion);
-        const held=IN(A.grab,A.grab+.15,A.put+.38,A.put+.52,t), sr=palm.clone().addScaledVector(sp.dir,-SHAFT);
-        p.spoon.position.copy(root.lerp(sr,held));p.spoon.quaternion.setFromUnitVectors(V(0,0,1),rd.lerp(sp.dir,held).normalize());
+        const sr=palm.clone().addScaledVector(sp.dir,-SHAFT);
+        p.spoon.position.copy(sr);p.spoon.quaternion.setFromUnitVectors(V(0,0,1),sp.dir);
         const bowl=V(0,0,L).applyQuaternion(p.spoon.quaternion).add(p.spoon.position);
         p.foodP.copy(bowl).add(V(0,.027,0));
         const visible=t>back[k]+.35&&(laid>.98||p.a>.35)&&t<joy+.65;
-        p.basket.visible=p.cup.visible=p.spoon.visible=visible;
+        p.basket.visible=visible;
+        p.cup.visible=visible;
+        p.spoon.visible=visible&&A.scoop.some((p,j)=>t>=p-.83&&t<A.bite[j]+.20);
         for(let j=0;j<2;j++){
           const b=p.bun[j],at=slot(k,j).applyMatrix4(p.basket.matrix),pick=A.scoop[j],bite=A.bite[j];b.visible=visible&&t<bite+.10;
           b.position.copy(at.lerp(bowl.clone().add(V(0,.005,0)),E(pick+.04,pick+.20,t)));

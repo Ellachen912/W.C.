@@ -452,8 +452,10 @@ function breakfast(lv){
   split(W,1,D,walls,.16,.012);
   rbox(.44,.30,D,walls,dx,.86,cz,.004);
   rbox(W+.12,.1,D+.12,BF.trim,cx,1.16,cz,.03);
-  split(W+.02,.3,D+.02,texMat('bfterr',terrazzoTex,3,.5),.16,.008);
-  split(W+.05,.03,D+.05,'#a49d90',.45,.006);
+  // 玄關內側與主牆原本共平面，磨石子及壓條使用獨立材質深度偏移；不改模型尺寸。
+  const depthLayer=(m,n)=>{const layer=m.clone();layer.polygonOffset=true;layer.polygonOffsetFactor=-n;layer.polygonOffsetUnits=-n;return layer;};
+  split(W+.02,.3,D+.02,depthLayer(texMat('bfterr',terrazzoTex,3,.5),2),.16,.008);
+  split(W+.05,.03,D+.05,depthLayer(mat('#a49d90'),4),.45,.006);
   rbox(.44,.035,.64,'#d9bf8c',dx,.06,fz-.19,.003);
   rbox(.44,.77,.05,'#c6ab7c',dx,.09,fz-.455,.003);
   rbox(W,.08,D,'#e8d3a2',cx,top,cz,.02); for(const sz of [-1,1]) rbox(W+.1,.14,.06,BF.trim,cx,top,cz+sz*(D/2+.02),.01); for(const sx of [-1,1]) rbox(.06,.14,D+.1,BF.trim,cx+sx*(W/2+.02),top,cz,.01);   // 女兒牆
@@ -464,7 +466,8 @@ function breakfast(lv){
   rbox(ow-.105,.028,.009,'#fff1cb',windowX,.672,fz+.051,.003);
   rbox(ow+.014,.038,.064,BF.trim,windowX,.158,fz+.039,.006);
   // 與冰淇淋店、甜甜圈店共用正式進出店系統，保留早餐店橘框玻璃門。
-  for(const side of [-1,1]) rbox(.03,.765,.033,BF.orange,dx+side*.235,.095,fz+.020,.005);
+  const fixedFrame=depthLayer(mat(BF.orange),3);
+  for(const side of [-1,1]) rbox(.03,.765,.033,fixedFrame,dx+side*.235,.095,fz+.020,.005);
   const entrance=shopEntrance(ROOT,rbox,{x:dx,y:.095,z:fz+.029,width:.44,height:.765,style:'slide',
     frame:BF.orange,handle:'#c9ced6',glass:mat('#a5c9cb',{transparent:true,opacity:.68,roughness:.18,depthWrite:false})});
   const interior=entrance.children.find(o=>o.isMesh&&o.userData.noRay);

@@ -4,7 +4,7 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=m1224x';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=bf1227r5';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=bf1227r6';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
