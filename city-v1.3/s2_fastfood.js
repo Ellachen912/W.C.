@@ -7,6 +7,8 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree } from './lib.js';
+import { FASTFOOD_LAYOUT as FL } from './fastfood-layout.js';
+import { registerVisitDoor } from './visit-doors.js?v=fd5';
 import { kit } from './s1_kit.js';
 
 const BRICK='#a9543c', CREAM='#f3e6cc', DARK='#3a3a40', OLIVE='#6f7a4a';
@@ -46,7 +48,12 @@ function label(x,y,z,title,color){
 }
 // Replace the old roof props only on private copies of the two indexed meshes.
 function shop(kind,x,z,w,sy,sz,offset=0){
-  const pizza=kind==='pizza',base=grp(x,.1,z+offset);
+  const pizza=kind==='pizza',base=grp(x,.1,z+offset),root=ROOT;
+  const entrance=grp(pizza?-1.535:1.709,0,pizza?-.437:.002,0,root); entrance.name='Visitor entrance'; entrance.userData.doorKind=kind;
+  const specs=pizza?[[-1.751,-1.535,-1.75],[-1.535,-1.319,-1.32]]:[[1.645,1.773,1.772]], hinges=specs.map(([lo,hi,pivot])=>{const h=grp(pivot-entrance.position.x,0,0,0,entrance);h.userData.moving=true;return h;});
+  // 門打開後看見原店的入口深處，而不是穿透空殼看到另一條馬路；屬於正式門洞構造。
+  if(pizza){const backWall=rbox(.48,.90,.025,'#655544',0,.30,-.39,.002,entrance);backWall.userData.noRay=true;}
+  registerVisitDoor(entrance,p=>hinges.forEach((h,i)=>h.rotation.y=p*(pizza?(i?1:-1):-1)*1.52));
   base.scale.set(1,sy,sz);
   kit('models/sk/ff_'+kind+'.glb',0,0,{parent:base,w,then:o=>{
     soften(o);
@@ -56,18 +63,21 @@ function shop(kind,x,z,w,sy,sz,offset=0){
       g.computeBoundingBox();
       base.updateWorldMatrix(true,true);
       const local=base.matrixWorld.clone().invert().multiply(m.matrixWorld);
-      const point=new THREE.Vector3(),ys=[],zs=[];
+      const point=new THREE.Vector3(),ys=[],zs=[],xs=[],leafIds=specs.map(()=>[]);
       for(let j=0;j<v.count;j++){
         point.fromBufferAttribute(v,j).applyMatrix4(local);
-        ys.push(.1+point.y*sy);zs.push(z+point.z*sz);
+        ys.push(.1+point.y*sy);zs.push(z+offset+point.z*sz);xs.push(x+point.x);
       }
       for(let i=0;i<idx.count;i+=3){
         const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);
         const top=Math.max(ys[a],ys[b],ys[c]);
         if(top>(pizza?1.815:1.995))continue;
-        if(pizza&&Math.min(ys[a],ys[b],ys[c])>1.635&&Math.min(zs[a],zs[b],zs[c])>.16)continue;
+        if(pizza&&Math.min(ys[a],ys[b],ys[c])>1.635&&Math.min(zs[a],zs[b],zs[c])>.16+offset)continue;
+        const vv=[a,b,c], leaf=specs.findIndex(([lo,hi])=>vv.every(j=>xs[j]>=lo-.002&&xs[j]<=hi+.002&&ys[j]>=(pizza?.299:.151)-.002&&ys[j]<=(pizza?1.165:1.209)+.002&&zs[j]>=(pizza?-.455:-.003)&&zs[j]<=(pizza?-.435:.140)));
+        if(leaf>=0){leafIds[leaf].push(a,b,c);continue;}
         ids.push(a,b,c);
       }
+      for(let i=0;i<hinges.length;i++){if(!leafIds[i].length)continue;const h=hinges[i];h.updateWorldMatrix(true,false);const geo=g.clone().setIndex(leafIds[i]).toNonIndexed();geo.applyMatrix4(h.matrixWorld.clone().invert().multiply(m.matrixWorld));const leaf=new THREE.Mesh(geo,m.material);leaf.userData.moving=true;leaf.userData.noRay=true;h.add(leaf);}
       g.setIndex(ids);m.geometry=g.toNonIndexed();g.dispose();
     });
   }});
@@ -187,26 +197,28 @@ function burger(p){
   lid.position.y=.507;lid.scale.y=.544;
 }
 function cafe(x,pizza){
-  const z=1.12;
-  cyl(.207,.207,.036,CREAM,x,.464,z,16);cyl(.024,.024,.37,DARK,x,.1,z,6);
+  const z=FL.z,y=FL.tableHeight,sy=FL.chairHeight;
+  cyl(.207,.207,.036,CREAM,x,y-.036,z,16);cyl(.024,.024,y-.036-.1,DARK,x,.1,z,6);
   for(const d of [-1,1]){
-    cyl(.097,.097,.032,bun,x+d*.30,.318,z,12);
-    cyl(.033,.057,.22,DARK,x+d*.30,.1,z,7);
+    cyl(.097,.097,.032,bun,x+d*FL.chairX,sy-.032,z,12);
+    cyl(.033,.057,sy-.032-.1,DARK,x+d*FL.chairX,.1,z,7);
   }
   const pole=x+(pizza?.12:-.12);
-  cyl(.014,.014,.78,CREAM,pole,.5,z-.08,6);
+  cyl(.014,.014,1.28-y,CREAM,pole,y,z-.08,6);
   for(let i=0;i<10;i++){
     const color=i%2?(pizza?CREAM:gold):red;
     const m=add(new THREE.Mesh(new THREE.ConeGeometry(.411,.169,2,1,true,i*Math.PI/5,Math.PI/5),mat(color,{side:THREE.DoubleSide})));
     m.position.set(pole,1.229,z-.08);
   }
   sphere(.028,CREAM,pole,1.324,z-.08);
-  const dish=grp(x-.042,.508,z+.032);
+  const props=grp(0,0,0);props.name='fastfood-table-props-'+(pizza?'pizza':'burger');props.userData.moving=true;
+  const dish=grp(x-.042,y+.008,z+.032,0,props);
   if(pizza){dish.rotation.x=-Math.PI/2;dish.scale.setScalar(.186);pizzaPie(dish)}
   else {dish.scale.setScalar(.139);burger(dish)}
-  cyl(.039,.028,.112,red,x+.099,.502,z+.064,9);
-  cyl(.041,.041,.012,CREAM,x+.099,.614,z+.064,9);
-  cyl(.006,.006,.048,CREAM,x+.099,.626,z+.064,5);
+  cyl(.039,.028,.112,red,x+.099,y+.002,z+.064,9,props);
+  cyl(.041,.041,.012,CREAM,x+.099,y+.114,z+.064,9,props);
+  cyl(.006,.006,.048,CREAM,x+.099,y+.126,z+.064,5,props);
+  props.traverse(o=>{o.userData.moving=true;});
 }
 function fastfood(){
   // Align the original rear edges without changing either building depth.

@@ -46,7 +46,7 @@ const NIGHT_OK=['mall','home','mayor','hospital','nightmarket'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'fd5':t==='burger'?'shoprear1':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'fd5':t==='burger'?'ff1227':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -132,7 +132,7 @@ export function createVisits(o){
     const node=nodeNear(inW[0],pid); if(node<0) return null; const N=WALK.nodes[node], nodeP=V(N.x,SW_Y,N.z), curb=curbPoint(node,inW[0]);
     const path=alreadyInside?[]:walkPath(w.P.obj.position,node); if(!path){ w._why='nopath'; return null; }
     const pos=alreadyInside?last.clone():w.P.obj.position.clone();
-    const entry=G.inside?visitDoorFor(g):null;
+    const entry=G.inside?visitDoorFor(g,G.doorKind):null;
     if(entry)entry.normal=V(0,0,1).transformDirection(entry.door.entrance.matrixWorld);
     const swing=G.gardenAction==='swing'?g.getObjectByName('yardSwingHanger'):null;
     let fit=null; if(swing&&seatFront&&newSwing){ const c=toW(g,at[0],at[1]), F=toW(g,seatFront[0],seatFront[1]), d=F.clone().sub(c).setY(0).normalize(); fit=swingFit(swing,c,d,swingTop(swing)); fit={y:fit.y,dx:d.x*fit.f,dz:d.z*fit.f}; }

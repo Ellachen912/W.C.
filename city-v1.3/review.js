@@ -4,7 +4,7 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { createActView, whereIs, closeUp, CLOSE } from './act_view.js?v=m1224x';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=bf1227r7';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=ff1227';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -36,7 +36,7 @@ document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; 
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
 function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; const m=whereIs({obj:s.m.P.obj,body:s.m.P.actBody},new THREE.Vector3()),a=whereIs({obj:s.a.P.obj,body:s.a.P.actBody},new THREE.Vector3()); if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
 /* 遠近：兩個人剛好都放得進畫面；看單人時靠得更近 */
-function fit(){ if(A.view){ if(A.k==='breakfast') zoom=A.view[0]*({near:.80,mid:1,far:1.4}[size])*(focus==='b'?1:.78); return; } const C=window.__wc, s=window.__life().reviewState(), c=C.camera, k=Math.tan(c.fov*Math.PI/360)*Math.min(1,c.aspect), d=focus==='b'?s.m.P.obj.position.distanceTo(s.a.P.obj.position):0; zoom=Math.min(5,Math.max(focus==='b'?1.45:1.15,(d+.42)/(2*k)*1.12))*({near:.66,mid:1,far:1.7}[size]); }
+function fit(){ if(A.view){ if(['breakfast','burger','pizza'].includes(A.k)) zoom=A.view[0]*({near:.80,mid:1,far:1.4}[size])*(focus==='b'?1:.78); return; } const C=window.__wc, s=window.__life().reviewState(), c=C.camera, k=Math.tan(c.fov*Math.PI/360)*Math.min(1,c.aspect), d=focus==='b'?s.m.P.obj.position.distanceTo(s.a.P.obj.position):0; zoom=Math.min(5,Math.max(focus==='b'?1.45:1.15,(d+.42)/(2*k)*1.12))*({near:.66,mid:1,far:1.7}[size]); }
 /* 自動挑角度：兩個人的臉都看得到、中間沒有東西擋住 */
 const ray=new THREE.Raycaster();
 function best(){ const C=window.__wc, s=window.__life().reviewState(), g=C.groupOf[(s.mv||s.av)?.pid]; if(!g) return; g.updateMatrixWorld(true); const c0=mid(new THREE.Vector3()); let top=-9, win=null; ray.camera=C.camera; fit(); const D=zoom;
