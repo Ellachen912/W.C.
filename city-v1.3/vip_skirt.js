@@ -73,7 +73,7 @@ export function createSkirt(dress){
   function normals(){ N.fill(0); for(let t=0;t<idx.length;t+=3){ const a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3, x=P[c]-P[b],y=P[c+1]-P[b+1],z=P[c+2]-P[b+2],u=P[a]-P[b],v=P[a+1]-P[b+1],w=P[a+2]-P[b+2], nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u; N[a]+=nx;N[a+1]+=ny;N[a+2]+=nz; N[b]+=nx;N[b+1]+=ny;N[b+2]+=nz; N[c]+=nx;N[c+1]+=ny;N[c+2]+=nz; }
     for(let i=0;i<N.length;i+=3){ const l=1/(Math.sqrt(N[i]*N[i]+N[i+1]*N[i+1]+N[i+2]*N[i+2])||1); N[i]*=l; N[i+1]*=l; N[i+2]*=l; } }
   /* sit：0 站、1 坐在地上。body 已經擺好、腿的關節也擺好之後再呼叫。ground＝坐的地方的高度（例如野餐墊） */
-  function drape({body,legs,knees,sit=0,t=0,things=[],ground=0,rods=[]}){ if(globalThis.__vipHide&&dress.geometry===geo) return;   // 12-26 優化：鏡頭看不到她時不用算布
+  function drape({body,legs,knees,sit=0,t=0,things=[],ground=0,rods=[],belly=0}){ if(globalThis.__vipHide&&dress.geometry===geo) return;   // 12-26 優化：鏡頭看不到她時不用算布
     bars=rods.map(({a,b,r,w=1})=>{ const d=b.clone().sub(a), L=d.length(); d.normalize(); const f=new THREE.Vector3(0,0,1); f.addScaledVector(d,-f.dot(d)).normalize(); return {a,d,L,f,l:d.clone().cross(f),r,w}; });   // 身體座標
     if(dress.geometry!==geo) dress.geometry=geo; dress.userData.skirtNow={P,top,nc,geo};   // skirtNow：vip_share.js 用
     dress.morphTargetInfluences[0]=0; dress.scale.z=1;
@@ -86,7 +86,7 @@ export function createSkirt(dress){
     /* 兩腿中間的布會被兩邊撐住，只微微下凹 */
     const mh=HP[0].clone().add(HP[1]).multiplyScalar(.5).addScaledVector(g,.010*sit), mk=K[0].clone().add(K[1]).multiplyScalar(.5).addScaledVector(g,.020*sit); if(sit>0) cap(mh,mk,.049*sit); flat();
     /* 由腰往下一圈一圈放：每圈先順著布的方向走，再讓左右鄰居互相牽著、推出腿和地面、保持裙長 */
-    const m=nc-1; for(let c=0;c<m;c++){ const b=(top*nc+c)*3; P[b]=rest[b]; P[b+1]=rest[b+1]; P[b+2]=rest[b+2]; }
+    const m=nc-1; P.set(rest.subarray(0,top*nc*3),0); for(let c=0;c<m;c++){ const b=(top*nc+c)*3; P[b]=rest[b]; P[b+1]=rest[b+1]; P[b+2]=rest[b+2]; }
     const fit=(b,L)=>{ const a=b-nc*3,p0=P[a],p1=P[a+1],p2=P[a+2],x=q[0]-p0,y=q[1]-p1,z=q[2]-p2,k=L/Math.max(1e-6,Math.sqrt(x*x+y*y+z*z)); q[0]=p0+x*k; q[1]=p1+y*k; q[2]=p2+z*k; };
     for(let r=top+1;r<=H;r++){
       for(let c=0;c<m;c++){ const i=r*nc+c,b=i*3,a=b-nc*3,L=seg[i],w=(top*nc+c)*3,ol=Math.hypot(rest[w],rest[w+2]),ox=rest[w]/ol,oz=rest[w+2]/ol;
@@ -106,6 +106,7 @@ export function createSkirt(dress){
     let move=0; for(let i=(H*nc)*3,j=0;j<m*3;j++) move=Math.max(move,Math.abs(P[i+j]-rest[i+j])); const fold=sm(0,.05,move);
     for(let r=H+1;r<R;r++) for(let c=0;c<m;c++){ const b=(r*nc+c)*3,h=(H*nc+c)*3,u=((H-(r-H))*nc+c)*3; for(let k=0;k<3;k++) P[b+k]=rest[b+k]+(P[u+k]-(k===1?0:.02*P[u+k])-rest[b+k])*fold; }
     for(let r=0;r<R;r++){ const a=r*nc*3,b=a+m*3; P[b]=P[a]; P[b+1]=P[a+1]; P[b+2]=P[a+2]; }
+    if(belly>0)for(let i=0;i<n;i++){const b=i*3,y=rest[b+1],z=rest[b+2],r=Math.hypot(rest[b],z);if(y>.29&&y<.48&&z>0&&r>.001)P[b+2]+=.025*belly*Math.sin(Math.PI*(y-.29)/.19)**2*(z/r)**2;}
     normals(); const blend=sm(0,.03,move);
     for(let r=0;r<R;r++){ const a=r*nc*3,b=a+m*3; for(let k=0;k<3;k++) N[a+k]=N[b+k]=N[a+k]+N[b+k]; }
     for(let i=0;i<n;i++){ const b=i*3; let l=Math.sqrt(N[b]*N[b]+N[b+1]*N[b+1]+N[b+2]*N[b+2])||1; if(N[b]*rn[b]+N[b+1]*rn[b+1]+N[b+2]*rn[b+2]<0&&blend<.5) l=-l; const w=i<top*nc?0:i<(top+3)*nc?blend*(Math.floor(i/nc)-top)/3:blend; for(let k=0;k<3;k++) N[b+k]=rn[b+k]+(N[b+k]/l-rn[b+k])*w; }

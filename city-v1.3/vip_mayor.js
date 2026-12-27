@@ -40,12 +40,13 @@ const shirtRadius=y=>{
   }
   return shirtProfile.at(-1)[1];
 };
-const shirt=lathe([[0,.29-PANTS.hem],...shirtProfile.map(([y,r])=>[r,y]),[0,.525]]);
+const dense=shirtProfile.flatMap(([y,r],i)=>{if(!i)return [[r,y]];const [y0,r0]=shirtProfile[i-1],n=Math.ceil((y-y0)/.012);return Array.from({length:n},(_,j)=>[r0+(r-r0)*(j+1)/n,y0+(y-y0)*(j+1)/n]);});
+const shirt=lathe([[0,.29-PANTS.hem],...dense,[0,.525]]);
 if(newYear||!christmas){
   const {position,uv}=shirt.attributes;
   for(let i=0;i<uv.count;i++)uv.setY(i,(position.getY(i)-.29)/.235);
 }
-add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);
+const bellyShirt=add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);bellyShirt.userData.noMerge=1;bellyShirt.userData.fastfoodBelly=1;
 add(body,lathe(PANTS.hip?[[0,.216],[.045,.217],[.078,.223],[.102,.236],[.117,.256],[.123,.28],[.123,.3],[0,.3]]:[[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
 if(christmas) add(body,lathe([[.125,.291],[.132,.294],[.134,.306],[.131,.313]]),mTrim,[0,0,0],[0,0,0],[1,1,.8]);
 add(body,new THREE.CylinderGeometry(.043,.048,.06,16),mSkin,[0,.535,0]);
@@ -61,7 +62,7 @@ add(body,new THREE.TorusGeometry(.054,.009,8,28),mTrim,[0,.521,0],[Math.PI/2,0,0
   for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N, v=j/N, x=(u-.5)*WD+(newYear?.065:0), y=CY+(v-.5)*HT, r=shirtRadius(y)+.003; pos.push(x,y,Math.sqrt(Math.max(0,r*r-x*x))); uv.push(u,v); }
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const p=j*(N+1)+i; idx.push(p,p+1,p+N+1, p+1,p+N+2,p+N+1); }
   const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); gg.setIndex(idx); gg.computeVertexNormals();
-  const mesh=new THREE.Mesh(gg,m); mesh.scale.set(1,1,.8); body.add(mesh); }
+  const mesh=new THREE.Mesh(gg,m); mesh.scale.set(1,1,.8);mesh.userData.fastfoodBelly=1;mesh.userData.noMerge=1; body.add(mesh); }
 const fitDenimKnees=[];
 function leg(x){
   const g=new THREE.Group();

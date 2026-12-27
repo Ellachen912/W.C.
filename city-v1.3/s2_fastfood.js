@@ -50,13 +50,14 @@ function label(x,y,z,title,color){
 function shop(kind,x,z,w,sy,sz,offset=0){
   const pizza=kind==='pizza',base=grp(x,.1,z+offset),root=ROOT;
   const entrance=grp(pizza?-1.535:1.709,0,pizza?-.437:.002,0,root); entrance.name='Visitor entrance'; entrance.userData.doorKind=kind;
-  const specs=pizza?[[-1.751,-1.535,-1.75],[-1.535,-1.319,-1.32]]:[[1.645,1.773,1.772]], hinges=specs.map(([lo,hi,pivot])=>{const h=grp(pivot-entrance.position.x,0,0,0,entrance);h.userData.moving=true;return h;});
+  const specs=pizza?[[-1.751,-1.535,-1.75],[-1.535,-1.319,-1.32]]:[], hinges=specs.map(([lo,hi,pivot])=>{const h=grp(pivot-entrance.position.x,0,0,0,entrance);h.userData.moving=true;return h;});
   // 門打開後看見原店的入口深處，而不是穿透空殼看到另一條馬路；屬於正式門洞構造。
-  if(pizza){const backWall=rbox(.48,.90,.025,'#655544',0,.30,-.39,.002,entrance);backWall.userData.noRay=true;}
-  registerVisitDoor(entrance,p=>hinges.forEach((h,i)=>h.rotation.y=p*(pizza?(i?1:-1):-1)*1.52));
+  if(pizza){const backWall=rbox(1.22,1.50,.035,'#655544',0,.10,-.66,.002,entrance);backWall.userData.noRay=true;for(const x of [-.59,.59]){const wall=rbox(.035,1.50,.68,'#655544',x,.10,-.32,.002,entrance);wall.userData.noRay=true;}}
+  if(pizza)registerVisitDoor(entrance,p=>hinges.forEach((h,i)=>h.rotation.y=p*(pizza?(i?1:-1):-1)*1.52));
   base.scale.set(1,sy,sz);
   kit('models/sk/ff_'+kind+'.glb',0,0,{parent:base,w,then:o=>{
     soften(o);
+    if(!pizza)return;
     o.traverse(m=>{
       if(!m.isMesh||!m.geometry.index)return;
       const g=m.geometry.clone(),v=g.attributes.position,idx=g.index,ids=[];
@@ -258,7 +259,7 @@ function fastfood(){
     rbox(w,.065,.148,CREAM,x,.469,z,.008);
     const tray=grp(x,pizza?.672:.551,z+.054);
     if(pizza){tray.scale.setScalar(.293);tray.rotation.x=-.91;pizzaPie(tray)}
-    else{tray.scale.setScalar(.274);burger(tray)}
+    else{/* 此窗為外帶取餐口，移除展示漢堡。 */}
   }
   rbox(1.13,.334,.36,red,.934,.114,-.215,.01);
   rbox(1.18,.058,.418,CREAM,.934,.448,-.215,.008);

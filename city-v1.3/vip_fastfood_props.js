@@ -11,14 +11,18 @@ export function burgerFood(parent,k){
  const g=group(parent),r=k==='m'?.053:.047;const pieces=[];
  // 每一口換成固定幾何；兩到三口從前側挖出弧形缺口。
  for(let j=0;j<3;j++){
-  const a=group(g),theta=j===0?0:j===1?.95:1.95,length=Math.PI*2-theta*2,start=Math.PI/2+theta;
-  const layer=(ra,rb,h,y,mat)=>mesh(a,new T.CylinderGeometry(ra,rb,h,36,1,false,start,length),mat,0,y,0);
-  layer(r*.96,r*.87,.015,.0075,toast);layer(r,r,.012,.021,meat);
-  layer(r*1.02,r*.99,.005,.029,cheese);layer(r*.98,r,.006,.035,red);layer(r*1.03,r*1.01,.006,.041,green);
-  // top bun dome with flat bottom and rounded upper shape
-  const profile=[new T.Vector2(0,.045),new T.Vector2(r,.045),new T.Vector2(r*.99,.054),new T.Vector2(r*.89,.064),new T.Vector2(r*.65,.072),new T.Vector2(r*.35,.075),new T.Vector2(0,.076)];
-  mesh(a,new T.LatheGeometry(profile,40,start,length),gold);
-  for(let i=0;i<13;i++){const a0=i*2.39996,rr=r*.68*Math.sqrt((i+1)/13);if(j&&Math.abs(Math.atan2(Math.sin(a0-Math.PI/2),Math.cos(a0-Math.PI/2)))<theta)continue;const o=ball(a,.0022,sesame,rr*Math.sin(a0),.073-.018*(rr/r)**2,rr*Math.cos(a0),.65,.35,1.25);o.rotation.y=a0;}
+  const a=group(g),PI=Math.PI;
+  // 閉合的環形實體：咬口在角色側 (-Z)，每層均有完整外壁與上下表面。
+  const notch=t=>j?1-(j===1?.50:.72)*Math.exp(-Math.pow(t/(j===1?.57:.83),4)):1;
+  const solid=(profile,mat)=>{const pos=[],idx=[],N=64;
+    for(const [rr,y] of profile)for(let i=0;i<=N;i++){const t=-PI+2*PI*i/N,r0=rr*notch(t);pos.push(Math.sin(t)*r0,y,-Math.cos(t)*r0);}
+    for(let j=0;j<profile.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;idx.push(a,b,a+1,a+1,b,b+1);}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();mesh(a,geo,mat);
+  };
+  const layer=(rr,y,h,mat)=>solid([[0,y],[rr*.94,y],[rr,y+h*.25],[rr,y+h*.75],[rr*.94,y+h],[0,y+h]],mat);
+  layer(r,.0,.015,toast);layer(r,.015,.012,meat);layer(r*1.02,.027,.005,cheese);layer(r*.98,.032,.006,red);layer(r*1.03,.038,.007,green);
+  solid([[0,.045],[r,.045],[r*.99,.054],[r*.89,.064],[r*.65,.072],[r*.35,.075],[0,.076]],gold);
+  for(let i=0;i<13;i++){const t=i*2.39996,rr=r*.68*Math.sqrt((i+1)/13),angle=Math.atan2(Math.sin(t),Math.cos(t));if(notch(angle)<.85)continue;const o=ball(a,.0022,sesame,rr*Math.sin(t),.073-.018*(rr/r)**2,-rr*Math.cos(t),.65,.35,1.25);o.rotation.y=t;}
   a.visible=j===0;pieces.push(a);
  }
  return {g,bite:n=>pieces.forEach((o,i)=>o.visible=i===n),radius:r};
@@ -38,7 +42,7 @@ function wedge(parent,r,thick,material,y,half=PI/4){
  return mesh(parent,geo,material,0,y,0);
 }
 export function pizzaSlice(parent,slot=0){
- const g=group(parent);
+ const g=group(parent);g.scale.setScalar(.75);
  wedge(g,PR,.010,toast,0);wedge(g,PR*.95,.007,cheese,.010);
  // a curved thick baked crust, fixed geometry
  const curve=new T.CatmullRomCurve3(Array.from({length:13},(_,i)=>{const a=-PI/4+i*PI/24;return new T.Vector3(PR*Math.sin(a),.013,-PR*Math.cos(a));}));
@@ -48,19 +52,19 @@ export function pizzaSlice(parent,slot=0){
  return g;
 }
 export function pizzaBox(parent){
- const g=group(parent),lid=group(g);
+ const g=group(parent),lid=group(g);g.scale.setScalar(.75);
  box(g,.246,.008,.246,paper,0,.004,0);
  for(const x of [-1,1])box(g,.008,.026,.246,edge,x*.119,.018,0);
  box(g,.23,.026,.008,edge,0,.018,.119);box(g,.23,.026,.008,edge,0,.018,-.119);
- lid.position.set(0,.031,-.123);
- box(lid,.246,.006,.246,paper,0,0,.123);box(lid,.238,.014,.006,edge,0,-.004,.243);
- const patch=mesh(lid,new T.CircleGeometry(.058,24),soda,0,.0035,.123);patch.rotation.x=-PI/2;
- const top=mesh(lid,new T.CircleGeometry(.047,24),cream,0,.004,.123);top.rotation.x=-PI/2;
+ lid.position.set(0,.035,-.123);
+ box(lid,.246,.006,.246,paper,0,0,.123);box(lid,.238,.014,.006,edge,0,-.004,.248);
+ const patch=mesh(lid,new T.RingGeometry(.047,.058,32),soda,0,.0035,.123);patch.rotation.x=-PI/2;
+ const top=mesh(lid,new T.CircleGeometry(.047,24),cream,0,.0035,.123);top.rotation.x=-PI/2;
  return {g,lid};
 }
 export function cheeseStrings(parent){
  // 可見的三根微彎牽絲；僅起司可拉長。食物、人物、手腳尺寸不變。
  const g=group(parent),strands=[],mat=new T.MeshStandardMaterial({color:'#ffd77b',roughness:.62}),Y=new T.Vector3(0,1,0);
- for(let i=0;i<3;i++){const row=[];for(let j=0;j<6;j++){const m=mesh(g,new T.CylinderGeometry(.0017,.0017,1,6),mat);row.push(m);}strands.push(row);}
- return {g,update(from,to,w){g.visible=w>.02;for(let i=0;i<3;i++){const at=u=>{const x=from.clone().lerp(to,u);x.x+=(i-1)*.008+Math.sin(u*PI)*(.008*(i-1));x.y-=.018*Math.sin(PI*u);return x;};for(let j=0;j<6;j++){const a=at(j/6),b=at((j+1)/6),d=b.clone().sub(a),m=strands[i][j];m.position.copy(a).lerp(b,.5);m.scale.y=d.length();m.quaternion.setFromUnitVectors(Y,d.normalize());}}}};
+ for(let i=0;i<4;i++){const row=[];for(let j=0;j<6;j++){const m=mesh(g,new T.CylinderGeometry(.0024,.0024,1,6),mat);row.push(m);}strands.push(row);}
+ return {g,update(from,to,w){g.visible=w>.02;for(let i=0;i<4;i++){const at=u=>{const x=from.clone().lerp(to,u);x.x+=(i-1.5)*.006+Math.sin(u*PI)*(.006*(i-1.5));x.y-=.018*Math.sin(PI*u);return x;};for(let j=0;j<6;j++){const a=at(j/6),b=at((j+1)/6),d=b.clone().sub(a),m=strands[i][j];m.position.copy(a).lerp(b,.5);m.scale.set(w,d.length()+.0004,w);m.quaternion.setFromUnitVectors(Y,d.normalize());}}}};
 }
