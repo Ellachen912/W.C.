@@ -1,0 +1,14 @@
+bowl-baseline (30 Hz)
+m story 52.55-53.6: max lip-to-mouth 0.13256; max both grip target errors [0.00468885 0.00946655]
+m story 53.75-56.45: max lip-to-mouth 0.11574; max both grip target errors [0.00503968 0.00503968]
+m story 56.75-57.55: max lip-to-mouth 0.13216; max both grip target errors [0.00502402 0.00781519]
+a story 52.55-53.6: max lip-to-mouth 0.09075; max both grip target errors [0.02161283 0.02444012]
+a story 53.75-56.45: max lip-to-mouth 0.08604; max both grip target errors [0.00473574 0.00473574]
+a story 56.75-57.55: max lip-to-mouth 0.09093; max both grip target errors [0.02269133 0.02552294]
+bowl-v5 (30 Hz)
+m story 52.55-53.6: max lip-to-mouth 0.14372; max both grip target errors [0.00559978 0.00777224]
+m story 53.75-56.45: max lip-to-mouth 0.00848; max both grip target errors [0.00594424 0.00800135]
+m story 56.75-57.55: max lip-to-mouth 0.14598; max both grip target errors [0.00579495 0.00844858]
+a story 52.55-53.6: max lip-to-mouth 0.10239; max both grip target errors [0.00533142 0.00392015]
+a story 53.75-56.45: max lip-to-mouth 0.00970; max both grip target errors [0.00672089 0.00486476]
+a story 56.75-57.55: max lip-to-mouth 0.10265; max both grip target errors [0.00403108 0.00403108]
