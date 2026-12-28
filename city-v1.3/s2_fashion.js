@@ -130,11 +130,16 @@ function countryUpperWalls(p){
   };
   face(0,F-.0125,0,ww,[[-.83,1.65,.92,.81],[.81,1.65,.82,.79]]);
   face(0,BACK+.0125,Math.PI,ww,[[.76,1.67,.61,.66],[-.76,1.67,.61,.66]]);
-  face(ww/2,CZ,Math.PI/2,dd,[[0,1.66,.49,.66]]);
-  face(-ww/2,CZ,-Math.PI/2,dd,[[0,1.66,.49,.66]]);
-  // 二樓樓板及少量內部陰影，避免一眼穿透整棟模型或屋頂。
-  box(p,ww-.03,.085,dd-.03,'#C6B89E',0,1.51,CZ,.005);
-  box(p,ww-.10,.055,dd-.10,'#D5CAB5',0,2.45,CZ,.005);
+  // 前後牆包住四角，左右牆只填兩片內側之間的淨深。
+  // 舊版四面都用全寬，轉角外表面／頂面重疊，旋轉時產生 Z-fighting。
+  // 0.001 的接合間隙避免內側端面再次共面，外側角線不增加厚度。
+  const join=.001, clearDepth=dd-2*depth-join;
+  face(ww/2,CZ,Math.PI/2,clearDepth,[[0,1.66,.49,.66]]);
+  face(-ww/2,CZ,-Math.PI/2,clearDepth,[[0,1.66,.49,.66]]);
+  // 樓板放在四面牆內，不再與牆底共面重疊。
+  const clearWidth=ww-2*depth-join;
+  box(p,clearWidth,.085,clearDepth,'#C6B89E',0,1.513,CZ,.005);
+  box(p,clearWidth,.055,clearDepth,'#D5CAB5',0,2.45,CZ,.005);
 }
 const frenchGlass=new THREE.MeshStandardMaterial({color:'#C7DCE0',transparent:true,opacity:.29,depthWrite:false,roughness:.26,metalness:.02,emissive:new THREE.Color('#F7CF98'),emissiveIntensity:0});
 frenchGlass.userData.night=true;
@@ -479,7 +484,8 @@ function mansardRoof(p){
   box(p,3.75,.05,1.64,IVORY,0,2.61,CZ,.014);
   box(p,2.98,.045,.90,rose.roof,0,3.16,CZ,.02);
   // 屋頂蓋緣棱線，低調遮住斜瓦收口。
-  for(const x of [-1.47,1.47])box(p,.058,.065,.92,'#72846F',x,3.16,CZ,.012);
+  // 兩側棱線止於前後棱線內緣，避免四角頂面疊住。
+  for(const x of [-1.47,1.47])box(p,.058,.065,.823,'#72846F',x,3.16,CZ,.012);
   for(const z of [CZ-.44,CZ+.44])box(p,2.96,.065,.056,'#72846F',0,3.16,z,.012);
   // 中央弧形女兒牆，比鞋店的整幅圓拱更纖巧。
   const sh=new THREE.Shape();sh.moveTo(-1.18,0);sh.bezierCurveTo(-1.07,.25,-.86,.34,-.54,.36);sh.bezierCurveTo(-.49,.72,-.23,.90,0,.9);sh.bezierCurveTo(.23,.9,.49,.72,.54,.36);sh.bezierCurveTo(.86,.34,1.07,.25,1.18,0);sh.closePath();

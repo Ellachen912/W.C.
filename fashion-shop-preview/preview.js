@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {setRoot} from '../city-v1.3/lib.js';
 import {bakeLot} from '../city-v1.3/perf.js';
-import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=3';
+import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=4';
 const holder=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#d7e2ec');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.NoToneMapping;
@@ -24,8 +24,8 @@ function layout(){const a=units.shoe.unit,b=units.clothes.unit;a.visible=mode!==
 function updateStatus(){let list=mode==='both'?['shoe','clothes']:[mode];const t=list.reduce((sum,k)=>sum+units[k].after.triangles,0);status.textContent=(mode==='shoe'?'鞋店':mode==='clothes'?'服飾店':'兩棟')+' ｜ '+Math.round(t).toLocaleString()+' 三角形';}
 function resize(){const w=holder.clientWidth,h=holder.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);
  let ar=w/h;const v=span/Math.min(1,ar);camera.left=-v*ar/2;camera.right=v*ar/2;camera.top=v/2;camera.bottom=-v/2;camera.updateProjectionMatrix();}
-function setView(v){view=v;const both=mode==='both',target=new THREE.Vector3(0,v==='close'?1.75:1.35,-.12),delta=v==='front'?[0,1.3,10]:v==='close'?[4.0,2.65,8]:[4.85,4.0,8.6];span=both?(v==='close'?10.5:13.2):v==='close'?4.25:v==='front'?7.3:5.9;camera.position.copy(target).add(new THREE.Vector3(...delta));controls.target.copy(target);camera.zoom=1;resize();controls.update();}
-function show(m){mode=m;document.querySelectorAll('[data-shop]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.shop===m)));layout();setView('angle');}
+function setView(v){view=v;const both=mode==='both',target=new THREE.Vector3(0,v==='close'?1.75:1.35,-.12),delta=v==='front'?[0,1.3,10]:v==='close'?[4.0,2.65,8]:v==='left'?[-10,2.1,1.6]:v==='right'?[10,2.1,1.6]:[4.85,4.0,8.6];span=both?(v==='close'?10.5:13.2):v==='close'?4.25:v==='front'?7.3:(v==='left'||v==='right')?4.7:5.9;camera.position.copy(target).add(new THREE.Vector3(...delta));controls.target.copy(target);camera.zoom=1;resize();controls.update();}
+function show(m){mode=m;document.querySelectorAll('[data-shop]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.shop===m)));document.querySelectorAll('[data-clothes-view]').forEach(el=>el.hidden=m!=='clothes');layout();setView('angle');}
 document.querySelectorAll('[data-shop]').forEach(e=>e.onclick=()=>show(e.dataset.shop));
 document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>setView(e.dataset.view));document.querySelector('#reset').onclick=()=>setView('angle');
 new ResizeObserver(resize).observe(holder);show('clothes');renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
