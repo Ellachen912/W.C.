@@ -550,9 +550,56 @@ function makeShop(pal,clothes){
 /* 木星鞋店｜銀灰流線旗艦店。保留原半格比例，玻璃後有真實展示層及鞋子。
  * 曲線為單一連續幾何；無傳輸材質、額外光源或同面裝飾。 */
 const MOD={titanium:'#A8B0BD',slate:'#566372',shadow:'#667382',edge:'#D5DCE0',trim:'#B6BEC8',interior:'#E3DDD3',shelf:'#F1EFE8',floor:'#C5C8C8',charcoal:'#57606B'};
-const modernMetal=mat(MOD.titanium,{roughness:.46,metalness:.18});
-const modernDark=mat(MOD.slate,{roughness:.48,metalness:.12});
-const modernTrim=mat(MOD.edge,{roughness:.40,metalness:.16});
+// 鞋店專用靜態 HDR 反射環境：銀灰金屬會隨視角反射柔光、天空和深色地平線。
+// 不改全城 scene.environment，不使用即時反射、額外燈光或全屏後製。
+// 單一貼圖在材質間共用；r160 WebGLRenderer 自動產生並快取 PMREM。
+let modernReflection;
+function shoeReflection(){
+  if(modernReflection)return modernReflection;
+  const w=512,h=256,data=new Uint16Array(w*h*4),tau=Math.PI*2;
+  const smooth=(a,b,x)=>{const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+  const gaussian=(x,m,sd)=>Math.exp(-.5*((x-m)/sd)**2);
+  const azdist=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+  for(let y=0;y<h;y++){
+    const elev=((y+.5)/h-.5)*Math.PI;
+    for(let x=0;x<w;x++){
+      const az=((x+.5)/w-.5)*tau;
+      // 中性高科技展示空間的寬柔光：深淺分明，但沒有高彩度色塊。
+      const sky=smooth(-.04,.68,elev),ground=1-smooth(-.75,-.06,elev);
+      const horizon=gaussian(elev,-.08,.13);
+      const broad=gaussian(azdist(az,-.63),0,.42)*gaussian(elev,.42,.36)*2.35;
+      const tall=gaussian(azdist(az,1.52),0,.19)*gaussian(elev,.14,.63)*2.75;
+      const rim=gaussian(azdist(az,-2.45),0,.24)*gaussian(elev,.32,.40)*1.85;
+      const ceiling=gaussian(elev,1.08,.24)*1.10;
+      const lower=gaussian(elev,-.38,.23)*(.34+.23*Math.cos(az-.80));
+      const v=.21+.48*sky+.12*ground-.10*horizon+broad+tall+rim+ceiling+lower;
+      const cool=.045*sky+.018*(tall+rim);
+      const i=(y*w+x)*4;
+      data[i]=THREE.DataUtils.toHalfFloat(v*(1-cool));
+      data[i+1]=THREE.DataUtils.toHalfFloat(v);
+      data[i+2]=THREE.DataUtils.toHalfFloat(v*(1+cool));
+      data[i+3]=THREE.DataUtils.toHalfFloat(1);
+    }
+  }
+  modernReflection=new THREE.DataTexture(data,w,h,THREE.RGBAFormat,THREE.HalfFloatType);
+  modernReflection.mapping=THREE.EquirectangularReflectionMapping;
+  modernReflection.colorSpace=THREE.LinearSRGBColorSpace;
+  modernReflection.minFilter=modernReflection.magFilter=THREE.LinearFilter;
+  modernReflection.needsUpdate=true;
+  return modernReflection;
+}
+// 獨立材質快取，避免意外改到服飾店或城市共用 mat()。
+const shoeMetals=new Map();
+function shoeMetal(c,roughness,metalness,extra={}){
+  const key=JSON.stringify([c,roughness,metalness,extra.side,extra.vertexColors,extra.map?.uuid,extra.envMapIntensity]);
+  if(shoeMetals.has(key))return shoeMetals.get(key);
+  const m=new THREE.MeshStandardMaterial({color:c,roughness,metalness,envMap:shoeReflection(),envMapIntensity:1.05,...extra});
+  m.userData.shoeReflection=true;
+  shoeMetals.set(key,m);return m;
+}
+const modernMetal=shoeMetal('#A8B4C0',.23,.87,{envMapIntensity:.85});
+const modernDark=shoeMetal('#657383',.23,.88);
+const modernTrim=shoeMetal('#D9E0E5',.15,.92);
 const modernGlass=new THREE.MeshStandardMaterial({color:'#C6DDE7',transparent:true,opacity:.19,depthWrite:false,roughness:.24,metalness:.02,side:THREE.FrontSide});
 modernGlass.userData.night=true;
 const modernLight=mat('#E3F1F5',{roughness:.42,emissive:new THREE.Color('#CAE8F5'),emissiveIntensity:.33});
@@ -566,12 +613,12 @@ modernShelf.userData.keep=true;modernShelf.userData.shoeInterior=true;
 const modernShoeLed=mat('#DBEAF0',{roughness:.46,emissive:new THREE.Color('#D5E8F5'),emissiveIntensity:.24});
 modernShoeLed.userData.night=true;modernShoeLed.userData.shoeLight=true;
 const modernPanelTex=canvasTex((g,s)=>{
-  const r=rng(848);g.fillStyle='#B1B9C4';g.fillRect(0,0,s,s);
-  for(let i=0;i<2200;i++){g.fillStyle=r()<.5?'rgba(53,64,78,.035)':'rgba(255,255,255,.055)';g.fillRect(r()*s,r()*s,8+r()*74,1);}
+  const r=rng(848);g.fillStyle='#C7CFD7';g.fillRect(0,0,s,s);
+  for(let i=0;i<2200;i++){g.fillStyle=r()<.5?'rgba(53,64,78,.025)':'rgba(255,255,255,.038)';g.fillRect(r()*s,r()*s,8+r()*74,1);}
   // 淡灰金屬分格縫，不使用粗黑線。
   g.fillStyle='rgba(72,85,100,.14)';g.fillRect(0,0,2,s);g.fillStyle='rgba(236,239,242,.20)';g.fillRect(2,0,1,s);
 },256);
-const modernPanel=new THREE.MeshStandardMaterial({map:modernPanelTex,roughness:.52,metalness:.13});
+const modernPanel=shoeMetal('#FFFFFF',.27,.83,{map:modernPanelTex});
 // 圓角平面輪廓在 XZ；從左前角沿背面走至右前角，正面直線由獨立前框接合。
 function mContour(hw,hd,r,cz,seg=8){
   const a=[];
@@ -583,9 +630,28 @@ function mPlan(w,d,r,cz){
   const a=mContour(w/2,d/2,r,cz),s=new THREE.Shape();
   a.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();return s;
 }
+// 只修正圓角金屬反光的法線；不改頂點、輪廓、窗洞、燈帶或面數。
+function smoothMetalCorners(g,hw,hd,r,cz,inner=false){
+  const ps=g.attributes.position,ns=g.attributes.normal;
+  const v=new THREE.Vector3(),n=new THREE.Vector3();
+  for(let i=0;i<ps.count;i++){
+    v.fromBufferAttribute(ps,i);n.fromBufferAttribute(ns,i);
+    if(Math.abs(n.y)>.999)continue;
+    const dx=v.x-THREE.MathUtils.clamp(v.x,-hw+r,hw-r);
+    const dz=v.z-cz-THREE.MathUtils.clamp(v.z-cz,-hd+r,hd-r);
+    const len=Math.hypot(dx,dz);if(len<.00001)continue;
+    const ux=dx/len,uz=dz/len,sign=inner&&ux*n.x+uz*n.z<0?-1:1;
+    const flat=Math.hypot(n.x,n.z);
+    if((ux*n.x+uz*n.z)*sign<.88*flat)continue; // 保留開口的垂直側緣
+    ns.setXYZ(i,ux*flat*sign,n.y,uz*flat*sign);
+  }
+  ns.needsUpdate=true;
+}
 function mSlab(p,w,d,r,y,h,c,cz,bevel=.005){
   const g=new THREE.ExtrudeGeometry(mPlan(w,d,r,cz),{depth:h,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:1,curveSegments:1,steps:1});
-  g.rotateX(-Math.PI/2);return mesh(g,c,p,0,y,0);
+  g.rotateX(-Math.PI/2);
+  if(c?.userData?.shoeReflection)smoothMetalCorners(g,w/2,d/2,r,cz);
+  return mesh(g,c,p,0,y,0);
 }
 function mWall(p,hw,hd,r,cz,y,h,c){
   const a=mContour(hw,hd,r,cz),b=mContour(hw-.09,hd-.09,r-.09,cz),N=a.length,vs=[],idx=[],uv=[];
@@ -618,6 +684,7 @@ function mWall(p,hw,hd,r,cz,y,h,c){
   // Two horizontal edges meet the front panel at its edge, not on its surface.
   for(const i of [0,N-1])quad(Q(b,i,y),Q(a,i,y),Q(a,i,y+h),Q(b,i,y+h),0,.14,0,1);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  if(c.userData.shoeReflection)smoothMetalCorners(g,hw,hd,r,cz,true);
   // Winding varies for the open shell's two caps; DoubleSide ensures all thin exterior faces visible.
   const m=c.clone();m.side=THREE.DoubleSide;return mesh(g,m,p);
 }
@@ -723,7 +790,7 @@ function msPanel(p,side,pts,c,offset=.015,smooth=false){
     for(const t of [l,h]){let q=msPos(x,t,offset);q[2]*=side;v.push(...q);}
   }
   for(let k=0;k<sample.length-1;k++){const a=k*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}
-  const m=msBuffers(p,v,ix,mat(c,{side:THREE.DoubleSide,roughness:.57,metalness:.10}));m.castShadow=false;return m;
+  const m=msBuffers(p,v,ix,smooth?shoeMetal(c,.22,.76,{side:THREE.DoubleSide}):mat(c,{side:THREE.DoubleSide,roughness:.57,metalness:.10}));m.castShadow=false;return m;
 }
 function modernSneaker(p,x,y,z,scale,accent='#99A9B8',hero=false,ry=0){
   const q=group(p,x,y,z,ry);q.scale.setScalar(scale);
@@ -753,7 +820,7 @@ function modernSneaker(p,x,y,z,scale,accent='#99A9B8',hero=false,ry=0){
     if(cut(j,k))continue;
     const a=j*(N+1)+k,b=a+1,c=a+N+1,d=c+1;ix.push(a,b,c,b,d,c);
   }
-  msBuffers(q,v,ix,mat('#ffffff',{vertexColors:true,roughness:.71,side:THREE.DoubleSide}),cols);
+  msBuffers(q,v,ix,shoeMetal('#FFFFFF',.29,.65,{vertexColors:true,side:THREE.DoubleSide}),cols);
   // True collar opening and inward liner; only the heel hole is recessed.
   const start=rows.findIndex(r=>r[0]>=.265),end=rows.findLastIndex(r=>r[0]<=.812),rim=[];
   if(start>=0&&end>start){
@@ -830,7 +897,7 @@ function modernShoeStore(){
   }
   // Broad glass on first floor: the silver vertical seams are almost invisible.
   const gl=mesh(new THREE.PlaneGeometry(front*2-.018,1.105),modernGlass,p,0,.25+1.105/2,zf-.004);gl.castShadow=false;gl.receiveShadow=false;
-  for(const x of [-front+.020,-.50,0,.50,front-.020])box(p,.018,1.105,.035,MOD.trim,x,.25,zf+.012,.002);
+  for(const x of [-front+.020,-.50,0,.50,front-.020])box(p,.018,1.105,.035,modernTrim,x,.25,zf+.012,.002);
   for(const y of [.25,1.355])box(p,front*2,.022,.045,modernTrim,0,y,zf+.01,.002);
   for(const x of [-.071,.071])box(p,.018,.28,.035,modernTrim,x,.60,zf+.046,.002);
   // Continuous silver belt below the upper window, leading into the signature dark blade.
@@ -862,13 +929,13 @@ function modernShoeStore(){
   swoop.lineTo(1.56,1.625);swoop.bezierCurveTo(.56,1.622,-.25,1.559,-1.10,1.463);swoop.closePath();
   extrude(p,swoop,.023,modernDark,0,0,zf+.029,0,14);
   mWindowRing(p,.067,.028,.029,modernTrim,zf+.006);
-  mWindowRing(p,.025,0,.013,MOD.shadow,zf+.013);
+  mWindowRing(p,.025,0,.013,modernDark,zf+.013);
   // Reference: a single fine cool-white strip outlines the flowing upper glass, including the curved right edge.
   mWindowLine(p,.047,zf+.042,.010,modernLight);
   mGlass(p,new THREE.ShapeGeometry(mWindow(new THREE.Shape(),-.003),12),0,0,zf+.006);
   // Window mullions use very thin satin aluminium, not black grid bars. 
   for(const [x,y0,y1] of [[-.68,1.652,2.50],[.47,1.70,2.426]]){
-    box(p,.016,y1-y0,.023,MOD.trim,x,y0,zf+.012,.001);
+    box(p,.016,y1-y0,.023,modernTrim,x,y0,zf+.012,.001);
   }
   // Second continuous strip follows the silver waist, wraps round the rounded side corners.
   const belt=mContour(1.842,.809,.255,cz,7);
@@ -920,7 +987,7 @@ function modernShoeStore(){
   const upperLine=mContour(1.856,.822,.267,cz,7);
   mStrip(p,upperLine.map(([x,z])=>[x,2.626,z]),.011,modernLight,false);
   // Roof display platform and luminous outline. The light follows the supplied image's soft halo around the pedestal.
-  mSlab(p,2.31,.94,.34,2.938,.092,MOD.shadow,cz+.08,.007);
+  mSlab(p,2.31,.94,.34,2.938,.092,modernDark,cz+.08,.007);
   mSlab(p,2.38,1.00,.365,3.035,.056,modernTrim,cz+.08,.004);
   const pedestalLine=mContour(1.188,.50,.365,cz+.08,10);
   mStrip(p,pedestalLine.map(([x,z])=>[x,3.061,z]),.012,modernLight,true);

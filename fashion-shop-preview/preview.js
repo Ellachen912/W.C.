@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {setRoot} from '../city-v1.3/lib.js';
 import {bakeLot} from '../city-v1.3/perf.js';
-import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=5';
+import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=6';
 const holder=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#d7e2ec');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.NoToneMapping;
@@ -22,21 +22,22 @@ for(const [key,fn] of [['shoe',shoeStore],['clothes',clothingStore]]){
 
 let mode='shoe',view='angle',span=5.2,night=false;
 const nightButton=document.querySelector('#night');
-const nightMaterials=new Map();
-units.shoe.unit.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.userData.shoeLight||m.userData.shoeInterior)nightMaterials.set(m,m.emissiveIntensity)});
+const nightMaterials=new Map(),reflectionMaterials=new Map();
+units.shoe.unit.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m.userData.shoeLight||m.userData.shoeInterior)nightMaterials.set(m,m.emissiveIntensity);if(m.userData.shoeReflection)reflectionMaterials.set(m,m.envMapIntensity)}});
 function setNight(on){
  night=!!on;nightButton.setAttribute('aria-pressed',String(night));nightButton.textContent=night?'白天':'夜間';
  scene.background.set(night?'#253448':'#d7e2ec');renderer.setClearColor(scene.background);
  hemi.intensity=night?.68:2.30;sun.intensity=night?.46:2.4;fill.intensity=night?.40:.65;
  floor.material.color.set(night?'#64758A':'#cbd7df');
  for(const [m,base] of nightMaterials)m.emissiveIntensity=night?(m.userData.shoeInterior?.43:m.userData.shoeSign?.55:1.35):base;
+ for(const [m,base] of reflectionMaterials)m.envMapIntensity=night?base*.35:base;
  renderer.shadowMap.needsUpdate=true;
 }
 function layout(){const a=units.shoe.unit,b=units.clothes.unit;a.visible=mode!=='clothes';b.visible=mode!=='shoe';a.position.x=mode==='both'?-4.25:0;b.position.x=mode==='both'?4.25:0;sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;updateStatus();}
 function updateStatus(){let list=mode==='both'?['shoe','clothes']:[mode];const t=list.reduce((sum,k)=>sum+units[k].after.triangles,0);status.textContent=(mode==='shoe'?'鞋店':mode==='clothes'?'服飾店':'兩棟')+' ｜ '+Math.round(t).toLocaleString()+' 三角形';}
 function resize(){const w=holder.clientWidth,h=holder.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);
  let ar=w/h;const v=span/Math.min(1,ar);camera.left=-v*ar/2;camera.right=v*ar/2;camera.top=v/2;camera.bottom=-v/2;camera.updateProjectionMatrix();}
-function setView(v){view=v;const both=mode==='both',target=new THREE.Vector3(0,v==='close'?1.85:(v==='left'||v==='right')?1.7:1.5,-.12),delta=v==='front'?[0,1.3,10]:v==='close'?[4.0,2.65,8]:v==='left'?[-10,2.1,1.6]:v==='right'?[10,2.1,1.6]:[4.85,4.0,8.6];span=both?(v==='close'?10.5:13.2):v==='close'?4.25:v==='front'?7.3:(v==='left'||v==='right')?5.3:5.9;camera.position.copy(target).add(new THREE.Vector3(...delta));controls.target.copy(target);camera.zoom=1;resize();controls.update();}
+function setView(v){view=v;const both=mode==='both',target=new THREE.Vector3(0,v==='close'?1.85:(v==='left'||v==='right')?1.7:1.5,-.12),delta=v==='front'?[0,1.3,10]:v==='close'?[4.0,2.65,8]:v==='left'?[-10,2.1,1.6]:v==='right'?[10,2.1,1.6]:[4.85,4.0,8.6];span=both?(v==='close'?10.5:13.2):v==='close'?4.65:v==='front'?7.3:(v==='left'||v==='right')?5.3:5.9;camera.position.copy(target).add(new THREE.Vector3(...delta));controls.target.copy(target);camera.zoom=1;resize();controls.update();}
 function show(m){if(m!=='shoe'&&night)setNight(false);mode=m;nightButton.hidden=m!=='shoe';document.querySelectorAll('[data-shop]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.shop===m)));document.querySelectorAll('[data-clothes-view]').forEach(el=>el.hidden=m==='both');layout();setView('angle');}
 document.querySelectorAll('[data-shop]').forEach(e=>e.onclick=()=>show(e.dataset.shop));
 document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>setView(e.dataset.view));document.querySelector('#reset').onclick=()=>setView('angle');nightButton.onclick=()=>setNight(!night);
