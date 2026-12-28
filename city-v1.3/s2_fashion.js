@@ -90,7 +90,94 @@ function pad(p){
 }
 function clothesGlass(pal){return pal.light;}
 function glassMat(pal){const m=mat(clothesGlass(pal),{roughness:.32,metalness:.05,emissive:new THREE.Color('#ffcc82'),emissiveIntensity:.0});m.userData.night=true;return m;}
+// 法式拱窗不是貼在實心牆上的玻璃色板：牆有真開口、窗框有真空洞，
+// 三層細線腳及內側窗洞讓石材、木框、玻璃的深度可見。
+function archOutline(path,w,h,x=0,y=0){
+  const r=w/2;path.moveTo(x-r,y);path.lineTo(x+r,y);path.lineTo(x+r,y+h-r);
+  path.absarc(x,y+h-r,r,0,Math.PI,false);path.closePath();return path;
+}
+function archRing(p,w,h,iw,ih,ib,d,c,x,y,z,bevel=.004){
+  // 精細圓弧窗框以薄環掃掠生成，保留真空洞，避免 ExtrudeGeometry
+  // 每層線腳生成過多不可見的倒角三角形。
+  const N=12,outline=(ww,hh,base)=>{
+    const r=ww/2,a=[[-r,base],[r,base]];
+    for(let k=0;k<=N;k++){const t=k*Math.PI/N;a.push([r*Math.cos(t),base+hh-r+r*Math.sin(t)]);}
+    return a;
+  };
+  const a=outline(w,h,0),b=outline(iw,ih,ib),pos=[];
+  const quad=(v0,v1,v2,v3)=>pos.push(...v0,...v1,...v2,...v0,...v2,...v3);
+  const P=(q,k,zz)=>[q[k][0],q[k][1],zz];
+  for(let k=0;k<a.length;k++){
+    const l=(k+1)%a.length;
+    // front, outer, inner, back: each has independent normals; no overlap with neighboring molding.
+    quad(P(a,k,d),P(a,l,d),P(b,l,d),P(b,k,d));
+    quad(P(a,k,0),P(a,l,0),P(a,l,d),P(a,k,d));
+    quad(P(b,l,0),P(b,k,0),P(b,k,d),P(b,l,d));
+    quad(P(a,l,0),P(a,k,0),P(b,k,0),P(b,l,0));
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  return mesh(g,c,p,x,y,z);
+}
+function countryUpperWalls(p){
+  const ww=W-.045,dd=D-.025,yy=1.51,depth=.13;
+  const face=(x,z,ry,width,windows)=>{
+    const q=group(p,x,yy,z,ry), sh=new THREE.Shape();
+    sh.moveTo(-width/2,0);sh.lineTo(width/2,0);sh.lineTo(width/2,1.01);sh.lineTo(-width/2,1.01);sh.closePath();
+    for(const [cx,cy,w,h] of windows)
+      sh.holes.push(archOutline(new THREE.Path(),w-.09,h-.09,cx,cy-yy+.05));
+    // 木窗各自放在真正的牆洞內，不用挖孔布林運算。
+    masonryUV(extrude(q,sh,depth,wallCountry,0,0,-depth,0,10),true);
+  };
+  face(0,F-.0125,0,ww,[[-.83,1.65,.92,.81],[.81,1.65,.82,.79]]);
+  face(0,BACK+.0125,Math.PI,ww,[[.76,1.67,.61,.66],[-.76,1.67,.61,.66]]);
+  face(ww/2,CZ,Math.PI/2,dd,[[0,1.66,.49,.66]]);
+  face(-ww/2,CZ,-Math.PI/2,dd,[[0,1.66,.49,.66]]);
+  // 二樓樓板及少量內部陰影，避免一眼穿透整棟模型或屋頂。
+  box(p,ww-.03,.085,dd-.03,'#C6B89E',0,1.51,CZ,.005);
+  box(p,ww-.10,.055,dd-.10,'#D5CAB5',0,2.45,CZ,.005);
+}
+const frenchGlass=new THREE.MeshStandardMaterial({color:'#C7DCE0',transparent:true,opacity:.29,depthWrite:false,roughness:.26,metalness:.02,emissive:new THREE.Color('#F7CF98'),emissiveIntensity:0});
+frenchGlass.userData.night=true;
+const faintGleam=new THREE.MeshStandardMaterial({color:'#EDF7F5',transparent:true,opacity:.42,depthWrite:false,roughness:.25,side:THREE.DoubleSide});
+function countryWindow(p,w,h,x,y,z,ry=0,flowers=true){
+  const q=group(p,x,y,z,ry);
+  // 拱窗古典線腳：基底陰影、石質主框、窄凸邊及內側細線，用同色系層次。
+  archRing(q,w+.125,h+.065,w-.09,h-.09,.05,.055,'#D4C4AA',0,0,.002,.008);
+  archRing(q,w+.105,h+.055,w+.025,h+.013,.018,.026,'#F4ECD9',0,.004,.063,.005);
+  archRing(q,w+.015,h+.003,w-.044,h-.045,.025,.022,'#E6D8BE',0,.015,.064,.004);
+  archRing(q,w-.040,h-.055,w-.12,h-.11,.040,.049,rose.wood,0,.026,.024,.003);
+  // 中央拱頂小楔石，壓紋只佔線腳，以精緻法式比例而非粗柱。
+  const key=new THREE.Shape();key.moveTo(-.036,0);key.lineTo(.036,0);key.lineTo(.053,.082);key.lineTo(-.053,.082);key.closePath();
+  extrude(q,key,.019,'#F5EAD5',0,h-.012,.089,0,1);
+  for(const sx of [-1,1]){
+    box(q,.026,h-w/2-.04,.017,'#F8F0E1',sx*(w/2+.021),.028,.102,.003);
+    box(q,.065,.034,.035,'#D8C9AE',sx*(w/2+.019),h-w/2-.008,.080,.006);
+  }
+  // 透過真透明玻璃，可看見較暗內側、左右布簾、窗台和室內深度。
+  mesh(new THREE.ShapeGeometry(archShape(w-.088,h-.09),7),'#85877D',q,0,.052,-.245);
+  mesh(new THREE.ShapeGeometry(archShape(w-.15,h-.15),7),'#BFB9A7',q,0,.078,-.216);
+  for(const sx of [-1,1]){
+    const drape=new THREE.Shape(),a=sx*w*.40,b=sx*w*.18,c=sx*w*.10,top=h-.22;
+    drape.moveTo(a,.09);drape.lineTo(a,top);drape.quadraticCurveTo(b,top+.05,c,top-.018);
+    drape.quadraticCurveTo(sx*w*.24,.31,sx*w*.29,.23);drape.lineTo(sx*w*.20,.09);drape.closePath();
+    mesh(new THREE.ShapeGeometry(drape,6),'#E6D5BB',q,0,0,-.15);
+    // 細褶線跟著垂墜曲線收腰。
+    for(let j=0;j<2;j++){const tx=sx*(w*.30+j*.05);tube(q,[[tx,top-.05,-.13],[tx+sx*.025,.35,-.129],[sx*(w*.29+j*.025),.23,-.129],[tx-sx*.014,.11,-.129]],.007,'#CBBB9F',7,4);}
+  }
+  box(q,w-.14,.044,.15,'#DFD3BC',0,.066,-.13,.004);
+  const pane=mesh(new THREE.ShapeGeometry(archShape(w-.12,h-.11),9),frenchGlass,q,0,.066,.047);pane.castShadow=false;pane.receiveShadow=false;
+  box(q,.016,h-.113,.027,rose.wood,0,.066,.064,.002);
+  box(q,w-.113,.018,.027,rose.wood,0,h*.47,.064,.002);
+  // 玻璃反光只留淡淡一筆，不遮住室內。
+  const refl=box(q,.016,h*.23,.003,faintGleam,-w*.24,h*.56,.087,.001);refl.rotation.z=-.21;refl.castShadow=false;refl.receiveShadow=false;
+  box(q,w+.16,.055,.19,'#D5C5AC',0,-.040,.080,.009);
+  box(q,w+.20,.025,.22,'#F4EAD8',0,.012,.080,.006);
+  box(q,w+.14,.016,.19,'#E3D4BB',0,-.058,.075,.003);
+  if(flowers)flowerBox(q,w+.13,0,-.013,.19,true);
+  return q;
+}
 function upperWindow(p,pal,w,h,x,y,z,ry=0,flowers=false){
+  if(pal===rose&&y>1.5)return countryWindow(p,w,h,x,y,z,ry,flowers);
   const q=group(p,x,y,z,ry);arch(q,w+.11,h+.075,.05,IVORY,0,0,0);
   arch(q,w+.035,h+.015,.035,pal.wood,0,.025,.057,.006);
   arch(q,w-.018,h-.045,.025,glassMat(pal),0,.05,.098,.003);
@@ -108,7 +195,18 @@ function blossom(p,c,x,y,z,r=.042){
   const m=mesh(new THREE.ShapeGeometry(s,1),mat(c,{side:THREE.DoubleSide}),p,x,y,z);m.rotation.x=-.68;
   const dot=ball(p,r*.26,'#e6ae59',x,y+.006,z+.011,1,.8,.7);return m;
 }
-function flowerBox(p,w,x,y,z){
+function smallBloom(p,c,x,y,z,r=.043){
+  // 低面數花瓣：花心微凸、五瓣輪廓加圓弧，足夠應付遊戲鏡頭。
+  const pv=[0,0,r*.15],idx=[];
+  for(let i=0;i<15;i++){const a=i*Math.PI*2/15,rr=r*(.74+.26*Math.cos(a*5));pv.push(Math.cos(a)*rr,Math.sin(a)*rr,(i%3===0?.06:.16)*r);}
+  for(let i=0;i<15;i++)idx.push(0,1+i,1+(i+1)%15);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pv,3));g.setIndex(idx);g.computeVertexNormals();
+  const q=group(p,x,y,z);q.rotation.x=-.56;
+  mesh(g,mat(c,{side:THREE.DoubleSide}),q);
+  const center=mesh(new THREE.SphereGeometry(r*.23,6,3),'#D7B170',q,0,0,r*.16);center.scale.z=.55;
+  return q;
+}
+function flowerBox(p,w,x,y,z,bloom=false){
   const q=group(p,x,y,z),n=Math.max(3,Math.round(w/.17));
   box(q,w,.102,.20,'#987E63',0,0,0,.018);
   box(q,w+.025,.029,.225,'#B29B7D',0,.092,0,.006);
@@ -132,6 +230,20 @@ function flowerBox(p,w,x,y,z){
       leaf.rotation.set(j===5?1.0:(j%2?.64:-.42),j*.96,(j%3-1)*.64+(i%2?.13:-.13));
     }
   }
+  if(bloom){
+    // 法式花箱：有疏密、不同高度的月季／淡粉、象牙白花群，仍以綠葉為底。
+    const cols=['#C9919A','#E2B9B6','#F1E3CD','#D5B8C6','#C48C97'];
+    const count=Math.max(3,Math.round(w/.145));
+    for(let i=0;i<count;i++){
+      const dx=(i-(count-1)/2)*w/count, yy=.265+(i%3)*.038,zz=.084+(i%2)*.026;
+      tube(q,[[dx,.13,.035],[dx-.016,.23,.06],[dx,yy,zz]],.009,'#6E8D67',4,4);
+      const fl=smallBloom(q,cols[i%cols.length],dx,yy,zz,.054+(i%2)*.010);
+      fl.rotation.x=-.43-(i%3)*.17;fl.rotation.z=(i%2-.5)*.36;
+      // 第二朵小花交錯點綴，層次不擠滿整個窗台。
+      if(i%2===0)smallBloom(q,cols[(i+2)%cols.length],dx+.043,yy-.060,zz+.027,.035);
+    }
+  }
+
 
 }
 function planter(p,x,z,variant=0){
@@ -143,6 +255,27 @@ function lamp(p,x,y,z){
   const q=group(p,x,y,z);box(q,.085,.25,.045,GOLD,0,0,0,.02);box(q,.15,.035,.15,GOLD,0,.024,.09,.008);box(q,.14,.19,.14,mat('#ffe5ac',{emissive:new THREE.Color('#ffc35b'),emissiveIntensity:0}),0,.06,.09,.018).material.userData.night=true;
   for(let i of [-1,1])box(q,.015,.20,.015,GOLD,i*.067,.05,.158,.002);
   cyl(.036,.104,.085,GOLD,0,.252,.09,10,q);ball(q,.034,GOLD,0,.35,.09);
+}
+function frenchLamp(p,x,y,z){
+  const q=group(p,x,y,z),metal='#786D55',edge='#B49B67';
+  const amber=new THREE.MeshStandardMaterial({color:'#F8DBA8',transparent:true,opacity:.44,depthWrite:false,roughness:.28,emissive:new THREE.Color('#F5C981'),emissiveIntensity:0});amber.userData.night=true;
+  // 仿古細銅支架、四面斜玻璃、頂蓋與尖飾；不額外增加真實光源。
+  box(q,.082,.27,.040,metal,0,.065,0,.016);
+  for(const yy of [.096,.31])ball(q,.018,edge,0,yy,.027,1,1,.5);
+  tube(q,[[0,.295,.022],[0,.347,.050],[0,.35,.118],[0,.31,.155]],.017,metal,10,6);
+  const cz=.155,base=.047,top=.247,rr0=.066,rr1=.094;
+  const shell=mesh(new THREE.CylinderGeometry(rr1,rr0,top-base,4,1,true),amber,q,0,(base+top)/2,cz);shell.rotation.y=Math.PI/4;shell.castShadow=false;shell.receiveShadow=false;
+  const bulbmat=mat('#FCE8BA',{emissive:new THREE.Color('#FFD49A'),emissiveIntensity:0});bulbmat.userData.night=true;
+  ball(q,.036,bulbmat,0,.155,cz,.74,1.5,.74);
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const a=rr0/Math.sqrt(2),b=rr1/Math.sqrt(2);
+    tube(q,[[sx*a,base,cz+sz*a],[sx*b,top,cz+sz*b]],.009,metal,2,5);
+  }
+  function cap(r1,r2,h,yy,c){const m=mesh(new THREE.CylinderGeometry(r1,r2,h,4),c,q,0,yy+h/2,cz);m.rotation.y=Math.PI/4;return m;}
+  cap(.081,.075,.028,.026,metal);cap(.076,.082,.012,.054,edge);
+  cap(.102,.102,.021,.235,metal);cap(.034,.104,.070,.256,metal);
+  cap(.029,.035,.017,.326,edge);ball(q,.025,metal,0,.355,cz,.75,1.2,.75);
+  ball(q,.026,metal,0,.018,cz,.8,1.2,.8);
 }
 function awning(p,pal,w,x,y,z){
   const n=6,step=w/n;
@@ -248,11 +381,18 @@ function plinthAndWalls(p,pal){
   box(p,W+.17,.045,D+.15,IVORY,0,Y+.13,CZ,.01);
   brickBox(p,W,1.10,D,pal,0,.285,CZ,.055);
   box(p,W+.16,.075,D+.16,STONE,0,1.37,CZ,.015);box(p,W+.23,.065,D+.22,IVORY,0,1.445,CZ,.014);
-  brickBox(p,W-.045,1.01,D-.025,pal,0,1.51,CZ,.05);
+  if(pal===rose)countryUpperWalls(p);else brickBox(p,W-.045,1.01,D-.025,pal,0,1.51,CZ,.05);
   for(const x of [-1.62,1.62]){
     for(const [j,k] of [[.29,1.06],[1.51,.98]]){box(p,.12,k,.13,IVORY,x,j,F+.012,.014);box(p,.18,.075,.17,STONE,x,j,F+.02,.012);box(p,.18,.07,.16,IVORY,x,j+k-.05,F+.025,.009);}
   }
   box(p,W+.18,.065,D+.16,STONE,0,2.49,CZ,.014);box(p,W+.26,.07,D+.22,IVORY,0,2.555,CZ,.015);
+  if(pal===rose){
+    box(p,W+.215,.024,D+.195,'#E5D6BC',0,2.517,CZ,.005);
+    box(p,W+.255,.018,D+.235,'#F8EDDA',0,2.546,CZ,.004);
+    for(let i=0;i<21;i++)box(p,.048,.048,.045,'#E6D8BF',-1.54+i*.154,2.47,F+.083,.004);
+    for(let i=0;i<7;i++)for(const x of [-1,1])box(p,.043,.048,.048,'#E6D8BF',x*(W/2+.075),2.47,BACK+.21+i*.17,.004);
+    for(const x of [-1.62,1.62])for(const dx of [-.029,.029])box(p,.012,.81,.014,'#D6C7AD',x+dx,1.61,F+.084,.002);
+  }
   // 左、右牆及背牆的窗台與窗楣，旋轉觀看不只正面有細節。
   for(const side of [-1,1]){
     upperWindow(p,pal,.49,.66,side*(W/2-.01),1.66,CZ,side*Math.PI/2,true);
@@ -345,6 +485,18 @@ function mansardRoof(p){
   const sh=new THREE.Shape();sh.moveTo(-1.18,0);sh.bezierCurveTo(-1.07,.25,-.86,.34,-.54,.36);sh.bezierCurveTo(-.49,.72,-.23,.90,0,.9);sh.bezierCurveTo(.23,.9,.49,.72,.54,.36);sh.bezierCurveTo(.86,.34,1.07,.25,1.18,0);sh.closePath();
   extrude(p,sh,.095,IVORY,.2,2.59,F+.045,.012,12);const inner=masonryUV(extrude(p,sh,.061,wallCountry,.2,2.62,F+.151,.007,12),true);inner.scale.set(.91,.90,1);
 }
+// 立牌使用接近正方形的畫布，讓兩個大字在手機畫面仍清晰。
+let countrySignMat;
+function aFrameFace(p){
+  if(!countrySignMat){
+    const cv=document.createElement('canvas');cv.width=256;cv.height=256;const ctx=cv.getContext('2d');
+    ctx.fillStyle='#746552';ctx.fillRect(0,0,256,256);
+    ctx.strokeStyle='#D9C9AA';ctx.lineWidth=7;ctx.strokeRect(12,12,232,232);
+    ctx.fillStyle='#F1E9D8';ctx.font='bold 94px "PingFang TC","Noto Sans CJK TC","Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('新款',128,131);
+    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;countrySignMat=new THREE.MeshStandardMaterial({map:tex,roughness:.90});
+  }
+  const panel=mesh(new THREE.PlaneGeometry(.254,.238),countrySignMat,p,0,0,.035);panel.castShadow=false;
+}
 function makeShop(pal,clothes){
   const p=group(ROOT);p.name=clothes?'木星服飾店':'木星鞋店';pad(p);plinthAndWalls(p,pal);
   displayChest(p,pal,clothes);door(p,pal);
@@ -363,12 +515,28 @@ function makeShop(pal,clothes){
   arch(p,1.18,.45,.10,IVORY,.96,1.11,F+.085,.016);
   arch(p,1.04,.39,.075,pal.deep,.96,1.13,F+.207,.009);
   sign(p,clothes?'木星服飾店':'木星鞋店',.92,.185,pal.deep,.96,1.188,F+.30);
-  lamp(p,-1.56,1.80,F+.14);lamp(p,1.56,1.80,F+.14);
+  if(clothes){frenchLamp(p,-1.56,1.80,F+.11);frenchLamp(p,1.56,1.80,F+.11);}else{lamp(p,-1.56,1.80,F+.14);lamp(p,1.56,1.80,F+.14);}
   hanging(p,pal,clothes);
   planter(p,-1.96,.55,clothes?1:0);planter(p,1.81,.59,clothes?1:0);
   // 路口及門前中線不塞道具。
   if(!clothes){for(let i=0;i<2;i++){box(p,.31,.105,.22,i?'#BFA8A1':'#B5A083',.06,Y+i*.11,.60,.009);box(p,.33,.025,.24,i?'#D8C7AC':'#D4C1A0',.06,Y+.096+i*.11,.60,.004);}}
-  else{const q=group(p,-.08,Y,.70,-.17);const b=box(q,.31,.40,.045,DARK,0,0,0,.012);b.rotation.x=-.16;sign(q,'新款',.23,.13,rose.deep,0,.13,.045);for(const x of [-.13,.13]){const l=box(q,.035,.40,.035,'#987E63',x,0,.075,.004);l.rotation.x=.23;}}
+  else{
+    // A 字立架：頂鉸鏈在中央、前後兩腳往相反方向落地。
+    // 正面招牌朝 +z 的街道而非店面，牌面與斜木框完全同角度。
+    const q=group(p,-.08,Y,.70,-.08),h=.39,leg=.11,angle=Math.atan2(leg,h);
+    const a=group(q,0,h/2,leg/2);a.rotation.x=-angle;
+    box(a,.32,.315,.025,'#987E63',0,-.155,0,.004);
+    box(a,.268,.256,.012,'#E6D8BF',0,-.13,.022,.003);
+    aFrameFace(a);
+    for(const x of [-.143,.143])box(a,.034,.405,.034,'#8F7658',x,-.201,0,.003);
+    const b=group(q,0,h/2,-leg/2,Math.PI);b.rotation.x=-angle;
+    box(b,.32,.315,.025,'#987E63',0,-.155,0,.004);
+    box(b,.268,.256,.012,'#E6D8BF',0,-.13,.022,.003);
+    aFrameFace(b);
+    for(const x of [-.143,.143])box(b,.034,.405,.034,'#8F7658',x,-.201,0,.003);
+    for(const x of [-.14,.14])cyl(.022,.022,.042,GOLD,x,h-.013,0,8,q);
+    box(q,.27,.017,.18,'#987E63',0,.115,0,.003);
+  }
   // 半格左右後方留出街道視野；現有城市樹種。
   tree(-2.84,-1.04,.60,'#899D73');tree(2.80,-1.04,.56,'#839675');
   return p;

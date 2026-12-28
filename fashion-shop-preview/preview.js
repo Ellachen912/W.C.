@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {setRoot} from '../city-v1.3/lib.js';
 import {bakeLot} from '../city-v1.3/perf.js';
-import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=2';
+import {shoeStore,clothingStore} from '../city-v1.3/s2_fashion.js?v=3';
 const holder=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#d7e2ec');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.NoToneMapping;
@@ -19,7 +19,7 @@ const units={};
 for(const [key,fn] of [['shoe',shoeStore],['clothes',clothingStore]]){
  const unit=new THREE.Group();setRoot(unit);fn();const before=metrics(unit);bakeLot(unit);scene.add(unit);units[key]={unit,before,after:metrics(unit)};
 }
-let mode='shoe',view='angle',span=5.2;
+let mode='clothes',view='angle',span=5.2;
 function layout(){const a=units.shoe.unit,b=units.clothes.unit;a.visible=mode!=='clothes';b.visible=mode!=='shoe';a.position.x=mode==='both'?-4.25:0;b.position.x=mode==='both'?4.25:0;sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;updateStatus();}
 function updateStatus(){let list=mode==='both'?['shoe','clothes']:[mode];const t=list.reduce((sum,k)=>sum+units[k].after.triangles,0);status.textContent=(mode==='shoe'?'鞋店':mode==='clothes'?'服飾店':'兩棟')+' ｜ '+Math.round(t).toLocaleString()+' 三角形';}
 function resize(){const w=holder.clientWidth,h=holder.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);
@@ -28,7 +28,7 @@ function setView(v){view=v;const both=mode==='both',target=new THREE.Vector3(0,v
 function show(m){mode=m;document.querySelectorAll('[data-shop]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.shop===m)));layout();setView('angle');}
 document.querySelectorAll('[data-shop]').forEach(e=>e.onclick=()=>show(e.dataset.shop));
 document.querySelectorAll('[data-view]').forEach(e=>e.onclick=()=>setView(e.dataset.view));document.querySelector('#reset').onclick=()=>setView('angle');
-new ResizeObserver(resize).observe(holder);show('shoe');renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+new ResizeObserver(resize).observe(holder);show('clothes');renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);});
 window.__wcReady=true;window.__wcPreview={units,show,setView,renderer,scene,camera,metrics,get mode(){return mode}};document.querySelector('#fallback').classList.remove('show');renderer.domElement.removeAttribute('hidden');
 
