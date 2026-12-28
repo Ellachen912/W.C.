@@ -52,7 +52,8 @@ export function dango(){
  const g=new THREE.Group(), stages=[], colors=[M('#a7c581'),M('#fff3df'),M('#f1a6b8')];
  for(let n=0;n<=4;n++){
   const p=new THREE.Group();g.add(p);stages.push(p);
-  add(p,new THREE.CylinderGeometry(.003,.003,.172,8),stick,0,.057,0);
+  const top=[.143,.120,.096,.046,.018][n], bottom=-.029;
+  add(p,new THREE.CylinderGeometry(.003,.003,top-bottom,8),stick,0,(top+bottom)/2,0);
   for(let i=0;i<3-Math.max(0,n-1);i++){
    if(n===1&&i===2){ const m=add(p,new THREE.SphereGeometry(.0235,24,16,0,Math.PI*2,Math.PI/2,Math.PI/2),colors[i],0,.129,0); const cap=add(p,new THREE.CircleGeometry(.0235,24),colors[i],0,.129,0);cap.rotation.x=-Math.PI/2; }
    else add(p,new THREE.SphereGeometry(.0235,24,16),colors[i],0,.031+i*.049,0);
