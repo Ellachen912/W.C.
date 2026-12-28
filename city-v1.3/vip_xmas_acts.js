@@ -79,6 +79,7 @@ function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) retur
   show.track=(list,t)=>seg(list,max(0,t),f=>typeof f==='function'?f(t):V(...f));
   show.props=def.build?def.build(S,show,K)||{}:{}; keepAll(S); return show; }
 function close(){ if(!show) return; show.def.end?.(show,K); show.S.removeFromParent(); show.S.traverse(o=>{ if(o.isMesh&&o.geometry!==ballGeo) o.geometry.dispose(); }); show=null; }
+export const finalXmasProps=()=>{ if(show?.def.afterShare)show.def.props?.(show.t,show,K,show.props); };
 export const xmasShow=()=>show;   // 檢查用
 globalThis.__xshow=()=>({show,PP});
 
@@ -134,7 +135,7 @@ export function installXmasActs(out,ctx){
     /* 手 */
     if(HP.air>.01){ const g=[0,1].map(i=>V(i?-.23:.23,.355,.052)); H.hopHand=g; } else H.hopHand=null;
     const toBody=f=>typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
-    A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,V((i?-1:1)*.75,-1,-.25)):poseHand(rigs[i],h.p,h.w,true,V((i?-1:1)*.75,-1,-.25)); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
+    A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); const pole=d.elbowPole?.(k,t,i)||V((i?-1:1)*.75,-1,-.25); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,pole):poseHand(rigs[i],h.p,h.w,true,pole); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
     if(skirt&&sit) skirt.drape({body,legs,knees,sit:1,t,ground:out.sitDrop/s});
     if(skirt&&!sit){ const sk=d.sitK?d.sitK(k,t):0; if(going) skirt.restore(); else skirt.drape(sk>.02?{body,legs,knees,sit:sk,t,ground:(d.sitSink?.[k]??out.sitDrop)/s*sk}:{body,legs,knees,sit:0,t}); }
     o.updateMatrixWorld(true);
@@ -145,7 +146,7 @@ export function installXmasActs(out,ctx){
     /* 12-22 家長：頭不可以太低，要平視、互相對看（和測試頁一樣）。身體往前彎時頭要抬起來補回去；低頭最多 12 度，只有鞠躬例外 */
     { const bl=body.rotation.x, max0=d.bow?.(t)?1:(raw==='laugh'?.06:.21), wp=clamp(head.rotation.x+bl,-.42,max0); head.rotation.x=max(-1.05,wp-bl); }
     playFx(out,d.fx[k],t);
-    o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
+    o.updateMatrixWorld(true); if(!d.afterShare)d.props?.(t,H,K,H.props);
     if(!avery&&out.jupiter&&!d.jupKeep){ const z=max(1-ease(0,.5,A.el),d.jupBack?ease(d.jupBack,d.jupBack+.6,t):0); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;
   };

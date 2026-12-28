@@ -1,7 +1,7 @@
-/* 火鍋店二樓：真正的室內樓板、樓梯、三張餐桌與動作共用的尺寸（建築本地座標）。 */
+/* 火鍋店二樓：真正的室內樓板、樓梯、兩張餐桌與動作共用的尺寸（建築本地座標）。 */
 import * as THREE from 'three';
 import * as L from './lib.js';
-export const HOTPOT_TABLE=Object.freeze({at:[-.93,-.94],x:.242,z:.045,seat:{m:.200,a:.220},top:.330,sink:{m:.110,a:.095},yaw:{m:1.12,a:-1.12}});
+export const HOTPOT_TABLE=Object.freeze({at:[-.36,-.94],x:.320,z:.125,seat:{m:.200,a:.220},top:.330,sink:{m:.110,a:.095},yaw:{m:1.12,a:-1.12}});
 export const HOTPOT_ROOM=Object.freeze({floor:1.70,base:.250,stair:{right:1.18,left:.72,front:-.43,back:-1.25,landing:-1.36,n:9},fitZ:.953});
 const wood='#b98156',frame='#744832',cushion='#b76051',floor='#d4b28c';
 const box=(p,w,h,d,c,x,y,z,r=.006)=>L.rbox(w,h,d,c,x,y,z,r,p);
@@ -68,7 +68,6 @@ export function addHotpotInterior(parent){
  for(const z of [-1.39,-1.08,-.77,-.48])r(.027,.24,.027,frame,.49,Y,z);
  r(.038,.038,1.00,wood,.49,Y+.23,-.935);
  addHotpotTable(g);
- addHotpotTable(g,{main:false,at:[-.25,-1.02]});
  addHotpotTable(g,{main:false,at:[.15,-1.02]});
  return g;
 }

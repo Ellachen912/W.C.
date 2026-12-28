@@ -1,6 +1,6 @@
 /* 12-28 美食區：依照已確認分鏡，使用正式雙人引擎、真實商店及固定長度骨架。 */
 import * as THREE from 'three';
-import {HOTPOT_TABLE,HOTPOT_ROOM} from './hotpot-table.js?v=bh1228r3';
+import {HOTPOT_TABLE,HOTPOT_ROOM} from './hotpot-table.js?v=bh1228r4wip';
 import {SHOPKIT} from './vip_shop.js?v=fd5';
 import {visitDoorFor,approachVisitDoor} from './visit-doors.js?v=fd5';
 import {V,group,tea,rabbit,meat,vegetable,plate,bowl,tool,pot} from './vip_food_extra_props.js?v=bh1228';
@@ -13,7 +13,7 @@ const mouth=(k,H)=>H.S.worldToLocal(PP()[k].head.localToWorld(V(0,k==='m'?-.094:
 const vec=(k,x,y,z,t)=>HH().front(k,x,y,z,t);
 const camera=()=>{const c=globalThis.__actClose??={k:0,at:V()};c.cine=1;c.front=1;c.k=0;};
 const closeCamera=()=>{const c=globalThis.__actClose;if(c)c.k=c.cine=c.front=0;};
-const addHand=(list,a,b,target)=>list.push([a,b,target]);
+const addHand=(list,a,b,target,arc=0)=>list.push([a,b,target,arc]);
 const trackAt=(H,k)=>PP()[k]?.on&&PP()[k].rigs;
 function orientation(H,A){return A.body.getWorldQuaternion(new THREE.Quaternion()).premultiply(H.S.getWorldQuaternion(new THREE.Quaternion()).invert());}
 function boba(info){
@@ -85,7 +85,7 @@ function hotpot(info){
     };
     return {rows,height,turn,walk,get t(){return t;},get a(){return a;},set time(v){t=v;},pause(sec){t+=sec;}};
   }
-  const mid=(R.floor+R.base)/2,dining={m:[TX-TABLE.x,TZ+.045],a:[TX+TABLE.x,TZ+.045]};
+  const mid=(R.floor+R.base)/2,dining={m:[TX-TABLE.x,TZ+TABLE.z],a:[TX+TABLE.x,TZ+TABLE.z]};
   for(const k of keys){
     const w=walker(k,initial[k],k==='m'?1.10:5.80,k==='m'?.65:-.65);
     w.walk([.80,.23],.38,.11,.11,true);
@@ -97,18 +97,18 @@ function hotpot(info){
     w.walk([S.left,-.315],.225,R.floor);
     // 沿前走道進桌位，角色不會穿過其他兩桌。
     w.walk([dining[k][0],-.315],.235,R.floor);
-    w.walk([dining[k][0],dining[k][1]+.145],.225,R.floor);
+    w.walk([dining[k][0],dining[k][1]+.190],.225,R.floor);
     w.turn(YAW[k]);
-    const seat=w.t;w.rows.push([seat+.36,seat+.90,...pos[k],YAW[k],1]);
+    const seat=w.t;w.rows.push([seat+.36,seat+.92,...pos[k],YAW[k],1]);
     route[k]={seat,rows:w.rows,height:w.height};
   }
   const delay=Math.max(route.m.seat,route.a.seat)-13.5+1.75;
-  const down0=delay+65.4;
+  const down0=delay+66.60;
   // Avery 的椅子較靠樓梯：先離桌，市長保持後方距離，兩人依序走下樓。
   for(const k of keys){
     const d=k==='a'?0:4.0,W=route[k],p=dining[k],riseT=delay+64+(k==='m'?.25:0);
-    W.stand=riseT; W.rows.push([riseT+.26,riseT+.79,...local(p[0],p[1]+.145),YAW[k],1]);
-    const w=walker(k,[p[0],p[1]+.145],down0+d,YAW[k]);
+    W.stand=riseT; W.rows.push([riseT+.53,riseT+1.13,...local(p[0],p[1]+.190),YAW[k],1]);
+    const w=walker(k,[p[0],p[1]+.190],down0+d,YAW[k]);
     w.walk([p[0],-.315],.225,R.floor);w.walk([S.left,-.315],.235,R.floor);w.walk([S.left,S.front],.18,R.floor);
     w.walk([S.left,S.back],.18,R.floor,mid);
     w.walk([S.left,S.landing],.18,mid);w.walk([S.right,S.landing],.18,mid);w.walk([S.right,S.back],.18,mid);
@@ -118,48 +118,62 @@ function hotpot(info){
     W.done=w.t;W.rows.push(...w.rows.slice(1));W.height.push(...w.height);move[k]=W.rows;
   }
   const joy=Math.max(route.m.done,route.a.done)+.3, duration=joy+3.05;
-  const chairK=(k,t)=>E(route[k].seat+.08,route[k].seat+.38,t)*(1-E(route[k].stand+.68,route[k].stand+1.06,t));
+  const chairK=(k,t)=>E(route[k].seat+.92,route[k].seat+1.39,t)*(1-E(route[k].stand+.30,route[k].stand+.60,t));
   const levelAt=(k,t)=>{let y=.11; for(const r of route[k].height){if(t<r.a)break;if(t>=r.b){y=r.y1;continue;}const u=Math.min(1,Math.max(0,(t-r.a)/(r.b-r.a))),ramp=.12,v=1/(1-ramp),q=u<ramp?v*u*u/(2*ramp):u>1-ramp?1-v*(1-u)*(1-u)/(2*ramp):v*(u-ramp/2);return r.y0+(r.y1-r.y0)*q;}return y;};
   const tablePoint=(H,x,z,y=0)=>V(x,(H.props?.ty||.38)+y,z);
   const roles={
-    m:[{a:15.2,b:18.7,type:'chop',from:'meatRaw',to:'meatPot',eat:false},{a:27,b:33.8,type:'chop',from:'meatPot',to:'mouth',eat:true},{a:40,b:45.1,type:'ladle',from:'rabbitPot',to:'share',eat:false}],
-    a:[{a:15.6,b:18.8,type:'chop',from:'vegRaw',to:'vegPot',eat:false},{a:19,b:22,type:'chop',from:'rabbitRaw',to:'rabbitPot',eat:false},{a:34,b:36.8,type:'chop',from:'rabbitPot',to:'rabbitPot',slip:true},{a:37,b:39.65,type:'chop',from:'rabbitPot',to:'rabbitPot',slip:true},{a:45.15,b:46.7,type:'spoon',from:'share',to:'bowl',eat:false},{a:47,b:51.7,type:'spoon',from:'bowl',to:'mouth',eat:true}]
+    m:[{a:15.2,b:18.7,type:'chop',from:'meatRaw',to:'meatPot',eat:false},{a:27,b:33.8,type:'chop',from:'meatPot',to:'mouth',eat:true},{a:40,b:45.1,type:'ladle',from:'rabbitHelp',to:'share',eat:false}],
+    a:[{a:15.6,b:18.8,type:'chop',from:'vegRaw',to:'vegPot',eat:false},{a:19,b:22,type:'chop',from:'rabbitRaw',to:'rabbitPot',eat:false},{a:34,b:36.8,type:'chop',from:'rabbitPot',to:'rabbitMid',slip:true},{a:37,b:39.65,type:'chop',from:'rabbitMid',to:'rabbitHelp',slip:true},{a:45.15,b:46.7,type:'spoon',from:'share',to:'bowl',eat:false},{a:47,b:51.7,type:'spoon',from:'bowl',to:'mouth',eat:true}]
   };
   const point=(k,id,H)=>{
-    const o=OUT[k];switch(id){case 'meatRaw':return tablePoint(H,-.15,-.07,.025);case 'vegRaw':return tablePoint(H,.151,-.109,.025);case 'rabbitRaw':return tablePoint(H,.154,-.005,.018);case 'meatPot':return tablePoint(H,-.072,.010,.052);case 'vegPot':return tablePoint(H,.072,-.025,.052);case 'rabbitPot':return tablePoint(H,.035,.037,.052);case 'share':return tablePoint(H,.025,.146,.019);case 'bowl':return tablePoint(H,o*.165,.105,.023);case 'mouth':return mouth(k,H).add(V(0,-.006,.025).applyAxisAngle(Y,H.pos(k).yaw));default:return tablePoint(H,0,0);}
+    const o=OUT[k];switch(id){case 'meatRaw':return tablePoint(H,-.165,-.022,.025);case 'vegRaw':return tablePoint(H,.164,-.062,.025);case 'rabbitRaw':return tablePoint(H,.171,.014,.018);case 'meatPot':return tablePoint(H,-.079,.035,.052);case 'vegPot':return tablePoint(H,.078,.037,.052);case 'rabbitPot':return tablePoint(H,.077,.052,.052);case 'rabbitMid':return tablePoint(H,.095,.055,.052);case 'rabbitHelp':return tablePoint(H,-.052,.065,.052);case 'share':return tablePoint(H,-.005,.168,.019);case 'bowl':return tablePoint(H,o*.182,.127,.023);case 'mouth':{const A=PP()[k];return H.S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.153:-.19,k==='m'?.34:.38)));}default:return tablePoint(H,0,0);}
   };
   const active=(k,t)=>roles[k].find(r=>t>=r.a&&t<=r.b);
   const portion=(r,t)=>{const D=r.b-r.a;if(r.slip)return IN(r.a+.58,r.a+1.1,r.a+1.33,r.b-.12,t);return E(r.a+D*.30,r.a+D*.76,t);};
   const tipTarget=(k,r,t,H)=>{
     const start=point(k,r.from,H),end=point(k,r.to,H),w=portion(r,t),v=start.clone().lerp(end,w);
-    if(r.slip)v.y+=.075*w;else v.y+=.037*sin(PI*w);
+    if(r.slip){v.copy(start);v.y+=.060*w;}else v.y+=.050*sin(PI*w);
     if(r.eat){const d=IN(r.a+1.8,r.a+2.5,r.b-.8,r.b-.25,t);v.add(V(0,0,.018*d).applyAxisAngle(Y,H.pos(k).yaw));}
     return v;
   };
-  const readyHand=(k,i=inHand(k))=>{const H=HH(),q=H.pos(k),o=OUT[k];return V(o*.269,H.props.ty+.043,q.z+(i===inHand(k)?-.048:.080));};
-  const restHand=(k,i)=>{const H=HH(),A=PP()[k],q=H.pos(k),p=H.S.worldToLocal(A.out.obj.getWorldPosition(V()));return V(q.x+OUT[k]*.035,p.y+.125,q.z+(i===inHand(k)?-.058:.072));};
+  const handLocal=(k,i,x,y,z)=>{const H=HH(),A=PP()[k];return H.S.worldToLocal(A.body.localToWorld(V((i===0?1:-1)*x,y,z)));};
+  const readyHand=(k,i=inHand(k))=>handLocal(k,i,.145,.397,.135);
+  const restHand=(k,i)=>handLocal(k,i,.155,.263,.012);
   const gripTarget=(k,r,t)=>{
     const H=HH(),p=tipTarget(k,r,t,H),len=H.props?.[k]?.[r.type]?.L??.09,A=PP()[k],q=H.pos(k);
-    // 由真實肩點反算握點，伸向鍋／盤時手必須在餐具尖端上方，不能從桌面下往上穿。
+    // Fixed-length grip: choose a direction in the reachable cone from desired tip toward the actor.
     const shoulder=H.S.worldToLocal(A.rigs[inHand(k)].arm.getWorldPosition(V()));
-    const v=shoulder.sub(p);
-    if(r.to!=='mouth'||portion(r,t)<.80)v.y=Math.max(v.y,.030);else v.y=Math.max(v.y,-.038);
-    if(v.lengthSq()<1e-8)v.set(OUT[k],.5,0);v.normalize();
-    return p.addScaledVector(v,len);
+    const axis=shoulder.clone().sub(p).normalize(),forward=V(0,0,1).applyAxisAngle(Y,q.yaw), lateral=V(1,0,0).applyAxisAngle(Y,q.yaw);
+    const hc=H.S.worldToLocal(A.head.localToWorld(V())),bc=bowlHome(k,H),rad=.23*A.s;
+    const lo=.097*A.s,hi=(-A.rigs[inHand(k)].handY-.0052)*A.s;
+    // Find a fixed-length handle direction with palm outside bowl/face and shoulder reach.
+    // A soft score makes the grip direction vary continuously instead of switching discontinuously.
+    const ideal=axis.clone(); ideal.y=Math.max(ideal.y,.32);ideal.normalize();
+    const eat=r.to==='mouth'?E(.60,.93,portion(r,t)):0;
+    if(eat>0)ideal.lerp(V(0,-.9,0).addScaledVector(forward,.43).addScaledVector(lateral,k==='m'?.24:-.24).normalize(),eat).normalize();
+    const u0=ideal.clone(),u1=V(0,1,0).cross(ideal);if(u1.lengthSq()<.00001)u1.copy(lateral);u1.normalize();const u2=ideal.clone().cross(u1).normalize();
+    const candidates=[u0];for(let j=1;j<=5;j++){const theta=j*.27;for(let i=0;i<12;i++){const a=i*PI/6;candidates.push(ideal.clone().multiplyScalar(cos(theta)).addScaledVector(u1,sin(theta)*cos(a)).addScaledVector(u2,sin(theta)*sin(a)));}}
+    let best=Infinity,chosen=u0;const rated=[];
+    for(const u of candidates){const g=p.clone().addScaledVector(u,len),reach=g.distanceTo(shoulder),head=Math.max(0,rad+.022-g.distanceTo(hc)),nearBowl=Math.max(0,.064-Math.hypot(g.x-bc.x,g.z-bc.z))*E(bc.y+.082,bc.y+.025,g.y),tab=Math.max(0,H.props.ty+.025-g.y);
+      const penalty=2500*(Math.max(0,reach-hi)**2+Math.max(0,lo-reach)**2)+6000*(head*head+nearBowl*nearBowl+tab*tab)+.055*(1-u.dot(ideal));
+      rated.push([u,penalty]);if(penalty<best){best=penalty;chosen=u;}
+    }
+    const smooth=V();for(const [u,c] of rated)smooth.addScaledVector(u,Math.exp(-(c-best)/.075));if(smooth.lengthSq()>.000001)chosen=smooth.normalize();
+    return p.clone().addScaledVector(chosen,len);
   };
-  const bowlHome=(k,H)=>tablePoint(H,OUT[k]*.165,.105,.003);
+  const bowlHome=(k,H)=>tablePoint(H,OUT[k]*.182,.127,.003);
   function bowlPose(k,t,H){
     const d=k==='a'?.25:0,w=IN(52.55+d,53.35+d,56.8+d,57.55+d,t), yaw=H.pos(k).yaw;
     const home=bowlHome(k,H), f=V(0,0,1).applyAxisAngle(Y,yaw);
     // 以嘴前方安全空間為基準，托碗時手握碗外壁，不跟著碗心走。
-    const A=PP()[k],dest=H.S.worldToLocal(A.body.localToWorld(V(0,.565,.165)));
-    const base=home.lerp(dest,w).add(V(0,.032*sin(PI*w),0));
-    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.17*w,yaw,0,'YXZ'));
+    const q0=H.pos(k),dest=V(q0.x,H.props.ty+.024,q0.z).addScaledVector(f,k==='m'?.139:.119);
+    const base=home.lerp(dest,w).add(V(0,.048*sin(PI*w),0));
+    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.12*E(.36,.95,w),yaw,0,'YXZ'));
     return {base,q,w};
   }
   const bowlGrip=(k,i,t)=>{
     const H=HH(),b=bowlPose(k,t,H);
-    return b.base.clone().add(V((i===0?1:-1)*.055,.019,-.004).applyQuaternion(b.q));
+    return b.base.clone().add(V((i===0?1:-1)*.051,.019,-.016).applyQuaternion(b.q));
   };
   for(const k of keys){
     const o=OUT[k],d=k==='a'?.25:0;
@@ -174,18 +188,18 @@ function hotpot(info){
       // 單手取用所有餐具：使用靠近鍋的同一隻手，不以遠側手硬跨半張桌。
       const list=inn,idx=roles[k].indexOf(r),prev=roles[k][idx-1],next=roles[k][idx+1],joinPrev=prev&&prev.type===r.type&&r.a-prev.b<.45,joinNext=next&&next.type===r.type&&next.a-r.b<.45;
       if(joinPrev)addHand(list,prev.b-.12,r.a+.20,t=>gripTarget(k,r,t));
-      else{addHand(list,r.a-.88,r.a-.39,()=>readyHand(k));addHand(list,r.a-.38,r.a+.18,t=>gripTarget(k,r,t));}
-      if(!joinNext){addHand(list,r.b+.01,r.b+.34,()=>readyHand(k));if(!(k==='a'&&r.b===51.7))addHand(list,r.b+.34,r.b+.70,()=>restHand(k,inHand(k)));}
+      else{addHand(list,r.a-.88,r.a-.39,()=>readyHand(k));addHand(list,r.a-.38,r.a+.18,t=>gripTarget(k,r,t),.075);}
+      if(!joinNext){addHand(list,r.b+.01,r.b+.34,()=>readyHand(k),.065);if(!(k==='a'&&r.b===51.7))addHand(list,r.b+.34,r.b+.70,()=>restHand(k,inHand(k)));}
     }
     // 原先野餐的雙手托杯概念：從碗的左右外壁接住，再一起隨碗抬起。
     addHand(out,51.65+d,52.12+d,()=>readyHand(k,outHand(k)));
-    addHand(out,52.12+d,52.55+d,t=>bowlGrip(k,outHand(k),t));
+    addHand(out,52.12+d,52.55+d,t=>bowlGrip(k,outHand(k),t),.075);
     if(k==='m')addHand(inn,51.65+d,52.08+d,()=>readyHand(k,inHand(k)));
-    addHand(inn,52.08+d,52.55+d,t=>bowlGrip(k,inHand(k),t));
-    addHand(out,57.55+d,57.92+d,()=>readyHand(k,outHand(k)));
-    addHand(inn,57.55+d,57.92+d,()=>readyHand(k));
+    addHand(inn,52.08+d,52.55+d,t=>bowlGrip(k,inHand(k),t),.075);
+    addHand(out,57.55+d,57.92+d,()=>readyHand(k,outHand(k)),.075);
+    addHand(inn,57.55+d,57.92+d,()=>readyHand(k),.075);
     addHand(out,57.92+d,58.30+d,()=>restHand(k,outHand(k)));addHand(inn,57.92+d,58.30+d,()=>restHand(k,inHand(k)));
-    for(const list of [out,inn]){addHand(list,60+d,60.45+d,[list===out?o*.12:-o*.10,.25,.19]);addHand(list,62.5+d,63+d,()=>restHand(k,list===out?outHand(k):inHand(k)));list.sort((a,b)=>a[0]-b[0]);}
+    for(const list of [out,inn]){addHand(list,60+d,60.45+d,()=>handLocal(k,list===out?outHand(k):inHand(k),.12,.308,.155));addHand(list,62.5+d,63+d,()=>restHand(k,list===out?outHand(k):inHand(k)));list.sort((a,b)=>a[0]-b[0]);}
     // 所有用餐分鏡一起平移至兩人皆已就座之後，不縮短任何一段。
     const shift=(list,n)=>list.map(row=>row.map((v,i)=>i<n&&typeof v==='number'?v+delay:v));
     face[k]=[[0,'smile'],[route[k].seat+.65,'smile'],...shift(face[k].filter(p=>p[0]>=15),1),[joy,'laugh'],[joy+2.65,'smile']];
@@ -197,24 +211,25 @@ function hotpot(info){
     const shiftHands=list=>shift(list,2).map(([a,b,f,v])=>[a,b,typeof f==='function'?(t=>f(t-delay)):f,v]);
     hands[k]=[];for(const [j,list] of [[outHand(k),out],[inHand(k),inn]]){hands[k][j]=[[route[k].seat-.20,route[k].seat+.13,()=>restHand(k,j)],...shiftHands(list),[route[k].stand+1.11,route[k].stand+1.44,null]];}
   }
-  return {seconds:duration,absY:true,cam:1.4,mateCam:1.28,camF:1.6,move,face,look,hands,fx,nod,lean,squat,sitK:chairK,sitSink:TABLE.sink,
+  return {seconds:duration,afterShare:true,absY:true,cam:1.4,mateCam:1.28,camF:1.6,move,face,look,hands,fx,nod,lean,squat,sitK:chairK,sitSink:TABLE.sink,
+    elbowPole:(k,t,i)=>chairK(k,t)>.9?V((i?-1:1)*1.10,.52,-.90):null,
     run:(k,t)=>route[k].height.some(r=>r.run&&t>=r.a&&t<r.b)?1:0,
     hop(k,t){
-      const P=HH()?.props;if(!P)return 0;const g=P.base+levelAt(k,t),r=route[k],h=P.lift[k],up=P.seatY[k]+.023;
+      const P=HH()?.props;if(!P)return 0;const g=P.base+levelAt(k,t),r=route[k],h=P.lift[k],up=P.seatY[k]+.042;
       if(t<r.seat)return g;
       if(t<r.seat+.36)return g+(up-g)*E(r.seat,r.seat+.36,t);
-      if(t<r.seat+.90)return up;
-      if(t<r.seat+1.18)return up+(h-up)*E(r.seat+.90,r.seat+1.18,t);
+      if(t<r.seat+.92)return up;
+      if(t<r.seat+1.40)return up+(h-up)*E(r.seat+.92,r.seat+1.40,t);
       if(t<r.stand)return h;
-      if(t<r.stand+.26)return h+(up-h)*E(r.stand,r.stand+.26,t);
-      if(t<r.stand+.79)return up;
-      if(t<r.stand+1.10)return up+(g-up)*E(r.stand+.79,r.stand+1.10,t);
+      if(t<r.stand+.53)return h+(up-h)*E(r.stand,r.stand+.53,t);
+      if(t<r.stand+1.13)return up;
+      if(t<r.stand+1.55)return up+(g-up)*E(r.stand+1.13,r.stand+1.55,t);
       return g;
     },
     pose(k,t,A,{body,legs,knees,ankles}){
       const w=chairK(k,t);if(w<.001)return;const q=new THREE.Quaternion(),kick=IN(59,59.6,62,62.8,t-delay)*sin(t*4+(k==='a'?1.3:0));
       // 野餐坐姿的核心：大腿向前、雙腿微開、小腿不再垂直插入坐墊。上身獨立前傾，臀部及大腿仍貼在椅面。
-      const reach=roles[k].reduce((a,r)=>Math.max(a,IN(r.a-.35,r.a+.22,r.b-.18,r.b+.34,t-delay)),0);body.rotation.x+=.22*w*reach;
+      const reach=roles[k].reduce((a,r)=>Math.max(a,IN(r.a-.35,r.a+.22,r.b-.18,r.b+.34,t-delay)),0);body.rotation.x+=.12*w*reach;
       const hip=V(0,.26,0),anchor=hip.clone().sub(hip.clone().applyQuaternion(body.quaternion));body.position.lerp(anchor,w);
       const inv=body.quaternion.clone().invert();
       for(let i=0;i<2;i++){
@@ -229,10 +244,10 @@ function hotpot(info){
       P.ty=actual+TABLE.top-y;P.base=actual-R.floor-y;
       if(P.idle)P.idle.visible=false;
       P.set=group(S);P.set.position.y=P.ty;P.pot=pot(P.set);
-      P.share=plate(P.set,.043);P.share.position.set(.025,.002,.146);P.rabbitPlate=plate(P.set,.048);P.rabbitPlate.position.set(.166,.002,-.005);
-      for(const k of keys){const o=OUT[k];P.seatY[k]=actual+TABLE.seat[k]-y;P.lift[k]=P.seatY[k]-TABLE.sink[k];P[k]={chop:tool(S,'chop'),ladle:tool(S,'ladle'),spoon:tool(S,'spoon'),bowl:bowl(P.set),raw:plate(P.set,.049)};P[k].raw.position.set(k==='m'?-.15:.151,.002,k==='m'?-.07:-.109);P[k].bowl.g.position.set(o*.165,.003,.105);for(const q of ['chop','ladle','spoon'])P[k][q].g.visible=false;}
-      P.meat=meat(S);P.meat2=meat(P.set);P.meat2.g.position.set(-.151,.013,-.097);P.meat2.g.rotation.y=.52;P.rabbit=rabbit(S);P.rabbit2=rabbit(P.set);P.rabbit2.position.set(.18,.014,-.028);P.rabbit2.rotation.y=-.5;
-      P.veg=vegetable(S);P.veg2=vegetable(P.set);P.veg2.position.set(.155,.013,-.134);return P;
+      P.share=plate(P.set,.043);P.share.position.set(-.005,.002,.168);P.rabbitPlate=plate(P.set,.048);P.rabbitPlate.position.set(.165,.002,.015);
+      for(const k of keys){const o=OUT[k];P.seatY[k]=actual+TABLE.seat[k]-y;P.lift[k]=P.seatY[k]-TABLE.sink[k];P[k]={chop:tool(S,'chop'),ladle:tool(S,'ladle'),spoon:tool(S,'spoon'),bowl:bowl(P.set),raw:plate(P.set,.049)};P[k].raw.position.set(k==='m'?-.165:.164,.002,k==='m'?-.022:-.062);P[k].bowl.g.position.set(o*.182,.003,.127);for(const q of ['chop','ladle','spoon'])P[k][q].g.visible=false;}
+      P.meat=meat(S);P.meat2=meat(P.set);P.meat2.g.position.set(-.165,.013,-.045);P.meat2.g.rotation.y=.52;P.rabbit=rabbit(S);P.rabbit2=rabbit(P.set);P.rabbit2.position.set(.185,.014,.011);P.rabbit2.rotation.y=-.5;
+      P.veg=vegetable(S);P.veg2=vegetable(P.set);P.veg2.position.set(.166,.013,-.078);return P;
     },
     actor(k,t,A,H){const P=H.props;if(!P)return;if(P.door&&levelAt(k,t)<R.base+.08)approachVisitDoor(P.door,A.out.obj.position);fade(A,1);},actorEnd(k,A){fade(A,1);},
     props(t,H,K,P){
@@ -243,7 +258,7 @@ function hotpot(info){
       c.at.copy(H.S.localToWorld(V(.63*(1-meal),P.ty+.055-.12*(1-meal),.02)));
       const v=H.S.localToWorld(V(0,0,1)).sub(H.S.localToWorld(V()));c.yaw=Math.atan2(v.x,v.z);c.el=.57-.10*meal;c.w=2.70-1.62*meal;c.h=1.45-.59*meal;
       t=actual-delay;P.set.visible=true;P.pot.heat(t,IN(21,22,61,64,t));
-      const tools={};for(const k of keys){if(!trackAt(H,k))continue;const r=active(k,t),p=P[k];for(const type of ['chop','ladle','spoon'])p[type].g.visible=!!r&&r.type===type;
+      const tools={};P.contact={};for(const k of keys){if(!trackAt(H,k))continue;const r=active(k,t),p=P[k];for(const type of ['chop','ladle','spoon'])p[type].g.visible=!!r&&r.type===type;
         if(r){
           const u=p[r.type],palm=H.palm(k,inHand(k)),tip=tipTarget(k,r,t,H),v=tip.clone().sub(palm);
           if(v.lengthSq()<1e-8)v.set(0,0,1);v.normalize();
@@ -255,9 +270,10 @@ function hotpot(info){
           const side=V(0,1,0).cross(v);if(side.lengthSq()<1e-8)side.set(1,0,0);side.normalize();
           const up=v.clone().cross(side).normalize();
           u.g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,up,v));u.g.updateMatrixWorld(true);
-          tools[k]={tip:H.S.worldToLocal(u.tip.getWorldPosition(V())),r};
+          tools[k]={tip:H.S.worldToLocal(u.tip.getWorldPosition(V())),r}; P.contact[k]={tip:tools[k].tip.clone(),target:tip.clone(),phase:portion(r,t),from:r.from,to:r.to};
         }
-        const d=k==='a'?.25:0,b=p.bowl.g, bp=bowlPose(k,t,H);b.position.copy(bp.base).sub(V(0,P.ty,0));b.quaternion.copy(bp.q);p.bowl.soup.visible=t<56.5+d;
+        const d=k==='a'?.25:0,b=p.bowl.g, bp=bowlPose(k,t,H);
+        b.position.copy(bp.base).sub(V(0,P.ty,0));b.quaternion.copy(bp.q);p.bowl.soup.visible=t<56.5+d;
       }
       function itemTravel(item,who,legs,done){
         item.visible=t<done;
