@@ -4,7 +4,7 @@
    甜甜圈：舉在眼前從洞裡看 → 兩人一起往左、往右大大歪身體，都錯過 → 看到了！往後跳 → 笑、一起咬一大口。
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
-import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1228r7steady';
+import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1228r8star';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { SHOPKIT } from './vip_shop.js?v=fd5';

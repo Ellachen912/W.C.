@@ -207,7 +207,7 @@ function hotpot(info){
     const o=OUT[k],d=k==='a'?.25:0;
     face[k]=[[0,'smile'],[15,'smile'],[23.2+d,'laugh'],[26.5,'smile'],...(k==='m'?[[biteAt(roles.m[1],1.54),'singOpen'],[roles.m[1].b,'smile'],[34,'focus'],[35.87,'normal'],[37.07,'focus'],[38.87,'normal'],[40.07,'smile'],[50.9,'proudSmile'],[52.3,'smile']]:[[34,'focus'],[35.87,'normal'],[37.07,'focus'],[38.87,'normal'],[40.07,'laugh'],[44.7,'smile'],[biteAt(roles.a[5],1.54),'singOpen'],[roles.a[5].b,'smile']]),[53.0+d,'singOpen'],[57.6+d,'smile'],[59.3+d,'laugh'],[62.7,'smile']].sort((a,b)=>a[0]-b[0]);
     look[k]=[[0,'mate'],[1,null],[15,()=>tablePoint(HH(),0,0,.06)],[23,'mate'],[27,()=>tablePoint(HH(),0,0,.07)],[34,()=>tablePoint(HH(),.070,.028,.080)],[40,()=>tablePoint(HH(),0,.07,.04)],[46.55,'mate'],[52,()=>tablePoint(HH(),o*.15,.095,.03)],[59,'mate']];
-    fx[k]=[...(k==='m'?[[roles.m[1].b+.03,'flower',null,3],[51,'star']]:[[roles.a[5].b+.03,'yummy']]),...DROP.map(t=>[t,'startle',[]])].sort((a,b)=>a[0]-b[0]);
+    fx[k]=[...(k==='m'?[[roles.m[1].b+.03,'flower',null,3],[51,'star']]:[[roles.a[5].b+.03,'star']]),...DROP.map(t=>[t,'startle',[]])].sort((a,b)=>a[0]-b[0]);
     nod[k]=[[biteAt(k==='m'?roles.m[1]:roles.a[5],1.70),biteAt(k==='m'?roles.m[1]:roles.a[5],1.83),biteAt(k==='m'?roles.m[1]:roles.a[5],1.99),biteAt(k==='m'?roles.m[1]:roles.a[5],2.17),.035],[55+d,55.3+d,55.5+d,55.85+d,.06]];
     lean[k]=[[15,15.4,22.0,22.5,.10],[34,34.5,45.4,45.9,.11],[47,47.3,51.2,51.8,.08],[59,59.5,62,63,-.12]];
     squat[k]=[[63.7+d,64+d,64.2+d,64.5+d,.15]];
