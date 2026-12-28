@@ -193,24 +193,26 @@ function hotpot(info){
   function bowlPose(k,t,H){
     const d=k==='a'?.25:0, w=IN(52.55+d,53.60+d,56.75+d,57.55+d,t);
     const home=bowlHome(k,H), yaw=k==='m'?1.45:-1.45;
-    // 固定世界比例：先向上提碗，再將近側碗口送到嘴前，喝完逆序放回。
-    const dest=tablePoint(H,k==='m'?-.157:.188,k==='m'?.140:.137,k==='m'?.110:.078);
+    // 近側碗唇是喝湯的支點：負的 pitch 讓靠嘴的一邊低、另一邊高。
+    const tilt=-.22*E(.76,1,w);
+    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt,yaw,0,'YXZ'));
+    const rim=tablePoint(H,k==='m'?-.174:.200,k==='m'?.136:.134,k==='m'?.142:.106);
+    const dest=rim.clone().sub(V(0,.035,-.042).applyQuaternion(q));
     const base=home.clone().lerp(dest,w);
-    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.70*E(.50,1,w),yaw,0,'YXZ'));
-    return {base,q,w};
+    return {base,q,w,tilt};
   }
   const bowlGrip=(k,i,t)=>{
     const H=HH(),b=bowlPose(k,t,H);
     const side=i===0?1:-1;
-    const palm=V(side*.039,.022,-.034).lerp(V(side*.039,-.006,-.039),E(.18,.78,b.w));
+    const palm=V(side*.039,.022,-.034).lerp(V(side*.029,.006,-.053),E(.18,.78,b.w));
     return b.base.clone().add(palm.applyQuaternion(b.q));
   };
   for(const k of keys){
     const o=OUT[k],d=k==='a'?.25:0;
     face[k]=[[0,'smile'],[15,'smile'],[23.2+d,'laugh'],[26.5,'smile'],...(k==='m'?[[biteAt(roles.m[1],1.54),'singOpen'],[roles.m[1].b,'smile'],[34,'focus'],[35.87,'normal'],[37.07,'focus'],[38.87,'normal'],[40.07,'smile'],[50.9,'proudSmile'],[52.3,'smile']]:[[34,'focus'],[35.87,'normal'],[37.07,'focus'],[38.87,'normal'],[40.07,'laugh'],[44.7,'smile'],[biteAt(roles.a[5],1.54),'singOpen'],[roles.a[5].b,'smile']]),[53.0+d,'singOpen'],[57.6+d,'smile'],[59.3+d,'laugh'],[62.7,'smile']].sort((a,b)=>a[0]-b[0]);
-    look[k]=[[0,'mate'],[1,null],[15,()=>tablePoint(HH(),0,0,.06)],[23,'mate'],[27,()=>tablePoint(HH(),0,0,.07)],[34,()=>tablePoint(HH(),.070,.028,.080)],[40,()=>tablePoint(HH(),0,.07,.04)],[46.55,'mate'],[52,()=>tablePoint(HH(),o*.15,.190,.07)],[59,'mate']];
+    look[k]=[[0,'mate'],[1,null],[15,()=>tablePoint(HH(),0,0,.06)],[23,'mate'],[27,()=>tablePoint(HH(),0,0,.07)],[34,()=>tablePoint(HH(),.070,.028,.080)],[40,()=>tablePoint(HH(),0,.07,.04)],[46.55,'mate'],[52,()=>tablePoint(HH(),o*.15,.190,.020)],[59,'mate']];
     fx[k]=[...(k==='m'?[[roles.m[1].b+.03,'flower',null,3],[51,'star']]:[[roles.a[5].b+.03,'star']]),...DROP.map(t=>[t,'startle',[]])].sort((a,b)=>a[0]-b[0]);
-    nod[k]=[[biteAt(k==='m'?roles.m[1]:roles.a[5],1.70),biteAt(k==='m'?roles.m[1]:roles.a[5],1.83),biteAt(k==='m'?roles.m[1]:roles.a[5],1.99),biteAt(k==='m'?roles.m[1]:roles.a[5],2.17),.035],[55+d,55.3+d,55.5+d,55.85+d,.06]];
+    nod[k]=[[biteAt(k==='m'?roles.m[1]:roles.a[5],1.70),biteAt(k==='m'?roles.m[1]:roles.a[5],1.83),biteAt(k==='m'?roles.m[1]:roles.a[5],1.99),biteAt(k==='m'?roles.m[1]:roles.a[5],2.17),.035],[53.05+d,53.55+d,56.75+d,57.60+d,.20],[55+d,55.3+d,55.5+d,55.85+d,.025]];
     lean[k]=[[15,15.4,22.0,22.5,.10],[34,34.5,45.4,45.9,.11],[47,47.3,51.2,51.8,.08],[59,59.5,62,63,-.12]];
     squat[k]=[[63.7+d,64+d,64.2+d,64.5+d,.15]];
     const out=[],inn=[];
@@ -329,8 +331,14 @@ function hotpot(info){
         b.position.copy(bp.base).sub(V(0,P.ty,0));b.quaternion.copy(bp.q);// 湯量只有碗口到嘴前才逐漸減少；不在桌面上直接消失。
         const remaining=1-E(53.75+d,56.45+d,t);
         p.bowl.soup.visible=remaining>.01;
-        p.bowl.soup.position.y=.006+.020*remaining;
-        p.bowl.soup.scale.setScalar(.63+.37*remaining);
+        const theta=bp.tilt??0, slope=Math.abs(sin(theta));
+        // 水平湯面：只在碗內，依碗底/內壁與傾角限制半徑及高度。
+        const fill=.006+.020*remaining-.0015*(slope/.218)*remaining;
+        const radius=min(.034,(.020+.933*max(0,fill-.005))/(1+.933*slope),
+                         max(.002,(fill-.005)/max(.001,slope)),max(.002,(.034-fill)/max(.001,slope)));
+        p.bowl.soup.quaternion.setFromAxisAngle(V(1,0,0),-theta);
+        p.bowl.soup.position.set(0,fill,0);
+        p.bowl.soup.scale.set(radius/.034,.65,radius/.034);
       }
       function itemTravel(item,who,legs,done){
         item.visible=t<done;
