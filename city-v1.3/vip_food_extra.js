@@ -1,6 +1,7 @@
 /* 12-28 美食區：依照已確認分鏡，使用正式雙人引擎、真實商店及固定長度骨架。 */
 import * as THREE from 'three';
-import {HOTPOT_TABLE,HOTPOT_ROOM} from './hotpot-table.js?v=bh1228r4wip';
+import {HOTPOT_TABLE,HOTPOT_ROOM} from './hotpot-table.js?v=bh1228r5tea';
+import {hopSeat,HOP0,HOP1} from './vip_seat.js?v=xm1223';
 import {SHOPKIT} from './vip_shop.js?v=fd5';
 import {visitDoorFor,approachVisitDoor} from './visit-doors.js?v=fd5';
 import {V,group,tea,rabbit,meat,vegetable,plate,bowl,tool,pot} from './vip_food_extra_props.js?v=bh1228';
@@ -85,6 +86,7 @@ function hotpot(info){
     };
     return {rows,height,turn,walk,get t(){return t;},get a(){return a;},set time(v){t=v;},pause(sec){t+=sec;}};
   }
+  const M0=HOP0+(HOP1-HOP0)*.30,M1=HOP0+(HOP1-HOP0)*.72;
   const mid=(R.floor+R.base)/2,dining={m:[TX-TABLE.x,TZ+TABLE.z],a:[TX+TABLE.x,TZ+TABLE.z]};
   for(const k of keys){
     const w=walker(k,initial[k],k==='m'?1.10:5.80,k==='m'?.65:-.65);
@@ -99,7 +101,7 @@ function hotpot(info){
     w.walk([dining[k][0],-.315],.235,R.floor);
     w.walk([dining[k][0],dining[k][1]+.190],.225,R.floor);
     w.turn(YAW[k]);
-    const seat=w.t;w.rows.push([seat+.36,seat+.92,...pos[k],YAW[k],1]);
+    const seat=w.t;w.rows.push([seat+M0*1.8,seat+M1*1.8,...pos[k],YAW[k],1]);
     route[k]={seat,rows:w.rows,height:w.height};
   }
   const delay=Math.max(route.m.seat,route.a.seat)-13.5+1.75;
@@ -107,7 +109,7 @@ function hotpot(info){
   // Avery 的椅子較靠樓梯：先離桌，市長保持後方距離，兩人依序走下樓。
   for(const k of keys){
     const d=k==='a'?0:4.0,W=route[k],p=dining[k],riseT=delay+64+(k==='m'?.25:0);
-    W.stand=riseT; W.rows.push([riseT+.53,riseT+1.13,...local(p[0],p[1]+.190),YAW[k],1]);
+    W.stand=riseT; W.rows.push([riseT+(1-M1)*1.5,riseT+(1-M0)*1.5,...local(p[0],p[1]+.190),YAW[k],1]);
     const w=walker(k,[p[0],p[1]+.190],down0+d,YAW[k]);
     w.walk([p[0],-.315],.225,R.floor);w.walk([S.left,-.315],.235,R.floor);w.walk([S.left,S.front],.18,R.floor);
     w.walk([S.left,S.back],.18,R.floor,mid);
@@ -118,7 +120,9 @@ function hotpot(info){
     W.done=w.t;W.rows.push(...w.rows.slice(1));W.height.push(...w.height);move[k]=W.rows;
   }
   const joy=Math.max(route.m.done,route.a.done)+.3, duration=joy+3.05;
-  const chairK=(k,t)=>E(route[k].seat+.92,route[k].seat+1.39,t)*(1-E(route[k].stand+.30,route[k].stand+.60,t));
+  const seatMount=(k,t)=>{const r=route[k];return t<r.seat||t>=r.stand+1.5?null:t<r.stand?min(1,(t-r.seat)/1.8):max(0,1-(t-r.stand)/1.5);};
+  const chairK=(k,t)=>E(.42,.78,seatMount(k,t)??0);
+  const settled=(k,t)=>E(route[k].seat+1.65,route[k].seat+1.96,t)*(1-E(route[k].stand-.3,route[k].stand,t));
   const levelAt=(k,t)=>{let y=.11; for(const r of route[k].height){if(t<r.a)break;if(t>=r.b){y=r.y1;continue;}const u=Math.min(1,Math.max(0,(t-r.a)/(r.b-r.a))),ramp=.12,v=1/(1-ramp),q=u<ramp?v*u*u/(2*ramp):u>1-ramp?1-v*(1-u)*(1-u)/(2*ramp):v*(u-ramp/2);return r.y0+(r.y1-r.y0)*q;}return y;};
   const tablePoint=(H,x,z,y=0)=>V(x,(H.props?.ty||.38)+y,z);
   const roles={
@@ -126,13 +130,13 @@ function hotpot(info){
     a:[{a:15.6,b:18.8,type:'chop',from:'vegRaw',to:'vegPot',eat:false},{a:19,b:22,type:'chop',from:'rabbitRaw',to:'rabbitPot',eat:false},{a:34,b:36.8,type:'chop',from:'rabbitPot',to:'rabbitMid',slip:true},{a:37,b:39.65,type:'chop',from:'rabbitMid',to:'rabbitHelp',slip:true},{a:45.15,b:46.7,type:'spoon',from:'share',to:'bowl',eat:false},{a:47,b:51.7,type:'spoon',from:'bowl',to:'mouth',eat:true}]
   };
   const point=(k,id,H)=>{
-    const o=OUT[k];switch(id){case 'meatRaw':return tablePoint(H,-.165,-.022,.025);case 'vegRaw':return tablePoint(H,.164,-.062,.025);case 'rabbitRaw':return tablePoint(H,.171,.014,.018);case 'meatPot':return tablePoint(H,-.079,.035,.052);case 'vegPot':return tablePoint(H,.078,.037,.052);case 'rabbitPot':return tablePoint(H,.077,.052,.052);case 'rabbitMid':return tablePoint(H,.095,.055,.052);case 'rabbitHelp':return tablePoint(H,-.052,.065,.052);case 'share':return tablePoint(H,-.005,.168,.019);case 'bowl':return tablePoint(H,o*.182,.127,.023);case 'mouth':{const A=PP()[k];return H.S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.153:-.19,k==='m'?.34:.38)));}default:return tablePoint(H,0,0);}
+    const o=OUT[k];switch(id){case 'meatRaw':return tablePoint(H,-.165,-.022,.025);case 'vegRaw':return tablePoint(H,.164,-.062,.025);case 'rabbitRaw':return tablePoint(H,.171,.014,.018);case 'meatPot':return tablePoint(H,-.040,.034,.052);case 'vegPot':return tablePoint(H,.052,-.025,.052);case 'rabbitPot':return tablePoint(H,.045,.038,.052);case 'rabbitMid':return tablePoint(H,.028,.047,.052);case 'rabbitHelp':return tablePoint(H,-.030,.050,.052);case 'share':return tablePoint(H,-.005,.168,.019);case 'bowl':return tablePoint(H,o*.182,.127,.023);case 'mouth':{const A=PP()[k];return H.S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.153:-.19,k==='m'?.34:.38)));}default:return tablePoint(H,0,0);}
   };
   const active=(k,t)=>roles[k].find(r=>t>=r.a&&t<=r.b);
   const portion=(r,t)=>{const D=r.b-r.a;if(r.slip)return IN(r.a+.58,r.a+1.1,r.a+1.33,r.b-.12,t);return E(r.a+D*.30,r.a+D*.76,t);};
   const tipTarget=(k,r,t,H)=>{
     const start=point(k,r.from,H),end=point(k,r.to,H),w=portion(r,t),v=start.clone().lerp(end,w);
-    if(r.slip){v.copy(start);v.y+=.060*w;}else v.y+=.050*sin(PI*w);
+    if(r.slip){v.copy(start);v.y+=.060*w;}else {const crosses=r.from.includes("Pot")||r.to.includes("Pot")||r.from==="rabbitHelp"; if(crosses){const m=E(.20,.80,w);v.copy(start).lerp(end,m);v.y+=.090*E(0,.18,w)*(1-E(.82,1,w));}else v.y+=.050*sin(PI*w);}
     if(r.eat){const d=IN(r.a+1.8,r.a+2.5,r.b-.8,r.b-.25,t);v.add(V(0,0,.018*d).applyAxisAngle(Y,H.pos(k).yaw));}
     return v;
   };
@@ -207,30 +211,24 @@ function hotpot(info){
     fx[k]=[...shift(fx[k].filter(p=>p.length>=2),1),[joy,'joystar',[0,1]]];
     nod[k]=[[.15,.40,.55,.85,.13],...shift(nod[k],4)];
     lean[k]=shift(lean[k],4);
-    squat[k]=[[route[k].seat-.45,route[k].seat-.10,route[k].seat+.10,route[k].seat+.40,.20],...shift(squat[k],4)];
+    squat[k]=shift(squat[k],4);
     const shiftHands=list=>shift(list,2).map(([a,b,f,v])=>[a,b,typeof f==='function'?(t=>f(t-delay)):f,v]);
-    hands[k]=[];for(const [j,list] of [[outHand(k),out],[inHand(k),inn]]){hands[k][j]=[[route[k].seat-.20,route[k].seat+.13,()=>restHand(k,j)],...shiftHands(list),[route[k].stand+1.11,route[k].stand+1.44,null]];}
+    hands[k]=[];for(const [j,list] of [[outHand(k),out],[inHand(k),inn]]){hands[k][j]=[[route[k].seat+1.8,route[k].seat+2.12,()=>restHand(k,j)],...shiftHands(list),[route[k].stand-.30,route[k].stand,null]];}
   }
-  return {seconds:duration,afterShare:true,absY:true,cam:1.4,mateCam:1.28,camF:1.6,move,face,look,hands,fx,nod,lean,squat,sitK:chairK,sitSink:TABLE.sink,
+  return {seconds:duration,afterShare:true,absY:true,cam:1.4,mateCam:1.28,camF:1.6,move,face,look,hands,fx,nod,lean,squat,sitK:chairK,sitSink:TABLE.sink,seatMount,
     elbowPole:(k,t,i)=>chairK(k,t)>.9?V((i?-1:1)*1.10,.52,-.90):null,
     run:(k,t)=>route[k].height.some(r=>r.run&&t>=r.a&&t<r.b)?1:0,
     hop(k,t){
-      const P=HH()?.props;if(!P)return 0;const g=P.base+levelAt(k,t),r=route[k],h=P.lift[k],up=P.seatY[k]+.042;
-      if(t<r.seat)return g;
-      if(t<r.seat+.36)return g+(up-g)*E(r.seat,r.seat+.36,t);
-      if(t<r.seat+.92)return up;
-      if(t<r.seat+1.40)return up+(h-up)*E(r.seat+.92,r.seat+1.40,t);
-      if(t<r.stand)return h;
-      if(t<r.stand+.53)return h+(up-h)*E(r.stand,r.stand+.53,t);
-      if(t<r.stand+1.13)return up;
-      if(t<r.stand+1.55)return up+(g-up)*E(r.stand+1.13,r.stand+1.55,t);
-      return g;
+      const P=HH()?.props;if(!P)return 0;const g=P.base+levelAt(k,t),m=seatMount(k,t);
+      if(m==null)return g;
+      const [x,z]=pos[k];
+      return hopSeat({x,z:z+.190*R.fitZ},{x,z},g,P.lift[k],P.seatY[k],m).y;
     },
     pose(k,t,A,{body,legs,knees,ankles}){
-      const w=chairK(k,t);if(w<.001)return;const q=new THREE.Quaternion(),kick=IN(59,59.6,62,62.8,t-delay)*sin(t*4+(k==='a'?1.3:0));
+      const w=settled(k,t);if(w<.001)return;const q=new THREE.Quaternion(),kick=IN(59,59.6,62,62.8,t-delay)*sin(t*4+(k==='a'?1.3:0));
       // 野餐坐姿的核心：大腿向前、雙腿微開、小腿不再垂直插入坐墊。上身獨立前傾，臀部及大腿仍貼在椅面。
-      const reach=roles[k].reduce((a,r)=>Math.max(a,IN(r.a-.35,r.a+.22,r.b-.18,r.b+.34,t-delay)),0);body.rotation.x+=.12*w*reach;
-      const hip=V(0,.26,0),anchor=hip.clone().sub(hip.clone().applyQuaternion(body.quaternion));body.position.lerp(anchor,w);
+      const reach=roles[k].reduce((a,r)=>Math.max(a,IN(r.a-.35,r.a+.22,r.b-.18,r.b+.34,t-delay)),0);const hip=V(0,.26,0),anchor=hip.clone().applyQuaternion(body.quaternion).add(body.position);body.rotation.x+=.12*w*reach;
+      body.position.copy(anchor.sub(hip.clone().applyQuaternion(body.quaternion)));
       const inv=body.quaternion.clone().invert();
       for(let i=0;i<2;i++){
         const d=i?-1:1;
@@ -263,8 +261,13 @@ function hotpot(info){
           const u=p[r.type],palm=H.palm(k,inHand(k)),tip=tipTarget(k,r,t,H),v=tip.clone().sub(palm);
           if(v.lengthSq()<1e-8)v.set(0,0,1);v.normalize();
           // 固定長度不變。餐具尖與勺腹必須在桌面之上，絕不從桌面下方往上穿。
-          const minEnd=P.ty+.017;
-          if(palm.y+v.y*u.L<minEnd){v.y=Math.max(v.y,(minEnd-palm.y)/u.L);v.normalize();}
+          let minEnd=P.ty+.017;
+          // During a pot transfer, preserve contact with the *actual* fixed-length tip
+          // while keeping the bottom of the held portion above the metal rim.
+          const D=r.b-r.a,ph=(t-r.a)/D, crossing=(!r.slip&&ph>.20&&ph<.85&&(r.from.includes('Pot')||r.to.includes('Pot')||r.from==='rabbitHelp'));
+          const rr=Math.hypot(palm.x+v.x*u.L,palm.z+v.z*u.L),margin=k==='m'&&r.type==='chop'?.044:.030;
+          if(crossing&&rr>.097-margin&&rr<.106+margin)minEnd=P.ty+.076;
+          if(palm.y+v.y*u.L<minEnd){const vy=min(.999,max(v.y,(minEnd-palm.y)/u.L)),h=hypot(v.x,v.z)||1,f=Math.sqrt(1-vy*vy)/h;v.set(v.x*f,vy,v.z*f);}
           u.g.position.copy(palm);
           // 使用固定的上向量讓勺口保持朝上，不會沿手臂翻到桌下。
           const side=V(0,1,0).cross(v);if(side.lengthSq()<1e-8)side.set(1,0,0);side.normalize();
@@ -285,10 +288,12 @@ function hotpot(info){
           const u=tools[k]?.r===r?tools[k].tip:tipTarget(k,r,t,H);
           if(r.slip){
             const lift=E(r.a+.45,r.a+.95,t),drop=E(r.a+1.34,r.a+1.87,t);
-            pos=a.clone().lerp(u,lift).lerp(b,drop*drop); 
+            pos=a.clone().lerp(u,lift).lerp(b,drop*drop);
+            if(drop>0&&drop<1)pos.y+=.055*sin(PI*drop); 
           }else{
             const lift=E(r.a+D*.20,r.a+D*.33,t),release=E(r.a+D*.77,r.b,t);
             pos=a.clone().lerp(u,lift).lerp(b,release);
+            if((r.to.includes("Pot")||r.from.includes("Pot")||r.from==="rabbitHelp")&&release>0&&release<1)pos.y+=.075*sin(PI*release);
           }break;
         }
         item.position.copy(pos);
