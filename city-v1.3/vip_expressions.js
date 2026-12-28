@@ -49,11 +49,20 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
   for(const s of [-1,1]){ const L=Array.from({length:13},(_,i)=>{ const u=i/12; return mouthPoint(0,mouthPitch,s*.021*(1-2*u)+s*.0205,-.030-.0125*Math.sin(Math.PI*u),.006); }); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L),16,.0042,8,false),mInk));
     const pts=Array.from({length:28},(_,i)=>{ const a=i*Math.PI/14; return [.036*Math.cos(a),.023*Math.sin(a)]; }), c=faceFill(s*.56,-.21,pts,'#f58f96',.0022); c.material.transparent=true; c.material.opacity=.62; c.material.depthWrite=false; g.add(c); }
   mouths['好冰']=g; }
+// 專注表情：沿用市長投球「選球」時的抿嘴，而非投球用力的瞇眼。
+const lipBox=new THREE.Box3(), vertex=new THREE.Vector3();
+face.updateWorldMatrix(true,true);
+const invFace=face.matrixWorld.clone().invert();
+originalMouth.traverse(mesh=>{if(!mesh.isMesh)return;const mat=invFace.clone().multiply(mesh.matrixWorld),pos=mesh.geometry.attributes.position;for(let i=0;i<pos.count;i++)lipBox.expandByPoint(vertex.fromBufferAttribute(pos,i).applyMatrix4(mat));});
+const lipPitch=Math.asin(THREE.MathUtils.clamp(lipBox.getCenter(vertex).y/(HR*1.005),-1,1));
+const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,lipPitch,HR*1.005));
+const focusMouth=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPoints),12,.0038,8,false),new THREE.MeshBasicMaterial({color:0x56362c}));
+focusMouth.name='專注表情 mouth';focusMouth.visible=false;face.add(focusMouth);mouths['專注表情']=focusMouth;
 return {mouths,smileEyes,calmEyes,squeezeEyes};
 }
 export const SQUEEZE=new Set(['用力閉眼','好冰']);
 
-const faces={singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼',cold:'好冰'};
+const faces={focus:'專注表情',singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼',cold:'好冰'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);
@@ -85,6 +94,22 @@ export function makeStartleFace({face,eyes,brows,lashes=[],mouths,hide,show,rest
     if(w>.25){ for(const m of new Set(Object.values(mouths)))m.visible=false; mouths.oh.visible=true; } };
 }
 
+/* 專注表情：眉毛沿用選球 .15 弧度。每幀從原位計算，不能累積旋轉。
+   Avery 的眉毛網格頂點以整張臉為原點，需在眉毛自己的中心及曲面切線旋轉。 */
+export function makeFocusBrows(brows,avery=false){
+ const rest=brows.map(b=>{
+   const p=b.position.clone(),q=b.quaternion.clone(),c=new THREE.Vector3();
+   if(avery){b.geometry.computeBoundingBox();b.geometry.boundingBox.getCenter(c);}
+   return {b,p,q,c,n:c.clone().normalize()};
+ });
+ const rot=new THREE.Quaternion();
+ return (weight=1,effort=0)=>rest.forEach(({b,p,q,c,n},i)=>{
+   const a=(i?1:-1)*(.15*weight+.21*effort);
+   b.position.copy(p);b.quaternion.copy(q);
+   if(!avery)b.rotateZ(a);
+   else {rot.setFromAxisAngle(n,a);b.quaternion.multiply(rot);b.position.add(c.clone().sub(c.clone().applyQuaternion(rot)).applyQuaternion(q));}
+ });
+}
 // 得意：裁去原眼睛上緣，保留原眼睛模型、材質、大小和下緣；眉毛只轉動原本物件。
 export function makeProudPose(face,eyes,brows,lashes=[]){
   const axis=new THREE.Vector3(1,0,0), q=new THREE.Quaternion(), temp=new THREE.Vector3();

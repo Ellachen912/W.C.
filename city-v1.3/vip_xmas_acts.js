@@ -79,6 +79,7 @@ function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) retur
   show.track=(list,t)=>seg(list,max(0,t),f=>typeof f==='function'?f(t):V(...f));
   show.props=def.build?def.build(S,show,K)||{}:{}; keepAll(S); return show; }
 function close(){ if(!show) return; show.def.end?.(show,K); show.S.removeFromParent(); show.S.traverse(o=>{ if(o.isMesh&&o.geometry!==ballGeo) o.geometry.dispose(); }); show=null; }
+export const finalXmasProps=()=>{ if(show?.def.afterShare)show.def.props?.(show.t,show,K,show.props); };
 export const xmasShow=()=>show;   // 檢查用
 globalThis.__xshow=()=>({show,PP});
 
@@ -107,9 +108,9 @@ export function installXmasActs(out,ctx){
       if(dress){ const sk=st.hopSeat?(out.foldK??out.sitK??0):0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
       return; }
     const mate=PP[avery?'m':'a']; const pre=show.def.pre||0; A.el=avery&&mate?.on===act?mate.el:min((show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
-    const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, going=!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
+    const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, seatMount=d.seatMount?.(k,t), going=seatMount==null&&!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
     const run=going&&d.run?d.run(k,t,q):0, SL=avery?.52:.48;   /* run：小跑步（和家長確認過的小跑步同一套，步幅照實際前進的距離，腳不會打滑） */
-    base(dt,{...st,act:undefined,stage:undefined,walk:going||undefined,ph:run?q.len*2*PI/(SL*s):q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
+    base(dt,{...st,...(seatMount!=null?{sit:seatMount>0,climb:true,hopSeat:true,deepSeat:true,seatMount}:{}),act:undefined,stage:undefined,walk:going||undefined,ph:run?q.len*2*PI/(SL*s):q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
     if(run>.001){ const ph=q.len*2*PI/(SL*s); out.jogPose(ph,run,SL); body.position.y+=.040*max(0,(-cos(2*ph)-.50)/.50)*run; }
     const o=out.obj, jump=win(d.jump?.[k],t)*.10+(d.hop?d.hop(k,t):0)+HP.air*.103;
     if(!sit){ let p=S.localToWorld(V(q.x,0,q.z)), yaw=S.rotation.y+q.yaw; if(!from) from={p:o.position.clone(),yaw:o.rotation.y}; const b=ease(0,.45,A.el); p=from.p.clone().lerp(p,b); if(d.absY) baseY=from.p.y+(S.position.y+jump-from.p.y)*b;   /* absY：高度照舞台算（起點、終點不一樣高） */ o.position.set(p.x,d.absY?baseY:baseY+jump,p.z); o.rotation.y=from.yaw+(near(from.yaw,yaw)-from.yaw)*b+(d.spin?d.spin(k,t):0); A.yawEnd=o.rotation.y; A.lift=jump; }
@@ -122,6 +123,7 @@ export function installXmasActs(out,ctx){
       const mp=mate?.on===act&&mate.head?mate.head.getWorldPosition(V()):null; if(mp&&!sit){ const hp=head.getWorldPosition(V()), dx=mp.x-hp.x, dz=mp.z-hp.z, dd=hypot(dx,dz); if(dd<.30){ const v=V(dx/dd,0,dz/dd).applyAxisAngle(V(0,1,0),-o.rotation.y), to=A.need[0]*v.x+A.need[1]*v.z, back=(.30-dd)*1.6; const cut=max(0,to)*min(1,(.30-dd)/.03)+(dd<.275&&sq>.5?back:0); A.need[0]-=v.x*cut; A.need[1]-=v.z*cut; } }
       /* 站著時重心只能移一點點、手一放開馬上回正，身體才不會歪歪的站著；蹲著可以移多一點 */ const lim=sit?.075:.016+.055*sq, keepK=Math.exp(-dt*2.2); for(const j of [0,1]) A.sh[j]+=(clamp(A.sh[j]*keepK+A.need[j],-lim,lim)-A.sh[j])*g; }
     if(sit){ const q0=d.legsKeep?body.quaternion.clone():null; body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.6; body.position.z+=A.sh[1]*.6; if(d.slide) { const q=[].concat(d.slide(k,t)), c0=out.obj.children[0].position; if(q.length>1){ c0.x=q[0]; c0.z=q[1]; } else c0.z=q[0]; } if(q0){ const qi=body.quaternion.clone().invert().multiply(q0); legs.forEach(l=>l.quaternion.premultiply(qi)); } else legs.forEach(l=>{ l.rotation.x-=lean; l.rotation.y-=twist; }); /* legsKeep：上半身轉向桌子時，腿和腳留在原本的方向（不會踢進桌子） */ if(d.side){ const z=win(d.side[k],t); if(z){ const q=new THREE.Quaternion().setFromAxisAngle(V(0,0,1),z); body.quaternion.multiply(q); q.invert(); legs.forEach(l=>l.quaternion.premultiply(q)); } } }
+    else if(seatMount!=null){ /* preserve the already approved afternoon-tea hop pose */ }
     else if(!going){   /* 12-22 家長：要真的蹲下來（屁股坐低、膝蓋彎起來往兩旁、背挺直），不是站著彎腰 */
       const drop=DEEP*sq, breath=.012*sin(t*1.9+(avery?1:0))*(1-sq), step=ease(.006,.045,q.v), ph=q.len/s/.17, dl=q.v>1e-4?[(q.vx*cos(q.yaw)-q.vz*sin(q.yaw))/q.v,(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v]:[0,0], inv=placeBody(body,{lean:lean+.05*sq+breath*.5,yaw:twist,roll,drop:drop-.006*step*abs(sin(ph*2*PI))+.5*(A.sh[0]**2+A.sh[1]**2)/.2*(1-sq),x:A.sh[0],z:-.040*sq+A.sh[1]});
       for(const i of [0,1]){ const g=i?-1:1, f=((ph+(i?.5:0))%1+1)%1, st0=f<.5, w=step*.0425*(st0?1-4*f:-1+4*(f-.5)), up=st0?0:step*sin(2*PI*(f-.5))*.026;   /* 一隻腳踩住不動、另一隻腳抬起來跨過去 */ legTo(ctx,i,V(g*(.045+.036*sq)+dl[0]*w,ANK+up,.006*sq+dl[1]*w),{fwd:V(g*.62*sq,.25*sq,1),yaw:g*.42*sq,rest:legRest}); if(d.toe&&!sq) ankles[i].rotation.x+=d.toe(k,t)*11; } body.position.y+=d.toe?d.toe(k,t):0; }
@@ -134,7 +136,7 @@ export function installXmasActs(out,ctx){
     /* 手 */
     if(HP.air>.01){ const g=[0,1].map(i=>V(i?-.23:.23,.355,.052)); H.hopHand=g; } else H.hopHand=null;
     const toBody=f=>typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
-    A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,V((i?-1:1)*.75,-1,-.25)):poseHand(rigs[i],h.p,h.w,true,V((i?-1:1)*.75,-1,-.25)); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
+    A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); const pole=d.elbowPole?.(k,t,i)||V((i?-1:1)*.75,-1,-.25); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,pole):poseHand(rigs[i],h.p,h.w,true,pole); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
     if(skirt&&sit) skirt.drape({body,legs,knees,sit:1,t,ground:out.sitDrop/s});
     if(skirt&&!sit){ const sk=d.sitK?d.sitK(k,t):0; if(going) skirt.restore(); else skirt.drape(sk>.02?{body,legs,knees,sit:sk,t,ground:(d.sitSink?.[k]??out.sitDrop)/s*sk}:{body,legs,knees,sit:0,t}); }
     o.updateMatrixWorld(true);
@@ -145,7 +147,7 @@ export function installXmasActs(out,ctx){
     /* 12-22 家長：頭不可以太低，要平視、互相對看（和測試頁一樣）。身體往前彎時頭要抬起來補回去；低頭最多 12 度，只有鞠躬例外 */
     { const bl=body.rotation.x, max0=d.bow?.(t)?1:(raw==='laugh'?.06:.21), wp=clamp(head.rotation.x+bl,-.42,max0); head.rotation.x=max(-1.05,wp-bl); }
     playFx(out,d.fx[k],t);
-    o.updateMatrixWorld(true); d.props?.(t,H,K,H.props);
+    o.updateMatrixWorld(true); if(!d.afterShare)d.props?.(t,H,K,H.props);
     if(!avery&&out.jupiter&&!d.jupKeep){ const z=max(1-ease(0,.5,A.el),d.jupBack?ease(d.jupBack,d.jupBack+.6,t):0); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;
   };

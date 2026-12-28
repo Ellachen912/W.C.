@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController, makeProudPose, makeStartleFace , SQUEEZE} from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose, makeFocusBrows, makeStartleFace , SQUEEZE} from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=m1224x';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
@@ -263,22 +263,12 @@ const shades=new THREE.Group(); face.add(shades);
   if(countdown||newYear||christmas) face.add(headwear);
   for(const mesh of FRINGE) mesh.visible=false;
   shades.visible=false;
-  // 原版嘴巴的旋轉中心高於笑弧，取實際頂點在臉部座標的高度中心。
-  const smileMesh=originalMouth.children[0].children[0];
-  smileMesh.updateWorldMatrix(true,false);
-  const toFace=face.matrixWorld.clone().invert().multiply(smileMesh.matrixWorld);
-  const smileBox=new THREE.Box3(), vertex=new THREE.Vector3();
-  const positions=smileMesh.geometry.attributes.position;
-  for(let i=0;i<positions.count;i++)smileBox.expandByPoint(vertex.fromBufferAttribute(positions,i).applyMatrix4(toFace));
-  const lipPitch=Math.asin(smileBox.getCenter(vertex).y/(HR*1.005));
-  const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,lipPitch,HR*1.005));
-  const pressed=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPoints),12,.0038,8,false),new THREE.MeshBasicMaterial({color:0x56362c}));
-  pressed.name='Mayor baseball lips'; pressed.visible=false; face.add(pressed);
-  const live=[pressed,...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
+  const pressed=mouths['專注表情'];
+  const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
   let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
   const expressions=expressionController(setExpr);
-  const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows); let proudWeight=0;
+  const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows),focusBrows=makeFocusBrows(normalBrows); let proudWeight=0,baseballOverlay=false;
   let T=0, blinkT=2;
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
@@ -300,11 +290,10 @@ const shades=new THREE.Group(); face.add(shades);
     const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||SQUEEZE.has(expr); for(const {eye,lid,gaze} of eyeVariants){
       const down=Math.max(st.planetGaze||0,proudWeight);
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
-      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); };
+      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); if(expr==='專注表情')focusBrows(); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:false,expressions,face,headwear,radius:HR});
   const animate=OUT.anim;
-  const browRest=normalBrows.map(b=>b.quaternion.clone());
   function baseballFace(){
     const act=OUT.v6Active();
     if(act!=='pretendPitch'&&act!=='batSwing')return;
@@ -316,19 +305,17 @@ const shades=new THREE.Group(); face.add(shades);
     const effort=pitch?sstep(5.4,9.55,t)-sstep(10.35,11.8,t):sstep(4.9,5.77,t)-sstep(6.45,7.7,t);
     const blink=eyeVariants[0].lid.visible;
     proudPose(effort,blink);
-    normalBrows.forEach((b,i)=>{
-      b.quaternion.copy(browRest[i]);
-      b.rotateZ((i?1:-1)*(.15*focus+.21*effort));
-    });
+    focusBrows(focus,effort);
     if(focus<.5)return;
-    pressed.visible=true;
+    baseballOverlay=true;
     for(const m of smileEyes)m.visible=false;
     for(const m of [...calmEyes,...squeezeEyes])m.visible=false;
     for(const m of Object.values(mouths))m.visible=false;
+    pressed.visible=true;
     for(const {eye} of eyeVariants)eye.visible=!blink;
   }
   OUT.anim=(dt,state)=>{
-    if(pressed.visible){ pressed.visible=false; setExpr(expr); }
+    if(baseballOverlay){ baseballOverlay=false; setExpr(expr); }
     animate(dt,state);
     baseballFace();
     for(const fit of fitDenimKnees) fit();

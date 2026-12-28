@@ -4,6 +4,7 @@
    甜甜圈：舉在眼前從洞裡看 → 兩人一起往左、往右大大歪身體，都錯過 → 看到了！往後跳 → 笑、一起咬一大口。
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
+import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
@@ -148,4 +149,6 @@ function sitAct(kind){ const ice=kind==='ice', K0=SITK[kind];
     const cup=f.g.position.clone().add(V(-o*.006,f.cup[min(n,4)]*z,.016*s).applyQuaternion(q)), tip=cup.lerp(mo,u).add(V(0,.05*s*sin(PI*u),.035*s*sin(PI*u))), L=.092*z, g=tip.clone().add(V(-o*.060,-.070,.030).normalize().multiplyScalar(L*.92).applyQuaternion(bq)); p.spoonGrip=g;
     const palm=H.palm(k,hand(k,false)), dirv=tip.clone().sub(palm); dirv.normalize(); m.g.position.copy(tip); m.g.quaternion.setFromUnitVectors(V(0,1,0),dirv); m.g.scale.setScalar(z*w+1e-4); m.b.visible=!!load; if(w>0&&t<T.PUTD) p.itemP=f.g.position.clone().add(V(0,.09*z,0)); if(t>=T.PUTD) p.itemP=p.tab.clone(); }
   return def; }
-export const FOODS={xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut')};
+export const FOODS={...EXTRA_FOODS,xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut')};
+
+

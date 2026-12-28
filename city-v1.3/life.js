@@ -3,6 +3,7 @@
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
+import { finalXmasProps } from './vip_xmas_acts.js?v=fd5';
 import { shareVips, unshareVips } from './vip_share.js?v=m1224x';   // 12-24 歪頭、低頭：頭七成、身體三成
 import { softPeople } from './people_light.js?v=xm1223';   // 12-22 人物的地面反光改米白色
 import * as THREE from 'three';
@@ -921,6 +922,7 @@ export function initLife(ctx){
       if(bubble.sx==null){ bubble.sx=tx; bubble.sy=ty; } else { const k=Math.min(1,dt*6); bubble.sx+=(tx-bubble.sx)*k; bubble.sy+=(ty-bubble.sy)*k; }
       el.style.left=Math.round(bubble.sx)+'px'; el.style.top=Math.round(bubble.sy)+'px'; } }
     shareVips();
+    finalXmasProps();
   }
   /* ---------- 12-07 家長：小朋友找不到市長（進建築、回家後看不見，以為是 bug）→ 右上角可以查市長和 Avery 現在在哪裡、在做什麼 ---------- */
   const DO={hall:'辦公',mayor:'休息',mall:'逛街',aquarium:'看魚',dino:'看恐龍',library:'看書',bookstore:'看書',school:'參觀',boba:'喝珍珠奶茶',donut:'吃甜甜圈',hotpot:'吃火鍋',
@@ -931,7 +933,7 @@ export function initLife(ctx){
   const bname=pid=>{ const r=curB()[pid]; return r?(r.name||TYPES[r.t]?.name||''):''; };
   const nearName=w=>{ const p=w.P.obj.position, B=curB(); let best=null, bd=1e9; for(const pid in B){ const h=hexOf(pid); if(!h) continue; const d=Math.hypot(h.x-p.x,h.z-p.z); if(d<bd){ bd=d; best=pid; } } return best; };
   const homePid=()=>{ const B=curB(); return Object.keys(B).find(p=>B[p].t==='mayor')||Object.keys(B).find(p=>B[p].t==='hall'); };
-  const NOW_ACT={xShopBook:'買東西',xShopStat:'買東西',xShopLib:'看書',xShopMarket:'買菜',xShopMall:'逛街',xFoodIce:'吃冰淇淋',xFoodDonut:DO.donut||'吃點心',xFoodIceSit:'吃冰淇淋',xFoodDonutSit:DO.donut||'吃點心',xSnowman:'堆雪人',xSnowball:'丟雪球',xSanta:'扮聖誕老公公',xTree:'裝飾聖誕樹',xCarol:'報佳音',xCount:'倒數放煙火',xFlag:'升市旗',xPhoto:'拍新年大合照',splash:'撥水玩',dribble:'踢足球',blocks:'堆積木',bunny:'玩兔子布偶',trike:'騎三輪車',sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',stationChat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',pretendPitch:'練習投球',bubbles:'吹泡泡',bubbleDuo:'一起玩泡泡',benchSnack:'看書吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'唱歌',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
+  const NOW_ACT={xFoodBoba:'喝珍珠奶茶',xFoodHotpot:'吃火鍋',xShopBook:'買東西',xShopStat:'買東西',xShopLib:'看書',xShopMarket:'買菜',xShopMall:'逛街',xFoodIce:'吃冰淇淋',xFoodDonut:DO.donut||'吃點心',xFoodIceSit:'吃冰淇淋',xFoodDonutSit:DO.donut||'吃點心',xSnowman:'堆雪人',xSnowball:'丟雪球',xSanta:'扮聖誕老公公',xTree:'裝飾聖誕樹',xCarol:'報佳音',xCount:'倒數放煙火',xFlag:'升市旗',xPhoto:'拍新年大合照',splash:'撥水玩',dribble:'踢足球',blocks:'堆積木',bunny:'玩兔子布偶',trike:'騎三輪車',sit:'坐長椅',look:'看一看',stand:'休息',chat:'聊天',stationChat:'聊天',pray:'拜拜',crouch:'蹲下來看',icecream:'吃冰淇淋',dance:'跳舞',handshake:'握手',pat:'跟小狗玩',gingerbread:'吃薑餅人',tea:'下午茶',nyGive:'發紅包',nyGet:'收紅包',feedBird:'餵鳥',hula:'跳草裙舞',batSwing:'揮棒',pretendPitch:'練習投球',bubbles:'吹泡泡',bubbleDuo:'一起玩泡泡',benchSnack:'看書吃點心',wish:'噴泉許願',flower:'收花',hop:'跳格子',smileEach:'微笑',nodEach:'點頭',swayEach:'左右搖擺',clapShort:'拍手',takeHand:'牽手',jupiter:'木星旅行',paintPlaza:'畫市民廣場',singMayor:'唱歌',singAvery:'唱歌',paintPlanets:'畫八大行星',picnic:'草地野餐',readBook:'看書'};
   // Display the actual selected activity, not individual dog choreography steps.
   function plannedMayorActivity(v,w=mayor){
     if(v.bedtime)return '在家睡覺';
@@ -1011,3 +1013,5 @@ export function initLife(ctx){
   const reviewState=()=>({m:mayor,a:avery,mv:mayor?.vis,av:avery?.vis});
   return { hasGroup, eventReady, poleOf, eventStart, eventEnd, reviewStart, reviewState, reviewSnap, movers, vipDbg:()=>({mode:avery&&avery.mode,modeT:avery&&avery.modeT,startState,startFail,ready,tripT,VISIT:!!VISIT,duo:mayor?.vis?.gname==='v_stationChat'}), talk, WALK, walkers, visits:VIS, vipStatus, vipActivity, previewHandWalk, get mayorP(){ return mayor&&mayor.P; }, visitOf:P=>{ const w=walkers.find(x=>x.P===P); return w&&w.vis; }, visit:k=>startVisit(k), trip:startTrip, requestLantern, solo:g=>(!mayor||mayor.vis||VISIT)?false:VIS.startSolo(mayor,g), duo:k=>{ duoT=0; duoForce=k||null; return true; }, cheer, court:{COURT,CS}, lineup, stats:()=>({ready,people:people.length,movers:movers.length,roles:walkers.map(w=>w.P.mayor?'市長':w.P.avery?'Avery':(w.P.kind+(w.P.d&&w.P.d.cur!=='無'?'/'+w.P.d.cur:''))),avery:avery&&avery.mode,duo:duo&&duo.kind,visit:VISIT&&{kind:VISIT.kind,phase:VISIT.phase,rest:+(VISIT.rest||0).toFixed(1)},pos:people.map(p=>p.obj.position.toArray().map(x=>+x.toFixed(1))),pp:people.slice(0,2).map(p=>[p.obj.position.x,p.obj.position.y,p.obj.position.z]),mw:mayor&&{a:mayor.a,b:mayor.b,t:mayor.t,wait:mayor.wait,wave:mayor.wave,cheer:mayor.cheer}}), update, pick, react, boostOf, setWeather, setNight:v=>{ T.force=v; lastSky=''; }, get weather(){ return W.kind; } };
 }
+
+

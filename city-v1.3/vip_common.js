@@ -392,7 +392,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
     /* 12-18 17:15 家長：坐上長椅像被椅子吸上去 → 爬上高椅子：背對椅子、手往後撐在椅面、踮腳、撐一下跳上去、往後挪、腿再抬、手回到腿上（st.mountHands 由路線給兩個撐手的位置）
        mount 0～1（上椅子 1.6 秒）：0～.22 往後退到小腿碰椅子、.06～.38 踮腳、.05～.95 手撐椅面、.3～.65 撐起跳上去往後挪、.35～.85 腿往前抬、膝蓋彎 */
     const climb=!!(st.climb&&st.sit);   // Avery 椅面在她肩膀高度，手往後撐會像骨折 → 只有市長手撐（st.mountHands），Avery 踮腳跳上去
-    mount=clamp(mount+(st.sit?dt/(climb?1.8:.9):-dt/(st.hopSeat?1.5:.9)),0,1);
+    mount=Number.isFinite(st.seatMount)?clamp(st.seatMount,0,1):clamp(mount+(st.sit?dt/(climb?1.8:.9):-dt/(st.hopSeat?1.5:.9)),0,1);
     sit=mount;
     const W4=(a,b,c,d,x)=>smooth(clamp((x-a)/(b-a),0,1))-smooth(clamp((x-c)/(d-c),0,1));
     out.mountK=mount;
@@ -806,3 +806,4 @@ export function jogDemo(t,avery){
   const ph=2*Math.PI*(.19*(travel-fast)/.36+.5*fast/strideLength)/scale+(avery?1.36:0);
   return {distance,state:{walk:moving>0,ph,jog:run,strideLength,stopBlend:1-moving}};
 }
+
