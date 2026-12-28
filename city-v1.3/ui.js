@@ -11,10 +11,10 @@ import { ZY } from './zy.js?v=mayorNow1220b';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='city1223';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
-const thumbVersion=t=>t==='hotpot'?'hotpot2':THUMB_V;
+const thumbVersion=t=>t==='hotpot'?'hotpot2':['shoe','clothing'].includes(t)?'fashion1228':THUMB_V;
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home','plaza']],['基礎建設',['power','water','sewage','trash']],
-  ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket']],
-  ['商業與生活',['market','mall','bank','temple','bookstore']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
+  ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot']],
+  ['商業與生活',['market','mall','bank','temple','bookstore','shoe','clothing']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
   ['文化',['art','music','aquarium','gym']],['自然科學',['dino','zoo','observatory']],['交通',['pier','train','airport']]];
 /* 家長 11-20 23:33～23:36：商業區不蓋百貨公司、觀光飯店；商店街改叫老街；書店搬到其他區；運動併進文化；「自然、科學與遊樂」改叫「自然科學」 */
 

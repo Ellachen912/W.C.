@@ -25,14 +25,15 @@ export const GRID=[ // 北（後山）→南（前海），10 欄；單數欄（
   ['nature','nature','nature','nature','nature','other','edu','edu','culture','culture'],
   ['info','biz','biz','res','res','civic','mayor','med','culture','culture'],   // 12-03 家長：022 由待定改成商業
   ['info','biz','biz','biz','food','food','other','med','med','culture'],
-  ['power','other','none','food','food','food','trans','other','trans','trans'],   // 12-03 家長：048 由交通改成其他區（交通剩 047 火車站、049＋050 機場、051 碼頭）
+  ['power','other','none','food','biz','food','trans','other','trans','trans'],   // 12-03 家長：048 由交通改成其他區（交通剩 047 火車站、049＋050 機場、051 碼頭）
 ];
-export const SPLIT=new Set(['other','food']);          // 這兩區每格切成上下兩個半格（A 上、B 下，固定不變）
+export const SPLIT=new Set(['other','food']);
+export const SPLIT_TILES=new Set(['HEX-045']); // 12-28 家長：045 商業區專用兩半格，其他商業區不切開          // 這兩區每格切成上下兩個半格（A 上、B 下，固定不變）
 const p3=n=>String(n).padStart(3,'0');
 export const tileId=(r,c)=>'HEX-'+p3(r*10+c+1);
 export const TILES=[]; export const PLOTS={};
 GRID.forEach((row,r)=>row.forEach((zone,c)=>{ const id=tileId(r,c), t={id,r,c,zone,plots:[]}; TILES.push(t);
-  if(SPLIT.has(zone)) for(const [k,side] of [['A',-1],['B',1]]){ const pid=id+'-'+k; PLOTS[pid]={id:pid,tile:id,r,c,zone,half:true,side}; t.plots.push(pid); }
+  if(SPLIT.has(zone)||SPLIT_TILES.has(id)) for(const [k,side] of [['A',-1],['B',1]]){ const pid=id+'-'+k; PLOTS[pid]={id:pid,tile:id,r,c,zone,half:true,side}; t.plots.push(pid); }
   else { PLOTS[id]={id,tile:id,r,c,zone,half:false,side:0}; t.plots.push(id); } }));
 /* 額外的格子：
    - 碼頭專用（家長 11-19 23:44 畫的位置）：火車站旁邊、鐵軌外面靠海。位置由 index.html 算（要在鐵軌外面）。
@@ -43,7 +44,7 @@ EXTRA_TILES.forEach(e=>{ const t={id:e.id,r:e.r,c:e.c,zone:e.zone,plots:[e.id],o
   PLOTS[e.id]={id:e.id,tile:e.id,r:e.r,c:e.c,zone:e.zone,half:false,side:0,only:e.only,extra:!e.south}; });
 export const TILE=Object.fromEntries(TILES.map(t=>[t.id,t]));
 /* 專用的格子（家長 11-20 23:01、11-21 07:09）：這一格只能蓋這幾種；這幾種也只能蓋在這一格 */
-export const TILE_ONLY={'HEX-049':['airport'],'HEX-050':['airport'],'HEX-051':['pier'],'HEX-047':['train'],'HEX-042':['firestation','policebox']};
+export const TILE_ONLY={'HEX-049':['airport'],'HEX-050':['airport'],'HEX-051':['pier'],'HEX-047':['train'],'HEX-042':['firestation','policebox'],'HEX-045':['shoe','clothing']};
 /* 佔 2 格的建築固定配對（家長 11-20 23:02：天文台就是 009＋010，升級時第二格不會亂跑） */
 export const PAIR={'HEX-009':'HEX-010','HEX-010':'HEX-009','HEX-011':'HEX-012','HEX-012':'HEX-011','HEX-013':'HEX-014','HEX-014':'HEX-013','HEX-049':'HEX-050','HEX-050':'HEX-049'};   /* 11-28：自然科學區固定 011＋012、013＋014 兩對（恐龍博物館、動物園各用一對），015 多出來 */
 /* 相鄰的六角格（給佔 2 格的大建築用）：單數欄往南錯開半格 */
@@ -93,9 +94,11 @@ export const TYPES={
   icecream:T('冰淇淋店','food',{size:'half',maxLv:1,cost:[0,6],req:[['ranch',2],['orchard',1]],stage:2}),
   burger:T('漢堡披薩店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',2],['ranch',2]],stage:2}),
   japanese:T('日式料理店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',2],['pier',1]],stage:2}),
-  nightmarket:T('夜市','food',{maxLv:1,cost:[0,6],req:[['food',2]],stage:2}),   /* 家長 11-20 08:44 先不開放；11-28 01:15 家長：夜市可以開放了 */
+  // 12-28 家長：取消夜市，舊存檔退還原建造費；保留八家半格美食店。
   donut:T('甜甜圈店','food',{size:'half',maxLv:1,cost:[0,6],req:[['orchard',1],['bakery',1]],stage:2}), boba:T('珍珠奶茶店','food',{size:'half',maxLv:1,cost:[0,6],req:[['tea',1]],stage:2}), hotpot:T('火鍋店','food',{size:'half',maxLv:1,cost:[0,6],req:[['garden',1],['ranch',1]],stage:2}),
   // 商業與生活（家長 11-20 23:33、11-25 16:36：百貨公司、觀光飯店直接移除；12-03 家長改變主意：老街換成百貨公司＋飯店（一棟，id mall）；書店搬到其他區、改半格）
+  shoe:T('鞋店','biz',{size:'half',maxLv:1,cost:[0,6],stage:2,only:'HEX-045'}),
+  clothing:T('服飾店','biz',{size:'half',maxLv:1,cost:[0,6],stage:2,only:'HEX-045'}),
   market:T('市場','biz',{cost:C(5,3),req:{1:[['garden',1]],2:[['garden',1],['orchard',1]]}}),
   bank:T('銀行','biz',{maxLv:2,cost:C(5,2),req:{1:[['market',1]],2:[['any',['pier','train']]]},stage:2}),
   mall:T('百貨飯店','biz',{maxLv:1,cost:[0,7],req:[['home',1],['conv',1]],hallLv:5}),
@@ -135,7 +138,7 @@ export const bestLv=(B,t)=>instances(B,t).reduce((a,p)=>Math.max(a,B[p].lv),0);
 export const shownName=(B,pid)=>B[pid].name||nameOfT(B[pid].t);
 /* 回傳 {why:'不能蓋的原因'} 或 {occ:[還要佔用的地]}；test＝測試模式（不管前置、上限、開放） */
 /* ---------- 條件（每一級各自的條件；11-19 15:19） ---------- */
-export const FOOD_SHOPS=Object.keys(TYPES).filter(t=>TYPES[t].zone==='food'&&t!=='nightmarket');
+export const FOOD_SHOPS=Object.keys(TYPES).filter(t=>TYPES[t].zone==='food');
 /* 這一級要先完成的條件清單：Lv1 加上「第二階段要市政廳 Lv3」；升級加上「不超過市政廳」 */
 export function reqList(t,lv){ const ty=TYPES[t], r=ty.req, out=[];
   if(lv===1&&(ty.stage===2||ty.hallLv)) out.push(['hall',ty.hallLv||3]);   // 11-28：有 hallLv 的（恐龍博物館、天文台、運動中心、海生館）都要市政廳 Lv4   // hallLv：家長 11-27 15:27 海生館、運動中心要市政廳 Lv4
@@ -170,6 +173,8 @@ export function canPlace(B,t,pid,test=false){
   const sb=SB.on&&!test;   // 12-05 家長：測試城市也要像正式版一樣只讓對的分區發亮、其他變暗；只放寬前置條件、上限、開放與否
   const ty=TYPES[t], p=PLOTS[pid], occ=occupied(B);
   if(!ty||!p) return {why:'這裡不能蓋'};
+  // 新商業半格是專用地；即使試玩自動排版也不能塞入整格商業建築。
+  if(p.tile==='HEX-045'||ty.only==='HEX-045'){const ow=onlyWhy(t,p); if(ow) return {why:ow};}
   if(ty.previewOnly) return {why:'目前只提供獨立測試'};
   if(occ[pid]) return {why:'這塊地已經有建築了'};
   if(!test){   /* 測試模式（家長 11-19 17:37）：不管分區、前置、上限、開放與否，全部可以自由蓋 */
@@ -190,7 +195,7 @@ export function canPlace(B,t,pid,test=false){
   if(ty.size==='full'&&p.half){ const other=otherHalf(pid); if(occ[other]) return {why:'這一格的另一半已經有建築了'}; return {occ:[other]}; }
   if(ty.size===2){ if((t==='dino'||t==='zoo')&&p.half) return {why:'需要兩塊相鄰的完整土地'}; const pr=PAIR[p.tile];
     if(pr){ if(occ[pr]) return {why:'旁邊那一格已經有建築了'}; return {occ:[pr]}; }
-    const nb=neighbors(p.tile).sort((m,n)=>(TILE[m].c===p.c)-(TILE[n].c===p.c)).find(n=>(test||TILE[n].zone===p.zone)&&!occ[n]&&((t!=='dino'&&t!=='zoo')||!onlyWhy(t,PLOTS[n]||{tile:n}))&&!SPLIT.has(TILE[n].zone)&&TILE[n].zone!=='none'&&!PAIR[n]); if(!nb) return {why:'旁邊要再有一塊同一區的空地'}; return {occ:[nb]}; }
+    const nb=neighbors(p.tile).sort((m,n)=>(TILE[m].c===p.c)-(TILE[n].c===p.c)).find(n=>(test||TILE[n].zone===p.zone)&&!occ[n]&&((t!=='dino'&&t!=='zoo')||!onlyWhy(t,PLOTS[n]||{tile:n}))&&TILE[n].plots.length===1&&TILE[n].zone!=='none'&&!PAIR[n]); if(!nb) return {why:'旁邊要再有一塊同一區的空地'}; return {occ:[nb]}; }
   return {occ:[]};
 }
 /* 不能升級的原因（空字串＝可以升）；廟 Lv1→2 要同一格另一半空著 */
@@ -210,6 +215,7 @@ export function whyNoUp(B,pid){
 const sizeOf=t=>TYPES[t].size;
 const zoneOfPid=pid=>PLOTS[pid]?.zone;
 export function movable(B,pid){ const r=B[pid]; if(!r) return false; const ty=TYPES[r.t]; if(!ty||ty.fixed||ty.previewOnly) return false;
+  if(ty.only==='HEX-045') return true; // 可在同一格 A/B 對調，專用地規則仍由 onlyWhy 驗證
   if(ty.only) return false; if(Object.values(TILE_ONLY).some(l=>l.includes(r.t))) return false; return true; }
 const retile=(pid,from,to)=>pid.replace(from,to);
 /* 這一塊格子上有哪些建築（回傳它們的記錄地 pid）；佔 2 格的建築算在兩格上 */
@@ -238,7 +244,7 @@ export function swapPlan(B,a,b){
   if(zoneOfPid(a)!==zoneOfPid(b)) return null;
   const N={}; for(const k in B) N[k]=B[k];
   const put=(pid,rec,newPid,newOcc)=>{ const n={...rec}; if(newOcc&&newOcc.length) n.occ=newOcc; else delete n.occ; N[newPid]=n; };
-  const okAt=(t,pid)=>!onlyWhy(t,PLOTS[pid]||{tile:pid});
+  const okAt=(t,pid)=>!!PLOTS[pid]&&!onlyWhy(t,PLOTS[pid])&&(TYPES[t].size!=='half'||PLOTS[pid].half);
   if(sa===2||sb===2){
     if(!(sa===2&&sb===2)) return null;
     delete N[a]; delete N[b];
@@ -287,7 +293,9 @@ function normalize(j){
     slog:(Array.isArray(j.slog)?j.slog:[]).slice(-500).map(e=>({d:String(e.d||'').slice(0,10),t:e.t?String(e.t).slice(0,10):undefined,why:String(e.why||'').slice(0,40),n:int(e.n,-99,99)})),b:{}};
   const homeless=[];
   if(j.b&&typeof j.b==='object'){
-    for(let pid in j.b){ const r=j.b[pid]; if(!r||!TYPES[r.t]||TYPES[r.t].soon) continue;
+    for(let pid in j.b){ const r=j.b[pid];
+      if(r?.t==='nightmarket'){ out.stars=Math.min(99999,out.stars+6); continue; } // 舊夜市撤除後只在此次讀取退還建造費，存檔不再包含夜市
+      if(!r||!TYPES[r.t]||TYPES[r.t].soon) continue;
       if(MOVED[pid]&&MOVED[pid][r.t]) pid=MOVED[pid][r.t];
       const rec={t:r.t,lv:int(Array.isArray(OLD3[r.t])&&(+j.ver||3)<4?OLD3[r.t][Math.min(3,Math.max(1,int(r.lv,1,3)))-1]:r.lv,1,TYPES[r.t].maxLv)};   /* 12-04：存檔版本 3→4，三級建築改兩級：原 Lv1、2→1，原 Lv3→2 */ const nm=cleanName(r.name); if(nm) rec.name=nm;
       if(rec.t==="mayor" && typeof r.dog==="string" && r.dog.trim()) rec.dog=r.dog.trim().slice(0,6);

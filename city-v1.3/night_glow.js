@@ -9,7 +9,7 @@ import { mat, glassMat } from './lib.js';
 import { makeStreetLamp } from './street_lamp.js?v=tall1';
 
 const DARK = new Set(['school', 'market', 'agri', 'ranch', 'trash', 'sewage', 'water', 'power', 'garden', 'orchard', 'park']);
-const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium', 'mall', 'nightmarket']);   // 12-10 家長：學校晚上不要亮（放在 DARK）
+const WIN_TYPES = new Set(['art', 'bank', 'mayor', 'hospital', 'conv', 'library', 'bookstore', 'hall', 'firedept', 'police', 'policebox', 'firestation', 'music', 'bakery', 'japanese', 'icecream', 'donut', 'boba', 'breakfast', 'fastfood', 'burger', 'hotpot', 'tea', 'dino', 'airport', 'observatory', 'gym', 'stationery', 'clinic', 'train', 'home', 'pier', 'aquarium', 'mall', 'shoe', 'clothing']);   // 12-10 家長：學校晚上不要亮（放在 DARK）
 /* 路燈位置（建築自己的座標，大門朝 +z，六角格大約 ±4.8 × ±3.9；放在建築外圍） */
 const MASK_TYPES = new Set(['burger', 'fastfood']);
 function buildMask(mt) {
@@ -75,7 +75,7 @@ export function markLot(g, type) {
   markSigns(g);
   g.traverse(o => {
     if (!o.isMesh || o.children.length || Array.isArray(o.material)) return;
-    const mt = o.material; if (!mt || !mt.isMeshStandardMaterial || mt.map || mt.userData.noNightGlow || mt.userData.night || mt === glassMat) return;
+    const mt = o.material; if (!mt || !mt.isMeshStandardMaterial || mt.map || mt.userData.noNightGlow || mt.userData.shoeReflection || mt.userData.night || mt === glassMat) return;
     if (/玻璃|glass|窗|window|glazing/i.test(mt.name || '') && !/water|水|lens|鏡頭|指示燈|acrylic|pool/i.test(mt.name || '')) { mt.userData.night = true; return; }   // 12-10：模型裡名字叫玻璃／窗的（音樂廳青藍玻璃、日本料理店、百貨公司窗）
     if (mt.emissive?.getHex() === GLASS_EM) { if (!/water|水|shallow|acrylic|pool/i.test(mt.name || '')) mt.userData.night = true; return; }   // 12-10：各建築自己做的玻璃（和 glassMat 同一種淡藍、帶暗青自發光），不管多大都是窗戶
     if (mt.emissive?.getHex()) return;
@@ -102,7 +102,7 @@ function markSigns(g) {
   });
 }
 const SIGN_K = .32;
-const WIN_K = { bookstore: .5 };   // 12-10 家長：書店原本太亮、.3 又太暗 → 原本亮度的一半，玻璃保持透明看得到裡面   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
+const WIN_K = { bookstore: .5, shoe: .45 };   // 12-10 家長：書店原本太亮、.3 又太暗 → 原本亮度的一半，玻璃保持透明看得到裡面   // 招牌晚上的亮度（自己的顏色 × 0.32）：看得出亮、不刺眼
 const entries = [];   // {g, m, kind:'warm'|'win', base, op0, lit}
 export function registerLot(g, type) {
   if (!g || g.userData.ngDone) return; g.userData.ngDone = true;
@@ -118,6 +118,9 @@ function scan(g, root, type) {
       if (!mt || mt.userData.noNightGlow || seen.has(mt) || entries.some(e => e.m === mt && e.g === g)) continue; seen.add(mt);
       if (mt === glassMat) { if (dark) o.material = OFF_GLASS; continue; }
       if (mt === BULB || mt.userData.keep && mt.userData.festival) continue;
+      // 鞋店專用冷白燈帶及金屬反射：不被通用暖黃色窗燈覆寫。
+      if (mt.userData.shoeLight) { entries.push({g,m:mt,kind:'shoeLight',base:mt.userData.shoeLightBase??(mt.userData.shoeLightBase=mt.emissiveIntensity),lit:true}); continue; }
+      if (mt.userData.shoeReflection) { entries.push({g,m:mt,kind:'shoeReflection',base:mt.userData.shoeReflectionBase??(mt.userData.shoeReflectionBase=mt.envMapIntensity),lit:true}); continue; }
       if (mt.userData.night === 'sign') { if (!dark) entries.push({ g, m: mt, kind: 'sign', lit: true }); continue; }
       if (MASK_TYPES.has(type) && mt.isMeshStandardMaterial && mt.map && !dark) { entries.push({ g, m: mt, kind: 'mask', base: 0, lit: true }); continue; }   // 披薩店、漢堡店：窗戶是畫在貼圖上的深色塊 → 用貼圖的深色部分當自發光遮罩
       if (!mt.userData.night && /lobby glazing|清玻璃/i.test(mt.name || '')) mt.userData.night = true;   // 12-10：海生館一樓大廳玻璃、書店櫥窗（模型裡的名字）
@@ -136,6 +139,8 @@ export function tickNightGlow(n, dk, rain) {
   for (let i = entries.length - 1; i >= 0; i--) {
     const e = entries[i]; if (!e.g.parent) { entries.splice(i, 1); continue; }
     const k = e.lit ? f : 0;
+    if (e.kind === 'shoeLight') { e.m.emissiveIntensity=e.base*(1+1.15*k); continue; }
+    if (e.kind === 'shoeReflection') { e.m.envMapIntensity=e.base*(1-.65*k); continue; }
     if (e.kind === 'lamp') { e.L.setNight(k); continue; }
     if (e.kind === 'mask') { if (!e.ready) e.ready = buildMask(e.m); if (e.ready) e.m.emissiveIntensity = .9 * k; continue; }
     if (e.kind === 'sign') { const m = e.m, o0 = SIGN0.get(m) || { em: 0, ei: 1, map: null };

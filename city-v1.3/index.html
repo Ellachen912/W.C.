@@ -250,10 +250,13 @@ body:has(.tree) .pan{display:none}
     "./vip_xmas_plaza.js?v=m1224x": "./vip_xmas_plaza.js?v=hide1",
     "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=hide1",
     "./stage1.js": "./stage1.js?v=1222h",
-    "./texts.js?v=plz1": "./texts.js?v=soccer1222",
-    "./data.js?v=m1211": "./data.js?v=hallReq1222",
+    "./texts.js?v=plz1": "./texts.js?v=fashion1228",
+    "./card_text.js?v=short1": "./card_text.js?v=fashion1228",
+    "./data.js?v=m1211": "./data.js?v=fashion1228",
+    "./data.js?v=hallReq1222": "./data.js?v=fashion1228",
     "./life.js?v=chat1220": "./life.js?v=day1226",
-    "./visit.js?v=roadYield1220": "./visit.js?v=fd5",
+    "./visit.js?v=roadYield1220": "./visit.js?v=fashion1228",
+    "./visits/index.js?v=g1": "./visits/index.js?v=fashion1228",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=fd5",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=fd5",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=fd5",
@@ -264,7 +267,7 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./ambient.js?v=sl1": "./ambient.js?v=bgm3",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=now1226",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=fashion1228",
     "./vip_common.js?v=pair25": "./vip_common.js?v=hide1",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=fd5",
     "./vip_expressions.js": "./vip_expressions.js?v=fd5",
@@ -320,7 +323,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=fd5';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=card1226b';
+import { initUI } from './ui.js?v=fashion1228';
 import * as AMB from './ambient.js?v=sl1';
 import { bgmTick } from './bgm.js?v=1226d';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
@@ -360,7 +363,7 @@ import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=twofloors1';
 import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=fd5';
 import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=fd5';
 import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=shop1214';
-import { NIGHT_LV, NIGHT_TOP } from './s2_nightmarket.js?v=win3';
+import { SHOE_LV, SHOE_TOP, CLOTH_LV, CLOTH_TOP } from './s2_fashion.js?v=fashion1228';
 import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=shoprear1';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=clip1';
 import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=ipadPets2';
@@ -370,7 +373,7 @@ import './festival_xmas.js?v=xm1223';
 import { initSleighFlight } from './sleigh_fly.js?v=gpu1';
 import './festival_cny.js?v=s19';
 import { christmasLights } from './christmas_lights.js?v=19';
-import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=erentry2';
+import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=fashion1228';
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1ef';
 import { ART_LV, ART_TOP } from './s2_art.js?v=jets3';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=1222i';   // 11-27 運動中心（2 格）
@@ -582,7 +585,7 @@ const foam=fM, foam2=f2M;
 
 /* ---------- 被切成兩半的格子（其他區、美食區）：中間畫一條淡淡的分隔線 ---------- */
 L.setRoot(land);
-for(const h of hexes) if(SPLIT.has(h.key)){ const m=new THREE.Mesh(new THREE.BoxGeometry(2*R-1.4,.02,.09),L.mat('#ffffff',{transparent:true,opacity:.7})); m.position.set(h.x,.07,h.z); land.add(m); }   /* 家長 11-13：中線改成上下切的方向（沿 x）。家長 11-12 點半格會閃：各區地面頂在 y .06，中線、亮光、空地標線都要高過它 */
+for(const h of hexes) if(TILE[h.id]?.plots.length===2){ const m=new THREE.Mesh(new THREE.BoxGeometry(2*R-1.4,.02,.09),L.mat('#ffffff',{transparent:true,opacity:.7})); m.position.set(h.x,.07,h.z); land.add(m); }   /* 家長 11-13：中線改成上下切的方向（沿 x）。家長 11-12 點半格會閃：各區地面頂在 y .06，中線、亮光、空地標線都要高過它 */
 /* 11-25 速度：地面、馬路、黃色虛線都不會動，同顏色的合成一個（原本光虛線就有幾百個） */
 /* 家長 11-25 22:57：蓋了火車站才出現地下化的引道。還沒蓋時引道收起來，挖開的洞用草地蓋子蓋住 */
 const trenchG=buildTrench(); scene.add(trenchG); trenchG.visible=false; try{ bakeLot(trenchG); }catch(e){}
@@ -609,8 +612,8 @@ function plotGlow(pid,mat){ const p=PLOTS[pid], c=tilePos(p.tile), g=new THREE.S
   const m=new THREE.Mesh(g,mat); m.position.set(c.x,.095,c.z+(p.half?p.side*.06:0)); m.renderOrder=2; return m; }
 
 /* ---------- 建築種類 → 怎麼畫、名牌多高 ---------- */
-const S1B={ airport:AIRPORT_LV, mall:MALL_LV, music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, plaza:PLAZA_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], nightmarket:[NIGHT_LV[1]], fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
-const S1TOP={ airport:AIRPORT_TOP, mall:MALL_TOP, music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, plaza:PLAZA_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], nightmarket:[0,NIGHT_TOP[2]], fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
+const S1B={ airport:AIRPORT_LV, mall:MALL_LV, music:MUSIC_LV, agri:AGRI_LV, power:POWER_LV, water:WATER_LV, sewage:SEWAGE_LV, trash:TRASH_LV, home:HOME_LV, garden:GARDEN_LV, ranch:RANCH_LV, library:LIBRARY_LV, clinic:CLINIC_LV, hospital:HOSPITAL_LV, breakfast:[BREAKFAST_LV[1]], market:MARKET_LV, conv:CONV_LV, park:PARK_LV, observatory:ASTRO_LV, pier:PIER_LV, train:STATION_LV, firestation:FIRE_LV, policebox:POLICE_LV, firedept:FIRE_HQ_LV, police:POLICE_HQ_LV, bookstore:BOOKSTORE_LV, temple:TEMPLE_LV, stationery:STATIONERY_LV, art:ART_LV, gym:GYM_LV, bank:BANK_LV, plaza:PLAZA_LV, orchard:ORCHARD_LV, tea:TEA_LV, bakery:[BAKERY_LV[1]], shoe:SHOE_LV, clothing:CLOTH_LV, fastfood:FASTFOOD_LV, icecream:ICECREAM_LV, boba:BUBBLETEA_LV, hotpot:HOTPOT_LV, donut:DONUT_LV, burger:FASTFOOD_LV, japanese:JAPANESE_LV };
+const S1TOP={ airport:AIRPORT_TOP, mall:MALL_TOP, music:MUSIC_TOP, agri:AGRI_TOP, power:[0,3.4,3.6,3.6], water:[0,2.8,3.0,3.6], sewage:[0,2.0,2.4,4.6], trash:[0,3.2,4.6], home:[0,2.6,2.8,4.8], garden:[0,2.2,3.8], ranch:[0,3.2,3.6], library:[0,3.1,4.2,5.3], clinic:[0,3.0], hospital:[0,4.1,6.2,8.4], breakfast:[0,4.2], market:[0,2.9,2.9,4.0], conv:[0,2.9], park:[0,2.3,2.3], observatory:ASTRO_TOP, pier:PIER_TOP, train:STATION_TOP, firestation:FIRE_TOP, policebox:POLICE_TOP, firedept:FIRE_HQ_TOP, police:POLICE_HQ_TOP, bookstore:BOOKSTORE_TOP, temple:TEMPLE_TOP, stationery:STATIONERY_TOP, art:ART_TOP, gym:GYM_TOP, bank:BANK_TOP, plaza:PLAZA_TOP, orchard:ORCHARD_TOP, tea:TEA_TOP, bakery:[0,BAKERY_TOP[2]], shoe:SHOE_TOP, clothing:CLOTH_TOP, fastfood:FASTFOOD_TOP, icecream:ICECREAM_TOP, boba:BUBBLETEA_TOP, hotpot:HOTPOT_TOP, donut:DONUT_TOP, burger:FASTFOOD_TOP, japanese:JAPANESE_TOP };
 const TOPS=[0,3.2,3.6,4.2,5.0,5.5], TOPM=[0,2.4,2.9,3.4,3.9,4.3];
 const TOPH=(t,lv0)=>{ const lv=artLv(t,lv0); return TOPH0(t,lv); };
 const TOPH0=(t,lv)=>t==='aquarium'?4.6:t==='zoo'?3.3:t==='dino'?3.45:S1B[t]?S1TOP[t][lv]:t==='mayor'?TOPM[lv]:TOPS[lv]*(t==='school'?.85:1);
@@ -670,7 +673,7 @@ let selPid=null;   /* 家長 11-12：建築名牌平常不顯示，點到那棟�
 function addTag(label,sub,cls,p,onclick,pid){ const b=document.createElement('button'); b.type='button'; b.className='tag '+cls; b.innerHTML=`${label}<small>${sub}</small>`; b.onclick=onclick; tagsEl.appendChild(b); tags.push({el:b,p,pid}); return b; }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 半格建築：z' = a + k·z，把建物背面收到 z≈-1.25（原本貼到 -1.4～-1.84，跟另一半背靠背）；前面最多到 1.6。數字由各建築量出來的前後範圍算的 */
-const HALF_FIT={ breakfast:[.064,.853], clinic:[.30,1], conv:[.27,.944], firestation:[.095,.934], policebox:[.19,1], temple:[.29,1], stationery:[.15,1], bakery:[.59,1], fastfood:[.19,.87], burger:[.19,.87], icecream:[.30,.953], boba:[.04,.95], hotpot:[.30,.953], donut:[.30,.953] };
+const HALF_FIT={ shoe:[.13,.96], clothing:[.13,.96], breakfast:[.064,.853], clinic:[.30,1], conv:[.27,.944], firestation:[.095,.934], policebox:[.19,1], temple:[.29,1], stationery:[.15,1], bakery:[.59,1], fastfood:[.19,.87], burger:[.19,.87], icecream:[.30,.953], boba:[.04,.95], hotpot:[.30,.953], donut:[.30,.953] };
 const campusPaving=L.mat('#ded6c6',{roughness:.92});
 function campusBase(group,halfDistance){
   const edge=H/2,a=halfDistance,r=R;
@@ -1252,10 +1255,10 @@ if(new URLSearchParams(location.search).get('nl')==='all'){
     TM.on=true; TM.b=D.S.b; button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試'; renderCity();
   })();
 }
-/* 夜晚打燈試做用：?nl=1 一次放市政廳（Lv3）、夜市、動物園，看傍晚和晚上的燈 */
+/* 夜晚打燈試做用：?nl=1 一次放市政廳（Lv3）、鞋店、服飾店、動物園，看傍晚和晚上的燈 */
 if(new URLSearchParams(location.search).get('nl')==='1'){
   const button=document.getElementById('tmB'), lv=Number(new URLSearchParams(location.search).get('nllv'))||3;
-  TM.on=true; TM.b={...S.b,'HEX-026':{t:'hall',lv},'HEX-020':{t:'nightmarket',lv:1},'HEX-011':{t:'zoo',lv:1,occ:['HEX-012']}};
+  TM.on=true; TM.b={...S.b,'HEX-026':{t:'hall',lv},'HEX-045-A':{t:'shoe',lv:1},'HEX-045-B':{t:'clothing',lv:1},'HEX-011':{t:'zoo',lv:1,occ:['HEX-012']}};
   button.hidden=false; button.style.display=''; button.classList.add('on'); button.textContent='離開測試';
 }
 renderCity();
