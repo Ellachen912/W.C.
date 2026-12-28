@@ -1,0 +1,12 @@
+首輪入口修改版：
+READY
+REAL vipFood go@0 stay@103 out@237 free@249 演到129.7 瞬移0 
+人數 5
+最終版第一次：
+READY
+REAL vipFood 沒出發
+人數 5
+最終版第二次：
+READY
+REAL vipFood 沒出發
+人數 5

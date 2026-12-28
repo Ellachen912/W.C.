@@ -1,0 +1,115 @@
+READY
+{
+  "delay": 26.179529743288654,
+  "frames": 3887,
+  "recovery": 3.133333333333332,
+  "dt": 0.03333333333333333,
+  "tol": 0.004,
+  "result": {
+    "m/arm0-table": {
+      "frames": 155,
+      "first": 37.067,
+      "last": 83.7,
+      "max": 0.0175,
+      "at": 37.1
+    },
+    "m/leg0-table": {
+      "frames": 59,
+      "first": 37.1,
+      "last": 83.7,
+      "max": 0.0175,
+      "at": 37.467
+    },
+    "a/leg1-table": {
+      "frames": 34,
+      "first": 39.267,
+      "last": 83.467,
+      "max": 0.01722,
+      "at": 82.967
+    },
+    "m/tool-tip-target": {
+      "frames": 172,
+      "first": 41.4,
+      "last": 66.667,
+      "max": 0.05888,
+      "at": 66.667
+    },
+    "a/tool-tip-target": {
+      "frames": 299,
+      "first": 41.8,
+      "last": 67.667,
+      "max": 0.14337,
+      "at": 66.733
+    },
+    "a/IK-reach1": {
+      "frames": 362,
+      "first": 43.1,
+      "last": 77,
+      "max": 0.13944,
+      "at": 66.9
+    },
+    "m/IK-reach0": {
+      "frames": 162,
+      "first": 43.4,
+      "last": 66.833,
+      "max": 0.06131,
+      "at": 66.7
+    },
+    "m/palm0-bowlInside": {
+      "frames": 21,
+      "first": 65.133,
+      "last": 66.967,
+      "max": 0.01032,
+      "at": 65.2
+    },
+    "a/palm1-bowlInside": {
+      "frames": 27,
+      "first": 66.5,
+      "last": 67.367,
+      "max": 0.01497,
+      "at": 66.967
+    },
+    "m/IK-reach1": {
+      "frames": 9,
+      "first": 71.6,
+      "last": 76.667,
+      "max": 0.0076,
+      "at": 76.633
+    },
+    "a/IK-reach0": {
+      "frames": 40,
+      "first": 71.767,
+      "last": 76.967,
+      "max": 0.02223,
+      "at": 71.9
+    },
+    "m/bowl-grip0": {
+      "frames": 49,
+      "first": 72.533,
+      "last": 75.833,
+      "max": 0.00504,
+      "at": 72.833
+    },
+    "m/bowl-grip1": {
+      "frames": 49,
+      "first": 72.533,
+      "last": 75.833,
+      "max": 0.00504,
+      "at": 72.833
+    },
+    "a/bowl-grip0": {
+      "frames": 35,
+      "first": 73,
+      "last": 76.067,
+      "max": 0.00474,
+      "at": 73.3
+    },
+    "a/bowl-grip1": {
+      "frames": 35,
+      "first": 73,
+      "last": 76.067,
+      "max": 0.00474,
+      "at": 73.3
+    }
+  }
+}
