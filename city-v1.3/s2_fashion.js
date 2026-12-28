@@ -375,7 +375,7 @@ function jacketOutfit(p,x,y,z,s){
   return q;
 }
 function hat(p,x,y,z,s){
-  const q=group(p,x,y,z);q.scale.setScalar(s);q.rotation.x=.11;q.rotation.z=-.18;
+  const q=group(p,x,y,z);q.name='屋頂帽飾';q.scale.setScalar(s);q.rotation.x=.11;q.rotation.z=-.18;
   const pts=[[0,.05],[.21,.045],[.43,.025],[.51,.075],[.48,.12],[.25,.14],[.23,.17],[.24,.27],[.20,.36],[.12,.41],[0,.42]].map(v=>new THREE.Vector2(...v));
   mesh(new THREE.LatheGeometry(pts,40),rose.hat,q);
   const band=new THREE.Mesh(new THREE.CylinderGeometry(.243,.248,.055,32,1,true),mat('#987E63',{side:THREE.DoubleSide}));band.position.y=.17;q.add(band);
@@ -510,7 +510,11 @@ function makeShop(pal,clothes){
   if(clothes){
     mansardRoof(p);
     const d=dress(p,.42,2.68,F+.32,1.05,rose.dress,true);d.rotation.y=-.07;
-    hat(p,-.98,3.06,-.28,1.23);
+    // 保留原本帽型與傾角；帽沿完整高於屋頂最高棱線 (y=3.225)。
+    // 小支座坐在平頂上，伸到帽子下方中央，帽沿不再穿入斜瓦或蓋板。
+    const hatStand=cyl(.13,.16,.187,'#C4AD87',-.98,3.204,-.45,20,p);
+    hatStand.name='屋頂帽飾支座';
+    hat(p,-.98,3.33,-.45,1.23);
   }else{
     barrelRoof(p);box(p,1.62,.075,.40,blue.deep,.0,3.12,F-.14,.024);const s=sneaker(p,.03,3.19,F+.03,1.58,'#829CA9',-.26,true);s.rotation.z=.05;
     // 小煙囪是屋頂建築配件，避免兩側剪影過於對稱。
@@ -1004,5 +1008,5 @@ function modernShoeStore(){
 export function shoeStore(){return modernShoeStore();}
 export function clothingStore(){return makeShop(rose,true);}
 export const SHOE_LV=[['shoe','鞋店',shoeStore,'half']],SHOE_TOP=[0,4.12];
-export const CLOTH_LV=[['clothing','服飾店',clothingStore,'half']],CLOTH_TOP=[0,3.78];
+export const CLOTH_LV=[['clothing','服飾店',clothingStore,'half']],CLOTH_TOP=[0,3.86];
 
