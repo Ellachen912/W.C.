@@ -4,7 +4,7 @@
    甜甜圈：舉在眼前從洞裡看 → 兩人一起往左、往右大大歪身體，都錯過 → 看到了！往後跳 → 笑、一起咬一大口。
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
-import { taiyaki, dango } from './vip_japanese_props.js?v=jp1227r2';
+import { taiyaki, dango } from './vip_japanese_props.js?v=jp1228eat1';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
@@ -58,7 +58,7 @@ function foodAct(kind){
       run:(k,t)=>t>go[k]&&t<arr[k]?IN(go[k]+.05,go[k]+.4,99,100,t):0,
       hop(k,t){ const u=ice?jig(t):null; return ground(k,t)+(u==null?0:.085*sin(PI*(u%1))); },
       ...(ice?{spin:(k,t)=>-OUT[k]*2*PI*E(SPIN-.25,JEND+.05,t)}:{}),
-      T:{S0,UP,DOWN,BITE,BT,FIN,ATE,COLD,JIG,SPIN,LAUGH,PEEK,SEE,HOPE,ZA:[Q(.6),Q(1.2),Q(3.6),Q(4.3)],ZM:[Q(5.8),Q(6.4),Q(8.8),Q(9.5)],W:ice?1.14:1.44,H:.94,ZB:[Q(10.9),Q(11.7),HOPE-.5,HOPE+.3],B,TIN,back,arr},
+      T:{S0,UP,DOWN,BITE,BT,FIN,ATE,COLD,JIG,SPIN,LAUGH,PEEK,SEE,HOPE,ZA:[Q(.6),Q(1.2),Q(3.6),Q(4.3)],ZM:[Q(5.8),Q(6.4),Q(8.8),Q(9.5)],W:jp?1.04:ice?1.14:1.44,H:.94,ZB:[Q(10.9),Q(11.7),HOPE-.5,HOPE+.3],B,TIN,back,arr},
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
       build(S,H){ const P={}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const f=jp?(k==='m'?taiyaki():dango()):makeFood(KIND[kind][k]); S.add(f.g); P[k]={f,flakes:ice?makeFlakes(S):null}; } P.door=visitDoorFor(H.lot); return P; },
       actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
@@ -81,6 +81,25 @@ function foodAct(kind){
     const e=new THREE.Euler(ice?.42*eat:.30*eat-.06*peek,0,(ice?o*.26:o*.10)*eat-o*.10*(1-eat)*(1-peek)-o*.14*jig,'YXZ'), q=bq.clone().multiply(new THREE.Quaternion().setFromEuler(e)), z=Z*s;
     const palm=H.palm(k,k==='m'?1:0); f.g.position.copy(palm).add(V(0,(f.up||0)*z,(ice?.012:.030+.018*peek)*s).applyQuaternion(q)); f.g.quaternion.copy(q); f.g.scale.setScalar(z*on+1e-4);
     if(peek>0){ const h=new THREE.Quaternion(); A.head.getWorldQuaternion(h).premultiply(sq); const c=S.worldToLocal(A.head.localToWorld(V(o*.078,-.004,jp?.304:.262))).add(V(0,-(jp?f.peek:f.hole)*z,0).applyQuaternion(h)); f.g.position.lerp(c,peek); f.g.quaternion.slerp(h,peek); }   /* 從洞裡看：洞對準靠鏡頭那隻眼睛 */
+    // 日式甜品：各個剩餘形狀的可食咬點對準真實嘴唇，不讓竹籤或食物穿進臉。
+    // 以頭的局部座標求接觸，再換算出手掌握點；四口之間有退回咀嚼的距離。
+    if(jp&&eat>0){
+      const stage=min(n,f.edge.length-2), bite=max(...T.BT.map(b=>IN(b-.34+d,b-.025+d,b+.075+d,b+.40+d,t)));
+      const hq=A.head.getWorldQuaternion(new THREE.Quaternion()).premultiply(sq);
+      const bRot=hq.clone().multiply(new THREE.Quaternion().setFromEuler(k==='m'?new THREE.Euler(.10,.38,.18,'YXZ'):new THREE.Euler(.20,0,-o*.28,'YXZ')));
+      const lip=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.100:-.094,.215)));
+      const gap=V(o*.025*(1-bite),-.090*(1-bite),(k==='m'?.012:.026)+.048*(1-bite)).multiplyScalar(s).applyQuaternion(hq);
+      const tip=V(f.biteX?.[stage]||0,f.edge[stage],k==='m'?-.018:0);
+      const center=lip.add(gap).sub(tip.multiplyScalar(z).applyQuaternion(bRot));
+      const hold=V(k==='m'?-.070:0,k==='m'?.036:-.025,k==='m'?-.016:-.006).multiplyScalar(z).applyQuaternion(bRot);
+      p.grip=center.clone().add(hold);
+      // 食物始終跟手掌，避免鏡頭推近時看見懸空；不改角色骨骼長度。
+      const inHand=palm.clone().sub(hold);
+      if(k==='m'){ const adjust=center.clone().sub(inHand); inHand.add(adjust.clampLength(0,.024*s*bite)); }
+      f.g.position.lerp(inHand,eat); f.g.quaternion.slerp(bRot,eat);
+      p.itemP=f.g.position.clone().add(V(0,f.eat*z*.55,0).applyQuaternion(f.g.quaternion));
+      return;
+    }
     /* 往嘴巴送：要咬的那一邊對準嘴巴，每一口靠近一下、再放下來一點；手跟著食物（grip） */
     { const c=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.094:-.067,jp?.265:.238))), bite=max(...T.BT.map(b=>IN(b-.30+d,b-.03+d,b+.10+d,b+.36+d,t))); let g=f.edge[0]; T.BT.forEach((b,i)=>{ if(i+1<f.edge.length) g+=(f.edge[i+1]-f.edge[i])*E(b+.06+d,b+.42+d,t); });
       const biteX=f.biteX?f.biteX.reduce((x,v,i,L)=>i?x+(v-L[i-1])*E(T.BT[i-1]+.06+d,T.BT[i-1]+.42+d,t):v,0):0; c.add(V(-biteX*z,-g*z,.004).applyQuaternion(q)).add(V(o*.02*s,-.085*s*(1-bite),0)); p.grip=c; if(eat>0) f.g.position.lerp(c.clone(),eat); }
