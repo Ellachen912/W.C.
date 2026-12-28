@@ -1,6 +1,6 @@
 /* 12-28 美食區：依照已確認分鏡，使用正式雙人引擎、真實商店及固定長度骨架。 */
 import * as THREE from 'three';
-import {HOTPOT_TABLE,HOTPOT_ROOM} from './hotpot-table.js?v=bh1228r5tea';
+import {HOTPOT_TABLE,HOTPOT_ROOM} from './hotpot-table.js?v=bh1228r6focus';
 import {hopSeat,HOP0,HOP1} from './vip_seat.js?v=xm1223';
 import {SHOPKIT} from './vip_shop.js?v=fd5';
 import {visitDoorFor,approachVisitDoor} from './visit-doors.js?v=fd5';
@@ -68,7 +68,7 @@ function boba(info){
 }
 boba.soft=true;
 
-const TABLE=HOTPOT_TABLE;
+const TABLE=HOTPOT_TABLE, DROP=[35.87,38.87];
 function hotpot(info){
   const move={},face={},hands={},look={},fx={},nod={},lean={},squat={};
   const YAW=TABLE.yaw,R=HOTPOT_ROOM,S=R.stair,[TX,TZ]=TABLE.at;
@@ -130,14 +130,14 @@ function hotpot(info){
     a:[{a:15.6,b:18.8,type:'chop',from:'vegRaw',to:'vegPot',eat:false},{a:19,b:22,type:'chop',from:'rabbitRaw',to:'rabbitPot',eat:false},{a:34,b:36.8,type:'chop',from:'rabbitPot',to:'rabbitMid',slip:true},{a:37,b:39.65,type:'chop',from:'rabbitMid',to:'rabbitHelp',slip:true},{a:45.15,b:46.7,type:'spoon',from:'share',to:'bowl',eat:false},{a:47,b:51.7,type:'spoon',from:'bowl',to:'mouth',eat:true}]
   };
   const point=(k,id,H)=>{
-    const o=OUT[k];switch(id){case 'meatRaw':return tablePoint(H,-.165,-.022,.025);case 'vegRaw':return tablePoint(H,.164,-.062,.025);case 'rabbitRaw':return tablePoint(H,.171,.014,.018);case 'meatPot':return tablePoint(H,-.040,.034,.052);case 'vegPot':return tablePoint(H,.052,-.025,.052);case 'rabbitPot':return tablePoint(H,.045,.038,.052);case 'rabbitMid':return tablePoint(H,.028,.047,.052);case 'rabbitHelp':return tablePoint(H,-.030,.050,.052);case 'share':return tablePoint(H,-.005,.168,.019);case 'bowl':return tablePoint(H,o*.182,.127,.023);case 'mouth':{const A=PP()[k];return H.S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.153:-.19,k==='m'?.34:.38)));}default:return tablePoint(H,0,0);}
+    const o=OUT[k];switch(id){case 'meatRaw':return tablePoint(H,-.165,-.022,.025);case 'vegRaw':return tablePoint(H,.164,-.062,.025);case 'rabbitRaw':return tablePoint(H,.171,.014,.018);case 'meatPot':return tablePoint(H,-.040,.034,.052);case 'vegPot':return tablePoint(H,.052,-.025,.052);case 'rabbitPot':return tablePoint(H,.045,.038,.052);case 'rabbitMid':return tablePoint(H,.028,.047,.052);case 'rabbitHelp':return tablePoint(H,-.030,.050,.052);case 'share':return tablePoint(H,-.005,.168,.019);case 'bowl':return tablePoint(H,o*.182,.127,.023);case 'mouth':{const A=PP()[k];return H.S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.106:-.099,k==='m'?.258:.272)));}default:return tablePoint(H,0,0);}
   };
   const active=(k,t)=>roles[k].find(r=>t>=r.a&&t<=r.b);
   const portion=(r,t)=>{const D=r.b-r.a;if(r.slip)return IN(r.a+.58,r.a+1.1,r.a+1.33,r.b-.12,t);return E(r.a+D*.30,r.a+D*.76,t);};
   const tipTarget=(k,r,t,H)=>{
     const start=point(k,r.from,H),end=point(k,r.to,H),w=portion(r,t),v=start.clone().lerp(end,w);
     if(r.slip){v.copy(start);v.y+=.060*w;}else {const crosses=r.from.includes("Pot")||r.to.includes("Pot")||r.from==="rabbitHelp"; if(crosses){const m=E(.20,.80,w);v.copy(start).lerp(end,m);v.y+=.090*E(0,.18,w)*(1-E(.82,1,w));}else v.y+=.050*sin(PI*w);}
-    if(r.eat){const d=IN(r.a+1.8,r.a+2.5,r.b-.8,r.b-.25,t);v.add(V(0,0,.018*d).applyAxisAngle(Y,H.pos(k).yaw));}
+    if(r.eat){const d=IN(r.a+1.8,r.a+2.5,r.b-.8,r.b-.25,t);v.add(V(0,0,.008*d).applyAxisAngle(Y,H.pos(k).yaw));}
     return v;
   };
   const handLocal=(k,i,x,y,z)=>{const H=HH(),A=PP()[k];return H.S.worldToLocal(A.body.localToWorld(V((i===0?1:-1)*x,y,z)));};
@@ -181,9 +181,9 @@ function hotpot(info){
   };
   for(const k of keys){
     const o=OUT[k],d=k==='a'?.25:0;
-    face[k]=[[0,'smile'],[15,'smile'],[23.2+d,'laugh'],[26.5,'smile'],...(k==='m'?[[30.8,'singOpen'],[32.9,'smile'],[35.0,'laugh'],[39.5,'smile']]:[[35.4,'smile'],[36.5,'laugh'],[37.1,'smile'],[39.3,'laugh'],[44.7,'smile'],[49.1,'singOpen'],[51.1,'smile']]),[53.0+d,'singOpen'],[57.6+d,'smile'],[59.3+d,'laugh'],[62.7,'smile']].sort((a,b)=>a[0]-b[0]);
-    look[k]=[[0,'mate'],[1,null],[15,()=>tablePoint(HH(),0,0,.06)],[23,'mate'],[27,()=>tablePoint(HH(),0,0,.07)],[34,k==='m'?'mate':()=>tablePoint(HH(),.02,.025,.06)],[40,()=>tablePoint(HH(),0,.07,.04)],[48,'mate'],[52,()=>tablePoint(HH(),o*.15,.095,.03)],[59,'mate']];
-    fx[k]=[[k==='m'?32.6:51.0,'flower',null,3]];
+    face[k]=[[0,'smile'],[15,'smile'],[23.2+d,'laugh'],[26.5,'smile'],...(k==='m'?[[30.8,'singOpen'],[32.9,'smile'],[34,'focus'],[35.87,'normal'],[37.07,'focus'],[38.87,'normal'],[40.07,'smile'],[50.9,'proudSmile'],[52.3,'smile']]:[[34,'focus'],[35.87,'normal'],[37.07,'focus'],[38.87,'normal'],[40.07,'laugh'],[44.7,'smile'],[49.1,'singOpen'],[51.1,'smile']]),[53.0+d,'singOpen'],[57.6+d,'smile'],[59.3+d,'laugh'],[62.7,'smile']].sort((a,b)=>a[0]-b[0]);
+    look[k]=[[0,'mate'],[1,null],[15,()=>tablePoint(HH(),0,0,.06)],[23,'mate'],[27,()=>tablePoint(HH(),0,0,.07)],[34,()=>HH().props.rabbit.position.clone()],[40,()=>tablePoint(HH(),0,.07,.04)],[48,'mate'],[52,()=>tablePoint(HH(),o*.15,.095,.03)],[59,'mate']];
+    fx[k]=[...(k==='m'?[[32.6,'flower',null,3],[51,'star']]:[[51,'yummy']]),...DROP.map(t=>[t,'startle',[]])].sort((a,b)=>a[0]-b[0]);
     nod[k]=[[30.9+d,31.2+d,31.5+d,31.8+d,.08],[55+d,55.3+d,55.5+d,55.85+d,.06]];
     lean[k]=[[15,15.4,22.0,22.5,.10],[34,34.5,45.4,45.9,.11],[47,47.3,51.2,51.8,.08],[59,59.5,62,63,-.12]];
     squat[k]=[[63.7+d,64+d,64.2+d,64.5+d,.15]];
@@ -242,6 +242,11 @@ function hotpot(info){
       P.ty=actual+TABLE.top-y;P.base=actual-R.floor-y;
       if(P.idle)P.idle.visible=false;
       P.set=group(S);P.set.position.y=P.ty;P.pot=pot(P.set);
+      P.splash=group(P.set);P.splash.name='Hotpot rabbit splash';P.splash.visible=false;
+      const dropMat=new THREE.MeshStandardMaterial({color:'#f8dfac',roughness:.35,transparent:true,opacity:.92,depthWrite:false});
+      const dropletGeo=new THREE.SphereGeometry(.005,8,6);
+      P.drops=Array.from({length:9},(_,i)=>{const o=new THREE.Mesh(dropletGeo,dropMat);P.splash.add(o);return o;});
+      P.ripple=new THREE.Mesh(new THREE.TorusGeometry(.019,.0015,5,24),new THREE.MeshBasicMaterial({color:'#fff0c9',transparent:true,opacity:.85,depthWrite:false}));P.ripple.rotation.x=-Math.PI/2;P.splash.add(P.ripple);
       P.share=plate(P.set,.043);P.share.position.set(-.005,.002,.168);P.rabbitPlate=plate(P.set,.048);P.rabbitPlate.position.set(.165,.002,.015);
       for(const k of keys){const o=OUT[k];P.seatY[k]=actual+TABLE.seat[k]-y;P.lift[k]=P.seatY[k]-TABLE.sink[k];P[k]={chop:tool(S,'chop'),ladle:tool(S,'ladle'),spoon:tool(S,'spoon'),bowl:bowl(P.set),raw:plate(P.set,.049)};P[k].raw.position.set(k==='m'?-.165:.164,.002,k==='m'?-.022:-.062);P[k].bowl.g.position.set(o*.182,.003,.127);for(const q of ['chop','ladle','spoon'])P[k][q].g.visible=false;}
       P.meat=meat(S);P.meat2=meat(P.set);P.meat2.g.position.set(-.165,.013,-.045);P.meat2.g.rotation.y=.52;P.rabbit=rabbit(S);P.rabbit2=rabbit(P.set);P.rabbit2.position.set(.185,.014,.011);P.rabbit2.rotation.y=-.5;
@@ -256,6 +261,13 @@ function hotpot(info){
       c.at.copy(H.S.localToWorld(V(.63*(1-meal),P.ty+.055-.12*(1-meal),.02)));
       const v=H.S.localToWorld(V(0,0,1)).sub(H.S.localToWorld(V()));c.yaw=Math.atan2(v.x,v.z);c.el=.57-.10*meal;c.w=2.70-1.62*meal;c.h=1.45-.59*meal;
       t=actual-delay;P.set.visible=true;P.pot.heat(t,IN(21,22,61,64,t));
+      const impact=DROP.findIndex(a=>t>=a&&t<a+.68);P.splash.visible=impact>=0;
+      if(impact>=0){const u=(t-DROP[impact])/.68,point0=impact===0?[.028,.047]:[-.030,.050],x=point0[0],z=point0[1];
+        P.splash.position.set(x,.050,z);P.drops.forEach((o,i)=>{const a=i*PI*2/9+.3,v=.022*(.7+.3*sin(i*2.1))*u,dx=cos(a)*v,dz=sin(a)*v,oX=x+dx,oZ=z+dz;
+          const r=hypot(oX,oZ),f=r>.087?.087/r:1;
+          o.position.set(oX*f-x,.060*sin(PI*u)*( .75+.25*cos(i*1.7)),oZ*f-z);o.scale.setScalar(1-.65*u);});
+        P.ripple.position.y=.002;P.ripple.scale.setScalar(.35+1.05*u);P.ripple.material.opacity=.8*(1-u);
+      }
       const tools={};P.contact={};for(const k of keys){if(!trackAt(H,k))continue;const r=active(k,t),p=P[k];for(const type of ['chop','ladle','spoon'])p[type].g.visible=!!r&&r.type===type;
         if(r){
           const u=p[r.type],palm=H.palm(k,inHand(k)),tip=tipTarget(k,r,t,H),v=tip.clone().sub(palm);

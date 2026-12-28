@@ -1,0 +1,3 @@
+READY
+REAL vipFood go@0 stay@119 out@262 free@275 演到136.8 瞬移0 
+人數 5

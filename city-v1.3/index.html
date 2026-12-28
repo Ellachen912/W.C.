@@ -263,8 +263,8 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=soccer1222",
     "./data.js?v=m1211": "./data.js?v=hallReq1222",
-    "./life.js?v=chat1220": "./life.js?v=bh1228r5tea",
-    "./visit.js?v=roadYield1220": "./visit.js?v=bh1228r5tea",
+    "./life.js?v=chat1220": "./life.js?v=bh1228r6focus",
+    "./visit.js?v=roadYield1220": "./visit.js?v=bh1228r6focus",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=fd5",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=fd5",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=fd5",
@@ -276,20 +276,20 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./ambient.js?v=sl1": "./ambient.js?v=bgm3",
     "./zy.js?v=mayorNow1220b": "./zy.js?v=now1226",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=bh1228r5tea",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=fd5",
-    "./vip_expressions.js": "./vip_expressions.js?v=fd5",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=bh1228r6focus",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=bh1228r6focus",
+    "./vip_expressions.js": "./vip_expressions.js?v=bh1228r6focus",
     "./vip_emotion.js": "./vip_emotion.js?v=fd5",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=fd5",
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=bh1228r6focus",
     "./people_vip.js?v=pair25": "./people_vip.js?v=fd5",
     "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=fd5",
-    "./vip_common.js?v=run1": "./vip_common.js?v=bh1228r5tea",
+    "./vip_common.js?v=run1": "./vip_common.js?v=bh1228r6focus",
     "./people.js?v=nykid1": "./people.js?v=share1",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=bh1228r5tea",
-    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=bh1228r5tea",
-    "./vip_food.js?v=fd5": "./vip_food.js?v=bh1228r5tea"
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=bh1228r6focus",
+    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=bh1228r6focus",
+    "./vip_food.js?v=fd5": "./vip_food.js?v=bh1228r6focus"
   }
 }
 </script>
@@ -335,7 +335,6 @@ import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB
 import { backHedge } from './half-lot-hedge.js';
 import { initUI } from './ui.js?v=card1226b';
 import * as AMB from './ambient.js?v=sl1';
-import { bgmTick } from './bgm.js?v=1226d';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=1222g';
@@ -369,7 +368,7 @@ import { POLICE_HQ_LV, POLICE_HQ_TOP } from './s2_police_hq.js';
 import { ICE_LV, BURGER_LV, JP_LV, FOOD2_TOP } from './s2_food.js';
 import { JAPANESE_LV, JAPANESE_TOP } from './s2_japanese.js?v=shop1214';
 import { BUBBLETEA_LV, BUBBLETEA_TOP } from './s2_bubbletea.js?v=shop1214';
-import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=bh1228r5tea';
+import { HOTPOT_LV, HOTPOT_TOP } from './s2_hotpot.js?v=bh1228r6focus';
 import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=fd5';
 import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=fd5';
 import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=shop1214';
@@ -1338,7 +1337,7 @@ renderer.setAnimationLoop(ts=>{
   const musicNear=updateMusic(camera.position,groupOf[musicPid],controls.target);
   /* 12-05 家長：建築環境音（ambient.js）。音樂廳在響時環境音讓位 */
   if((ambTick++%30)===0){ const B=curB(); ambList.length=0; for(const pid in B){ if(!groupOf[pid]||!AMB.HAS(B[pid].t)) continue; const p=plotPos(pid,B[pid]); const two=TYPES[B[pid].t]&&TYPES[B[pid].t].size===2; ambList.push({key:pid,t:B[pid].t,x:p.x,z:p.z,r:two?8.5:4.4,thr:two?36:32}); } }
-  AMB.tick(camera.position,controls.target,ambList,musicNear&&!musicMuted); bgmTick(musicNear&&!musicMuted);
+  AMB.tick(camera.position,controls.target,ambList,musicNear&&!musicMuted);
   if(musicControls.hidden===musicNear) musicControls.hidden=!musicNear;
   if(!reduce){
     /* 家長 11-25 17:14：海浪平常幾乎看不到（只有一開始看全城時看得到）→ 只有鏡頭拉遠看全城時才動，而且每 3 格才算 1 次 */
@@ -1398,7 +1397,7 @@ renderer.setAnimationLoop(ts=>{
     if(tg.vis!==vis){ tg.el.style.display=vis?'flex':'none'; tg.vis=vis; } if(vis){ tg.el.style.left=((v3.x+1)/2*W)+'px'; tg.el.style.top=((1-v3.y)/2*H2)+'px'; } }
 });
 window.__ready=true;
-if(window.__review) import('./review.js?v=bh1228r5tea');
+if(window.__review) import('./review.js?v=bh1228r6focus');
 window.__T=THREE; window.__game={scene,groupOf,camera,controls,perf:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures,meshes:countMeshes(scene),lots:Object.keys(lots).length,baked:{...PERF}}),TM,S,renderCity,curB,flyTo,plotPos,lotIcon,readyLotIcon,UI:()=>UI,look:(x,z,dx,dy,dz)=>{ fly=null; controls.minDistance=.3; controls.target.set(x,.4,z); camera.position.set(x+dx,dy,z+dz); controls.update(); },cam:(pid,dx,dy,dz,lv)=>{ if(lv){ TM.b[pid].lv=lv; renderCity(); } const p=plotPos(pid,curB()[pid]); fly=null; controls.target.set(p.x,.8,p.z); camera.position.set(p.x+dx,dy,p.z+dz); controls.update(); }};
 </script>
 </body>

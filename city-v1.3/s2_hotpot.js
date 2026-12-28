@@ -6,7 +6,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { shopSign } from './logos.js';
 import { registerVisitDoor } from './visit-doors.js?v=fd5';
-import { HOTPOT_ROOM, addHotpotInterior } from './hotpot-table.js?v=bh1228r5tea';
+import { HOTPOT_ROOM, addHotpotInterior } from './hotpot-table.js?v=bh1228r6focus';
 import * as THREE from 'three';
 import * as L from './lib.js';
 const { add, rbox, cyl, mat, tree } = L;
