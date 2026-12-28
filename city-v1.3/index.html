@@ -849,7 +849,7 @@ function renderCity(){
         }catch(e){console.error(e);g.remove(island);L.anims.length=begin;L.setRoot(g);drawType(rec.t,rec.lv)}
       }
       else drawType(rec.t,rec.lv);
-      if(PLOTS[pid]&&PLOTS[pid].half&&(TYPES[rec.t]?.size!=='full'||legacyTempleHalf(pid,rec))) backHedge();   // 半格背面和另一半之間：一排矮樹籬＋兩盆小盆栽（家長 11-19 15:05）
+      if(PLOTS[pid]&&PLOTS[pid].half&&!['shoe','clothing'].includes(rec.t)&&(TYPES[rec.t]?.size!=='full'||legacyTempleHalf(pid,rec))) backHedge();   // 半格背面和另一半之間：一排矮樹籬＋兩盆小盆栽（家長 11-19 15:05）
       return g; },pos.x,pos.z);
     lotTags.push(addTag(esc(shownName(B,pid)),'Lv'+rec.lv,'',new THREE.Vector3(pos.x,TOPH(rec.t,rec.lv),pos.z),()=>tapBuilding(pid),pid));
   }
