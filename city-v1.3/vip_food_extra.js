@@ -1,6 +1,6 @@
 /* 12-28 美食區：依照已確認分鏡，使用正式雙人引擎、真實商店及固定長度骨架。 */
 import * as THREE from 'three';
-import {HOTPOT_TABLE} from './hotpot-table.js?v=bh1228';
+import {HOTPOT_TABLE,HOTPOT_ROOM} from './hotpot-table.js?v=bh1228r2';
 import {SHOPKIT} from './vip_shop.js?v=fd5';
 import {visitDoorFor,approachVisitDoor} from './visit-doors.js?v=fd5';
 import {V,group,tea,rabbit,meat,vegetable,plate,bowl,tool,pot} from './vip_food_extra_props.js?v=bh1228';
@@ -13,63 +13,113 @@ const mouth=(k,H)=>H.S.worldToLocal(PP()[k].head.localToWorld(V(0,k==='m'?-.094:
 const vec=(k,x,y,z,t)=>HH().front(k,x,y,z,t);
 const camera=()=>{const c=globalThis.__actClose??={k:0,at:V()};c.cine=1;c.front=1;c.k=0;};
 const closeCamera=()=>{const c=globalThis.__actClose;if(c)c.k=c.cine=c.front=0;};
-const smoothPath=(a,b,t)=>E(a,b,t);
 const addHand=(list,a,b,target)=>list.push([a,b,target]);
 const trackAt=(H,k)=>PP()[k]?.on&&PP()[k].rigs;
 function orientation(H,A){return A.body.getWorldQuaternion(new THREE.Quaternion()).premultiply(H.S.getWorldQuaternion(new THREE.Quaternion()).invert());}
 function boba(info){
   const move={},face={},look={},hands={},fx={},nod={},lean={},squat={};
   const get={a:5.25,m:8.1}, offs={a:.24,m:0}, pick={m:[-.25,-.68],a:[.27,-.68]}, start={m:[-.25,-.02],a:[.27,.08]};
-  const sips={m:[22.1,25.6,29.2,32.9],a:[22.5,26.1,29.8,33.5]};
-  const holding=(k,t)=>t>get[k]+.5&&t<54.76+offs[k];
-  const sip=(k,t)=>max(...sips[k].map(x=>IN(x-.75,x-.18,x+.28,x+.83,t)));
-  const dance=(k,t)=>IN(39.9+offs[k],40.35+offs[k],53.75+offs[k],54.10+offs[k],t);
-  const jump=(k,t)=>{let h=.055*arc(get[k]-.34,get[k]+.66,t);for(const x of [46.05,47.15,48.25,54.25])h+=(x>54?.095:.064)*arc(x+offs[k],x+.84+offs[k],t);return h;};
+  const sips={m:[21.8],a:[22.1]}, drinkEnd=k=>sips[k][0]+3.5;
+  const holding=(k,t)=>t>get[k]+.5&&t<40.76+offs[k];
+  const sip=(k,t)=>IN(sips[k][0]-.75,sips[k][0],drinkEnd(k),drinkEnd(k)+.38,t);
+  const dance=(k,t)=>IN(25.9+offs[k],26.35+offs[k],39.75+offs[k],40.1+offs[k],t);
+  const jump=(k,t)=>{let h=.055*arc(get[k]-.34,get[k]+.66,t);for(const x of [32.05,33.15,34.25,40.25])h+=(x>40?.095:.064)*arc(x+offs[k],x+.84+offs[k],t);return h;};
   for(const k of keys){
-    const o=OUT[k],d=offs[k],x=o*.30,f=start[k],p=pick[k],pickT=k==='a'?3.0:5.85,back=k==='a'?7.4:9.45,home=k==='a'?11.7:12.9,show=k==='a'?12.9:14.4;
-    const first=k==='a';move[k]=[[...f,-o*.7],[pickT-1.25,pickT-.05,...f,PI],curve(pickT,pickT+1.4,[f,[p[0],-.36],p],PI),[get[k]+.35,back-.02,...p,0],curve(back,home,[p,[p[0],-.20],[x,.03]],-o*.2)];
-    for(let j=0;j<6;j++){const a=40.1+j*.92+d,dx=(j%2?-1:1)*.063;move[k].push([a,a+.68,x+dx,.03,-o*.13,1]);}
-    move[k].push([46.0+d,46.4+d,x,.03,-o*.16,1],[50.0+d,51.35+d,x,.03,-o*.87,1],[52.3+d,53.6+d,x,.03,-o*.85,1],[55.05+d,56.0+d,o*.140,.03,-o*.90,1],[56.7+d,57.6+d,x,.03,-o*.40,1],[58.75,59.65,x,.10,0,1]);
-    face[k]=[[0,'smile'],[get[k]+.4,'laugh'],[10.5,'smile'],[show,'laugh'],[show+1,'smile'],[19.2+d,'smile'],...sips[k].flatMap(a=>[[a-.25,'singOpen'],[a+.45,'smile']]),[35.5+d,'laugh'],[40.2+d,'smile'],[46.2+d,'laugh'],[52+d,'smile'],[56.1,'laugh'],[59.2,'smile']].sort((a,b)=>a[0]-b[0]);
-    look[k]=[[0,'mate'],[1,null],[get[k]-.35,()=>vec(k,0,.66,.34)],[back,null],[home,'mate'],[show,'cam'],[show+1,'mate'],[16.0,()=>HH().props?.[k]?.g.position.clone()||vec(k,0,.35,.2)],[21.0,'mate'],[35.2,'cam'],[40,'mate'],[46,'cam'],[50,'mate'],[58,'cam']];
-    nod[k]=[[.2,.4,.55,.9,.13],...sips[k].map(a=>[a+.40,a+.55,a+.70,a+.90,.10])];
-    lean[k]=sips[k].map(a=>[a-.6,a-.12,a+.32,a+.8,.06]);
-    squat[k]=[get[k]-.5,46+d,47.1+d,48.2+d,54.2+d].map(a=>[a-.15,a,a+.07,a+.22,.22]);
-    fx[k]=[[show+.3,'star'],[26.2,'flower',null,3],[33.6,'flower',null,3],[58.1,'joystar',[]]];
+    const o=OUT[k],d=offs[k],x=o*.30,f=start[k],p=pick[k],pickT=k==='a'?2.7:5.60,back=k==='a'?7.4:9.45,home=k==='a'?11.7:12.9,show=k==='a'?12.9:14.4;
+    move[k]=[[...f,-o*.7],[pickT-1.25,pickT-.05,...f,PI],curve(pickT,pickT+(k==='a'?2.2:1.95),[f,[p[0],-.36],p],PI),[get[k]+.35,back-.02,...p,0],curve(back,home,[p,[p[0],-.20],[x,.03]],-o*.2)];
+    for(let j=0;j<6;j++){const a=26.1+j*.92+d,dx=(j%2?-1:1)*.063;move[k].push([a,a+.68,x+dx,.03,-o*.13,1]);}
+    move[k].push([32+d,32.4+d,x,.03,-o*.16,1],[36+d,37.35+d,x,.03,-o*.87,1],[38.3+d,39.6+d,x,.03,-o*.85,1],[41.05+d,42+d,o*.140,.03,-o*.90,1],[42.7+d,43.6+d,x,.03,-o*.40,1],[46.65,47.25,x,.10,0,1]);
+    face[k]=[[0,'smile'],[get[k]+.4,'laugh'],[10.5,'smile'],[show,'laugh'],[show+1,'smile'],[19.2+d,'smile'],...sips[k].flatMap(a=>[[a-.25,'blow'],[drinkEnd(k)+.1,'laugh']]),[26.2+d,'smile'],[32.2+d,'laugh'],[38+d,'smile'],[42.1,'laugh'],[46.50,'smile']].sort((a,b)=>a[0]-b[0]);
+    look[k]=[[0,'mate'],[1,null],[get[k]-.35,()=>vec(k,0,.66,.34)],[back,null],[home,'mate'],[show,'cam'],[show+1,'mate'],[16.0,()=>HH().props?.[k]?.g.position.clone()||vec(k,0,.35,.2)],[21.0,'mate'],[25.8,'cam'],[26,'mate'],[32,'cam'],[36,'mate'],[44,'cam']];
+    nod[k]=[[.2,.4,.55,.9,.13],...sips[k].map(a=>[drinkEnd(k),drinkEnd(k)+.08,drinkEnd(k)+.18,drinkEnd(k)+.30,.10])];
+    lean[k]=sips[k].map(a=>[a-.6,a-.12,drinkEnd(k),drinkEnd(k)+.38,.06]);
+    squat[k]=[get[k]-.5,32+d,33.1+d,34.2+d,40.2+d].map(a=>[a-.15,a,a+.07,a+.22,.22]);
+    fx[k]=[[show+.3,'star'],[drinkEnd(k)+.10,'flower',null,3],[43.85,'joystar',[0,1]]];
     const carry=[o*.095,.32,.19], sipTarget=t=>{
-      const H=HH(),P=H.props?.[k],A=PP()[k],q=orientation(H,A),c=mouth(k,H);
-      // 吸管接近嘴巴；杯緣遠低於嘴，杯身與臉保留明顯空隙。
-      return c.add(V(0,-.153,.009).applyQuaternion(q)).add(V(-o*.014,0,-.023).applyQuaternion(q));
+      const H=HH(),A=PP()[k],q=orientation(H,A).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.10,0,0)));
+      // 依真實吸管頂端反算握持點：嘴前保留 0.012 世界單位，杯緣仍遠低於臉。
+      const c=H.S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.092:-.086,.217)));
+      const f=A.head.getWorldQuaternion(new THREE.Quaternion()).premultiply(H.S.getWorldQuaternion(new THREE.Quaternion()).invert());
+      c.add(V(0,0,.012).applyQuaternion(f));
+      return c.sub(V(-o*.014+.012,-.036+.034+.149,.024).applyQuaternion(q));
     };
     const shake=t=>vec(k,o*.055+.036*sin((t-d)*2*PI/1.05),.34+.034*sin((t-d)*2*PI/.525),.18,t);
     const innerShake=t=>{const H=HH(),p=H.props?.[k];return p?.g.visible?p.g.position.clone().add(V(-o*.030,.044,-.006).applyQuaternion(p.g.quaternion)):vec(k,-o*.064,.34,.18,t);};
     const out=[[get[k]-.35,get[k]+.32,[o*.10,.51,.19]],[get[k]+.7,get[k]+1.15,carry],[show,show+.45,[o*.09,.43,.21]],[show+.95,show+1.26,carry]];
-    for(const a of sips[k])out.push([a-.75,a-.18,sipTarget],[a+.28,a+.83,carry]);
-    out.push([39.9+d,40.35+d,shake],[54.05+d,54.21+d,shake],[54.8+d,55.25+d,null]);
+    for(const a of sips[k])out.push([a-.75,a,sipTarget],[drinkEnd(k),drinkEnd(k)+.38,carry]);
+    out.push([25.9+d,26.35+d,shake],[40.05+d,40.21+d,shake],[40.8+d,41.25+d,null]);
     const meet=t=>{const H=HH(),m=H.front('m',.045,.41,.22),a=H.front('a',-.045,.42,.22);return m.lerp(a,.5);};
-    out.push([56.8,57.1,[o*.14,.45,.10]],[57.3,57.55,t=>vec(k,o*(.018+.043*(1+sin((t-57.3)*12))/2),.43,.19,t)],[58.6,59.1,null]);
-    const inn=[[16.2+d,16.7+d,t=>{const p=HH().props[k];return p.g.localToWorld(V(.012,.145-.071*E(17+offs[k],19+offs[k],HH().t),0)).applyMatrix4(HH().S.matrixWorld.clone().invert());}],[19.5+d,20.1+d,null],[39.9+d,40.35+d,innerShake],[54.8+d,55.25+d,null],[56.0,56.55,meet],[56.65,56.95,[o*.02,.43,.19]],[57.1,57.35,t=>vec(k,-o*(.018+.043*(1+sin((t-57.3)*12))/2),.43,.19,t)],[58.7,59.2,null]];
+    out.push([42.65,42.90,null]);
+    const inn=[[16.2+d,16.7+d,t=>{const p=HH().props[k];return p.g.localToWorld(V(.012,.145-.071*E(17+offs[k],19+offs[k],HH().t),0)).applyMatrix4(HH().S.matrixWorld.clone().invert());}],[19.5+d,20.1+d,null],[25.9+d,26.35+d,innerShake],[40.8+d,41.25+d,null],[42,42.55,meet],[42.65,42.95,null]];
     hands[k]=[];hands[k][outHand(k)]=out;hands[k][inHand(k)]=inn;
   }
-  return {seconds:60,absY:true,cam:1.3,mateCam:1.3,move,face,look,hands,fx,nod,lean,squat,
-    run:(k,t)=>t>(k==='a'?3:5.85)&&t<(k==='a'?4.4:7.25)?1:0,
-    hop:jump,pose(k,t,A,{body,legs,knees,going}){const w=dance(k,t);if(!w||going)return;const u=(t-offs[k]-40)*2*PI/1.84;body.rotation.z+=.10*w*sin(u);body.rotation.y+=.06*w*cos(u);if(t>46&&t<49.8){legs.forEach((l,i)=>l.rotation.x-=.2*jump(k,t)/.064);knees.forEach(q=>q.rotation.x+=.35*jump(k,t)/.064);}},
+  return {seconds:47.5,absY:true,cam:1.3,mateCam:1.3,move,face,look,hands,fx,nod,lean,squat,
+    run:(k,t)=>t>(k==='a'?2.7:5.60)&&t<(k==='a'?4.90:7.55)?1:0,
+    hop:jump,pose(k,t,A,{body,legs,knees,going}){const w=dance(k,t);if(!w||going)return;const u=(t-offs[k]-26)*2*PI/1.84;body.rotation.z+=.10*w*sin(u);body.rotation.y+=.06*w*cos(u);if(t>32&&t<35.8){legs.forEach((l,i)=>l.rotation.x-=.2*jump(k,t)/.064);knees.forEach(q=>q.rotation.x+=.35*jump(k,t)/.064);}},
     build(S,H){const P={};for(const k of keys){P[k]=tea(S,k);P[k].g.visible=false;}return P;},
     props(t,H,K,P){camera();for(const k of keys){if(!trackAt(H,k))continue;const A=PP()[k],p=P[k],o=OUT[k],q=orientation(H,A),palm=H.palm(k,outHand(k)),s=sip(k,t),w=dance(k,t);
       p.g.visible=holding(k,t);if(!p.g.visible)continue;
       q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.10*s,0,.06*w*sin((t-offs[k])*6))));p.g.quaternion.copy(q);
       p.g.position.copy(palm).add(V(-o*.014,-.036,.024).applyQuaternion(q));
       const u=E(17+offs[k],19+offs[k],t);p.straw.visible=t>=16.5+offs[k];p.straw.position.y=.105-.071*u;
-      p.level(1-sips[k].reduce((f,a)=>f+.25*E(a-.05,a+.5,t),0));p.g.updateMatrixWorld(true);
+      p.level(1-E(sips[k][0],drinkEnd(k),t));p.g.updateMatrixWorld(true);
     }},end:closeCamera};
 }
 boba.soft=true;
 
 const TABLE=HOTPOT_TABLE;
 function hotpot(info){
-  const move={},face={},hands={},look={},fx={},nod={},lean={},squat={}, enter={m:1.3,a:2.7}, exit={m:5.0,a:6.45}, arrival={m:11.4,a:12.65}, seated={m:12.1,a:13.5};
-  const YAW=TABLE.yaw, pos={m:[-TABLE.x,TABLE.z],a:[TABLE.x,TABLE.z]}, initial=info.from, way=info.way;
-  const chairK=(k,t)=>E(seated[k],seated[k]+.64,t)*(1-E(64.0+(k==='a'?.25:0),64.85+(k==='a'?.25:0),t));
+  const move={},face={},hands={},look={},fx={},nod={},lean={},squat={};
+  const YAW=TABLE.yaw,R=HOTPOT_ROOM,S=R.stair,[TX,TZ]=TABLE.at;
+  const local=(x,z)=>[x-TX,(z-TZ)*R.fitZ], pos={m:[-TABLE.x,TABLE.z*R.fitZ],a:[TABLE.x,TABLE.z*R.fitZ]};
+  const initial={m:[.51,.82],a:[1.06,1.05]}, outside={m:[.51,.82],a:[1.06,1.05]}, route={};
+  const dir=(a,b)=>Math.atan2(b[0]-a[0],(b[1]-a[1])*R.fitZ), distance=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*R.fitZ);
+  // 每段採同一個步速（曲線已含自然緩起、緩停）。高度跟著實體踏階走。
+  function walker(k,start,t0,yaw){
+    let a=start,t=t0,y=yaw;const rows=[[...local(...start),yaw]],height=[];
+    const turn=(next)=>{if(Math.abs(Math.atan2(Math.sin(next-y),Math.cos(next-y)))>.10){rows.push([t,t+.64,...local(...a),next]);t+=.64;y=next;}};
+    const walk=(b,v=.225,level0=R.base,level1=level0,run=false)=>{
+      const yy=dir(a,b);turn(yy);const dt=Math.max(.40,distance(a,b)/v/.88),end=t+dt;
+      rows.push(curve(t,end,[local(...a),local(...b)],yy));height.push({a:t,b:end,y0:level0,y1:level1,run});
+      a=b;t=end;y=yy;return end;
+    };
+    return {rows,height,turn,walk,get t(){return t;},get a(){return a;},set time(v){t=v;},pause(sec){t+=sec;}};
+  }
+  const mid=(R.floor+R.base)/2,dining={m:[TX-.30,TZ+.045],a:[TX+.30,TZ+.045]};
+  for(const k of keys){
+    const w=walker(k,initial[k],k==='m'?1.10:5.80,k==='m'?.65:-.65);
+    w.walk([.80,.23],.38,.11,.11,true);
+    w.walk([.80,-.29],.28,.11,R.base,true);
+    w.walk([S.right,S.front],.22);
+    w.walk([S.right,S.back],.18,R.base,mid);
+    w.walk([S.right,S.landing],.18,mid);w.walk([S.left,S.landing],.18,mid);w.walk([S.left,S.back],.18,mid);
+    w.walk([S.left,S.front],.18,mid,R.floor);
+    w.walk([S.left,-.315],.225,R.floor);
+    // 沿前走道進桌位，角色不會穿過其他兩桌。
+    w.walk([dining[k][0],-.315],.235,R.floor);
+    w.walk([dining[k][0],dining[k][1]+.145],.225,R.floor);
+    w.turn(YAW[k]);
+    const seat=w.t;w.rows.push([seat,seat+.75,...pos[k],YAW[k],1]);
+    route[k]={seat,rows:w.rows,height:w.height};
+  }
+  const delay=Math.max(route.m.seat,route.a.seat)-13.5+1.15;
+  const down0=delay+65.4;
+  // Avery 的椅子較靠樓梯：先離桌，市長保持後方距離，兩人依序走下樓。
+  for(const k of keys){
+    const d=k==='a'?0:4.0,W=route[k],p=dining[k],riseT=delay+64+(k==='m'?.25:0);
+    W.stand=riseT; W.rows.push([riseT,riseT+.85,...local(p[0],p[1]+.145),YAW[k],1]);
+    const w=walker(k,[p[0],p[1]+.145],down0+d,YAW[k]);
+    w.walk([p[0],-.315],.225,R.floor);w.walk([S.left,-.315],.235,R.floor);w.walk([S.left,S.front],.18,R.floor);
+    w.walk([S.left,S.back],.18,R.floor,mid);
+    w.walk([S.left,S.landing],.18,mid);w.walk([S.right,S.landing],.18,mid);w.walk([S.right,S.back],.18,mid);
+    w.walk([S.right,S.front],.18,mid,R.base);
+    w.walk([.80,-.29],.20);w.walk([.80,.23],.225,R.base,.11);
+    w.walk(outside[k],.235,.11);w.turn(k==='m'?.72:-.72);
+    W.done=w.t;W.rows.push(...w.rows.slice(1));W.height.push(...w.height);move[k]=W.rows;
+  }
+  const joy=Math.max(route.m.done,route.a.done)+.3, duration=joy+3.05;
+  const chairK=(k,t)=>E(route[k].seat,route[k].seat+.75,t)*(1-E(route[k].stand,route[k].stand+.85,t));
+  const levelAt=(k,t)=>{let y=.11; for(const r of route[k].height){if(t<r.a)break;if(t>=r.b){y=r.y1;continue;}const u=Math.min(1,Math.max(0,(t-r.a)/(r.b-r.a))),ramp=.12,v=1/(1-ramp),q=u<ramp?v*u*u/(2*ramp):u>1-ramp?1-v*(1-u)*(1-u)/(2*ramp):v*(u-ramp/2);return r.y0+(r.y1-r.y0)*q;}return y;};
   const tablePoint=(H,x,z,y=0)=>V(x,(H.props?.ty||.38)+y,z);
   const roles={
     m:[{a:15.2,b:18.7,type:'chop',from:'meatRaw',to:'meatPot',eat:false},{a:27,b:33.8,type:'chop',from:'meatPot',to:'mouth',eat:true},{a:40,b:45.1,type:'ladle',from:'rabbitPot',to:'share',eat:false}],
@@ -87,17 +137,16 @@ function hotpot(info){
     return v;
   };
   const gripTarget=(k,r,t)=>{
-    const H=HH(),p=tipTarget(k,r,t,H),len=H.props?.[k]?.[r.type]?.L??.09,q=H.pos(k,t),v=V(q.x,p.y+.02,q.z).sub(p).normalize();return p.addScaledVector(v,len);
+    const H=HH(),p=tipTarget(k,r,t,H),len=H.props?.[k]?.[r.type]?.L??.09,q=H.pos(k),v=V(q.x,p.y+.02,q.z).sub(p).normalize();return p.addScaledVector(v,len);
   };
   for(const k of keys){
-    const o=OUT[k],d=k==='a'?.25:0,f=initial[k][0],p=pos[k],y=YAW[k],W=way[k],on=seated[k];
-    move[k]=[[...f,-o*.75],curve(enter[k],enter[k]+2.6,initial[k],PI),[enter[k]+2.65,exit[k]-.10,...initial[k].at(-1),0],curve(exit[k],arrival[k],W,y),[on-.18,on+.62,p[0],p[1],y,1],[64+d,64.8+d,p[0],.26,0,1],[65.5+d,66.15+d,o*.35,.33,-o*.5,1],[68.8+d,69.7+d,o*.35,.48,0,1]];
-    face[k]=[[0,'smile'],[arrival[k]+1,'laugh'],[15,'smile'],[23.2+d,'laugh'],[26.5,'smile'],...(k==='m'?[[30.8,'singOpen'],[32.9,'smile'],[35.0,'laugh'],[39.5,'smile']]:[[35.4,'smile'],[36.5,'laugh'],[37.1,'smile'],[39.3,'laugh'],[44.7,'smile'],[49.1,'singOpen'],[51.1,'smile']]),[53.0+d,'singOpen'],[57.6+d,'smile'],[59.3+d,'laugh'],[62.7,'smile'],[66,'laugh'],[69.2,'smile']].sort((a,b)=>a[0]-b[0]);
-    look[k]=[[0,'mate'],[1,null],[arrival[k],'mate'],[15,()=>tablePoint(HH(),0,0,.06)],[23,'mate'],[27,()=>tablePoint(HH(),0,0,.07)],[34,k==='m'?'mate':()=>tablePoint(HH(),.02,.025,.06)],[40,()=>tablePoint(HH(),0,.07,.04)],[48,'mate'],[52,()=>tablePoint(HH(),o*.15,.095,.03)],[59,'mate'],[66,'cam']];
-    fx[k]=[[k==='m'?32.6:51.0,'flower',null,3],[66.9,'joystar',[]]];
-    nod[k]=[[.15,.40,.55,.85,.13],[30.9+d,31.2+d,31.5+d,31.8+d,.08],[55+d,55.3+d,55.5+d,55.85+d,.06]];
+    const o=OUT[k],d=k==='a'?.25:0;
+    face[k]=[[0,'smile'],[15,'smile'],[23.2+d,'laugh'],[26.5,'smile'],...(k==='m'?[[30.8,'singOpen'],[32.9,'smile'],[35.0,'laugh'],[39.5,'smile']]:[[35.4,'smile'],[36.5,'laugh'],[37.1,'smile'],[39.3,'laugh'],[44.7,'smile'],[49.1,'singOpen'],[51.1,'smile']]),[53.0+d,'singOpen'],[57.6+d,'smile'],[59.3+d,'laugh'],[62.7,'smile']].sort((a,b)=>a[0]-b[0]);
+    look[k]=[[0,'mate'],[1,null],[15,()=>tablePoint(HH(),0,0,.06)],[23,'mate'],[27,()=>tablePoint(HH(),0,0,.07)],[34,k==='m'?'mate':()=>tablePoint(HH(),.02,.025,.06)],[40,()=>tablePoint(HH(),0,.07,.04)],[48,'mate'],[52,()=>tablePoint(HH(),o*.15,.095,.03)],[59,'mate']];
+    fx[k]=[[k==='m'?32.6:51.0,'flower',null,3]];
+    nod[k]=[[30.9+d,31.2+d,31.5+d,31.8+d,.08],[55+d,55.3+d,55.5+d,55.85+d,.06]];
     lean[k]=[[15,15.4,22.0,22.5,.10],[34,34.5,45.4,45.9,.11],[47,47.3,51.2,51.8,.08],[59,59.5,62,63,-.12]];
-    squat[k]=[[on-.5,on-.15,on+.1,on+.4,.20],[63.7+d,64+d,64.2+d,64.5+d,.15]];
+    squat[k]=[[63.7+d,64+d,64.2+d,64.5+d,.15]];
     const out=[],inn=[];
     for(const r of roles[k]){const list=r.type==='chop'?inn:out,idx=roles[k].indexOf(r),prev=roles[k][idx-1],next=roles[k][idx+1],joinPrev=prev&&prev.type===r.type&&r.a-prev.b<.45,joinNext=next&&next.type===r.type&&next.a-r.b<.45;
       if(joinPrev)addHand(list,prev.b-.16,r.a+.25,t=>gripTarget(k,r,t));
@@ -110,26 +159,41 @@ function hotpot(info){
     addHand(inn,52.3+d,53.25+d,t=>{const H=HH();return mouth(k,H).add(V(-o*.04,-.055,.045).applyAxisAngle(Y,H.pos(k).yaw));});
     addHand(out,56.8+d,57.5+d,()=>point(k,'bowl',HH()).add(V(o*.02,.012,-.015)));
     addHand(inn,57.1+d,57.7+d,null);addHand(out,57.6+d,57.95+d,null);
-    for(const list of [out,inn]){addHand(list,60+d,60.45+d,[list===out?o*.12:-o*.10,.25,.19]);addHand(list,62.5+d,63+d,null);addHand(list,65.75+d,66.25+d,t=>vec(k,(list===out?o:-o)*(.038+.032*sin((t-d)*12)),.43,.15,t));addHand(list,68.2+d,68.8+d,null);list.sort((a,b)=>a[0]-b[0]);}
-    hands[k]=[];hands[k][outHand(k)]=out;hands[k][inHand(k)]=inn;
+    for(const list of [out,inn]){addHand(list,60+d,60.45+d,[list===out?o*.12:-o*.10,.25,.19]);addHand(list,62.5+d,63+d,null);list.sort((a,b)=>a[0]-b[0]);}
+    // 所有用餐分鏡一起平移至兩人皆已就座之後，不縮短任何一段。
+    const shift=(list,n)=>list.map(row=>row.map((v,i)=>i<n&&typeof v==='number'?v+delay:v));
+    face[k]=[[0,'smile'],[route[k].seat+.65,'smile'],...shift(face[k].filter(p=>p[0]>=15),1),[joy,'laugh'],[joy+2.65,'smile']];
+    look[k]=[[0,'mate'],[1,null],[route[k].seat+.65,'mate'],...shift(look[k].filter(p=>p[0]>=15),1),[delay+64,null],[joy,'mate']];
+    fx[k]=[...shift(fx[k].filter(p=>p.length>=2),1),[joy,'joystar',[0,1]]];
+    nod[k]=[[.15,.40,.55,.85,.13],...shift(nod[k],4)];
+    lean[k]=shift(lean[k],4);
+    squat[k]=[[route[k].seat-.45,route[k].seat-.10,route[k].seat+.10,route[k].seat+.40,.20],...shift(squat[k],4)];
+    const shiftHands=list=>shift(list,2).map(([a,b,f,v])=>[a,b,typeof f==='function'?(t=>f(t-delay)):f,v]);
+    hands[k]=[];hands[k][outHand(k)]=shiftHands(out);hands[k][inHand(k)]=shiftHands(inn);
   }
-  return {seconds:70,absY:true,cam:1.4,mateCam:1.28,camF:1.6,move,face,look,hands,fx,nod,lean,squat,sitK:chairK,sitSink:TABLE.sink,
-    run:(k,t)=>t>=enter[k]&&t<enter[k]+2.6?1:0,
-    hop(k,t){const P=HH()?.props;const g=P?.ground?.(k,min(t,arrival[k]))||0,h=P?.lift?.[k]??.13,sk=chairK(k,t);return g+(h-g)*sk+.065*arc(seated[k]-.13,seated[k]+.64,t)+.06*arc(64+(k==='a'?.25:0),64.8+(k==='a'?.25:0),t);},
-    pose(k,t,A,{body,legs,knees,ankles}){const w=chairK(k,t);if(w<.001)return;const q=new THREE.Quaternion(),kick=IN(59,59.6,62,62.8,t)*sin(t*4+(k==='a'?1.3:0));for(let i=0;i<2;i++){legs[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(-1.58,(i?1:-1)*.08,0)),w);knees[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(1.50+.10*kick,0,0)),w);ankles[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(.10,0,0)),w);}body.position.multiplyScalar(1-w);body.rotation.x-=.13*IN(59,59.6,62,62.8,t)*w;},
-    build(S,H){const P={lift:{}};P.door=visitDoorFor(H.lot);const y=S.getWorldPosition(V()).y;P.ty=H.lot.localToWorld(V(0,TABLE.top,0)).y-y;
-      P.ground=heights(S,H,initial,{m:[0,arrival.m-.9],a:[0,arrival.a-.9]},.23);const seatY=H.lot.localToWorld(V(0,TABLE.seat,0)).y-y;
+  return {seconds:duration,absY:true,cam:1.4,mateCam:1.28,camF:1.6,move,face,look,hands,fx,nod,lean,squat,sitK:chairK,sitSink:TABLE.sink,
+    run:(k,t)=>route[k].height.some(r=>r.run&&t>=r.a&&t<r.b)?1:0,
+    hop(k,t){const P=HH()?.props;if(!P)return 0;const g=P.base+levelAt(k,t),sk=chairK(k,t);return g+((P.lift[k]??g)-g)*sk;},
+    pose(k,t,A,{body,legs,knees,ankles}){const w=chairK(k,t);if(w<.001)return;const q=new THREE.Quaternion(),kick=IN(59,59.6,62,62.8,t-delay)*sin(t*4+(k==='a'?1.3:0));for(let i=0;i<2;i++){legs[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(-1.58,(i?1:-1)*.08,0)),w);knees[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(1.50+.10*kick,0,0)),w);ankles[i].quaternion.slerp(q.setFromEuler(new THREE.Euler(.10,0,0)),w);}body.position.multiplyScalar(1-w);body.rotation.x-=.13*IN(59,59.6,62,62.8,t-delay)*w;},
+    build(S,H){const P={lift:{}};P.door=visitDoorFor(H.lot);P.cover=H.lot.getObjectByName('Hotpot cutaway');P.idle=H.lot.getObjectByName('Hotpot idle place setting');
+      const anchor=H.lot.getObjectByName('Hotpot dining table');const y=S.getWorldPosition(V()).y, actual=anchor.getWorldPosition(V()).y;
+      P.ty=actual+TABLE.top-y;P.base=actual-R.floor-y;const seatY=actual+TABLE.seat-y;
+      if(P.idle)P.idle.visible=false;
       P.set=group(S);P.set.position.y=P.ty;P.pot=pot(P.set);
       P.share=plate(P.set,.043);P.share.position.set(0,0,.131);
       for(const k of keys){const o=OUT[k];P.lift[k]=seatY-TABLE.sink[k];P[k]={chop:tool(S,'chop'),ladle:tool(S,'ladle'),spoon:tool(S,'spoon'),bowl:bowl(P.set),raw:plate(P.set,.058)};P[k].raw.position.set(o*.15,0,-.08);P[k].bowl.g.position.set(o*.15,0,.095);for(const q of ['chop','ladle','spoon'])P[k][q].g.visible=false;}
       P.meat=meat(S);P.meat2=meat(P.set);P.meat2.g.position.set(-.151,.011,-.096);P.meat2.g.rotation.y=.52;P.rabbit=rabbit(S);P.rabbit2=rabbit(P.set);P.rabbit2.position.set(.15,.009,.048);P.rabbit2.rotation.y=-.5;
       P.veg=vegetable(S);P.veg2=vegetable(P.set);P.veg2.position.set(.15,.008,-.10);return P;
     },
-    actor(k,t,A,H){const P=H.props;if(!P)return;const q=H.pos(k);
-      if(P.door&&t>enter[k]&&t<arrival[k]-1)approachVisitDoor(P.door,A.out.obj.position);
-      fade(A,1);
-    },actorEnd(k,A){fade(A,1);},
-    props(t,H,K,P){camera();P.set.visible=true;P.pot.heat(t,IN(21,22,61,64,t));
+    actor(k,t,A,H){const P=H.props;if(!P)return;if(P.door&&levelAt(k,t)<R.base+.08)approachVisitDoor(P.door,A.out.obj.position);fade(A,1);},actorEnd(k,A){fade(A,1);},
+    props(t,H,K,P){
+      const actual=t, wide=IN(delay+10.3,delay+11.7,delay+64.1,delay+65.6,actual),meal=E(delay+14.1,delay+15.45,actual);
+      if(P.cover){const cut=actual>5.3&&actual<Math.max(route.m.done,route.a.done)-.4;P.cover.visible=!cut;}
+      const c=globalThis.__actClose??={k:0,at:V()};
+      c.front=1;c.cine=1;c.k=wide;
+      c.at.copy(H.S.localToWorld(V(.63*(1-meal),P.ty+.055-.12*(1-meal),.02)));
+      const v=H.S.localToWorld(V(0,0,1)).sub(H.S.localToWorld(V()));c.yaw=Math.atan2(v.x,v.z);c.el=.57-.10*meal;c.w=2.70-1.62*meal;c.h=1.45-.59*meal;
+      t=actual-delay;P.set.visible=true;P.pot.heat(t,IN(21,22,61,64,t));
       const tools={};for(const k of keys){if(!trackAt(H,k))continue;const r=active(k,t),p=P[k];for(const type of ['chop','ladle','spoon'])p[type].g.visible=!!r&&r.type===type;
         if(r){const u=p[r.type],palm=H.palm(k,r.type==='chop'?inHand(k):outHand(k)),tip=tipTarget(k,r,t,H),v=tip.clone().sub(palm);if(v.lengthSq()<1e-8)v.set(0,0,1);u.g.position.copy(palm);u.g.quaternion.setFromUnitVectors(V(0,0,1),v.normalize());u.g.updateMatrixWorld(true);tools[k]={tip:H.S.worldToLocal(u.tip.getWorldPosition(V())),r};}
         const d=k==='a'?.25:0,u=IN(52.55+d,53.25+d,56.8+d,57.5+d,t),b=p.bowl.g;
@@ -158,8 +222,9 @@ function hotpot(info){
       itemTravel(P.veg,'a',[roles.a[0]],65);
       itemTravel(P.rabbit,'a',[roles.a[1],roles.a[2],roles.a[3],roles.m[2],roles.a[4],roles.a[5]],51.7);
       // 其餘盤中份量保留，只有真正入口的食材才消失。
-    },end(H){H.props?.pot?.dispose();closeCamera();}
+    },end(H){const P=H.props;P?.pot?.dispose();if(P?.cover)P.cover.visible=true;if(P?.idle)P.idle.visible=true;closeCamera();}
   };
 }
 hotpot.soft=true;
 export const EXTRA_FOODS={xFoodBoba:boba,xFoodHotpot:hotpot};
+

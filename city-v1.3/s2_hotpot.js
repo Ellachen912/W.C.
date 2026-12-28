@@ -6,7 +6,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { shopSign } from './logos.js';
 import { registerVisitDoor } from './visit-doors.js?v=fd5';
-import { HOTPOT_TABLE, addHotpotTable } from './hotpot-table.js?v=bh1228';
+import { HOTPOT_ROOM, addHotpotInterior } from './hotpot-table.js?v=bh1228r2';
 import * as THREE from 'three';
 import * as L from './lib.js';
 const { add, rbox, cyl, mat, tree } = L;
@@ -169,17 +169,26 @@ function pot(x,z,s=1){ cyl(.13*s,.1*s,.22*s,'#c98a6a',x,.09,z,12); sphere(.17*s,
 function hotpot(){ halfPad();
   const Y=.1, W=3.12, D=1.4, h=1.42, cx=0, cz=-.85, fz=cz+D/2;
   rbox(W+.12,.14,D+.1,BASE,cx,Y,cz,.02);                                               // 牆腳
-  // 真實門洞：保留原牆外輪廓，門後有小玄關，不再穿過實心牆。
+  // 保留正面、門窗、屋瓦與招牌的原造型，但拆除實心量體，改成真實薄牆。
+  const root=L.ROOT, cover=new THREE.Group();cover.name='Hotpot cutaway';cover.userData.moving=1;cover.userData.rigid=1;root.add(cover);
   const left=.8-.33,right=.8+.33,wy=Y+.14,wm=wallM(W,h);
-  rbox(left+W/2,h,D,wm,(left-W/2)/2,wy,cz,.006);
-  rbox(W/2-right,h,D,wm,(right+W/2)/2,wy,cz,.006);
-  rbox(.66,h-.94,D,wm,.8,wy+.94,cz,.006);
-  rbox(.66,.94,.13,mat('#ba916e'),.8,wy,cz-D/2+.065,.005);
-  rbox(.65,.018,D-.14,mat('#d8be9d'),.8,wy,cz+.065,.003);
-  for(const x of [cx-W/2+.04,cx+W/2-.04]) rbox(.1,h,.1,RED,x,Y+.14,fz+.01,.01);            // 栗紅轉角柱
-  const firstTop=Y+.14+h, upperH=.9, upperW=W-.16, upperD=D-.10;
-  const upperFront=cz+upperD/2, top=firstTop+upperH;
-  rbox(upperW,upperH,upperD,wallM(upperW,upperH),cx,firstTop,cz,.02);
+  const firstTop=Y+.14+h, upperH=.9, upperW=W-.16, upperD=D-.10, upperFront=cz+upperD/2,top=firstTop+upperH;
+  // 背牆與左側壁保留，前／右牆及屋頂在用餐演出期間暫時隱藏。
+  rbox(W,h,.085,wm,cx,wy,cz-D/2+.043,.005,root);
+  rbox(.085,h,D-.085,wm,-W/2+.043,wy,cz+.043,.005,root);
+  rbox(.085,h,D-.085,wm,W/2-.043,wy,cz+.043,.005,cover);
+  rbox(left+W/2,h,.09,wm,(left-W/2)/2,wy,fz-.045,.005,cover);
+  rbox(W/2-right,h,.09,wm,(right+W/2)/2,wy,fz-.045,.005,cover);
+  rbox(.66,h-.94,.09,wm,.8,wy+.94,fz-.045,.005,cover);
+  rbox(upperW,upperH,.075,wallM(upperW,upperH),cx,firstTop,cz-upperD/2+.038,.005,root);
+  rbox(.075,upperH,upperD-.075,wallM(upperW,upperH),-upperW/2+.038,firstTop,cz+.038,.005,root);
+  rbox(.075,upperH,upperD-.075,wallM(upperW,upperH),upperW/2-.038,firstTop,cz+.038,.005,cover);
+  rbox(upperW,upperH,.075,wallM(upperW,upperH),cx,firstTop,upperFront-.038,.005,cover);
+  for(const x of [cx-W/2+.04,cx+W/2-.04])rbox(.1,h,.1,RED,x,wy,fz+.01,.01,cover);
+  // 原有門口多一階矮踏階，入口保持原位置。
+  rbox(.72,.065,.19,BASE,.8,.11,.045,.008,root);
+  rbox(.72,.065,.115,BASE,.8,.175,-.044,.006,root);
+  L.setRoot(cover);
   const timber=new Map();
   function beam(w,h,d,c,x,y,z){
     const part=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:mat(c));
@@ -246,17 +255,21 @@ function hotpot(){ halfPad();
   bigPot(0,top+.49,cz+.1).scale.setScalar(1.16);
   // 正面
   latticeWindow(cx-.63,Y+.42,fz+.01,1.46,.74);
+  L.setRoot(root);
   door(cx+.8,Y+.14,fz+.01);
+  L.setRoot(cover);
 
   shopSign('hotpot',cx-.63,firstTop-.125,fz+.26,1.0);   // 招牌（12-02 商標）
   for(const x of [-1.457,.19,1.476]) lantern(x,Y+1.08,fz+.463);
   // 側面小窗
   for(const s of [-1,1]){ rbox(.03,.4,.46,RED,cx+s*(W/2+.005),Y+.6,cz-.05,.006); rbox(.02,.32,.38,mat('#fff0dc',{emissive:new THREE.Color('#ffd7a8'),emissiveIntensity:.25}),cx+s*(W/2+.012),Y+.64,cz-.05,.004); }
   // 門口
-  addHotpotTable(L.ROOT);
+  L.setRoot(root);
+  addHotpotInterior(root);
   waitBench(-1.05,.55,0); aBoard(1.85,.55,-.35); vegCrate(-2.05,-.05,.3);
   pot(-1.75,.35,.9); pot(1.84,-.05,.9);
   for(const [x,z,k,c] of [[-3.1,-1.15,.5],[3.1,-1.15,.5,'#6fc463']]) tree(x,z,k,c);
 }
 export const HOTPOT_LV=[['hotpot','火鍋店',hotpot,'half']], HOTPOT_TOP=[0,4.2];
+
 

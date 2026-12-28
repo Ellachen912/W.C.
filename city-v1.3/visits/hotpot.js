@@ -1,14 +1,11 @@
-/* s2_hotpot.js：雙開門在 x=.80（門檻 z≈-.06）。客人從正面進店（淡入店裡）；門口候位長椅可以坐兩個人；
+/* s2_hotpot.js：雙開門在 x=.80（門檻 z≈-.06）。市長與 Avery 依真實樓梯到二樓用餐；其他客人維持原路線；
    市長、Avery 站在店門口往屋頂的大鴛鴦鍋看。沒有店員、不做櫃台動作。避開：立牌(1.85,.55)、青菜箱(-2.05,-.05)、盆栽。 */
 import { xmasAct } from './xmas-acts.js?v=fd5';
-import { HOTPOT_TABLE } from '../hotpot-table.js?v=bh1228';
-const [TX,TZ]=HOTPOT_TABLE.at;
-const L=pts=>pts.map(([x,z])=>[x-TX,z-TZ]);
-const hotpotShow=xmasAct('xFoodHotpot',[TX,TZ,0],{door:[.25,1.53],info:{
-  from:{m:L([[.52,.70],[.62,.42],[.62,.12],[.62,-.40]]),a:L([[1.04,.82],[.98,.52],[.98,.12],[.98,-.40]])},
-  way:{m:L([[.62,-.40],[.62,.24],[.54,.55],[.27,.62],[-.48,.68],[-.67,1.13]]),
-       a:L([[.98,-.40],[.98,.24],[.85,.55],[.38,.92],[.26,1.17]])}
-},extra:{pool:'special',clears:['guests','bench','vip']}});
+import {HOTPOT_TABLE} from '../hotpot-table.js?v=bh1228r2';
+const hotpotShow=xmasAct('xFoodHotpot',[...HOTPOT_TABLE.at,0],{door:[.80,1.53],info:{},extra:{pool:'special',clears:['guests','bench','vip']}});
+// 路線起點／終點都在門外；動作中的樓梯及桌位由同一份室內尺寸決定。
+hotpotShow.stay[0].at=[.51,.82];hotpotShow.stay[0].face=[.85,1.22];
+hotpotShow.stay[1].at=[1.06,1.05];hotpotShow.stay[1].face=[.72,1.46];
 const entrance = {
   inside:true, stairs:true, door:[.80,1.50],
   in:[[.80,1.10],[.80,.40],[.80,.02],[.80,-.30]],
@@ -28,4 +25,5 @@ export default {t:'hotpot', lv:{1:{groups:{
       {at:[.5,1.15],act:'look',face:[.55,-.8],pair:'hotpot-vip'},
     ],out:[[.25,1.45]]},
 }}}};
+
 

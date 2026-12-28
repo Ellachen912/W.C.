@@ -2,8 +2,8 @@
    go＝visits/*.js 的組名；t＝哪一棟；lv＝哪幾級有；fest＝哪些節慶；view＝一開始的鏡頭 [離多遠, 左右轉幾度, 高度角] */
 export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
-  {k:'boba',label:'珍珠奶茶店・站著喝與珍珠奶茶舞',go:'vipFood',t:'boba',lv:[1],fest:['none'],view:[2.65,0,23]},
-  {k:'hotpot',label:'火鍋店・兔子丸子與火鍋',go:'vipFood',t:'hotpot',lv:[1],fest:['none'],view:[2.55,0,27]},
+  {k:'boba',label:'珍珠奶茶店・一次喝完再跳舞',go:'vipFood',t:'boba',lv:[1],fest:['none'],view:[2.65,0,23]},
+  {k:'hotpot',label:'火鍋店・二樓用餐與兔子丸子',go:'vipFood',t:'hotpot',lv:[1],fest:['none'],view:[3.75,0,33]},
   {k:'ice',label:'冰淇淋店・站著吃',go:'vipFood',t:'icecream',lv:[1],fest:['none']},
   {k:'donut',label:'甜甜圈店・站著吃',go:'vipFood',t:'donut',lv:[1],fest:['none']},
   {k:'iceSit',label:'冰淇淋店・坐著吃',go:'vipFoodSit',t:'icecream',lv:[1],fest:['none']},
@@ -64,7 +64,7 @@ export const TAGS={
 };
 /* 等家長確認的動作（links.html 標「要看的」；t_ 開頭是測試頁）。家長確認或上傳後，就把那一個刪掉 */
 export const NOTE={
-  boba:'站著喝，收杯前跳珍珠奶茶舞',hotpot:'店外餐桌、薄切肉片、兔子丸子滑落與共用小盤',
+  boba:'站著一次喝完，立刻跳珍珠奶茶舞，再收杯',hotpot:'二樓三桌、走樓梯、用餐鏡頭放大、肉片與兔子丸子、出店後超開心',
   burger:'大口漢堡、互相模仿',pizza:'起司牽絲、一起吃披薩',
   breakfast:'12-27 每人一杯豆漿、兩顆湯包，自然用餐，不展示',
   paint:'畫的速度放慢、身體面向畫、不碰拳、只亮行星；市長叉腰看畫；新身材',planets:'行星改在兩人中間、眼睛高度；兩手舉著搖；行星回去時看畫布',wish:'新故事：一起晃三下再丟、水海豚、撞在一起變大木星',
@@ -72,4 +72,5 @@ export const NOTE={
   scope:'第二版：跳著上下屋頂、星星繞一圈停在市長手心、變大散成金色煙火',bat:'重做後半：指著球看、甩棒轉兩圈、真的壘包跑一圈、兩腳跳回本壘',pitch:'手不再閃；結尾表情不再跳來跳去',
   feedBird:'沒有問號，15 秒不閃',bubbles:'沒有彩虹；小泡泡揮三排；大笑和笑臉同時',splash:'潑水時彩虹、第二艘船星光；最後跳一下',blocks:'6、20 秒不閃；手放在腿上，不穿進裙子',trike:'兩隻蝴蝶（藍、粉紅）；桿子不穿裙子；頭不會忽然甩',
 };
+
 
