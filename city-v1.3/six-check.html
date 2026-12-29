@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>六個動作最後確認</title>
+<!-- 12-30：六個動作的最後確認頁。只放連結，打開的是真正的城市實景（review.html）。換新版本時改 V 的提交號。 -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1e4;color:#23423a;font:17px/1.6 system-ui,"PingFang TC",sans-serif;padding:20px 14px calc(30px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:auto}h1{font-size:23px;line-height:1.3;margin:4px 4px 6px}p{margin:0 4px 16px;color:#50645d;font-size:15px}
+.c{background:#fffdf6;border-radius:18px;padding:15px 16px;margin:0 0 12px}.t{display:flex;flex-wrap:wrap;align-items:center;gap:8px}h2{font-size:19px;margin:0;flex:1 1 auto}
+.s{font-size:13px;border-radius:99px;padding:3px 10px;background:#dcebdf;color:#24523f;white-space:nowrap}.s.no{background:#fbe0c2;color:#7a430b}
+ul{margin:8px 0 12px;padding-left:1.2em;font-size:15px;color:#3d514a}a{display:block;text-align:center;text-decoration:none;font-weight:700;background:#2f6b57;color:#fff;border-radius:99px;padding:12px}
+</style></head><body><main><h1>六個動作最後確認</h1><p>12 月 30 日。按「看動作」會打開城市實景，要等一下才開始；看完按瀏覽器的「上一頁」回來。</p><div id="L"></div></main>
+<script>
+const V={shop:'dee6602852a5fc6428c923aa205d1325546bf9e5',fast:'f942abcb67917a844057cc6d4dc74600feaa2c79'}, U=(v,k)=>`https://raw.githack.com/Ellachen912/W.C./${V[v]}/city-v1.3/review.html#${k}/1/none`;
+const A=[
+ ['喝珍珠奶茶','shop','boba',1,['建議：喝完後空杯的杯壁太透明，看起來只剩蓋子和杯底（約 26～40 秒）']],
+ ['吃火鍋','shop','hotpot',1,['沒有找到一定要改的地方','全長約 2 分 10 秒，上下樓梯占了很多時間']],
+ ['服飾店買東西','shop','clothing',1,['沒有找到一定要改的地方']],
+ ['鞋店買東西','shop','shoe',1,['沒有找到一定要改的地方']],
+ ['漢堡店吃東西','fast','burger',0,['要改：收飲料杯時兩人還坐著、沒有跳，杯子就不見了（約 45 秒）','要改：坐上、離開椅子是滑過去，不是跳的（約 18、48 秒）']],
+ ['披薩店吃東西','fast','pizza',0,['要改：Avery 放飲料時兩個杯子疊在一起，市長那杯自己滑過桌面（約 36 秒）','要改：坐上、離開椅子是滑過去，不是跳的（約 28、35、55 秒）']]];
+document.getElementById('L').innerHTML=A.map(([n,v,k,up,x])=>`<div class="c"><div class="t"><h2>${n}</h2><span class="s ${up?'':'no'}">${up?'程式已上傳':'還沒上傳'}</span></div><ul>${x.map(s=>`<li>${s}</li>`).join('')}</ul><a href="${U(v,k)}">看動作</a></div>`).join('');
+</script></body></html>
