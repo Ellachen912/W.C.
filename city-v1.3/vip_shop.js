@@ -1,3 +1,4 @@
+import { reading } from "./vip_read.js?v=lib1229live";
 /* 12-25 購物組（家長 04:48 同意的分鏡）：書店 xShopBook、文具店 xShopStat、圖書館 xShopLib、市場 xShopMarket、百貨公司 xShopMall。
    一句話：兩人進去買東西，出來各自把戰利品正面秀給玩家看，再一起高舉購物袋。
    門口對看點頭 → 進去 → 帶著袋子出來 → Avery 秀 → 市長秀 → 放回袋子 → 一起舉購物袋 → 跳一下，袋子消失。
@@ -140,7 +141,7 @@ function bagAndItems(k,t,H,P,def){ const D=def.T, A=PP()[k], p=P[k], s=SC[k], o=
     const inBag=mouth.clone().add(V(0,-.05*s,0)); at.lerp(inBag,1-on); it.g.position.copy(at); it.g.rotation.set(it.tilt||0,yaw+(it.yaw||0),0); it.g.scale.setScalar(z*s*(.45+.55*on)*(vis2?1:1e-3)); ps.push(at); });
   p.itemP=ps[0].clone().lerp(ps.at(-1),.5); }
 
-export const SHOPS={xShopBook:shopAct('book'),xShopStat:shopAct('stat'),xShopLib:shopAct('lib'),xShopMarket:shopAct('market'),xShopMall:shopAct('mall'),xShopShoe:shopAct('shoe'),xShopClothing:shopAct('clothing')};
+export const SHOPS={xShopBook:shopAct('book'),xShopStat:shopAct('stat'),xShopLib:Object.assign(info=>info.lv>=2?reading(info.lv,closeCam):shopAct('lib')(info),{soft:true}),xShopMarket:shopAct('market'),xShopMall:shopAct('mall'),xShopShoe:shopAct('shoe'),xShopClothing:shopAct('clothing')};
 /* 走路、鏡頭、淡入淡出、量腳的高度：美食組（vip_food.js）共用 */
 export const SHOPKIT={E,IN,SC,OUT,GAP,HH,PP,secs,dir,near,IN_SPD,OUT_SPD,heights,fade,aside,closeCam};
 

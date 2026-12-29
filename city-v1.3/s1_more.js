@@ -22,7 +22,7 @@ const crate=(name,x,z,w=.42,rot=0,y0=0)=>{ const c=CRATE_FRUIT[name.replace('Fru
 const table=(x,z,s=1)=>{ kit(FUR('tableRound'),x,z,{w:.42*s}); for(const [dx,r] of [[-.32,Math.PI/2],[.32,-Math.PI/2]]) kit(FUR('chair'),x+dx*s,z,{h:.42*s,rot:r}); };
 
 /* ---------- 圖書館（整格）：比照市長的家加細節（家長 23:37～23:41）
-   屋頂瓦線、屋脊、屋簷齒飾、老虎窗、金色尖頂；牆角轉角石；拱窗加拱心石、窗台、墨綠百葉窗；兩柱門廊＋三角山牆（大書嵌在山牆）；步道、燈柱、花台、腳踏車架。
+   屋頂瓦線、屋脊、屋簷齒飾、老虎窗、金色尖頂；牆角轉角石；拱窗加拱心石、窗台、墨綠百葉窗；兩柱門廊＋三角山牆（大書嵌在山牆）；步道、燈柱、花台。
    Lv1 一層石造館 → Lv2 加二樓、左右兩翼、閱讀花園（陽傘桌、書櫃）→ Lv3 屋簷上一本打開的大書＋門口行動書車（家長：不要圓頂、不要台階、不要綠屋頂露台） ---------- */
 const LT='#f6ead3', IRON='#3f4a4a';
 function onY(y,fn){ const prev=ROOT, g=new THREE.Group(); g.position.y=y; prev.add(g); setRoot(g); fn(); setRoot(prev); }
@@ -38,15 +38,99 @@ function libRoof(cx,cz,w,d,h,y){ hip(w,d,h,LIB.roof,cx,y,cz);
 function dormer(x,y,z){ rbox(.32,.3,.3,LIB.wall,x,y,z,.02); prism(.4,.38,.2,LIB.roof,x,y+.3,z); archWin(.14,.18,null,x,y+.06,z+.155,0,LIB.trim); }
 function lampPostL(x,z){ cyl(.03,.045,.95,IRON,x,0,z,10); sphere(.08,mat('#fff3c4',{emissive:0xffcf5a,emissiveIntensity:.45}),x,1.03,z); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.1,.1,10),mat(IRON))); c.position.set(x,1.16,z); }
 function planter(x,z,w,c){ rbox(w,.16,.2,'#d8ccb4',x,0,z,.02); rbox(w-.04,.04,.16,SOIL,x,.16,z,.01); for(let i=0;i<Math.round(w/.09);i++) sphere(.045,i%3?c:'#ffffff',x-w/2+.06+i*.09,.22,z); }
-function bookshelf(x,z,rot=0){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; ROOT.add(g);   // 戶外書櫃：墨綠框、擺滿書
-  rbox(.7,.72,.22,LIB.roof,0,0,0,.02,g); rbox(.78,.05,.28,'#255a47',0,.72,0,.01,g);
-  const C=['#e5484d','#f2c230','#3d9ad1','#ffffff','#8fd36a','#c77dff','#ff8c3a'];
-  for(let r=0;r<3;r++){ rbox(.62,.03,.18,'#d9b98a',0,.06+r*.22,.03,.005,g); for(let i=0;i<9;i++) rbox(.055,.15+(i%3)*.02,.14,C[(i+r*2)%7],-.26+i*.065,.09+r*.22,.05,.005,g); } }
+// Hardcover bindings: one vertex-coloured mesh for the entire display.
+function libraryBindings(parent,cart){
+ const positions=[],colors=[],palette=['#ad3c36','#e5a143','#386580','#5d996f','#edd9a5','#804e67','#268e95','#d7633e','#35527d'];
+ const quad=(c,a,b,d,e)=>{
+  for(const p of [a,b,d,a,d,e]){positions.push(...p);colors.push(c.r,c.g,c.b)}
+ };
+ const n=cart?14:9,step=cart?.078:.065;
+ for(let row=0;row<(cart?2:3);row++)for(let i=0;i<n;i++){
+  const j=i+row*5,cover=new THREE.Color(palette[(j*5+row)%9]);
+  const foil=new THREE.Color(j%9===8?'#884329':'#ffe19a');
+  const x=(cart?-.15:0)+(i-(n-1)/2)*step;
+  const y=cart?.249+row*.19:.09+row*.22;
+  const h=(cart?.125:.143)+[.017,0,.031,.042,.009,.035,.022][j%7];
+  const w=step*[.78,.9,.66,.83,.93][j%5],depth=cart?.103:.148;
+  const z=(cart?.418:.153)+[.019,0,.033,.004,.014,.002][j%6];
+  // Reserve pairs of slots for cloth-bound, face-out picture books.
+  const slot=cart?[2,9][row]:[1,5,2][row];
+  if(i===slot+1)continue;
+  const featured=i===slot,tilt=featured?.128:0;
+  const frontZ=featured?(cart?.457:.202):z;
+  const at=(u,v,t)=>[x+(featured?step/2:0)+u,y+v*Math.cos(tilt)+t*Math.sin(tilt),frontZ+t*Math.cos(tilt)-v*Math.sin(tilt)];
+  // Recess the paper block between the boards. The top edge remains visible.
+  const block=(c,l,r,b,t,back,front)=>{
+   const a=at(l,b,front),d=at(r,b,front),e=at(r,t,front),f=at(l,t,front);
+   const A=at(l,b,back),D=at(r,b,back),E=at(r,t,back),F=at(l,t,back);
+   quad(c,a,d,e,f);quad(c,f,e,E,F);quad(c,A,a,f,F);quad(c,d,D,E,e);quad(c,A,D,d,a);
+  };
+  if(featured){
+   const R=step*.91,H=cart?.163:.184;
+   const cloth=new THREE.Color(['#914035','#135d70','#354279'][row]);
+   const sun=new THREE.Color('#ffd076'),paper=new THREE.Color('#fff0ca');
+   block(cloth,-R,R,.006,H,-.05,-.045);
+   block(paper,-R+.004,R-.006,.008,H-.006,-.045,-.005);
+   block(cloth,-R,R,.006,H,-.005,0);
+   block(cloth.clone().multiplyScalar(.63),-R,-R+.014,.006,H,-.051,.004);
+   block(sun,-R+.014,-R+.017,.013,H-.006,0,.003);
+   block(paper,-R*.48,R*.58,H*.788,H*.842,0,.002);
+   block(sun,-R*.28,R*.38,H*.72,H*.746,0,.002);
+   const cx=.005,cy=H*.435;
+   for(let k=0;k<12;k++){
+    const point=(j,r)=>at(cx+r*Math.cos(j*Math.PI/6),cy+r*Math.sin(j*Math.PI/6),.0025);
+    quad(sun,point(k,.024),point(k+1,.024),point(k+1,.019),point(k,.019));
+   }
+   quad(paper,at(cx,cy+.016,.003),at(cx-.009,cy,.003),at(cx,cy-.016,.003),at(cx+.009,cy,.003));
+   block(sun,-R*.58,R*.67,.024,.028,0,.002);
+   continue;
+  }
+  const r=w/2;
+  block(new THREE.Color('#f7e5c2'),-r+.005,r-.005,.004,h-.005,-depth+.006,-.006);
+  block(cover,-r,-r+.005,0,h,-depth,0);block(cover,r-.005,r,0,h,-depth,0);
+  const strip=(c,lo,hi,lift,span)=>{
+   const point=(u,v)=>at(u*r,v,.014*(1-u*u)+lift);
+   for(let k=0;k<6;k++){
+    const a=span*(k/3-1),b=span*((k+1)/3-1);
+    quad(c,point(a,lo),point(b,lo),point(b,hi),point(a,hi));
+    if(!lift){
+     quad(c,point(a,h),point(b,h),at(b*r,h,-.008),at(a*r,h,-.008));
+     quad(c,at(a*r,0,-.008),at(b*r,0,-.008),point(b,0),point(a,0));
+    }
+   }
+  };
+  strip(cover,0,h,0,1);
+  const band=cover.clone().multiplyScalar(.57);
+  strip(band,.009,.014,.0018,.96);
+  strip(foil,.013,.018,.0025,.91);
+  strip(band,h-.025,h-.019,.0017,.95);
+  if(j%3!==1)strip(foil,h-.019,h-.014,.0016,.91);
+  if(j%3===0)strip(new THREE.Color('#fff1ce'),h*.48,h*.74,.002,.72);
+  const ink=j%3===0?cover:foil;
+  strip(ink,h*.64,h*.64+.006,.0035,.54);
+  strip(ink,h*.55,h*.55+.005,.0035,.36);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const volumes=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.76}));
+ volumes.name='Library hardcover books';parent.add(volumes);
+}
+function bookshelf(x,z,rot=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;ROOT.add(g);
+ rbox(.7,.72,.045,'#203933',0,0,-.088,.009,g);
+ for(const s of [-1,1])rbox(.039,.72,.28,LIB.roof,s*.331,0,.022,.008,g);
+ rbox(.78,.05,.35,'#255a47',0,.72,.038,.011,g);
+ for(let j=0;j<3;j++)rbox(.626,.03,.248,'#c78d5a',0,.06+j*.22,.056,.005,g);
+ libraryBindings(g,false);
+}
 function bookmobile(x,z,rot=0,k=.72){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; g.scale.setScalar(k); ROOT.add(g);   // 行動書車：側邊打開是書架
   rbox(1.45,.62,.62,LIB.roof,-.12,.16,0,.07,g); rbox(.4,.52,.6,'#f6eee2',.75,.16,0,.06,g); rbox(.04,.22,.5,glassMat,.96,.42,0,.01,g);
-  rbox(1.47,.06,.64,LIB.trim,-.12,.5,0,.01,g);
-  rbox(1.15,.42,.03,'#f6eee2',-.15,.22,.315,.01,g); const C=['#e5484d','#f2c230','#3d9ad1','#8fd36a','#c77dff','#ff8c3a'];
-  for(let r=0;r<2;r++) for(let i=0;i<14;i++) rbox(.06,.14,.04,C[(i+r)%6],-.66+i*.078,.25+r*.19,.33,.004,g);
+  rbox(1.15,.42,.024,'#513829',-.15,.22,.32,.004,g);
+  for(const side of [-1,1])rbox(.027,.42,.143,'#f6e6c0',-.15+side*.566,.22,.386,.005,g);
+  for(let j=0;j<3;j++)rbox(1.15,.023,.146,'#d39d6a',-.15,.226+j*.19,.39,.004,g);
+  libraryBindings(g,true);
   const fl=rbox(1.15,.03,.4,LIB.roof,-.15,.8,.5,.01,g); fl.rotation.x=-.25;                    // 掀起來的側板當遮雨棚
   for(const [wx,wz] of [[-.55,.31],[.55,.31],[-.55,-.31],[.55,-.31]]){ const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,16),mat('#3b3550')),g); w.rotation.x=Math.PI/2; w.position.set(wx,.13,wz); }
 }
@@ -77,12 +161,11 @@ function library(lv){ hexPad('#e6dccb'); scaled(1.3,()=>{
       anims.push(t=>{ const k=(t/6)%1; if(k<.4){ const e=k/.4, s=e*e*(3-2*e); pv.visible=true; pv.rotation.y=-.32-(Math.PI-.64)*s; } else pv.visible=false; }); } }   // Lv3：大書放在屋頂前面、屋簷上（像原本 Lv1 草稿那樣，家長 23:45）
   if(lv>=2) for(const s of [-1,1]){ const x=s*1.75, wd=1.1, wz=cz-.1, t=block(x,wz,.95,wd,1.05,libStone(),{base:'#d8ccb4',trim:P.trim});   // 左右兩翼
     quoins(x-.475,x+.475,wz-wd/2,wz+wd/2,1.15); libRoof(x,wz,1.2,wd+.25,.5,t); libWin(x,.4,wz+wd/2+.005,0,.48); }
-  // 地面：步道、燈柱、花台、腳踏車架、還書箱
+  // 地面：步道、燈柱、花台、還書箱
   const pz0=fz+.55, pz1=2.1; rbox(.72,.08,pz1-pz0,'#c9bda6',0,0,(pz0+pz1)/2,.02); rbox(.62,.1,pz1-pz0,'#ece4d4',0,0,(pz0+pz1)/2,.02);
   for(let z=pz0+.2;z<pz1;z+=.28) rbox(.62,.105,.025,'#c9bda6',0,0,z,.005);
   lampPostL(-.55,1.5); lampPostL(.55,1.5);
   planter(-.8,fz+.15,.55,'#ff8fa3'); planter(.8,fz+.15,.55,'#ffd166');
-  for(let i=0;i<4;i++){ const x=-1.55+i*.18; beam([x,0,1.05],[x,.28,1.05],.015,IRON); beam([x+.1,0,1.05],[x+.1,.28,1.05],.015,IRON); beam([x,.28,1.05],[x+.1,.28,1.05],.015,IRON); }   // 腳踏車架
   rbox(.24,.4,.2,P.roof,1.05,0,.75,.04); rbox(.16,.03,.02,'#fff8ea',1.05,.3,.86,.01);    // 還書箱
   if(lv>=2){ bookshelf(-1.6,.55,.3); table(1.6,.55,1); kit(COM('detail-parasol-a'),1.6,.55,{h:.85}); }
   if(lv>=3) bookmobile(1.15,1.55,-.2);
