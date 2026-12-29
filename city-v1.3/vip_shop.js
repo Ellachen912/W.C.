@@ -81,7 +81,7 @@ export function shopAct(kind){
       gaze:(k,t)=>max(.75*IN(S0[k],S0[k]+.4,UP[k]-.5,UP[k],t),.75*IN(PUT,PUT+.3,PUT+1.1,PUT+1.5,t)),
       run:(k,t,q)=>t>go[k]&&t<arr[k]?IN(go[k]+.05,go[k]+.4,99,100,t):0,
       hop(k,t){ return ground(k,t); },
-      T:{S0,UP,DOWN,PUT,RAISE,LOW,OUTAT,HOPE,ZA:[Q(8.45),Q(9.05),Q(11.6),Q(12.3)],ZM:[Q(17.45),Q(18.05),Q(20.6),Q(21.3)],ZB:[Q(25.8),Q(26.4),Q(29.3),Q(30.1)],HOPB,B,TIN,back,arr},
+      T:{S0,UP,DOWN,PUT,RAISE,LOW,OUTAT,HOPE,ZA:[Q(8.45),Q(9.05),Q(11.6),Q(12.3)],ZM:kind==='shoe'||kind==='clothing'?[Q(17.2),Q(17.8),Q(21.05),Q(21.75)]:[Q(17.45),Q(18.05),Q(20.6),Q(21.3)],ZB:[Q(25.8),Q(26.4),Q(29.3),Q(30.1)],HOPB,B,TIN,back,arr},
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
       build(S,H,K){ const P={kind,tote}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const pick=choose(kind,k), G=new THREE.Group(); S.add(G);
           P[k]={bag:makeBag(KIND[kind].bag[k],S),items:[].concat(pick).map(n=>{ const o=(kind==='shoe'||kind==='clothing')?fashionItem(n):makeItem(n); G.add(o.g); return o; }),pick,mouth:null,itemP:null,sw:0,vs:0}; } P.door=market?null:visitDoorFor(H.lot); return P; },
@@ -103,7 +103,8 @@ function aside(out,k){ const J=out.jupiter, at=(a,u)=>{ const p=J.at(a,u), q=[.2
 
 /* 鏡頭（家長給的動物森友會影片）：戰利品舉出來時很快推近那個人（.6 秒），停 2.5 秒，退回來看另一個人驚嘆；一起舉袋子時推近兩個人 */
 function closeCam(t,H,P,T){ const c=globalThis.__actClose??={k:0,at:V(0,0,0)}, za=IN(...T.ZA,t), zm=IN(...T.ZM,t), zb=IN(...T.ZB,t), k=max(za,zm,zb); c.cine=1; c.front=1; c.k=k; if(k<=0) return; const w=k===zb?'b':k===za?'a':'m', S=H.S, q=w==='b'?null:H.pos(w,t), at=w==='b'?V(0,.31+(T.LIFT?.b||0),T.ZOFF||0):V(q.x+OUT[w]*.025,(w==='a'?.235:.295)+(T.LIFT?.[w]||0),q.z);
-  c.at.copy(S.localToWorld(at)); const f=S.localToWorld(V(0,0,1)).sub(S.localToWorld(V(0,0,0))); c.yaw=Math.atan2(f.x,f.z); c.el=(w==='b'?12:9)*PI/180; c.w=w==='b'?T.W||1.06:w==='a'?.45:.55; c.h=w==='b'?T.H||.90:w==='a'?.62:.76; }
+  c.at.copy(S.localToWorld(at)); const f=S.localToWorld(V(0,0,1)).sub(S.localToWorld(V(0,0,0))); c.yaw=Math.atan2(f.x,f.z); c.el=(w==='b'?12:9)*PI/180; c.w=w==='b'?T.W||1.06:w==='a'?.45:.55; c.h=w==='b'?T.H||.90:w==='a'?.62:.76;
+  if(w==='m'&&(P.kind==='shoe'||P.kind==='clothing')){ c.w=.465; c.h=.69; } }
 
 /* 腳踩的高度：照兩個人實際會走過的每一點往下量（一開始量一次），上台階前就先抬腳，不會陷進去 */
 function heights(S,H,W,span,deep){ const list=[], ray=new THREE.Raycaster(), T={}, dt=.1; H.lot.updateMatrixWorld(true); S.updateMatrixWorld(true);
