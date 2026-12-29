@@ -35,18 +35,22 @@ for n,title,az,el in [('wreck','鐵達尼號・冰山',-.32,.27),('rex','藍色�
  if(['Halo'""")
  s=s.replace(" if(q.Fire)", """ if(q.Skull){q.Skull.rotation.z=.085*Math.sin(t*2.6)-.1;q.Skull.rotation.y=.17*Math.sin(t*1.9);q.Rudder.rotation.y=.27*Math.sin(t*2.2)}
  if(q.Ice){
- const ease=(a,b)=>{let x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)},hit=ease(2,2.2),tilt=ease(2.36,4.1),split=ease(4.1,4.5),front=ease(4.5,5.6),rear=ease(5.6,7);
+ const ease=(a,b)=>{let x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)},hit=ease(2,2.2),tilt=ease(2.36,4.1),fold=ease(4.1,5.05),front=ease(5.05,6.15),rear=ease(6.15,7.55);
  seaLevel.constant=-island.position.y-.009;
  const x=.81-.9*ease(.48,2.08)+.09*hit-.12*tilt;
  const y=.095+.015*Math.sin(4*t)*(1-tilt)+.029*tilt;
  const angle=.019*Math.sin(3*t)*(1-tilt)+.095*(hit-ease(2.2,2.52))+.54*tilt;
  const {Bow:A,Stern:B}=q;
  A.scale.setScalar(.73);B.scale.setScalar(.73);
- A.position.set(x-.27*split,y-.019*split-1.98*front,0);
- B.position.set(x+.39*split,y-2.67*rear,0);
- A.rotation.z=angle+.035*split+.39*front;
- B.rotation.z=angle-.29*split+.67*rear;
- A.visible=t<5.6;B.visible=t<7;
+ // Both halves rotate about the same keel point until the deck tears open.
+ const keel=.73*(.02-.1),hx=x-keel*Math.sin(angle),hy=y+keel*Math.cos(angle);
+ function pivotHalf(part,pitch,drop){
+  part.rotation.z=pitch;
+  part.position.set(hx+keel*Math.sin(pitch),hy-keel*Math.cos(pitch)-drop,0);
+ }
+ pivotHalf(A,angle+.18*fold+.36*front,1.64*front);
+ pivotHalf(B,angle-.39*fold+.92*rear,2.67*rear);
+ A.visible=t<6.15;B.visible=t<7.55;
  if(!q.Ripples){
   q.Ripples=new T.Group();island.add(q.Ripples);
   for(let i=0;i<4;i++){
@@ -55,8 +59,8 @@ for n,title,az,el in [('wreck','鐵達尼號・冰山',-.32,.27),('rex','藍色�
   }
  }
  q.Ripples.children.forEach((m,i)=>{
-  const f=clamp((t-[2,4.15,5.1,6.27][i])/1.1,0,1);
-  m.position.set([-1.42,0,-.78,.48][i],.018,0);m.scale.set(.08+.8*f,.04+.47*f,1);m.material.opacity=.83*Math.sin(Math.PI*f)
+  const f=clamp((t-[2,4.74,5.48,6.82][i])/1.1,0,1);
+  m.position.set([-1.42,0,-.56,.24][i],.018,0);m.scale.set(.08+.8*f,.04+.47*f,1);m.material.opacity=.83*Math.sin(Math.PI*f)
  });
  q.Ice.position.x=-.085*hit;
  if(!q.Spray){q.Spray=new T.Group();island.add(q.Spray);for(let i=0;i<21;i++){const m=new T.Mesh(new T.OctahedronGeometry(.061),new T.MeshBasicMaterial({color:0xdffaff}));q.Spray.add(m)}}
