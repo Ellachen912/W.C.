@@ -11,7 +11,10 @@ const {sin,cos,PI,min,max,hypot,abs}=Math, HH=()=>globalThis.__xshow().show, PP=
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1};
 /* 每一種店：袋子、戰利品（多個一組＝隨機拿一個；two＝兩手各拿一樣） */
+import {fashionItem} from './vip_fashion_loot.js?v=shop29';
 const KIND={
+  shoe:{bag:{m:'paper',a:'paper'},item:{m:['M-S01','M-S02','M-S03'],a:['A-S01','A-S02','A-S03']}},
+  clothing:{bag:{m:'paper',a:'paper'},item:{m:['M-C01','M-C02','M-C03'],a:['A-C01','A-C02','A-C03']}},
   book:{bag:{m:'toteBook',a:'toteLeaf'},item:{m:['solar'],a:[['dinoBook','flowerBook']]}},
   stat:{bag:{m:'toteCrayon',a:'toteCrayon'},item:{m:[['notebook','pencil']],a:['crayons']}},
   lib:{bag:{m:'toteStack',a:'toteStack'},item:{m:['jupiterBook'],a:['bearBook']}},
@@ -78,10 +81,10 @@ export function shopAct(kind){
       gaze:(k,t)=>max(.75*IN(S0[k],S0[k]+.4,UP[k]-.5,UP[k],t),.75*IN(PUT,PUT+.3,PUT+1.1,PUT+1.5,t)),
       run:(k,t,q)=>t>go[k]&&t<arr[k]?IN(go[k]+.05,go[k]+.4,99,100,t):0,
       hop(k,t){ return ground(k,t); },
-      T:{S0,UP,DOWN,PUT,RAISE,LOW,OUTAT,HOPE,ZA:[Q(8.45),Q(9.05),Q(11.6),Q(12.3)],ZM:[Q(17.45),Q(18.05),Q(20.6),Q(21.3)],ZB:[Q(25.8),Q(26.4),Q(29.3),Q(30.1)],HOPB,B,TIN,back,arr},
+      T:{S0,UP,DOWN,PUT,RAISE,LOW,OUTAT,HOPE,ZA:[Q(8.45),Q(9.05),Q(11.6),Q(12.3)],ZM:kind==='shoe'||kind==='clothing'?[Q(17.2),Q(17.8),Q(21.05),Q(21.75)]:[Q(17.45),Q(18.05),Q(20.6),Q(21.3)],ZB:[Q(25.8),Q(26.4),Q(29.3),Q(30.1)],HOPB,B,TIN,back,arr},
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
       build(S,H,K){ const P={kind,tote}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const pick=choose(kind,k), G=new THREE.Group(); S.add(G);
-          P[k]={bag:makeBag(KIND[kind].bag[k],S),items:[].concat(pick).map(n=>{ const o=makeItem(n); G.add(o.g); return o; }),pick,mouth:null,itemP:null,sw:0,vs:0}; } P.door=market?null:visitDoorFor(H.lot); return P; },
+          P[k]={bag:makeBag(KIND[kind].bag[k],S),items:[].concat(pick).map(n=>{ const o=(kind==='shoe'||kind==='clothing')?fashionItem(n):makeItem(n); G.add(o.g); return o; }),pick,mouth:null,itemP:null,sw:0,vs:0}; } P.door=market?null:visitDoorFor(H.lot); return P; },
       actor(k,t,A,H,K){ const P=H.props; if(!P?.m) return;
         /* 進門慢慢看不見、出門慢慢出現（和其他人進建築一樣） */
         let a=1; if(!market){ const t1=arr[k], q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]); a=t>go[k]&&t<home1[k]?(t>=t1-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.30))):1; if(P.door&&(t>go[k]&&t<t1+.3||t>back[k]-.4&&t<home1[k])) approachVisitDoor(P.door,A.out.obj.position); }
@@ -100,7 +103,8 @@ function aside(out,k){ const J=out.jupiter, at=(a,u)=>{ const p=J.at(a,u), q=[.2
 
 /* 鏡頭（家長給的動物森友會影片）：戰利品舉出來時很快推近那個人（.6 秒），停 2.5 秒，退回來看另一個人驚嘆；一起舉袋子時推近兩個人 */
 function closeCam(t,H,P,T){ const c=globalThis.__actClose??={k:0,at:V(0,0,0)}, za=IN(...T.ZA,t), zm=IN(...T.ZM,t), zb=IN(...T.ZB,t), k=max(za,zm,zb); c.cine=1; c.front=1; c.k=k; if(k<=0) return; const w=k===zb?'b':k===za?'a':'m', S=H.S, q=w==='b'?null:H.pos(w,t), at=w==='b'?V(0,.31+(T.LIFT?.b||0),T.ZOFF||0):V(q.x+OUT[w]*.025,(w==='a'?.235:.295)+(T.LIFT?.[w]||0),q.z);
-  c.at.copy(S.localToWorld(at)); const f=S.localToWorld(V(0,0,1)).sub(S.localToWorld(V(0,0,0))); c.yaw=Math.atan2(f.x,f.z); c.el=(w==='b'?12:9)*PI/180; c.w=w==='b'?T.W||1.06:w==='a'?.45:.55; c.h=w==='b'?T.H||.90:w==='a'?.62:.76; }
+  c.at.copy(S.localToWorld(at)); const f=S.localToWorld(V(0,0,1)).sub(S.localToWorld(V(0,0,0))); c.yaw=Math.atan2(f.x,f.z); c.el=(w==='b'?12:9)*PI/180; c.w=w==='b'?T.W||1.06:w==='a'?.45:.55; c.h=w==='b'?T.H||.90:w==='a'?.62:.76;
+  if(w==='m'&&(P.kind==='shoe'||P.kind==='clothing')){ c.w=.465; c.h=.69; } }
 
 /* 腳踩的高度：照兩個人實際會走過的每一點往下量（一開始量一次），上台階前就先抬腳，不會陷進去 */
 function heights(S,H,W,span,deep){ const list=[], ray=new THREE.Raycaster(), T={}, dt=.1; H.lot.updateMatrixWorld(true); S.updateMatrixWorld(true);
@@ -131,10 +135,12 @@ function bagAndItems(k,t,H,P,def){ const D=def.T, A=PP()[k], p=P[k], s=SC[k], o=
   p.mouth=mouth;
   /* 戰利品：從袋口拿出來時跟著手，正面朝玩家；放回去時縮進袋子 */
   const g0=D.S0[k]+1.05, g1=D.PUT+.55, on=E(g0,g0+.55,t)*(1-E(g1,g1+.45,t)), n=p.items.length, ps=[];
-  p.items.forEach((it,j)=>{ const z=sizeOf(k,it.name), vis2=on>.02&&vis; it.g.visible=vis2; let at; if(n===2) at=palm(j?ii:io).add(F(0,it.up*z,.024)); else if(tote) at=palm(0).lerp(palm(1),.5).add(F(0,(it.mid??.030)*z,.026)); else at=palm(ii).add(F(0,it.up*z,.014));
+  p.items.forEach((it,j)=>{ const dress=P.kind==='clothing', z=sizeOf(k,it.name)*(dress?1.32:1), vis2=on>.02&&vis; it.g.visible=vis2; let at; if(n===2) at=palm(j?ii:io).add(F(0,it.up*z,.024)); else if(tote) at=palm(0).lerp(palm(1),.5).add(F(0,(it.mid??.030)*z,.026)); else if(dress) at=palm(ii).add(F(0,it.up*(2*IS-z)-.048,.042)); // 衣服加大時向下延伸，領口離開下巴
+    else at=palm(ii).add(F(0,it.up*z,.014));
     const inBag=mouth.clone().add(V(0,-.05*s,0)); at.lerp(inBag,1-on); it.g.position.copy(at); it.g.rotation.set(it.tilt||0,yaw+(it.yaw||0),0); it.g.scale.setScalar(z*s*(.45+.55*on)*(vis2?1:1e-3)); ps.push(at); });
   p.itemP=ps[0].clone().lerp(ps.at(-1),.5); }
 
-export const SHOPS={xShopBook:shopAct('book'),xShopStat:shopAct('stat'),xShopLib:shopAct('lib'),xShopMarket:shopAct('market'),xShopMall:shopAct('mall')};
+export const SHOPS={xShopBook:shopAct('book'),xShopStat:shopAct('stat'),xShopLib:shopAct('lib'),xShopMarket:shopAct('market'),xShopMall:shopAct('mall'),xShopShoe:shopAct('shoe'),xShopClothing:shopAct('clothing')};
 /* 走路、鏡頭、淡入淡出、量腳的高度：美食組（vip_food.js）共用 */
 export const SHOPKIT={E,IN,SC,OUT,GAP,HH,PP,secs,dir,near,IN_SPD,OUT_SPD,heights,fade,aside,closeCam};
+

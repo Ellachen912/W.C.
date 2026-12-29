@@ -18,7 +18,7 @@ export const STAY_SCALE={ general:1, special:1.6, festival:1.6 };
 /* 這些動作算特殊（路線檔 stay 裡的 act） */
 export const SPECIAL_ACTS=new Set(['icecream','pray','pat','gingerbread']);   // 12-17 家長：特殊＝要搭配場地特有物件；餵鳥（crouch）改一般，叉腰（proud）、握手取消
 /* 節慶時間，這些建築裡的活動都算節慶動作（廣場、市政廳有節慶布置） */
-export const FEST_TYPES=new Set(['plaza','hall','mayor']);
+export const FEST_TYPES=new Set(['plaza','hall','mayor','fashion']);
 
 /* 家族（family）：路線檔的組寫 family:'dog'，同一建築裡同家族的組整組算一個選項（visit.js 的 groupFamilies）。小狗互動以後不管加幾種，都只佔一個選項（12-23：撿球、點心、拔河、洗澡、挖寶、躲貓貓；平常算特殊、節慶期間算節慶，寫在 visits/mayor.js 的 pool，不列在下面的分類表）。 */
 export const FAMILIES=['dog'];
@@ -29,6 +29,7 @@ export const FAMILIES=['dog'];
 /* 12-24 家長：平常動作全部改成特殊（下面各行舊備註裡的「一般」以這行為準） */
 export const ACT_POOL={
   xFoodBoba:'special', xFoodHotpot:'special',
+  xShopShoe:'special', xShopClothing:'special',
   feedBird:'special', feedHelp:'special', bubbles:'special', stationChat:'special', bubbleDuo:'special',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
   flower:'special', jupiter:'special',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
   hula:'special', batSwing:'special', pretendPitch:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
@@ -40,6 +41,7 @@ export const ACT_POOL={
    和上面的類別分開標。沒寫的都是雙人。12-19 18:48 起排程照這張表挑單人動作（soloActs，用在 visits/stations.js 的各自做事）。 */
 export const ACT_WHO={
   xFoodBoba:'pair', xFoodHotpot:'pair',
+  xShopShoe:'pair', xShopClothing:'pair',
   pretendPitch:'mayor',
   batSwing:'mayor',     // 揮棒：一般、市長單人（有「A 之一」的站點 Avery 同時餵鳥或吹泡泡，沒有的站點 Avery 在旁邊觀看）
   feedBird:'avery',     // 餵鳥：一般、Avery 單人
@@ -115,9 +117,9 @@ export const seenKeys=()=>[...seen.entries()].map(([k,e])=>k+'×'+e.n);   // 測
 
 /* 12-17 22:37 家長：市長、Avery 會去的區塊（只有這些地方）。同一組的建築：這一棟做完才走去同一組的下一棟；整組做完就在附近牽手散步，散步完回到同一棟再做一輪。不同組之間不走路（只有剛開遊戲、或這一棟完全沒有動作可做時才換）。 */
 export const BLOCKS={ plaza:['plaza'], hall:['hall'], mayor:['mayor'], culture:['music','art','aquarium'], animal:['zoo','dino'], park:['park'],
-  food:['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot'] };
+  food:['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot'], fashion:['shoe','clothing'] };
 /* 12-17 23:13 家長：音樂廳美術館海生館、動物園恐龍館、美食區還沒開放（動作太少），先不去；站點保留，開放時把區塊名稱加進 OPEN */
-export const OPEN=new Set(['plaza','hall','mayor']);   // 12-17 23:23 家長：公園也先不開放
+export const OPEN=new Set(['plaza','hall','mayor','fashion']);   // 12-17 23:23 家長：公園也先不開放
 export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OPEN.has(k)).flatMap(([k,ts])=>ts.map(t=>[t,k])));
 /* 12-17 23:00 家長接受：動作做完要不要接「接續動作」（接續動作的姿勢由另一個 AI 做，還沒進遊戲；進來後 visit.js 在動作結束時播）。
    原則：結束時換場景或換姿勢（進出建築、上下屋頂、從椅子／鞦韆起身、散步）＝不接；結束時兩人站在原地＝要接。 */

@@ -1,5 +1,6 @@
 /* Winston City｜半格兩層鞋店／服飾店。原生 Three.js r160，沿用 lib.js 工具。
    正式城市 HEX-045 半格專用；模型可直接供 setRoot() 呼叫。 */
+import {registerVisitDoor} from './visit-doors.js?v=fd5';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tree, canvasTex } from './lib.js';
 const IVORY='#F1E8D6', GOLD='#BDA169', STONE='#E5DAC7', DARK='#88745E';
@@ -384,7 +385,12 @@ function hat(p,x,y,z,s){
 function plinthAndWalls(p,pal){
   box(p,W+.12,.13,D+.12,pal.deep,0,Y,CZ,.045);
   box(p,W+.17,.045,D+.15,IVORY,0,Y+.13,CZ,.01);
-  brickBox(p,W,1.10,D,pal,0,.285,CZ,.055);
+  for(const [a,b] of [[-W/2,.52],[1.40,W/2]])brickBox(p,b-a,1.10,D,pal,(a+b)/2,.285,CZ,.025);
+  brickBox(p,.88,.22,D,pal,.96,1.165,CZ,.008);
+  box(p,.88,.88,.05,'#684b3b',.96,.285,-.76);
+  box(p,.88,.025,.83,STONE,.96,.264,-.34);
+  for(let j=0;j<3;j++)box(p,.82,.035,.17,IVORY,.96,.43+.235*j,-.64);
+  for(let j=0;j<6;j++)box(p,.126,.139,.08,j%2?pal.wall:pal.dress,.73+j%3*.229,.467+Math.floor(j/3)*.235,-.65);
   box(p,W+.16,.075,D+.16,STONE,0,1.37,CZ,.015);box(p,W+.23,.065,D+.22,IVORY,0,1.445,CZ,.014);
   if(pal===rose)countryUpperWalls(p);else brickBox(p,W-.045,1.01,D-.025,pal,0,1.51,CZ,.05);
   for(const x of [-1.62,1.62]){
@@ -436,13 +442,21 @@ function displayChest(p,pal,clothes){
 }
 function door(p,pal){
   const q=group(p,.96,.27,F+.035);
-  arch(q,1.02,1.02,.08,IVORY,0,0,.01,.025);arch(q,.88,.91,.08,pal.wood,0,.025,.105,.011);
-  for(const s of [-1,1]){
-    arch(q,.34,.59,.027,glassMat(pal),s*.207,.29,.197,.005);
-    box(q,.34,.18,.035,pal.deep,s*.207,.075,.20,.006);
-    box(q,.028,.14,.047,GOLD,s*.062,.33,.238,.008);
-  }
-  box(q,.036,.84,.04,pal.wood,0,.043,.215,.003);
+  q.name='Visitor entrance';
+  const frame=archShape(1.02,1.02);frame.holes.push(archShape(.854,.941));
+  extrude(q,frame,.105,IVORY,0,0,.01,0);
+  const leaves=[-1,1].map(s=>{
+    const h=group(q,s*.42,.011,.166);h.userData.moving=true;
+    const x=-s*.21;
+    box(h,.418,.524,.047,pal.wood,x,0,0,.005);
+    const top=new THREE.Shape();top.moveTo(0,.52);top.lineTo(-s*.419,.52);
+    top.lineTo(-s*.419,.937);top.quadraticCurveTo(-s*.025,.914,0,.52);
+    extrude(h,top,.046,pal.wood,0,0,-.023,0);
+    arch(h,.34,.562,.027,glassMat(pal),x,.243,.026,.005);
+    box(h,.34,.16,.035,pal.deep,x,.045,.027,.006);
+    box(h,.028,.14,.047,GOLD,-s*.357,.33,.06,.008);return h;
+  });
+  registerVisitDoor(q,t=>leaves.forEach((h,j)=>h.rotation.y=(j?-1:1)*1.53*t));
   box(q,1.15,.065,.44,STONE,0,-.115,.20,.014);box(q,1.08,.065,.30,IVORY,0,-.05,.19,.013);
 }
 function hanging(p,pal,clothes){
@@ -900,10 +914,19 @@ function modernShoeStore(){
     if(base>1.5)mPlant(p,side*1.47,base+.035,cz,.58);
   }
   // Broad glass on first floor: the silver vertical seams are almost invisible.
-  const gl=mesh(new THREE.PlaneGeometry(front*2-.018,1.105),modernGlass,p,0,.25+1.105/2,zf-.004);gl.castShadow=false;gl.receiveShadow=false;
-  for(const x of [-front+.020,-.50,0,.50,front-.020])box(p,.018,1.105,.035,modernTrim,x,.25,zf+.012,.002);
+  const entry=group(p,0,.25,zf+.028);entry.name='Visitor entrance';
+  const glassPanel=(parent,w,x,z)=>{const gl=mesh(new THREE.PlaneGeometry(w,1.105),modernGlass,parent,x,.5525,z);gl.castShadow=gl.receiveShadow=false;};
+  const leaves=[-1,1].map(s=>{
+    glassPanel(p,front-.509,s*(front+.491)/2,zf-.004);
+    const h=group(entry,s*.25,0,0);h.userData.moving=true;
+    glassPanel(h,.494,0,0);
+    box(h,.014,1.105,.023,modernTrim,-s*.248,0,0,.002);
+    box(h,.018,.28,.035,modernTrim,-s*.179,.35,.034,.002);
+    return h;
+  });
+  registerVisitDoor(entry,t=>leaves.forEach((h,j)=>h.position.x=(j?1:-1)*(.25+.505*t)));
+  for(const x of [-front+.020,-.50,.50,front-.020])box(p,.018,1.105,.035,modernTrim,x,.25,zf+.012,.002);
   for(const y of [.25,1.355])box(p,front*2,.022,.045,modernTrim,0,y,zf+.01,.002);
-  for(const x of [-.071,.071])box(p,.018,.28,.035,modernTrim,x,.60,zf+.046,.002);
   // Continuous silver belt below the upper window, leading into the signature dark blade.
   mSlab(p,3.68,1.61,.26,1.38,.224,modernMetal,cz,.006);
   mSlab(p,3.66,1.59,.25,1.601,.025,modernTrim,cz,.003);
@@ -1009,4 +1032,3 @@ export function shoeStore(){return modernShoeStore();}
 export function clothingStore(){return makeShop(rose,true);}
 export const SHOE_LV=[['shoe','鞋店',shoeStore,'half']],SHOE_TOP=[0,4.12];
 export const CLOTH_LV=[['clothing','服飾店',clothingStore,'half']],CLOTH_TOP=[0,3.86];
-
