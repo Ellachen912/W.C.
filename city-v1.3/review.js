@@ -4,7 +4,7 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=hotpotR2';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=shop1229r1';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=libread1';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -27,13 +27,13 @@ const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div clas
 $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 /* 狀態 */
 // 鞋服展示沿用採買分鏡。手動轉向只關閉自動選角，特寫結束後回到玩家角度。
-const fashion=A.k==='shoe'||A.k==='clothing';
+const fashion=A.k==='reading'||A.k==='shoe'||A.k==='clothing';
 let phase='load', tries=0, doneT=0, focus=A.f||'b', paused=false, slow=false, picked=false, touched=false, T0=0, snap=true;
 let size='mid', zoom=A.view?.[0]||1.9, az=(A.view?.[1]??-18)*Math.PI/180, el=(A.view?.[2]??17)*Math.PI/180;
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); $('#rvSl').textContent=slow?'慢動作中（按一下恢復）':'慢動作'; R.speed=paused?0:slow?.35:1; }; mark();
 ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; fit(); place(true); mark(); });
 ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
-document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
+document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; if(A.k==='reading'&&globalThis.__actClose?.k>0){cine.pre(window.__wc.camera,window.__wc.controls);place(true);cine.post(window.__wc.camera,window.__wc.controls,0,true);}else place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
 /* 鏡頭：跟著人移動；手指拖曳、兩指縮放照樣可以用 */
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
 function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; const m=whereIs({obj:s.m.P.obj,body:s.m.P.actBody},new THREE.Vector3()),a=whereIs({obj:s.a.P.obj,body:s.a.P.actBody},new THREE.Vector3()); if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }

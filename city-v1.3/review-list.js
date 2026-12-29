@@ -2,6 +2,7 @@
    go＝visits/*.js 的組名；t＝哪一棟；lv＝哪幾級有；fest＝哪些節慶；view＝一開始的鏡頭 [離多遠, 左右轉幾度, 高度角] */
 export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
+  {k:'reading',label:'圖書館・戶外共讀',go:'vipShop',t:'library',lv:[2,3],fest:['none'],view:[3.25,0,19]},
   {k:'shoe',label:'鞋店・購物戰利品',go:'vipShop',t:'shoe',lv:[1],fest:['none']},
   {k:'clothing',label:'服飾店・購物戰利品',go:'vipShop',t:'clothing',lv:[1],fest:['none']},
   {k:'boba',label:'珍珠奶茶店・一次喝完再跳舞',go:'vipFood',t:'boba',lv:[1],fest:['none'],view:[2.65,0,23]},
@@ -56,6 +57,7 @@ export function reviewUrl(a,fest,lv){ return './review-index.html?'+new URLSearc
 
 /* 每個動作是哪一類（表情符號推薦用：vip_symbols_new.js 的 tags 對得上，就會自動列在 symbols.html）。新動作在這裡加一行 */
 export const TAGS={
+  reading:['閱讀','翻頁','驚喜'],
   shoe:['購物','完成','慶祝'],clothing:['購物','完成','慶祝'],
   boba:['吃東西','跳舞','親近'],hotpot:['吃東西','親近','休息'],
   burger:['吃東西','親近'],pizza:['吃東西','親近'],
@@ -67,6 +69,7 @@ export const TAGS={
 };
 /* 等家長確認的動作（links.html 標「要看的」；t_ 開頭是測試頁）。家長確認或上傳後，就把那一個刪掉 */
 export const NOTE={
+  reading:'二級戶外書架看行星，三級行動書車看立體書',
   shoe:'沿用既有購物模組，展示市長與 Avery 各自三款鞋子',clothing:'沿用既有購物模組，展示市長與 Avery 各自三款服飾',
   boba:'站著一次喝完，立刻跳珍珠奶茶舞，再收杯',hotpot:'二樓主桌與梅花燈籠佈置、走樓梯、用餐鏡頭放大、肉片與兔子丸子、出店後超開心',
   burger:'大口漢堡、互相模仿',pizza:'起司牽絲、一起吃披薩',
