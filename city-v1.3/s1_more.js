@@ -22,7 +22,7 @@ const crate=(name,x,z,w=.42,rot=0,y0=0)=>{ const c=CRATE_FRUIT[name.replace('Fru
 const table=(x,z,s=1)=>{ kit(FUR('tableRound'),x,z,{w:.42*s}); for(const [dx,r] of [[-.32,Math.PI/2],[.32,-Math.PI/2]]) kit(FUR('chair'),x+dx*s,z,{h:.42*s,rot:r}); };
 
 /* ---------- 圖書館（整格）：比照市長的家加細節（家長 23:37～23:41）
-   屋頂瓦線、屋脊、屋簷齒飾、老虎窗、金色尖頂；牆角轉角石；拱窗加拱心石、窗台、墨綠百葉窗；兩柱門廊＋三角山牆（大書嵌在山牆）；步道、燈柱、花台、腳踏車架。
+   屋頂瓦線、屋脊、屋簷齒飾、老虎窗、金色尖頂；牆角轉角石；拱窗加拱心石、窗台、墨綠百葉窗；兩柱門廊＋三角山牆（大書嵌在山牆）；步道、燈柱、花台。
    Lv1 一層石造館 → Lv2 加二樓、左右兩翼、閱讀花園（陽傘桌、書櫃）→ Lv3 屋簷上一本打開的大書＋門口行動書車（家長：不要圓頂、不要台階、不要綠屋頂露台） ---------- */
 const LT='#f6ead3', IRON='#3f4a4a';
 function onY(y,fn){ const prev=ROOT, g=new THREE.Group(); g.position.y=y; prev.add(g); setRoot(g); fn(); setRoot(prev); }
@@ -133,12 +133,11 @@ function library(lv){ hexPad('#e6dccb'); scaled(1.3,()=>{
       anims.push(t=>{ const k=(t/6)%1; if(k<.4){ const e=k/.4, s=e*e*(3-2*e); pv.visible=true; pv.rotation.y=-.32-(Math.PI-.64)*s; } else pv.visible=false; }); } }   // Lv3：大書放在屋頂前面、屋簷上（像原本 Lv1 草稿那樣，家長 23:45）
   if(lv>=2) for(const s of [-1,1]){ const x=s*1.75, wd=1.1, wz=cz-.1, t=block(x,wz,.95,wd,1.05,libStone(),{base:'#d8ccb4',trim:P.trim});   // 左右兩翼
     quoins(x-.475,x+.475,wz-wd/2,wz+wd/2,1.15); libRoof(x,wz,1.2,wd+.25,.5,t); libWin(x,.4,wz+wd/2+.005,0,.48); }
-  // 地面：步道、燈柱、花台、腳踏車架、還書箱
+  // 地面：步道、燈柱、花台、還書箱
   const pz0=fz+.55, pz1=2.1; rbox(.72,.08,pz1-pz0,'#c9bda6',0,0,(pz0+pz1)/2,.02); rbox(.62,.1,pz1-pz0,'#ece4d4',0,0,(pz0+pz1)/2,.02);
   for(let z=pz0+.2;z<pz1;z+=.28) rbox(.62,.105,.025,'#c9bda6',0,0,z,.005);
   lampPostL(-.55,1.5); lampPostL(.55,1.5);
   planter(-.8,fz+.15,.55,'#ff8fa3'); planter(.8,fz+.15,.55,'#ffd166');
-  for(let i=0;i<4;i++){ const x=-1.55+i*.18; beam([x,0,1.05],[x,.28,1.05],.015,IRON); beam([x+.1,0,1.05],[x+.1,.28,1.05],.015,IRON); beam([x,.28,1.05],[x+.1,.28,1.05],.015,IRON); }   // 腳踏車架
   rbox(.24,.4,.2,P.roof,1.05,0,.75,.04); rbox(.16,.03,.02,'#fff8ea',1.05,.3,.86,.01);    // 還書箱
   if(lv>=2){ bookshelf(-1.6,.55,.3); table(1.6,.55,1); kit(COM('detail-parasol-a'),1.6,.55,{h:.85}); }
   if(lv>=3) bookmobile(1.15,1.55,-.2);
