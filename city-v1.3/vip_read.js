@@ -85,7 +85,8 @@ function plan(lv,closeCam,pop,alt){
     :pop?(takes?[-.219,-1.076,-1.98]:[-.504,-.735,-2.92]):(takes?[-.29,-.985,-2.15]:[.19,-.91,-2.15]);
   const home=[x,0,-s*(takes?1.02:.79)],come=[x,.15,s*PI];
   const path=(t0,t1,curve,yaw)=>({t0,t1,curve,steady:true,yaw});
-  const via=cart?[]:pop?[k==='m'?[.31,-.5]:[.72,-.6]]:[[takes?.27:.61,-.49]];
+  // With the cycle stands gone the pair can take parallel lanes.
+  const via=cart?[]:pop?(takes?[[-.11,-.48]]:[[-.718,-.213]]):[k==='m'?[-.592,-.445]:[.51,-.50]];
   move[k]=[come,path(.25,3.85,[come,...via,rack],rack[2]),path(5.9,8.65,[rack,...via,home],home[2]),
    path(end+1,end+3.55,[home,...via,rack],rack[2]),path(end+4.45,end+7.75,[rack,...via,come],0)];
   hands[k]=[0,1].map(i=>{
@@ -96,21 +97,39 @@ function plan(lv,closeCam,pop,alt){
    h.push([end+2.8,end+3.6,reach],[end+4,end+4.5,null]);return h;
   });
   look[k]=[[0,null],[8.35,focus],[end+.65,null],[end+7.8,'mate']];
-  face[k]=[[0,'normal'],...starts.flatMap((t,i)=>[[t+.08,'singOpen'],[wreck&&i===3?t+2:ends[i],'normal']])];
+  face[k]=[[0,'normal'],...starts.flatMap((t,i)=>[[t,'singOpen'],[wreck&&i===3?t+2:ends[i],'normal']])];
   lean[k]=[[3,4,5,6,.07]];nod[k]=[];fx[k]=[];
  }
- return {seconds:end+9,// Accelerate only travel. The page and facial expression clocks stay at 1x.
- rate:cart?2.1:1,
- slow:cart?[[3.79,5.94,1/2.1],[8.61,end+1.04,1/2.1],[end+3.51,end+4.49,1/2.1],[end+7.71,end+9,1/2.1]]
-   :[[.2,3.88,.93],[5.87,8.68,.81],[end+.98,end+3.58,.77],[end+4.42,end+7.78,.9]],
- run:(k,t,q)=>ease(.015,.19,q.v),
+ // Match the shop entry velocity and phase. Stagger only the shorter
+ // lane; neither character has to slide or walk slowly to wait for a cue.
+ const rate=cart?2.25:1.25,slow=[];
+ const speed=.36;
+ for(let i=1;i<=4;i++){
+  const paths=[move.m[i],move.a[i]], {t0,t1}=paths[0];
+  const lengths=paths.map(p=>new T.CatmullRomCurve3(p.curve.map(([x,z])=>new T.Vector3(x,0,z))).getLength());
+  const longest=cart?Math.max(...lengths):(i===1||i===4?1.335:1.197);
+  const factor=Math.min(1,(t1-t0)*.88*speed/(longest*rate));
+  slow.push([t0,t1,factor]);
+  paths.forEach((p,j)=>{
+   const offset=(t1-t0)*(1-lengths[j]/longest)*.5;
+   p.t0+=offset; p.t1-=offset;
+  });
+ }
+ const rest=1/rate;
+ for(const [lo,hi] of [[3.8,5.95],[8.6,end+1.05],[end+3.5,end+4.5],[end+7.7,end+9]])slow.push([lo,hi,rest]);
+ return {seconds:end+9,rate,slow,
+ run:(k,t)=>{const leg=move[k].find(p=>p.curve&&t>p.t0&&t<p.t1);return leg?ease(leg.t0,leg.t0+.35,t):0},
  move,hands,face,look,lean,nod,fx,afterShare:true,jupBack:end+6,
  build(S){
   const P=build(S,pop,alt),last=P.names[3];
   const symbols=pop?['star','flower','sun',last==='rex'?'star':'flower']:['star','sun','flower',last==='wreck'?null:'star'];
   for(const k of ['m','a']){
    fx[k]=symbols.flatMap((sym,i)=>sym?[[starts[i]+.35,sym,'only',sym==='flower'?3:0]]:[]);
-   if(last==='wreck')fx[k].push([starts[3]+2,'startle',[]]);
+   if(last==='wreck'){
+    // Ship meets the iceberg 2 s into the scene, then pitches down.
+    fx[k].push([starts[3]+2.36,'startle',[]]);
+    face[k].push([starts[3]+2,'oh'],[ends[3],'normal']);
+   }
   }
   return P;
  },
@@ -153,6 +172,6 @@ function plan(lv,closeCam,pop,alt){
    p.needsUpdate=true;
   });
   stars.forEach((m,i)=>{const a=i*2.4+t*.55;m.visible=power>0;m.position.set(.142*cos(a),.141+.11*sin(a),.03*sin(i));m.scale.set(.64,1.45,.64).multiplyScalar(power*(.65+.35*sin(i+t*5)))});
-  closeCam(t,H,P,{ZA:[0,.1,0,.1],ZM:[0,.1,0,.1],ZB:[7.4,9,end,end+1.5],W:.89+(wreck?.12*pulse(starts[3]+1.18,starts[3]+1.96,starts[3]+3.3,starts[3]+4.15):0),H:.8,ZOFF:.09});
+  closeCam(t,H,P,{ZA:[0,.1,0,.1],ZM:[0,.1,0,.1],ZB:[7.4,9,end,end+1.5],W:.89+(wreck?.12*pulse(starts[3]+1.18,starts[3]+1.96,starts[3]+3.65,starts[3]+4.45):0),H:.8,ZOFF:.09});
  }};
 }

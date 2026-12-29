@@ -52,19 +52,44 @@ function libraryBindings(parent,cart){
   const y=cart?.249+row*.19:.09+row*.22;
   const h=(cart?.125:.143)+[.017,0,.031,.042,.009,.035,.022][j%7];
   const w=step*[.78,.9,.66,.83,.93][j%5],depth=cart?.103:.148;
-  const z=(cart?.418:.161)+[.013,0,.022,.003,.009,.002][j%6];
-  const at=(u,v,t)=>[x+u,y+v,z+t];
+  const z=(cart?.418:.153)+[.019,0,.033,.004,.014,.002][j%6];
+  // Reserve pairs of slots for cloth-bound, face-out picture books.
+  const slot=cart?[2,9][row]:[1,5,2][row];
+  if(i===slot+1)continue;
+  const featured=i===slot,tilt=featured?.128:0;
+  const frontZ=featured?(cart?.457:.202):z;
+  const at=(u,v,t)=>[x+(featured?step/2:0)+u,y+v*Math.cos(tilt)+t*Math.sin(tilt),frontZ+t*Math.cos(tilt)-v*Math.sin(tilt)];
   // Recess the paper block between the boards. The top edge remains visible.
   const block=(c,l,r,b,t,back,front)=>{
    const a=at(l,b,front),d=at(r,b,front),e=at(r,t,front),f=at(l,t,front);
    const A=at(l,b,back),D=at(r,b,back),E=at(r,t,back),F=at(l,t,back);
    quad(c,a,d,e,f);quad(c,f,e,E,F);quad(c,A,a,f,F);quad(c,d,D,E,e);quad(c,A,D,d,a);
   };
+  if(featured){
+   const R=step*.91,H=cart?.163:.184;
+   const cloth=new THREE.Color(['#914035','#135d70','#354279'][row]);
+   const sun=new THREE.Color('#ffd076'),paper=new THREE.Color('#fff0ca');
+   block(cloth,-R,R,.006,H,-.05,-.045);
+   block(paper,-R+.004,R-.006,.008,H-.006,-.045,-.005);
+   block(cloth,-R,R,.006,H,-.005,0);
+   block(cloth.clone().multiplyScalar(.63),-R,-R+.014,.006,H,-.051,.004);
+   block(sun,-R+.014,-R+.017,.013,H-.006,0,.003);
+   block(paper,-R*.48,R*.58,H*.788,H*.842,0,.002);
+   block(sun,-R*.28,R*.38,H*.72,H*.746,0,.002);
+   const cx=.005,cy=H*.435;
+   for(let k=0;k<12;k++){
+    const point=(j,r)=>at(cx+r*Math.cos(j*Math.PI/6),cy+r*Math.sin(j*Math.PI/6),.0025);
+    quad(sun,point(k,.024),point(k+1,.024),point(k+1,.019),point(k,.019));
+   }
+   quad(paper,at(cx,cy+.016,.003),at(cx-.009,cy,.003),at(cx,cy-.016,.003),at(cx+.009,cy,.003));
+   block(sun,-R*.58,R*.67,.024,.028,0,.002);
+   continue;
+  }
   const r=w/2;
   block(new THREE.Color('#f7e5c2'),-r+.005,r-.005,.004,h-.005,-depth+.006,-.006);
   block(cover,-r,-r+.005,0,h,-depth,0);block(cover,r-.005,r,0,h,-depth,0);
   const strip=(c,lo,hi,lift,span)=>{
-   const point=(u,v)=>at(u*r,v,.011*(1-u*u)+lift);
+   const point=(u,v)=>at(u*r,v,.014*(1-u*u)+lift);
    for(let k=0;k<6;k++){
     const a=span*(k/3-1),b=span*((k+1)/3-1);
     quad(c,point(a,lo),point(b,lo),point(b,hi),point(a,hi));
@@ -75,7 +100,10 @@ function libraryBindings(parent,cart){
    }
   };
   strip(cover,0,h,0,1);
-  strip(foil,.012,.017,.0016,.91);
+  const band=cover.clone().multiplyScalar(.57);
+  strip(band,.009,.014,.0018,.96);
+  strip(foil,.013,.018,.0025,.91);
+  strip(band,h-.025,h-.019,.0017,.95);
   if(j%3!==1)strip(foil,h-.019,h-.014,.0016,.91);
   if(j%3===0)strip(new THREE.Color('#fff1ce'),h*.48,h*.74,.002,.72);
   const ink=j%3===0?cover:foil;
