@@ -134,7 +134,8 @@ function bagAndItems(k,t,H,P,def){ const D=def.T, A=PP()[k], p=P[k], s=SC[k], o=
   p.mouth=mouth;
   /* 戰利品：從袋口拿出來時跟著手，正面朝玩家；放回去時縮進袋子 */
   const g0=D.S0[k]+1.05, g1=D.PUT+.55, on=E(g0,g0+.55,t)*(1-E(g1,g1+.45,t)), n=p.items.length, ps=[];
-  p.items.forEach((it,j)=>{ const z=sizeOf(k,it.name), vis2=on>.02&&vis; it.g.visible=vis2; let at; if(n===2) at=palm(j?ii:io).add(F(0,it.up*z,.024)); else if(tote) at=palm(0).lerp(palm(1),.5).add(F(0,(it.mid??.030)*z,.026)); else at=palm(ii).add(F(0,it.up*z,.014));
+  p.items.forEach((it,j)=>{ const dress=P.kind==='clothing', z=sizeOf(k,it.name)*(dress?1.32:1), vis2=on>.02&&vis; it.g.visible=vis2; let at; if(n===2) at=palm(j?ii:io).add(F(0,it.up*z,.024)); else if(tote) at=palm(0).lerp(palm(1),.5).add(F(0,(it.mid??.030)*z,.026)); else if(dress) at=palm(ii).add(F(0,it.up*(2*IS-z)-.048,.042)); // 衣服加大時向下延伸，領口離開下巴
+    else at=palm(ii).add(F(0,it.up*z,.014));
     const inBag=mouth.clone().add(V(0,-.05*s,0)); at.lerp(inBag,1-on); it.g.position.copy(at); it.g.rotation.set(it.tilt||0,yaw+(it.yaw||0),0); it.g.scale.setScalar(z*s*(.45+.55*on)*(vis2?1:1e-3)); ps.push(at); });
   p.itemP=ps[0].clone().lerp(ps.at(-1),.5); }
 

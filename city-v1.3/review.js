@@ -26,12 +26,14 @@ const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div clas
   L.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>location.href=x.dataset.u); L.querySelector('#rvX').onclick=()=>L.style.display='none'; }
 $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 /* 狀態 */
+// 鞋服展示沿用採買分鏡。手動轉向只關閉自動選角，特寫結束後回到玩家角度。
+const fashion=A.k==='shoe'||A.k==='clothing';
 let phase='load', tries=0, doneT=0, focus=A.f||'b', paused=false, slow=false, picked=false, touched=false, T0=0, snap=true;
 let size='mid', zoom=A.view?.[0]||1.9, az=(A.view?.[1]??-18)*Math.PI/180, el=(A.view?.[2]??17)*Math.PI/180;
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); $('#rvSl').textContent=slow?'慢動作中（按一下恢復）':'慢動作'; R.speed=paused?0:slow?.35:1; }; mark();
 ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; fit(); place(true); mark(); });
 ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
-document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ phase='start'; tries=0; paused=false; mark(); };
+document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
 /* 鏡頭：跟著人移動；手指拖曳、兩指縮放照樣可以用 */
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
 function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; const m=whereIs({obj:s.m.P.obj,body:s.m.P.actBody},new THREE.Vector3()),a=whereIs({obj:s.a.P.obj,body:s.a.P.actBody},new THREE.Vector3()); if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
@@ -49,7 +51,7 @@ let front=0; function place(keep){ const C=window.__wc; if(!C||!mid(want)) retur
 const view=createActView(), cine=createCine(); let near=1;   // near：鏡頭拉近到幾成
 function autoTurn(dt,C){ if(phase!=='play'||touched||paused) return; const s=window.__life().reviewState(), v=s.mv||s.av, g=v&&C.groupOf[v.pid]; if(!g||v.G.inside) return; const all=[s.m,s.a].filter(w=>w.P.obj.visible&&(focus==='b'||w===(focus==='m'?s.m:s.a))); if(!all.length) return;
   const w=view.tick(dt,{groups:[g],people:all.map(q=>({obj:q.P.obj,body:q.P.actBody,mayor:q===s.m})),at:C.controls.target,front,dist:zoom,id:v}); az=w.yaw-front; el=w.el; const t=C.controls.target, z=C.camera.position.distanceTo(t); C.camera.position.set(t.x+Math.sin(w.yaw)*Math.cos(w.el)*z,t.y+Math.sin(w.el)*z,t.z+Math.cos(w.yaw)*Math.cos(w.el)*z); C.camera.lookAt(t); }
-R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; cine.pre(C.camera,C.controls); if(snap){ place(); snap=false; near=1; return; } const cu=!touched&&closeUp(); if(cu) want.lerp(cu.at,cu.k*.85); at.lerp(want,1-Math.exp(-(dt||.016)*7)); const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); { const f=1-(cu?cu.k*(1-CLOSE):0), g=near+(f-near)*(1-Math.exp(-(dt||.016)*7)); if(Math.abs(g-near)>1e-5) C.camera.position.sub(c.target).multiplyScalar(g/near).add(c.target); near=g; } autoTurn(dt||.016,C); cine.post(C.camera,C.controls,dt||.016,!touched&&phase==='play'); };
+R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; cine.pre(C.camera,C.controls); if(snap){ place(); snap=false; near=1; return; } const cu=!touched&&closeUp(); if(cu) want.lerp(cu.at,cu.k*.85); at.lerp(want,1-Math.exp(-(dt||.016)*7)); const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); { const f=1-(cu?cu.k*(1-CLOSE):0), g=near+(f-near)*(1-Math.exp(-(dt||.016)*7)); if(Math.abs(g-near)>1e-5) C.camera.position.sub(c.target).multiplyScalar(g/near).add(c.target); near=g; } autoTurn(dt||.016,C); cine.post(C.camera,C.controls,dt||.016,(fashion||!touched)&&phase==='play'); };
 /* 遊戲的時間：走路那段快轉，其他照正常 */
 const say=x=>{ $('#rvW').style.display=x?'':'none'; if(x) $('#rvW').textContent=x; };
 R.life=(life,dt,t,...rest)=>{
