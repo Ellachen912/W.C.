@@ -81,33 +81,38 @@ function plan(lv,closeCam,pop,alt){
  };
  for(const k of ['m','a']){
   const s=k==='m'?-1:1,takes=k===reader,x=s*.255;
-  const rack=cart?(k==='m'?[-.158,-.49,PI-.2]:[.215,-.422,PI-.2])
-    :pop?(takes?[-.219,-1.076,-1.98]:[-.504,-.735,-2.92]):(takes?[-.29,-.985,-2.15]:[.19,-.91,-2.15]);
-  const home=[x,0,-s*(takes?1.02:.79)],come=[x,.15,s*PI];
+  // Stand on the outward normal of the foremost shelf lip, in stage space.
+  // Library model scale 1.3, bookmobile scale .72. Keep clear of the visor.
+  const yaw=cart?-.2:.3,along=cart?(s<0?-.434:.016):s*.216;
+  const lip=cart?.463*1.3*.72:.213*1.3;
+  const depth=lip+(s<0?.245:.202);
+  const rack=[(cart?.395:-.79)+along*cos(yaw)+depth*sin(yaw),
+              (cart?-.895:-1.115)-along*sin(yaw)+depth*cos(yaw),yaw+PI];
+  const home=[x,cart?.13:0,-s*(takes?1.02:.79)],come=[x,.15,s*PI];
   const path=(t0,t1,curve,yaw)=>({t0,t1,curve,steady:true,yaw});
-  // With the cycle stands gone the pair can take parallel lanes.
-  const via=cart?[]:pop?(takes?[[-.11,-.48]]:[[-.718,-.213]]):[k==='m'?[-.592,-.445]:[.51,-.50]];
+  // Approach from the aisle without sweeping around the side panel.
+  const via=cart?[]:[k==='m'?[-.71,-.19]:[-.083,-.41]];
   move[k]=[come,path(.25,3.85,[come,...via,rack],rack[2]),path(5.9,8.65,[rack,...via,home],home[2]),
    path(end+1,end+3.55,[home,...via,rack],rack[2]),path(end+4.45,end+7.75,[rack,...via,come],0)];
   hands[k]=[0,1].map(i=>{
    if(!takes)return [];
-   const d=i?-1:1,hold=[d*.135,.35,.214],reach=[d*.065,cart?.46:.394,.192];
+   const d=i?-1:1,hold=[d*.135,.35,.214],reach=[d*.065,cart?.446:.398,.221];
    const h=[[4,5,reach],[5.2,6,hold]];
    if(!i)for(const t of starts.slice(1))h.push([t-.48,t-.35,[.132,.376,.221]],[t-.35,t-.13,[-.023,.44,.214]],[t-.13,t+.12,hold]);
    h.push([end+2.8,end+3.6,reach],[end+4,end+4.5,null]);return h;
   });
   look[k]=[[0,null],[8.35,focus],[end+.65,null],[end+7.8,'mate']];
   face[k]=[[0,'normal'],...starts.flatMap((t,i)=>[[t,'singOpen'],[wreck&&i===3?t+2:ends[i],'normal']])];
-  lean[k]=[[3,4,5,6,.07]];nod[k]=[];fx[k]=[];
+  lean[k]=[];nod[k]=[];fx[k]=[];
  }
  // Match the shop entry velocity and phase. Stagger only the shorter
  // lane; neither character has to slide or walk slowly to wait for a cue.
- const rate=cart?2.25:1.25,slow=[];
+ const rate=cart?3.1:1.55,slow=[];
  const speed=.36;
  for(let i=1;i<=4;i++){
   const paths=[move.m[i],move.a[i]], {t0,t1}=paths[0];
   const lengths=paths.map(p=>new T.CatmullRomCurve3(p.curve.map(([x,z])=>new T.Vector3(x,0,z))).getLength());
-  const longest=cart?Math.max(...lengths):(i===1||i===4?1.335:1.197);
+  const longest=Math.max(...lengths);
   const factor=Math.min(1,(t1-t0)*.88*speed/(longest*rate));
   slow.push([t0,t1,factor]);
   paths.forEach((p,j)=>{
@@ -144,6 +149,14 @@ function plan(lv,closeCam,pop,alt){
    const anchor=H.palm(reader,1).add(new T.Vector3(.135*(pop?.448:.56),0,0).applyAxisAngle(new T.Vector3(0,1,0),H.pos(reader,t).yaw));
    book.position.lerp(anchor,pulse(turn-.48,turn-.36,turn-.02,turn+.12));
   }
+  // Slide the volume out from the display to meet the hands. No arm scaling.
+  const dock=pulse(4.74,4.96,5.01,5.44)+pulse(end+3.25,end+3.78,end+4,end+4.22);
+  if(dock>0){
+   const [x,z,rot]=move[reader][1].curve.at(-1);
+   const reach=pop?.171:.215;
+   book.position.x+=(x+sin(rot)*reach-book.position.x)*dock;
+   book.position.z+=(z+cos(rot)*reach-book.position.z)*dock;
+  }
   book.position.y+=.018;book.position.z+=.023*pulse(7,8,end,end+1);
   book.scale.setScalar(.0001+(.63+.34*open)*pulse(4.93,5.32,end+3.65,end+4));
   book.rotation.set(.27+.99*(1-open),H.pos(reader,t).yaw,0,'YXZ');
@@ -172,6 +185,6 @@ function plan(lv,closeCam,pop,alt){
    p.needsUpdate=true;
   });
   stars.forEach((m,i)=>{const a=i*2.4+t*.55;m.visible=power>0;m.position.set(.142*cos(a),.141+.11*sin(a),.03*sin(i));m.scale.set(.64,1.45,.64).multiplyScalar(power*(.65+.35*sin(i+t*5)))});
-  closeCam(t,H,P,{ZA:[0,.1,0,.1],ZM:[0,.1,0,.1],ZB:[7.4,9,end,end+1.5],W:.89+(wreck?.12*pulse(starts[3]+1.18,starts[3]+1.96,starts[3]+3.65,starts[3]+4.45):0),H:.8,ZOFF:.09});
+  closeCam(t,H,P,{ZA:[0,.1,0,.1],ZM:[0,.1,0,.1],ZB:[7.4,9,end,end+1.5],W:.89+(wreck?.12*pulse(starts[3]+1.18,starts[3]+1.96,starts[3]+3.65,starts[3]+4.45):0),H:.8,ZOFF:cart?.22:.09});
  }};
 }
