@@ -57,7 +57,7 @@ export function reviewUrl(a,fest,lv){ return './review-index.html?'+new URLSearc
 
 /* 每個動作是哪一類（表情符號推薦用：vip_symbols_new.js 的 tags 對得上，就會自動列在 symbols.html）。新動作在這裡加一行 */
 export const TAGS={
-  reading:['閱讀','翻頁','驚喜'],
+  reading:['閱讀','翻頁','欣賞'],
   shoe:['購物','完成','慶祝'],clothing:['購物','完成','慶祝'],
   boba:['吃東西','跳舞','親近'],hotpot:['吃東西','親近','休息'],
   burger:['吃東西','親近'],pizza:['吃東西','親近'],
@@ -69,7 +69,7 @@ export const TAGS={
 };
 /* 等家長確認的動作（links.html 標「要看的」；t_ 開頭是測試頁）。家長確認或上傳後，就把那一個刪掉 */
 export const NOTE={
-  reading:'二級戶外書架看行星，三級行動書車看立體書',
+  reading:'二級戶外書架、三級行動書車，持書者和末頁分別隨機抽選',
   shoe:'沿用既有購物模組，展示市長與 Avery 各自三款鞋子',clothing:'沿用既有購物模組，展示市長與 Avery 各自三款服飾',
   boba:'站著一次喝完，立刻跳珍珠奶茶舞，再收杯',hotpot:'二樓主桌與梅花燈籠佈置、走樓梯、用餐鏡頭放大、肉片與兔子丸子、出店後超開心',
   burger:'大口漢堡、互相模仿',pizza:'起司牽絲、一起吃披薩',
