@@ -82,11 +82,11 @@ function plan(lv,closeCam,pop,alt){
  for(const k of ['m','a']){
   const s=k==='m'?-1:1,takes=k===reader,x=s*.255;
   const rack=cart?(k==='m'?[-.158,-.49,PI-.2]:[.215,-.422,PI-.2])
-    :takes?[-.29,-.985,-2.15]:pop?[-.19,-.25,-2.95]:[.19,-.91,-2.15];
+    :pop?(takes?[-.219,-1.076,-1.98]:[-.504,-.735,-2.92]):(takes?[-.29,-.985,-2.15]:[.19,-.91,-2.15]);
   const home=[x,0,-s*(takes?1.02:.79)],come=[x,.15,s*PI];
   const path=(t0,t1,curve,yaw)=>({t0,t1,curve,steady:true,yaw});
-  const via=cart?[]:pop?(takes?[[.37,-.57]]:[]):[[takes?.27:.61,-.49]];
-  move[k]=[come,path(.25,3.85,[come,...via,rack],rack[2]),path(takes?5.9:5.6,8.65,[rack,...via,home],home[2]),
+  const via=cart?[]:pop?[k==='m'?[.31,-.5]:[.72,-.6]]:[[takes?.27:.61,-.49]];
+  move[k]=[come,path(.25,3.85,[come,...via,rack],rack[2]),path(5.9,8.65,[rack,...via,home],home[2]),
    path(end+1,end+3.55,[home,...via,rack],rack[2]),path(end+4.45,end+7.75,[rack,...via,come],0)];
   hands[k]=[0,1].map(i=>{
    if(!takes)return [];
@@ -96,16 +96,21 @@ function plan(lv,closeCam,pop,alt){
    h.push([end+2.8,end+3.6,reach],[end+4,end+4.5,null]);return h;
   });
   look[k]=[[0,null],[8.35,focus],[end+.65,null],[end+7.8,'mate']];
-  face[k]=[[0,'normal'],...starts.flatMap(t=>[[t+1.57,'smile'],[t+2.45,'normal']])];
+  face[k]=[[0,'normal'],...starts.flatMap((t,i)=>[[t+.08,'singOpen'],[wreck&&i===3?t+2:ends[i],'normal']])];
   lean[k]=[[3,4,5,6,.07]];nod[k]=[];fx[k]=[];
  }
- return {seconds:end+9,slow:cart?[[0,3.85,.95],[5.5,8.65,.68],[end+.95,end+1.6,.69],[end+4.4,end+5.1,.7]]:[[0,3.85,.47],[5.6,8.65,.39],[end+1,end+3.55,.34],[end+4.45,end+7.75,.39]],move,hands,face,look,lean,nod,fx,afterShare:true,jupBack:end+6,
+ return {seconds:end+9,// Accelerate only travel. The page and facial expression clocks stay at 1x.
+ rate:cart?2.1:1,
+ slow:cart?[[3.79,5.94,1/2.1],[8.61,end+1.04,1/2.1],[end+3.51,end+4.49,1/2.1],[end+7.71,end+9,1/2.1]]
+   :[[.2,3.88,.93],[5.87,8.68,.81],[end+.98,end+3.58,.77],[end+4.42,end+7.78,.9]],
+ run:(k,t,q)=>ease(.015,.19,q.v),
+ move,hands,face,look,lean,nod,fx,afterShare:true,jupBack:end+6,
  build(S){
   const P=build(S,pop,alt),last=P.names[3];
   const symbols=pop?['star','flower','sun',last==='rex'?'star':'flower']:['star','sun','flower',last==='wreck'?null:'star'];
   for(const k of ['m','a']){
    fx[k]=symbols.flatMap((sym,i)=>sym?[[starts[i]+.35,sym,'only',sym==='flower'?3:0]]:[]);
-   if(last==='wreck')face[k].splice(-2);
+   if(last==='wreck')fx[k].push([starts[3]+2,'startle',[]]);
   }
   return P;
  },
@@ -148,6 +153,6 @@ function plan(lv,closeCam,pop,alt){
    p.needsUpdate=true;
   });
   stars.forEach((m,i)=>{const a=i*2.4+t*.55;m.visible=power>0;m.position.set(.142*cos(a),.141+.11*sin(a),.03*sin(i));m.scale.set(.64,1.45,.64).multiplyScalar(power*(.65+.35*sin(i+t*5)))});
-  closeCam(t,H,P,{ZA:[0,.1,0,.1],ZM:[0,.1,0,.1],ZB:[7.4,9,end,end+1.5],W:.89,H:.8,ZOFF:.09});
+  closeCam(t,H,P,{ZA:[0,.1,0,.1],ZM:[0,.1,0,.1],ZB:[7.4,9,end,end+1.5],W:.89+(wreck?.12*pulse(starts[3]+1.18,starts[3]+1.96,starts[3]+3.3,starts[3]+4.15):0),H:.8,ZOFF:.09});
  }};
 }

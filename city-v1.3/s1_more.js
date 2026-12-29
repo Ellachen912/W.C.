@@ -38,15 +38,71 @@ function libRoof(cx,cz,w,d,h,y){ hip(w,d,h,LIB.roof,cx,y,cz);
 function dormer(x,y,z){ rbox(.32,.3,.3,LIB.wall,x,y,z,.02); prism(.4,.38,.2,LIB.roof,x,y+.3,z); archWin(.14,.18,null,x,y+.06,z+.155,0,LIB.trim); }
 function lampPostL(x,z){ cyl(.03,.045,.95,IRON,x,0,z,10); sphere(.08,mat('#fff3c4',{emissive:0xffcf5a,emissiveIntensity:.45}),x,1.03,z); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.1,.1,10),mat(IRON))); c.position.set(x,1.16,z); }
 function planter(x,z,w,c){ rbox(w,.16,.2,'#d8ccb4',x,0,z,.02); rbox(w-.04,.04,.16,SOIL,x,.16,z,.01); for(let i=0;i<Math.round(w/.09);i++) sphere(.045,i%3?c:'#ffffff',x-w/2+.06+i*.09,.22,z); }
-function bookshelf(x,z,rot=0){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; ROOT.add(g);   // 戶外書櫃：墨綠框、擺滿書
-  rbox(.7,.72,.22,LIB.roof,0,0,0,.02,g); rbox(.78,.05,.28,'#255a47',0,.72,0,.01,g);
-  const C=['#e5484d','#f2c230','#3d9ad1','#ffffff','#8fd36a','#c77dff','#ff8c3a'];
-  for(let r=0;r<3;r++){ rbox(.62,.03,.18,'#d9b98a',0,.06+r*.22,.03,.005,g); for(let i=0;i<9;i++) rbox(.055,.15+(i%3)*.02,.14,C[(i+r*2)%7],-.26+i*.065,.09+r*.22,.05,.005,g); } }
+// Hardcover bindings: one vertex-coloured mesh for the entire display.
+function libraryBindings(parent,cart){
+ const positions=[],colors=[],palette=['#ad3c36','#e5a143','#386580','#5d996f','#edd9a5','#804e67','#268e95','#d7633e','#35527d'];
+ const quad=(c,a,b,d,e)=>{
+  for(const p of [a,b,d,a,d,e]){positions.push(...p);colors.push(c.r,c.g,c.b)}
+ };
+ const n=cart?14:9,step=cart?.078:.065;
+ for(let row=0;row<(cart?2:3);row++)for(let i=0;i<n;i++){
+  const j=i+row*5,cover=new THREE.Color(palette[(j*5+row)%9]);
+  const foil=new THREE.Color(j%9===8?'#884329':'#ffe19a');
+  const x=(cart?-.15:0)+(i-(n-1)/2)*step;
+  const y=cart?.249+row*.19:.09+row*.22;
+  const h=(cart?.125:.143)+[.017,0,.031,.042,.009,.035,.022][j%7];
+  const w=step*[.78,.9,.66,.83,.93][j%5],depth=cart?.103:.148;
+  const z=(cart?.418:.161)+[.013,0,.022,.003,.009,.002][j%6];
+  const at=(u,v,t)=>[x+u,y+v,z+t];
+  // Recess the paper block between the boards. The top edge remains visible.
+  const block=(c,l,r,b,t,back,front)=>{
+   const a=at(l,b,front),d=at(r,b,front),e=at(r,t,front),f=at(l,t,front);
+   const A=at(l,b,back),D=at(r,b,back),E=at(r,t,back),F=at(l,t,back);
+   quad(c,a,d,e,f);quad(c,f,e,E,F);quad(c,A,a,f,F);quad(c,d,D,E,e);quad(c,A,D,d,a);
+  };
+  const r=w/2;
+  block(new THREE.Color('#f7e5c2'),-r+.005,r-.005,.004,h-.005,-depth+.006,-.006);
+  block(cover,-r,-r+.005,0,h,-depth,0);block(cover,r-.005,r,0,h,-depth,0);
+  const strip=(c,lo,hi,lift,span)=>{
+   const point=(u,v)=>at(u*r,v,.011*(1-u*u)+lift);
+   for(let k=0;k<6;k++){
+    const a=span*(k/3-1),b=span*((k+1)/3-1);
+    quad(c,point(a,lo),point(b,lo),point(b,hi),point(a,hi));
+    if(!lift){
+     quad(c,point(a,h),point(b,h),at(b*r,h,-.008),at(a*r,h,-.008));
+     quad(c,at(a*r,0,-.008),at(b*r,0,-.008),point(b,0),point(a,0));
+    }
+   }
+  };
+  strip(cover,0,h,0,1);
+  strip(foil,.012,.017,.0016,.91);
+  if(j%3!==1)strip(foil,h-.019,h-.014,.0016,.91);
+  if(j%3===0)strip(new THREE.Color('#fff1ce'),h*.48,h*.74,.002,.72);
+  const ink=j%3===0?cover:foil;
+  strip(ink,h*.64,h*.64+.006,.0035,.54);
+  strip(ink,h*.55,h*.55+.005,.0035,.36);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const volumes=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.76}));
+ volumes.name='Library hardcover books';parent.add(volumes);
+}
+function bookshelf(x,z,rot=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;ROOT.add(g);
+ rbox(.7,.72,.045,'#203933',0,0,-.088,.009,g);
+ for(const s of [-1,1])rbox(.039,.72,.28,LIB.roof,s*.331,0,.022,.008,g);
+ rbox(.78,.05,.35,'#255a47',0,.72,.038,.011,g);
+ for(let j=0;j<3;j++)rbox(.626,.03,.248,'#c78d5a',0,.06+j*.22,.056,.005,g);
+ libraryBindings(g,false);
+}
 function bookmobile(x,z,rot=0,k=.72){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; g.scale.setScalar(k); ROOT.add(g);   // 行動書車：側邊打開是書架
   rbox(1.45,.62,.62,LIB.roof,-.12,.16,0,.07,g); rbox(.4,.52,.6,'#f6eee2',.75,.16,0,.06,g); rbox(.04,.22,.5,glassMat,.96,.42,0,.01,g);
-  rbox(1.47,.06,.64,LIB.trim,-.12,.5,0,.01,g);
-  rbox(1.15,.42,.03,'#f6eee2',-.15,.22,.315,.01,g); const C=['#e5484d','#f2c230','#3d9ad1','#8fd36a','#c77dff','#ff8c3a'];
-  for(let r=0;r<2;r++) for(let i=0;i<14;i++) rbox(.06,.14,.04,C[(i+r)%6],-.66+i*.078,.25+r*.19,.33,.004,g);
+  rbox(1.15,.42,.024,'#513829',-.15,.22,.32,.004,g);
+  for(const side of [-1,1])rbox(.027,.42,.143,'#f6e6c0',-.15+side*.566,.22,.386,.005,g);
+  for(let j=0;j<3;j++)rbox(1.15,.023,.146,'#d39d6a',-.15,.226+j*.19,.39,.004,g);
+  libraryBindings(g,true);
   const fl=rbox(1.15,.03,.4,LIB.roof,-.15,.8,.5,.01,g); fl.rotation.x=-.25;                    // 掀起來的側板當遮雨棚
   for(const [wx,wz] of [[-.55,.31],[.55,.31],[-.55,-.31],[.55,-.31]]){ const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,16),mat('#3b3550')),g); w.rotation.x=Math.PI/2; w.position.set(wx,.13,wz); }
 }
