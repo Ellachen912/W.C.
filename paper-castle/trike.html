@@ -17,7 +17,7 @@ for(const [key,a] of Object.entries(data)){
  if(k==='Book')scene.add(m);else{let p=parts[k]||group(k);p.add(m);if(p.parent===orbit)m.position.y=-1;
  if(k==='Head'||k==='Tail'||k==='Fire'||k==='Ship'){p.position.set(...({Head:[.65,1.45,0],Tail:[-.93,1.14,0],Fire:[-.81,3.75,0],Ship:[0,.1,0]})[k]);m.position.copy(p.position).negate()}
  if(k==='Skull'||k==='Rudder'){p.position.set(...(k==='Skull'?[.6,2.3,0]:[-.84,1.37,0]));m.position.copy(p.position).negate()}
- if(k==='Ship'){m.material.clippingPlanes=[seaLevel];m.material.clipShadows=true}
+ if(k!=='Book'){m.material.clippingPlanes=[seaLevel];m.material.clipShadows=true}
  if(['Halo','Fire','Sun','Orbit'].includes(k)){m.material.emissive.copy(m.material.color);glows.push(m.material);m.castShadow=false}}
  if(key.startsWith('Flag')){g.setAttribute('base',g.attributes.position.clone());flags.push(m)}
  if(key.startsWith('Gate'))gate=m
@@ -31,25 +31,48 @@ for(let i=0;i<3;i++){
 }
 let stars=[];for(let i=0;i<55;i++){const g=new T.OctahedronGeometry(1),m=new T.Mesh(g,new T.MeshBasicMaterial({color:i%3?0xfff8c8:0xffc95e}));let a=i*2.4;m.position.set(Math.cos(a)*2.73,(i*1.731%5.42)-1.35,Math.sin(a)*1.78);island.add(m);stars.push(m)}
 for(let s of [-1,1])for(let i=-1;i<=1;i++){let m=new T.Mesh(new T.SphereGeometry(i?.18:.26,10,7),new T.MeshStandardMaterial({color:0xfff8ee,flatShading:true}));m.scale.set(1.4,.8,1);m.position.set(s*2.1+i*.28,2.8+s*.26-(i?.06:0),-.65);island.add(m)}
-let az=0.785398,el=0.21,zoom=1,time=0,stop=false,last=performance.now(),pts=new Map(),dist=0;
+let az=0,el=0.21,zoom=1,time=0,stop=false,last=performance.now(),pts=new Map(),dist=0;
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)}resize();onresize=resize;
 const can=r.domElement,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),gap=()=>{let [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);if(pts.size===2)dist=gap()};
 can.onpointermove=e=>{let p=pts.get(e.pointerId);if(!p)return;pts.set(e.pointerId,e);if(pts.size===2){let d=gap();zoom=clamp(zoom*d/Math.max(1,dist),.6,2.6);dist=d}else{az-=(e.x-p.x)*.009;el=clamp(el+(e.y-p.y)*.007,.04,1.35)}};
 can.onpointerup=can.onpointercancel=e=>pts.delete(e.pointerId);can.onwheel=e=>zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.6,2.6);
-reset.onclick=()=>{az=0.785398;el=0.21;zoom=1};pause.onclick=()=>{stop=!stop;pause.textContent=stop?'繼續':'暫停'};again.onclick=()=>{time=0;stop=false;pause.textContent='暫停'};
-function draw(now){if(!stop)time+=Math.min(.08,(now-last)/1000);last=now;let t=time,u=1-Math.pow(1-Math.min(1,t/.65),3);island.scale.set(u,.001+u,u);island.position.y=-1.7*(1-u)+.045*Math.sin(t*1.7);fx.rotation.y=t*.36;for(const mat of glows)mat.emissiveIntensity=.32+.19*Math.sin(t*3);
+reset.onclick=()=>{az=0;el=0.21;zoom=1};pause.onclick=()=>{stop=!stop;pause.textContent=stop?'繼續':'暫停'};again.onclick=()=>{time=0;stop=false;pause.textContent='暫停'};
+function draw(now){if(!stop)time+=Math.min(.08,(now-last)/1000);last=now;let t=time,u=1-Math.pow(1-Math.min(1,t/.65),3);island.rotation.y=-Math.PI/4;
+  const rise=1-Math.pow(1-Math.min(t/.25,1),2);
+  island.scale.setScalar(.45+.55*rise);
+  island.position.y=-3.36*(1-rise)+.045*Math.sin(t*1.7)*rise;
+  seaLevel.constant=1.51;
+  fx.rotation.y=t*.36;for(const mat of glows)mat.emissiveIntensity=.32+.19*Math.sin(t*3);
  const q=parts;if(q.Sun){for(let i=0;i<8;i++)q['P'+i].rotation.y=t*.38/(1+.45*i);q.Sun.rotation.z=t*.12}
  if(q.Head){q.Head.rotation.z=-.06-.94*Math.pow((1-Math.cos(t*1.65))/2,3);q.Tail.rotation.y=.32*Math.sin(2.65*t)}
  if(q.Boat){q.Boat.position.x=.32*Math.sin(.8*t);q.Boat.position.y=.028*Math.sin(3*t)}
  if(q.Ship){q.Ship.rotation.z=.037*Math.sin(t*1.6);q.Ship.position.y=.15+.043*Math.sin(2*t)}
  if(q.Skull){q.Skull.rotation.z=.085*Math.sin(t*2.6)-.1;q.Skull.rotation.y=.17*Math.sin(t*1.9);q.Rudder.rotation.y=.27*Math.sin(t*2.2)}
  if(q.Ice){
- const ease=(a,b)=>{let x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)},hit=ease(2,2.2),tilt=ease(2.41,5.37),sink=ease(3.62,6.7);
+ const ease=(a,b)=>{let x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)},hit=ease(2,2.2),tilt=ease(2.36,4.1),split=ease(4.1,4.5),front=ease(4.5,5.6),rear=ease(5.6,7);
  seaLevel.constant=-island.position.y-.009;
- q.Ship.scale.setScalar(.73);q.Ship.position.x=.81-.90*ease(.48,2.08)+.09*hit-.26*tilt;
- q.Ship.position.y=.095+.015*Math.sin(4*t)-2.56*sink;
- q.Ship.rotation.z=.019*Math.sin(t*3)+.095*(hit-ease(2.2,2.52))+.84*tilt;
+ const x=.81-.9*ease(.48,2.08)+.09*hit-.12*tilt;
+ const y=.095+.015*Math.sin(4*t)*(1-tilt)+.029*tilt;
+ const angle=.019*Math.sin(3*t)*(1-tilt)+.095*(hit-ease(2.2,2.52))+.54*tilt;
+ const {Bow:A,Stern:B}=q;
+ A.scale.setScalar(.73);B.scale.setScalar(.73);
+ A.position.set(x-.27*split,y-.019*split-1.98*front,0);
+ B.position.set(x+.39*split,y-2.67*rear,0);
+ A.rotation.z=angle+.035*split+.39*front;
+ B.rotation.z=angle-.29*split+.67*rear;
+ A.visible=t<5.6;B.visible=t<7;
+ if(!q.Ripples){
+  q.Ripples=new T.Group();island.add(q.Ripples);
+  for(let i=0;i<4;i++){
+   const ring=new T.Mesh(new T.RingGeometry(.96,1,44),new T.MeshBasicMaterial({color:0xb8f6ff,transparent:true,depthWrite:false,side:T.DoubleSide}));
+   ring.rotation.x=-Math.PI/2;q.Ripples.add(ring)
+  }
+ }
+ q.Ripples.children.forEach((m,i)=>{
+  const f=clamp((t-[2,4.15,5.1,6.27][i])/1.1,0,1);
+  m.position.set([-1.42,0,-.78,.48][i],.018,0);m.scale.set(.08+.8*f,.04+.47*f,1);m.material.opacity=.83*Math.sin(Math.PI*f)
+ });
  q.Ice.position.x=-.085*hit;
  if(!q.Spray){q.Spray=new T.Group();island.add(q.Spray);for(let i=0;i<21;i++){const m=new T.Mesh(new T.OctahedronGeometry(.061),new T.MeshBasicMaterial({color:0xdffaff}));q.Spray.add(m)}}
  q.Spray.children.forEach((m,i)=>{let f=(t-2-.04*(i%5))/.79;m.visible=f>0&&f<1;if(m.visible){m.position.set(-1.47+f*.73*Math.cos(i*8),.02+4*f*(1-f)*(.44+.17*(i%6)),.18+f*Math.sin(i*8)*.7);m.scale.setScalar(1-f*.83)}})
