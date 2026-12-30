@@ -759,6 +759,15 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       animatePose(dt,{...st,act:undefined,face:kind==='startle'?'normal':kind==='joystar'?(age>0&&age<2.4?'laugh':'smile'):age>0&&(kind==='idea'?age>.44&&age<1.85:age<1.12)?'singOpen':'normal'});
       out.playReaction(kind,age);
     }else animatePose(dt,st);
+    // vip_pair.js swayEach (mode 7), mayor only while the last runner approaches.
+    if(st.relayWait>0&&!avery&&!st.walk){
+      const t=st.relayWait,k=sstep(t,0,.28)*sstep(st.waitRemaining,0,.15);
+      const wave=4*Math.PI*t/3.6,a=.106*Math.sin(wave)*k;
+      body.rotation.z=a;
+      body.position.set(.315*Math.sin(a),.315*(1-Math.cos(a)),0);
+      legs.forEach((leg,i)=>{leg.position.copy(legRest[i]).sub(body.position).applyAxisAngle(zAxis,-a);leg.rotation.z=-a});
+      head.rotation.z=.038*k*Math.sin(wave-.43)-.52*a;
+    }
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
     if(st.walk&&st.stopBlend>0){
       const w=1-st.stopBlend;
