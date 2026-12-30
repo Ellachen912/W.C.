@@ -68,7 +68,7 @@ move[k].push([D1+.05,D1+.55,x,.03,-o*.45,1]);
       const u=E(ST[0]+.12,ST[1],t),near=E(ST[0]-.30,ST[0]+.08,t),iq=p.g.quaternion.clone().invert(),bq=orientation(H,A),hold=H.palm(k,inHand(k)).add(V(0,-.055,.010).applyQuaternion(bq)).sub(p.g.position).applyQuaternion(iq);
       p.straw.visible=t>get[k]+.62;p.straw.position.copy(hold.lerp(V(TEA.strawX,TEA.strawOut+(TEA.strawIn-TEA.strawOut)*u,0),near));p.straw.quaternion.copy(iq.multiply(bq)).slerp(new THREE.Quaternion(),near);
       p.level(1-min(1,max(0,(t-sips[k][0]-.15)/(3.5-.40))));p.g.updateMatrixWorld(true);
-      if(s>0){const top=H.S.worldToLocal(p.straw.localToWorld(V(0,.149,0))),gap=H.S.worldToLocal(A.out.sipPoint()).sub(top);if(gap.length()<.035){p.g.position.addScaledVector(gap,s*E(sips[k][0]-.35,sips[k][0],t));p.g.updateMatrixWorld(true);}}   // 含著吸管：頂端就在嘴上
+      if(s>0){const top=H.S.worldToLocal(p.straw.localToWorld(V(0,.149,0))),gap=H.S.worldToLocal(A.out.sipPoint()).sub(top);p.g.position.add(gap.clampLength(0,.030).multiplyScalar(E(sips[k][0]-.35,sips[k][0],t)*(1-E(drinkEnd(k)-.02,drinkEnd(k)+.26,t))));p.g.updateMatrixWorld(true);}   // 含著吸管：頂端就在嘴上
     }},end:closeCamera};
 }
 boba.soft=true;
