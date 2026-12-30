@@ -1,4 +1,4 @@
-import {growLemons} from './lemon_mesh.js?v=farm1230'
+import {growLemons, growYardLemons} from './lemon_mesh.js?v=yard1230'
 import {makeYardDog} from './yard_dog.js?v=m1224x';
 import {DOG_BOWL, yardDogObstacles} from './dog-yield.js?v=dogWalk1220c';
 import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=fd5';
@@ -1164,8 +1164,9 @@ for(let i=0;i<6;i++){
 let a=i*2.4,x=-.138+Math.cos(a)*.381,z=Math.sin(a)*.313,y=1.31+.11*i
 rod(V(-.05,.74,0),V(x,y,z),.054,.025,woodgrain)
 let m=bead(x,y,z,.422,['#78ab52','#75a147','#86b455'][i%3]);m.scale.set(1.2,.93,1.02)
-for(let j=0;j<4;j++){let t=j*1.57+.31;oval(x+.45*Math.cos(t),y-.09,z+.39*Math.sin(t),.057,.071,.054,'#ffe264')}
 }
+growYardLemons(focusTree)
+
 if(festive&&lv>=3)for(let j=0;j<lv;j++){
 let x=-.65+j*.269,z=.46-.22*x*x,h=1.39+.17*Math.sin(j*3.7)
 rod(V(x,h+.14,z),V(x,h-.145,z),.005,.005,red);rbox(.09,.135,.02,rose,x,h-.257,z,.01);sphere(.018,gold,x,h-.18,z+.012)}
