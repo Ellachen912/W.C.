@@ -7,16 +7,16 @@ main{max-width:640px;margin:auto}h1{font-size:23px;line-height:1.3;margin:4px 4p
 .c{background:#fffdf6;border-radius:18px;padding:15px 16px;margin:0 0 12px}.t{display:flex;flex-wrap:wrap;align-items:center;gap:8px}h2{font-size:19px;margin:0;flex:1 1 auto}
 .s{font-size:13px;border-radius:99px;padding:3px 10px;background:#dcebdf;color:#24523f;white-space:nowrap}.s.no{background:#fbe0c2;color:#7a430b}
 ul{margin:8px 0 12px;padding-left:1.2em;font-size:15px;color:#3d514a}a{display:block;text-align:center;text-decoration:none;font-weight:700;background:#2f6b57;color:#fff;border-radius:99px;padding:12px}
-</style></head><body><main><h1>七個動作最後確認</h1><p>12 月 30 日。現在看到的都是還沒改的版本。按「看動作」會打開城市實景，要等一下才開始；看完按瀏覽器的「上一頁」回來。</p><div id="L"></div></main>
+</style></head><body><main><h1>七個動作最後確認</h1><p>12 月 30 日 11 點。前五個是改好的版本。按「看動作」會打開城市實景，要等一下才開始；看完按瀏覽器的「上一頁」回來。</p><div id="L"></div></main>
 <script>
-const V={shop:'dee6602852a5fc6428c923aa205d1325546bf9e5',fast:'f942abcb67917a844057cc6d4dc74600feaa2c79',bf:'6fdc25ed7b8d9f25fc5d9f0bc71c6f2becd8e7fb'}, U=(v,k)=>`https://raw.githack.com/Ellachen912/W.C./${V[v]}/city-v1.3/review.html#${k}/1/none`;
+const V={shop:'dee6602852a5fc6428c923aa205d1325546bf9e5',food:'9acedf6fde55789ae5647546ae94633055877640'}, U=(v,k)=>`https://raw.githack.com/Ellachen912/W.C./${V[v]}/city-v1.3/review.html#${k}/1/none`;
 const A=[
- ['喝珍珠奶茶','shop','boba',1,['待改：杯子換成「奶1」','待改：喝的時候吸管沒有對到嘴巴（約 21～25 秒）','待改：拿掉莫名的停頓']],
- ['吃火鍋','shop','hotpot',1,['等您看','全長約 2 分 10 秒，上下樓梯占了很多時間']],
- ['服飾店買東西','shop','clothing',1,['等您看']],
- ['鞋店買東西','shop','shoe',1,['等您看']],
- ['漢堡店吃東西','fast','burger',0,['待改：換成托盤，放漢堡、薯條、飲料','待改：坐下後直接開始吃，不停頓','待改：東西留在桌上，鏡頭看不到才收']],
- ['披薩店吃東西','fast','pizza',0,['待改：拿掉停頓，手真的伸進盒子拿','待改：兩次都拉絲，動作誇張一點','待改：兩個飲料杯分開放']],
- ['早餐店吃東西','bf','breakfast',0,['待改：坐下後乾等約 6 秒（約 36～42 秒）','待改：湯匙忽然出現、不見','待改：湯包浮在湯匙上，沒吃進去就消失']]];
-document.getElementById('L').innerHTML=A.map(([n,v,k,up,x])=>`<div class="c"><div class="t"><h2>${n}</h2><span class="s ${up?'':'no'}">${up?'程式已上傳':'還沒上傳'}</span></div><ul>${x.map(s=>`<li>${s}</li>`).join('')}</ul><a href="${U(v,k)}">看動作</a></div>`).join('');
+ ['喝珍珠奶茶','food','boba',1,['杯子換成「奶1」：透明圓蓋、粉紅吸管','吸管一直含著，茶和珍珠才往下降','停頓拿掉，全長 44 秒']],
+ ['漢堡店吃東西','food','burger',0,['一人一個托盤：漢堡、薯條、飲料','兩人都坐定，馬上開始吃','托盤和杯子留在桌上，看不到才收']],
+ ['披薩店吃東西','food','pizza',0,['手真的伸進盒子拿，盒子冒熱氣','第一次拉絲，往後仰','第二次拉更長、會搖晃，斷掉嚇一跳']],
+ ['早餐店吃東西','food','breakfast',0,['Avery 太急燙到嘴，市長靠過去幫她吹','湯匙一開始就在蒸籠上，湯包放在湯匙裡','吃完站起來歡呼，東西留在桌上']],
+ ['吃火鍋','food','hotpot',1,['2 分 10 秒縮短成 1 分 30 秒','吃完在二樓跳一下，從店門口跳出來','兔兔丸變大，最後一起再吃一口']],
+ ['服飾店買東西','shop','clothing',1,['先不改，和上次一樣']],
+ ['鞋店買東西','shop','shoe',1,['先不改，和上次一樣']]];
+document.getElementById('L').innerHTML=A.map(([n,v,k,up,x])=>`<div class="c"><div class="t"><h2>${n}</h2><span class="s ${v==='shop'?'':'no'}">${v==='shop'?'先不改':up?'改好了，新版還沒上傳':'改好了，還沒上傳過'}</span></div><ul>${x.map(s=>`<li>${s}</li>`).join('')}</ul><a href="${U(v,k)}">看動作</a></div>`).join('');
 </script></body></html>
