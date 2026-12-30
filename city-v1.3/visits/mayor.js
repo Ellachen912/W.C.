@@ -4,7 +4,7 @@ import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
-import { xmasAct } from './xmas-acts.js?v=harvest1241';
+import { xmasAct } from './xmas-acts.js?v=harvest1246';
 import { activeFestival } from '../festival.js?v=1ef';
 import { dogStand, dogPlaySeconds } from '../dog_play.js?v=m1224x';
 /* 12-23 家長：市長、Avery 和小狗一起玩，六組各約 40 秒（動作在 dog_acts_a.js、dog_acts_b.js）。站的位置直接用動作的第一個走位，這裡只寫從大門怎麼走過去
@@ -39,7 +39,7 @@ const courtyardGroups=lv=>{
     })};
   }
   /* 12-30 家長：搖檸檬樹（vip_lemon.js），左邊那棵樹，Lv3～5；節慶庭院不做。actionOnly：家長驗收、說要排進行程以前，只有測試網址 ?vipgo=yardLemon 會做 */
-  if(lv>=3&&!festival) groups.yardLemon=xmasAct('xLemon',[-2.83,.56,-.20],{door:frontDoor,go:[[-.75,3.12],[-1.75,2.72],[-2.38,2.02]],extra:{pool:'special',actionOnly:true,leaveAt:true}});
+  if(lv>=3&&!festival) groups.yardLemon=xmasAct('xLemon',[-2.83,.56,-.20],{door:frontDoor,go:[[-.75,3.27],[-1.72,3.02],[-2.44,2.12]],extra:{pool:'special',actionOnly:true,leaveAt:true}});
   if(christmas){
     const offset=sleighDepthOffset(lv);
     groups.yardDeer={...common,gardenAction:'xdeer',pool:'festival',stay:deerSites.map((deer,i)=>{   // 12-22 家長：40 秒版，加餵紅蘿蔔（vip_xmas_yard.js）

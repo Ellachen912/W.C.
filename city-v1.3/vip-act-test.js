@@ -10,8 +10,8 @@ import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 import { forceFestival as forceFestival2 } from './festival.js?v=1ef';
 forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種網址都有人用，兩個都要設；不然聖誕期間長椅會變成聖誕樹）
-import { BUILDINGS } from './buildings.js?v=harvest1241';
-import { MAYOR } from './mayor.js?v=harvest1241';
+import { BUILDINGS } from './buildings.js?v=harvest1246';
+import { MAYOR } from './mayor.js?v=harvest1246';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
 import { splashStart } from './vip_splash.js?v=fd5';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
