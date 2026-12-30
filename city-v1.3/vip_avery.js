@@ -130,7 +130,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   }
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyes,...normalLashes];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); const happy=e==='微笑'||e==='開心大笑'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'&&!SQUEEZE.has(e); for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'&&!SQUEEZE.has(e); for(const m of eyes) m.visible=!happy&&e!=='閉眼'&&!SQUEEZE.has(e); };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); const happy=e==='微笑'||e==='開心大笑'||e==='sipSmile'; for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=happy&&e!=='閉眼'&&!SQUEEZE.has(e); for(const m of normalLashes) m.visible=!happy&&e!=='閉眼'&&!SQUEEZE.has(e); for(const m of eyes) m.visible=!happy&&e!=='閉眼'&&!SQUEEZE.has(e); };
   const expressions=expressionController(setExpr);
   const proudPose=makeProudPose(face,eyes,normalBrows,normalLashes),focusBrows=makeFocusBrows(normalBrows,true); let proudWeight=0;
   const pupilRest=eyes.map(e=>e.children.map(m=>m.position.y));
@@ -141,6 +141,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
   const lipCenter=mouths.blow.geometry.boundingBox.getCenter(new THREE.Vector3());
   OUT.blowPoint=()=>mouths.blow.localToWorld(lipCenter.clone());
   const startleFace=makeStartleFace({face,eyes,brows:normalBrows,lashes:normalLashes,mouths,hide:()=>[...smileEyes,...calmEyes,...squeezeEyes],show:()=>[...eyes,...normalBrows,...normalLashes],restore:()=>setExpr(expr)});
+  { mouths.blow.geometry.computeBoundingBox(); const c=mouths.blow.geometry.boundingBox.getCenter(new THREE.Vector3()); OUT.sipPoint=()=>mouths.blow.localToWorld(c.clone()); }   // 嘴的正中間（吸管對這裡）
   OUT.react=expressions.react; OUT.startleFace=startleFace;
   OUT.setHeadwear=style=>{
     if(!newYear)return;

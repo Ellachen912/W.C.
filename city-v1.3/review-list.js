@@ -7,7 +7,7 @@ export const LIVE=[
   {k:'burger',label:'漢堡店・托盤漢堡餐',go:'vipBurger',t:'burger',lv:[1],fest:['none'],view:[2.55,0,25]},
   {k:'pizza',label:'披薩店・兩次牽絲',go:'vipPizza',t:'burger',lv:[1],fest:['none'],view:[2.55,0,25]},
   {k:'breakfast',label:'早餐店・湯包好燙',go:'vipBreakfast',t:'breakfast',lv:[1],fest:['none'],view:[2.55,0,25]},
-  {k:'boba',label:'珍珠奶茶店・一次喝完再跳舞',go:'vipFood',t:'boba',lv:[1],fest:['none'],view:[2.65,0,23]},
+  {k:'boba',label:'珍珠奶茶店・一起喝完再跳舞',go:'vipFood',t:'boba',lv:[1],fest:['none'],view:[2.65,0,23]},
   {k:'hotpot',label:'火鍋店・二樓用餐與兔子丸子',go:'vipFood',t:'hotpot',lv:[1],fest:['none'],view:[3.75,0,33]},
   {k:'ice',label:'冰淇淋店・站著吃',go:'vipFood',t:'icecream',lv:[1],fest:['none']},
   {k:'donut',label:'甜甜圈店・站著吃',go:'vipFood',t:'donut',lv:[1],fest:['none']},
@@ -71,7 +71,7 @@ export const TAGS={
 /* 等家長確認的動作（links.html 標「要看的」；t_ 開頭是測試頁）。家長確認或上傳後，就把那一個刪掉 */
 export const NOTE={
   shoe:'沿用既有購物模組，展示市長與 Avery 各自三款鞋子',clothing:'沿用既有購物模組，展示市長與 Avery 各自三款服飾',
-  boba:'站著一次喝完，立刻跳珍珠奶茶舞，再收杯',hotpot:'二樓主桌與梅花燈籠佈置、走樓梯、用餐鏡頭放大、肉片與兔子丸子、出店後超開心',
+  boba:'一起去拿、一起亮星光，喝完跳珍珠奶茶舞',hotpot:'二樓主桌與梅花燈籠佈置、走樓梯、用餐鏡頭放大、肉片與兔子丸子、出店後超開心',
   burger:'大口漢堡、互相模仿',pizza:'起司牽絲、一起吃披薩',
   breakfast:'12-27 每人一杯豆漿、兩顆湯包，自然用餐，不展示',
   paint:'畫的速度放慢、身體面向畫、不碰拳、只亮行星；市長叉腰看畫；新身材',planets:'行星改在兩人中間、眼睛高度；兩手舉著搖；行星回去時看畫布',wish:'新故事：一起晃三下再丟、水海豚、撞在一起變大木星',
