@@ -24,3 +24,17 @@ export function growLemons(add,x,z,s,lift){
  row.position.set(x,lift,z)
  row.scale.setScalar(.06*s)
 }
+export function growYardLemons(tree){
+ const sites=[]
+ for(let i=0;i<6;i++){
+  const a=i*2.4,x=-.138+Math.cos(a)*.381,z=Math.sin(a)*.313
+  for(let j=0;j<4;j++){
+   const t=j*1.57+.31
+   sites.push([x+.45*Math.cos(t),1.22+.11*i,z+.39*Math.sin(t)])
+  }
+ }
+ const fruit=batch('yard24',sites,low)
+ fruit.scale.setScalar(.06)
+ fruit.castShadow=fruit.receiveShadow=true
+ tree.add(fruit)
+}
