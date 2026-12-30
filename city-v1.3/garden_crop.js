@@ -2,14 +2,16 @@ import * as T from 'three'
 import low from './garden_low.js?v=farm1230'
 const V=(...v)=>new T.Vector3(...v), cache=new Map()
 const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.67,side:T.DoubleSide})
+export const GARDEN_BACK=.24   // Lv2 後排往後移多少（s1_farm.js 共用）
 function model(key,build){
  if(!cache.has(key)){
   const vertices=[],colors=[],indices=[]
+  let back=0
   function part(g,color,p=V(),scale=V(1,1,1),q=new T.Quaternion()){
    const off=vertices.length/3,c=new T.Color(color),v=V()
    for(let i=0;i<g.attributes.position.count;i++){
     v.fromBufferAttribute(g.attributes.position,i).multiply(scale).applyQuaternion(q).add(p)
-    vertices.push(...v.toArray());colors.push(c.r,c.g,c.b)
+    vertices.push(v.x,v.y,v.z-back);colors.push(c.r,c.g,c.b)
    }
    for(const i of g.index.array)indices.push(off+i)
   }
@@ -37,7 +39,7 @@ function model(key,build){
    g.setIndex(f).setAttribute('position',new T.Float32BufferAttribute(v,3))
    part(g,shade,p,V(size,size,size),new T.Quaternion().setFromEuler(new T.Euler(.21*Math.sin(angle),angle,.18*Math.cos(angle))))
   }
-  build(fruit,stem,leaves,squashLeaf)
+  build(fruit,stem,leaves,squashLeaf,z=>{back=z})
   const g=new T.BufferGeometry().setIndex(indices).setAttribute('position',new T.Float32BufferAttribute(vertices,3)).setAttribute('color',new T.Float32BufferAttribute(colors,3))
   g.computeVertexNormals();cache.set(key,g)
  }
@@ -45,8 +47,9 @@ function model(key,build){
 }
 export function plantGarden(root,lv){
  const tip=lv<2
- const bed=model(tip?'red':'gold',(fruit,stem,leaves,squashLeaf)=>{
+ const bed=model(tip?'red':'gold',(fruit,stem,leaves,squashLeaf,setBack)=>{
   for(let i=0;i<6;i++){
+   setBack(tip?0:GARDEN_BACK)   // 番茄跟著土畦往後，南瓜不動
    const x=-.34+i*2.6/6,h=.424+.022*Math.sin(i*4),top=V(x,h,.545)
    stem(V(x,.14,.55),top,.009);leaves(top);leaves(V(x,.228,.55),-1)
    for(const side of [-1,1]){
@@ -72,6 +75,7 @@ export function plantGarden(root,lv){
    const rear=V(x-sign*.092,.317+.017*Math.sin(i),.494)
    stem(V(x,.27,.55),rear,.005);leaves(rear,-1)
    if(!tip&&i<3){
+    setBack(0)
     const vines=[
      [[-.121,1.165],[.046,1.053],[.123,1.297]],
      [[-.095,1.353],[-.042,1.151],[.138,1.252]],

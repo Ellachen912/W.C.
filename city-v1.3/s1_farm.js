@@ -4,7 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
-import {plantGarden,cartCrop} from './garden_crop.js?v=farm1230';
+import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=garden1230';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -125,9 +125,10 @@ function trellis(x,z){                      // 竹棚瓜架：高高的竹架，
 export function garden(lv){
   butterfly(-.3,.75,.6,{c:'#ffffff',c2:'#f2c230',r:.7}); butterfly(1.2,.8,-.3,{c:'#f2a33a',r:.5});   /* 家長 11-13：菜園蝴蝶 */
   kit(FARMB('SmallBarn'),-1.65,-1.6,{w:1.45});                                   // 紅色小穀倉＝工具屋
-  bed(.75,-.75,2.6,['Lettuce_Whole']); bed(.75,-.1,2.6,['Carrot']); rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55,.06); plantGarden(ROOT,lv);
+  const back=lv>=2?GARDEN_BACK:0;                                                  // 12-30 家長：Lv2 後面三排菜往後移，南瓜後面留一條走道
+  bed(.75,-.75-back,2.6,['Lettuce_Whole']); bed(.75,-.1-back,2.6,['Carrot']); rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55-back,.06); plantGarden(ROOT,lv);
   scarecrow(-1.55,.35,1.0);
-  kit(FARMB('Well'),1.95,-1.3,{w:.55});                                            // 11-28：往內挪，讓出柵欄
+  kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55});                                            // 11-28：往內挪，讓出柵欄
   const CX=-2.05, CZ=1.05;                                                         // 蔬菜推車（11-28 往內挪）
   kit(FT('cart'),CX,CZ,{w:.85,rot:.5});                                       // 蔬菜推車：堆滿一車（家長 20:12）
   const cr=Math.cos(.5),sr=Math.sin(.5)
@@ -145,7 +146,7 @@ export function garden(lv){
   if(lv<2){ T(-2.35,2.1,.55,'#6fc463');   // 家長 20:12：前面的木柵欄不要（11-28 改成整圈矮木柵＋大入口）
     T(2.35,2.0,.55); bush(-1.4,1.7,.55,'#ff8fa3'); bush(1.4,1.6,.55,'#c99be8'); }
   if(lv>=2){
-    rbox(2.6,.16,.5,GARDEN.soil,.75,0,1.2,.06); eggplants(); bed(-.95,1.2,.9,['Pepper_Green']);
+    rbox(2.6,.16,.5,GARDEN.soil,.75,0,1.2,.06); eggplants();   // 12-30 家長：青椒拿掉，讓出走進走道的路
     wheatFields();   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
     kit(FARMB('TowerWindmill'),2.45,-.35,{h:3.4,rot:-.5,spin:'Blades',rotors});      // 荷蘭風車：把小麥磨成麵粉
     T(-2.7,-.35,.65,'#6fc463'); bush(-2.2,.2,.55,'#ff8fa3');                // 家長 18:56：不要藤架，改種樹和花
