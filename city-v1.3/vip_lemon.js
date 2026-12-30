@@ -4,7 +4,7 @@
    引擎 vip_xmas_acts.js。舞台原點＝樹幹底，+z 朝鏡頭；市長在左（-x）、Avery 在右。樹是庭院原本那棵（spring/mayor.js 的 yard.lemon）。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { oneLemon } from './lemon_mesh.js?v=lemon1230';
+import { oneLemon } from './lemon_mesh.js?v=harvest1237';
 const {E,IN,secs,dir,IN_SPD,closeCam,aside,PP,HH}=SHOPKIT, {sin,cos,PI,hypot,min,max}=Math;
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1}, WALK=.20, L=.0444, R=.031;   // L、R：檸檬半長、半高
 /* 站的位置 */

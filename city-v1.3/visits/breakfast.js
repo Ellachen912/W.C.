@@ -1,6 +1,6 @@
 /* s1_more.js：遊戲 Lv1 使用大型店面。座標乘 1.25；桌面及椅面共用 breakfast-layout.js。
    正門由最左桌外側繞入，避開左側座位與煎台。 */
-import { xmasAct } from './xmas-acts.js?v=lemon1230';
+import { xmasAct } from './xmas-acts.js?v=harvest1237';
 import { BREAKFAST_LAYOUT as BL } from '../breakfast-layout.js?v=bf4';
 const entrance = {
   inside:true, stairs:true, door:[-1.93,1.56],

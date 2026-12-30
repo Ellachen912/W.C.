@@ -14,13 +14,15 @@ import { YARD } from './vip_xmas_yard.js?v=xm1223';
 import { NEWYEAR } from './vip_newyear.js?v=m1224x';
 import { SHOPS } from './vip_shop.js?v=fd5';
 import { FOODS } from './vip_food.js?v=fd5';
-import { LEMON } from './vip_lemon.js?v=lemon1230';
+import { LEMON } from './vip_lemon.js?v=harvest1237';
+import { PUMPKIN } from './vip_pumpkin.js?v=harvest1237';
+import { TEAPICK } from './vip_teapick.js?v=harvest1237';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
 /* 野餐開頭、結尾那一跳（vip_pair.js 的 jump）：蹲一下 → 跳起來、手往兩旁張開 → 落地再蹲一下 */
 const hopOf=(d,t)=>{ let air=0,bend=0; for(const s of [d.pre?-d.pre:null,d.hopEnd,...(d.hops||[])]) if(s!=null){ const u=ease(s+.32,s+.99,t); air+=4*u*(1-u); bend+=ease(s,s+.24,t)-ease(s+.24,s+.36,t)+ease(s+.95,s+1.08,t)-ease(s+1.08,s+1.38,t); } return {air,bend}; };
-export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON};
+export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK};
 /* slow:[[開始,結束,倍率]…]＝這幾段整體放慢（轉身太快的地方），道具、手、符號都一起慢，不會對不上；playSec＝真正的秒數 */
 export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1-(1-r)*(ease(a-.25,a+.05,t)-ease(b-.05,b+.25,t))); return (d.rate||1)*k; };
 export const playSec=d=>{ const end=d.seconds||XMAS_SECONDS; let t=-(d.pre||0), n=0; while(t<end){ t+=rateAt(d,t)/120; n++; } return n/120; };
@@ -86,7 +88,7 @@ globalThis.__xshow=()=>({show,PP});
 
 export function installXmasActs(out,ctx){
   const {avery,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx, k=avery?'a':'m', s=SC[k];
-  const A=PP[k]={out,poseHand,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0]};
+  const A=PP[k]={out,poseHand,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0],ctx};
   const base=out.anim; const legRest=legs.map(l=>l.position.clone()); let skirt=null, chairSkirt=null, chairT=0, baseY=0, from=null, extra=null;
   /* 12-22 家長：頭不能像一顆球直接掛在身體上轉。做法：
      ① 先左右轉、再上下（YXZ），轉頭時低頭才不會變成歪頭；② 起步慢、停下來也慢（彈簧），不會突然甩；

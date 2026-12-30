@@ -1,3 +1,4 @@
+import { xmasAct } from './xmas-acts.js?v=harvest1237';
 /* s1_farm.js: keep on the unplanted strips around the raised beds. */
 function level(door,fieldPath,field,frontPath,look){
   // A farmer carries a basket; keep a standing stop for the current canDo rules.
@@ -10,9 +11,11 @@ function level(door,fieldPath,field,frontPath,look){
       stay:[{at:look,act:'look',face:[.65,1.2],sec:[6,12]}]},
   }};
 }
+/* 12-30 家長：Lv2 兩人一起拔南瓜（vip_pumpkin.js），站在番茄和南瓜中間的走道、面向鏡頭。actionOnly：家長驗收、排進行程以前只有 ?vipgo=vipPumpkin 會做 */
+const withPumpkin=v=>{ v.groups.vipPumpkin=xmasAct('xPickPumpkin',[-.294,.80,0],{door:[0,3.40],go:[[0,2.95],[0,1.95],[-.45,1.60],[-1.08,1.25]],extra:{pool:'special',actionOnly:true}}); return v; };
 export default {t:'garden',lv:{
   1:level([0,3.40],[[0,2.95],[-.32,2.60],[-.58,1.44],[-.88,.85]],[-.87,.43],
     [[0,2.61]],[.4,2.05]),
-  2:level([0,3.40],[[0,2.97],[0,2.13],[0,1.68],[-1.36,1.68],[-1.36,.98],[-.95,.62]],[-.85,.31],   // 12-06 家長：農夫不要穿過麥子和推車
-    [[0,3.03]],[.23,3.05]),
+  2:withPumpkin(level([0,3.40],[[0,2.97],[0,2.13],[0,1.68],[-1.36,1.68],[-1.36,.98],[-.95,.62]],[-.85,.31],   // 12-06 家長：農夫不要穿過麥子和推車
+    [[0,3.03]],[.23,3.05])),
 }};

@@ -47,10 +47,13 @@ function model(key,build){
 }
 export function plantGarden(root,lv){
  const tip=lv<2
- const bed=model(tip?'red':'gold',(fruit,stem,leaves,squashLeaf,setBack)=>{
+ /* 12-30 家長同意：最靠走道那條藤（i=0）和中間那顆南瓜分開做，才能拔起來（vip_pumpkin.js）；位置、大小、樣子都不變 */
+ const plot=sel=>(fruit,stem,leaves,squashLeaf,setBack)=>{
   for(let i=0;i<6;i++){
+   if(sel!=='bed'&&i) break
    setBack(tip?0:GARDEN_BACK)   // 番茄跟著土畦往後，南瓜不動
    const x=-.34+i*2.6/6,h=.424+.022*Math.sin(i*4),top=V(x,h,.545)
+   if(sel==='bed'){
    stem(V(x,.14,.55),top,.009);leaves(top);leaves(V(x,.228,.55),-1)
    for(const side of [-1,1]){
     const fork=V(x+side*.092,h-.036,.62)
@@ -74,10 +77,11 @@ export function plantGarden(root,lv){
    }
    const rear=V(x-sign*.092,.317+.017*Math.sin(i),.494)
    stem(V(x,.27,.55),rear,.005);leaves(rear,-1)
-   if(!tip&&i<3){
+   }
+   if(!tip&&i<3&&(i===0)===(sel!=='bed')){
     setBack(0)
     const vines=[
-     [[-.121,1.165],[.046,1.053],[.123,1.297]],
+     [[-.121,1.165],[.046,1.008],[.123,1.297]],
      [[-.095,1.353],[-.042,1.151],[.138,1.252]],
      [[.109,1.092],[-.096,1.185],[-.07,1.376]]
     ]
@@ -86,10 +90,12 @@ export function plantGarden(root,lv){
      const a=V(x+dx+(dx>0?-.068:.065),.169,z+(j===2?-.05:.04))
      const p=V(x+dx,.16+.054*.67067,z)
      const mid=prev.clone().lerp(a,.47);mid.x+=.032*Math.sin(i*4+j)
-     stem(prev,mid,.005);stem(mid,a,.005);prev=a
-     stem(a,p.clone().add(V(0,.04,0)),.004)
-     fruit(0,p,.054)
+     if(sel!=='pick'){ stem(prev,mid,.005);stem(mid,a,.005) }
+     prev=a
+     if(sel==='bed'||(j===1)===(sel==='pick')){ stem(a,p.clone().add(V(0,.04,0)),.004)
+     fruit(0,p,.054) }
     }
+    if(sel==='pick') continue
     const patches=[
      [[-.105,1.046,.069],[.14,1.133,.081],[-.036,1.255,.096],[-.145,1.339,.053],[.018,1.371,.064]],
      [[-.178,1.218,.082],[.073,1.048,.07],[.039,1.322,.066],[.153,1.37,.051],[-.083,1.037,.054],[.044,1.204,.047]],
@@ -103,8 +109,13 @@ export function plantGarden(root,lv){
     }
    }
   }
- })
+ }
+ const bed=model(tip?'red':'gold',plot('bed'))
  bed.name='GardenRow';root.add(bed)
+ if(!tip){
+  const G=new T.Group(),vine=model('goldVine',plot('vine')),pick=model('goldPick',plot('pick'))
+  G.name='拔南瓜';G.userData.moving=true;G.add(vine,pick);G.userData.vine=vine;G.userData.pick=pick;G.userData.at=[-.294,.196,1.008];root.add(G)
+ }
 
 }
 

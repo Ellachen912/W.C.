@@ -29,7 +29,7 @@ export const FAMILIES=['dog'];
 /* 12-24 家長：平常動作全部改成特殊（下面各行舊備註裡的「一般」以這行為準） */
 export const ACT_POOL={
   xFoodBoba:'special', xFoodHotpot:'special',
-  xShopShoe:'special', xShopClothing:'special', xLemon:'special',
+  xShopShoe:'special', xShopClothing:'special', xLemon:'special', xPickPumpkin:'special', xPickTea:'special',
   xFoodBreakfast:'special', xFoodBurger:'special', xFoodPizza:'special',
   feedBird:'special', feedHelp:'special', bubbles:'special', stationChat:'special', bubbleDuo:'special',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
   flower:'special', jupiter:'special',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
@@ -42,7 +42,7 @@ export const ACT_POOL={
    和上面的類別分開標。沒寫的都是雙人。12-19 18:48 起排程照這張表挑單人動作（soloActs，用在 visits/stations.js 的各自做事）。 */
 export const ACT_WHO={
   xFoodBoba:'pair', xFoodHotpot:'pair',
-  xShopShoe:'pair', xShopClothing:'pair', xLemon:'pair',
+  xShopShoe:'pair', xShopClothing:'pair', xLemon:'pair', xPickPumpkin:'pair', xPickTea:'pair',
   xFoodBreakfast:'pair', xFoodBurger:'pair', xFoodPizza:'pair',
   pretendPitch:'mayor',
   batSwing:'mayor',     // 揮棒：一般、市長單人（有「A 之一」的站點 Avery 同時餵鳥或吹泡泡，沒有的站點 Avery 在旁邊觀看）
@@ -128,7 +128,7 @@ export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OP
 export function needsBridge(G,acts){
   if(acts.includes('wish')) return false;   // 12-24 噴泉許願以鞠躬結束；接「牽起手」會把兩人拉到正中間＝噴泉裡面
   if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
-  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic'||a==='xDeer'||/^x(Shop|Food|Lemon)/.test(a))) return false;   /* 12-25 購物組最後已經對看點頭、跳一下收尾 */    // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）；12-23 17:31 摸麋鹿最後已經拍手收尾，直接走，不再接一個   // 繞廣場散步＝散步，不接
+  if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic'||a==='xDeer'||/^x(Shop|Food|Lemon|Pick)/.test(a))) return false;   /* 12-25 購物組最後已經對看點頭、跳一下收尾 */    // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）；12-23 17:31 摸麋鹿最後已經拍手收尾，直接走，不再接一個   // 繞廣場散步＝散步，不接
   return true;
 }
 /* 剛做完的動作裡已經在拍手的，接續動作不挑「拍手一下」 */
