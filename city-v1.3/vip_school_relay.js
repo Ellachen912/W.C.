@@ -166,7 +166,7 @@ function props(t,H,K,P){
  globalThis.__actClose={cine:1,k:E(0,.15,t)*(1-E(53,55,t)),at,yaw:H.S.rotation.y+PI+az*(1-wide),el:mix(.52+.48*high,.88,wide),w:mix(focus,4.7,wide),h:mix(1.15,3.4,wide)};
 }
 const Def={
- seconds:55,hopEnd:51,soft:true,afterShare:true,absY:true,
+ seconds:55,entryBlend:.8,hopEnd:51,soft:true,afterShare:true,absY:true,
  move:{m:[relayStart.m],a:[relayStart.a]},position:(k,t)=>motion(k,2,t),
  run:(k,t,q)=>(t<5||t>=28&&t<=44.5)?E(.012,.10,q.v):0,
  squat:{m:[[27,28,28.8,29.6,.20]],a:[[27.1,28,28.8,29.6,.20]]},
