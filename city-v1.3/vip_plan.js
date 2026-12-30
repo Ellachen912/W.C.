@@ -28,6 +28,7 @@ export const FAMILIES=['dog'];
    新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
 /* 12-24 家長：平常動作全部改成特殊（下面各行舊備註裡的「一般」以這行為準） */
 export const ACT_POOL={
+  xSchoolRelay:'special',
   xFoodBoba:'special', xFoodHotpot:'special',
   xShopShoe:'special', xShopClothing:'special',
   xFoodBreakfast:'special', xFoodBurger:'special', xFoodPizza:'special',
@@ -41,6 +42,7 @@ export const ACT_POOL={
 /* ★ 誰做（家長 12-19 00:42 同意、01:02 定）：pair＝雙人（兩人一起做）、mayor＝市長單人、avery＝Avery 單人、either＝兩人都可以單獨做。
    和上面的類別分開標。沒寫的都是雙人。12-19 18:48 起排程照這張表挑單人動作（soloActs，用在 visits/stations.js 的各自做事）。 */
 export const ACT_WHO={
+  xSchoolRelay:'pair',
   xFoodBoba:'pair', xFoodHotpot:'pair',
   xShopShoe:'pair', xShopClothing:'pair',
   xFoodBreakfast:'pair', xFoodBurger:'pair', xFoodPizza:'pair',
@@ -126,6 +128,7 @@ export const BLOCK_OF=Object.fromEntries(Object.entries(BLOCKS).filter(([k])=>OP
 /* 12-17 23:00 家長接受：動作做完要不要接「接續動作」（接續動作的姿勢由另一個 AI 做，還沒進遊戲；進來後 visit.js 在動作結束時播）。
    原則：結束時換場景或換姿勢（進出建築、上下屋頂、從椅子／鞦韆起身、散步）＝不接；結束時兩人站在原地＝要接。 */
 export function needsBridge(G,acts){
+  if(acts.includes('xSchoolRelay')) return false;
   if(acts.includes('wish')) return false;   // 12-24 噴泉許願以鞠躬結束；接「牽起手」會把兩人拉到正中間＝噴泉裡面
   if(G.inside||G.script==='scope'||G.gardenAction==='swing'||G.gardenAction==='tea'||G.stairs) return false;
   if((acts||[]).some(a=>a==='sit'||a==='plazaWalk'||a==='picnic'||a==='xDeer'||/^x(Shop|Food)/.test(a))) return false;   /* 12-25 購物組最後已經對看點頭、跳一下收尾 */    // 12-19 草地野餐是坐著做的（規則 2-3：坐著的不接）；12-23 17:31 摸麋鹿最後已經拍手收尾，直接走，不再接一個   // 繞廣場散步＝散步，不接

@@ -46,7 +46,7 @@ const NIGHT_OK=['mall','home','mayor','hospital'];
 export function createVisits(o){
   const { curB, lotGroup, WALK, walkPath, walkers, isVip, night, SW_Y, root, hexOf } = o;
   const FILES={};
-  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'fd5':['hotpot','boba','burger','breakfast'].includes(t)?'eat1230':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
+  Promise.all(LIST.map(t=>import(`./visits/${t}.js?v=${['bookstore','stationery','library','market','mall','hall','plaza'].includes(t)?'fd5':['hotpot','boba','burger','breakfast'].includes(t)?'eat1230':t==='stationery'?'stationerydoor2':t==='hall'?'sp2':t==='plaza'?'m1224x':t==='mayor'?'m1224x':t==='temple'?'plz1':t==='park'?'birdsGen2':t==='gym'?'soccer2':t==='school'?'relay1230':'clip1'}`).then(m=>{ FILES[t]=withStations(m.default,t); }).catch(e=>console.warn('visits',t,e))));
   const ray=new THREE.Raycaster(), DOWN=V(0,-1,0);
   const visible=ob=>{ for(let p=ob;p;p=p.parent) if(p.visible===false) return false; return true; };
 
@@ -743,7 +743,7 @@ export function createVisits(o){
     if(isVip(w)&&v.phase==='stay'){ w.P.pairCommit?.(); if(!v.G.inside) o3.userData.softTurn=1.1; }   // 12-24 動作做完慢慢轉身再走
     v.phase='out'; v.walked=0; if(v.G.family==='dog'&&v.st) v.delay=1.5;
     if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=(v.delay||0)+1.4;
-    const back=v.G.inside?[]:(v.st&&v.st.go?[...v.st.go].reverse():[]);
+    const back=v.G.inside?[]:(v.st?.exitGo|| (v.st&&v.st.go?[...v.st.go].reverse():[]));
     const backW=back.length?chain(v.g,back,o3.position.y):[];
     if(v.pickup)v.pickup.stop=backW.length+v.pickup.index;
     v.pts=[o3.position.clone(),...backW,...v.outW]; v.i=1; }

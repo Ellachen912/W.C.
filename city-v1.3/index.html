@@ -258,11 +258,11 @@ body:has(.tree) .pan{display:none}
     "./card_text.js?v=short1": "./card_text.js?v=fashion1228",
     "./data.js?v=m1211": "./data.js?v=fashion1228",
     "./data.js?v=hallReq1222": "./data.js?v=fashion1228",
-    "./life.js?v=chat1220": "./life.js?v=food1230live",
-    "./visit.js?v=roadYield1220": "./visit.js?v=food1230live",
+    "./life.js?v=chat1220": "./life.js?v=relay1230",
+    "./visit.js?v=roadYield1220": "./visit.js?v=relay1230",
     "./visits/index.js?v=g1": "./visits/index.js?v=fashion1228",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=fd5",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=food1230live",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=relay1230",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=fd5",
     "./christmas_lights.js?v=19": "./christmas_lights.js?v=20",
     "./poinsettia.js?v=1222": "./poinsettia.js?v=inst1",
@@ -283,8 +283,8 @@ body:has(.tree) .pan{display:none}
     "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=fd5",
     "./vip_common.js?v=run1": "./vip_common.js?v=bh1229live",
     "./people.js?v=nykid1": "./people.js?v=share1",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=food1230live",
-    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=food1230live",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=relay1230",
+    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=relay1230",
     "./vip_food.js?v=fd5": "./vip_food.js?v=food1230live",
     "./act_view.js?v=ray1": "./act_view.js?v=shoecloth1229live",
     "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=shoecloth1229live",
@@ -1194,7 +1194,7 @@ function followTick(dt){
   const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), inYard=!!vv&&(vv.phase!=='go'||vv.i>=vv.bi), vg=vv&&groupOf[vv.pid]||CLEAN&&Object.values(window.__nlAll||{}).map(p=>groupOf[p]).find(Boolean);   // 測試畫面：走路時也站在房子外側看，不會鑽進房子
   /* 12-24 家長：市長、Avery 做動作時，鏡頭在建築正前方，自動挑沒有東西擋住、看得到臉的角度（原本從 42 度高的地方看，只看到頭頂） */
   const acting=vv&&vv.phase==='stay'&&!CLEAN&&!vv.G.inside&&(follow.p.mayor||follow.p.avery)&&groupOf[vv.pid];
-  const fashionAct=!!acting&&vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t);
+  const fashionAct=!!acting&&(vv.gname==='schoolRelay'||vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t));
   if(acting){ const S=LIFE.reviewState(), ppl=[S.m,S.a].filter(w=>w?.vis&&w.vis.pid===vv.pid&&w.vis.phase==='stay'&&w.P.obj.visible&&w.P.obj.position.distanceTo(o.position)<1.7).map(w=>({obj:w.P.obj,body:w.P.actBody,mayor:!!w.P.mayor}));
     if(ppl.length){ followTarget.set(0,0,0); for(const q of ppl) followTarget.add(whereIs(q,cleanMid)); followTarget.divideScalar(ppl.length); followTarget.y+=.36; }
     const cu=closeUp(), dist=follow.distance*(1-(cu?cu.k*(1-CLOSE):0)); if(cu&&cu.at.distanceTo(followTarget)<1.5) followTarget.lerp(cu.at,cu.k*.85);
