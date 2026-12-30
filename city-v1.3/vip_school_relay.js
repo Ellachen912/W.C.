@@ -35,7 +35,7 @@ function schedule(k,n){
   const a=teams[k],{s,h1,h2,e1,e2,end}=a;
   if(n===0)return [[0,s-.80,0],[5,s,0],[8.4,s,0],[9,s+.10,.29],[e1,h1,.31],[e1+1.75,h1+.25,0]];
   if(n===1)return [[0,h1-.80,0],[5,h1-.10,0],[17,h1-.10,0],[18,h1+.01,.14],[e1,h1+.24,.26],[e1+1,h1+.51,.32],[e2,h2,.30],[e2+1.6,h2+.24,0]];
-  return [[0,h2-.84,0],[5,h2-.10,0],[28,h2-.10,0],[29,h2+.01,.14],[e2,h2+.24,.26],[31,h2+.47,.30],[34,h2+1.45,.30],[39,C-(k==='a'?.95:1.32),.32],[end,C,.33],[end+1.4,C+(k==='a'?.63:.22),0]];
+  return [[0,h2-.84,0],[5,h2-.10,0],[28,h2-.10,0],[29,h2+.01,.14],[e2,h2+.24,.26],[31,h2+.47,.30],[34,h2+1.45,.30],[39,C-(k==='a'?.95:1.32),.32],[end,C,.33],[end+1.4,C+(k==='a'?.435:.135),0]];
 }
 const keys=Object.fromEntries(Object.keys(teams).map(k=>[k,[0,1,2].map(n=>schedule(k,n))]));
 function pose(k,n,t){
@@ -43,11 +43,11 @@ function pose(k,n,t){
  // Finish on the existing straight; Avery keeps moving a little farther
  // longitudinally, then both face each other without stepping into the stands.
  if(n===2&&t>=44.6){
-   const p=track(k,C+(k==='a'?.63:.22)), target={x:k==='a'?.02:.52,z:k==='a'?-1.01:-.88}, f=E(44.6,45.9,t);
+   const p=track(k,C+(k==='a'?.435:.135)), target={x:k==='a'?.225:.595,z:k==='a'?-1.01:-.88}, f=E(44.6,45.9,t);
    q={x:mix(p.x,target.x,f),z:mix(p.z,target.z,f),yaw:p.yaw};
    q.yaw=-PI/2-(k==='a'?PI:0)*E(45,46.6,t);
-   if(t>=47.8&&t<52.4){const w=E(47.8,48.7,t)*(1-E(49.25,50.3,t));q.x+=(k==='a'?.10:-.09)*w;q.z+=(k==='a'?.02:-.02)*w;}
-   if(t>=52.4){const b=E(52.4,53.4,t),j=E(53,55,t);q.yaw=mix(q.yaw,PI/2,b);q.x+=j*.62;u+=j*.62;}
+   if(t>=47.8&&t<52.4){const w=E(47.8,48.7,t)*(1-E(49.25,50.3,t));q.x+=(k==='a'?.046:-.044)*w;q.z+=(k==='a'?.02:-.02)*w;}
+   if(t>=52.4){const b=E(52.4,53.4,t),j=E(53,55,t);q.yaw=mix(q.yaw,k==='a'?-3*PI/2:PI/2,b);q.x+=j*.32;u+=j*.32;}
  } else if(n<2&&t>=(n===0?a.e1+1.75:a.e2+1.6)){
    // Passed runners peel inward toward the grass, then watch the final leg.
    const f=E(n===0?a.e1+2:a.e2+1.8,n===0?a.e1+4:a.e2+3.8,t);
@@ -83,7 +83,7 @@ function build(S,H,K){
  const runners={},baton={},sweat={},crowd=[];
  for(const k of ['m','a']){
   const a=teams[k];runners[k]=[0,1].map((j)=>{const p=spawnDoll({kind:j===0?'小孩':'小女孩',acc:'無',hair:j===0?'短髮':'馬尾'});p.d.mats.mTop.color.setHex(a.color);p.obj.name='relay '+k+' runner '+(j+1);S.add(p.obj);return p;});
-  const mat=new THREE.MeshStandardMaterial({color:a.color,roughness:.5}); const o=K.cyl(S,mat,0,0,0,.012,.12);o.name='relay baton '+k;baton[k]=o;
+  const mat=new THREE.MeshStandardMaterial({color:a.color,roughness:.5}); const o=K.cyl(S,mat,0,0,0,.012,.18);o.name='relay baton '+k;baton[k]=o;
   sweat[k]=[0,1].map(()=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:tugSweatMap(),transparent:true,depthWrite:false}));p.visible=false;S.add(p);return p;});
  }
  for(let i=0;i<3;i++){const p=spawnDoll({kind:['叔叔','小女孩','阿姨'][i],acc:'無'});p.obj.name='relay stand spectator '+i;S.add(p.obj);crowd.push(p);}
@@ -111,6 +111,18 @@ function props(t,H,K,P){
   const b=P.baton[k],hp=carrier===2?H.palm(k,0):residentHand(Rr[carrier],H);
   // During the brief common grip the baton remains in the giver's actual palm until transfer.
   b.position.copy(hp);b.rotation.set(.20,0,.15);
+  // Rotate a fixed-length baton between actual palms. Both hold it at transfer.
+  for(const [j,e] of [[0,a.e1],[1,a.e2]])if(Math.abs(t-e)<.48){
+   const from=residentHand(Rr[j],H), to=j?H.palm(k,0):residentHand(Rr[1],H);
+   const axis=to.clone().sub(from),span=axis.length();
+   if(span>1e-5){
+    axis.normalize();
+    const w=E(e-.48,e-.09,t)*(1-E(e+.09,e+.48,t));
+    const direction=V(0,1,0).applyQuaternion(b.quaternion).lerp(axis,w).normalize();
+    b.quaternion.setFromUnitVectors(V(0,1,0),direction);
+    b.position.addScaledVector(direction,(t<e?1:-1)*Math.min(.082,span*.5)*w);
+   }
+  }
   const hide=E(51.45,51.88,t);b.scale.setScalar(Math.max(.001,1-hide));b.visible=hide<.999;
   for(let j=0;j<2;j++){const o=P.sweat[k][j],u=(t-39.05-j*.12-(k==='a'?.4:0))%1.6;const on=t>=39.05+j*.12+(k==='a'?.4:0)&&t<42&&u<1.05; o.visible=on;if(on){const PP=globalThis.__xshow().PP,c=H.S.worldToLocal(PP[k].head.getWorldPosition(V())),v=u/1.05,sign=k==='a'?1:-1; o.position.copy(c.add(V(sign*(.13+.06*j+.045*v),.11-.03*v*v,.06)));o.scale.setScalar((j?.052:.072)*E(0,.12,v)*(1-E(.76,1,v)));o.material.rotation=sign*.4;}}
  }
@@ -121,16 +133,28 @@ function props(t,H,K,P){
  }
  // Shared game's cinematic camera. During relay it frames the active runners, then
  // uses the existing celebration close-up. The approved scene stays in view.
- const n=t<19.1?0:t<30.25?1:2, m=pose('m',n,t),a=pose('a',n,t);
+ function follow(k){
+  const {e1,e2}=teams[k], n=t<e1?0:t<e2?1:2;
+  for(const [i,e] of [[0,e1],[1,e2]])if(Math.abs(t-e)<.8){
+   const p=pose(k,i,t),q=pose(k,i+1,t),w=E(e-.8,e+.8,t);
+   return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w)};
+  }
+  return pose(k,n,t);
+ }
+ const m=follow('m'),a=follow('a');
  const at=H.S.localToWorld(V((m.x+a.x)/2,.24,(m.z+a.z)/2));
  const wide=1-E(7.6,10.6,t), focus=mix(1.8,1.4,E(44,46,t));
  at.lerp(H.S.localToWorld(V(0,.25,-1.95)),wide);
- globalThis.__actClose={cine:1,k:E(0,1,t)*(1-E(53,55,t)),at,yaw:H.S.rotation.y+PI-.35*(1-wide)*clamp((m.x+a.x)/2,-1,1),el:mix(.70,.88,wide),w:mix(focus,4.7,wide),h:mix(1.15,3.4,wide)};
+ // Keep the basket out of the sightline on both front straights.
+ const front=E(-1.60,-1.20,(a.z+m.z)/2), x=(m.x+a.x)/2;
+ const az=mix(-.50*clamp(x,-1,1),.81*Math.tanh(2*x),front);
+ const high=E(.50,1.05,Math.abs(x))*(1-E(1.53,1.96,Math.abs(x)));
+ globalThis.__actClose={cine:1,k:E(0,1,t)*(1-E(53,55,t)),at,yaw:H.S.rotation.y+PI+az*(1-wide),el:mix(.52+.48*high,.88,wide),w:mix(focus,4.7,wide),h:mix(1.15,3.4,wide)};
 }
 const Def={
  seconds:55,hopEnd:51,soft:true,afterShare:true,absY:true,
  move:{m:[relayStart.m],a:[relayStart.a]},position:(k,t)=>motion(k,2,t),
- run:(k,t,q)=>q.v>.02?(t<5||t>=28&&t<=44.5?1:0):0,
+ run:(k,t,q)=>(t<5||t>=28&&t<=44.5)?E(.012,.10,q.v):0,
  squat:{m:[[27,28,28.8,29.6,.20]],a:[[27.1,28,28.8,29.6,.20]]},
  lean:{m:[[28,31,42.8,44.5,.12]],a:[[28,31,41.8,44,.12]]},
  face:{m:[[0,'focus'],[31.5,'squeeze'],[32.3,'focus'],[39.3,'squeeze'],[40.2,'focus'],[41.2,'squeeze'],[42.1,'focus'],[44.5,'smile'],[48.4,'laugh'],[50.3,'smile']],
