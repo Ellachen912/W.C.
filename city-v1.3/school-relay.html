@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Winston City｜學校大隊接力 V1 試看</title>
 <script>history.replaceState(null,'',location.pathname+'?nl=all&nllv=2&dev=1&festival=none&types=school,hall,mayor')</script>
-<base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@d84103495405b201dde93f8ba334e09c795abae6/city-v1.3/">
+<base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@5a548c3444d91842744b63377b7f9bd2d96f456a/city-v1.3/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -376,7 +376,7 @@ rv.frame=()=>{
  if(mode==='load'||done)return;
  const {camera:c,controls:o,THREE:T}=__wc,{m,a}=__life().reviewState(),cue=window.__actClose;
  const target=m.P.obj.position.clone().lerp(a.P.obj.position,.5);target.y+=.27;
- let yaw=1.42,el=.65,d=5.8;
+ let yaw=1.42,el=.65,d=Math.max(5.8,(m.P.obj.position.distanceTo(a.P.obj.position)+.85)/(2*c.aspect*Math.tan(c.fov*Math.PI/360)));
  if(cue?.cine){target.copy(cue.at);yaw=cue.yaw;el=cue.el;d=Math.max(cue.w/c.aspect,cue.h)/(2*Math.tan(c.fov*Math.PI/360))}
  o.minDistance=.35;o.maxPolarAngle=1.5;o.minPolarAngle=.1;
  o.target.copy(target);c.position.copy(target).addScaledVector(new T.Vector3(Math.sin(yaw)*Math.cos(el),Math.sin(el),Math.cos(yaw)*Math.cos(el)),d);c.lookAt(target);
