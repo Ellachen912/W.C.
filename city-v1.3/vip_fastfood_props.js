@@ -34,48 +34,66 @@ export function sodaCup(parent){
  const band=mesh(g,new T.CylinderGeometry(.0242,.021,.027,32),cream,0,.045,0);
  return g;
 }
-const PR=.100, PI=Math.PI;
-function wedge(parent,r,thick,material,y,half=PI/4){
- const shape=new T.Shape();shape.moveTo(0,0);for(let i=0;i<=16;i++){const a=-half+i*2*half/16;shape.lineTo(Math.sin(a)*r,Math.cos(a)*r);}shape.closePath();
- const geo=new T.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:false,curveSegments:12});geo.rotateX(-PI/2);
- // dough round tip points -z. Rotate so front tip points toward actor's mouth when held.
- return mesh(parent,geo,material,0,y,0);
+const PI=Math.PI;
+/* 托盤：圓角、有邊、上面一張紙。長 .145、寬 .112（12-30 家長：不要太大） */
+export const TRAY=[.145,.112];
+const trayM=M('#c98a55',.62), linerM=M('#fff6e4',.9), friesM=M('#f4c04a',.6), friesD=M('#e3a634',.65), stripe=M('#fbeedb');
+const round=(w,d,r)=>{const s=new T.Shape(),x=w/2,z=d/2;s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);return s;};
+const flat=(g,sh,h,m,y)=>{const geo=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:6});geo.rotateX(-PI/2);return mesh(g,geo,m,0,y,0);};
+export function mealTray(parent){
+ const g=group(parent),[w,d]=TRAY;flat(g,round(w,d,.016),.004,trayM,0);
+ const rim=round(w,d,.016);rim.holes.push(round(w-.010,d-.010,.012));flat(g,rim,.010,trayM,.002);
+ flat(g,round(w-.026,d-.026,.006),.0012,linerM,.004);return g;
 }
-export function pizzaSlice(parent,slot=0){
- const g=group(parent);g.scale.setScalar(.75);
- wedge(g,PR,.010,toast,0);wedge(g,PR*.95,.007,cheese,.010);
- // a curved thick baked crust, fixed geometry
- const curve=new T.CatmullRomCurve3(Array.from({length:13},(_,i)=>{const a=-PI/4+i*PI/24;return new T.Vector3(PR*Math.sin(a),.013,-PR*Math.cos(a));}));
- mesh(g,new T.TubeGeometry(curve,16,.008,8,false),gold);
- for(const [x,z] of [[-.023,-.057],[.024,-.056],[0,-.032]])cyl(g,.011,.011,.003,red,.019,x,z);
- for(const [x,z] of [[.014,-.073],[-.011,-.078]])ball(g,.006,green,x,.020,z,1,.24,.7);
- return g;
+/* 薯條盒：full → half → empty；fry＝拿在手上的兩根 */
+export function friesBox(parent){
+ const g=group(parent),pts=[[-.016,0],[.016,0],[.021,.034],[-.021,.034]];
+ const s=new T.Shape();pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));const wall=z=>{const geo=new T.ExtrudeGeometry(s,{depth:.0022,bevelEnabled:false});return mesh(g,geo,soda,0,0,z);};wall(-.0125);const f=wall(.0103);f.scale.y=.80;
+ box(g,.032,.002,.022,soda,0,.001,0);for(const e of [-1,1]){const b=box(g,.002,.034,.022,soda,e*.0185,.017,0);b.rotation.z=-e*.146;}
+ for(const e of [-1,0,1])box(g,.005,.020,.0008,stripe,e*.0098,.014,.0130);
+ const stick=(p,x,z,h,rx,rz,m)=>{const o=box(p,.0056,h,.0056,m,x,h/2+.004,z);o.rotation.set(rx,0,rz);return o;};
+ const A=group(g),B=group(g);[[-.013,.003,.049],[-.007,-.005,.055],[0,.004,.052],[.006,-.004,.057],[.013,.002,.048]].forEach(([x,z,h],i)=>stick(i%2?B:A,x,z,h,z*8,-x*9,i%2?friesD:friesM));[[-.003,-.006,.044],[.010,.006,.045]].forEach(([x,z,h])=>stick(B,x,z,h,z*8,-x*9,friesM));
+ return {g,left(n){A.visible=n>0;B.visible=n>1;}};
 }
+export function fryPinch(parent){const g=group(parent);for(const [x,m] of [[-.004,friesM],[.004,friesD]]){const o=box(g,.0062,.0062,.044,m,x,0,.022);o.rotation.y=x*14;}g.visible=false;return g;}
+
+/* ---------- 披薩：一盒八片（45 度），跟著盒子的實際大小 ---------- */
+export const PIZZA_R=.0865;
+const PH=PI/8, bubble=M('#f2b04a'), pepper=M('#b8432e',.6), basil=M('#6f9f45');
+/* 一片的平面：從尖端 cut（0～1）以外的部分，咬口是往裡凹的三個小弧 */
+function sliceShape(r,cut){const s=new T.Shape(),h=PH-.012;if(cut<=0)s.moveTo(0,0);else{const c=r*cut,n=12;for(let i=0;i<=n;i++){const a=h-2*h*i/n,q=c+.0042*Math.abs(sinp(i/n*3*PI))-.001;const x=Math.sin(a)*q,y=Math.cos(a)*q;i?s.lineTo(x,y):s.moveTo(x,y);}}
+ for(let i=0;i<=10;i++){const a=-h+2*h*i/10;s.lineTo(Math.sin(a)*r,Math.cos(a)*r);}s.closePath();return s;}
+const sinp=Math.sin;
+function sliceState(g,cut){const R=PIZZA_R,o=group(g),lay=(r,h,m,y)=>{const geo=new T.ExtrudeGeometry(sliceShape(r,cut),{depth:h,bevelEnabled:false,curveSegments:6});geo.rotateX(-PI/2);return mesh(o,geo,m,0,y,0);};
+ lay(R,.0065,toast,0);lay(R*.93,.0042,cheese,.0065);
+ const crust=new T.CatmullRomCurve3(Array.from({length:9},(_,i)=>{const a=-PH+.03+i*(2*PH-.06)/8;return new T.Vector3((R-.003)*Math.sin(a),.0072,-(R-.003)*Math.cos(a));}));mesh(o,new T.TubeGeometry(crust,14,.0068,8,false),gold);for(const e of [0,1]){const p=crust.getPoint(e);ball(o,.0066,gold,p.x,p.y,p.z);}
+ for(const [x,z] of [[-.010,-.060],[.012,-.052],[.001,-.034]])if(-z>R*cut+.008)cyl(o,.0082,.0082,.0024,pepper,.0112,x,z);
+ for(const [x,z] of [[.007,-.068],[-.007,-.045]])if(-z>R*cut+.005)ball(o,.0042,basil,x,.0118,z,1.25,.32,.7);
+ for(const [x,z] of [[-.015,-.072],[.017,-.069],[-.002,-.074]])ball(o,.0038,bubble,x,.0106,z,1.2,.4,1);return o;}
+export const CUTS=[0,.34,.66];
+/* 原點＝尖端，餅皮在 -Z。state(0) 完整、1 咬一口、2 剩餅皮附近、3 吃完 */
+export function pizzaSlice(parent){const g=group(parent),S=CUTS.map(c=>sliceState(g,c));const api={g,n:0,state(n){api.n=n;S.forEach((o,i)=>o.visible=i===n);}};api.state(0);return api;}
+export const PIZZA_BOX=.186;
 export function pizzaBox(parent){
- const g=group(parent),lid=group(g);g.scale.setScalar(.75);
- box(g,.246,.008,.246,paper,0,.004,0);
- for(const x of [-1,1])box(g,.008,.026,.246,edge,x*.119,.018,0);
- box(g,.23,.026,.008,edge,0,.018,.119);box(g,.23,.026,.008,edge,0,.018,-.119);
- lid.position.set(0,.035,-.123);
- box(lid,.246,.006,.246,paper,0,0,.123);box(lid,.238,.014,.006,edge,0,-.004,.248);
- const patch=mesh(lid,new T.RingGeometry(.047,.058,32),soda,0,.0035,.123);patch.rotation.x=-PI/2;
- const top=mesh(lid,new T.CircleGeometry(.047,24),cream,0,.0035,.123);top.rotation.x=-PI/2;
+ const g=group(parent),W=PIZZA_BOX,lid=group(g),h=.020;
+ box(g,W,.005,W,paper,0,.0025,0);for(const x of [-1,1]){box(g,.005,h,W,edge,x*(W/2-.0025),h/2,0);box(g,W-.01,h,.005,edge,0,h/2,x*(W/2-.0025));}
+ lid.position.set(0,h+.002,-W/2);box(lid,W,.004,W,paper,0,0,W/2);box(lid,W-.006,.010,.004,edge,0,-.003,W-.002);
+ const patch=mesh(lid,new T.RingGeometry(.036,.044,28),soda,0,.0026,W/2);patch.rotation.x=-PI/2;const top=mesh(lid,new T.CircleGeometry(.036,24),cream,0,.0026,W/2);top.rotation.x=-PI/2;
  return {g,lid};
 }
-export function cheeseStrings(parent){
- // 真正的熔起司：寬的黏稠薄片被拉成不等粗的帶狀網，分支漸細、先後拉斷。
- const g=group(parent),N=20,R=8,mat=new T.MeshStandardMaterial({color:'#ffd88c',roughness:.31,metalness:0,side:T.DoubleSide}),ribbons=[];
- for(let i=0;i<3;i++){const geo=new T.BufferGeometry(),p=new Float32Array((N+1)*R*3),idx=[];
-  for(let j=0;j<N;j++)for(let k=0;k<R;k++){const a=j*R+k,b=j*R+(k+1)%R,c=a+R,d=b+R;idx.push(a,b,c,b,d,c);}
-  geo.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));geo.setIndex(idx);const m=mesh(g,geo,mat);m.frustumCulled=false;ribbons.push(m);
- }
- return {g,update(from,to,w){g.visible=w>.02;
-  const delta=to.clone().sub(from),len=delta.length();if(len<.002){g.visible=false;return;}const axis=delta.clone().normalize(),side=new T.Vector3().crossVectors(axis,new T.Vector3(0,1,0));if(side.lengthSq()<.01)side.set(1,0,0);side.normalize();const normal=new T.Vector3().crossVectors(side,axis).normalize();
-  for(let i=0;i<3;i++){const m=ribbons[i],a=m.geometry.attributes.position,breakAt=[.03,.35,.56][i],fade=Math.min(1,Math.max(0,(w-breakAt)*4));m.visible=fade>.015;if(!m.visible)continue;
-   for(let j=0;j<=N;j++){const u=j/N,bulge=Math.sin(Math.PI*u),spread=[0,-.015,.019][i],sag=[.004,.017,.009][i],center=from.clone().lerp(to,u).addScaledVector(side,spread*(.15+.85*u)+Math.sin(u*5.2+i)*bulge*.002).add(new T.Vector3(0,-sag*bulge,0));
-    const base=[.020,.0065,.0048][i],web=(.46+1.15*Math.pow(u,3)+.38*Math.pow(1-u,5)),neck=1/(1+len*3.0),width=base*web*neck*(.78+.22*Math.cos(u*7+i))*fade,thick=Math.max(.0008,width*.27);
-    for(let k=0;k<R;k++){const th=2*Math.PI*k/R,p=center.clone().addScaledVector(side,width*Math.cos(th)).addScaledVector(normal,thick*Math.sin(th));a.setXYZ(j*R+k,p.x,p.y,p.z);}
-   }a.needsUpdate=true;m.geometry.computeVertexNormals();
-  }
- }};
+/* 起司拉絲：越拉越長、越細，中間往下垂；broke 0→1 從中間斷開，兩頭彈回去。
+   from＝嘴邊、to＝披薩咬口、len0＝原本多長（決定粗細）、swing＝左右晃 */
+export function cheesePull(parent,n=5){
+ const g=group(parent),N=18,R=7,mat=new T.MeshStandardMaterial({color:'#ffd978',roughness:.34,emissive:'#ffcf62',emissiveIntensity:.16}),L=[];g.visible=false;
+ for(let i=0;i<n;i++)for(const half of [0,1]){const geo=new T.BufferGeometry(),p=new Float32Array((N+1)*R*3),idx=[];for(let j=0;j<N;j++)for(let k=0;k<R;k++){const a=j*R+k,b=j*R+(k+1)%R;idx.push(a,b,a+R,b,b+R,a+R);}geo.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));geo.setIndex(idx);const m=mesh(g,geo,mat);m.frustumCulled=false;m.castShadow=false;L.push({m,i,half});}
+ const D=new T.Vector3(),sd=new T.Vector3(),nm=new T.Vector3(),UP=new T.Vector3(0,1,0),c=new T.Vector3(),q=new T.Vector3();
+ return {g,hide(){g.visible=false;},update(from,to,{broke=0,swing=0,sag=.16,spread=.011,thick=1}={}){D.copy(to).sub(from);const len=D.length();g.visible=len>.004&&broke<.995;if(!g.visible)return;
+  D.normalize();sd.crossVectors(D,UP);if(sd.lengthSq()<.02)sd.set(1,0,0);sd.normalize();nm.crossVectors(sd,D).normalize();
+  for(const {m,i,half} of L){const f=(i-(n-1)/2)/((n-1)/2||1),late=Math.max(0,Math.min(1,broke*1.25-.05*Math.abs(i-2))),reach=.5*(1-late*.94),a=m.geometry.attributes.position;
+   const w0=.0052*thick*(i===(n-1>>1)?1.35:.8)/Math.sqrt(1+len*13);
+   for(let j=0;j<=N;j++){const s=j/N*reach,u=half?1-s:s,mid=Math.sin(PI*u),end=Math.pow(Math.abs(2*u-1),3);
+    c.copy(from).addScaledVector(D,len*u).addScaledVector(sd,f*spread*(.30+.70*u)*(1-.55*mid)+swing*mid*.030);c.y-=sag*len*mid*(1-late)*(1+.35*f*f)+late*.035*s;
+    let w=w0*(.42+1.5*end);if(late>0)w*=1-.85*(j/N)*Math.min(1,late*3);if(broke<=0&&j===N)w=Math.max(w,w0*.40);
+    for(let k=0;k<R;k++){const th=2*PI*k/R;q.copy(c).addScaledVector(sd,w*Math.cos(th)).addScaledVector(nm,w*.8*Math.sin(th));a.setXYZ(j*R+k,q.x,q.y,q.z);}}
+   a.needsUpdate=true;m.geometry.computeVertexNormals();}}};
 }
