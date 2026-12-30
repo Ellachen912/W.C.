@@ -57,9 +57,9 @@ export function friesBox(parent){
 }
 export function fryPinch(parent){const g=group(parent);for(const [x,m] of [[-.004,friesM],[.004,friesD]]){const o=box(g,.0062,.0062,.044,m,x,0,.022);o.rotation.y=x*14;}g.visible=false;return g;}
 
-/* ---------- 披薩：一盒八片（45 度），跟著盒子的實際大小 ---------- */
+/* ---------- 披薩：一盒六片（60 度，兩人各三片剛好吃光，12-30 家長），跟著盒子的實際大小 ---------- */
 export const PIZZA_R=.0865;
-const PH=PI/8, bubble=M('#f2b04a'), pepper=M('#b8432e',.6), basil=M('#6f9f45');
+const PH=PI/6, bubble=M('#f2b04a'), pepper=M('#b8432e',.6), basil=M('#6f9f45');
 /* 一片的平面：從尖端 cut（0～1）以外的部分，咬口是往裡凹的三個小弧 */
 function sliceShape(r,cut){const s=new T.Shape(),h=PH-.012;if(cut<=0)s.moveTo(0,0);else{const c=r*cut,n=12;for(let i=0;i<=n;i++){const a=h-2*h*i/n,q=c+.0042*Math.abs(sinp(i/n*3*PI))-.001;const x=Math.sin(a)*q,y=Math.cos(a)*q;i?s.lineTo(x,y):s.moveTo(x,y);}}
  for(let i=0;i<=10;i++){const a=-h+2*h*i/10;s.lineTo(Math.sin(a)*r,Math.cos(a)*r);}s.closePath();return s;}
@@ -67,9 +67,9 @@ const sinp=Math.sin;
 function sliceState(g,cut){const R=PIZZA_R,o=group(g),lay=(r,h,m,y)=>{const geo=new T.ExtrudeGeometry(sliceShape(r,cut),{depth:h,bevelEnabled:false,curveSegments:6});geo.rotateX(-PI/2);return mesh(o,geo,m,0,y,0);};
  lay(R,.0065,toast,0);lay(R*.93,.0042,cheese,.0065);
  const crust=new T.CatmullRomCurve3(Array.from({length:9},(_,i)=>{const a=-PH+.03+i*(2*PH-.06)/8;return new T.Vector3((R-.003)*Math.sin(a),.0072,-(R-.003)*Math.cos(a));}));mesh(o,new T.TubeGeometry(crust,14,.0068,8,false),gold);for(const e of [0,1]){const p=crust.getPoint(e);ball(o,.0066,gold,p.x,p.y,p.z);}
- for(const [x,z] of [[-.010,-.060],[.012,-.052],[.001,-.034]])if(-z>R*cut+.008)cyl(o,.0082,.0082,.0024,pepper,.0112,x,z);
- for(const [x,z] of [[.007,-.068],[-.007,-.045]])if(-z>R*cut+.005)ball(o,.0042,basil,x,.0118,z,1.25,.32,.7);
- for(const [x,z] of [[-.015,-.072],[.017,-.069],[-.002,-.074]])ball(o,.0038,bubble,x,.0106,z,1.2,.4,1);return o;}
+ for(const [x,z] of [[-.021,-.060],[.022,-.056],[.001,-.066],[-.004,-.040],[.012,-.034]])if(-z>R*cut+.008)cyl(o,.0082,.0082,.0024,pepper,.0112,x,z);
+ for(const [x,z] of [[.012,-.070],[-.010,-.050],[-.030,-.066]])if(-z>R*cut+.005)ball(o,.0042,basil,x,.0118,z,1.25,.32,.7);
+ for(const [x,z] of [[-.013,-.073],[.032,-.064],[.004,-.052]])ball(o,.0038,bubble,x,.0106,z,1.2,.4,1);return o;}
 export const CUTS=[0,.34,.66];
 /* 原點＝尖端，餅皮在 -Z。state(0) 完整、1 咬一口、2 剩餅皮附近、3 吃完 */
 export function pizzaSlice(parent){const g=group(parent),S=CUTS.map(c=>sliceState(g,c));const api={g,n:0,state(n){api.n=n;S.forEach((o,i)=>o.visible=i===n);}};api.state(0);return api;}

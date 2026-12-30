@@ -128,8 +128,9 @@ function pizza(info){
   const boxGrip=(i,t)=>{const H=HH(),b=boxPose(t,H),w=E(...placeB,t),hold=V(sg(i)*(PIZZA_BOX/2+.004),.008,-.050).applyAxisAngle(UP,b.yaw).add(b.p),set=b.p.clone().add(V(-PIZZA_BOX/2-.004,.016,i?.050:-.050));return hold.lerp(set,w);};
   /* 市長把 Avery 放的那杯挪到裡面一點，拿披薩才不會碰到 */
   /* 三片都在自己這一側：正中間、靠鏡頭、靠店面（手都搆得到） */
-  const ang=(k,n)=>(k==='m'?-PI/2:PI/2)+[0,-2,2][n]*(k==='m'?-1:1)*PI/8, out=(k,n)=>V(sin(ang(k,n)),0,cos(ang(k,n)));
-  const crust=(k,n)=>BC().add(V(0,.030,0)).addScaledVector(out(k,n),PIZZA_R+.010);
+  const ang=(k,n)=>(k==='m'?-PI/2:PI/2)+[0,-1,1][n]*(k==='m'?-1:1)*PI/3, out=(k,n)=>V(sin(ang(k,n)),0,cos(ang(k,n)));
+  /* 手捏餅皮靠自己這一邊的位置 */
+  const crust=(k,n)=>{const a=ang(k,n)-[0,-1,1][n]*(k==='m'?-1:1)*.38;return BC().add(V(sin(a)*(PIZZA_R+.010),.030,cos(a)*(PIZZA_R+.010)));};
   const biteHand=(k,H,cut)=>lip(k,H).addScaledVector(under(k,FH[k],H,.42,-.90,-.02),.016+PIZZA_R*(1-cut));
   const pullTo=(k,n,t)=>{const H=HH(),s=sg(FH[k]);return n===1?H.front(k,s*(.275+.022*swing(k,t)),.330,.050+.03*swing(k,t)):H.front(k,s*(n?.190:.205),.350,.150);};
   const holdAt=k=>()=>HH().front(k,sg(FH[k])*.115,.450,k==='m'?.165:.205);
@@ -160,16 +161,16 @@ function pizza(info){
     sorter(...L,look[k],face[k],nod[k],fx[k]);hands[k]=L;squat[k]=[[up[k]-.1,up[k]+.26,up[k]+.31,up[k]+.72,.14],[down[k]+.36,down[k]+.65,down[k]+.73,down[k]+1.07,.13]];}
   const LID=1.92,lidK=t=>E(open[0]+.34,open[1]+.45,t);
   const def=base(info,{go,back,jog,spd,seatX:{m:.292,a:.274},pitch,down,joy,end,C,up,ret,stand,inside:true,walkY:true,rise,
-    build(S,H,P){P.box=pizzaBox(S);P.pie=Array.from({length:8},(_,j)=>{const s=pizzaSlice(P.box.g);s.g.position.set(0,.0065,0);s.g.rotation.y=j*PI/4+PI;return s;});P.steam=makeSteam(S,5);
+    build(S,H,P){P.box=pizzaBox(S);P.pie=Array.from({length:6},(_,j)=>{const s=pizzaSlice(P.box.g);s.g.position.set(0,.0065,0);s.g.rotation.y=j*PI/3+PI/6+PI;return s;});P.steam=makeSteam(S,5);
       P.lidAt=t=>{const a=-LID*lidK(t),r=.100,b=BC();return V(b.x-PIZZA_BOX/2-.002,b.y+.024+r*sin(-a),b.z-PIZZA_BOX/2+r*cos(a));};
       for(const k of K){const c=sodaCup(S);c.scale.setScalar(.82);Object.assign(P[k],{cup:c,slices:[0,1,2].map(()=>pizzaSlice(S)),pull:cheesePull(S,5),web:cheesePull(S,3)});}},
     left:P=>[P.box.g,P.m.cup,P.a.cup]});
   for(const k of K)move[k].push(...def.seatMove(k));
   /* 盒子裡哪一片是誰的：角度最接近的那片 */
-  const pieIx=(k,n)=>{const a=ang(k,n);let best=0,bd=9;for(let j=0;j<8;j++){const c=j*PI/4;const d=Math.abs(near(0,c-a));if(d<bd){bd=d;best=j;}}return best;};
+  const pieIx=(k,n)=>{const a=ang(k,n);let best=0,bd=9;for(let j=0;j<6;j++){const c=j*PI/3+PI/6;const d=Math.abs(near(0,c-a));if(d<bd){bd=d;best=j;}}return best;};
   return Object.assign(def,{move,look,face,fx,hands,nod,lean,squat,T:{C,up,down,ready:up,back,arr,ret,seated,stop,give,placeB,placeC,open,sl,sip,joy,end},
     props(t,H,_,P){if(!PP().m?.on||!PP().a?.on)return;const b=boxPose(t,H),bx=P.box;bx.g.visible=t>back.m+.25&&P.m.a>.35||t>placeB[1];bx.g.position.copy(b.p);bx.g.rotation.y=b.yaw;bx.lid.rotation.x=-LID*lidK(t);
-      P.steam.update(t,BC().add(V(0,.03,0)),lidK(t)*(1-.75*E(sl.m[1].p,sl.m[2].gone,t))*(1-E(down.m-1,down.m,t)),{r:.045,h:.13,size:.060});
+      P.steam.update(t,BC().add(V(0,.03,0)),lidK(t)*(1-E(sl.m[2].g,sl.m[2].g+1.6,t))*(1-.5*E(sl.m[1].p,sl.m[2].p,t))*(1-E(down.m-1,down.m,t)),{r:.045,h:.13,size:.060});
       for(const k of K){const p=P[k],i=FH[k];
         /* 兩杯都由 Avery 拿出來 */
         const n=k==='m'?0:1,w=k==='m'?E(give[0],give[1],t):E(...placeC,t),palm=H.palm('a',n),qa=quatOf('a',H),held=palm.clone().add(V(-sg(n)*CUP_R*.82*.9,-.040,.014).applyQuaternion(qa)),rest=k==='m'?CM():CA();
