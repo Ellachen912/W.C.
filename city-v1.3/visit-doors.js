@@ -78,8 +78,8 @@ export function visitorArchDoor(parent, box, mat, sphere, gold, {x=0,y,z,width,h
   return entrance;
 }
 
-export function visitDoorFor(lot) {
-  const entrance = lot.getObjectByName('Visitor entrance');
+export function visitDoorFor(lot,kind) {
+  let entrance; if(kind)lot.traverse(o=>{if(o.userData.doorKind===kind)entrance=o;});else entrance=lot.getObjectByName('Visitor entrance');
   if (!entrance) return null;
   const door = doors.get(entrance);
   if (!door) return null;
