@@ -30,6 +30,7 @@ export const FAMILIES=['dog'];
 export const ACT_POOL={
   xFoodBoba:'special', xFoodHotpot:'special',
   xShopShoe:'special', xShopClothing:'special',
+  xFoodBreakfast:'special', xFoodBurger:'special', xFoodPizza:'special',
   feedBird:'special', feedHelp:'special', bubbles:'special', stationChat:'special', bubbleDuo:'special',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
   flower:'special', jupiter:'special',   // 12-19 修正：這兩個原本被寫進上一行的註解裡，沒有真的列進表（結果一樣是一般）
   hula:'special', batSwing:'special', pretendPitch:'special', benchSnack:'special', wish:'special', hop:'special', paintPlaza:'special',   // 12-19 01:02 家長：揮棒改一般；牽手繞廣場（plazaWalk）整個取消
@@ -42,6 +43,7 @@ export const ACT_POOL={
 export const ACT_WHO={
   xFoodBoba:'pair', xFoodHotpot:'pair',
   xShopShoe:'pair', xShopClothing:'pair',
+  xFoodBreakfast:'pair', xFoodBurger:'pair', xFoodPizza:'pair',
   pretendPitch:'mayor',
   batSwing:'mayor',     // 揮棒：一般、市長單人（有「A 之一」的站點 Avery 同時餵鳥或吹泡泡，沒有的站點 Avery 在旁邊觀看）
   feedBird:'avery',     // 餵鳥：一般、Avery 單人

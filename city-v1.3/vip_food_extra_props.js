@@ -9,24 +9,25 @@ const cyl=(p,rt,rb,h,m,x=0,y=0,z=0,n=20)=>put(p,new THREE.CylinderGeometry(rt,rb
 const oval=(p,m,x,y,z,rx,ry,rz)=>{const o=put(p,new THREE.SphereGeometry(1,12,8),m,x,y,z);o.scale.set(rx,ry,rz);return o;};
 const ring=(p,r,w,m,y)=>{const o=put(p,new THREE.TorusGeometry(r,w,6,24),m,0,y);o.rotation.x=PI/2;return o;};
 const lathe=(p,pts,material)=>put(p,new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),28),material);
-const pearl=M('#3b211b',.32), lid=M('#f7ead5',.43), cream=M('#f8eee0'), red=M('#a95046'), metal=M('#c6a277',.33,{metalness:.35}), wood=M('#b57c48');
-export function tea(p,k){
-  const g=group(p), liquid=group(g), h=.092,r=.037;
-  // 杯壁、杯底、封膜各分開；透明杯壁不寫深度，奶茶原本的深度保持。
-  lathe(g,[[.026,0],[.027,.003],[r,h],[r+.001,h+.002]],M('#fff5df',.17,{transparent:true,opacity:.34,depthWrite:false,side:THREE.FrontSide}));
-  cyl(g,.027,.025,.003,lid,0,.0015);
-  const fill=lathe(liquid,[[0,0],[.024,0],[.033,.079],[0,.079]],M(k==='m'?'#efb780':'#d99a60',.44,{transparent:true,opacity:.82,depthWrite:false}));
-  fill.position.y=.004;
-  const pearls=Array.from({length:10},(_,i)=>{const a=i*2.4,r=.0165+(i%2)*.0035;return oval(g,pearl,r*cos(a),.009+(i%3)*.009,r*sin(a),.006,.006,.006);});
-  // 黑糖掛壁不與杯壁共面；全杯喝光時同時收掉。
-  const syrup=group(liquid);
-  if(k==='m')for(let i=0;i<5;i++){const a=i*2*PI/5,pts=Array.from({length:5},(_,j)=>V(cos(a+j*.13)*(.024+j*.0016),.009+j*.012,sin(a+j*.13)*(.024+j*.0016)));put(syrup,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),8,.0026,5,false),M('#9b572d',.37));}
-  cyl(g,r+.002,r+.002,.004,lid,0,h+.002);
-  const straw=group(g);
-  cyl(straw,.0064,.0064,.148,M(k==='m'?'#b77f4b':'#d998aa',.45),0,.074);
-  cyl(straw,.0042,.0042,.001,M('#5b4239'),0,.149);
-  straw.position.set(.012,.035,0);straw.visible=false;
-  return {g,straw,level(f){f=Math.max(0,Math.min(1,f));liquid.visible=f>.004;liquid.scale.y=Math.max(.001,f);pearls.forEach((o,i)=>{o.visible=i<Math.ceil(f*pearls.length);});}};
+const pearl=M('#2f1a16',.28), cream=M('#f8eee0'), red=M('#a95046'), metal=M('#c6a277',.33,{metalness:.35}), wood=M('#b57c48');
+/* 珍奶杯（12-30 家長選的「奶1」）：透明圓蓋＋白色蓋沿、粉紅斜紋吸管、奶茶上一層淡淡奶泡、杯底三排珍珠。
+   吸管可以拿在另一隻手（strawAt），插進圓蓋後才跟著杯子。喝光時杯壁、蓋子仍看得到。 */
+let strawTex=null;const stripes=()=>{if(strawTex)return strawTex;const c=document.createElement('canvas');c.width=32;c.height=32;const g=c.getContext('2d');g.fillStyle='#fbd9e0';g.fillRect(0,0,32,32);g.fillStyle='#ee7f9d';for(const y of [-32,0,32]){g.beginPath();g.moveTo(0,y+32);g.lineTo(32,y);g.lineTo(32,y+15);g.lineTo(0,y+47);g.fill();}strawTex=new THREE.CanvasTexture(c);strawTex.colorSpace=THREE.SRGBColorSpace;strawTex.wrapS=strawTex.wrapT=THREE.RepeatWrapping;strawTex.repeat.set(1,6);return strawTex;};
+export const TEA={h:.092,dome:.124,strawIn:.034,strawOut:.148,strawL:.149,strawX:.012};
+export function tea(p){
+  const g=group(p), h=TEA.h,r=.037, glass=o=>M('#ffffff',.12,{transparent:true,opacity:o,depthWrite:false,side:THREE.FrontSide}), white=M('#fffdf8',.4);
+  const fill=lathe(g,[[0,0],[.024,0],[.0335,.080],[0,.080]],M('#cfa67e',.5,{emissive:'#cfa67e',emissiveIntensity:.32}));fill.position.y=.004;
+  const foam=cyl(g,.0338,.0332,.005,M('#f3e2cb',.6,{emissive:'#f3e2cb',emissiveIntensity:.25}),0,.084,0,28);
+  const pearls=[];for(let row=0;row<3;row++){const n=[8,9,10][row],R=[.0205,.0225,.0243][row];for(let i=0;i<n;i++){const a=(i+(row%2)*.5)/n*2*PI,o=group(g);o.position.set(R*sin(a),.010+row*.0112,R*cos(a));o.rotation.y=a;oval(o,pearl,0,0,0,.0063,.0063,.0063);oval(o,white,.0018,.0026,.0056,.0014,.0014,.0006);pearls.push(o);}}
+  lathe(g,[[0,.0005],[.026,.0005],[.0275,.003],[r,h]],glass(.24));cyl(g,.0272,.026,.003,M('#fbeee0',.4,{transparent:true,opacity:.75}),0,.0015);
+  const shine=(R0,R1,y,hh,a,w,o)=>{const q=put(g,new THREE.CylinderGeometry(R1,R0,hh,8,1,true,a,w),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:o,depthWrite:false}),0,y);return q;};
+  shine(.0312,.0366,.052,.056,-.62,.20,.62);shine(.0306,.0368,.050,.062,2.45,.16,.40);shine(.0310,.0330,.030,.012,-.30,.10,.45);
+  ring(g,r+.0010,.0024,white,h+.0005);ring(g,r-.0005,.0016,white,h+.0045);
+  const dome=put(g,new THREE.SphereGeometry(1,28,12,0,2*PI,.16,PI/2-.16),glass(.26),0,h+.004);dome.scale.set(r-.0015,TEA.dome-h-.004,r-.0015);
+  const gl=put(g,new THREE.SphereGeometry(1,6,8,PI*.62,.32,.55,.70),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false}),0,h+.004);gl.scale.set(r-.0008,TEA.dome-h-.0034,r-.0008);
+  const straw=group(g);cyl(straw,.0062,.0062,.172,M('#ffffff',.45,{map:stripes(),emissive:'#ffffff',emissiveMap:stripes(),emissiveIntensity:.25}),0,.062);cyl(straw,.0042,.0042,.001,M('#9c4a5c'),0,.149);
+  straw.position.set(TEA.strawX,TEA.strawOut,0);straw.visible=false;
+  return {g,straw,level(f){f=Math.max(0,Math.min(1,f));fill.visible=f>.01;foam.visible=f>.03;fill.scale.y=Math.max(.001,f);foam.position.y=.004+.080*f;const w=(.024+.0095*f)/.0335;foam.scale.set(w,1,w);const n=Math.ceil(Math.min(1,f*1.25)*pearls.length);pearls.forEach((o,i)=>{o.visible=i<n;});}};
 }
 export function rabbit(p){
   const g=group(p), pale=M('#f8e6cf',.59), blush=M('#e8aca0',.7);

@@ -40,12 +40,13 @@ const shirtRadius=y=>{
   }
   return shirtProfile.at(-1)[1];
 };
-const shirt=lathe([[0,.29-PANTS.hem],...shirtProfile.map(([y,r])=>[r,y]),[0,.525]]);
+const dense=shirtProfile.flatMap(([y,r],i)=>{if(!i)return [[r,y]];const [y0,r0]=shirtProfile[i-1],n=Math.ceil((y-y0)/.012);return Array.from({length:n},(_,j)=>[r0+(r-r0)*(j+1)/n,y0+(y-y0)*(j+1)/n]);});
+const shirt=lathe([[0,.29-PANTS.hem],...dense,[0,.525]]);
 if(newYear||!christmas){
   const {position,uv}=shirt.attributes;
   for(let i=0;i<uv.count;i++)uv.setY(i,(position.getY(i)-.29)/.235);
 }
-add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);
+const bellyShirt=add(body,shirt,mShirt,[0,0,0],[0,0,0],[1,1,.8]);bellyShirt.userData.noMerge=1;bellyShirt.userData.fastfoodBelly=1;
 add(body,lathe(PANTS.hip?[[0,.216],[.045,.217],[.078,.223],[.102,.236],[.117,.256],[.123,.28],[.123,.3],[0,.3]]:[[0,.215],[.086,.216],[.113,.225],[.132,.25],[.136,.3],[0,.3]]),mDenim,[0,0,0],[0,0,0],[1,1,.8]);
 if(christmas) add(body,lathe([[.125,.291],[.132,.294],[.134,.306],[.131,.313]]),mTrim,[0,0,0],[0,0,0],[1,1,.8]);
 add(body,new THREE.CylinderGeometry(.043,.048,.06,16),mSkin,[0,.535,0]);
@@ -61,7 +62,7 @@ add(body,new THREE.TorusGeometry(.054,.009,8,28),mTrim,[0,.521,0],[Math.PI/2,0,0
   for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){ const u=i/N, v=j/N, x=(u-.5)*WD+(newYear?.065:0), y=CY+(v-.5)*HT, r=shirtRadius(y)+.003; pos.push(x,y,Math.sqrt(Math.max(0,r*r-x*x))); uv.push(u,v); }
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const p=j*(N+1)+i; idx.push(p,p+1,p+N+1, p+1,p+N+2,p+N+1); }
   const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); gg.setIndex(idx); gg.computeVertexNormals();
-  const mesh=new THREE.Mesh(gg,m); mesh.scale.set(1,1,.8); body.add(mesh); }
+  const mesh=new THREE.Mesh(gg,m); mesh.scale.set(1,1,.8);mesh.userData.fastfoodBelly=1;mesh.userData.noMerge=1; body.add(mesh); }
 const fitDenimKnees=[];
 function leg(x){
   const g=new THREE.Group();
@@ -266,13 +267,14 @@ const shades=new THREE.Group(); face.add(shades);
   const pressed=mouths['專注表情'];
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'; };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'||e==='sipSmile'; };
   const expressions=expressionController(setExpr);
   const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows),focusBrows=makeFocusBrows(normalBrows); let proudWeight=0,baseballOverlay=false;
   let T=0, blinkT=2;
   preserveVipJoints([armL,armR],[legL,legR]);
   const OUT=wrapUp(person,{mayor:true},1.0);
   const startleFace=makeStartleFace({face,eyes:eyeVariants.map(v=>v.eye),brows:normalBrows,mouths,hide:()=>[...smileEyes,...calmEyes,...squeezeEyes,...eyeVariants.map(v=>v.lid)],show:()=>[...eyeVariants.map(v=>v.eye),...normalBrows],restore:()=>setExpr(expr)});
+  { mouths.blow.geometry.computeBoundingBox(); const c=mouths.blow.geometry.boundingBox.getCenter(new THREE.Vector3()); OUT.sipPoint=()=>mouths.blow.localToWorld(c.clone()); }   // 嘴的正中間（吸管對這裡）
   OUT.react=expressions.react; OUT.startleFace=startleFace;
   OUT.setJupiterStyle=setJupiterStyle;
   OUT.jupiter={jup,orbit:classicOrbit,at:jupAt,angle:()=>jupA,time:()=>T};   // 12-18 木星旅行（vip_pair.js）要用：原本的木星、光尾、軌道位置（只讀，不改原本的繞圈）
@@ -287,7 +289,7 @@ const shades=new THREE.Group(); face.add(shades);
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
-    const happy=expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||SQUEEZE.has(expr); for(const {eye,lid,gaze} of eyeVariants){
+    const happy=expr==='微笑'||expr==='開心大笑'||expr==='sipSmile'||expr==='閉眼'||SQUEEZE.has(expr); for(const {eye,lid,gaze} of eyeVariants){
       const down=Math.max(st.planetGaze||0,proudWeight);
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
       eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); if(expr==='專注表情')focusBrows(); };
