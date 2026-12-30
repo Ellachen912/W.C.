@@ -1,5 +1,5 @@
 /* 外帶窗口在正面。訪客在騎樓外停留，留出玻璃門與窗前通道。 */
-import { xmasAct } from './xmas-acts.js?v=harvest1237';
+import { xmasAct } from './xmas-acts.js?v=harvest1241';
 const bobaShow=xmasAct('xFoodBoba',[0,1.25,0],{door:[.26,1.58],info:{},extra:{pool:'special',clears:['guests']}});
 export default {t:'boba',lv:{1:{groups:{
   vipFood:bobaShow,

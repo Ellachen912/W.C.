@@ -1001,7 +1001,7 @@ export function initLife(ctx){
     W.kind='sun'; W.rainLeft=0; W.rainbow=0; VISIT=null; stroll=null; lanternRequest=null; handWalk=null;
     for(const w of [mayor,avery]){ VIS.reviewStop(w); w.soc=null; w.wave=0; w.cheer=0; w.hold=0; w.st=null; w.P.obj.visible=true; }
     VIS.resetChain(mayor); const pid=VIS.findGroup(mayor,avery,gn); if(!pid) return false;
-    const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); for(const w of [mayor,avery]) w.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
+    const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); for(const w of [mayor,avery]) w.place(nd?nd.x:h.x,nd?nd.z:h.z); if(nd){ mayor.P.obj.position.set(nd.x,SW_Y,nd.z); avery.P.obj.position.set(nd.x-.3,SW_Y,nd.z); }   /* 12-30 家長：Avery 留在原地、直線追市長會穿過南瓜田 → 兩個人一起放到門口 */ joinMayor();
     startState=2; tripT=1e9; if(!startTrip(pid,null,gn)) return false; tripT=1e9; return {pid}; }
   /* 12-24 元旦提示卡片（newyear_event.js）：馬上去演 gn；晚上九點半以後也可以（先撐在晚霞，演完再變晚上） */
   const hasGroup=gn=>!!(mayor&&avery&&VIS.findGroup(mayor,avery,gn)), eventReady=()=>!!(mayor&&avery&&ready), poleOf=pid=>{ const F=pid&&VIS.files.hall, G=F?.lv?.[curB()[pid]?.lv]?.groups; return G?.newYearFlag?.nyPole||HALL_POLE[curB()[pid]?.lv]; }, HALL_POLE={3:[1.95,1.25],4:[1.95,1.25]};

@@ -743,7 +743,7 @@ export function createVisits(o){
     if(isVip(w)&&v.phase==='stay'){ w.P.pairCommit?.(); if(!v.G.inside) o3.userData.softTurn=1.1; }   // 12-24 動作做完慢慢轉身再走
     v.phase='out'; v.walked=0; if(v.G.family==='dog'&&v.st) v.delay=1.5;
     if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=(v.delay||0)+1.4;
-    const back=v.G.inside?[]:(v.st&&v.st.go?[...v.st.go].reverse():[]);
+    const back=v.G.inside?[]:(v.st&&v.st.go?[...(v.G.leaveAt?[v.st.at]:[]),...[...v.st.go].reverse()]:[])   /* 12-30 leaveAt：動作中換過位置的，先沿走道回到進場的點再出去，不會切過田 */;
     const backW=back.length?chain(v.g,back,o3.position.y):[];
     if(v.pickup)v.pickup.stop=backW.length+v.pickup.index;
     v.pts=[o3.position.clone(),...backW,...v.outW]; v.i=1; }

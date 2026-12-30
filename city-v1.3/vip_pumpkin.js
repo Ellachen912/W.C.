@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 const {E,IN,secs,dir,IN_SPD,aside,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
-const START={m:[-1.02,.05],a:[-.74,.03]}, AT={m:[-.200,.078],a:[.118,.092]}, DUO={m:[-.196,.078],a:[.158,.092]}, UP={m:[-.168,.074],a:[.146,.088]}, RP=.054;
+const START={m:[-1.02,.05],a:[-.74,.03]}, AT={m:[-.200,.078],a:[.118,.092]}, DUO={m:[-.210,.076],a:[.175,.088]}, UP={m:[-.168,.074],a:[.146,.088]}, RP=.054;
 const RUN={m:.55,a:.15}, ARR=RUN.m+secs([START.m,AT.m],IN_SPD), TURN=ARR+1.0, SQA=TURN+.5, TUG=SQA+1.5, ASK=TUG+2.0, YES=ASK+1.0, JOIN=YES+1.0, READY=JOIN+1.5, P1=READY+1.3, P2=P1+1.25, POP=P2+.75, LAUGH=POP+1.75, CAM=LAUGH+2.0, STAR=CAM+.8, HOPE=STAR+4.2, SEC=HOPE+1.6;
 /* 拉：0～1 的用力程度（拉一下、放鬆一點） */
 const solo=t=>IN(TUG,TUG+.45,TUG+.7,TUG+1.0,t)+IN(TUG+1.0,TUG+1.4,TUG+1.65,TUG+2.0,t), duo=t=>IN(P1,P1+.45,P1+.75,P1+1.1,t)+E(P2,P2+.7,t)*(1-E(POP,POP+.1,t)), effort=t=>.6*solo(t)+duo(t);
@@ -12,14 +12,14 @@ const shiver=t=>effort(t)*.0035*sin(t*31);
 /* 南瓜在哪裡（舞台座標） */
 function gourd(t){ const P=HH().props, b=P.at, e=effort(t), pull=V(b.x+shiver(t),b.y+.016*e,b.z-.016*e); if(t<POP) return pull;
   const u=E(POP,POP+.55,t), w=t-POP, wob=Math.exp(-w*2.2)*sin(w*9), top=V(.001+.018*wob,.236+.022*E(CAM,CAM+.8,t)+.008*sin((t-STAR)*4)*IN(STAR,STAR+.4,HOPE-1.4,HOPE-1,t),.146); return pull.lerp(top,u).add(V(0,.05*sin(PI*u),0)); }
-const GRIP={m:[[-.72,-.05,-.68],[-.90,-.10,-.42]],a:[[.90,-.10,-.42],[.72,-.05,-.68]]}, HOLDG={m:[[-.30,-.55,-.78],[-.92,.02,-.40]],a:[[.92,.02,-.40],[.30,-.55,-.78]]};
+const GRIP={m:[[-.60,.30,-.74],[-.90,.42,-.10]],a:[[.90,.42,-.10],[.60,.30,-.74]]}, HOLDG={m:[[-.30,-.55,-.78],[-.92,.02,-.40]],a:[[.92,.02,-.40],[.30,-.55,-.78]]};
 const grip=(k,i,t)=>{ const d=V(...GRIP[k][i]).lerp(V(...HOLDG[k][i]),E(POP+.1,POP+.8,t)); if(k==='a'&&i===1){ d.lerp(V(-.15,.10,-.98),1-E(YES,JOIN,t)); } d.normalize(); const r=RP+(k==='m'?.018:.0145); return gourd(t).add(V(d.x*r,d.y*r*.75,d.z*r)); };
 export function cam(H,k,at,w,h,el){ const c=globalThis.__actClose??={k:0,at:V()}; c.cine=1; c.front=1; c.k=k; if(k<=0) return; const S=H.S, f=S.localToWorld(V(0,0,1)).sub(S.localToWorld(V())); c.at.copy(S.localToWorld(at)); c.yaw=Math.atan2(f.x,f.z); c.el=el*PI/180; c.w=w; c.h=h; }
 export const camOff=()=>{ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } };
 
 const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={}, twist={};
   for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r1=RUN[k]+secs([START[k],AT[k]],IN_SPD), at=()=>gourd(HH().t), camP=()=>HH().front(k,0,.70,1.5);
-    move[k]=[[...START[k],PI/2],{t0:RUN[k],t1:r1,curve:[START[k],AT[k]],yaw:PI/2,steady:true},[r1-.05,r1+1.25,...AT[k],-o*.10],[YES+.35,YES+1.0,...DUO[k],-o*.06,1],
+    move[k]=[[...START[k],PI/2],{t0:RUN[k],t1:r1,curve:[START[k],AT[k]],yaw:PI/2,steady:true},[r1-.05,r1+1.25,...AT[k],-o*.10],[YES+.35,YES+1.0,...DUO[k],-o*.29,1],
       [POP+.85,POP+1.65,...UP[k],-o*.70],[CAM-.3,CAM+.6,...UP[k],-o*.40]];
     look[k]=[[0,null],[r1-.1,at],[TURN-.3,'mate'],[SQA-.1,at],...(m?[[ASK-.2,'mate'],[YES+.8,at]]:[[ASK-.15,'mate'],[YES+.9,at]]),[READY-.2,'mate'],[P1-.25,at],[POP+.75,'mate'],[CAM,camP],[HOPE-1.2,'mate']];
     nod[k]=[...(m?[[YES,YES+.25,YES+.3,YES+.6,.13],[YES+.6,YES+.8,YES+.82,YES+1.05,.08]]:[]),[READY+.2,READY+.45,READY+.5,READY+.8,.12],[HOPE-.75,HOPE-.55,HOPE-.5,HOPE-.25,.10]];
@@ -29,9 +29,9 @@ const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={
     twist[k]=[[t0,t0+.8,POP,POP+.5,-o*(m?.06:.05)]];
     face[k]=[[0,'smile'],[SQA,m?'smile':'normal'],...(m?[[JOIN,'normal']]:[[TUG,'focus'],[ASK-.1,'normal'],[YES+.3,'smile']]),[READY,'smile'],[P1-.1,'focus'],[POP,'normal'],[LAUGH-.4,'smile'],[LAUGH,'laugh'],[CAM-.2,'smile'],[STAR-.1,'laugh'],[HOPE-1.4,'smile']];
     fx[k]=[...(m?[]:[[ASK,'ask',[]]]),[POP+.12,'startle',[]],[LAUGH,'laugh',null,2],[STAR,'star']];
-    const h0=m?YES+1.0:SQA+.45, H=[0,1].map(i=>[[h0,h0+.95,t=>grip(k,i,t)],[HOPE+.35,HOPE+.8,null]]), out=m?1:0;
-    /* 一起拔：內側手抱南瓜，外側手撐在土畦邊；拔起來以後兩手都捧著 */
-    const brace=()=>V(DUO[k][0]+o*(m?.062:.050),.183,.172); if(m) H[1][0]=[h0,h0+.95,brace]; else H[0].splice(1,0,[YES+.5,YES+1.2,brace]); H[out].splice(H[out].length-1,0,[POP+.12,POP+.75,t=>grip(k,out,t)]);
+    const h0=m?YES+1.0:SQA+.45, H=[0,1].map(i=>[[h0,h0+.95,t=>grip(k,i,t)],[HOPE+.35,HOPE+.8,null]]);
+    /* 一起拔：12-30 家長：兩隻手一起拔，外側手碰不到沒關係，有伸過去就好 */
+    
     if(!m){ const io=0; H[1].splice(1,0,[ASK-.1,ASK+.5,()=>HH().front('a',-.07,.36,.17)],[YES+.7,YES+1.3,t=>grip(k,1,t)]); }
     if(!m) for(const i of [0]) H[i].unshift(...[]);
     hands[k]=H; }

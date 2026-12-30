@@ -4,7 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
-import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=harvest1237';
+import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=harvest1241';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -100,7 +100,7 @@ function wheat(x,z,w,d,plants){
 }
 function wheatFields(){
   const parent=ROOT, plants=[], start=pendingLen();
-  wheat(-1,2.15,1.4,.65,plants);
+  // 12-30 家長：左邊那片麥田拿掉，走進去才方便
   wheat(1,2.15,1.4,.65,plants);
   let sync;
   Promise.all(pendingFrom(start)).then(()=>{
