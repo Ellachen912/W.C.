@@ -1,3 +1,4 @@
+import {growLemons} from '../lemon_mesh.js?v=farm1230'
 import {makeYardDog} from '../yard_dog.js?v=m1224x';
 import {DOG_BOWL, yardDogObstacles} from '../dog-yield.js?v=dogWalk1220c';
 import { scopeStep } from '../vip_scope.js?v=fd5';
@@ -918,10 +919,11 @@ function potLemon(x,z,s=1){
   for(const [dx,dy,dz] of [[.1,.4,.08],[-.09,.33,.1],[.02,.5,-.05]]) sphere(.035*s,LEMON,x+dx*s,dy*s,z+dz*s);
 }
 function lemonTree(x,z,s=1){
-  cyl(.06*s,.09*s,.5*s,'#a8744f',x,0,z,10);
-  const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.45*s,1),mat(LEAF,{flatShading:true,roughness:.9}))); f.position.set(x,.88*s,z);
-  const f2=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.3*s,1),mat('#6fbd5a',{flatShading:true,roughness:.9}))); f2.position.set(x+.12*s,1.2*s,z+.05*s);
-  for(const [dx,dy,dz] of [[.3,.85,.2],[-.28,.95,.15],[.05,.75,.42],[-.1,1.15,-.3],[.28,1.1,-.15],[-.3,.7,-.12],[.15,1.28,.1]]) sphere(.06*s,LEMON,x+dx*s,dy*s,z+dz*s);
+  const lift=Math.max(0,.66-.43*s)
+  cyl(.06*s,.09*s,.5*s+lift,'#a8744f',x,0,z,10);
+  const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.45*s,1),mat(LEAF,{flatShading:true,roughness:.9}))); f.position.set(x,.88*s+lift,z);
+  const f2=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.3*s,1),mat('#6fbd5a',{flatShading:true,roughness:.9}))); f2.position.set(x+.12*s,1.2*s+lift,z+.05*s);
+  growLemons(add,x,z,s,lift);
 }
 /* 九重葛：貼在牆上的一團團桃紅花 */
 function bloom(r,c,x,y,z,up=false){

@@ -30,12 +30,13 @@ const brickMat=(w,h)=>{ const t=brickTex.clone(); t.needsUpdate=true; t.repeat.s
 const FR={ orange:[], pear:[], apple:[] };
 function fruitTree(x,z,s=1,kind='orange'){
   cyl(.3*s,.34*s,.02,'#6b4a2e',x,.09,z,20);                                    // 樹下的土圈
-  cyl(.055*s,.085*s,.55*s,'#8a5a35',x,.1,z,8);
+  const lift=Math.max(0,.66-.42*s) // tree clearance above soil
+  cyl(.055*s,.085*s,.55*s+lift,'#8a5a35',x,.1,z,8);
   const canopy=[[0,0,0,.36*s],[Math.cos(2.1)*.16*s,.12*s,Math.sin(2.1)*.16*s,.36*s*.78],
     [Math.cos(4.2)*.16*s,.08*s,Math.sin(4.2)*.16*s,.36*s*.72]];
   canopy.forEach(([dx,dy,dz,r],i)=>{
     const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat([LEAF,LEAF3,LEAF2][i],{flatShading:true,roughness:.9})));
-    f.position.set(x+dx,.1+.78*s+dy,z+dz);
+    f.position.set(x+dx,.1+.78*s+lift+dy,z+dz);
     f.castShadow=true;
   });
   const n=kind==='apple'?12:14;
@@ -51,11 +52,11 @@ function fruitTree(x,z,s=1,kind='orange'){
     }
     // Sink the inner side of each fruit into the faceted canopy.
     distance-=.015*s;
-    FR[kind].push([x+dx*distance,.1+.78*s+dy*distance,z+dz*distance]);
+    FR[kind].push([x+dx*distance,.1+.78*s+lift+dy*distance,z+dz*distance]);
   }
 }
 function flushFruit(){
-  for(const [kind,label,size] of [['orange','Orange',.110],['pear','Pear',.138],['apple','Apple',.116]]){
+  for(const [kind,label,size] of [['orange','Orange',.090],['pear','Pear',.138],['apple','Apple',.089]]){
     addFruitInstances(ROOT,label,FR[kind].map(p=>[...p,size,rnd()*6,rnd()*.35]));
   }
   FR.orange=[]; FR.pear=[]; FR.apple=[]; }

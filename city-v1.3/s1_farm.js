@@ -4,6 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
+import {plantGarden,cartCrop} from './garden_crop.js?v=farm1230';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -13,9 +14,38 @@ import { rotors } from './s1_power_all.js?v=1222g';
 import { kit, FARMB, FOOD, ANIMAL, pendingLen, pendingFrom } from './s1_kit.js';
 const FT=n=>`models/ft/${n}.glb`;
 // ---------- 共用 ----------
-function bed(x,z,w,items,s=.26,soil=GARDEN.soil){        // 一畦菜：一排只種一種；兩種就左半排一種、右半排一種（家長 20:12：不要交錯）
-  rbox(w,.16,.5,soil,x,0,z,.06); const n=Math.round(w/.42);
-  for(let i=0;i<n;i++) kit(FOOD(items[Math.min(items.length-1,Math.floor(i*items.length/n))]),x-w/2+(i+.5)*w/n,z,{w:s,y0:.14,rot:i*1.3});
+const cropSize={Lettuce_Whole:.125,Carrot:.174,Eggplant:.143,Pepper_Green:.097}
+function vegetable(n,x,z,y,rot){
+ return kit(FOOD(n),x,z,{h:cropSize[n],y0:y,rot})
+}
+function bed(x,z,w,[n]){
+ rbox(w,.16,.5,GARDEN.soil,x,0,z,.06)
+ const count=Math.round(w/(n==='Carrot'?.208:.29))
+ for(let i=0;i<count;i++)for(const sign of [-1,1]){
+  const xx=x-w/2+(i+.5+sign*.1)*w/count
+  vegetable(n,xx,z+sign*.098,n==='Carrot'?.064:.149,i*1.3)
+ }
+}
+function eggplants(){
+ for(let i=0;i<4;i++){
+  const x=.91+i*.316,z=1.19
+  beam([x,.15,z],[x,.566,z],.012,'#c49857',7)
+  beam([x-.046,.15,z+.025],[x-.021,.489,z+.025],.008,'#558438',6)
+  for(const h of [.26,.406]){
+   const tie=add(new THREE.Mesh(new THREE.TorusGeometry(.031,.004,4,10),mat('#997142')))
+   tie.position.set(x-.016,h,z+.013);tie.rotation.x=Math.PI/2
+  }
+  for(const sign of [-1,1]){
+   const a=x+sign*.097,h=.38+sign*.038+.012*(i%2)
+   beam([x-.024,h-.04,z+.024],[a,h,z+.053],.006,'#517737',6)
+   vegetable('Eggplant',a,z+.053,h-cropSize.Eggplant+.006,.18*sign)
+   for(const side of [-1,1]){
+    const l=add(new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),mat(side>0?'#659438':'#408245')))
+    l.position.set(a-.022*sign,h+.01,z+.05+side*.044);l.scale.set(.045,.014,.073);l.rotation.z=-.26*sign;l.rotation.y=.64*sign*side
+   }
+  }
+ }
+ beam([.845,.522,1.19],[1.932,.522,1.19],.009,'#d6ad64',6)
 }
 function picket(x0,x1,z){ const n=Math.max(1,Math.round((x1-x0)/1.4)); for(let i=0;i<n;i++) kit(FARMB('Fence2'),x0+(i+.5)*(x1-x0)/n,z,{w:(x1-x0)/n}); }
 function railFence(x0,z0,x1,z1){ const len=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(len/1.4)), rot=-Math.atan2(z1-z0,x1-x0);
@@ -42,8 +72,8 @@ function gardenFence(lv){
   for(const s of [-1,1]){ const gx=s*GATE;                                                                // 入口兩根門柱＋小圓頂＋花
     cyl(.05,.055,.5,FENCE_C,gx,0,FENCE_AP,8); sphere(.065,FENCE_C,gx,.54,FENCE_AP);
     bush(gx+s*.38,FENCE_AP+.22,.4,s<0?'#ff8fa3':'#ffd166'); }                                         // 花種在柵欄外、入口兩邊
-  for(let z=FENCE_AP+.12;z>(lv>=2?1.55:1.15);z-=.22){                                                 // 木板步道：從入口走到菜畦前（Lv2 走在兩片麥田中間）
-    rbox(.44,.035,.16,'#c9a27a',(z*7%2-1)*.02,.09,z,.01); }
+  for(let z=FENCE_AP+.07;z>(lv>=2?1.55:1.15);z-=.22){                                                 // 木板步道：從入口走到菜畦前（Lv2 走在兩片麥田中間）
+    rbox(.44,.023,.16,'#c9a27a',(z*7%2-1)*.02,0,z,.006).name='GardenPlank'; }
 }
 // ---------- 菜園 ----------
 function paddy(x,z,w,d){                    // 稻田：水汪汪的田＋一排排綠色秧苗＋田埂
@@ -95,13 +125,17 @@ function trellis(x,z){                      // 竹棚瓜架：高高的竹架，
 export function garden(lv){
   butterfly(-.3,.75,.6,{c:'#ffffff',c2:'#f2c230',r:.7}); butterfly(1.2,.8,-.3,{c:'#f2a33a',r:.5});   /* 家長 11-13：菜園蝴蝶 */
   kit(FARMB('SmallBarn'),-1.65,-1.6,{w:1.45});                                   // 紅色小穀倉＝工具屋
-  bed(.75,-.75,2.6,['Lettuce_Whole']); bed(.75,-.1,2.6,['Carrot']); bed(.75,.55,2.6,['Tomato'],.3);
+  bed(.75,-.75,2.6,['Lettuce_Whole']); bed(.75,-.1,2.6,['Carrot']); rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55,.06); plantGarden(ROOT,lv);
   scarecrow(-1.55,.35,1.0);
   kit(FARMB('Well'),1.95,-1.3,{w:.55});                                            // 11-28：往內挪，讓出柵欄
   const CX=-2.05, CZ=1.05;                                                         // 蔬菜推車（11-28 往內挪）
   kit(FT('cart'),CX,CZ,{w:.85,rot:.5});                                       // 蔬菜推車：堆滿一車（家長 20:12）
-  { const cr=Math.cos(.5), sr=Math.sin(.5); [[-.2,-.1,'Pumpkin',.2],[0,-.1,'Lettuce_Whole',.2],[.2,-.1,'Pumpkin',.2],[-.2,.1,'Lettuce_Whole',.2],[0,.1,'Tomato',.15],[.2,.1,'Lettuce_Whole',.2],
-      [-.1,0,'Carrot',.2,.1],[.1,0,'Tomato',.15,.1],[0,.02,'Eggplant',.17,.18]].forEach(([dx,dz,n,w,dy=0])=>kit(FOOD(n),CX+dx*.8*cr+dz*.8*sr,CZ-dx*.8*sr+dz*.8*cr,{w:w*.8,y0:.3+dy*.7,rot:dx*7})); }   // 一之一：菜放低、貼在推車板子上
+  const cr=Math.cos(.5),sr=Math.sin(.5)
+  ;[['Pumpkin','Lettuce_Whole','Pumpkin'],['Carrot','Tomato','Eggplant']].forEach((row,j)=>row.forEach((n,i)=>{
+    const dx=(i-1)*.16,dz=(j-.5)*.142,x=CX+dx*cr+dz*sr,z=CZ-dx*sr+dz*cr
+    if(n==='Tomato'||n==='Pumpkin')cartCrop(ROOT,n,x,z,.3)
+    else vegetable(n,x,z,.3,.5)
+  }))
   const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
   cyl(.12,.1,.22,bucket,2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');
@@ -111,7 +145,7 @@ export function garden(lv){
   if(lv<2){ T(-2.35,2.1,.55,'#6fc463');   // 家長 20:12：前面的木柵欄不要（11-28 改成整圈矮木柵＋大入口）
     T(2.35,2.0,.55); bush(-1.4,1.7,.55,'#ff8fa3'); bush(1.4,1.6,.55,'#c99be8'); }
   if(lv>=2){
-    bed(.75,1.2,2.6,['Pumpkin','Eggplant']); bed(-.95,1.2,.9,['Pepper_Green']);
+    rbox(2.6,.16,.5,GARDEN.soil,.75,0,1.2,.06); eggplants(); bed(-.95,1.2,.9,['Pepper_Green']);
     wheatFields();   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
     kit(FARMB('TowerWindmill'),2.45,-.35,{h:3.4,rot:-.5,spin:'Blades',rotors});      // 荷蘭風車：把小麥磨成麵粉
     T(-2.7,-.35,.65,'#6fc463'); bush(-2.2,.2,.55,'#ff8fa3');                // 家長 18:56：不要藤架，改種樹和花

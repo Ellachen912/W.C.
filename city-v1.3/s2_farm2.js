@@ -1,3 +1,4 @@
+import {teaField} from './tea_hedge.js?v=farm1230'
 /* Winston City 第二階段：果園、茶園（農業區，整格，各 2 級；家長 2026-11-18 14:19 定 2 級、16:03「繼續做」）
    果園 Lv1 小果園：三排橘子樹（樹上掛橘子）、木頭水果攤（一箱箱橘子＝Food Pack Orange）、靠在樹上的木梯、竹籃、小工具棚
    果園 Lv2 觀光果園：加一排蘋果樹、一排香蕉樹（香蕉串＝Food Pack Banana）、採果小路、木頭拱門招牌「木星果園」、果汁攤（遮陽傘）、
@@ -67,29 +68,6 @@ function orchard(lv){ hexPad(SOIL,.42,.09,0);
    Lv2 觀光茶園：梯田擴大（7 排）＋前面一塊圓弧形茶區；平台上加烘焙茶的機器（滾筒烘茶機、煙囪）、揉茶機、第二個茶架；不加涼亭、不要池塘、不要小茶棚
    入口不做門框招牌，改成一塊刻字的石碑「木星茶園」。 */
 const TEA_SOIL='#b58e67', TEA_SOIL2='#c5a581', TEA_A='#487d43', TEA_B='#6c9d50', TEA_C='#386440', STONEP='#cfc8b8', PLAT='#e2d3b2';
-const TEA_GEO=new THREE.IcosahedronGeometry(1,0);
-function teaHedge(pts,parent,plantScale=1){
-  const cols=[TEA_A,TEA_B,TEA_C,'#91b863'];
-  const sets=cols.map(c=>new THREE.InstancedMesh(TEA_GEO,mat(c,{flatShading:true}),pts.length*3));
-  const counts=[0,0,0,0], leaf=new THREE.Object3D();
-  const foliage=[[-.031,.085,-.012,.105,.098,.115,2],[.055,.109,.021,.092,.085,.109,0],
-    [-.035,.141,.041,.087,.071,.087,0],[.019,.177,-.031,.077,.058,.086,1],
-    [.045,.209,-.026,.055,.028,.022,3],[-.026,.184,.069,.045,.027,.022,1]];
-  for(const [i,[x,y,z]] of pts.entries()){
-    const size=plantScale*(.88+(i*7%5)*.053), direction=i%2?-1:1;
-    for(const [fx,fy,fz,w,h,d,k] of foliage){
-      leaf.position.set(x+fx*size*direction,y+fy*size,z+fz*size);
-      leaf.scale.set(w*size,h*size,d*size);
-      leaf.rotation.set(i*.31,i*.76,direction*.30);
-      leaf.updateMatrix();
-      sets[k].setMatrixAt(counts[k]++,leaf.matrix);
-    }
-  }
-  for(const [i,set] of sets.entries()){
-    set.count=counts[i]; set.castShadow=true; set.receiveShadow=true;
-    (parent||ROOT).add(set);
-  }
-}
 function teaRing(g,x,y,z,r,thick,color,vertical=false){
   const ring=add(new THREE.Mesh(new THREE.TorusGeometry(r,thick,6,18),mat(color)),g);
   ring.position.set(x,y,z);
@@ -207,16 +185,21 @@ function tea(lv){ hexPad(TEA_SOIL2,.42,.09,0); const Y=.1;
   ext(PP.map(([x,z])=>[x+(x>1.9?-.06:.06),z+(z<-1?.06:-.06)]),.02,Y+.27,'#d2c19c',0);
   // 左邊：梯田茶區（斜斜的一排排），越後面越高
   const rows=lv>=2?7:4, TG=grp(lv>=2?-1.45:-1.4,Y,lv>=2?-.35:-.75,.5);   // 家長 18:13：茶區往左移
+  const teaPts=[];
   for(let i=0;i<rows;i++){ const z=-1.45+i*.55*(lv>=2?1:1.05), h=(rows-i)*.1, len=lv>=2?3.05-Math.abs(i-3)*.18:2.7;   /* 12-06：茶樹排短一點，不要伸到人行道 */
     rbox(len,h,.538,i%2?TEA_SOIL:'#c09a70',0,0,z,.02,TG); rbox(len,.02,.18,'#c7a77e',0,h,z+.2,.005,TG);
-    const pts=[]; for(let k=0;k<Math.floor(len/.2);k++) pts.push([-len/2+.12+k*.2+(i%2?.06:0),h,z-.06]); teaHedge(pts,TG); }
+    const pts=[]; for(let k=0;k<Math.floor(len/.2);k++) pts.push([-len/2+.12+k*.2+(i%2?.06:0),h,z-.06]); pts.forEach((p,k)=>teaPts.push([...p,k,1])); }
   if(lv<2) for(let i=0;i<3;i++){
     const z=.85+i*.5;
     rbox(2.6,.044,.32,'#b9926b',0,0,z,.01,TG);
-    teaHedge(Array.from({length:11},(_,k)=>[-1.15+k*.21,.044,z]),TG,.49);
+    for(let k=0;k<11;k++)teaPts.push([-1.15+k*.21,.044,z,k,.49]);
   }   // Lv1：前面三排剛種下的小茶苗（Lv2 會長成茶樹）
   if(lv>=2){ // 前面一塊圓弧形的低矮茶區
-    const pts=[]; for(let r=0;r<3;r++){ const rr=.45+r*.3; for(let a=.35;a<Math.PI-.05;a+=.2/rr) pts.push([-1.45+Math.cos(a)*rr*1.3,Y,1.9-Math.sin(a)*rr*.6]); } teaHedge(pts); }
+    const pts=[]; for(let r=0;r<3;r++){ const rr=.45+r*.3; for(let a=.35;a<Math.PI-.05;a+=.2/rr) pts.push([-1.45+Math.cos(a)*rr*1.3,Y,1.9-Math.sin(a)*rr*.6]); } TG.updateMatrix()
+    const inv=TG.matrix.clone().invert()
+    pts.forEach((p,k)=>teaPts.push([...new THREE.Vector3(...p).applyMatrix4(inv).toArray(),k,1]))
+  }
+  teaField(teaPts,TG)
   // 石板步道：左前方入口 → 平台的石階
   flagPath([[-.9,2.95],[-.45,2.7],[-.05,2.35],[.2,1.9],[.25,1.35],[.22,.75]],Y); for(let i=0;i<3;i++) stair(.58,Y,.45,i);   // 步道接到石階、石階接上平台西邊
   // 平台上：茶架、茶席、竹簍
