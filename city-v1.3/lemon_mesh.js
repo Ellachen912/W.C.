@@ -24,6 +24,14 @@ export function growLemons(add,x,z,s,lift){
  row.position.set(x,lift,z)
  row.scale.setScalar(.06*s)
 }
+/* 12-30 搖樹（vip_lemon.js）：同一棵樹、同樣的七顆，只是把 LOOSE 三顆分開做，才能一顆一顆掉下來。at 是樹冠群組裡的位置 */
+export const oneLemon=()=>batch('one',[[0,0,0]],low)
+const LOOSE=[1,2,6]
+export function growLooseLemons(crown,s,y0){
+ const row=batch('four',fruitSites.filter((_,i)=>!LOOSE.includes(i)),low)
+ row.position.y=y0;row.scale.setScalar(.06*s);row.castShadow=row.receiveShadow=true;crown.add(row)
+ return LOOSE.map(i=>{const o=oneLemon();o.position.set(...fruitSites[i]).multiplyScalar(s);o.position.y+=y0;o.scale.setScalar(.06*s);o.castShadow=o.receiveShadow=true;crown.add(o);return o})
+}
 export function growYardLemons(tree){
  const sites=[]
  for(let i=0;i<6;i++){

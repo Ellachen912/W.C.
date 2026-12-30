@@ -1,4 +1,4 @@
-import {growLemons, growYardLemons} from '../lemon_mesh.js?v=yard1230'
+import {growLemons, growLooseLemons, growYardLemons} from '../lemon_mesh.js?v=lemon1230'
 import {makeYardDog} from '../yard_dog.js?v=m1224x';
 import {DOG_BOWL, yardDogObstacles} from '../dog-yield.js?v=dogWalk1220c';
 import { scopeStep } from '../vip_scope.js?v=fd5';
@@ -918,6 +918,14 @@ function potLemon(x,z,s=1){
   const c=add(new THREE.Mesh(new THREE.IcosahedronGeometry(.17*s,1),mat(LEAF,{flatShading:true,roughness:.9}))); c.position.set(x,.38*s,z);
   for(const [dx,dy,dz] of [[.1,.4,.08],[-.09,.33,.1],[.02,.5,-.05]]) sphere(.035*s,LEMON,x+dx*s,dy*s,z+dz*s);
 }
+/* 12-30 家長同意：左邊這棵要能搖（vip_lemon.js）。樣子、大小、果子位置和 lemonTree 一樣，只是樹冠分成一組、三顆檸檬分開，不和房子合併 */
+function shakeTree(x,z,s){
+  const lift=Math.max(0,.66-.43*s), T=new THREE.Group(), crown=new THREE.Group(), P=.5*s+lift-.06; T.position.set(x,0,z); T.name='搖搖檸檬樹'; T.userData.moving=true; ROOT.add(T); crown.position.y=P; T.add(crown);
+  cyl(.06*s,.09*s,.5*s+lift,'#a8744f',0,0,0,10,T);
+  const leaf=(r,c,px,py,pz)=>{ const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r*s,1),mat(c,{flatShading:true,roughness:.9})),crown); f.position.set(px*s,py*s+lift-P,pz*s); };
+  leaf(.45,LEAF,0,.88,0); leaf(.3,'#6fbd5a',.12,1.2,.05);
+  return {tree:T,crown,loose:growLooseLemons(crown,s,lift-P),size:.06*s,r0:.09*s,r1:.06*s,h:.5*s+lift};
+}
 function lemonTree(x,z,s=1){
   const lift=Math.max(0,.66-.43*s)
   cyl(.06*s,.09*s,.5*s+lift,'#a8744f',x,0,z,10);
@@ -1063,7 +1071,7 @@ function villa(lv){
    const __t1=ROOT.children.length, dz=(map&&lv>=3)?HOUSE_BACK:0; if(dz) ROOT.children.slice(__n0).forEach((o,i)=>{ const k=__n0+i; if(k>=__t0&&k<__t1) return; if(!(porchWater||[]).includes(o)) o.position.z+=dz; });}
   if(lv>=5){palm(-1.98,-2.35,.7);palm(2.81,-1.06,.78)}
   if(lv>=4&&!map)lemonTree(3.04,-.28,.79)
-  if(lv>=2)lemonTree(-2.83,.56,.74)
+  if(lv>=2){ if(map&&yard) yard.lemon=shakeTree(-2.83,.56,.74); else lemonTree(-2.83,.56,.74); }
   backHedge(3.62);
   if(lv>=3&&window.__wcMayorDog) walkDog(lv,W,front);   /* 12-10 家長：Lv3 起、小朋友「養小狗」之後才有小狗 */   /* 12-10 家長：像市政廳一樣用樹籬隔開空間，只做六角形後面三面（前面不做，院子比較寬）；離房子、側翼、塔樓都留空隙 */
   if(mayorChristmasActive()) addMayorChristmas(lv);   /* 12-09 聖誕跨年：積雪、雪橇、燈串（festival_mayor_xmas.js） */
@@ -1764,6 +1772,7 @@ if(map&&yard){   // 12-17：平常版和新春版（春節、元宵）都接
   scope:(w,dt)=>scopeModel?scopeStep(w,dt,{scene,lot:w.vis.g,model:scopeModel,roofSpot,scopeSpot}):'end',
  };
  yard.advance=(t,dt)=>{
+  if(yard.lemon&&!yard.lemon.crown.children[0].castShadow) yard.lemon.tree.traverse(o=>{ if(o.isMesh) o.castShadow=true; });   // 這棵平常不動，影子照舊（bakeLot 會把會動的影子關掉）
    /* 12-19 23:37 家長：鞦韆要等兩個人都坐好了才開始盪；要下來之前先慢慢停住，兩人才下來（visit.js 的 swingStop）。有人要來坐、正在爬上去或下來時，鞦韆不動 */
    const riders=(globalThis.__life?.()?.walkers||[]).filter(({vis})=>vis&&vis.g===root.parent&&vis.G.gardenAction==='swing'&&vis.phase!=='out');
    const seated=riders.length>0&&riders.every(w=>w.vis.phase==='stay'&&!w.vis.standing&&!w.vis.swingStop&&w.vis.swingLocal);   // swingLocal：人已經黏在鞦韆上（visit.js）
