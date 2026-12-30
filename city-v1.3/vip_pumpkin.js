@@ -19,8 +19,8 @@ export function cam(H,k,at,w,h,el){ const c=globalThis.__actClose??={k:0,at:V()}
 export const camOff=()=>{ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } };
 
 const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={}, twist={};
-  for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r1=RUN[k]+secs([START[k],AT[k]],IN_SPD), at=()=>gourd(HH().t), camP=()=>HH().front(k,0,.70,1.5);
-    move[k]=[[...START[k],PI/2],{t0:RUN[k],t1:r1,curve:[START[k],AT[k]],yaw:PI/2,steady:true},[r1-.05,r1+1.25,...AT[k],-o*.10],[YES+.35,YES+1.0,...DUO[k],-o*.64,1],
+  for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r1=ARR, at=()=>gourd(HH().t), camP=()=>HH().front(k,0,.70,1.5);
+    move[k]=[[...AT[k],PI/2],[r1,r1+1.25,...AT[k],-o*.10],[YES+.35,YES+1.0,...DUO[k],-o*.64,1],
       [POP+.85,POP+1.65,...UP[k],-o*1.10],[CAM-.3,CAM+.6,...UP[k],-o*.76]];
     look[k]=[[0,null],[r1-.1,at],[TURN-.3,'mate'],[SQA-.1,at],...(m?[[ASK-.2,'mate'],[YES+.8,at]]:[[ASK-.15,'mate'],[YES+.9,at]]),[READY-.2,'mate'],[P1-.25,at],[POP+.75,'mate'],[CAM,camP],[HOPE-1.2,'mate']];
     nod[k]=[...(m?[[YES,YES+.25,YES+.3,YES+.6,.13],[YES+.6,YES+.8,YES+.82,YES+1.05,.08]]:[]),[READY+.2,READY+.45,READY+.5,READY+.8,.12],[HOPE-.75,HOPE-.55,HOPE-.5,HOPE-.25,.10]];
@@ -36,8 +36,8 @@ const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={
     if(!m){ const io=0; H[1].splice(1,0,[ASK-.1,ASK+.5,()=>HH().front('a',-.07,.36,.17)],[YES+.7,YES+1.3,t=>grip(k,1,t)]); }
     if(!m) for(const i of [0]) H[i].unshift(...[]);
     hands[k]=H; }
-  return { jupKeep:true, cam:1.3, mateCam:1.2, camF:1.7, leanMax:.50, elbowPole:(k,t,i)=>t>YES&&(k==='m')===(i===1)?V((i?-1:1)*.9,-.8,.35):null, seconds:SEC, hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, twist,
-    gaze:(k,t)=>.7*IN(SQA,SQA+.4,POP,POP+.4,t), run:(k,t)=>t<RUN[k]+secs([START[k],AT[k]],IN_SPD)?E(RUN[k]+.05,RUN[k]+.4,t):0,
+  return { jupKeep:true, cam:1.3, mateCam:1.2, camF:1.7, leanMax:.50, elbowPole:(k,t,i)=>t>YES&&(k==='m')===(i===1)?V((i?-1:1)*.9,-.8,.35):null, t0:ARR, seconds:SEC, hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, twist,
+    gaze:(k,t)=>.7*IN(SQA,SQA+.4,POP,POP+.4,t),
     elbowPole:(k,t,i)=>t>SQA?V((i?-1:1)*1,-.55,-.4):null,
     build(S,H,K){ const G=H.lot?.getObjectByName('拔南瓜'), P={G,pick:G?.userData.pick,vine:G?.userData.vine,at:V(0,.18,.253),dirt:[]}; if(G){ clearInterval(G.userData.back); P.pick.visible=true; P.pick.scale.setScalar(1); P.pick.position.set(0,0,0); G.updateWorldMatrix(true,true); P.at=S.worldToLocal(G.localToWorld(V(...G.userData.at))); }
       const m=new THREE.MeshStandardMaterial({color:'#7a5439',roughness:1}); for(let i=0;i<9;i++){ const o=new THREE.Mesh(new THREE.IcosahedronGeometry(.0085+.004*(i%3),0),m); o.visible=false; S.add(o); P.dirt.push(o); } return P; },

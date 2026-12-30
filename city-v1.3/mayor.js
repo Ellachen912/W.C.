@@ -1,4 +1,4 @@
-import {growLemons} from './lemon_mesh.js?v=harvest1254'
+import {growLemons} from './lemon_mesh.js?v=harvest1256'
 /* Winston City 市長的家 M1–M5：西西里島海岸別墅（配色 B：粉橘牆、赤陶瓦，門窗和屋頂同色系）。
    拱形門窗、鑄鐵陽台、黃色彩磚、九重葛、檸檬樹；門口有一層的噴水池，越升越華麗。座標：大門朝 +z。 */
 import * as THREE from 'three';

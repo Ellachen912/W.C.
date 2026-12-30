@@ -4,8 +4,8 @@
    舞台原點＝茶樹後面的小路，+z 朝茶樹和鏡頭。服裝在 vip_tea_outfit.js，站位在 visits/tea.js。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { teaOutfit, teaLeaf } from './vip_tea_outfit.js?v=harvest1254';
-import { cam, camOff } from './vip_pumpkin.js?v=harvest1254';
+import { teaOutfit, teaLeaf } from './vip_tea_outfit.js?v=harvest1256';
+import { cam, camOff } from './vip_pumpkin.js?v=harvest1256';
 const {E,IN,secs,IN_SPD,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1}, SC={m:.56,a:.448};
 const START={m:[-.93,.0],a:[-.60,.0]}, AT={m:[-.225,.0],a:[.225,.025]}, RUN={m:.45,a:.12};
 const ARR=RUN.m+secs([START.m,AT.m],IN_SPD), HOPA=ARR+.75, DRESS=HOPA+.62, SEE=HOPA+1.55, DEMO=SEE+1.9, PLUCK=DEMO+.75, HIGH=PLUCK+.75, DOWN=HIGH+.75, PUT=DOWN+.75, GO=PUT+.75;
@@ -19,8 +19,8 @@ const bask=(k,t)=>{ const O=PP()[k]?.teaOutfit; const h=O?.home||(k==='m'?V(0,.2
 const rim=(k,t,x,y=0)=>{ const b=bask(k,t); return [b.x+x,b.y+.088+y,b.z+.004]; };
 
 const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={}, tilt={}, twist={};
-  for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r1=RUN[k]+secs([START[k],AT[k]],IN_SPD), cp=()=>HH().front(k,0,.70,1.5), plants=()=>V(AT[k][0],.17,.2), high=()=>HH().front('m',.05,.56,.60), Y=AT[k];
-    move[k]=[[...START[k],PI/2],{t0:RUN[k],t1:r1,curve:[START[k],Y],yaw:PI/2,steady:true},[r1-.05,r1+1.35,...Y,-o*.25],[SEE-.5,SEE+.3,...Y,-o*.75],
+  for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r1=ARR, cp=()=>HH().front(k,0,.70,1.5), plants=()=>V(AT[k][0],.17,.2), high=()=>HH().front('m',.05,.56,.60), Y=AT[k];
+    move[k]=[[...Y,PI/2],[r1,r1+1.35,...Y,-o*.25],[SEE-.5,SEE+.3,...Y,-o*.75],
       [DEMO-.5,DEMO+.1,...Y,m?.10:-.55],...(m?[]:[[PUT-.1,PUT+.6,...Y,-.06]]),[DONE-.2,DONE+.4,...Y,0],[WAKE+.1,WAKE+.8,...Y,-o*.55],[SHOW-.55,SHOW+.15,...Y,-o*.05],[HOPE-1.1,HOPE-.35,...Y,-o*.55]];
     look[k]=[[0,null],[r1-.2,plants],[HOPA+.2,'mate'],...(m?[[DEMO-.2,plants],[PLUCK+.25,high],[HIGH+.15,'mate'],[DOWN+.05,()=>HH().front('m',0,.30,.22)],[PUT+.2,plants]]:[[DEMO-.1,()=>plantAt('m',0,0)],[PLUCK+.25,high],[DOWN+.1,'mate'],[PUT+.2,plants]]),
       [GO+PER*3.2,'mate'],[GO+PER*4.5,plants],[DONE+.1,()=>HH().front(k,0,.30,.25)],[SCOOP+.25,()=>HH().front(k,0,.50,.45)],[BACK+.1,()=>HH().front(k,0,.32,.30)],[RET+.1,()=>HH().front(k,0,1.7,1.1)],[WAKE-.1,'mate'],[SHOW-.4,cp],[HOPE-1.2,'mate']];
@@ -36,8 +36,8 @@ const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={
     for(const i of [0,1]){ const g=i?-1:1; H[i].push([DONE,SCOOP-.05,rim(k,0,g*.030,.004)],[SCOOP+.1,NOSE,[g*.052,.555,.205]],[BACK,RET-.1,rim(k,0,g*.030,.010)],[RET+.05,OPEN,[g*.285,.375,-.035]],
         [WAKE+.05,WAKE+.65,t=>{ const b=bask(k,t); return PP()[k].body.localToWorld(V(b.x+g*(m?.090:.084),b.y+.050,b.z-.018)).applyMatrix4(HH().S.matrixWorld.clone().invert()); }],[HOPE+.35,HOPE+.8,null]); }
     hands[k]=H; }
-  return { jupKeep:true, cam:1.3, mateCam:1.2, camF:1.6, leanMax:.46, seconds:SEC, hops:[HOPA], hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, tilt, twist,
-    gaze:(k,t)=>.5*IN(DEMO,DEMO+.4,RET-.4,RET,t), run:(k,t)=>t<RUN[k]+secs([START[k],AT[k]],IN_SPD)?E(RUN[k]+.05,RUN[k]+.4,t):0,
+  return { jupKeep:true, cam:1.3, mateCam:1.2, camF:1.6, leanMax:.46, t0:ARR, seconds:SEC, hops:[HOPA], hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, tilt, twist,
+    gaze:(k,t)=>.5*IN(DEMO,DEMO+.4,RET-.4,RET,t),
     elbowPole:(k,t,i)=>t>RET&&t<WAKE+.3?V((i?-1:1)*.6,-.6,-.6):null,
     build(S,H){ const P={sprig:{},bunch:{},hop:[]}, leaf=(g,x,y,z,ry,rz,s)=>{ const o=new THREE.Mesh(new THREE.SphereGeometry(1,7,5),teaLeaf); o.position.set(x,y,z); o.rotation.set(.25,ry,rz); o.scale.set(.0058*s,.023*s,.0032*s); o.castShadow=true; g.add(o); };
       for(const k of ['m','a']){ P.sprig[k]=[0,1].map(()=>{ const g=new THREE.Group(); leaf(g,0,.020,0,0,0,1); leaf(g,.012,.012,0,.4,-.75,1); leaf(g,-.012,.012,0,-.4,.75,1); g.visible=false; S.add(g); return g; });

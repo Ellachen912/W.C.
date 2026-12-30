@@ -4,14 +4,14 @@
    引擎 vip_xmas_acts.js。舞台原點＝樹幹底，+z 朝鏡頭；市長在左（-x）、Avery 在右。樹是庭院原本那棵（spring/mayor.js 的 yard.lemon）。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { oneLemon } from './lemon_mesh.js?v=harvest1254';
+import { oneLemon } from './lemon_mesh.js?v=harvest1256';
 const {E,IN,secs,dir,IN_SPD,closeCam,aside,PP,HH}=SHOPKIT, {sin,cos,PI,hypot,min,max}=Math;
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1}, WALK=.20, L=.0444, R=.031;   // L、R：檸檬半長、半高
 /* 站的位置 */
 const START={m:[.16,.95],a:[.50,.90]}, FRONT={m:[-.20,.36],a:[.20,.36]}, TRUNK={m:[-.18,.03],a:[.165,.03]}, PICK={m:[-.195,.435],a:[.195,.428]};
 const LAND=[[-.185,.525],[.112,.500],[.228,.500]], BASKET=[.025,.408];   // 三顆落點：市長的、最後一顆、Avery 的
 /* 時間 */
-const RUN={m:.15,a:.32}, HOPA=2.95, UPA=4.55, GO1=5.7, T1=GO1+2.1, HOLD=T1+.15, SOFT=HOLD+1.4, LOOK=SOFT+1.6, HARD=LOOK+1.5, END=HARD+3.0, PER=.75;
+const ARR=2.05, HOPA=2.95, UPA=4.55, GO1=5.7, T1=GO1+2.1, HOLD=T1+.15, SOFT=HOLD+1.4, LOOK=SOFT+1.6, HARD=LOOK+1.5, END=HARD+3.0, PER=.75;
 const DROP=[END-1.05,END-.70,END-.35], FALL=.62, BOO=DROP[0]+FALL-.02, LAUGH=END+1.2, GO2=LAUGH+2.0, T2=GO2+secs([TRUNK.m,PICK.m],WALK);
 const SQ=T2+.05, GRAB=SQ+1.25, LIFT=GRAB+.45, REACH=LIFT+1.0, GIVE=REACH+1.0, TAKE=GIVE+1.1, DUNK=TAKE+1.15, DROPIN=DUNK+.15, STAND=DROPIN+.75, SHOW=STAND+1.0, CAM=SHOW+1.6, STAR=CAM+.8, HOPE=STAR+4.4;
 export const LEMON_SEC=HOPE+1.6;
@@ -44,10 +44,9 @@ const bark=(k,i,t)=>{ const tr=HH().props.tr, h=tr?.h||.71, r0=tr?.r0||.067, r1=
 
 const def=()=>{
   const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={}, twist={};
-  for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r0=RUN[k], r1=r0+secs([START[k],FRONT[k]],IN_SPD), io=m?1:0, ii=1-io, py=o*-.12;
-    move[k]=[[...START[k],dir(START[k],FRONT[k])],
-      {t0:r0,t1:r1,curve:[START[k],FRONT[k]],yaw:dir(START[k],FRONT[k]),steady:true},
-      [r1-.05,r1+1.2,...FRONT[k],-o*1.85],
+  for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r1=ARR, io=m?1:0, ii=1-io, py=o*-.12;
+    move[k]=[[...FRONT[k],dir(START[k],FRONT[k])],
+      [r1,r1+1.2,...FRONT[k],-o*1.85],
       [GO1,T1,...TRUNK[k],-o*PI/2,1],   // 側步走到樹幹旁邊，眼睛一直看著樹，不用轉一大圈
       [LAUGH-.9,LAUGH-.1,...TRUNK[k],-o*1.0],
       [GO2-.75,GO2-.02,...TRUNK[k],-o*.10],
@@ -78,9 +77,9 @@ const def=()=>{
     else { const third=t=>{ const q=t<TAKE?lemonAt(1,t):HH().props.lem[1].o.position.clone(); return q.add(V(.046,.008,.006)); };
       H[ii].push([REACH-.05,REACH+.65,t=>HH().front('a',-.13,.20,.20,t)],[GIVE+.45,TAKE-.05,third],[TAKE+.10,DUNK,()=>V(BASKET[0]+.052,.125,BASKET[1]+.022)],[DROPIN+.15,DROPIN+.7,t=>HH().front('a',-.06,.27,.17,t)],[SHOW-.65,SHOW+.05,up2(ii)]); }
     H[0].push([HOPE+.35,HOPE+.8,null]); H[1].push([HOPE+.35,HOPE+.8,null]); hands[k]=H; }
-  return { jupKeep:true, cam:1.3, mateCam:1.25, camF:1.7, leanMax:.52, seconds:LEMON_SEC, hops:[HOPA], hopEnd:HOPE, squatStyle:'B', move, look, face, fx, hands, nod, lean, squat, twist,
+  return { jupKeep:true, cam:1.3, mateCam:1.25, camF:1.7, leanMax:.52, t0:ARR, seconds:LEMON_SEC, hops:[HOPA], hopEnd:HOPE, squatStyle:'B', move, look, face, fx, hands, nod, lean, squat, twist,
     gaze:(k,t)=>.8*IN(GO2,GO2+.4,LIFT-.2,LIFT+.4,t)+.7*IN(REACH-.1,REACH+.3,DROPIN,DROPIN+.4,t),
-    run:(k,t)=>t<RUN[k]+secs([START[k],FRONT[k]],IN_SPD)?E(RUN[k]+.05,RUN[k]+.4,t):0,
+    
     elbowPole:(k,t,i)=>t>SQ&&t<SHOW?V((i?-1:1)*1,-.2,-.5):null,
     build, end(H){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } const tr=H.props?.tr; if(!tr) return; tr.tree.rotation.z=tr.crown.rotation.z=0;
       /* 掉下來的三顆慢慢長回去 */ let n=0; clearInterval(tr.back); tr.loose.forEach(o=>{ if(!o.visible){ o.visible=true; o.scale.setScalar(1e-4); o.userData.grow=1; } }); tr.back=setInterval(()=>{ n+=1/30; tr.loose.forEach(o=>{ if(o.userData.grow) o.scale.setScalar(max(1e-4,tr.size*E(.6,2.2,n))); }); if(n>2.3){ clearInterval(tr.back); tr.loose.forEach(o=>{ o.userData.grow=0; o.scale.setScalar(tr.size); }); } },33); },

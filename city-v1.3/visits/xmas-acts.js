@@ -3,5 +3,5 @@
 import { XDEF, playSec } from '../vip_xmas_acts.js?v=fd5';
 export function xmasAct(act,stage,{door,go=[],info,extra={}}){
   const d=typeof XDEF[act]==='function'?XDEF[act](info):XDEF[act], [sx,sz,r=0]=stage, c=Math.cos(r), s=Math.sin(r);
-  const stay=['m','a'].map(k=>{ const [x,z,yaw]=d.move[k][0], X=sx+x*c+z*s, Z=sz-x*s+z*c; return {at:[X,Z],act,face:[X+Math.sin(yaw+r),Z+Math.cos(yaw+r)],go:go.map(([a,b])=>[a+(k==='m'?-.13:.13),b])}; });
+  const stay=['m','a'].map(k=>{ const [x,z,yaw]=d.move[k][0], X=sx+x*c+z*s, Z=sz-x*s+z*c; return {at:[X,Z],act,face:[X+Math.sin(yaw+r),Z+Math.cos(yaw+r)],go:go.map(([a,b,same])=>[a+(same?0:k==='m'?-.13:.13),b])   /* 第三個寫 1＝兩個人都走這一點（窄路，一前一後） */}; });
   return {pool:'festival',who:['市長','Avery'],max:2,door,in:[],out:[],fixed:true,sync:true,byRole:true,sec:[playSec(d),playSec(d)],stage,stageInfo:info,stay,...extra}; }
