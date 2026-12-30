@@ -4,12 +4,12 @@
    引擎 vip_xmas_acts.js。舞台原點＝樹幹底，+z 朝鏡頭；市長在左（-x）、Avery 在右。樹是庭院原本那棵（spring/mayor.js 的 yard.lemon）。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { oneLemon } from './lemon_mesh.js?v=harvest1246';
+import { oneLemon } from './lemon_mesh.js?v=harvest1254';
 const {E,IN,secs,dir,IN_SPD,closeCam,aside,PP,HH}=SHOPKIT, {sin,cos,PI,hypot,min,max}=Math;
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1}, WALK=.20, L=.0444, R=.031;   // L、R：檸檬半長、半高
 /* 站的位置 */
-const START={m:[.16,.95],a:[.50,.90]}, FRONT={m:[-.20,.36],a:[.20,.36]}, TRUNK={m:[-.18,.03],a:[.165,.03]}, PICK={m:[-.20,.40],a:[.20,.40]};
-const LAND=[[-.185,.525],[.112,.500],[.228,.500]], BASKET=[.03,.375];   // 三顆落點：市長的、最後一顆、Avery 的
+const START={m:[.16,.95],a:[.50,.90]}, FRONT={m:[-.20,.36],a:[.20,.36]}, TRUNK={m:[-.18,.03],a:[.165,.03]}, PICK={m:[-.195,.435],a:[.195,.428]};
+const LAND=[[-.185,.525],[.112,.500],[.228,.500]], BASKET=[.025,.408];   // 三顆落點：市長的、最後一顆、Avery 的
 /* 時間 */
 const RUN={m:.15,a:.32}, HOPA=2.95, UPA=4.55, GO1=5.7, T1=GO1+2.1, HOLD=T1+.15, SOFT=HOLD+1.4, LOOK=SOFT+1.6, HARD=LOOK+1.5, END=HARD+3.0, PER=.75;
 const DROP=[END-1.05,END-.70,END-.35], FALL=.62, BOO=DROP[0]+FALL-.02, LAUGH=END+1.2, GO2=LAUGH+2.0, T2=GO2+secs([TRUNK.m,PICK.m],WALK);
@@ -59,9 +59,10 @@ const def=()=>{
     nod[k]=[[T1+.45,T1+.7,T1+.75,T1+1.05,.12],[LOOK+1.15,LOOK+1.4,LOOK+1.42,LOOK+1.7,.11],...(m?[[GIVE+.30,GIVE+.55,GIVE+.6,GIVE+.9,.13]]:[[DROPIN+.55,DROPIN+.8,DROPIN+.82,DROPIN+1.1,.11]]),[HOPE-.75,HOPE-.55,HOPE-.5,HOPE-.25,.10]];
     /* 用力：兩人一推一拉輪流，身體前後晃 */
     lean[k]=[[HOLD-.4,HOLD+.1,END-.45,END,.03]]; const push=(t0,n,a)=>{ for(let q=0;q<n;q++) for(const h of [0,1]){ const b=t0+(q+h/2)*PER, g=(h?-1:1)*(m?1:-1)*a; lean[k].push([b,b+PER/4,b+PER/4,b+PER/2,g]); } }; push(SOFT,2,.045); push(HARD,Math.round((END-HARD)/PER)-1,.16);
-    lean[k].push([BOO,BOO+.18,BOO+.55,BOO+1.0,-.06],[SQ+.25,SQ+.95,LIFT-.05,LIFT+.6,.42],...(m?[[REACH,REACH+.5,GIVE+.1,GIVE+.6,.12]]:[[REACH,REACH+.5,GIVE-.05,GIVE+.35,.10],[TAKE-.75,TAKE-.1,TAKE+.05,TAKE+.6,.36],[DUNK-.5,DUNK,DROPIN+.05,DROPIN+.5,.10]]));
+    lean[k].push([BOO,BOO+.18,BOO+.55,BOO+1.0,-.06],[SQ+.45,SQ+1.05,GRAB+.10,LIFT+.30,.25],...(m?[[REACH,REACH+.5,GIVE+.1,GIVE+.6,.12]]:[[REACH,REACH+.5,GIVE-.05,GIVE+.35,.10],[TAKE-.65,TAKE-.1,TAKE+.05,TAKE+.5,.23],[DUNK-.5,DUNK,DROPIN+.05,DROPIN+.5,.10]]));
+    /* 12-31 家長：蹲法要用確認過的那一套（堆雪人、和小狗玩）：屁股坐低、背挺直、不扭腰；只有手碰到地上那一下才稍微往前 */
     squat[k]=[[HOLD-.2,HOLD+.2,SOFT+1.1,SOFT+1.6,.16],[HARD-.3,HARD+.2,BOO,BOO+.4,.36],[BOO+.02,BOO+.18,BOO+.4,BOO+.85,.14],[SQ,SQ+.75,STAND,STAND+.8,1]];
-    twist[k]=m?[[REACH-.1,REACH+.5,GIVE+.2,GIVE+.7,.32]]:[[REACH-.1,REACH+.5,DROPIN+.3,DROPIN+.8,-.42]];
+    twist[k]=m?[[REACH-.1,REACH+.5,GIVE+.2,GIVE+.7,.10]]:[[REACH-.1,REACH+.5,DROPIN+.3,DROPIN+.8,-.18]];
     face[k]=[[0,'smile'],[UPA,'normal'],[T1,'smile'],[SOFT,'focus'],[SOFT+1.3,'normal'],[LOOK+1.0,'smile'],[HARD,'focus'],[BOO,'normal'],[LAUGH-.35,'smile'],[LAUGH,'laugh'],[GO2-.1,'smile'],[STAR-.1,'laugh'],[HOPE-1.4,'smile']];
     fx[k]=[[BOO,'startle',[]],[LAUGH,'laugh'],[STAR,'star']];
     /* 手 */
@@ -77,7 +78,7 @@ const def=()=>{
     else { const third=t=>{ const q=t<TAKE?lemonAt(1,t):HH().props.lem[1].o.position.clone(); return q.add(V(.046,.008,.006)); };
       H[ii].push([REACH-.05,REACH+.65,t=>HH().front('a',-.13,.20,.20,t)],[GIVE+.45,TAKE-.05,third],[TAKE+.10,DUNK,()=>V(BASKET[0]+.052,.125,BASKET[1]+.022)],[DROPIN+.15,DROPIN+.7,t=>HH().front('a',-.06,.27,.17,t)],[SHOW-.65,SHOW+.05,up2(ii)]); }
     H[0].push([HOPE+.35,HOPE+.8,null]); H[1].push([HOPE+.35,HOPE+.8,null]); hands[k]=H; }
-  return { jupKeep:true, cam:1.3, mateCam:1.25, camF:1.7, leanMax:.52, seconds:LEMON_SEC, hops:[HOPA], hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, twist,
+  return { jupKeep:true, cam:1.3, mateCam:1.25, camF:1.7, leanMax:.52, seconds:LEMON_SEC, hops:[HOPA], hopEnd:HOPE, squatStyle:'B', move, look, face, fx, hands, nod, lean, squat, twist,
     gaze:(k,t)=>.8*IN(GO2,GO2+.4,LIFT-.2,LIFT+.4,t)+.7*IN(REACH-.1,REACH+.3,DROPIN,DROPIN+.4,t),
     run:(k,t)=>t<RUN[k]+secs([START[k],FRONT[k]],IN_SPD)?E(RUN[k]+.05,RUN[k]+.4,t):0,
     elbowPole:(k,t,i)=>t>SQ&&t<SHOW?V((i?-1:1)*1,-.2,-.5):null,

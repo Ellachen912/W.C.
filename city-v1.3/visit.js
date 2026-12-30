@@ -510,21 +510,29 @@ export function createVisits(o){
       approachVisitDoor(v.entry,o3.position);
       /* 排隊：同一棟、比我早出發、正在走的人就在我前面 0.35 以內，先等一下 */
       const yardMate=yardPair(w,v);
+      /* 12-31 家長：整格的大場景（菜園、茶園、市長家）走過去太久 → 一進大門兩個人就一起小跑步（進店同一套姿勢），Avery 在前面帶速度，市長跟在後面配合，差不多同時到，不會有人先到站著等 */
+      const duoJog=!!v.G.jogIn&&isVip(w)&&!v.hop&&v.i>=v.gate;
       /* 12-24 家長：市長、Avery 已經走進門了，另一個還在門外人行道 → 不用停下來等他（原本在門口白等 6～8 秒） */
       const outside=x=>isVip(w)&&isVip(x)&&x.vis.phase==='go'&&x.vis.i<=x.vis.bi+1;
-      const busy=v.i>v.bi&&active().some(x=>x!==w&&x!==yardMate&&!outside(x)&&!x.vis._letPass&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
+      const busy=!duoJog&&v.i>v.bi&&active().some(x=>x!==w&&x!==yardMate&&!outside(x)&&!x.vis._letPass&&x.vis.pid===v.pid&&(x.vis.phase==='go'||x.vis.phase==='out')&&x.vis.t>v.t&&x.P.obj.position.distanceTo(o3.position)<.35);
       /* 12-17：市長和 Avery 一起去，市長配合 Avery 的步速：Avery 落後超過 1 就先停下來等她 */
-      let lag=false; if(P.mayor&&v.pool){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.phase==='go'&&a.P.obj.position.distanceTo(o3.position)>1&&restLen(av,a.P.obj.position)>restLen(v,o3.position)+1) lag=true; }   // 兩人靠很近時不等（不然會和 Avery 的排隊互等卡住）
-      if(!yardMate)detourMate(w,v); v._gapWait=!yardMate&&!(isVip(w)&&roadPair())&&keepGap(w,v); 
+      let lag=false; if(P.mayor&&v.pool&&!duoJog){ const a=averyW(), av=a&&a.vis; if(av&&av.pid===v.pid&&av.phase==='go'&&a.P.obj.position.distanceTo(o3.position)>1&&restLen(av,a.P.obj.position)>restLen(v,o3.position)+1) lag=true; }   // 兩人靠很近時不等（不然會和 Avery 的排隊互等卡住）
+      if(!yardMate&&!duoJog)detourMate(w,v); v._gapWait=!duoJog&&!yardMate&&!(isVip(w)&&roadPair())&&keepGap(w,v); 
       /* 12-22 走到建築門口、放開手以後：讓靠裡面的 Avery 先轉進去，市長等她離開 .45 再跟上，兩人不會在轉角疊在一起 */
       v._letPass=false; if(P.mayor&&v.bi>0&&v.i===v.bi&&(v._passT||0)<4){ const a=averyW(), av=a&&a.vis; if(av&&av.phase==='go'&&av.pid===v.pid&&!(av.delay>0)&&av.i>=av.bi&&a.P.obj.visible&&a.P.obj.position.distanceTo(o3.position)<.45){ v._letPass=true; v._passT=(v._passT||0)+dt; } }
       v._held=busy||lag||v._gapWait||v._letPass||waitForDoor(w); const x0=o3.position.x, z0=o3.position.z, rp=isVip(w)?roadPair():null, lead=rp&&P.mayor?rp:null;
       let pace=1; if(lead){ const wp=lead.ahead?1:waitPace(lead.d,lead.swap); pace=turnPace(angle(lead.yaw-o3.rotation.y))*wp; v._handWait=wp<.2?(v._handWait||0)+dt:0; if(v._handWait>8) v._handSkip=true; }   // 等太久（8 秒）就不牽了，照平常走
-      const y0=o3.rotation.y; let moved=v._held?0:lead?leadOn(o3.position,v,lead.to,sp*dt*pace):moveYard(w,v,sp*dt*pace,dt,yardMate);
+      if(duoJog){ const rest=restLen(v,o3.position), goal=v._held||lead?0:Math.min(1,Math.max(0,(rest-.03)/.22)); v.jog=(v.jog||0)+Math.max(-dt/.3,Math.min(dt/.5,goal-(v.jog||0)));
+        const o2=P.mayor?averyW():mayorW(), ov=o2?.vis, diff=ov?.phase==='go'&&ov.pid===v.pid?(P.mayor?1:-1)*(rest-restLen(ov,o2.P.obj.position)):null;   // 市長還要走的路比 Avery 多多少
+        const f=diff==null?1:P.mayor?Math.min(1.1,Math.max(.4,1+(diff-.10-.24*Math.min(1,rest/1.2))*1.5)):Math.min(1,Math.max(.5,1.7-diff)); v.jogF=(v.jogF??1)+Math.max(-dt*1.2,Math.min(dt*1.2,f-(v.jogF??1))); }
+      const jog=v.jog>.01?v.jog*v.jog*(3-2*v.jog):0, spd=jog?sp+(.34*(v.jogF??1)-sp)*jog:sp;
+      const y0=o3.rotation.y; let moved=v._held?0:lead?leadOn(o3.position,v,lead.to,sp*dt*pace):moveYard(w,v,spd*dt*pace,dt,duoJog?null:yardMate);
       if(lead){ o3.rotation.y=turnBy(y0,lead.yaw,dt); moved+=Math.abs(angle(o3.rotation.y-y0))*.08; w._handGo=moved>dt*.02; }
       else if(rp&&rp.d<.06) turnTo(o3,rp.m.P.obj.rotation.y,dt);
       else if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
+      if(jog){ const d=angle(o3.rotation.y-y0), mx=2.6*dt; if(Math.abs(d)>mx) o3.rotation.y=y0+Math.sign(d)*mx; }
       if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
+      if(jog&&moved>dt*.02){ const SL=P.avery?.52:.48, k=1/(25/w.scale)*(2*Math.PI/(SL*o3.scale.x)); anim(true,{jog,strideLength:SL},moved*(1+(k-1)*jog)); } else   // 步幅照實際前進的距離，腳不會打滑
       anim(moved>dt*.02,{},yardMate||rp?moved:null);
       if(v.i>=v.pts.length){ clearCrossing(w); if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); v.opacity=0; setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); if(v.G.split&&v.st?.sec) v.left=rnd(...v.st.sec); } }   /* 12-19 各自做事：各做各的長度（揮棒兩次 18.4 秒、餵鳥 12 秒、吹泡泡 14 秒） */
       return; }
@@ -967,7 +975,7 @@ export function createVisits(o){
   /* 驗收模式（review.js）：把正在做的動作停掉，馬上從頭再做 */
   const reviewStop=w=>{ if(w.vis){ clearCrossing(w); setFade(w.P,1); w.vis=null; } };
   const reviewSnap=w=>{ const v=w.vis; if(!v||v.phase!=='go'||v.i>=v.pts.length) return; v.delay=0; w.P.obj.position.copy(v.pts[v.pts.length-1]); v.i=v.pts.length; if(v.faceW) w.P.obj.rotation.y=Math.atan2(v.faceW.x-w.P.obj.position.x,v.faceW.z-w.P.obj.position.z); };   // 驗收：不用走，直接到定位
-  /* 12-31 家長：驗收要從大門口慢慢走到動作的點。市長站在大門，Avery 在後面一點 */
+  /* 12-31 家長：驗收要從大門口慢慢走到動作的點。Avery 在前面，市長在後面一點 */
   const reviewGate=(w,back=0)=>{ const v=w.vis; if(!v||v.phase!=='go'||v.i>v.gate) return false; const g=v.pts[v.gate], b=v.pts[v.gate-1]||g, n=v.pts[v.gate+1]||g; if(!g) return false; const p=g.clone(); if(back){ const d=b.clone().sub(g).setY(0); if(d.lengthSq()>1e-4) p.add(d.normalize().multiplyScalar(back)); } v.delay=0; w.P.obj.position.copy(p); v.i=back?v.gate:Math.min(v.gate+1,v.pts.length); w.P.obj.rotation.y=Math.atan2(n.x-p.x,n.z-p.z); return true; };
   const reviewLeft=w=>{ const v=w.vis; if(!v) return true; if(v.phase!=='out') return false; if(v.revLeft) return true; const d=toW(v.g,v.G.door[0],v.G.door[1]), p=w.P.obj.position; return v.revLeft=Math.hypot(d.x-p.x,d.z-p.z)<.25; };   // 走出大門了
   return { crowdClear, reviewStop, reviewSnap, reviewGate, reviewLeft, roadPair, startSolo, startPair, startHome, spots, findGroup, skipWalk, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };

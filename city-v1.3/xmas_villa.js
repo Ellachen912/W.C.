@@ -1,4 +1,4 @@
-import {growLemons, growYardLemons} from './lemon_mesh.js?v=harvest1246'
+import {growLemons, growYardLemons} from './lemon_mesh.js?v=harvest1254'
 import {makeYardDog} from './yard_dog.js?v=m1224x';
 import {DOG_BOWL, yardDogObstacles} from './dog-yield.js?v=dogWalk1220c';
 import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=fd5';

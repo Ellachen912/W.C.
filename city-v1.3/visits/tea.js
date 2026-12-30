@@ -1,4 +1,4 @@
-import { xmasAct } from './xmas-acts.js?v=harvest1246';
+import { xmasAct } from './xmas-acts.js?v=harvest1254';
 /* s2_farm2.js: the three stone treads lead to a terrace; the front
    cylindrical tea seat is .32 + .22 high. */
 const door=[-.94,3.36];
@@ -20,7 +20,7 @@ function tea(farm,hedge,platform){
    梯田群組：中心 TG、轉 .5；第 i 排在 z=-1.45+i*D，小路在 z+.2（一步最多爬 .3，太高的排走不上去）。actionOnly：排進行程以前只有 ?vipgo=vipTeaPick 會做 */
 const PICK_AT={1:{TG:[-1.4,-.75],D:.55*1.05,i:2,go:[[.27,.95],[.34,.10],[.30,-.70],[.10,-1.32]]},2:{TG:[-1.45,-.35],D:.55,i:5,go:[[.40,1.10],[.65,.80],[.65,.42]]}};
 const withPick=(lv,v)=>{ const {TG,D,i,go}=PICK_AT[lv], c=Math.cos(.5), s=Math.sin(.5), x=.2, z=-1.45+i*D+.2;
-  v.groups.vipTeaPick=xmasAct('xPickTea',[TG[0]+x*c+z*s,TG[1]-x*s+z*c,.5+Math.PI],{door,go:[...path.slice(0,-1),...go],extra:{pool:'special',actionOnly:true,stairs:true,leaveAt:true}}); return v; };
+  v.groups.vipTeaPick=xmasAct('xPickTea',[TG[0]+x*c+z*s,TG[1]-x*s+z*c,.5+Math.PI],{door,go:[...path.slice(0,-1),...go],extra:{pool:'special',actionOnly:true,stairs:true,leaveAt:true,jogIn:true}}); return v; };
 export default {t:'tea',lv:{
   1:withPick(1,tea(path.slice(0,-1),[-.07,1.30],[...path,...treads,[1.62,.70],[1.82,.70]])),
   2:withPick(2,tea([...path.slice(0,4),[.40,1.48]],[.38,1.27],

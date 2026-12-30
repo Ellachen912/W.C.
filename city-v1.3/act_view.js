@@ -17,7 +17,7 @@ export function createCine({maxDistance=14}={}){ let sv=null, g=0; const o0=new 
   post(cam,ctl,dt,ok,distanceLimit=maxDistance){ const c=globalThis.__actClose, on=!!(c&&c.cine&&c.k>.001); g=Math.max(0,Math.min(1,g+(ok&&on?dt*3:-dt*3))); if(!on||g<=0) return; const k=c.k*g, T=Math.tan(cam.fov*Math.PI/360), D=Math.max(c.w/(2*T*cam.aspect),c.h/(2*T));
     sv={p:cam.position.clone(),t:ctl.target.clone()}; o0.copy(cam.position).sub(ctl.target); const l0=o0.length(); if(l0>distanceLimit){ sv=null; return; } o1.set(Math.sin(c.yaw)*Math.cos(c.el),Math.sin(c.el),Math.cos(c.yaw)*Math.cos(c.el)); o0.divideScalar(l0).lerp(o1,k).normalize(); ctl.target.lerp(c.at,k); cam.position.copy(ctl.target).addScaledVector(o0,l0*Math.pow(D/l0,k)); cam.lookAt(ctl.target); } }; }
 export function createActView(){
-  let key=null, list=[], cur=0, n=0, bad=0, wait=0, yaw=0, el=EL[0]*D, vy=0, ve=0;
+  let key=null, list=[], cur=0, n=0, bad=0, wait=0, yaw=0, el=EL[0]*D, vy=0, ve=0, swing=0;
   const cand=[]; for(const e of EL) for(const y of YAW) cand.push({y:y*D,e:e*D,s:-1});
   /* 會擋住的東西：這棟建築（含院子）裡看得見、不透明的東西，不算兩個人自己和手上的道具 */
   function gather(groups,people){ list=[]; const own=new Set(people.map(p=>p.obj)); const walk=o=>{ if(!o.visible||own.has(o)||o.userData.actStage||o.isSprite) return; if(o.isMesh&&!o.isSkinnedMesh){ const m=Array.isArray(o.material)?o.material[0]:o.material; if(m&&m.visible!==false&&!(m.transparent&&m.opacity<.5)) list.push(o); } for(const c of o.children) walk(c); }; groups.forEach(walk);
@@ -33,7 +33,7 @@ export function createActView(){
     get yaw(){ return yaw; }, get el(){ return el; }, get see(){ return cand[cur].see; }, cand,
     reset(){ key=null; },
     /* groups 這棟建築和附近的建築、people [{obj,mayor}]、at 看的點、front 正前方角度、dist 距離；回傳要用的角度（世界座標的左右角、高度） */
-    tick(dt,{groups,people,at,front,dist,id}){
+    tick(dt,{groups,people,at,front,dist,id,from}){
       const fresh=key!==id; if(fresh){ key=id; gather(groups,people); cur=0; n=0; bad=0; wait=0; vy=ve=0; for(const k of cand) k.s=-1; }
       points(people);
       if(fresh){ const F=cand.slice(0,8); for(const k of F) score(k,at,front,dist); cur=cand.indexOf(F.sort((a,b)=>b.s-a.s)[0]); yaw=front+cand[cur].y; el=cand[cur].e; }
@@ -42,5 +42,8 @@ export function createActView(){
         /* 被擋住（看不到八成）才換，而且要連續擋一下下；不會動不動就轉 */
         bad=c.see<.85&&cand[b].s>c.s+.12?bad+1:0; if(bad>=3){ cur=b; bad=0; } }
       if(globalThis.__actClose?.front){ cur=0; if(fresh){ yaw=front; el=cand[0].e; } }   /* 站位已經量過正面沒有東西擋 → 鏡頭一直在正前方，不要自己轉 */
-      const ty=near(front+cand[cur].y,yaw), te=cand[cur].e-el, a=1-Math.exp(-dt*5); vy+=(ty*2.2-vy)*a; ve+=(te*2.2-ve)*a; const cap=.6; yaw+=Math.max(-cap,Math.min(cap,vy))*dt; el+=Math.max(-cap,Math.min(cap,ve))*dt;
+      /* 12-31 家長：採茶是背對平常的鏡頭 → 開始做動作時，鏡頭從原本的方向繞著兩個人轉過去看臉，不是直直飛過去穿過人 */
+      if(fresh){ swing=0; if(from!=null&&Math.abs(near(front,from))>1.05){ yaw=from; swing=1; } }
+      if(swing&&Math.abs(near(front+cand[cur].y,yaw))<.06) swing=0;
+      const ty=near(front+cand[cur].y,yaw), te=cand[cur].e-el, a=1-Math.exp(-dt*5); vy+=(ty*2.2-vy)*a; ve+=(te*2.2-ve)*a; const cap=swing?1.05:.6; yaw+=Math.max(-cap,Math.min(cap,vy))*dt; el+=Math.max(-cap,Math.min(cap,ve))*dt;
       return {yaw,el}; } }; }
