@@ -89,6 +89,18 @@ function build(S,H,K){
  for(let i=0;i<3;i++){const p=spawnDoll({kind:['叔叔','小女孩','阿姨'][i],acc:'無'});p.obj.name='relay stand spectator '+i;S.add(p.obj);crowd.push(p);}
  return {runners,baton,sweat,crowd,last:-1,whistled:false};
 }
+// Each extra springs into view at their own mark, with a short landing bend.
+function entrance(p,t,delay){
+ const u=clamp((t-delay)/.68,0,1),air=4*u*(1-u);
+ p.obj.visible=u>0;
+ p.obj.scale.setScalar(Math.max(.001,E(0,.37,u)));
+ p.obj.position.y+=.135*air;
+ const bend=.31*(E(.81,1,u)-E(delay+.68,delay+.88,t));
+ for(const leg of [p.d.legL,p.d.legR]){
+  leg.rotation.x-=bend;
+  leg.userData.knee.rotation.x=bend*1.8;
+ }
+}
 function props(t,H,K,P){
  const dt=clamp(t-P.last,0,.06);P.last=t;if(t>=8.4&&!P.whistled){whistle();P.whistled=true;}
  const ground=H.lot?H.lot.getWorldPosition(V()).y+.106-H.S.position.y:-.01;
@@ -96,8 +108,9 @@ function props(t,H,K,P){
   const a=teams[k],Rr=P.runners[k];let carrier=t<a.e1?0:t<a.e2?1:2;
   for(let j=0;j<2;j++){
    const p=Rr[j],q=motion(k,j,t),running=q.v>.025;
-   p.obj.position.set(q.x,0,q.z);p.obj.rotation.y=q.yaw;
-   p.anim(dt,{walk:running,ph:q.len*32,face:t<45?'normal':'smile'});
+   const delay=.12+j*.18+(k==='a'?.09:0);p.obj.position.set(q.x,0,q.z);p.obj.rotation.y=q.yaw;
+   p.anim(dt,{walk:running&&t>delay+.68,ph:q.len*32,face:t<45?'normal':'smile'});
+   entrance(p,t,delay);
    // The existing resident face is a curved lip: flatten it only on these staged runners.
    p.d.mouth.scale.y=t<45?.15:1; p.d.body.rotation.x=running?.14:0;
    p.d.head.rotation.x=running?-.09:0;
@@ -123,12 +136,13 @@ function props(t,H,K,P){
     b.position.addScaledVector(direction,(t<e?1:-1)*Math.min(.082,span*.5)*w);
    }
   }
-  const hide=E(51.45,51.88,t);b.scale.setScalar(Math.max(.001,1-hide));b.visible=hide<.999;
+  const hide=E(51.45,51.88,t);const appear=E(.29,.49,t-(k==='a'?.09:0));b.scale.setScalar(Math.max(.001,appear*(1-hide)));b.visible=appear>0&&hide<.999;
   for(let j=0;j<2;j++){const o=P.sweat[k][j],u=(t-39.05-j*.12-(k==='a'?.4:0))%1.6;const on=t>=39.05+j*.12+(k==='a'?.4:0)&&t<42&&u<1.05; o.visible=on;if(on){const PP=globalThis.__xshow().PP,c=H.S.worldToLocal(PP[k].head.getWorldPosition(V())),v=u/1.05,sign=k==='a'?1:-1; o.position.copy(c.add(V(sign*(.13+.06*j+.045*v),.11-.03*v*v,.06)));o.scale.setScalar((j?.052:.072)*E(0,.12,v)*(1-E(.76,1,v)));o.material.rotation=sign*.4;}}
  }
  for(let i=0;i<P.crowd.length;i++){
-  const p=P.crowd[i],x=-.71+i*.66, f=E(0,4.5,t),end=E(51,55,t),dx=(i===0?-.21:.21);p.obj.position.set(x-dx*(1-f)+dx*end,ground-.006,-.66);p.obj.rotation.y=PI;
-  p.anim(dt,{walk:(f<.999||end>.001),ph:(f+end)*5,face:t>44?'smile':'normal'});
+  const p=P.crowd[i],x=-.71+i*.66, f=E(1.25,4.5,t),end=E(51,55,t),dx=(i===0?-.21:.21);p.obj.position.set(x-dx*(1-f)+dx*end,ground-.006,-.66);p.obj.rotation.y=PI;
+  p.anim(dt,{walk:((f>0&&f<.999)||end>.001),ph:(f+end)*5,face:t>44?'smile':'normal'});
+  entrance(p,t,.32+i*.11);
   if(t>45&&t<48.1)clap(p,t);
  }
  // Shared game's cinematic camera. During relay it frames the active runners, then
@@ -149,7 +163,7 @@ function props(t,H,K,P){
  const front=E(-1.60,-1.20,(a.z+m.z)/2), x=(m.x+a.x)/2;
  const az=mix(-.50*clamp(x,-1,1),.81*Math.tanh(2*x),front);
  const high=E(.50,1.05,Math.abs(x))*(1-E(1.53,1.96,Math.abs(x)));
- globalThis.__actClose={cine:1,k:E(0,1,t)*(1-E(53,55,t)),at,yaw:H.S.rotation.y+PI+az*(1-wide),el:mix(.52+.48*high,.88,wide),w:mix(focus,4.7,wide),h:mix(1.15,3.4,wide)};
+ globalThis.__actClose={cine:1,k:E(0,.15,t)*(1-E(53,55,t)),at,yaw:H.S.rotation.y+PI+az*(1-wide),el:mix(.52+.48*high,.88,wide),w:mix(focus,4.7,wide),h:mix(1.15,3.4,wide)};
 }
 const Def={
  seconds:55,hopEnd:51,soft:true,afterShare:true,absY:true,

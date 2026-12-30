@@ -525,7 +525,11 @@ export function createVisits(o){
       else if(rp&&rp.d<.06) turnTo(o3,rp.m.P.obj.rotation.y,dt);
       else if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
       if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
-      anim(moved>dt*.02,{},yardMate||rp?moved:null);
+      if(v.gname==='schoolRelay'&&v.i>v.bi){
+        const stride=P.avery?.52:.48;
+        v.relaySteps=(v.relaySteps||0)+moved;
+        anim(moved>dt*.02,{jog:Math.min(1,moved/(dt*.15||1)),strideLength:stride,ph:v.relaySteps*2*Math.PI/(stride*w.scale),face:'focus'},moved);
+      }else anim(moved>dt*.02,{},yardMate||rp?moved:null);
       if(v.i>=v.pts.length){ clearCrossing(w); if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); v.opacity=0; setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); if(v.G.split&&v.st?.sec) v.left=rnd(...v.st.sec); } }   /* 12-19 各自做事：各做各的長度（揮棒兩次 18.4 秒、餵鳥 12 秒、吹泡泡 14 秒） */
       return; }
     /* 市長和 Avery 一起來：兩個人都到了才開始算時間，一起出來 */
