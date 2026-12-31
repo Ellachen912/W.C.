@@ -15,11 +15,13 @@ import { NEWYEAR } from './vip_newyear.js?v=m1224x';
 import { SHOPS } from './vip_shop.js?v=fd5';
 import { FOODS } from './vip_food.js?v=fd5';
 import { LEMON } from './vip_lemon.js?v=harvest1323';
-import { PUMPKIN } from './vip_pumpkin.js?v=jp1231f';
-import { TEAPICK } from './vip_teapick.js?v=jp1231f';
-import { PICKS } from './vip_pick.js?v=jp1231f';
-import { PULL } from './vip_pull.js?v=jp1231f';
-import { GARDEN } from './vip_cart.js?v=jp1231f';
+import { PUMPKIN } from './vip_pumpkin.js?v=garden0101';
+import { TEAPICK } from './vip_teapick.js?v=garden0101';
+import { PICKS } from './vip_pick.js?v=garden0101';
+import { PULL } from './vip_pull.js?v=garden0101';
+import { GARDEN } from './vip_cart.js?v=garden0101';
+import { WATER } from './vip_garden_water.js?v=garden0101';
+import { WHEAT } from './vip_wheat.js?v=garden0101';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -32,7 +34,7 @@ export const SQUATS={
   E:{drop:.176,z:-.030,foot:two(.058,-.012,-.050,.08,-.30,.0,1.45)} };       // 雙膝跪坐
 /* 野餐開頭、結尾那一跳（vip_pair.js 的 jump）：蹲一下 → 跳起來、手往兩旁張開 → 落地再蹲一下 */
 const hopOf=(d,t)=>{ let air=0,bend=0; for(const s of [d.pre?-d.pre:null,d.hopEnd,...(d.hops||[])]) if(s!=null){ const u=ease(s+.32,s+.99,t); air+=4*u*(1-u); bend+=ease(s,s+.24,t)-ease(s+.24,s+.36,t)+ease(s+.95,s+1.08,t)-ease(s+1.08,s+1.38,t); } return {air,bend}; };
-export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...PICKS,...PULL,...GARDEN};
+export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...PICKS,...PULL,...GARDEN,...WATER,...WHEAT};
 /* slow:[[開始,結束,倍率]…]＝這幾段整體放慢（轉身太快的地方），道具、手、符號都一起慢，不會對不上；playSec＝真正的秒數 */
 export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1-(1-r)*(ease(a-.25,a+.05,t)-ease(b-.05,b+.25,t))); return (d.rate||1)*k; };
 /* 12-31 家長：小跑步和動作中間會停一下 → 一口氣跑到做動作的位置，動作直接從 t0 秒（跑到以後）開始演，不再多跑一次 */
@@ -93,7 +95,7 @@ const PP={}; let show=null;
 function open(act,st,parent){ if(show?.act===act&&show.key===st.stage.key) return show; close(); const raw=XDEF[act], def=typeof raw==='function'?raw(st.stage.info||{}):raw, S=new THREE.Group(); S.name='聖誕演出 '+act; parent.add(S);
   S.position.set(st.stage.x,st.stage.y,st.stage.z); S.rotation.y=st.stage.yaw; S.updateMatrixWorld(true);
   show={act,key:st.stage.key,def,S,t:0,info:st.stage.info||{},yard:st.stage.yard||null,lot:st.stage.lot,users:new Set()};
-  show.V=V; const pos=(k,t=show.t)=>where(def.move[k],t);
+  show.V=V; const pos=(k,t=show.t)=>where((show.def.livePos?show.def:def).move[k],t);   /* livePos：同一趟接下一個動作時，手和視線跟著新動作的站位算 */
   /* 某人身體前面的一點（舞台座標）：x 往他的左手邊、y 高度、z 前面，都用他自己的比例 */
   show.front=(k,x,y,z,t=show.t)=>{ const q=pos(k,t), s=SC[k], c=cos(q.yaw), n=sin(q.yaw); return V(q.x+(x*c+z*n)*s,y*s+(PP[k]?.lift||0),q.z+(-x*n+z*c)*s); };
   show.pos=pos; show.palm=(k,i)=>S.worldToLocal(PP[k].rigs[i].palm.getWorldPosition(V())); show.palms=k=>show.palm(k,0).lerp(show.palm(k,1),.5);
