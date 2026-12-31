@@ -12,8 +12,7 @@ const CX=-1.638, CZ=.62, SLOT=[.055,-.115,-.285], SX=CX+.082, FLOOR=.239, JOG=.4
 export const cartN=()=>min(2,globalThis.__cartN||0);
 const len=L=>L.slice(1).reduce((s,p,i)=>s+hypot(p[0]-L[i][0],p[1]-L[i][1]),0);
 
-/* ---------- 提示特效（12-31 13:02 家長）：一圈淡淡的暖黃光「框住」可以點的東西，慢慢呼吸，偶爾閃一下星光；不要小木星、不要懸空的東西 ---------- */
-let starT=null; const starTex=()=>{ if(starT) return starT; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); const r=g.createRadialGradient(32,32,0,32,32,13); r.addColorStop(0,'rgba(255,226,130,1)'); r.addColorStop(1,'rgba(255,205,80,0)'); g.fillStyle=r; g.fillRect(0,0,64,64); g.fillStyle='#ffc53a'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*PI/4, R=i%2?4.2:30; g.lineTo(32+cos(a)*R,32+sin(a)*R); } g.closePath(); g.fill(); g.fillStyle='rgba(255,250,225,.95)'; g.beginPath(); g.arc(32,32,5,0,7); g.fill(); starT=new THREE.CanvasTexture(c); starT.colorSpace=THREE.SRGBColorSpace; return starT; };
+/* ---------- 提示特效（12-31 13:02 家長）：一圈淡淡的暖黃光「框住」可以點的東西，慢慢呼吸；不要小木星、不要懸空的東西，也不要星光（13:13） ---------- */
 /* 光框：rect=[左,右,上,下] 圓角長方形，中間最亮、往兩邊淡掉。map 把平面上的點換成立體位置 */
 function frameGeo(rect,rad,wide,map){ const [a,b,c,d]=rect, pts=[], n=7; for(const [x,z,q] of [[b-rad,d-rad,0],[a+rad,d-rad,1],[a+rad,c+rad,2],[b-rad,c+rad,3]]) for(let i=0;i<=n;i++){ const t=(q+i/n)*PI/2; pts.push([x,z,cos(t),sin(t)]); }
   const off=[-.75,-.20,.12,.42,1], al=[0,.85,1,.45,0], P=[], C=[], I=[], N=pts.length, M=off.length; for(let i=0;i<=N;i++){ const [x,z,u,v]=pts[i%N]; for(let k=0;k<M;k++){ const R=rad+off[k]*wide; P.push(...map(x+u*R,z+v*R)); C.push(1,.86,.52,al[k]); } }
@@ -21,13 +20,11 @@ function frameGeo(rect,rad,wide,map){ const [a,b,c,d]=rect, pts=[], n=7; for(con
 const flat=y=>(x,z)=>[x,y,z], up=z=>(x,y)=>[x,y,z];
 function makeHint(o){ const g=new THREE.Group(), f=frameGeo(o.rect,o.rad,o.wide,o.map), glow=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}), m=new THREE.Mesh(f.g,glow); m.renderOrder=3; g.add(m);
   const line=new THREE.MeshBasicMaterial({color:'#ffdf94',side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false}), shell=new THREE.Group(); for(const q of o.hull||[]){ const c=q.clone(true); c.traverse(n=>{ if(n.isMesh){ n.material=line; n.castShadow=n.receiveShadow=false; } }); shell.add(c); } g.add(shell);
-  const stars=[0,1,2].map(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:starTex(),transparent:true,opacity:0,depthWrite:false,depthTest:false})); q.renderOrder=4; g.add(q); return q; }); g.visible=false; return {...o,g,f,glow,line,shell,stars}; }
-const rnd=n=>{ const x=sin(n*127.1+11.7)*43758.5; return x-Math.floor(x); };
+  g.visible=false; return {...o,g,f,glow,line,shell}; }
 function hintAt(F,w,s,burst){ const b=.5-.5*cos(s*2*PI/2.8), hit=burst>0&&burst<1?1-burst:0, a=max(w,hit); F.g.visible=a>.01; if(!F.g.visible) return;
   F.glow.opacity=min(1,w*(.50+.38*b)+hit*.5); F.line.opacity=min(.9,w*(.34+.26*b)+hit*.35);
   F.shell.children.forEach(o=>{ o.userData.p0??=o.position.clone(); o.userData.s0??=o.scale.clone(); const k=1.028+.008*b; o.scale.copy(o.userData.s0).multiplyScalar(k); o.position.copy(o.userData.p0).lerp(F.center,1-k); });
-  /* 星光：每顆 1.2 秒，輪流在框上不同的地方亮一下，中間會停一下 */
-  F.stars.forEach((q,i)=>{ const T=4.2, c=s/T+i/3+rnd(F.rect[0]+F.rect[2]*3), n=Math.floor(c), u=(c-n)*T/1.2, on=u<1?sin(PI*u):0, key=n*3+i; if(q.userData.key!==key){ q.userData.key=key; q.position.copy(F.f.at(rnd(key+F.rect[0]*7))); if(F.lift) q.position.y+=F.lift*rnd(key+5); } q.material.opacity=on*a; q.material.rotation=u*.7; q.scale.setScalar(max(.001,F.star*(.55+.45*on))); }); }
+}
 
 /* ---------- 菜園裡可以點的東西 ---------- */
 export const CROPS={
@@ -45,7 +42,7 @@ export function gardenTap(ray,lot){ if(!mode||!lot) return false; const box=n=>{
   const q=ray.intersectPlane(new THREE.Plane(V(0,1,0),-lot.localToWorld(V(0,.20,0)).y),V()); if(!q) return false; const p=lot.worldToLocal(q); let best=null, bd=.45; for(const k in CROPS){ const [a,b,c,d]=CROPS[k].area, dx=max(a-p.x,0,p.x-b), dz=max(c-p.z,0,p.z-d), D=hypot(dx,dz); if(D<bd){ bd=D; best=k; } } return best?pickCrop(best):false; }
 /* 南瓜和茄子種在同一塊土上：兩個框中間那一邊要放在土上面，才看得出是兩塊 */
 const soil=(x,z)=>[x,x>.62&&x<.88&&z>.955&&z<1.445?.172:.062,z];
-function cropHints(lot){ return Object.entries(CROPS).map(([k,C])=>{ const h=makeHint({rect:C.rect,rad:.09,wide:.085,map:soil,star:.30,lift:.10}); h.kind=k; lot.add(h.g); return h; }); }   // 一圈光框住整塊菜園
+function cropHints(lot){ return Object.entries(CROPS).map(([k,C])=>{ const h=makeHint({rect:C.rect,rad:.09,wide:.085,map:soil}); h.kind=k; lot.add(h.g); return h; }); }   // 一圈光框住整塊菜園
 function runHints(L,h,on){ const p=h.picked; for(const F of L){ const s=h.hT||0; if(!p) hintAt(F,on?E(.2,1.3,s):0,s,0); else { const u=(h.pt=(h.pt||0)); hintAt(F,max(0,1-u/.3),s,F.kind===p.kind?u/.4+.01:0); } } }
 /* 兩個人走同一條路：後面那個人要晚幾秒出發，才不會靠太近 */
 function lag(p1,p2,v=JOG,lo=.35){ const at=(L,d)=>{ if(d<=0) return L[0]; for(let i=1;i<L.length;i++){ const D=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); if(d<=D){ const u=d/D; return [L[i-1][0]+(L[i][0]-L[i-1][0])*u,L[i-1][1]+(L[i][1]-L[i-1][1])*u]; } d-=D; } return L.at(-1); };
@@ -114,8 +111,8 @@ function deliver(d,C){
     for(let j=0;j<3;j++){ if(j>=n) U.clear(j); else if(!U.slots[j].crops.children.length) U.fill(j,FULL[j]); if(j<n) U.slots[j].crops.children.forEach(o=>o.visible=true); }
     p.K.fin=U.fill(n,C.kind); G.updateWorldMatrix(true,true);
     if(C.mode==='one'){ const I=new THREE.Group(), c0=p.K.fin.reduce((v,o)=>v.add(o.position),V()).multiplyScalar(1/p.K.fin.length); p.K.fin.forEach(o=>{ const q=o.clone(true); q.visible=true; q.position.sub(c0); I.add(q); }); I.visible=false; S.add(I); p.K.I=I; p.K.c0=c0; }
-    const bag=U.slots[n]; const hull=[U.cart,...U.sacks.map(q=>{ const o=q.bag.clone(true); o.position.add(q.g.position); return o; })]; p.K.h1=makeHint({rect:[-.27,.27,-.45,.45],rad:.08,wide:.075,map:flat(.022),hull,center:V(0,.18,-.05),star:.22,lift:.34}); G.add(p.K.h1.g);   /* 推車：整台外圍描一圈＋地上一圈 */
-    if(last&&door){ p.K.h2=makeHint({rect:[-1.50,1.50,-.30,2.50],rad:.22,wide:.34,map:up(3.16),star:1.0}); door.add(p.K.h2.g); } /* 倉庫：框住大門 */ p.K.h3=[];
+    const bag=U.slots[n]; const hull=[U.cart,...U.sacks.map(q=>{ const o=q.bag.clone(true); o.position.add(q.g.position); return o; })]; p.K.h1=makeHint({rect:[-.27,.27,-.45,.45],rad:.08,wide:.075,map:flat(.022),hull,center:V(0,.18,-.05)}); G.add(p.K.h1.g);   /* 推車：整台外圍描一圈＋地上一圈 */
+    if(last&&door){ p.K.h2=makeHint({rect:[-1.50,1.50,-.30,2.50],rad:.22,wide:.34,map:up(3.16)}); door.add(p.K.h2.g); } /* 倉庫：框住大門 */ p.K.h3=[];
     return p; };
   const inS=o=>HH().S.worldToLocal(o.getWorldPosition(V()));
   d.props=(t,h,K0,p)=>{ if(!p.K.ended) props(min(t,H0),h,K0,p); const K=p.K, G=K.G; if(!G||!PP().m?.on||!PP().a?.on) return; const U=K.U, hs=h.S;
