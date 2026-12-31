@@ -538,7 +538,7 @@ export function createVisits(o){
       else if(moved>1e-5) turnTo(o3,Math.atan2(o3.position.x-x0,o3.position.z-z0),dt);
       if(jog){ const d=angle(o3.rotation.y-y0), mx=3.4*dt; if(Math.abs(d)>mx) o3.rotation.y=y0+Math.sign(d)*mx; }
       if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
-      if(jog&&moved>dt*.02){ const SL=P.avery?.52:.48, k=1/(25/w.scale)*(2*Math.PI/(SL*o3.scale.x)); anim(true,{jog:jog*Math.min(1,spd/.34),strideLength:SL},moved*(1+(k-1)*jog)); } else   // 步幅照實際前進的距離，腳不會打滑
+      if(jog&&moved>dt*.02){ const SL=P.avery?.475:.43, k=1/(25/w.scale)*(2*Math.PI/(SL*w.scale));   /* 步幅用確認過的小跑步；12-31 09:57 家長：抬腳比走路還慢 → 原本漏乘人物比例，步子太長、腳會打滑 */ anim(true,{jog:jog*Math.min(1,spd/.34),strideLength:SL},moved*(1+(k-1)*jog)); } else   // 步幅照實際前進的距離，腳不會打滑
       { v._swayK=Math.max(0,Math.min(1,(v._swayK||0)+(v._gateWait?dt/.4:-dt/.25))); anim(moved>dt*.02,v._swayK?{waitSway:v._swayK}:{},yardMate||rp?moved:null); }
       if(v.i>=v.pts.length){ clearCrossing(w); if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); v.opacity=0; setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); if(v.G.split&&v.st?.sec) v.left=rnd(...v.st.sec); } }   /* 12-19 各自做事：各做各的長度（揮棒兩次 18.4 秒、餵鳥 12 秒、吹泡泡 14 秒） */
       return; }
@@ -582,7 +582,7 @@ export function createVisits(o){
       if(v.st?.field) ex.field=v.st.field;   // 揮棒的壘包（visits/stations.js 的 BAT_FIELD）
       if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW){ ex.coin=v.coinW; ex.rim=v.rimW; ex.lot=v.g; }
       /* 12-31 07:49 家長：先到的人左右輕輕晃著等，另一個快到時慢慢停下來，直接接動作 */
-      if(v.G.jogIn&&waitMate){ const left=restLen(mate2.vis,mate2.P.obj.position); v._swayK=Math.min(1,(v._swayK||0)+dt/.35); ex.waitSway=v._swayK*Math.min(1,Math.max(0,(left-.04)/.22)); }
+      if(v.G.jogIn&&waitMate){ const left=restLen(mate2.vis,mate2.P.obj.position); v._swayOK??=left/JOG_IN>=.7; if(v._swayOK){ v._swayK=Math.min(1,(v._swayK||0)+dt/.5); ex.waitSway=v._swayK*Math.min(1,Math.max(0,(left-.04)/.22)); } }   // 等不到 .7 秒就不晃
       let waitGuest=false;
       if(v.G.family==='dog'){   /* 12-23：兩人到齊、小狗也在起點坐好，三個才一起開始（dog_play.js 用市長的時鐘） */
         const mv=P.mayor?v:mate2?.vis, dog=mv&&dogOf(v.g);
