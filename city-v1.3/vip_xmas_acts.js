@@ -37,8 +37,8 @@ export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1
 const preOf=d=>d.t0!=null?-d.t0:d.pre||0;
 /* 待機動作（12-31 11:38 家長）：動作檔寫 hold:幾秒，演到那一刻就停住、一直輕輕搖，等小朋友點；點了（actGo）才往下演。show.holdT＝已經等了幾秒 */
 export const actHolding=()=>!!show?.holding, actGo=()=>{ if(show?.holding){ show.go=true; show.holding=false; } };
-/* 搖晃時腳要打開站穩（12-31 家長：腳併攏搖起來不自然）：左腳先跨出去、再換右腳；u 0～1。回傳 [往外多少, 抬多高] */
-const spread=(i,u)=>{ const q=ease(i*.5,.5+i*.5,u); return [.040*q,.020*sin(PI*q)]; };
+/* 站著時腳自然微開（12-31 家長：腳併攏搖起來不自然；也不可以站到一半忽然跨開 → 剛到、轉身站定時就順便分開，之後不動）。u 0～1，回傳 [往外多少, 抬多高] */
+const spread=(i,u)=>{ const q=ease(i*.5,.5+i*.5,u); return [.028*q,.012*sin(PI*q)]; };
 export const playSec=d=>{ const end=d.seconds||XMAS_SECONDS; let t=-preOf(d), n=0; while(t<end){ t+=rateAt(d,t)/120; n++; } return n/120; };
 export const XMAS_ACTS=new Set(Object.keys(XDEF));
 const SC={m:.56,a:.448}, DEEP=.172;   // DEEP：蹲下時身體往下多少（自己的比例）
@@ -122,7 +122,7 @@ export function installXmasActs(out,ctx){
     if(act!==A.on){ if(A.on) stop(); if(act){ chairSkirt?.restore(); A.on=act; A.el=0; baseY=out.obj.position.y; from=null; HS.y=HS.p=HS.vy=HS.vp=HS.ty=HS.tp=0; A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
     if(!act){ base(dt,st);
       /* 照必讀「七」的等待搖晃：身體 7 度、連頭 9 度、1.6 秒一個來回。12-31 07:49 家長：等對方時左右輕輕晃（重心左右換，腳踩在原地不滑） */
-      if(st.waitSway>.001&&!st.walk&&!st.sit){ const w=st.waitSway; swayT+=dt; const c=swayT*2*PI/1.6; body.rotation.order='XYZ'; placeBody(body,{roll:-.122*sin(c)*w,yaw:.08*sin(c-.4)*w,x:.036*sin(c)*w,drop:.006*(1-cos(2*c))*w}); legs.forEach((_,i)=>legTo({body,legs,knees,ankles},i,V((i?-1:1)*(.050+spread(i,min(1,w))[0]),ANK+spread(i,min(1,w))[1],0),{fwd:V((i?-1:1)*.16*w,0,1),yaw:(i?-1:1)*5*spread(i,min(1,w))[0],rest:legRest})); head.rotation.z-=.035*sin(c)*w; swayOn=true; }
+      if(st.waitSway>.001&&!st.walk&&!st.sit){ const w=st.waitSway; swayT+=dt; const c=swayT*2*PI/1.6; body.rotation.order='XYZ'; placeBody(body,{roll:-.122*sin(c)*w,yaw:.08*sin(c-.4)*w,x:.036*sin(c)*w,drop:.006*(1-cos(2*c))*w}); legs.forEach((_,i)=>legTo({body,legs,knees,ankles},i,V((i?-1:1)*(.050+.028*min(1,2.5*w)),ANK,0),{fwd:V((i?-1:1)*.16*w,0,1),yaw:(i?-1:1)*.14*min(1,2.5*w),rest:legRest})); head.rotation.z-=.035*sin(c)*w; swayOn=true; }
       else { swayT=0; if(swayOn){ swayOn=false; body.rotation.order='XYZ'; body.position.set(0,0,0); body.rotation.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(legRest[i]); l.rotation.set(0,0,0); knees[i].rotation.set(0,0,0); ankles[i].rotation.set(0,0,0); }); base(0,st); } }
       if(tail){ tail.t+=dt; const w=1-ease(0,.7,tail.t); if(w>0) TAIL.forEach((o,i)=>o.quaternion.slerp(tail.q[i],w)); else tail=null; }
       /* 12-22 家長：坐長椅、鞦韆、茶桌時 Avery 的裙子搭在腿上、鋪在椅面上，膝蓋不會穿出來（和草地野餐同一套 vip_skirt.js） */
