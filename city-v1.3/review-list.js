@@ -4,6 +4,8 @@ export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
   {k:'lemon',label:'搖檸檬樹',go:'yardLemon',t:'mayor',lv:[3,4,5],fest:['none'],view:[2.6,0,20]},
   {k:'pumpkin',label:'拔南瓜',go:'vipPumpkin',t:'garden',lv:[2],fest:['none'],view:[2.0,0,22]},
+  {k:'tomato',label:'採番茄',go:'vipTomato',t:'garden',lv:[2],fest:['none'],view:[2.0,0,22]},
+  {k:'eggplant',label:'採茄子',go:'vipEggplant',t:'garden',lv:[2],fest:['none'],view:[2.0,0,26]},
   {k:'teapick',label:'採茶',go:'vipTeaPick',t:'tea',lv:[1,2],fest:['none'],view:[2.1,0,22]},
   {k:'shoe',label:'鞋店・購物戰利品',go:'vipShop',t:'shoe',lv:[1],fest:['none']},
   {k:'clothing',label:'服飾店・購物戰利品',go:'vipShop',t:'clothing',lv:[1],fest:['none']},

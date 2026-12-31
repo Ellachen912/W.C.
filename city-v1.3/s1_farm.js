@@ -4,7 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
-import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=harvest1261';
+import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=harvest1262';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -46,6 +46,14 @@ function eggplants(){
   }
  }
  beam([.845,.522,1.19],[1.932,.522,1.19],.009,'#d6ad64',6)
+ /* 12-31：走道這一側多掛三根，兩人站在走道、面向鏡頭摘（vip_pick.js） */
+ const G=new THREE.Group(),twig=new THREE.Group(),H=cropSize.Eggplant;G.name='採茄子';G.userData.moving=true;G.add(twig);ROOT.add(G)
+ G.userData.twig=twig;G.userData.mid=H/2
+ G.userData.picks=[[.665,.340,.885],[.735,.330,.895],[.805,.342,.905]].map(([x,h,from],i)=>{
+  twig.add(beam([from,h-.03,1.18],[x,h,1.06],.006,'#517737',6)||new THREE.Group())
+  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),mat(i%2?'#659438':'#408245'));l.position.set(x+.012*(i-1),h+.012,1.075);l.scale.set(.026,.010,.036);l.rotation.y=.6*(i-1);l.castShadow=true;twig.add(l)
+  return kit(FOOD('Eggplant'),x,1.06,{h:H,y0:h-H+.006,rot:.3*i,parent:G})
+ })
 }
 function picket(x0,x1,z){ const n=Math.max(1,Math.round((x1-x0)/1.4)); for(let i=0;i<n;i++) kit(FARMB('Fence2'),x0+(i+.5)*(x1-x0)/n,z,{w:(x1-x0)/n}); }
 function railFence(x0,z0,x1,z1){ const len=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(len/1.4)), rot=-Math.atan2(z1-z0,x1-x0);

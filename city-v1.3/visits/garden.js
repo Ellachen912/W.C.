@@ -1,4 +1,4 @@
-import { xmasAct } from './xmas-acts.js?v=harvest1261';
+import { xmasAct } from './xmas-acts.js?v=harvest1262';
 /* s1_farm.js: keep on the unplanted strips around the raised beds. */
 function level(door,fieldPath,field,frontPath,look){
   // A farmer carries a basket; keep a standing stop for the current canDo rules.
@@ -12,7 +12,12 @@ function level(door,fieldPath,field,frontPath,look){
   }};
 }
 /* 12-30 家長：Lv2 兩人一起拔南瓜（vip_pumpkin.js），站在番茄和南瓜中間的走道、面向鏡頭。actionOnly：家長驗收、排進行程以前只有 ?vipgo=vipPumpkin 會做 */
-const withPumpkin=v=>{ v.groups.vipPumpkin=xmasAct('xPickPumpkin',[-.294,.80,0],{door:[0,3.40],go:[[0,2.95,1],[-.50,2.25,1],[-1.22,1.45,1],[-1.36,1.02,1],[-1.05,.84,1]],extra:{pool:'special',actionOnly:true,leaveAt:true,jogIn:true}}); return v; };
+const withPumpkin=v=>{ v.groups.vipPumpkin=xmasAct('xPickPumpkin',[-.294,.80,0],{door:[0,3.40],go:[[0,2.95,1],[-.50,2.25,1],[-1.22,1.45,1],[-1.36,1.02,1],[-1.05,.84,1]],extra:{pool:'special',actionOnly:true,leaveAt:true,jogIn:true}});
+  /* 12-31：兩個都站在番茄和南瓜中間的走道（vip_pick.js） */
+  const IN=[[0,2.95,1],[-.50,2.25,1],[-1.22,1.45,1],[-1.36,1.02,1]], extra={pool:'special',actionOnly:true,leaveAt:true,jogIn:true}, R=-15*Math.PI/180;
+  v.groups.vipTomato=xmasAct('xPickTomato',[-.20,.68,0],{door:[0,3.40],go:[...IN,[-1.05,.80,1],[-.70,.72,1]],extra});
+  v.groups.vipEggplant=xmasAct('xPickEggplant',[.76,.80,R],{door:[0,3.40],go:[...IN,[-1.05,.84,1],[.30,.77,1]],extra});
+  return v; };
 export default {t:'garden',lv:{
   1:level([0,3.40],[[0,2.95],[-.32,2.60],[-.58,1.44],[-.88,.85]],[-.87,.43],
     [[0,2.61]],[.4,2.05]),

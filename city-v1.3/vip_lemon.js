@@ -4,7 +4,7 @@
    引擎 vip_xmas_acts.js。舞台原點＝樹幹底，+z 朝鏡頭；市長在左（-x）、Avery 在右。樹是庭院原本那棵（spring/mayor.js 的 yard.lemon）。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { oneLemon } from './lemon_mesh.js?v=harvest1261';
+import { oneLemon } from './lemon_mesh.js?v=harvest1262';
 const {E,IN,secs,dir,IN_SPD,closeCam,aside,PP,HH}=SHOPKIT, {sin,cos,PI,hypot,min,max}=Math;
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), SC={m:.56,a:.448}, OUT={m:-1,a:1}, WALK=.20, L=.0444, R=.031;   // L、R：檸檬半長、半高
 /* 站的位置 */
@@ -26,7 +26,7 @@ function build(S,H){
   if(tr){ tr.tree.rotation.set(0,0,0); tr.crown.rotation.set(0,0,0); tr.tree.updateWorldMatrix(true,true); clearInterval(tr.back); tr.loose.forEach(o=>{ o.visible=true; o.scale.setScalar(tr.size); }); }
   for(let i=0;i<3;i++){ const o=oneLemon(); o.scale.setScalar(.0444); o.castShadow=true; o.visible=false; S.add(o); P.lem.push({o,from:tr?tr.loose[i].getWorldPosition(V()).applyMatrix4(inv):V(LAND[i][0]*.6,.9,.2)}); }
   P.bask=basket(); P.bask.position.set(BASKET[0],0,BASKET[1]); S.add(P.bask); return P; }
-function basket(){ const g=new THREE.Group(), c=document.createElement('canvas'); c.width=256; c.height=128; const x=c.getContext('2d'); x.fillStyle='#d2a765'; x.fillRect(0,0,256,128);
+export function basket(){ const g=new THREE.Group(), c=document.createElement('canvas'); c.width=256; c.height=128; const x=c.getContext('2d'); x.fillStyle='#d2a765'; x.fillRect(0,0,256,128);
   for(let i=0;i<16;i++) for(let j=0;j<8;j++){ x.fillStyle=(i+j)%2?'#e4c384':'#b98948'; x.fillRect(i*16+1,j*16+2,14,12); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=THREE.RepeatWrapping; t.repeat.set(2,1);
   const m=new THREE.MeshStandardMaterial({map:t,roughness:.85,side:THREE.DoubleSide}), rim=new THREE.MeshStandardMaterial({color:'#a97a3d',roughness:.8});
