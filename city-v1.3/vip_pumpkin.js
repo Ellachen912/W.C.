@@ -23,7 +23,7 @@ export const idleLook=(k,item)=>{ const m=k==='m', u=((HH().holdT||0)+(m?0:2.6))
 /* carrot：紅蘿蔔用力拔版，同一套動作，一次拔出三根（12-31 家長） */
 const make=carrot=>()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={}, twist={};
   for(const k of ['m','a']){ const o=OUT[k], m=k==='m', r1=ARR, at=()=>gourd(HH().t), camP=()=>HH().front(k,0,.70,1.5);
-    move[k]=[[...AT[k],carrot?.80:PI/2],[r1,r1+1.25,...AT[k],-o*.10],[YES+.35,YES+1.0,...DUO[k],-o*.64,1],
+    move[k]=[[...AT[k],PI/2],[r1,r1+1.25,...AT[k],-o*.10],[YES+.35,YES+1.0,...DUO[k],-o*.64,1],
       [POP+.85,POP+1.65,...UP[k],-o*1.10],[CAM-.3,CAM+.6,...UP[k],-o*.76]];
     look[k]=[[0,null],[r1-.1,at],[TURN-.3,'mate'],[SQA-.1,at],...(m?[[ASK-.2,'mate'],[YES+.8,at]]:[[ASK-.15,'mate'],[YES+.9,at]]),[READY-.2,'mate'],[P1-.25,at],[POP+.75,'mate'],[CAM,camP],[STAR+2.2,()=>idleLook(k,at)]];
     nod[k]=[...(m?[[YES,YES+.25,YES+.3,YES+.6,.13],[YES+.6,YES+.8,YES+.82,YES+1.05,.08]]:[]),[READY+.2,READY+.45,READY+.5,READY+.8,.12],[HOPE-.75,HOPE-.55,HOPE-.5,HOPE-.25,.10]];

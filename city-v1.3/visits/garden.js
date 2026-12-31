@@ -17,11 +17,11 @@ const withPumpkin=v=>{ v.groups.vipPumpkin=xmasAct('xPickPumpkin',[-.294,.80,0],
   const IN=[[0,2.95,1],[-.50,2.25,1],[-1.22,1.45,1],[-1.36,1.02,1]], extra={pool:'special',actionOnly:true,leaveAt:true,jogIn:true}, R=-15*Math.PI/180;
   v.groups.vipTomato=xmasAct('xPickTomato',[-.20,.68,0],{door:[0,3.40],go:[...IN,[-1.05,.80,1],[-.70,.72,1]],extra});
   v.groups.vipEggplant=xmasAct('xPickEggplant',[.76,.80,R],{door:[0,3.40],go:[...IN,[-1.05,.84,1],[.30,.77,1]],extra});
-  /* 南瓜正常版：一人站一顆前面；紅蘿蔔兩個版本：站在紅蘿蔔那排的左邊、面向右邊（12-31） */
-  const CA=[...IN,[-1.22,.40,1],[-1.02,-.02,1]];
+  /* 南瓜正常版：一人站一顆前面；紅蘿蔔兩個版本：站在紅蘿蔔那排後面、面向鏡頭（12-31） */
+  const CA=[...IN,[-1.20,.40,1],[-1.0,-.20,1],[-.76,-.68,1]];
   v.groups.vipPumpkin2=xmasAct('xPickPumpkin2',[-.1215,.80,0],{door:[0,3.40],go:[...IN,[-1.05,.84,1]],extra});
-  v.groups.vipCarrot=xmasAct('xPickCarrot',[-.708,-.34,Math.PI/2],{door:[0,3.40],go:CA,extra});
-  v.groups.vipCarrot2=xmasAct('xPickCarrot2',[-.708,-.34,Math.PI/2],{door:[0,3.40],go:CA,extra});
+  v.groups.vipCarrot=xmasAct('xPickCarrot',[-.20,-.74,0],{door:[0,3.40],go:CA,extra});
+  v.groups.vipCarrot2=xmasAct('xPickCarrot2',[-.20,-.74,0],{door:[0,3.40],go:CA,extra});
   return v; };
 export default {t:'garden',lv:{
   1:level([0,3.40],[[0,2.95],[-.32,2.60],[-.58,1.44],[-.88,.85]],[-.87,.43],

@@ -18,25 +18,30 @@ const cropSize={Lettuce_Whole:.125,Carrot:.174,Eggplant:.143,Pepper_Green:.097}
 function vegetable(n,x,z,y,rot){
  return kit(FOOD(n),x,z,{h:cropSize[n],y0:y,rot})
 }
-function bed(x,z,w,[n],skip=0){
+function bed(x,z,w,[n]){
  rbox(w,.16,.5,GARDEN.soil,x,0,z,.06)
  const count=Math.round(w/(n==='Carrot'?.208:.29))
- for(let i=skip;i<count;i++)for(const sign of [-1,1]){
+ for(let i=0;i<count;i++)for(const sign of [-1,1]){
   const xx=x-w/2+(i+.5+sign*.1)*w/count
   vegetable(n,xx,z+sign*.098,n==='Carrot'?.064:.149,i*1.3)
  }
 }
-/* 12-31：紅蘿蔔那排最左邊改成一叢三根（比旁邊大一點、葉子多一點，照家長給的圖），兩人站在左邊、面向右邊拔（vip_pumpkin.js、vip_pull.js） */
-function carrotClump(z){
- const G=new THREE.Group(),pick=new THREE.Group(),y=.176;G.name='拔紅蘿蔔';G.userData.moving=true;G.add(pick);ROOT.add(G)
- const each=[[-.495,.045],[-.495,-.045],[-.512,0]].map(([x,dz],j)=>{
-  const o=new THREE.Group();pick.add(o);{ // 根：上面圓圓的、往下變細，身上淺淺一圈一圈，尾巴有細根
-   const L=.145-.012*(j%2),P=[[.001,.004],[.014,.003],[.022,-.006],[.0245,-.018]];for(let q=1;q<8;q++){const u=q/8,r=.0245*(1-.78*u**1.15);P.push([r,-.018-(L-.018)*u],[r*.955,-.021-(L-.018)*u])}P.push([.0022,-L-.004],[.0006,-L-.034])
-   const root=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r,h])=>new THREE.Vector2(r,h)).reverse(),14),mat('#f5862b'));root.position.set(x,y,z+dz);root.castShadow=true;o.add(root)}
-  for(let i=0;i<9;i++){const a=i*2.4+j,t=.18+.42*(i%3)/2,L=.050+.014*(i%2),l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat(['#5aa33f','#7cbf50','#4a8f39'][i%3]))
-   l.scale.set(.0095,L,.0045);const d=new THREE.Vector3(Math.cos(a)*Math.sin(t),Math.cos(t),Math.sin(a)*Math.sin(t));l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);l.position.set(x,y,z+dz).addScaledVector(d,L*.9);l.castShadow=true;o.add(l)}
-  return o})
- Object.assign(G.userData,{pick,vine:new THREE.Group(),at:[-.500,y+.010,z],each,eachAt:[[-.495,y+.010,z+.045],[-.495,y+.010,z-.045],[-.512,y+.010,z]],reset(){for(const o of [pick,...each]){o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()}}})
+/* 12-31：Lv2 的紅蘿蔔（照家長給的圖：胖胖的橘色根、茂密的葉子）。整排同一款；靠後面那一叢三根可以拔，兩人站在後面、面向鏡頭（vip_pumpkin.js、vip_pull.js） */
+const LEAF=['#5aa33f','#7cbf50','#4a8f39'];
+function carrot(o,x,y,z,j,full=true){
+ const L=full?.145-.012*(j%2):.03,P=[[.001,.004],[.014,.003],[.022,-.006],[.0245,-.018]]
+ if(full){for(let q=1;q<8;q++){const u=q/8,r=.0245*(1-.78*u**1.15);P.push([r,-.018-(L-.018)*u],[r*.955,-.021-(L-.018)*u])}P.push([.0022,-L-.004],[.0006,-L-.034])}   // 上面圓圓的、往下變細，淺淺一圈一圈，尾巴有細根
+ const root=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r,h])=>new THREE.Vector2(r,h)).reverse(),full?14:9),mat('#f5862b'));root.position.set(x,y,z);root.castShadow=true;o.add(root)
+ for(let i=0;i<(full?9:7);i++){const a=i*2.4+j,t=.18+.42*(i%3)/2,h=.050+.014*(i%2),l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,full?1:0),mat(LEAF[i%3]))
+  l.scale.set(.0095,h,.0045);const d=new THREE.Vector3(Math.cos(a)*Math.sin(t),Math.cos(t),Math.sin(a)*Math.sin(t));l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);l.position.set(x,y,z).addScaledVector(d,h*.9);l.castShadow=true;o.add(l)}
+}
+function carrotRow(z){
+ const G=new THREE.Group(),pick=new THREE.Group(),y=.176,cx=-.20,cz=z-.192;G.name='拔紅蘿蔔';G.userData.moving=true;G.add(pick);ROOT.add(G)
+ rbox(2.6,.16,.5,GARDEN.soil,.75,0,z,.06)
+ for(let i=0;i<12;i++)for(const s of [-1,1]){const x=-.55+(i+.5+s*.1)*2.6/12;if(s<0&&Math.abs(x-cx)<.12)continue;carrot(ROOT,x,.168,z+s*.098,i+s,false)}
+ const at=[[-.045,0],[.045,0],[0,-.014]].map(([dx,dz])=>[cx+dx,y+.010,cz+dz])
+ const each=at.map(([x,,zz],j)=>{const o=new THREE.Group();pick.add(o);carrot(o,x,y,zz,j);return o})
+ Object.assign(G.userData,{pick,vine:new THREE.Group(),at:[cx,y+.010,cz],each,eachAt:at,reset(){for(const o of [pick,...each]){o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()}}})
 }
 function eggplants(){
  for(let i=0;i<4;i++){
@@ -143,10 +148,11 @@ function trellis(x,z){                      // 竹棚瓜架：高高的竹架，
     if(i%2) kit(FOOD('Pumpkin'),gx,gz,{w:.2,y0:H-.42}); else cyl(.035,.03,.32,'#8fd36a',gx,H-.55,gz,8); }
 }
 export function garden(lv){
-  butterfly(-.3,.75,.6,{c:'#ffffff',c2:'#f2c230',r:.7}); butterfly(1.35,.8,.38,{c:'#f2a33a',r:.5});   /* 家長 11-13：菜園蝴蝶 */
+  butterfly(...(lv>=2?[.9,.85,-1.75]:[-.3,.75,.6]),{c:'#ffffff',c2:'#f2c230',r:.7}); butterfly(1.2,.8,-.3,{c:'#f2a33a',r:.5});   /* 家長 11-13：菜園蝴蝶 */
   kit(FARMB('SmallBarn'),-1.65,-1.6,{w:1.45});                                   // 紅色小穀倉＝工具屋
   const back=lv>=2?GARDEN_BACK:0;                                                  // 12-30 家長：Lv2 後面三排菜往後移，南瓜後面留一條走道
-  bed(.75,-.75-back,2.6,['Lettuce_Whole']); bed(.75,-.1-back,2.6,['Carrot'],lv>=2?1:0); if(lv>=2) carrotClump(-.1-back); rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55-back,.06); plantGarden(ROOT,lv);
+  if(lv<2){ bed(.75,-.75,2.6,['Lettuce_Whole']); bed(.75,-.1,2.6,['Carrot']); } else carrotRow(-.1-back);   // 12-31 家長畫叉：Lv2 高麗菜那排拿掉，紅蘿蔔後面空出來站人
+  rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55-back,.06); plantGarden(ROOT,lv);
   scarecrow(.42,-1.68,1.0);   // 12-31 家長畫圖：移到後面、水井左邊，讓出推車到倉庫的路
   kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55});                                            // 11-28：往內挪，讓出柵欄
   const CX=-2.05, CZ=1.05;                                                         // 蔬菜推車（11-28 往內挪）
