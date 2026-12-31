@@ -50,7 +50,7 @@ export function plantGarden(root,lv){
  /* 12-30 家長同意：最靠走道那條藤（i=0）和中間那顆南瓜分開做，才能拔起來（vip_pumpkin.js）；位置、大小、樣子都不變 */
  const plot=sel=>(fruit,stem,leaves,squashLeaf,setBack)=>{
   for(let i=0;i<6;i++){
-   if(sel!=='bed'&&i) break
+   if(sel==='pick2'?i!==1:sel!=='bed'&&i) continue
    setBack(tip?0:GARDEN_BACK)   // 番茄跟著土畦往後，南瓜不動
    const x=-.34+i*2.6/6,h=.424+.022*Math.sin(i*4),top=V(x,h,.545)
    if(sel==='bed'||sel==='truss'){
@@ -81,11 +81,11 @@ export function plantGarden(root,lv){
    const rear=V(x-sign*.092,.317+.017*Math.sin(i),.494)
    stem(V(x,.27,.55),rear,.005);leaves(rear,-1)
    }
-   if(!tip&&i<3&&(i===0)===(sel!=='bed')){
+   if(!tip&&i<3&&(sel==='pick2'||(i===0)===(sel!=='bed'))){
     setBack(0)
     const vines=[
      [[-.121,1.165],[.046,1.008],[.123,1.297]],
-     [[-.095,1.353],[-.042,1.151],[.138,1.252]],
+     [[-.095,1.353],[-.042,1.012],[.138,1.252]],
      [[.109,1.092],[-.096,1.185],[-.07,1.376]]
     ]
     let prev=V(x-.14,.165,1.044)
@@ -93,12 +93,13 @@ export function plantGarden(root,lv){
      const a=V(x+dx+(dx>0?-.068:.065),.169,z+(j===2?-.05:.04))
      const p=V(x+dx,.16+.054*.67067,z)
      const mid=prev.clone().lerp(a,.47);mid.x+=.032*Math.sin(i*4+j)
-     if(sel!=='pick'){ stem(prev,mid,.005);stem(mid,a,.005) }
+     if(sel!=='pick'&&sel!=='pick2'){ stem(prev,mid,.005);stem(mid,a,.005) }
      prev=a
-     if(sel==='bed'||(j===1)===(sel==='pick')){ stem(a,p.clone().add(V(0,.04,0)),.004)
+     if(sel==='bed'?!(i===1&&j===1):(j===1)===(sel==='pick'||sel==='pick2')){   // 12-31：中間那棵靠走道的一顆也分開做，兩人可以同時各摘一顆
+      stem(a,p.clone().add(V(0,.04,0)),.004)
      fruit(0,p,.054) }
     }
-    if(sel==='pick') continue
+    if(sel==='pick'||sel==='pick2') continue
     const patches=[
      [[-.105,1.046,.069],[.14,1.133,.081],[-.036,1.255,.096],[-.145,1.339,.053],[.018,1.371,.064]],
      [[-.178,1.218,.082],[.073,1.048,.07],[.039,1.322,.066],[.153,1.37,.051],[-.083,1.037,.054],[.044,1.204,.047]],
@@ -117,7 +118,8 @@ export function plantGarden(root,lv){
  bed.name='GardenRow';root.add(bed)
  if(!tip){
   const G=new T.Group(),vine=model('goldVine',plot('vine')),pick=model('goldPick',plot('pick'))
-  G.name='拔南瓜';G.userData.moving=true;G.add(vine,pick);G.userData.vine=vine;G.userData.pick=pick;G.userData.at=[-.294,.196,1.008];root.add(G)
+  G.name='拔南瓜';G.userData.moving=true;G.add(vine,pick);G.userData.vine=vine;G.userData.pick=pick;G.userData.at=[-.294,.196,1.008];const pick2=model('goldPick2',plot('pick2'));G.add(pick2);G.userData.each=[pick,pick2];G.userData.eachAt=[[-.294,.196,1.008],[.051,.196,1.012]]
+  G.userData.reset=()=>G.userData.each.forEach(o=>{o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()});root.add(G)
   const Q=new T.Group(),twig=model('goldTruss',plot('truss')),picks=[[-.235,.311,.492],[-.30,.257,.482],[-.27,.252,.565]].map(p=>{const o=model('oneTomato',fruit=>fruit(1,V(),.028));o.position.set(...p);Q.add(o);return o})
   Q.name='採番茄';Q.userData.moving=true;Q.userData.twig=twig;Q.userData.picks=picks;Q.add(twig);root.add(Q)
  }

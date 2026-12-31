@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 import { basket } from './vip_lemon.js?v=harvest1262';
-import { camOff } from './vip_pumpkin.js?v=harvest1262';
+import { camOff, idleLook } from './vip_pumpkin.js?v=harvest1262';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), D=PI/180, SC={m:.56,a:.448}, BS=1.25;
 /* o 舞台原點、r 鏡頭方向；m、a 站位；yp 摘的時候、yd 放籃子、ye 最後的面向（菜園座標的角度） */
 export const SPOT={
@@ -31,9 +31,7 @@ const make=kind=>()=>{ const P0=SPOT[kind], c=cos(P0.r), s=sin(P0.r);
     hands.m[0].push([b+.15,T-.12,palmAt(j)],[T+.10,T+.50,()=>HH().front('m',kind==='tomato'?.15:.25,kind==='tomato'?.45:.40,.27)],[T+.52,R-.06,()=>mouth(.165)],[R+.12,R+.55,()=>HH().front('m',.17,.36,.20)]); }
   hands.m[0].push([END-.15,END+.5,null]);
   const e=P0.ye; move.m.push([SEE,SEE+.6,...AT.m,Y(P0.yd-(P0.yd-e.m)*.35)],[JOY-.55,JOY+.2,...AT.m,Y(e.m)]); move.a.push([JOY-.55,JOY+.2,...AT.a,Y(e.a)]);
-  /* 待機時輪流看：對方 → 鏡頭（小朋友）→ 籃子，兩人錯開 */
-  const idle=k=>{ const u=((HH().holdT||0)+(k==='m'?0:2.6))%7.8, m=k==='m'; return u<2.6?HH().front(m?'a':'m',0,m?.60:.62,.05):u<5.6?HH().front(k,0,.64,1.5):mouth(.06); };
-  for(const k of ['m','a']){ look[k].push([SEE,()=>mouth(.06)],[JOY-.25,'mate'],[JOY+1.2,()=>HH().front(k,0,.64,1.5)],[WAIT-.1,'mate'],[WAIT+.9,()=>idle(k)]);
+  for(const k of ['m','a']){ look[k].push([SEE,()=>mouth(.06)],[JOY-.25,'mate'],[JOY+1.2,()=>HH().front(k,0,.64,1.5)],[WAIT-.1,'mate'],[WAIT+.9,()=>idleLook(k,()=>mouth(.06))]);
     face[k]=[[0,'smile'],[JOY-.05,'laugh'],[WAIT-.1,'smile'],[HOPE-.6,'smile']]; fx[k]=[[JOY,'joystar',k==='m'?[0,1]:[]]];   // 12-31 11:32 家長：結尾用超開心（星星）；市長拍手，Avery 拿著籃子只有星星
     }
   face.m.splice(1,0,[G1,'focus'],[TAKE(0)+.1,'smile'],[G1+PER,'focus'],[TAKE(1)+.1,'smile'],[G1+2*PER,'focus'],[TAKE(2)+.1,'smile']);
