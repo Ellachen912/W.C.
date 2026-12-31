@@ -168,10 +168,11 @@ function eggplants(){
  beam([.845,.522,1.19],[1.932,.522,1.19],.009,'#d6ad64',6)
  /* 12-31：走道這一側多掛三根，兩人站在走道、面向鏡頭摘（vip_pick.js） */
  const G=new THREE.Group(),twig=new THREE.Group(),H=cropSize.Eggplant;G.name='採茄子';G.userData.moving=true;G.add(twig);ROOT.add(G)
- G.userData.twig=twig;G.userData.mid=H/2
+ G.userData.twig=twig;G.userData.mid=H/2;G.userData.branch=[]
  G.userData.picks=[[.665,.340,.885],[.735,.330,.895],[.805,.342,.905]].map(([x,h,from],i)=>{
-  twig.add(beam([from,h-.03,1.18],[x,h,1.06],.006,'#517737',6)||new THREE.Group())
-  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),mat(i%2?'#659438':'#408245'));l.position.set(x+.012*(i-1),h+.012,1.075);l.scale.set(.026,.010,.036);l.rotation.y=.6*(i-1);l.castShadow=true;twig.add(l)
+  const O=new THREE.Vector3(from,h-.03,1.18),B=new THREE.Group(),put=m=>{m.position.sub(O);B.add(m)};B.position.copy(O);twig.add(B);G.userData.branch.push(B)   // 每一根枝條各自一組，摘下來會彈回竹竿旁邊
+  put(beam([from,h-.03,1.18],[x,h,1.06],.006,'#517737',6))
+  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),mat(i%2?'#659438':'#408245'));l.position.set(x+.012*(i-1),h+.012,1.075);l.scale.set(.026,.010,.036);l.rotation.y=.6*(i-1);l.castShadow=true;put(l)
   return kit(FOOD('Eggplant'),x,1.06,{h:H,y0:h-H+.006,rot:.3*i,parent:G})
  })
 }
