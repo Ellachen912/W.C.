@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
-<title>Winston City｜學校大隊接力 V2.3 試看</title>
+<title>Winston City｜學校大隊接力 V3 試看</title>
 <script>history.replaceState(null,'',location.pathname+'?nl=all&nllv=2&dev=1&festival=none&types=school,hall,mayor')</script>
-<base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@119016f4fcc4d0564f2031316cc54cba5a449afa/city-v1.3/">
+<base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@1e8820dbd951c1846a11f624f712c66ad59f60f5/city-v1.3/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -342,14 +342,15 @@ body:has(.tree) .pan{display:none}
 <div class="hint">一指拖曳旋轉・兩指縮放・按住不動再拖可平移・點建築看詳細・按「建造」蓋房子</div><div id="rotRing">✥</div>
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <style>
+#c{background:linear-gradient(#a7daff,#f2fcff)}
 body>*:not(#c):not(#relayUI){display:none!important}
 #relayUI{position:fixed;inset:0;z-index:99999;pointer-events:none;color:#153f36;font:600 14px system-ui;text-align:center}
 #relayUI div{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 #relayUI button,#relayUI span{pointer-events:auto;border:none;border-radius:22px;background:#fffffff2;padding:11px 13px;font:inherit;color:inherit;box-shadow:0 2px 8px #17383221}
 #relayUI #startRace{background:#166554;color:white}
 </style>
-<section id="relayUI"><div style="top:calc(10px + env(safe-area-inset-top))"><span id="rs">學校接力 V2.3 試看版 · 載入中</span><button id="ext">以其他瀏覽器開啟</button></div>
-<div style="bottom:calc(15px + env(safe-area-inset-bottom))"><button id="startRace">直接看接力</button><button id="gateRace">從校門重播</button><button id="pauseRace">暫停</button><button id="slowRace">慢動作</button></div></section>
+<section id="relayUI"><div style="top:calc(10px + env(safe-area-inset-top))"><span id="rs">學校接力 V3 試看版 · 載入中</span><button id="ext">以其他瀏覽器開啟</button></div>
+<div style="bottom:calc(15px + env(safe-area-inset-bottom))"><button id="walkNext" hidden>下一動作 · 散步</button><button id="startRace">直接看接力</button><button id="gateRace">從校門重播</button><button id="pauseRace">暫停</button><button id="slowRace">慢動作</button></div></section>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),status=$('rs');
@@ -360,6 +361,13 @@ function start(k){job=k;paused=false;sync()}
 $('startRace').onclick=()=>start('race');$('gateRace').onclick=()=>start('gate');
 $('pauseRace').onclick=()=>{paused=!paused;sync()};$('slowRace').onclick=()=>{slow=!slow;sync()};
 $('ext').onclick=async()=>{try{if(navigator.share)return await navigator.share({url:location.href,title:document.title});await navigator.clipboard.writeText(location.href);$('ext').textContent='已複製，請貼到瀏覽器'}catch(e){if(e.name!=='AbortError')prompt('複製後貼到 Safari 或 Chrome',location.href)}};
+$('walkNext').onclick=()=>{
+ const l=__life(),h=__xshow().show;
+ if(!h||h.t<h.def.seconds||h.release)return;
+ const {mv,av}=l.reviewState();h.release=h.t+.55;
+ for(const v of [mv,av]){v.relayLeave=true;v.left=.55}
+ paused=false;slow=false;sync();mode='walk';$('walkNext').hidden=true;
+};
 rv.life=(l,dt,t,...args)=>{
  l.setNight(0);
  if(job&&l.eventReady()&&l.visits.files.school&&window.__nlAll?.school){
@@ -368,15 +376,17 @@ rv.life=(l,dt,t,...args)=>{
  }
  if(dt>0&&!done)l.update(dt,t,...args);
  const h=window.__xshow?.().show;
- if(h?.act==='xSchoolRelay'){mode='playing';elapsed=h.t;status.textContent='大隊接力 V2.3 試看 · '+Math.floor(h.t)+' / '+Math.ceil(h.def.seconds)+' 秒'}
+ $('walkNext').hidden=!(h?.act==='xSchoolRelay'&&h.t>=h.def.seconds&&!h.release);
+ if(mode==='walk')status.textContent='沿校園散步';
+ else if(h?.act==='xSchoolRelay'){mode='playing';elapsed=h.t;status.textContent=h.t>=h.def.seconds?'原地待機 · 等你選擇動作':'三隊接力 · '+Math.floor(h.t)+' 秒'}
  else if(mode==='playing'){done=true;status.textContent='接力結束 · 可重播'}
- else if(mode!=='load')status.textContent='學校接力 V2.3 試看 · 小跑步進場';
+ else if(mode!=='load')status.textContent='學校接力 V3 試看 · 小跑步進場';
 };
 rv.frame=()=>{
  if(mode==='load'||done)return;
  const {camera:c,controls:o,THREE:T}=__wc,{m,a}=__life().reviewState(),cue=window.__actClose;
  const target=m.P.obj.position.clone().lerp(a.P.obj.position,.5);target.y+=.27;
- let yaw=1.42,el=.65,d=Math.max(5.8,(m.P.obj.position.distanceTo(a.P.obj.position)+.85)/(2*c.aspect*Math.tan(c.fov*Math.PI/360)));
+ let yaw=1.42,el=.37,d=Math.max(5.8,(m.P.obj.position.distanceTo(a.P.obj.position)+.85)/(2*c.aspect*Math.tan(c.fov*Math.PI/360)));
  if(cue?.cine){target.copy(cue.at);yaw=cue.yaw;el=cue.el;d=Math.max(cue.w/c.aspect,cue.h)/(2*Math.tan(c.fov*Math.PI/360))}
  o.minDistance=.35;o.maxPolarAngle=1.5;o.minPolarAngle=.1;
  o.target.copy(target);c.position.copy(target).addScaledVector(new T.Vector3(Math.sin(yaw)*Math.cos(el),Math.sin(el),Math.cos(yaw)*Math.cos(el)),d);c.lookAt(target);
