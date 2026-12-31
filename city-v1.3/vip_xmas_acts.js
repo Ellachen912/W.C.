@@ -1,3 +1,4 @@
+import {schoolAwards} from './vip_school_awards.js?v=1';
 /* 12-22 聖誕節雙人動作（家長同意的分鏡，每個 40 秒；廣場、市政廳、市長的家）。這個檔是共用的「演出引擎」，每個動作寫在 vip_xmas_*.js。
    ・全部在真正的城市裡演：st.stage＝這個動作在那棟建築裡的位置（路線檔的 G.stage 換算成世界座標），樹、麋鹿、茶桌都用場景本來的。
    ・舞台座標：原點＝stage，+z 是面向小朋友的方向，單位和城市一樣（市長身高約 .5）。
@@ -20,7 +21,7 @@ const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b
 export const XMAS_SECONDS=40, HOP=1.45;
 /* 野餐開頭、結尾那一跳（vip_pair.js 的 jump）：蹲一下 → 跳起來、手往兩旁張開 → 落地再蹲一下 */
 const hopOf=(d,t)=>{ let air=0,bend=0; for(const s of [d.pre?-d.pre:null,d.hopEnd,...(d.hops||[])]) if(s!=null){ const u=ease(s+.32,s+.99,t); air+=4*u*(1-u); bend+=ease(s,s+.24,t)-ease(s+.24,s+.36,t)+ease(s+.95,s+1.08,t)-ease(s+1.08,s+1.38,t); } return {air,bend}; };
-export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...RELAYS};
+export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...RELAYS,xSchoolAwards:schoolAwards};
 /* slow:[[開始,結束,倍率]…]＝這幾段整體放慢（轉身太快的地方），道具、手、符號都一起慢，不會對不上；playSec＝真正的秒數 */
 export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1-(1-r)*(ease(a-.25,a+.05,t)-ease(b-.05,b+.25,t))); return (d.rate||1)*k; };
 export const playSec=d=>{ const end=d.seconds||XMAS_SECONDS; let t=-(d.pre||0), n=0; while(t<end){ t+=rateAt(d,t)/120; n++; } return n/120; };
