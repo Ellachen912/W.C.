@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
-<title>Winston City｜學校大隊接力 V1 試看</title>
+<title>Winston City｜學校大隊接力 V2.3 試看</title>
 <script>history.replaceState(null,'',location.pathname+'?nl=all&nllv=2&dev=1&festival=none&types=school,hall,mayor')</script>
-<base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@5a548c3444d91842744b63377b7f9bd2d96f456a/city-v1.3/">
+<base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@119016f4fcc4d0564f2031316cc54cba5a449afa/city-v1.3/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -348,7 +348,7 @@ body>*:not(#c):not(#relayUI){display:none!important}
 #relayUI button,#relayUI span{pointer-events:auto;border:none;border-radius:22px;background:#fffffff2;padding:11px 13px;font:inherit;color:inherit;box-shadow:0 2px 8px #17383221}
 #relayUI #startRace{background:#166554;color:white}
 </style>
-<section id="relayUI"><div style="top:calc(10px + env(safe-area-inset-top))"><span id="rs">學校接力 V1 試看版 · 載入中</span><button id="ext">以其他瀏覽器開啟</button></div>
+<section id="relayUI"><div style="top:calc(10px + env(safe-area-inset-top))"><span id="rs">學校接力 V2.3 試看版 · 載入中</span><button id="ext">以其他瀏覽器開啟</button></div>
 <div style="bottom:calc(15px + env(safe-area-inset-bottom))"><button id="startRace">直接看接力</button><button id="gateRace">從校門重播</button><button id="pauseRace">暫停</button><button id="slowRace">慢動作</button></div></section>
 <script>
 (()=>{
@@ -368,9 +368,9 @@ rv.life=(l,dt,t,...args)=>{
  }
  if(dt>0&&!done)l.update(dt,t,...args);
  const h=window.__xshow?.().show;
- if(h?.act==='xSchoolRelay'){mode='playing';elapsed=h.t;status.textContent='大隊接力 V1 試看 · '+Math.floor(h.t)+' / 55 秒'}
+ if(h?.act==='xSchoolRelay'){mode='playing';elapsed=h.t;status.textContent='大隊接力 V2.3 試看 · '+Math.floor(h.t)+' / '+Math.ceil(h.def.seconds)+' 秒'}
  else if(mode==='playing'){done=true;status.textContent='接力結束 · 可重播'}
- else if(mode!=='load')status.textContent='學校接力 V1 試看 · 小跑步進場';
+ else if(mode!=='load')status.textContent='學校接力 V2.3 試看 · 小跑步進場';
 };
 rv.frame=()=>{
  if(mode==='load'||done)return;
