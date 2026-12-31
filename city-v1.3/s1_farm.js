@@ -83,10 +83,41 @@ function sack(p,x,y,z,j){   // 麻布袋：軟軟的、有直的皺褶，袋口�
  L([[.063,.122],[.059,.095],[.062,.055],[.050,.032],[.001,.028]],mat('#8a683f',{side:THREE.DoubleSide,userData:{keep:true,noNightGlow:true}}))
  g.rotation.y=j*1.3;return g
 }
+/* 推車上五個袋子（12-31 家長畫圖）：左邊兩個原本就裝滿，右邊三個空的給小朋友裝。
+   userData：sacks 五個袋子、slots 右邊三個、fill(第幾格, 種類) 放進東西（回傳每一個，都先藏著）、wheels 兩個輪子、cart 車身 */
 function cart(x,z){
- const G=new THREE.Group();G.name='菜園推車';G.userData.moving=true;G.position.set(x,0,z);ROOT.add(G)
- kit(FT('cart'),0,0,{d:.94*CART.k,rot:Math.PI,parent:G})   // 把手朝外（+z），往倉庫推
- G.userData.sacks=[-.285,-.115,.055].map((dz,j)=>sack(G,0,.255,dz,j))
+ const G=new THREE.Group(),U=G.userData,FLOOR=.197,Y0=.042;G.name='菜園推車';U.moving=true;G.position.set(x,Y0,z);ROOT.add(G)
+ U.home=[x,Y0,z];U.wheels=[]
+ U.cart=kit(FT('cart'),0,0,{d:.94*CART.k,rot:Math.PI,parent:G,then:o=>splitWheels(o,G)})   // 把手朝外（+z），往倉庫推
+ U.sacks=[[-.082,-.235],[-.082,.005],[.082,.055],[.082,-.115],[.082,-.285]].map(([dx,dz],k)=>{const g=new THREE.Group();g.position.set(dx,FLOOR,dz);G.add(g);const b=sack(g,0,0,0,k);b.scale.set(.96,.74,.96);const c=new THREE.Group();g.add(c);return {g,bag:b,crops:c}})
+ U.slots=U.sacks.slice(2)
+ U.crop=(c,kind)=>{ const P=(list,f)=>list.map((p,k)=>{const o=new THREE.Group();o.position.set(...p);c.add(o);f(o,k);return o})
+  if(kind==='pumpkin') return P([[0,.098,0],[.006,.176,.004]],(o,k)=>{cartCrop(o,'Pumpkin',0,0,-.0362);o.rotation.y=k*1.1})
+  if(kind==='pumpkin1') return P([[0,.104,0]],o=>cartCrop(o,'Pumpkin',0,0,-.0362))
+  if(kind==='carrot') return P([[-.022,.148,.012],[.024,.142,-.010]],(o,k)=>carrot(o,0,-.010,0,k+1))
+  if(kind==='carrot3') return P([[-.030,.146,.014],[.030,.150,.012],[0,.140,-.026]],(o,k)=>carrot(o,0,-.010,0,k))
+  if(kind==='tomato') return P([[-.030,.078,.018],[.030,.080,.016],[0,.092,-.026]],o=>cartCrop(o,'Tomato',0,0,-.0249))
+  return P([[-.028,.112,.016],[.028,.116,.014],[0,.120,-.028]],(o,k)=>{kit(FOOD('Eggplant'),0,0,{h:cropSize.Eggplant,y0:-cropSize.Eggplant/2,rot:k*1.4,parent:o});o.rotation.set([.16,.16,-.24][k],0,[.22,-.22,0][k])}) }
+ U.fill=(n,kind)=>{const c=U.slots[n].crops;U.clear(n);const L=U.crop(c,kind);L.forEach(o=>o.visible=false);return L}
+ U.clear=n=>{const c=U.slots[n].crops;while(c.children.length)c.remove(c.children[0])}
+ /* 左邊兩個：一袋南瓜、一袋番茄和茄子，滿到袋口 */
+ U.crop(U.sacks[0].crops,'pumpkin'); { const c=U.sacks[1].crops; for(let k=0;k<9;k++){const a=k*2.4,r=k<6?.044:.020;cartCrop(c,'Tomato',Math.cos(a)*r,Math.sin(a)*r,k<6?.062:.094)} }
+}
+/* 推車模型的兩個輪子拆出來，推的時候才會轉 */
+function splitWheels(o,G){ const L=[];o.traverse(m=>{if(m.isMesh)L.push(m)})
+ G.updateMatrixWorld(true);const inv=G.matrixWorld.clone().invert(),v=new THREE.Vector3()
+ for(const m of L){ const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry,a=g.attributes.position,M=inv.clone().multiply(m.matrixWorld),n=a.count,key=new Map(),par=[],id=[]
+  const fd=q=>{while(par[q]!==q)q=par[q]=par[par[q]];return q},pt=[]
+  for(let i=0;i<n;i++){v.fromBufferAttribute(a,i).applyMatrix4(M);pt.push([v.x,v.y,v.z]);const k=pt[i].map(q=>q.toFixed(4)).join();if(!key.has(k)){key.set(k,par.length);par.push(par.length)}id.push(key.get(k))}
+  for(let i=0;i<n;i+=3){par[fd(id[i+1])]=fd(id[i]);par[fd(id[i+2])]=fd(id[i])}
+  const B={};for(let i=0;i<n;i++){const b=B[fd(id[i])]??={x0:9,x1:-9,y0:9,y1:-9,z0:9,z1:-9};const [X,Y,Z]=pt[i];b.x0=Math.min(b.x0,X);b.x1=Math.max(b.x1,X);b.y0=Math.min(b.y0,Y);b.y1=Math.max(b.y1,Y);b.z0=Math.min(b.z0,Z);b.z1=Math.max(b.z1,Z)}
+  const rim=s=>Object.values(B).filter(b=>s*(b.x0+b.x1)/2>.14&&b.y0<.03&&b.y1-b.y0>.12&&b.x1-b.x0<.12)[0]
+  const W=[-1,1].map(rim); if(!W[0]||!W[1]) return
+  const owner=b=>W.findIndex((w,i)=>(i?1:-1)*(b.x0+b.x1)/2>.13&&b.x1-b.x0<.14&&b.y0>=w.y0-.002&&b.y1<=w.y1+.002&&b.z0>=w.z0-.002&&b.z1<=w.z1+.002)
+  const pick=t=>{const ids=[];for(let i=0;i<n;i+=3)if(owner(B[fd(id[i])])===t)ids.push(i,i+1,i+2);const r=new THREE.BufferGeometry();for(const k in g.attributes){const A=g.attributes[k];const q=new A.array.constructor(ids.length*A.itemSize);ids.forEach((s,i)=>{for(let c=0;c<A.itemSize;c++)q[i*A.itemSize+c]=A.array[s*A.itemSize+c]});r.setAttribute(k,new THREE.BufferAttribute(q,A.itemSize,A.normalized))}return r}
+  const body=pick(-1)
+  W.forEach((w,i)=>{const geo=pick(i).applyMatrix4(M),p=new THREE.Group();p.position.set((w.x0+w.x1)/2,(w.y0+w.y1)/2,(w.z0+w.z1)/2);geo.translate(-p.position.x,-p.position.y,-p.position.z);const q=new THREE.Mesh(geo,m.material);q.castShadow=q.receiveShadow=true;p.add(q);G.add(p);G.userData.wheels.push(p);p.userData.r=(w.y1-w.y0)/2})
+  m.geometry=body }
 }
 /* 12-31：Lv2 的紅蘿蔔（照家長給的圖：胖胖的橘色根、茂密的葉子）。整排同一款；靠後面那一叢三根可以拔，兩人站在後面、面向鏡頭（vip_pumpkin.js、vip_pull.js） */
 const LEAF=['#5aa33f','#7cbf50','#4a8f39'];

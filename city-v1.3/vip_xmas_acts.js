@@ -37,7 +37,9 @@ export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1
 /* 12-31 家長：小跑步和動作中間會停一下 → 一口氣跑到做動作的位置，動作直接從 t0 秒（跑到以後）開始演，不再多跑一次 */
 const preOf=d=>d.t0!=null?-d.t0:d.pre||0;
 /* 待機動作（12-31 11:38 家長）：動作檔寫 hold:幾秒，演到那一刻就停住、一直輕輕搖，等小朋友點；點了（actGo）才往下演。show.holdT＝已經等了幾秒 */
-export const actHolding=()=>!!show?.holding, actGo=()=>{ if(show?.holding){ show.go=true; show.holding=false; } };
+export const actHolding=()=>!!show?.holding, actGo=()=>{ if(show?.holding){ show.goN=(show.goN||0)+1; show.holding=false; } };
+/* 還在演（或在等小朋友點）：不要因為時間到就走掉。holds 可以寫好幾個停下來等的時間 */
+export const actBusy=()=>!!show&&show.def.hold!=null&&show.t<(show.def.seconds||0)-.05;
 /* 站著時腳自然微開（12-31 家長：腳併攏搖起來不自然；也不可以站到一半忽然跨開 → 剛到、轉身站定時就順便分開，之後不動）。u 0～1，回傳 [往外多少, 抬多高] */
 const spread=(i,u)=>{ const q=ease(i*.5,.5+i*.5,u); return [.028*q,.012*sin(PI*q)]; };
 export const playSec=d=>{ const end=d.seconds||XMAS_SECONDS; let t=-preOf(d), n=0; while(t<end){ t+=rateAt(d,t)/120; n++; } return n/120; };
@@ -129,7 +131,7 @@ export function installXmasActs(out,ctx){
       /* 12-22 家長：坐長椅、鞦韆、茶桌時 Avery 的裙子搭在腿上、鋪在椅面上，膝蓋不會穿出來（和草地野餐同一套 vip_skirt.js） */
       if(dress){ const sk=st.hopSeat?(out.foldK??out.sitK??0):0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
       return; }
-    const mate=PP[avery?'m':'a']; const pre=preOf(show.def); A.el=avery&&mate?.on===act?mate.el:min((show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); if(show.def.hold!=null&&!show.go&&A.el-pre>=show.def.hold){ A.el=show.def.hold+pre; show.holding=true; if(!avery||mate?.on!==act) show.holdT=(show.holdT||0)+dt; } const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
+    const mate=PP[avery?'m':'a']; const pre=preOf(show.def); A.el=avery&&mate?.on===act?mate.el:min((show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); { const at=(show.def.holds||[show.def.hold])[show.goN||0]; if(at!=null&&A.el-pre>=at){ A.el=at+pre; if(!show.holding){ show.holding=true; show.hT=0; } if(!avery||mate?.on!==act){ show.holdT=(show.holdT||0)+dt; show.hT+=dt; } } } const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
     const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit, q=where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, seatMount=d.seatMount?.(k,t), going=seatMount==null&&!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
     const run=going&&d.run?d.run(k,t,q):0, SL=avery?.52:.48;   /* run：小跑步（和家長確認過的小跑步同一套，步幅照實際前進的距離，腳不會打滑） */
     base(dt,{...st,...(seatMount!=null?{sit:seatMount>0,climb:true,hopSeat:true,deepSeat:true,seatMount}:{}),act:undefined,stage:undefined,walk:going||undefined,ph:run?q.len*2*PI/(SL*s):q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});

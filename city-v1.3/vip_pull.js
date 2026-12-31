@@ -2,6 +2,7 @@
    小跑步到了 → 互看點頭 → 一起蹲下（2 號蹲姿）→ 一人一個同時摘／拔 → 站起來 → 拿給對方看 → 超開心（手上有東西，只有星星）→ 待機搖晃，等小朋友點推車。各拿各的，不交給對方。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
+import { withCart } from './vip_cart.js?v=harvest1262';
 import { camOff, idleLook } from './vip_pumpkin.js?v=harvest1262';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1}, SC={m:.56,a:.448};
 const make=kind=>()=>{ const C=kind==='carrot', AT=C?{m:[-.200,.074],a:[.200,.080]}:{m:[-.172,.072],a:[.172,.078]};
@@ -38,5 +39,6 @@ const make=kind=>()=>{ const C=kind==='carrot', AT=C?{m:[-.200,.074],a:[.200,.08
     end(H){ camOff(); const P=H.props, G=P?.G; if(!G) return; let i=0; clearInterval(G.userData.back); const L=P.src.map((o,j)=>({o,at:V(...G.userData.eachAt[j]),p:o.userData.p0??=o.position.clone()})).filter(q=>!q.o.visible);
       const set=s=>L.forEach(q=>{ q.o.scale.setScalar(s); q.o.position.copy(q.at).multiplyScalar(1-s).addScaledVector(q.p,s); }); L.forEach(q=>q.o.visible=true); set(1e-4); G.userData.back=setInterval(()=>{ i+=1/30; set(max(1e-4,E(.6,2.4,i))); if(i>2.5){ set(1); clearInterval(G.userData.back); } },33); }
   }; };
-const A1=make('pumpkin'), A2=make('carrot'); A1.soft=A2.soft=true;
+const A1=withCart(make('pumpkin'),{o:[-.1215,.80],side:1,via:[[-.80,.79],[-1.04,.74]],mode:'two',kind:'pumpkin',items:P=>P.f,wide:.070});
+const A2=withCart(make('carrot'),{o:[-.25,-.74],side:-1,via:[[-.80,-.64],[-1.02,-.25],[-1.10,.02]],mode:'two',kind:'carrot',items:P=>P.f,wide:.026});
 export const PULL={xPickPumpkin2:A1,xPickCarrot2:A2};

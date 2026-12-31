@@ -17,7 +17,7 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow, actHolding } from './vip_xmas_acts.js?v=fd5';
+import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=fd5';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
@@ -677,7 +677,7 @@ export function createVisits(o){
         if(P.bowBody)P.bowBody.rotation.x=lantern.pitch;
         if(lantern.hold)for(const hand of [-1,1])P.holdHand?.(hand,lantern.grip(hand),lantern.hold);
       }
-      if(!waitMate&&!waitGuest&&!(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock&&!weatherExit)&&!(v.G.stage&&actHolding())) v.left-=dt;   /* 待機動作：等小朋友點，不倒數 */
+      if(!waitMate&&!waitGuest&&!(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock&&!weatherExit)&&!(v.G.stage&&actBusy())) v.left-=dt;   /* 待機動作：等小朋友點、還沒演完，不倒數 */
       if(sit&&!v.standing&&v.left<=0){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; if(v.swing&&v.hopW){ v.hopW.B.x=o3.position.x; v.hopW.B.z=o3.position.z; } } }
       if(v.standing&&k<=0||!sit&&(v.left<=0||weatherExit))goOut(w);
       return; }
@@ -759,7 +759,8 @@ export function createVisits(o){
     if(isVip(w)&&v.phase==='stay'){ w.P.pairCommit?.(); if(!v.G.inside) o3.userData.softTurn=1.1; }   // 12-24 動作做完慢慢轉身再走
     v.phase='out'; v.walked=0; if(v.G.family==='dog'&&v.st) v.delay=1.5;
     if(w.P.avery&&walkers.some(x=>x!==w&&isVip(x)&&x.vis&&x.vis.pid===v.pid)) v.delay=(v.delay||0)+1.4;
-    const back=v.G.inside?[]:(v.st&&v.st.go?[...(v.G.leaveAt?[v.st.at]:[]),...[...v.st.go].reverse()]:[])   /* 12-30 leaveAt：動作中換過位置的，先沿走道回到進場的點再出去，不會切過田 */;
+    const ex0=o3.userData.actExit; o3.userData.actExit=null;   /* 動作最後站在別的地方（推車旁邊）：從那裡直接走出去 */
+    const back=ex0?ex0.map(p=>[...p]):v.G.inside?[]:(v.st&&v.st.go?[...(v.G.leaveAt?[v.st.at]:[]),...[...v.st.go].reverse()]:[])   /* 12-30 leaveAt：動作中換過位置的，先沿走道回到進場的點再出去，不會切過田 */;
     const backW=back.length?chain(v.g,back,o3.position.y):[];
     if(v.pickup)v.pickup.stop=backW.length+v.pickup.index;
     v.pts=[o3.position.clone(),...backW,...v.outW]; v.i=1; }

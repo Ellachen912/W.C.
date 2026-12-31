@@ -3,6 +3,7 @@
    一個人在做的時候，另一個人左右搖晃等（必讀「七」）。位置都寫菜園座標，再換成舞台座標；舞台 +z 朝鏡頭。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
+import { withCart } from './vip_cart.js?v=harvest1262';
 import { basket } from './vip_lemon.js?v=harvest1262';
 import { camOff, idleLook } from './vip_pumpkin.js?v=harvest1262';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), D=PI/180, SC={m:.56,a:.448}, BS=1.25;
@@ -65,5 +66,7 @@ const make=kind=>()=>{ const P0=SPOT[kind], c=cos(P0.r), s=sin(P0.r);
     end(H){ camOff(); const P=H.props, G=P?.G; if(!G) return; G.userData.twig?.position.set(0,0,0); let n=0; clearInterval(G.userData.back); const L=P.src.filter(o=>o&&!o.visible); L.forEach(o=>{ o.visible=true; o.scale.setScalar(1e-4); });
       G.userData.back=setInterval(()=>{ n+=1/30; L.forEach(o=>o.scale.setScalar(max(1e-4,E(.6,2.4,n)))); if(n>2.5) clearInterval(G.userData.back); },33); }
   }; };
-const T1=make('tomato'), T2=make('eggplant'); T1.soft=T2.soft=true;
+/* 12-31：採完接推車（vip_cart.js）。Avery 比較矮，舉不到袋口 → 點了以後把籃子交給市長倒 */
+const VIA=[[-.80,.79],[-1.04,.74]], cartOf=k=>({o:SPOT[k].o,r:SPOT[k].r,side:1,via:VIA,mode:'basket',kind:k,items:P=>P.f,wide:.078,low:.010});
+const T1=withCart(make('tomato'),cartOf('tomato')), T2=withCart(make('eggplant'),cartOf('eggplant'));
 export const PICKS={xPickTomato:T1,xPickEggplant:T2};

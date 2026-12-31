@@ -2,6 +2,7 @@
    小跑步進走道 → Avery 拔，拔不動，抬頭看市長 → 市長點頭、一起抱 → 互看點頭，拉一次、兩次 → 南瓜鬆開，兩人晃一下、嚇一跳、大笑
    → 一起捧起來給鏡頭看 → 跳一下，收走。舞台原點＝那顆南瓜後面的走道，+z 朝鏡頭。南瓜和藤是菜園原本的（garden_crop.js 的「拔南瓜」）。 */
 import * as THREE from 'three';
+import { withCart } from './vip_cart.js?v=harvest1262';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 const {E,IN,secs,dir,IN_SPD,aside,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const START={m:[-1.02,.05],a:[-.74,.03]}, AT={m:[-.200,.078],a:[.118,.092]}, DUO={m:[-.216,.076],a:[.181,.088]}, UP={m:[-.168,.074],a:[.146,.088]}, RP=.054;
@@ -54,6 +55,9 @@ const make=carrot=>()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={
       cam(H,IN(CAM+.3,CAM+.95,STAR+2.5,STAR+3.3,t),V(-.015,.40,.10),1.02,.95,21); },
     end(H){ camOff(); const G=H.props?.G; if(!G) return; G.userData.swap?.(0); const q=H.props.pick, at=V(...G.userData.at); H.props.vine.position.set(0,0,0); q.quaternion.identity(); let n=0; clearInterval(G.userData.back); q.visible=true; G.userData.back=setInterval(()=>{ n+=1/30; const s=max(1e-4,E(.6,2.4,n)); q.scale.setScalar(s); q.position.copy(at).multiplyScalar(1-s); if(n>2.5){ clearInterval(G.userData.back); q.scale.setScalar(1); q.position.set(0,0,0); } },33); q.scale.setScalar(1e-4); }
   }; };
-const def=make(false), def2=make(true); def.soft=def2.soft=true;
+/* 12-31：拔完接推車（vip_cart.js）：只有一份，點了以後市長拿去放 */
+const now=(P,h)=>h.S.worldToLocal(P.G.localToWorld(P.pick.position.clone().add(V(...P.G.userData.at)))), hide=P=>{ P.pick.visible=false; };
+const def=withCart(make(false),{o:[-.294,.80],side:1,via:[[-.80,.79],[-1.04,.74]],mode:'one',kind:'pumpkin1',start:now,hide,hold:[0,.385,.25],wide:.070});
+const def2=withCart(make(true),{o:[-.25,-.74],side:-1,via:[[-.80,-.64],[-1.02,-.25],[-1.10,.02]],mode:'one',kind:'carrot3',start:now,hide,hold:[0,.44,.24],wide:.052});
 export const PUMPKIN={xPickPumpkin:def,xPickCarrot:def2};
 export const PUMPKIN_T={ARR,TURN,SQA,TUG,ASK,YES,JOIN,READY,P1,P2,POP,LAUGH,CAM,STAR,HOPE,SEC};
