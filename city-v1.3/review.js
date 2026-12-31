@@ -4,6 +4,7 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=harvest1262';
+import { actHolding, actGo } from './vip_xmas_acts.js?v=fd5';
 import { LIVE, FEST, reviewUrl } from './review-list.js?v=harvest1262';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
@@ -18,13 +19,14 @@ html.review body>*:not(#c):not(#rv){display:none!important}
 #rvL{position:absolute;inset:0;background:rgba(255,253,246,.97);pointer-events:auto;overflow:auto;padding:16px 14px 40px;display:none}#rvL h3{margin:18px 4px 8px;font-size:15px;color:#5d6f69}#rvL .r{display:flex;flex-wrap:wrap;gap:8px}#rvL button{background:#eee8dc;box-shadow:none}`;
 document.head.append(css);
 const ui=document.createElement('div'); ui.id='rv'; ui.innerHTML=`<div id="rvT">${A.label}<small>${FEST[fest]}・Lv${lv}・<span id="rvS"></span></small></div><button id="rvM">換動作</button><div id="rvW">城市準備中…</div>
-<div id="rvB"><button data-z="near">近</button><button data-z="mid">中</button><button data-z="far">遠</button><button data-f="m">看市長</button><button data-f="a">看 Avery</button><button data-f="b">兩人</button><button id="rvTurn">轉一邊</button><button id="rvP">暫停</button><button id="rvSl">慢動作</button><button id="rvR">重播</button><button id="rvK">跳過走路</button></div><div id="rvL"></div>`;
+<div id="rvB"><button data-z="near">近</button><button data-z="mid">中</button><button data-z="far">遠</button><button data-f="m">看市長</button><button data-f="a">看 Avery</button><button data-f="b">兩人</button><button id="rvTurn">轉一邊</button><button id="rvP">暫停</button><button id="rvSl">慢動作</button><button id="rvR">重播</button><button id="rvG" class="on" style="display:none">點推車（測試）</button><button id="rvK">跳過走路</button></div><div id="rvL"></div>`;
 document.body.append(ui); const $=s=>ui.querySelector(s);
 /* 換動作、換等級、換節慶 */
 const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div class="r">${items}</div>`, b=(h,x,on)=>`<button data-u="${h}" class="${on?'on':''}">${x}</button>`;
   L.innerHTML=row('等級',A.lv.map(n=>b(reviewUrl(A,fest,n),'Lv'+n,n===lv)).join(''))+(A.fest.length>1?row('節慶',A.fest.map(f=>b(reviewUrl(A,f,lv),FEST[f],f===fest)).join('')):'')+row('動作',LIVE.map(a=>b(reviewUrl(a,a.fest.includes(fest)?fest:a.fest[0],a.lv.includes(lv)?lv:a.lv.at(-1)),a.label+(a.tag?'（'+a.tag+'）':''),a===A)).join(''))+'<h3></h3><button id="rvX">關閉</button>';
   L.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>location.href=x.dataset.u); L.querySelector('#rvX').onclick=()=>L.style.display='none'; }
 const walkUI=()=>{ $('#rvK').style.display=phase==='walk'||doneT>0?'':'none'; }; $('#rvK').onclick=()=>{ skip=true; };
+$('#rvG').onclick=()=>actGo();   /* 待機動作：推車還沒做，先用按鈕代替 */
 $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 /* 狀態 */
 // 鞋服展示沿用採買分鏡。手動轉向只關閉自動選角，特寫結束後回到玩家角度。
@@ -63,7 +65,7 @@ R.life=(life,dt,t,...rest)=>{
   if(phase==='walk'){ if(!tries++) life.reviewGate(); if(skip){ skip=false; jumped=true; life.reviewSnap(); } life.update(dt,t,...rest); T0+=dt; $('#rvS').textContent='走過去 '+T0.toFixed(1)+' 秒'; const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; }
     if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; walkUI(); const g=window.__wc.groupOf[v.mv.pid], sg=v.mv.G.stage; if(sg){ const f=(g?g.rotation.y:0)+(sg[2]||0); az+=front-f; front=f; }   /* 走進去用平常的方向看；開始做動作才轉到看得到臉的那一面 */
       if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } if(jumped&&sg) az=az0; if(jumped||!sg) snap=true; } else if(T0>150&&!stuck){ stuck=true; say('走太久了，可能卡住了，請告訴我是哪一個、哪一級'); } return; }
-  life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=T0.toFixed(1)+' 秒';
+  life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; { const h=actHolding()?'':'none', b=$('#rvG'); if(b.style.display!==h) b.style.display=h; } if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=actHolding()?'待機中，等小朋友點':T0.toFixed(1)+' 秒';
   const v=life.reviewState(); const off=q=>!q||q.phase==='out'||q.phase==='go'; if(off(v.mv)&&off(v.av)){ doneT+=dt; if(doneT===dt){ skip=false; walkUI(); } $('#rvS').textContent='走出去 '+doneT.toFixed(1)+' 秒'; const next=v.mv?.phase==='go'||v.av?.phase==='go'; if(skip||(next?doneT>4:doneT>90||life.reviewLeft())){ skip=false; doneT=0; phase='start'; tries=0; say('準備重播…'); } } else doneT=0; };
 window.__rv={get phase(){return phase},get T(){return T0},see(){return view.see},get cam(){return [az,el,zoom]},A,place,set(z,a,e){ zoom=z; az=a; el=e; place(); }};   // 自動檢查用
 

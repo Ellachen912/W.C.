@@ -1,5 +1,5 @@
 /* 12-31 採番茄 xPickTomato、採茄子 xPickEggplant（家長同意的分鏡，茄子沿用番茄）：菜園 Lv2。
-   小跑步到旁邊 → 跳一下拿出籃子 → Avery 指一顆 → 市長一次摘一顆，Avery 提籃子靠過去接（三顆） → 一起看籃子 → 超開心（星星） → 左右搖晃等（之後接推車）→ 跳一下，收走。
+   小跑步到旁邊 → 跳一下拿出籃子 → Avery 指一顆 → 市長一次摘一顆，Avery 提籃子靠過去接（三顆） → 一起看籃子 → 超開心（星星） → 待機：左右搖晃，一直等到小朋友點推車（推車還沒做，點了先跳一下收走）。
    一個人在做的時候，另一個人左右搖晃等（必讀「七」）。位置都寫菜園座標，再換成舞台座標；舞台 +z 朝鏡頭。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
@@ -10,7 +10,7 @@ const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>ne
 export const SPOT={
   tomato:{group:'採番茄',o:[-.20,.68],r:0,m:[-.36,.655],a:[-.045,.725],yp:128*D,yd:54*D,ye:{m:38*D,a:-45*D},ya:-86*D,grab:[.030,.004],r0:.028,slot:[[-.031,.036,.018],[.031,.036,.018],[0,.040,-.034]],tilt:0},
   eggplant:{group:'採茄子',o:[.76,.80],r:-15*D,m:[.615,.885],a:[.925,.740],yp:18*D,yd:72*D,ye:{m:5*D,a:-60*D},ya:-86*D,grab:[.034,0],r0:.034,slot:[[-.032,.082,.016],[.032,.082,.016],[0,.084,-.034]],tilt:.22}};
-const ARR=1, HOPA=ARR+1.5, LOOK=HOPA+1.35, G1=LOOK+1.75, PER=2.6, N=3, END=G1+PER*N, SEE=END+.1, JOY=SEE+1.25, WAIT=JOY+2.7, HOPE=WAIT+6.4, SEC=HOPE+1.6;
+const ARR=1, HOPA=ARR+1.5, LOOK=HOPA+1.35, G1=LOOK+1.75, PER=2.6, N=3, END=G1+PER*N, SEE=END+.1, JOY=SEE+1.25, WAIT=JOY+2.7, HOLD=WAIT+1.4, HOPE=HOLD+1.3, SEC=HOPE+1.6;
 const TAKE=j=>G1+j*PER+.95, DROP=j=>G1+j*PER+1.95;
 const CEN=[0,.250,.325];   // 籃子底在 Avery 身體前面哪裡（她自己的比例）
 
@@ -31,7 +31,9 @@ const make=kind=>()=>{ const P0=SPOT[kind], c=cos(P0.r), s=sin(P0.r);
     hands.m[0].push([b+.15,T-.12,palmAt(j)],[T+.10,T+.50,()=>HH().front('m',kind==='tomato'?.15:.25,kind==='tomato'?.45:.40,.27)],[T+.52,R-.06,()=>mouth(.165)],[R+.12,R+.55,()=>HH().front('m',.17,.36,.20)]); }
   hands.m[0].push([END-.15,END+.5,null]);
   const e=P0.ye; move.m.push([SEE,SEE+.6,...AT.m,Y(P0.yd-(P0.yd-e.m)*.35)],[JOY-.55,JOY+.2,...AT.m,Y(e.m)]); move.a.push([JOY-.55,JOY+.2,...AT.a,Y(e.a)]);
-  for(const k of ['m','a']){ look[k].push([SEE,()=>mouth(.06)],[JOY-.25,'mate'],[JOY+1.2,()=>HH().front(k,0,.64,1.5)],[WAIT-.1,'mate'],[WAIT+1.6,()=>HH().front(k,0,.64,1.5)],[WAIT+4.0,'mate']);
+  /* 待機時輪流看：對方 → 鏡頭（小朋友）→ 籃子，兩人錯開 */
+  const idle=k=>{ const u=((HH().holdT||0)+(k==='m'?0:2.6))%7.8, m=k==='m'; return u<2.6?HH().front(m?'a':'m',0,m?.60:.62,.05):u<5.6?HH().front(k,0,.64,1.5):mouth(.06); };
+  for(const k of ['m','a']){ look[k].push([SEE,()=>mouth(.06)],[JOY-.25,'mate'],[JOY+1.2,()=>HH().front(k,0,.64,1.5)],[WAIT-.1,'mate'],[WAIT+.9,()=>idle(k)]);
     face[k]=[[0,'smile'],[JOY-.05,'laugh'],[WAIT-.1,'smile'],[HOPE-.6,'smile']]; fx[k]=[[JOY,'joystar',k==='m'?[0,1]:[]]];   // 12-31 11:32 家長：結尾用超開心（星星）；市長拍手，Avery 拿著籃子只有星星
     }
   face.m.splice(1,0,[G1,'focus'],[TAKE(0)+.1,'smile'],[G1+PER,'focus'],[TAKE(1)+.1,'smile'],[G1+2*PER,'focus'],[TAKE(2)+.1,'smile']);
@@ -41,9 +43,10 @@ const make=kind=>()=>{ const P0=SPOT[kind], c=cos(P0.r), s=sin(P0.r);
   hands.a[0].splice(1,0,[LOOK,LOOK+.5,()=>{ const p=HH().pos('a'), f=fruit(0), S0=HH().front('a',.10,.44,.02), d=f.clone().sub(S0).normalize(); return S0.add(d.multiplyScalar(.092)); }],[LOOK+1.15,LOOK+1.65,hold(0)]);
   /* 12-31 11:32 家長：搖晃幅度太大 → 改成約一半（身體 4 度） */
   /* 誰在等：[強度, 從什麼時候開始搖] */
-  const W={m:[],a:[]}; for(let j=0;j<N;j++) W.a.push([G1+j*PER-(j?.35:.1),DROP(j)-.65]); W.m.push([WAIT+.5,HOPE-.15]); W.a.push([WAIT+.5,HOPE-.15]);
-  const sway=(k,t)=>{ for(const [a,b] of W[k]) if(t>a&&t<b) return [.55*IN(a,a+.5,b-.5,b,t),t-a]; return null; };
-  return { jupKeep:true, cam:1.3, mateCam:1.35, camF:1.7, leanMax:.42, t0:ARR, seconds:SEC, hops:[HOPA], hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, twist, sway,
+  const W={m:[],a:[]}; for(let j=0;j<N;j++) W.a.push([G1+j*PER-(j?.35:.1),DROP(j)-.65]); W.m.push([WAIT+.7,HOPE-.3]); W.a.push([WAIT+.7,HOPE-.3]);
+  const sway=(k,t)=>{ for(const [a,b] of W[k]) if(t>a&&t<b) return [.55*IN(a,a+.5,b-.5,b,t),t-a+(HH().holdT||0)]; return null; };
+  const stance=(k,t)=>k==='a'?IN(LOOK-.7,LOOK,HOPE-.8,HOPE-.1,t):IN(WAIT,WAIT+.8,HOPE-.8,HOPE-.1,t);   // 腳打開站穩
+  return { hold:HOLD, stance, jupKeep:true, cam:1.3, mateCam:1.35, camF:1.7, leanMax:.42, t0:ARR, seconds:SEC, hops:[HOPA], hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, twist, sway,
     /* 手肘固定往後，不會跟手臂成一直線而來回翻 */
     elbowPole:(k,t,i)=>k==='a'?V((i?-1:1)*1,-.5,-.35):V((i?-1:1)*.55,-.25,-.85),
     build(S,H){ const G=H.lot?.getObjectByName(P0.group), P={G,f:[],home:[],src:[],bask:basket()}; P.bask.scale.setScalar(BS); S.add(P.bask);

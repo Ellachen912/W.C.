@@ -17,7 +17,7 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow } from './vip_xmas_acts.js?v=fd5';
+import { XMAS_ACTS, xmasShow, actHolding } from './vip_xmas_acts.js?v=fd5';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
@@ -677,7 +677,7 @@ export function createVisits(o){
         if(P.bowBody)P.bowBody.rotation.x=lantern.pitch;
         if(lantern.hold)for(const hand of [-1,1])P.holdHand?.(hand,lantern.grip(hand),lantern.hold);
       }
-      if(!waitMate&&!waitGuest&&!(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock&&!weatherExit)) v.left-=dt;
+      if(!waitMate&&!waitGuest&&!(christmasSwing&&mate2?.vis.xmasSwingClock===v.xmasSwingClock&&!weatherExit)&&!(v.G.stage&&actHolding())) v.left-=dt;   /* 待機動作：等小朋友點，不倒數 */
       if(sit&&!v.standing&&v.left<=0){ if(v.swing) v.swingStop=true; if(swingStill){ v.standing=true; if(v.swing&&v.seatP) v.seatP={x:o3.position.x,z:o3.position.z}; if(v.swing&&v.hopW){ v.hopW.B.x=o3.position.x; v.hopW.B.z=o3.position.z; } } }
       if(v.standing&&k<=0||!sit&&(v.left<=0||weatherExit))goOut(w);
       return; }
