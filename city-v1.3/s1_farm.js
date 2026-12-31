@@ -170,7 +170,7 @@ function eggplants(){
  const G=new THREE.Group(),twig=new THREE.Group(),H=cropSize.Eggplant;G.name='採茄子';G.userData.moving=true;G.add(twig);ROOT.add(G)
  G.userData.twig=twig;G.userData.mid=H/2;G.userData.branch=[]
  G.userData.picks=[[.675,.340],[.738,.332],[.800,.344]].map(([x,h],i)=>{
-  const O=new THREE.Vector3(x,h,1.07),B=new THREE.Group(),put=m=>{m.position.sub(O);B.add(m)};B.position.copy(O);twig.add(B);G.userData.branch.push(B);{const S=[.890,h-.055+.014*i,1.198],K=[(x+.890)/2,h+.030,1.128];put(beam(S,K,.0065,'#517737',7));put(beam(K,[x,h+.004,1.07],.0055,'#5d8a40',7));const n=new THREE.Mesh(new THREE.SphereGeometry(.0068,8,6),mat('#517737'));n.position.set(...K);put(n)}   // 12-31 家長：茄子不可以懸空 → 用枝條連著植株；摘完剩下的枝條會擋鏡頭 → 摘一根，那根枝條和葉子就一起收掉
+  const O=new THREE.Vector3(x,h,1.07),B=new THREE.Group(),put=m=>{m.position.sub(O);B.add(m)};B.position.copy(O);twig.add(B);G.userData.branch.push(B);{const S=[.8745+.001*i,h-.055+.014*i,1.215],K=[(x+.890)/2,h+.030,1.128];put(beam(S,K,.0065,'#517737',7));put(beam(K,[x,h+.004,1.07],.0055,'#5d8a40',7));const n=new THREE.Mesh(new THREE.SphereGeometry(.0068,8,6),mat('#517737'));n.position.set(...K);put(n)}   // 12-31 家長：茄子不可以懸空 → 用枝條連著植株；摘完剩下的枝條會擋鏡頭 → 摘一根，那根枝條和葉子就一起收掉
   const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),mat(i%2?'#659438':'#408245'));l.position.set(x+.018,h+.010,1.082);l.scale.set(.046,.011,.042);l.rotation.y=.6*(i-1);l.castShadow=true;put(l)
   return kit(FOOD('Eggplant'),x,1.07,{h:H,y0:h-H+.006,rot:.3*i,parent:G})
  })
