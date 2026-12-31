@@ -26,6 +26,68 @@ function bed(x,z,w,[n]){
   vegetable(n,xx,z+sign*.098,n==='Carrot'?.064:.149,i*1.3)
  }
 }
+/* ---------- 紅色倉庫（12-31 家長同意）：正面開大門、兩片往左右滑開的門，裡面有木地板和牆，推車推得進去 ----------
+   座標用倉庫模型自己的單位（寬 6.08）。cutBox：把模型在方框裡的三角形切掉，方框外的照原樣留著 */
+function cutBox(geo,B){
+ const names=Object.keys(geo.attributes),size=names.map(n=>geo.attributes[n].itemSize),src=geo.index?geo.toNonIndexed():geo,A=names.map(n=>src.attributes[n]),out=names.map(()=>[]),groups=[]
+ const planes=[[0,B.x[0],-1],[0,B.x[1],1],[1,B.y[0],-1],[1,B.y[1],1],[2,B.z[0],-1],[2,B.z[1],1]]   // 每個面外側留下
+ const P=names.indexOf('position'),lerp=(p,q,u)=>p.map((a,i)=>a.map((v,k)=>v+(q[i][k]-v)*u))
+ const emit=poly=>{for(let i=2;i<poly.length;i++)for(const v of [poly[0],poly[i-1],poly[i]])v.forEach((a,n)=>out[n].push(...a))}
+ for(const g of src.groups.length?src.groups:[{start:0,count:A[P].count,materialIndex:0}]){
+  const s0=out[P].length/3
+  for(let t=g.start;t<g.start+g.count;t+=3){
+   let poly=[0,1,2].map(q=>A.map((a,n)=>Array.from({length:size[n]},(_,k)=>a.array[(t+q)*size[n]+k])))
+   for(const [ax,v,sg] of planes){ if(poly.length<3) break
+    const d=poly.map(p=>sg*(p[P][ax]-v)),oo=[],ii=[]
+    for(let i=0;i<poly.length;i++){const n=(i+1)%poly.length;(d[i]>0?oo:ii).push(poly[i]);if(d[i]>0!==d[n]>0){const c=lerp(poly[i],poly[n],d[i]/(d[i]-d[n]));oo.push(c);ii.push(c)}}
+    if(oo.length>2) emit(oo); poly=ii }
+  }
+  groups.push([s0,out[P].length/3-s0,g.materialIndex])
+ }
+ const r=new THREE.BufferGeometry();names.forEach((n,i)=>r.setAttribute(n,new THREE.Float32BufferAttribute(out[i],size[i])));if(src.groups.length)groups.forEach(g=>r.addGroup(...g));return r
+}
+const BARN={x:-1.65,z:-1.6,w:1.45,k:1.45/6.08,cx:-.05,cz:.025};
+function barn(){
+ const D=new THREE.Group(),{k}=BARN,red='#a5392f',red2='#8f2f27',white='#f3efe8',iron='#4b4541';D.name='倉庫門';D.userData.moving=true
+ D.scale.setScalar(k);D.position.set(BARN.x-BARN.cx*k,0,BARN.z-BARN.cz*k);ROOT.add(D)
+ const box=(p,c,x,y,z,w,h,d,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=m.receiveShadow=true;p.add(m);return m}
+ const leaf=[-1,1].map(s=>{const g=new THREE.Group();D.add(g);const W=1.24,H=2.14,y=H/2+.06
+  for(let i=0;i<4;i++)box(g,i%2?red2:red,(i-1.5)*W/4,y,0,W/4-.015,H,.07)
+  for(const q of [-1,1]){box(g,white,q*(W/2-.07),y,.05,.14,H,.06);box(g,white,0,y+q*(H/2-.07),.05,W-.1,.14,.06);box(g,white,0,y,.045,.12,Math.hypot(W-.2,H-.2),.05,q*Math.atan2(W-.2,H-.2))}
+  box(g,iron,-s*(W/2-.07),y-.1,.105,.05,.30,.05)
+  for(const q of [-1,1]){box(g,iron,q*.36,H+.13,.02,.07,.26,.04);const w=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.05,14),mat(iron));w.rotation.x=Math.PI/2;w.position.set(q*.36,H+.27,.02);g.add(w)}
+  return g})
+ /* u：0 關、1 全開（往左右滑） */
+ const open=u=>leaf.forEach((g,i)=>g.position.set((i?1:-1)*(.62+1.27*u),0,2.90));open(0);D.userData.open=open
+ kit(FARMB('SmallBarn'),BARN.x,BARN.z,{w:BARN.w,then:o=>{
+  const meshes=[];o.traverse(m=>{if(m.isMesh)meshes.push(m)})
+  for(const m of meshes){ if(/Door/.test(m.name)){m.removeFromParent();continue} m.geometry=cutBox(m.geometry,{x:[-1.36,1.36],y:[-1,2.24],z:[2.2,3.3]}) }
+  for(const s of [-1,1])box(o,white,s*1.32,1.12,2.70,.24,2.24,.24); box(o,white,0,2.34,2.70,2.88,.22,.24); box(o,iron,0,2.52-.02,2.92,5.0,.06,.05)
+  /* 裡面：木地板、三面木板牆、天花板（都只做看得到的那一面） */
+  const wall=(w,h,x,y,z,ry,rx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat('#a9774c'));m.position.set(x,y,z);m.rotation.set(rx,ry,0,'YXZ');m.receiveShadow=true;o.add(m)}
+  wall(4.7,2.3,0,1.35,-2.28,0); wall(4.7,2.3,-2.30,1.35,0,Math.PI/2); wall(4.7,2.3,2.30,1.35,0,-Math.PI/2); wall(4.7,4.9,0,2.40,.1,0,Math.PI/2)
+  for(let i=0;i<8;i++)box(o,i%2?'#c4976a':'#d1a678',(i-3.5)*.575,.27,.18,.565,.06,4.9)
+  for(let i=1;i<8;i++)box(o,'#8a5d3a',(i-4)*.575,1.35,-2.26,.035,2.3,.03)
+ }})
+}
+/* ---------- 菜園推車（12-31 家長）：原本的菜清空，放三個開口的空麻布袋；小 15%，對準倉庫大門 ---------- */
+export const CART={k:.85};
+const burlap=canvasTex((g,s)=>{g.fillStyle='#d3b07c';g.fillRect(0,0,s,s);for(let i=0;i<32;i++)for(let k=0;k<32;k++){g.fillStyle=(i+k)%2?'rgba(120,84,44,.26)':'rgba(255,238,205,.30)';g.fillRect(i*s/32,k*s/32,s/32-1,s/32-1)}},256);burlap.wrapS=burlap.wrapT=THREE.RepeatWrapping;burlap.repeat.set(3,1);
+const sackMat=new THREE.MeshStandardMaterial({map:burlap,roughness:1,side:THREE.DoubleSide});sackMat.userData={keep:true,noNightGlow:true};
+function sack(p,x,y,z,j){   // 麻布袋：軟軟的、有直的皺褶，袋口打開、一圈不整齊地往外翻
+ const g=new THREE.Group();g.position.set(x,y,z);p.add(g)
+ const L=(pts,m)=>{const geo=new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(...q)),40),q=geo.attributes.position
+  for(let i=0;i<q.count;i++){const X=q.getX(i),Y=q.getY(i),Z=q.getZ(i),t=Math.atan2(Z,X),h=Math.min(1,Y/.125),n=1+.050*Math.sin(2*t+j)*(1-h*.4)+.045*h*Math.sin(9*t+j*2)+.020*Math.sin(5*t+Y*60+j);q.setXYZ(i,X*n,Y+h*h*(.010*Math.sin(2*t+j*1.7)+.004*Math.sin(7*t)),Z*n)}
+  geo.computeVertexNormals();const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;g.add(o)}
+ L([[.001,.001],[.050,.001],[.067,.010],[.074,.030],[.072,.055],[.066,.082],[.063,.108],[.066,.124],[.072,.127],[.077,.118],[.078,.104],[.075,.094]],sackMat)
+ L([[.063,.122],[.059,.095],[.062,.055],[.050,.032],[.001,.028]],mat('#8a683f',{side:THREE.DoubleSide,userData:{keep:true,noNightGlow:true}}))
+ g.rotation.y=j*1.3;return g
+}
+function cart(x,z){
+ const G=new THREE.Group();G.name='菜園推車';G.userData.moving=true;G.position.set(x,0,z);ROOT.add(G)
+ kit(FT('cart'),0,0,{d:.94*CART.k,rot:Math.PI,parent:G})   // 把手朝外（+z），往倉庫推
+ G.userData.sacks=[-.285,-.115,.055].map((dz,j)=>sack(G,0,.255,dz,j))
+}
 /* 12-31：Lv2 的紅蘿蔔（照家長給的圖：胖胖的橘色根、茂密的葉子）。整排同一款；靠後面那一叢三根可以拔，兩人站在後面、面向鏡頭（vip_pumpkin.js、vip_pull.js） */
 const LEAF=['#5aa33f','#7cbf50','#4a8f39'];
 function carrot(o,x,y,z,j,full=true){
@@ -152,20 +214,13 @@ function trellis(x,z){                      // 竹棚瓜架：高高的竹架，
 }
 export function garden(lv){
   butterfly(...(lv>=2?[.9,.85,-1.75]:[-.3,.75,.6]),{c:'#ffffff',c2:'#f2c230',r:.7}); butterfly(1.2,.8,-.3,{c:'#f2a33a',r:.5});   /* 家長 11-13：菜園蝴蝶 */
-  kit(FARMB('SmallBarn'),-1.65,-1.6,{w:1.45});                                   // 紅色小穀倉＝工具屋
+  barn();                                   // 紅色小穀倉＝工具屋
   const back=lv>=2?GARDEN_BACK:0;                                                  // 12-30 家長：Lv2 後面三排菜往後移，南瓜後面留一條走道
   if(lv<2){ bed(.75,-.75,2.6,['Lettuce_Whole']); bed(.75,-.1,2.6,['Carrot']); } else carrotRow(-.1-back);   // 12-31 家長畫叉：Lv2 高麗菜那排拿掉，紅蘿蔔後面空出來站人
   rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55-back,.06); plantGarden(ROOT,lv);
   scarecrow(.42,-1.68,1.0);   // 12-31 家長畫圖：移到後面、水井左邊，讓出推車到倉庫的路
   kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55});                                            // 11-28：往內挪，讓出柵欄
-  const CX=-2.05, CZ=1.05;                                                         // 蔬菜推車（11-28 往內挪）
-  kit(FT('cart'),CX,CZ,{w:.85,rot:.5});                                       // 蔬菜推車：堆滿一車（家長 20:12）
-  const cr=Math.cos(.5),sr=Math.sin(.5)
-  ;[['Pumpkin','Lettuce_Whole','Pumpkin'],['Carrot','Tomato','Eggplant']].forEach((row,j)=>row.forEach((n,i)=>{
-    const dx=(i-1)*.16,dz=(j-.5)*.142,x=CX+dx*cr+dz*sr,z=CZ-dx*sr+dz*cr
-    if(n==='Tomato'||n==='Pumpkin')cartCrop(ROOT,n,x,z,.3)
-    else vegetable(n,x,z,.3,.5)
-  }))
+  cart(-1.638,.62);
   const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
   cyl(.12,.1,.22,bucket,2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');

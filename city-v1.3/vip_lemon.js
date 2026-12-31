@@ -63,7 +63,7 @@ const def=()=>{
     squat[k]=[[HOLD-.2,HOLD+.2,SOFT+1.1,SOFT+1.6,.16],[HARD-.3,HARD+.2,BOO,BOO+.4,.36],[BOO+.02,BOO+.18,BOO+.4,BOO+.85,.14],[SQ,SQ+.75,STAND,STAND+.8,1]];
     twist[k]=m?[[REACH-.1,REACH+.5,GIVE+.2,GIVE+.7,.10]]:[[REACH-.1,REACH+.5,DROPIN+.3,DROPIN+.8,-.18]];
     face[k]=[[0,'smile'],[UPA,'normal'],[T1,'smile'],[SOFT,'focus'],[SOFT+1.3,'normal'],[LOOK+1.0,'smile'],[HARD,'focus'],[BOO,'normal'],[LAUGH-.35,'smile'],[LAUGH,'laugh'],[GO2-.1,'smile'],[STAR-.1,'laugh'],[HOPE-1.4,'smile']];
-    fx[k]=[[BOO,'startle',[]],[LAUGH,'laugh'],[STAR,'star']];
+    fx[k]=[[BOO,'startle',[]],[LAUGH,'laugh'],[STAR,'joystar',[]]];   // 12-31 12:30 家長：結尾用超開心大星星
     /* 手 */
     const H=[[],[]], yaw=()=>HH().pos(k).yaw;
     for(const i of [0,1]){ const g=i?-1:1;
@@ -96,7 +96,7 @@ const def=()=>{
             const pal=H.palm(k,io).add(V(sin(Y)*.012,.030,cos(Y)*.012)); p=both.lerp(pal,one); o.rotation.set(0,yaw+(Y-yaw)*w,.10*w); } }
         else if(t>TAKE-.02){ const pal=H.palm('a',1).add(V(-.046,-.008,-.006)); if(t<DROPIN) p=p.lerp(pal,E(TAKE-.02,TAKE+.12,t)); else { const u=min(1,(t-DROPIN)/.16), f=V(BASKET[0],.030,BASKET[1]); p=(q.fall??=pal.clone()).clone().lerp(f,u); p.y=q.fall.y+(f.y-q.fall.y)*u*u; } }
         o.position.copy(p); });
-      closeCam(t,H,{},{ZA:[90,91,92,93],ZM:[90,91,92,93],ZB:[CAM+.3,CAM+.95,HOPE-1.5,HOPE-.7],W:.98,H:.80,LIFT:{b:.02},ZOFF:PICK.m[1]}); }
+      closeCam(t,H,{},{ZA:[90,91,92,93],ZM:[90,91,92,93],ZB:[CAM+.3,CAM+.95,HOPE-1.5,HOPE-.7],W:1.08,H:.98,LIFT:{b:.08},ZOFF:PICK.m[1]}); }
   };
 };
 def.soft=true;
