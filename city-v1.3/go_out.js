@@ -86,8 +86,8 @@ export function createGoOut(c){
     if(!g.left){ tell('今天已經很累了，','明天再出來玩'); return; }
     if(g.left<cost){ tell(name+'要 1 顆，','現在只有 0.5 顆，','可以去美食店'); return; }
     if(!api.onGo?.(pid)){ tell('市長正在忙，','等一下再去'); return; }
-    const was=g.left; g.left-=cost; g.done=1; c.save(); refresh(); $('goGo')?.classList.remove('goHint');
-    c.closeSheet(); c.setHi([]); tell('去'+name+'！',`${num(was)} − ${num(cost)} ＝ ${num(g.left)}`); }
+    g.left-=cost; g.done=1; c.save(); refresh(); $('goGo')?.classList.remove('goHint');
+    c.closeSheet(); c.setHi([]); }   // 01-01 家長：不出現計算式
   function refill(){ go().left=FULL; c.save(); refresh(); }
 
   /* ---- 說明卡片 ---- */
