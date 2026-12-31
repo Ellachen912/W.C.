@@ -7,7 +7,7 @@ import { ROOT, add, rbox, cyl, sphere, mat } from './lib.js';
 
 const RICE='#fbf8ef', SALMON='#f08a5d', TUNA='#d9404a', EGG='#f2d04a', SHRIMP='#f7a58a', NORI='#1f2a1f';
 function nigiri(g,x,z,top,ry=0){ const n=new THREE.Group(); n.position.set(x,0,z); n.rotation.y=ry; g.add(n);
-  rbox(.22,.1,.13,RICE,0,0,0,.04,n); rbox(.26,.05,.15,top,0,.09,0,.02,n); if(top===EGG) rbox(.04,.11,.152,NORI,0,.02,0,.005,n); }
+  rbox(.22,.1,.13,RICE,0,0,0,.04,n); rbox(.26,.05,.15,top,0,.09,0,.02,n); if(top===EGG) rbox(.04,.125,.18,NORI,0,.02,0,.005,n); }
 function maki(g,x,z){ cyl(.1,.1,.14,NORI,x,0,z,14,g); cyl(.085,.085,.01,RICE,x,.14,z,14,g); cyl(.035,.035,.012,SALMON,x,.145,z,10,g); }
 /* 每一種：[原本的大小（決定縮放）, 'h' 或 'w', 畫法] */
 const KINDS={

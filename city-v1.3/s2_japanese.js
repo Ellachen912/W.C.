@@ -8,11 +8,12 @@ import { halfPad } from './s2_fastfood.js?v=n1210';
    - 門前踏腳石、左邊一片竹林（花台＋矮竹籬）、松樹盆栽；（11-19 13:38 家長：白砂、石燈籠、竹筒流水拿掉）右邊日式販賣機；門邊一個草繩酒樽（自己畫）。
    尺寸照 11-19 的美食店規則：房子本體寬約 2.7、高約 2.3；半格建築背面收在 z≈-1.25，不跟另一半背靠背。
    座標同麵包店的半格：建地中心為原點、正門朝 +z。 */
+import { registerVisitDoor } from './visit-doors.js?v=fd5';
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tiledHip, canvasTex, anims } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
-import { food } from './food_mini.js';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
+import { food } from './food_mini.js?v=jp1231f';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
 
 const WOODD='#4a2f1f', WOOD='#7a4e30', WOODL='#a8784e', PLASTER='#efe9dc', TILE='#5d636b', INDIGO='#2c3e66', STONE='#b9b4aa', STONE2='#9d978c', SAND='#ece6d6';
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
@@ -32,9 +33,11 @@ const norenTex=rectTex(128,256,(g,W,H)=>{ g.fillStyle=INDIGO; g.fillRect(0,0,W,H
   g.fillStyle=INDIGO; g.beginPath(); g.arc(W*.36,H*.41,4,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(0,H-10,W,4); });
 
 /* 木格子（縱向細木條） */
-function koshi(w,h,x,y,z,n=null,parent){ const g=grp(x,y,z,0,parent); rbox(w,h,.02,mat('#ffe7c2',{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:.25}),0,0,-.02,.002,g);
-  const k=n||Math.round(w/.05); for(let i=0;i<=k;i++) rbox(.018,h,.03,WOODD,-w/2+i*w/k,0,.0,.002,g);
-  rbox(w+.04,.035,.04,WOODD,0,0,.005,.003,g); rbox(w+.04,.035,.04,WOODD,0,h-.035,.005,.003,g); return g; }
+function koshi(w,h,x,y,z,n=null,parent,trim=.04){ const g=grp(x,y,z,0,parent); rbox(w,h,.02,mat('#ffe7c2',{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:.25}),0,0,-.02,.002,g);
+  // 格柵與上下橫木接合，避免同深度的表面相疊。門扇的端木也收在門片內。
+  const k=n||Math.round(w/.05), inset=trim===0?.009:0;
+  for(let i=0;i<=k;i++) rbox(.018,h-.07,.03,WOODD,-w/2+inset+i*(w-2*inset)/k,.035,0,.002,g);
+  rbox(w+trim,.035,.04,WOODD,0,0,.005,.003,g); rbox(w+trim,.035,.04,WOODD,0,h-.035,.005,.003,g); return g; }
 /* 屋簷下的木椽：一排小方塊 */
 function rafters(w,x,y,z){ for(let i=0;i<Math.round(w/.12);i++) rbox(.035,.035,.18,WOODD,x-w/2+.06+i*.12,y,z,.002); }
 /* 魚形瓦飾（鯱）：一條往上翹的魚 */
@@ -74,22 +77,40 @@ function japanese(){ halfPad();
   // 石頭基座
   rbox(W+.1,.1,D+.08,STONE2,cx,Y,cz,.02);
   // 一樓：下半木板腰牆＋上半灰泥
-  rbox(W,h1,D,plasterMat(W,h1),cx,Y+.1,cz,.01);
-  rbox(W+.01,.32,D+.01,WOOD,cx,Y+.1,cz,.005); for(let i=0;i<Math.round(W/.09);i++) rbox(.012,.3,.012,WOODD,cx-W/2+.05+i*.09,Y+.11,fz+.006,.001);
-  for(const x of [cx-W/2+.03,cx+W/2-.03,cx-.2,cx+.62]) rbox(.07,h1,.07,WOODD,x,Y+.1,fz+.01,.005);    // 柱子
+  // Approved: actual entrance recess, not a transparent wall. Same exterior width/height.
+  const dx=cx+.21, left=dx-.32, right=dx+.32, wallL=cx-W/2, wallR=cx+W/2, doorH=1.10;
+  for(const [a,b] of [[wallL,left],[right,wallR]]){
+    rbox(b-a,h1,D,plasterMat(b-a,h1),(a+b)/2,Y+.1,cz,.006);
+    rbox(b-a+.012,.32,D+.01,WOOD,(a+b)/2,Y+.1,cz,.005);   // 12-31 家長：閃圖。木牆裙要比灰泥牆凸出一點，門洞兩側才不會兩個面疊在一起
+  }
+  rbox(.64,h1-doorH,D,plasterMat(.64,h1-doorH),dx,Y+.1+doorH,cz,.004);
+  rbox(.64,doorH,.095,mat('#e8d2aa',{emissive:new THREE.Color('#8f633c'),emissiveIntensity:.13}),dx,Y+.1,-.91,.004);
+  rbox(.66,.018,1.09,'#b58a63',dx,Y+.099,-.35,.003);
+  for(const x of [dx-.27,dx,dx+.27]) rbox(.022,.88,.018,WOOD,x,Y+.12,-.85,.002);
+  rbox(.62,.035,.02,WOOD,dx,Y+.84,-.848,.003);
+  rbox(.44,.19,.024,'#e6b66e',dx,Y+.49,-.84,.003);
+  for(let i=0;i<6;i++)rbox(.62,.002,.004,'#90633e',dx,Y+.121,.08-i*.15,.001);
+  for(let i=0;i<Math.round(W/.09);i++){const x=wallL+.05+i*.09;if(x<left-.01||x>right+.01)rbox(.012,.3,.012,WOODD,x,Y+.11,fz+.006,.001);}
+  for(const x of [cx-W/2+.03,cx+W/2-.03,cx-.2,cx+.62]) rbox(.07,h1-.07,.07,WOODD,x,Y+.1,fz+.01,.005);    // 柱子
   rbox(W+.04,.07,.07,WOODD,cx,Y+.1+h1-.07,fz+.01,.005);                                             // 樑
-  shopSign('japanese',cx+.06,Y+.1+h1+.35,fz+.052,1.44);   // 招牌（12-02 商標）
+  shopSign('japanese',cx+.06,Y+.1+h1+.35,fz+.052,1.44).position.z+=.012;   // 招牌（12-02 商標）
   // 一樓左：食物樣品玻璃櫥窗
   { const sx=cx-.94, sw=1.16, sh=.745, sy=Y+.432; const g=grp(sx,sy,fz+.02);
-    rbox(sw+.08,.06,.26,WOODD,0,-.06,.1,.005,g); rbox(sw+.08,.06,.26,WOODD,0,sh,.1,.005,g); for(const s of [-1,1]) rbox(.05,sh+.06,.26,WOODD,s*(sw/2+.015),-.03,.1,.005,g);   /* 只有木框，裡面看得到 */ rbox(sw,sh,.02,mat('#fff3e0',{emissive:new THREE.Color('#ffdcaa'),emissiveIntensity:.6}),0,0,-.0,.003,g);
+    rbox(sw+.08,.06,.26,WOODD,0,-.06,.1,.005,g); rbox(sw+.08,.06,.26,WOODD,0,sh,.1,.005,g); for(const s of [-1,1]) rbox(.05,sh,.26,WOODD,s*(sw/2+.015),0,.1,.005,g);   /* 只有木框，裡面看得到 */ rbox(sw,sh,.02,mat('#fff3e0',{emissive:new THREE.Color('#ffdcaa'),emissiveIntensity:.6}),0,0,-.0,.003,g);
     rbox(sw,.03,.2,WOODL,0,.02,.1,.003,g); rbox(sw,.03,.2,WOODL,0,.357,.1,.003,g);
-    rbox(sw,sh,.01,new THREE.MeshStandardMaterial({color:'#e8f4f6',transparent:true,opacity:.2,roughness:.05}),0,0,.21,.002,g);
-    rbox(.025,sh,.025,WOODD,0,0,.21,.002,g);
+    const glass=rbox(sw,sh,.01,new THREE.MeshStandardMaterial({color:'#e8f4f6',transparent:true,opacity:.2,roughness:.05,depthWrite:false}),0,0,.21,.002,g);
+    glass.castShadow=false; glass.receiveShadow=false;
+    rbox(.025,sh,.025,WOODD,0,0,.225,.002,g);
     food('ramen',-.3,.1,{w:.3,y0:.05,parent:g}); food('platter',.25,.08,{w:.36,y0:.05,parent:g});
     food('sushiPlate',-.28,.1,{w:.24,y0:.387,parent:g}); food('nigiri',.1,.1,{w:.12,y0:.387,parent:g}); food('roll',.32,.1,{w:.1,y0:.387,parent:g});
     for(const [x,y] of [[-.3,.05],[.25,.05],[-.28,.387],[.2,.387]]) rbox(.07,.03,.005,'#ffffff',x,y+.01,.2,.001,g); }   // 白色小價格牌
   // 一樓中：入口（拉門＋暖簾）
-  { const dx=cx+.21; rbox(.7,1.142,.03,WOODD,dx,Y+.1,fz+.005,.004); koshi(.6,1.055,dx,Y+.13,fz+.045,10);
+  { const entrance=grp(dx,Y+.1,fz+.045); entrance.name='Visitor entrance';
+    for(const sign of [-1,1])rbox(.045,1.065,.045,WOODD,sign*.337,.042,0,.004,entrance);
+    rbox(.72,.035,.05,WOODD,0,1.107,0,.004,entrance);
+    rbox(.72,.027,.048,WOODD,0,.015,0,.004,entrance);
+    const leaves=[-1,1].map(sign=>{const leaf=grp(sign*.151,.03,.040,0,entrance); leaf.userData.moving=true; koshi(.298,1.055,0,0,0,5,leaf,0); return leaf;});
+    registerVisitDoor(entrance, v=>leaves.forEach((g,i)=>{const sign=i?1:-1;g.position.x=sign*(.151+.323*v);g.position.z=.040+.004*v;}));
     for(let i=0;i<3;i++){ const n=new THREE.Mesh(new THREE.PlaneGeometry(.21,.465),new THREE.MeshStandardMaterial({map:norenTex,side:THREE.DoubleSide,roughness:.9})); n.position.set(dx-.22+i*.22,Y+1.126,fz+.12); add(n); }
     rbox(.74,.025,.025,WOODL,dx,Y+1.365,fz+.12,.002);   // 暖簾的橫桿
     rbox(.74,.04,.2,STONE,dx,Y+.06,fz+.14,.004); }
@@ -123,7 +144,7 @@ function japanese(){ halfPad();
     cyl(.004,.004,.1,'#555',0,-.1,0,4,piv);   /* 風鈴：家長給的模型太細又是骨架動畫，遊戲縮小後看不到，改成自己畫 */
     const bell=sphere(.055,new THREE.MeshStandardMaterial({color:'#cfe8f2',transparent:true,opacity:.8,roughness:.15}),0,-.15,0,{},piv); bell.scale.y=.85;
     for(const k of [0,1,2]){ const d=sphere(.012,['#c8322a','#2c5f8a','#c8322a'][k],Math.cos(k*2.1)*.05,-.15,Math.sin(k*2.1)*.05,{},piv); }
-    cyl(.003,.003,.12,'#888',0,-.32,0,4,piv); const tz=rbox(.05,.12,.004,'#e8e2d0',0,-.44,0,.002,piv); rbox(.02,.08,.005,'#c8322a',0,-.42,0,.001,piv);
+    cyl(.003,.003,.12,'#888',0,-.32,0,4,piv); const tz=rbox(.05,.12,.004,'#e8e2d0',0,-.44,0,.002,piv); rbox(.02,.08,.005,'#c8322a',0,-.42,.008,.001,piv).castShadow=false;
     anims.push(t=>{ piv.rotation.z=Math.sin(t*1.7+i*2)*.12; piv.rotation.x=Math.sin(t*1.3+i)*.06; }); });
   /* 家長 11-19 13:38：水池造景（白砂、石燈籠、竹筒流水）拿掉，多放竹子 */
   for(const [x,z] of [[cx+.21,fz+.45],[cx+.15,fz+.8],[cx+.25,fz+1.15]]){ const s=cyl(.15,.15,.04,STONE,x,.1,z,8); s.scale.set(1,1,.75); s.rotation.y=x; }   // 到門口的踏腳石
@@ -136,7 +157,7 @@ function japanese(){ halfPad();
   // 右邊：日式販賣機、酒樽、長板凳
   kit('models/sk/jp_vend.glb',cx+1.96,fz-.05,{h:.74,y0:.09,rot:0,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh) m.material.color.multiplyScalar(.85); }); }});
   sakeBarrel(cx+1.05,fz+.3); sakeBarrel(cx+1.28,fz+.26);
-  { const bx=cx+1.15, bz=fz+.95; rbox(.6,.04,.18,'#c8322a',bx,.33,bz,.004); rbox(.62,.03,.2,WOOD,bx,.3,bz,.004); for(const s of [-1,1]) rbox(.04,.22,.16,WOODD,bx+s*.25,.09,bz,.004);
-    const um=cyl(.012,.012,.95,'#8a5a3a',bx+.42,.09,bz-.05,6); const top=add(new THREE.Mesh(new THREE.ConeGeometry(.42,.16,16,1,true),mat('#c8322a',{side:THREE.DoubleSide,roughness:.8}))); top.position.set(bx+.42,1.1,bz-.05); }   // 紅布長板凳＋野點傘
+  { const bx=cx+1.13, bz=fz+.95; rbox(.8,.04,.18,'#c8322a',bx,.33,bz,.004); rbox(.82,.03,.2,WOOD,bx,.3,bz,.004); for(const s of [-1,1]) rbox(.04,.22,.16,WOODD,bx+s*.35,.09,bz,.004);   // 12-31 家長：長板凳加長
+    const um=cyl(.012,.012,.95,'#8a5a3a',bx+.45,.09,bz-.05,6); const top=add(new THREE.Mesh(new THREE.ConeGeometry(.42,.16,16,1,true),mat('#c8322a',{side:THREE.DoubleSide,roughness:.8}))); top.position.set(bx+.45,1.1,bz-.05); }   // 紅布長板凳＋野點傘
 }
 export const JAPANESE_LV=[['japanese','日式料理店',japanese,'half']], JAPANESE_TOP=[0,3.32];
