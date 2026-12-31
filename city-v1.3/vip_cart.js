@@ -13,6 +13,7 @@ export const cartN=()=>min(2,globalThis.__cartN||0);
 const len=L=>L.slice(1).reduce((s,p,i)=>s+hypot(p[0]-L[i][0],p[1]-L[i][1]),0);
 
 /* ---------- 提示特效（12-31 13:02 家長）：一圈淡淡的暖黃光「框住」可以點的東西，慢慢呼吸；不要小木星、不要懸空的東西，也不要星光（13:13） ---------- */
+let flowT=null; const flowerTex=()=>{ if(flowT) return flowT; const c=document.createElement('canvas'); c.width=c.height=96; const g=c.getContext('2d'); g.translate(48,48); for(let i=0;i<5;i++){ g.save(); g.rotate(i*PI*.4); g.beginPath(); g.ellipse(0,-23,14,19,0,0,7); g.fillStyle='#f7a3bd'; g.fill(); g.lineWidth=2.5; g.strokeStyle='#ec7fa2'; g.stroke(); g.restore(); } g.beginPath(); g.arc(0,0,11,0,7); g.fillStyle='#ffd766'; g.fill(); flowT=new THREE.CanvasTexture(c); flowT.colorSpace=THREE.SRGBColorSpace; return flowT; };
 /* 光框：rect=[左,右,上,下] 圓角長方形，中間最亮、往兩邊淡掉。map 把平面上的點換成立體位置 */
 function frameGeo(rect,rad,wide,map){ const [a,b,c,d]=rect, pts=[], n=7; for(const [x,z,q] of [[b-rad,d-rad,0],[a+rad,d-rad,1],[a+rad,c+rad,2],[b-rad,c+rad,3]]) for(let i=0;i<=n;i++){ const t=(q+i/n)*PI/2; pts.push([x,z,cos(t),sin(t)]); }
   const off=[-.75,-.20,.12,.42,1], al=[0,.85,1,.45,0], P=[], C=[], I=[], N=pts.length, M=off.length; for(let i=0;i<=N;i++){ const [x,z,u,v]=pts[i%N]; for(let k=0;k<M;k++){ const R=rad+off[k]*wide; P.push(...map(x+u*R,z+v*R)); C.push(1,.86,.52,al[k]); } }
@@ -83,15 +84,16 @@ function deliver(d,C){
   if(two){ for(const [k,j,a,b] of [['m',0,Lm,Dm],['a',1,La,Da]]) for(const i of [0,1]) H[k][i].push([a,a+.10,hold(k,i,j)],[b+.04,b+.45,null]); }
   else { for(const i of [0,1]){ H.a[i].push([H0+.55,H0+1.0,null]); H.m[i].push([H0+.10,H0+.60,hold('m',i,0)]); H.m[i].push(bask?[DONE+.35,DONE+.8,null]:[Dm+.04,Dm+.45,null]); } M.m.push([H0+.02,H0+.6,...st(now('m')),Y((()=>{ const [a,b]=now('m'), [e,f]=now('a'); return Math.atan2(e-a,f-b); })()*.7)]); M.m.sort((a,b)=>(a.t0??a[0])-(b.t0??b[0])); M.m.unshift(...M.m.splice(M.m.findIndex(e=>e.length===3),1));   /* 起點一定放最前面 */ }
   /* ---------- 三袋都滿：推進倉庫 ---------- */
-  let T={}, SEC=H2+1, exit=[[-1.10,1.05],[-1.06,1.50],[-.50,2.25],[0,2.95]];
+  const slow=[]; let T={}, SEC=H2+1, exit=[[-1.10,1.05],[-1.06,1.50],[-.50,2.25],[0,2.95]];
   const handZ=CZ+.49, IN_Z=2.24, bx={m:CX-.158,a:CX+.158};
   if(last){ const pm0=two?R:P, pa0=two?P:Q, t=H2+.35;
     const B1=go('m',t,[pm0,[CX+.66,pm0[1]+.04],[CX+.55,1.12],[CX+.18,1.42],[bx.m,1.36],[bx.m,handZ]],PI), B2=(()=>{ const p1=[pm0,[CX+.66,pm0[1]+.04],[CX+.55,1.12],[CX+.18,1.42],[bx.m,1.36],[bx.m,handZ]], p2=[pa0,[CX+.52,max(.80,pa0[1])],[CX+.40,1.28],[bx.a,1.32],[bx.a,handZ]]; return go('a',t+lag(p1,p2),p2,PI); })(), B=max(B1,B2);
-    const PS=B+1.35, PE=go('m',PS,[[bx.m,handZ],[bx.m,handZ-IN_Z]],PI,.31,0); go('a',PS,[[bx.a,handZ],[bx.a,handZ-IN_Z]],PI,.31,0);
+    const PS=B+1.35, PE=go('m',PS,[[bx.m,handZ],[bx.m,handZ-IN_Z]],PI,.27,0); go('a',PS,[[bx.a,handZ],[bx.a,handZ-IN_Z]],PI,.27,0);
     const OUTT=PE+1.05; for(const k of ['m','a']) M[k].push([PE+.25,PE+1.0,...st([bx[k],handZ-IN_Z]),Y(OUT[k]*.05)]);
     const e1=go('m',OUTT,[[bx.m,handZ-IN_Z],[bx.m-.01,-.95],[bx.m-.03,-.46]],10*D2,.26,0); go('a',OUTT,[[bx.a,handZ-IN_Z],[bx.a+.01,-.95],[bx.a+.03,-.44]],10*D2,.26,0);
     const CL=e1-.1, JOY=CL+1.35; SEC=JOY+3.0; exit=[[-1.12,.20],[-1.06,1.50],[-.50,2.25],[0,2.95]];
     T={B,PS,PE,OUTT,e1,CL,JOY};
+    slow.push([PS,PE],[OUTT,e1]);   // 12-31 13:16 家長：推車時腳步太快 → 步伐大一點、慢一點（步幅照走的距離，腳不會打滑）
     for(const k of ['m','a']){ const bar=(i,t)=>{ const g=HH().props.K.G, y=.155+(i?0:.004); return HH().S.worldToLocal(g.localToWorld(V(OUT[k]*.150,y+.012,i?.345:.385))); };
       for(const i of [0,1]) H[k][i].push([B-.05,B+.45,t=>bar(i,t)],[PE+.10,PE+.5,null]);
       L[k].push([DONE+.1,'mate'],[H2+.05,()=>st3(CX,.35,CZ)],[H2+1.2,null],[B+.35,'mate'],[B+1.0,()=>st3(CX,.38,-1.0)],[PE+.2,null],[OUTT+.8,()=>HH().front(k,0,.62,1.5)],[CL+.1,'mate'],[JOY+1.2,()=>HH().front(k,0,.64,1.5)]);
@@ -104,7 +106,7 @@ function deliver(d,C){
   const sway=d.sway, run=d.run, actor=d.actor, build=d.build, props=d.props, end=d.end;
   d.holds=[H0,H2]; d.seconds=SEC; d.hopEnd=HOP; d.camF??=1.7; d.leanMax=max(d.leanMax||0,.42);
   d.sway=(k,t)=>{ if(preW&&k===preW[0]&&t>preW[1]&&t<preW[2]) return [IN(preW[1],preW[1]+.4,preW[2]-.4,preW[2],t),t-preW[1]]; if(t<=H0) return sway?.(k,t); const w=sway?.(k,H0); if(w&&t<H0+.35) return [w[0]*(1-E(H0,H0+.35,t)),w[1]+t-H0]; for(const [a,b] of W[k]) if(t>a&&t<b) return [IN(a,a+.5,b-.5,b,t),t-a+(HH().holdT||0)]; return null; };
-  d.run=(k,t,q)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.30,b-.45,b-.05,t); return run?.(k,t,q)||0; };
+  d.run=(k,t,q)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.30,b-.45,b-.05,t); for(const [a,b] of slow) if(t>a&&t<b) return .55*IN(a,a+.5,b-.7,b-.1,t)+.01; return run?.(k,t,q)||0; };
   d.actor=(k,t,A,h,K)=>{ if(t<=H0) return actor?.(k,t,A,h,K); if(k==='m'&&A.out.jupiter) aside(A.out,1-E(SEC-1.2,SEC-.2,t)); };
   d.build=(S,h,K)=>{ const p=build(S,h,K)||{}, G=h.lot?.getObjectByName('菜園推車'), U=G?.userData, door=h.lot?.getObjectByName('倉庫門'); p.K={G,U,door,pos:[],wide:C.wide||.075,low:C.low||0,done:false}; if(!G) return p;
     clearInterval(U.back); G.visible=true; G.scale.setScalar(1); G.position.set(...U.home); door?.userData.open(0); U.wheels.forEach(w=>w.rotation.x=0);
@@ -112,7 +114,7 @@ function deliver(d,C){
     p.K.fin=U.fill(n,C.kind); G.updateWorldMatrix(true,true);
     if(C.mode==='one'){ const I=new THREE.Group(), c0=p.K.fin.reduce((v,o)=>v.add(o.position),V()).multiplyScalar(1/p.K.fin.length); p.K.fin.forEach(o=>{ const q=o.clone(true); q.visible=true; q.position.sub(c0); I.add(q); }); I.visible=false; S.add(I); p.K.I=I; p.K.c0=c0; }
     const bag=U.slots[n]; const hull=[U.cart,...U.sacks.map(q=>{ const o=q.bag.clone(true); o.position.add(q.g.position); return o; })]; p.K.h1=makeHint({rect:[-.27,.27,-.45,.45],rad:.08,wide:.075,map:flat(.022),hull,center:V(0,.18,-.05)}); G.add(p.K.h1.g);   /* 推車：整台外圍描一圈＋地上一圈 */
-    if(last&&door){ p.K.h2=makeHint({rect:[-1.50,1.50,-.30,2.50],rad:.22,wide:.34,map:up(3.16)}); door.add(p.K.h2.g); } /* 倉庫：框住大門 */ p.K.h3=[];
+    if(last&&door){ p.K.h2=makeHint({rect:[-1.50,1.50,-.30,2.50],rad:.22,wide:.34,map:up(3.16)}); door.add(p.K.h2.g); } /* 倉庫：框住大門 */ p.K.h3=[]; if(last){ p.K.fl=[...Array(12)].map(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:flowerTex(),transparent:true,opacity:0,depthWrite:false,depthTest:false})); q.renderOrder=6; q.visible=false; G.add(q); return q; }); }
     return p; };
   const inS=o=>HH().S.worldToLocal(o.getWorldPosition(V()));
   d.props=(t,h,K0,p)=>{ if(!p.K.ended) props(min(t,H0),h,K0,p); const K=p.K, G=K.G; if(!G||!PP().m?.on||!PP().a?.on) return; const U=K.U, hs=h.S;
@@ -135,6 +137,8 @@ function deliver(d,C){
         const gone=1-E(DONE+.45,DONE+.85,t); K.pos[0]=V(0,.055,0).applyMatrix4(B.matrix); F0.forEach((o,j)=>{ const D=Dm+j*.20, o0=rel[j][0].applyMatrix4(B.matrix), v=min(1,max(0,(t-D)/.26)), f=inS(K.fin[j]); o.quaternion.copy(rel[j][1]).premultiply(B.quaternion); if(v>0){ K['o'+j]??=o0.clone(); const a=K['o'+j]; o.position.lerpVectors(a,f,v); o.position.y=a.y+(f.y-a.y)*v*v+.03*sin(PI*v); } else o.position.copy(o0); o.visible=v<1; K.fin[j].visible=v>=1; bump+=wob(D+.26)*.6; }); B.scale.multiplyScalar(max(1e-4,gone)); B.visible=gone>.01; }
       U.slots[n].bag.scale.y=.74*(1+bump); }
     if(t>=DONE&&!K.done){ K.done=true; globalThis.__cartN=last?0:n+1; }
+    /* 三袋都滿了：推車周圍冒出小花，輕輕往上飄（12-31 13:16 家長） */
+    K.fl?.forEach((q,i)=>{ const u=(t-SEE-.35-i*.09)/1.9; q.visible=u>0&&u<1; if(!q.visible) return; const a=i*2.4, w=(i*.618)%1, e=w<.62; q.position.set(e?-.27-.06*u:-.24+.34*((i*.37)%1),.17+.05*(i%3)+(e?.17:.13)*u,e?-.42+.86*(w/.62):.30+.07*u);   /* 沿著推車左邊和把手那一側，不從兩個人的臉前面飄過 */ q.material.opacity=E(0,.15,u)*(1-E(.6,1,u)); q.material.rotation=a+u*1.1; q.scale.setScalar((.070+.022*(i%3))*(.5+.5*E(0,.25,u))); });
     /* 推車、輪子、門 */
     if(last&&t>H2){ const z=lot([h.pos('m',t).x,h.pos('m',t).z])[1], dz=t<T.PS?0:t>T.PE?IN_Z:handZ-z, zz=CZ-dz; G.position.set(U.home[0],U.home[1]+.032*(1-THREE.MathUtils.smoothstep(zz,-.90,-.80)),zz); U.wheels.forEach(w=>w.rotation.x=-dz/w.userData.r); K.door?.userData.open(IN(T.B+.15,T.B+1.45,T.CL,T.CL+1.3,t)); }
     shoot(t,h,K); };
@@ -150,7 +154,7 @@ function deliver(d,C){
   function shoot(t,h,K){ const c=globalThis.__actClose??={k:0,at:V()}; let i=0; while(i<G3.length-1&&t>=G3[i+1][0]) i++; const A=G3[i], B=G3[min(i+1,G3.length-1)], u=B===A?0:B[0]-A[0]<.05&&B[0]>=H0-.001?(t>=B[0]-.001?E(.1,1.8,h.hT||0):0):E(A[0],B[0],t), mx=(a,b)=>a+(b-a)*u, L0=K.G.parent, at=V(mx(A[1][0],B[1][0]),mx(A[1][1],B[1][1]),mx(A[1][2],B[1][2])), Z=[[at.x,at.y,at.z],mx(A[2],B[2]),mx(A[3],B[3]),mx(A[4],B[4]),mx(A[5],B[5])], w0=prev?E(A0+.1,A0+2.0,t):1, bl=(a,b)=>a+(b-a)*w0; if(w0<1){ Z[0]=Z[0].map((v,i)=>bl(prev[0][i],v)); for(let i=1;i<5;i++) Z[i]=bl(prev[i],Z[i]); } if(src&&t<ARR0+.6){ const a=PP().m.out.obj.position.clone().add(PP().a.out.obj.position).multiplyScalar(.5), q=L0.worldToLocal(a), g=1-E(ARR0-1.1,ARR0+.6,t); Z[0]=[Z[0][0]+(q.x-Z[0][0])*g*w0,Z[0][1],Z[0][2]+(q.z-Z[0][2])*g*w0]; }   /* 跑過去的時候，鏡頭跟著兩個人 */
     at.set(...Z[0]); globalThis.__shot=Z; const f=L0.localToWorld(V(0,0,1)).sub(L0.localToWorld(V()));
     c.cine=1; c.front=1; c.k=(src?1:E(A0,A0+1.2,t))*(last?1-E(SEC-1.0,SEC-.1,t):1); c.at=L0.localToWorld(at); c.yaw=Math.atan2(f.x,f.z)+Z[1]*D2; c.el=Z[2]*D2; c.w=Z[3]; c.h=Z[4]; }
-  d.end=(h,K0)=>{ mode=''; const K=h.props?.K; if(!K?.ended) end?.(h,K0); if(!K?.G) return; K.h1.g.removeFromParent(); K.h2?.g.removeFromParent(); K.h3.forEach(q=>q.g.removeFromParent()); h.picked=null; h.pt=0; K.U.slots[n].bag.scale.y=.74; const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } for(const k of ['m','a']) if(h.goN>0&&PP()[k]) PP()[k].out.obj.userData.actExit=exit;
+  d.end=(h,K0)=>{ mode=''; const K=h.props?.K; if(!K?.ended) end?.(h,K0); if(!K?.G) return; K.h1.g.removeFromParent(); K.h2?.g.removeFromParent(); K.h3.forEach(q=>q.g.removeFromParent()); K.fl?.forEach(q=>q.removeFromParent()); h.picked=null; h.pt=0; K.U.slots[n].bag.scale.y=.74; const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } for(const k of ['m','a']) if(h.goN>0&&PP()[k]) PP()[k].out.obj.userData.actExit=exit;
     if(!K.done) K.U.clear(n); else K.fin.forEach(o=>o.visible=true);
     if(last&&K.done&&h.goN>1){ /* 推進去以後：門關著，空的推車慢慢回到外面 */ const G=K.G,U=K.U; K.door?.userData.open(0); for(let j=0;j<3;j++) U.clear(j); G.position.set(...U.home); U.wheels.forEach(w=>w.rotation.x=0); let q=0; clearInterval(U.back); G.scale.setScalar(1e-3); U.back=setInterval(()=>{ q+=1/30; G.scale.setScalar(max(1e-3,E(.8,2.2,q))); if(q>2.3) clearInterval(U.back); },33); } else { K.G.position.set(...K.U.home); K.door?.userData.open(0); } };
   return d; }
