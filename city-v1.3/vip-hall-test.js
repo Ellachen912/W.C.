@@ -6,8 +6,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 forceFestival(null);
-import { BUILDINGS } from './buildings.js?v=harvest1256';
-import { makeMayor, makeAvery } from './people_vip.js?v=harvest1256';
+import { BUILDINGS } from './buildings.js?v=harvest1260';
+import { makeMayor, makeAvery } from './people_vip.js?v=harvest1260';
 import { PAIR_DUR, BENCH_SNACK_SEC, pairStart, resetPairStage } from './vip_pair.js?v=fd5';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js';
 

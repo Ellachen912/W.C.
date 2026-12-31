@@ -14,9 +14,9 @@ import { YARD } from './vip_xmas_yard.js?v=xm1223';
 import { NEWYEAR } from './vip_newyear.js?v=m1224x';
 import { SHOPS } from './vip_shop.js?v=fd5';
 import { FOODS } from './vip_food.js?v=fd5';
-import { LEMON } from './vip_lemon.js?v=harvest1256';
-import { PUMPKIN } from './vip_pumpkin.js?v=harvest1256';
-import { TEAPICK } from './vip_teapick.js?v=harvest1256';
+import { LEMON } from './vip_lemon.js?v=harvest1260';
+import { PUMPKIN } from './vip_pumpkin.js?v=harvest1260';
+import { TEAPICK } from './vip_teapick.js?v=harvest1260';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -103,7 +103,7 @@ export function installXmasActs(out,ctx){
      ① 先左右轉、再上下（YXZ），轉頭時低頭才不會變成歪頭；② 起步慢、停下來也慢（彈簧），不會突然甩；
      ③ 上半身跟著轉一點（約 28%）、低頭抬頭時脖子跟著往前往後；④ 轉到一半時頭微微低一下，像真的在轉。
      鏡頭意識：主鏡頭在正前方，頭最多轉到側面，不會把後腦勺對著鏡頭 */
-  const hr=head.position.clone(), HS={y:0,p:0,vy:0,vp:0}; let turnShare=0;
+  const hr=head.position.clone(), HS={y:0,p:0,vy:0,vp:0}; let turnShare=0, swayT=0, swayOn=false;
   function lookTarget(world,yMax,facing,CAM,gz=0){ CAM+=(2.4-CAM)*gz; if(!world) return [0,0]; const l=out.obj.worldToLocal(world.clone()).sub(V(0,(.60-DEEP*A.sq)*s,0)).applyAxisAngle(V(0,1,0),-A.tw||0);
     const f=near(0,facing), y=clamp(clamp(Math.atan2(l.x,l.z),-yMax,yMax),min(-CAM-f,yMax),max(CAM-f,-yMax)), p=clamp(-Math.atan2(l.y,hypot(l.x,l.z))*(.55+.40*gz),-.42,.19+.25*gz); return [y,p]; }
   const spring=(k,v,to,w,dt)=>{ const n=max(1,Math.ceil(dt/.012)), h=dt/n; for(let i=0;i<n;i++){ HS[v]+=(w*w*(to-HS[k])-2*w*.92*HS[v])*h; HS[k]+=HS[v]*h; } };
@@ -115,7 +115,11 @@ export function installXmasActs(out,ctx){
   out.anim=(dt,st)=>{
     const act=!st.walk&&XMAS_ACTS.has(st.act)&&st.stage?st.act:null;
     if(act!==A.on){ if(A.on) stop(); if(act){ chairSkirt?.restore(); A.on=act; A.el=0; baseY=out.obj.position.y; from=null; HS.y=HS.p=HS.vy=HS.vp=HS.ty=HS.tp=0; A.sh=[0,0]; A.need=[0,0]; A.tw=0; A.sq=0; head.rotation.order='YXZ'; open(act,st,out.obj.parent).users.add(k); if(dress&&!skirt) skirt=createSkirt(dress); } }
-    if(!act){ base(dt,st); if(tail){ tail.t+=dt; const w=1-ease(0,.7,tail.t); if(w>0) TAIL.forEach((o,i)=>o.quaternion.slerp(tail.q[i],w)); else tail=null; }
+    if(!act){ base(dt,st);
+      /* 12-31 07:49 家長：等對方時左右輕輕晃（重心左右換，腳踩在原地不滑） */
+      if(st.waitSway>.001&&!st.walk&&!st.sit){ const w=st.waitSway; swayT+=dt; const c=swayT*2*PI/1.9; body.rotation.order='XYZ'; placeBody(body,{roll:-.115*sin(c)*w,yaw:.08*sin(c-.4)*w,x:.036*sin(c)*w,drop:.006*(1-cos(2*c))*w}); legs.forEach((_,i)=>legTo({body,legs,knees,ankles},i,V((i?-1:1)*.064,ANK,0),{fwd:V((i?-1:1)*.14*w,0,1),rest:legRest})); head.rotation.z+=.07*sin(c-.5)*w; swayOn=true; }
+      else { swayT=0; if(swayOn){ swayOn=false; body.rotation.order='XYZ'; body.position.set(0,0,0); body.rotation.set(0,0,0); legs.forEach((l,i)=>{ l.position.copy(legRest[i]); l.rotation.set(0,0,0); knees[i].rotation.set(0,0,0); ankles[i].rotation.set(0,0,0); }); base(0,st); } }
+      if(tail){ tail.t+=dt; const w=1-ease(0,.7,tail.t); if(w>0) TAIL.forEach((o,i)=>o.quaternion.slerp(tail.q[i],w)); else tail=null; }
       /* 12-22 家長：坐長椅、鞦韆、茶桌時 Avery 的裙子搭在腿上、鋪在椅面上，膝蓋不會穿出來（和草地野餐同一套 vip_skirt.js） */
       if(dress){ const sk=st.hopSeat?(out.foldK??out.sitK??0):0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
       return; }

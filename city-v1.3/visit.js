@@ -513,7 +513,7 @@ export function createVisits(o){
       approachVisitDoor(v.entry,o3.position);
       /* 排隊：同一棟、比我早出發、正在走的人就在我前面 0.35 以內，先等一下 */
       const yardMate=yardPair(w,v);
-      /* 12-31 家長：整格的大場景（菜園、茶園、市長家）走過去太久 → 一進大門兩個人就一起小跑步（進店同一套姿勢），Avery 在前面帶速度，市長跟在後面配合，差不多同時到，不會有人先到站著等 */
+      /* 12-31 家長：整格的大場景（菜園、茶園、市長家）走過去太久 → 一進大門兩個人就一起小跑步（進店同一套姿勢），Avery 在前面，市長跟在後面；先到的人左右輕輕晃著等 */
       const duoJog=!!v.G.jogIn&&isVip(w)&&!v.hop&&v.i>=v.gate;
       /* 12-24 家長：市長、Avery 已經走進門了，另一個還在門外人行道 → 不用停下來等他（原本在門口白等 6～8 秒） */
       const outside=x=>isVip(w)&&isVip(x)&&x.vis.phase==='go'&&x.vis.i<=x.vis.bi+1;
@@ -523,12 +523,15 @@ export function createVisits(o){
       if(!yardMate&&!duoJog)detourMate(w,v); v._gapWait=!duoJog&&!yardMate&&!(isVip(w)&&roadPair())&&keepGap(w,v); 
       /* 12-22 走到建築門口、放開手以後：讓靠裡面的 Avery 先轉進去，市長等她離開 .45 再跟上，兩人不會在轉角疊在一起 */
       v._letPass=false; if(P.mayor&&v.bi>0&&v.i===v.bi&&(v._passT||0)<4){ const a=averyW(), av=a&&a.vis; if(av&&av.phase==='go'&&av.pid===v.pid&&!(av.delay>0)&&av.i>=av.bi&&a.P.obj.visible&&a.P.obj.position.distanceTo(o3.position)<.45){ v._letPass=true; v._passT=(v._passT||0)+dt; } }
-      v._held=busy||lag||v._gapWait||v._letPass||waitForDoor(w); const x0=o3.position.x, z0=o3.position.z, rp=isVip(w)&&!duoJog?roadPair():null, lead=rp&&P.mayor?rp:null;
+      /* 大場景：讓 Avery 先進大門（她站裡面那一邊），市長在門口輕輕晃著等，最多 10 秒 */
+      v._gateWait=false; if(P.mayor&&v.G.jogIn&&!v.hop&&v.i===v.gate&&(v._gateT||0)<10){ const av=averyW()?.vis; if(av&&av.pid===v.pid&&av.gname===v.gname&&av.phase==='go'&&av.i<=av.gate){ v._gateWait=true; v._gateT=(v._gateT||0)+dt; } }
+      v._held=v._gateWait||busy||lag||v._gapWait||v._letPass||waitForDoor(w); const x0=o3.position.x, z0=o3.position.z, rp=isVip(w)&&!duoJog?roadPair():null, lead=rp&&P.mayor?rp:null;
       let pace=1; if(lead){ const wp=lead.ahead?1:waitPace(lead.d,lead.swap); pace=turnPace(angle(lead.yaw-o3.rotation.y))*wp; v._handWait=wp<.2?(v._handWait||0)+dt:0; if(v._handWait>8) v._handSkip=true; }   // 等太久（8 秒）就不牽了，照平常走
       if(duoJog){ const rest=restLen(v,o3.position), goal=v._held?0:1; v.jog=(v.jog||0)+Math.max(-dt/.3,Math.min(dt/.5,goal-(v.jog||0)));
-        const o2=P.mayor?averyW():mayorW(), ov=o2?.vis, diff=ov?.phase==='go'&&ov.pid===v.pid?(P.mayor?1:-1)*(rest-restLen(ov,o2.P.obj.position)):null;   // 市長還要走的路比 Avery 多多少
-        const f=diff==null?1:P.mayor?Math.min(1.15,Math.max(.6,1+(diff-.02-.30*Math.min(1,rest/1.2))*1.6)):Math.max(.5,Math.min(1,1.7-diff,1-Math.max(0,diff-.03)*1.6*(1-Math.min(1,rest/1.7)))); v.jogF=(v.jogF??1)+Math.max(-dt*1.2,Math.min(dt*1.2,f-(v.jogF??1))); }
-      const jog=v.jog>.01?v.jog*v.jog*(3-2*v.jog):0, spd=jog?Math.min(sp+(JOG_IN*(v.jogF??1)-sp)*jog,Math.max(.09,Math.sqrt(2.1*restLen(v,o3.position)))):sp;   // 最後 .12 才煞住，直接停在做動作的位置，不拖步
+        /* 12-31 07:49 家長：市長不要為了配合 Avery 故意跑慢，自然為主 → 各跑各的（市長比 Avery 快一點，和平常走路的比例一樣）；只有快踩到前面的 Avery 時才稍微放慢 */
+        const a=P.mayor?averyW():null, ap=a?.vis?.phase==='go'&&a.vis.pid===v.pid?a.P.obj.position:null, ax=ap?ap.x-o3.position.x:0, az=ap?ap.z-o3.position.z:0, ad=Math.hypot(ax,az);
+        const f=ap&&ad<.34&&(ax*Math.sin(o3.rotation.y)+az*Math.cos(o3.rotation.y))>.7*ad?Math.min(1,Math.max(.75,.925+(ad-.30)*3)):1; v.jogF=(v.jogF??1)+Math.max(-dt*1.2,Math.min(dt*1.2,f-(v.jogF??1))); }
+      const jog=v.jog>.01?v.jog*v.jog*(3-2*v.jog):0, spd=jog?Math.min(sp+(JOG_IN*(P.mayor?1.08:1)*(v.jogF??1)-sp)*jog,Math.max(.09,Math.sqrt(2.1*restLen(v,o3.position)))):sp;   // 最後 .12 才煞住，直接停在做動作的位置，不拖步
       const y0=o3.rotation.y; let moved=v._held?0:lead?leadOn(o3.position,v,lead.to,sp*dt*pace):moveYard(w,v,spd*dt*pace,dt,duoJog?null:yardMate);
       if(lead){ o3.rotation.y=turnBy(y0,lead.yaw,dt); moved+=Math.abs(angle(o3.rotation.y-y0))*.08; w._handGo=moved>dt*.02; }
       else if(rp&&rp.d<.06) turnTo(o3,rp.m.P.obj.rotation.y,dt);
@@ -536,7 +539,7 @@ export function createVisits(o){
       if(jog){ const d=angle(o3.rotation.y-y0), mx=3.4*dt; if(Math.abs(d)>mx) o3.rotation.y=y0+Math.sign(d)*mx; }
       if(v.G.inside){ const rem=restLen(v,o3.position); v.opacity=isVip(w)?thresholdAlpha(v,o3.position,Math.min(1,rem/FADE)):Math.min(1,rem/FADE); setFade(P,v.opacity); }
       if(jog&&moved>dt*.02){ const SL=P.avery?.52:.48, k=1/(25/w.scale)*(2*Math.PI/(SL*o3.scale.x)); anim(true,{jog:jog*Math.min(1,spd/.34),strideLength:SL},moved*(1+(k-1)*jog)); } else   // 步幅照實際前進的距離，腳不會打滑
-      anim(moved>dt*.02,{},yardMate||rp?moved:null);
+      { v._swayK=Math.max(0,Math.min(1,(v._swayK||0)+(v._gateWait?dt/.4:-dt/.25))); anim(moved>dt*.02,v._swayK?{waitSway:v._swayK}:{},yardMate||rp?moved:null); }
       if(v.i>=v.pts.length){ clearCrossing(w); if(v.G.inside){ v.phase='inside'; v.left=rnd(...v.sec); v.opacity=0; setFade(P,0); } else { v.phase='stay'; v.left=rnd(...v.sec); if(v.G.split&&v.st?.sec) v.left=rnd(...v.st.sec); } }   /* 12-19 各自做事：各做各的長度（揮棒兩次 18.4 秒、餵鳥 12 秒、吹泡泡 14 秒） */
       return; }
     /* 市長和 Avery 一起來：兩個人都到了才開始算時間，一起出來 */
@@ -578,6 +581,8 @@ export function createVisits(o){
       if(v.st?.support&&ex.act==='look'&&!v.waitMeet&&!v.bridge&&!v.met){ ex.act='support'; ex.support=v.st.support; ex.look=undefined; }   // 12-24 輔助的人（vip_support.js）
       if(v.st?.field) ex.field=v.st.field;   // 揮棒的壘包（visits/stations.js 的 BAT_FIELD）
       if(v.centerW){ ex.center=v.centerW; ex.rim=v.rimW; } if(v.coinW){ ex.coin=v.coinW; ex.rim=v.rimW; ex.lot=v.g; }
+      /* 12-31 07:49 家長：先到的人左右輕輕晃著等，另一個快到時慢慢停下來，直接接動作 */
+      if(v.G.jogIn&&waitMate){ const left=restLen(mate2.vis,mate2.P.obj.position); v._swayK=Math.min(1,(v._swayK||0)+dt/.35); ex.waitSway=v._swayK*Math.min(1,Math.max(0,(left-.04)/.22)); }
       let waitGuest=false;
       if(v.G.family==='dog'){   /* 12-23：兩人到齊、小狗也在起點坐好，三個才一起開始（dog_play.js 用市長的時鐘） */
         const mv=P.mayor?v:mate2?.vis, dog=mv&&dogOf(v.g);

@@ -1,4 +1,4 @@
-import {growLemons, growLooseLemons, growYardLemons} from '../lemon_mesh.js?v=harvest1256'
+import {growLemons, growLooseLemons, growYardLemons} from '../lemon_mesh.js?v=harvest1260'
 import {makeYardDog} from '../yard_dog.js?v=m1224x';
 import {DOG_BOWL, yardDogObstacles} from '../dog-yield.js?v=dogWalk1220c';
 import { scopeStep } from '../vip_scope.js?v=fd5';
