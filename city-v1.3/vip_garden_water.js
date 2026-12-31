@@ -1,10 +1,10 @@
 /* 12-31 階段15-3 菜園澆水（家長同意的分鏡，第二版）：在入口點水井一下 → 小跑步到井邊 → 跳一下拿到澆水壺 → 在井邊小水桶裝水
-   → 提壺到中間走道、面向鏡頭 → 兩人同一個動作把壺左右揮兩次，水像小雨落到整個菜園 → 彩虹、整園的菜輕輕彈一下 → 超開心、壺收掉、走出菜園。
+   → 提壺到中間走道、面向鏡頭 → 兩人同一個動作把壺左右揮兩次，壺嘴噴出細密的短水花、泥土一塊一塊往外變深 → 彩虹、整園的菜輕輕彈一下 → 超開心、壺收掉、走出菜園。
    12-31 19:53 家長同意：裝水前市長先轉井上的轉把打水、倒進井邊水桶。
    舞台＝菜園座標（stage [0,0,0]）。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { lag } from './vip_cart.js?v=water1231h';
+import { lag } from './vip_cart.js?v=water1231n';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.46, BUCKET=[1.02,-1.22], FILL={m:[1.26,-1.22],a:[.78,-1.22]}, CRANK=[1.76,-1.44], AXIS=[1.50,.505,-1.447], KNOB=.056, DRUM=[1.50,-1.785], SPRAY={m:[-.04,.77],a:[.64,.77]};
 /* 四塊土（菜園座標）：番茄、紅蘿蔔、南瓜＋茄子 */
@@ -77,12 +77,12 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
       :[[C0,'smile'],[C0+.9,'oh'],[C0+2.3,'laugh'],[C1+.1,'oh'],[C1+1.3,'laugh'],[WALK,'smile'],[POUR+.5,'oh'],[PE-.2,'laugh']]),[SQ+.5,'focus'],[UP+.4,'laugh'],[G2,'smile'],[SW,'laugh'],[SWE+.2,'smile'],[RB+1.2,'laugh'],[HOPE,'smile']];
     fx[k]=[...(m?[[C1+.5,'laugh'],[PE+.05,'flower']]:[[C0+.9,'ask',[]],[C1+.15,'exclaim',[]],[PE+.05,'flower']]),[UP+.9,'sun'],[RB,'rainbow'],[JOY,'joystar',[]]];
     squat[k]=[[SQ,SQ+.8,UP,UP+.7,m?.55:.40],[UP+.8,UP+1.05,UP+1.15,UP+1.5,.16]];   // 裝滿變重，身體往下沉一點再提穩
-    lean[k]=[...(m?[[C0-.3,C0,C1,C1+.4,.13],[POUR-.1,POUR+.3,PE-.3,PE+.1,.14]]:[[ARR+.2,ARR+.8,C1-.2,C1+.3,.18]]),[SQ+.3,SQ+1.0,UP,UP+.6,.16],[SW,SW+.4,SWE-.4,SWE,.10]]; twist[k]=TW;
+    lean[k]=[...(m?[[C0-.3,C0,C1,C1+.4,.13],[POUR-.1,POUR+.3,PE-.3,PE+.1,.14]]:[[ARR+.2,ARR+.8,C1-.2,C1+.3,.18]]),[SQ+.3,SQ+1.0,UP,UP+.6,.16],[SW,SW+.4,SWE-.4,SWE,-.05]]; twist[k]=TW;
     jump[k]=[[JOY+.1,JOY+.35,JOY+.4,JOY+.65,.55],[JOY+.9,JOY+1.15,JOY+1.2,JOY+1.45,.55]];
     /* 手：兩手握提把。i=0 在自己的左邊 */
     hands[k]=[0,1].map(i=>{ const d=i?-1:1, q=()=>HH().t;
       const carry=()=>HH().front(k,d*.080,.345,.235,q()), fill=()=>V(BUCKET[0]-g*.078+d*.010,.228,BUCKET[1]-g*d*.036),
-        swing=()=>{ const t=q(), x=sx(t)*.30; return HH().front(k,x+d*.078,.43+abs(x)*.30,.28,t); };
+        swing=()=>{ const t=q(), x=sx(t)*.50; return HH().front(k,x+d*.074,.56,.23,t); };
       /* 市長兩手握轉把 → 提吊桶 → 倒水 */
       const grip=()=>knob(q()).add(V(.008,0,d*.022)), hold=()=>pailAt(q()).add(V(d*.0,.052,d*.048)),
         well=m?[[A0-.3,C0-.05,grip],[C1+.1,C1+.6,null],[LIFT,LIFT+.6,hold],[PE,PE+.45,null]]:[];
@@ -97,7 +97,7 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
     const over=V(BUCKET[0]+.075,.275,BUCKET[1]), u=E(POUR-.05,POUR+.4,t)*(1-E(PE-.25,PE+.15,t)); return inHand.lerp(over,u); };
   const sway=(k,t)=>{ for(const [a,b] of W[k]) if(t>a&&t<b) return [IN(a,a+.4,b-.4,b,t),t-a]; return null; };
   const run=(k,t)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.30,b-.45,b-.05,t); return 0; };
-  const WELL=[[1.30,.38,-1.40],-20,24,1.35,1.15], ALL=[[.45,.34,.55],0,32,2.6,2.2];
+  const WELL=[[1.30,.38,-1.40],-20,24,1.35,1.15], ALL=[[.38,.30,.72],0,31,1.95,1.6];
   const prev=globalThis.__shot;
   return { livePos:true, hold:0, holds:[], t0:0, seconds:SEC, hops:[HOP1], hopEnd:HOPE, jupKeep:true, cam:1.3, mateCam:1.3, camF:1.7, squatStyle:'B', leanMax:.4, move, look, face, fx, hands, nod, lean, squat, twist, jump, sway, run, stance:(k,t)=>E(ARR,ARR+.7,t)*(1-E(G2-.4,G2,t))*(k==='m'?1-IN(WALK-.2,WALK,POUR,POUR+.2,t):1)+E(ARR2,ARR2+.7,t),
     elbowPole:(k,t,i)=>V((i?-1:1)*1,-.6,-.35),
@@ -109,21 +109,25 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
       const wm=new THREE.MeshBasicMaterial({color:'#8fd2fb',transparent:true,opacity:.9,depthWrite:false});
       P.drips=[0,1,2,3,4].map(()=>{ const q=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),wm); q.visible=false; S.add(q); return q; });
       P.pour=new THREE.Mesh(new THREE.CylinderGeometry(.009,.016,1,8),wm); P.pour.visible=false; S.add(P.pour);
-      /* 泥土變深 */
-      const veil=new THREE.MeshBasicMaterial({color:'#2a1608',transparent:true,opacity:0,depthWrite:false});
-      for(const [a,b,c,d] of BEDS){ const q=new THREE.Mesh(new THREE.PlaneGeometry(b-a-.04,d-c-.04),veil); q.rotation.x=-PI/2; q.position.set((a+b)/2,SOIL,(c+d)/2); S.add(q); P.veil.push(q); }
+      /* 泥土一塊一塊變深：從兩人腳邊往外傳到整個菜園；濕的土上閃幾點水光（照 12-31 家長給的參考影片） */
+      const glint=new THREE.MeshBasicMaterial({color:'#eefaff',transparent:true,opacity:.9,depthWrite:false}), gg=new THREE.OctahedronGeometry(1);
+      for(const [a,b,c,d] of BEDS){ const nx=10, w=(b-a-.14)/nx, h=d-c-.13;
+        for(let j=0;j<nx;j++){ const x=a+.07+w*(j+.5), z=(c+d)/2, m=new THREE.MeshBasicMaterial({color:'#2a1608',transparent:true,opacity:0,depthWrite:false}), q=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);
+          q.rotation.x=-PI/2; q.position.set(x,SOIL,z); S.add(q);
+          const dist=min(...Object.values(SPRAY).map(p=>hypot(p[0]-x,p[1]-z))), n=P.veil.length, dots=[0,1].map(i=>{ const g=new THREE.Mesh(gg,glint); g.position.set(x+(rnd(n*2+i)-.5)*w*.8,SOIL+.008,z+(rnd(n*2+i+500)-.5)*h*.8); g.visible=false; S.add(g); return g; });
+          P.veil.push({m,dist,dots}); } }
       /* 水桶水面的小水波 */
       for(let i=0;i<2;i++){ const q=new THREE.Mesh(new THREE.RingGeometry(.84,1,28),new THREE.MeshBasicMaterial({color:'#eefaff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); q.rotation.x=-PI/2; q.position.set(BUCKET[0],.14,BUCKET[1]); q.visible=false; S.add(q); P.rings.push(q); }
       /* 小雨 */
-      const N=600, drop=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:'#8fd2fb',transparent:true,opacity:.9,depthWrite:false}),N); drop.frustumCulled=false; S.add(drop); P.drop=drop; P.N=N; P.org=[];
+      const N=1600, drop=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:'#b4e1ff',transparent:true,opacity:.9,depthWrite:false}),N); drop.frustumCulled=false; S.add(drop); P.drop=drop; P.N=N; P.org=[];
       if(H.lot) P.B=bouncer(H.lot);
       return P; },
     actor(k,t,A){ if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(HOPE+.3,HOPE+1.5,t))); },
     props(t,H,K,P){ if(!PP().m?.on||!PP().a?.on) return; const S=H.S;
       /* 澆水壺掛在兩手中間 */
-      for(const k of ['m','a']){ const c=P.cans[k], on=t>=CAN&&t<HOPE+.65; c.visible=on; if(!on) continue; c.position.copy(H.palms(k)); c.position.y+=.006;
+      for(const k of ['m','a']){ const c=P.cans[k], on=t>=CAN&&t<HOPE+.65; c.visible=on; if(!on) continue; c.position.copy(H.palms(k)); c.position.y+=.006+.055*IN(SW-.4,SW,SWE,SWE+.4,t);   // 澆水時壺舉高，水才有得往下掉
         const e=new THREE.Euler().setFromQuaternion(PP()[k].body.getWorldQuaternion(new THREE.Quaternion()),'YXZ'); /* 澆水時壺嘴朝外、跟著揮的方向轉 */
-        c.rotation.set(.34*IN(SW-.2,SW+.3,SWE-.2,SWE+.3,t),e.y-S.rotation.y+sx(t)*1.9,0,'YXZ'); c.updateWorldMatrix(true,true); }
+        c.rotation.set(.70*IN(SW-.2,SW+.3,SWE-.2,SWE+.3,t),e.y-S.rotation.y+sx(t)*2.6,0,'YXZ'); c.updateWorldMatrix(true,true); }
       /* 打水：轉把轉、繩子跟著收、吊桶升起來、提下來倒進水桶 */
       const a=turn(t)*4*PI*2, pail=pailAt(t), tilt=E(POUR+.3,POUR+.65,t)*(1-E(PE-.4,PE-.1,t));
       if(P.crank) P.crank.rotation.z=a;
@@ -135,20 +139,25 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
       if(P.tub){ const u=E(POUR+.55,PE-.2,t), h=.082+.060*u-.025*E(SQ+1.0,UP,t), r=.094+(h-.07)*.12; P.tub.visible=t>POUR+.55; P.tub.position.y=h; P.tub.scale.setScalar(r/.103); }
       /* 水波 */
       P.rings.forEach((q,i)=>{ const on=(t>SQ+1.0&&t<UP+.6)||(t>POUR+.55&&t<PE); q.visible=on; if(!on) return; const u=(t*.9+i*.5)%1; q.position.y=P.tub?P.tub.position.y+.004:.14; q.scale.setScalar(.025+.07*u); q.material.opacity=.8*(1-u); });
-      /* 小雨：每一滴都從「那一刻的壺嘴」沿壺嘴方向噴出去，再拋成弧線落到菜園（12-31 家長：水要從出水口出來） */
-      const D=new THREE.Object3D(), N=P.N, T0=SW+.15, T1=SWE-.1, FL=1.15;
+      /* 澆水（12-31 20:49 家長：像泡泡、沒重量 → 壺舉高、壺嘴朝下，水照重量往下掉，落地濺一下） */
+      const D=new THREE.Object3D(), N=P.N, T0=SW+.15, T1=SWE-.1, G=3.2, UPY=V(0,1,0);
+      const inBed=(x,z)=>BEDS.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d);
       if(t<T0) P.org.length=0;
-      for(let i=0;i<N;i++){ const k=i%2?'a':'m', born=T0+(T1-T0)*i/N, u=(t-born)/FL; let r=0;
-        if(u>0&&u<1){ let o=P.org[i];
-          if(!o){ const c=P.cans[k], tip=S.worldToLocal(c.localToWorld(V(0,-.0175,.108))), to=S.worldToLocal(c.localToWorld(V(0,.4825,.974))), B=BEDS[Math.floor(rnd(i)*3)], half=k==='m'?0:1, mid=(B[0]+B[1])/2;
-            o=P.org[i]={p:tip,d:to.sub(tip).normalize(),x:(half?mid-.15:B[0])+rnd(i+1000)*(B[1]-B[0]+.30)/2, z:B[2]+rnd(i+2000)*(B[3]-B[2]), h:.74+.20*rnd(i+3000)}; }
-          const q=1-u, a=q*q*q, b=3*q*q*u, c=3*q*u*u, e=u*u*u, side=OUT[k]*.40;
-          D.position.set(a*o.p.x+b*(o.p.x+o.d.x*.42+side*.5)+c*(o.x+side)+e*o.x, a*o.p.y+b*(o.p.y+o.d.y*.30+.06)+c*o.h+e*.20, a*o.p.z+b*(o.p.z+o.d.z*.42)+c*(o.z+.10)+e*o.z);
-          r=.0125*min(1,.45+u*5); D.scale.set(r,r*1.7,r); }
+      for(let i=0;i<N;i++){ const k=i%2?'a':'m', born=T0+(T1-T0)*i/N, u=t-born;
+        let o=P.org[i];
+        if(!o&&u>0&&u<1.0){ const c=P.cans[k], tip=S.worldToLocal(c.localToWorld(V(0,-.0175,.108))), to=S.worldToLocal(c.localToWorld(V(0,.4825,.974))),
+            v=to.sub(tip).normalize().applyAxisAngle(UPY,(rnd(i+1000)-.5)*.80); v.y+=(rnd(i+2000)-.5)*.34; v.multiplyScalar(.62+.48*rnd(i+3000));
+          let ground=.072, T=0; for(let n=0;n<2;n++){ T=(v.y+Math.sqrt(v.y*v.y+2*G*max(0,tip.y-ground)))/G; ground=inBed(tip.x+v.x*T,tip.z+v.z*T)?SOIL+.012:.072; }
+          o=P.org[i]={p:tip,v,T}; }
+        if(o&&u>0&&u<o.T){ const vy=o.v.y-G*u, dir=V(o.v.x,vy,o.v.z), sp=dir.length();   // 掉越快拉越長
+          D.position.set(o.p.x+o.v.x*u,o.p.y+o.v.y*u-G*u*u/2,o.p.z+o.v.z*u); D.quaternion.setFromUnitVectors(UPY,dir.normalize()); const w=.0058+.0036*rnd(i+4000); D.scale.set(w,w*(1.2+sp*1.3),w); }
+        else if(o&&u>=o.T&&u<o.T+.16){ const q=(u-o.T)/.16;   // 落地水花
+          D.position.set(o.p.x+o.v.x*o.T,o.p.y+o.v.y*o.T-G*o.T*o.T/2,o.p.z+o.v.z*o.T); D.quaternion.identity(); const r=(.008+.022*q)*(i%3?0:1)+1e-6; D.scale.set(r,.003*(1-q)+1e-6,r); }
         else D.scale.setScalar(1e-6);
         D.updateMatrix(); P.drop.setMatrixAt(i,D.matrix); }
-      P.drop.instanceMatrix.needsUpdate=true; P.drop.visible=t>T0&&t<T1+FL;
-      P.veil[0].material.opacity=.34*E(SW+1.2,SWE+.6,t)*(1-E(SEC-1.6,SEC-.1,t));
+      P.drop.instanceMatrix.needsUpdate=true; P.drop.visible=t>T0&&t<T1+1;
+      { const fade=1-E(SEC-1.6,SEC-.1,t); P.veil.forEach((v,n)=>{ const t0=SW+.55+min(1,v.dist/1.55)*3.1, u=E(t0,t0+.35,t);
+          v.m.opacity=.40*u*fade; v.dots.forEach((g,i)=>{ const k=max(0,sin((t-t0)*7+n*1.7+i*2.9)), on=t>t0&&t<RB+1.2; g.visible=on&&k>.3; if(g.visible) g.scale.setScalar(.009*k); }); }); }
       if(P.B) P.B.U.wt.value=t-RB;
       /* 鏡頭：跟著人跑；井邊靠近；澆水時看整個菜園 */
       const mid=V().addVectors(PP().m.out.obj.position,PP().a.out.obj.position).multiplyScalar(.5), L=H.lot; if(!L) return; const q=L.worldToLocal(mid), F=[[q.x,.28,q.z],0,30,1.7,1.35];
