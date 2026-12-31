@@ -5,7 +5,7 @@
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
 import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
-import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231';
+import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231b';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
@@ -64,7 +64,7 @@ function foodAct(kind){
       ...(ice?{spin:(k,t)=>-OUT[k]*2*PI*E(SPIN-.25,JEND+.05,t)}:{}),
       T:{S0,UP,DOWN,BITE,BT,FIN,ATE,COLD,JIG,SPIN,LAUGH,PEEK,SEE,HOPE,ZA:[Q(.6),Q(1.2),Q(3.6),Q(4.3)],ZM:[Q(5.8),Q(6.4),Q(8.8),Q(9.5)],W:jp?1.04:ice?1.14:1.44,H:.94,ZB:jp?[Q(10.3),Q(11.0),HOPE-.5,HOPE+.3]:[Q(10.9),Q(11.7),HOPE-.5,HOPE+.3],B,TIN,back,arr},
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
-      build(S,H){ const P={}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const f=jp?(k==='m'?taiyaki():dango()):makeFood(KIND[kind][k]); S.add(f.g); P[k]={f,flakes:ice?makeFlakes(S):null}; } P.door=visitDoorFor(H.lot); return P; },
+      build(S,H){ const P={}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const f=jp?taiyaki():makeFood(KIND[kind][k]);   /* 12-31 家長：站著吃兩人都是鯛魚燒，坐著吃兩人都是三色丸子 */ S.add(f.g); P[k]={f,flakes:ice?makeFlakes(S):null}; } P.door=visitDoorFor(H.lot); return P; },
       actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
         if(P.door&&(t>go[k]&&t<arr[k]+.3||t>back[k]-.4&&t<home1[k])) approachVisitDoor(P.door,A.out.obj.position); P[k].a=jp?1:a; fade(A,P[k].a);
         /* 大大歪身體（腳留在地上）；跳的時候抬另一隻腳 */
@@ -84,22 +84,24 @@ function foodAct(kind){
     A.body.getWorldQuaternion(bq); S.getWorldQuaternion(sq).invert(); bq.premultiply(sq);
     const e=new THREE.Euler(ice?.42*eat:.30*eat-.06*peek,0,(ice?o*.26:o*.10)*eat-o*.10*(1-eat)*(1-peek)-o*.14*jig,'YXZ'), q=bq.clone().multiply(new THREE.Quaternion().setFromEuler(e)), z=Z*s;
     const palm=H.palm(k,k==='m'?1:0); f.g.position.copy(palm).add(V(0,(f.up||0)*z,(ice?.012:.030+.018*peek)*s).applyQuaternion(q)); f.g.quaternion.copy(q); f.g.scale.setScalar(z*on+1e-4);
+    const flip=jp&&k==='a'; if(flip){ q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),PI)); f.g.quaternion.copy(q); f.g.position.copy(palm).add(V(0,(f.up||0)*z,.030*s).applyQuaternion(bq)); }   /* Avery 的魚左右相反，魚頭朝市長 */
     if(peek>0){ const h=new THREE.Quaternion(); A.head.getWorldQuaternion(h).premultiply(sq); const c=S.worldToLocal(A.head.localToWorld(V(o*.078,-.004,jp?.304:.262))).add(V(0,-(jp?f.peek:f.hole)*z,0).applyQuaternion(h)); f.g.position.lerp(c,peek); f.g.quaternion.slerp(h,peek); }   /* 從洞裡看：洞對準靠鏡頭那隻眼睛 */
     // 日式甜品：各個剩餘形狀的可食咬點對準真實嘴唇，不讓竹籤或食物穿進臉。
     // 以頭的局部座標求接觸，再換算出手掌握點；四口之間有退回咀嚼的距離。
     if(jp&&eat>0){
       const stage=min(n,f.edge.length-2), bite=max(...T.BT.map(b=>IN(b-.34+d,b-.025+d,b+.075+d,b+.40+d,t)));
       const hq=A.head.getWorldQuaternion(new THREE.Quaternion()).premultiply(sq);
-      const bRot=hq.clone().multiply(new THREE.Quaternion().setFromEuler(k==='m'?new THREE.Euler(.10,.38,.18,'YXZ'):new THREE.Euler(.20,0,-o*.28,'YXZ')));
+      const bRot=hq.clone().multiply(new THREE.Quaternion().setFromEuler(k==='m'?new THREE.Euler(.10,.38,.18,'YXZ'):new THREE.Euler(.10,-.38,-.18,'YXZ')));
+      if(flip) bRot.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),PI));
       const lip=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.100:-.094,.215)));
-      const gap=V(o*.025*(1-bite),-.090*(1-bite),(k==='m'?.012:.026)+.048*(1-bite)).multiplyScalar(s).applyQuaternion(hq);
-      const tip=V(f.biteX?.[stage]||0,f.edge[stage],k==='m'?-.018:0);
+      const gap=V(o*.025*(1-bite),-.090*(1-bite),(.012)+.048*(1-bite)).multiplyScalar(s).applyQuaternion(hq);
+      const tip=V(f.biteX?.[stage]||0,f.edge[stage],flip?.018:-.018);
       const center=lip.add(gap).sub(tip.multiplyScalar(z).applyQuaternion(bRot));
-      const hold=V(k==='m'?-.070:0,k==='m'?.036:-.025,k==='m'?-.016:-.006).multiplyScalar(z).applyQuaternion(bRot);
+      const hold=V(-.070,.036,flip?.016:-.016).multiplyScalar(z).applyQuaternion(bRot);
       p.grip=center.clone().add(hold);
       // 食物始終跟手掌，避免鏡頭推近時看見懸空；不改角色骨骼長度。
       const inHand=palm.clone().sub(hold);
-      if(k==='m'){ const adjust=center.clone().sub(inHand); inHand.add(adjust.clampLength(0,.024*s*bite)); }
+      { const adjust=center.clone().sub(inHand); inHand.add(adjust.clampLength(0,.024*s*bite)); }
       f.g.position.lerp(inHand,eat); f.g.quaternion.slerp(bRot,eat);
       p.itemP=f.g.position.clone().add(V(0,f.eat*z*.55,0).applyQuaternion(f.g.quaternion));
       return;
@@ -114,8 +116,8 @@ function foodAct(kind){
 /* ============ 坐在店外椅子上吃（家長 12-25 16:14） ============
    小跑進店 → 拿著走出來 → 走到小桌兩邊、跳上椅子坐好 → 對看一下 → 一起左搖右搖、踢踢腳，一口一口吃光
    → （聖代：空杯放桌上）→ 跳下椅子、舉手歡呼、超開心 → 結束。冰淇淋用湯匙舀，甜甜圈用咬的。 */
-const SITK={ ice:{m:'boat',a:'sundae',size:{m:1.42,a:1.55}}, donut:{m:'starDonut',a:'bunnyDonut',size:{m:1.55,a:1.55}} };
-function sitAct(kind){ const ice=kind==='ice', K0=SITK[kind];
+const SITK={ ice:{m:'boat',a:'sundae',size:{m:1.42,a:1.55}}, donut:{m:'starDonut',a:'bunnyDonut',size:{m:1.55,a:1.55}}, japanese:{size:{m:1.10,a:1.10}} };
+function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kind];
   const def=info=>{ const seat=info.seat, X=seat.x, W={}, WI=info.from, rev=L=>[...L].reverse(); for(const k of ['m','a']) W[k]=info.way[k];   /* way 第一點＝椅子後面站的地方 */
     const go={m:1.0,a:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), back={m:TIN+.7,a:TIN+2.4}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)};
     const UPJ={m:home1.m+.25,a:home1.a+.25}, C=max(UPJ.m,UPJ.a)+1.0, Q=q=>C+q, YAW={m:.62,a:-.62};
@@ -151,7 +153,7 @@ function sitAct(kind){ const ice=kind==='ice', K0=SITK[kind];
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
       build(S,H){ const P={lift:{},yf:{}}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); const y0=S.getWorldPosition(new THREE.Vector3()).y, sy=H.lot.localToWorld(V(0,seat.y,0)).y-y0, ty=H.lot.localToWorld(V(0,seat.table,0)).y-y0;
         const F=heights(S,{...H,pos:k=>({x:OUT[k]*X,z:info.front})},W,{m:[0,.1],a:[0,.1]},0);
-        for(const k of ['m','a']){ const f=makeFood(K0[k]); S.add(f.g); P[k]={f}; if(f.spoon) P[k].sp=makeSpoon(S); P.lift[k]=sy-seat.sink[k];   /* 大腿底貼著椅面（家長 16:29：椅子不可以穿過大腿） */ P.yf[k]=F(k,0); P[k].tab=V(OUT[k]*.085,ty,.075); } P.door=visitDoorFor(H.lot); return P; },
+        for(const k of ['m','a']){ const f=jp?dango():makeFood(K0[k]); S.add(f.g); P[k]={f}; if(f.spoon) P[k].sp=makeSpoon(S); P.lift[k]=sy-seat.sink[k];   /* 大腿底貼著椅面（家長 16:29：椅子不可以穿過大腿） */ P.yf[k]=F(k,0); P[k].tab=V(OUT[k]*.085,ty,.075); } P.door=visitDoorFor(H.lot); return P; },
       actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
         if(P.door&&(t>go[k]&&t<arr[k]+.3||t>back[k]-.4&&t<home1[k])) approachVisitDoor(P.door,A.out.obj.position); P[k].a=a; fade(A,a);
         if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(LAUGH+1.4,LAUGH+2.7,t))); },
@@ -164,8 +166,8 @@ function sitAct(kind){ const ice=kind==='ice', K0=SITK[kind];
     A.body.getWorldQuaternion(bq); S.getWorldQuaternion(sq).invert(); bq.premultiply(sq); const q=bq.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.30*eat,0,o*.10*eat-o*.06*(1-eat),'YXZ')));
     const palm=H.palm(k,hand(k,true)); f.g.position.copy(palm).add(V(0,(f.up||0)*z,(ice?.020:.030)*s).applyQuaternion(q)); f.g.quaternion.copy(q); f.g.scale.setScalar(z*on+1e-4); p.itemP=palm.clone().add(V(0,(f.eat||.1)*.6*z,0).applyQuaternion(q)); return {A,p,s,o,f,z,on,S,q,palm}; }
   /* 甜甜圈：一口一口咬 */
-  function biteUp(k,t,H,P,T){ const d=k==='a'?.12:0, eat=E(T.BT[0]-.85+d,T.BT[0]-.2+d,t), {A,p,s,o,f,z,on,S,q}=base(k,t,H,P,T,eat), n=T.BT.filter(b=>t>b+.06+d).length; f.bite(n); f.g.visible=on>.02&&(p.a??1)>.35&&n<f.stages.length;
-    const c=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.094:-.067,.238))), bite=max(...T.BT.map(b=>IN(b-.34+d,b-.03+d,b+.10+d,b+.40+d,t))); let g=f.edge[0]; T.BT.forEach((b,i)=>{ if(i+1<f.edge.length) g+=(f.edge[i+1]-f.edge[i])*E(b+.06+d,b+.42+d,t); });
+  function biteUp(k,t,H,P,T){ const d=k==='a'?.12:0, eat=E(T.BT[0]-.85+d,T.BT[0]-.2+d,t), {A,p,s,o,f,z,on,S,q}=base(k,t,H,P,T,eat), n=T.BT.filter(b=>t>b+.06+d).length; f.bite(n); f.g.visible=on>.02&&(p.a??1)>.35&&n<f.stages.length&&(!jp||t<T.ATE+d);
+    const c=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.094:-.067,jp?.265:.238))), bite=max(...T.BT.map(b=>IN(b-.34+d,b-.03+d,b+.10+d,b+.40+d,t))); let g=f.edge[0]; T.BT.forEach((b,i)=>{ if(i+1<f.edge.length) g+=(f.edge[i+1]-f.edge[i])*E(b+.06+d,b+.42+d,t); });
     const biteX=f.biteX?f.biteX.reduce((x,v,i,L)=>i?x+(v-L[i-1])*E(T.BT[i-1]+.06+d,T.BT[i-1]+.42+d,t):v,0):0; c.add(V(-biteX*z,-g*z,.004).applyQuaternion(q)).add(V(o*.03*s,-.115*s*(1-bite),0)); p.grip=c; if(eat>0) f.g.position.lerp(c.clone(),eat); }
   /* 聖代：內側的手拿湯匙，舀一匙 → 送進嘴巴；吃完把空杯放到桌上 */
   function scoopUp(k,t,H,P,T){ const {A,p,s,o,f,z,on,S,q}=base(k,t,H,P,T,0), d=k==='a'?.15:0, n=T.BT.filter(b=>t>b-.42+d).length; f.bite(min(n,f.stages.length-1)); f.g.visible=on>.02&&(p.a??1)>.35;
@@ -174,4 +176,4 @@ function sitAct(kind){ const ice=kind==='ice', K0=SITK[kind];
     const cup=f.g.position.clone().add(V(-o*.006,f.cup[min(n,4)]*z,.016*s).applyQuaternion(q)), tip=cup.lerp(mo,u).add(V(0,.05*s*sin(PI*u),.035*s*sin(PI*u))), L=.092*z, g=tip.clone().add(V(-o*.060,-.070,.030).normalize().multiplyScalar(L*.92).applyQuaternion(bq)); p.spoonGrip=g;
     const palm=H.palm(k,hand(k,false)), dirv=tip.clone().sub(palm); dirv.normalize(); m.g.position.copy(tip); m.g.quaternion.setFromUnitVectors(V(0,1,0),dirv); m.g.scale.setScalar(z*w+1e-4); m.b.visible=!!load; if(w>0&&t<T.PUTD) p.itemP=f.g.position.clone().add(V(0,.09*z,0)); if(t>=T.PUTD) p.itemP=p.tab.clone(); }
   return def; }
-export const FOODS={...EXTRA_FOODS,...FASTFOOD_ACTS,xFoodBreakfast:BREAKFAST_ACT,xFoodJapanese:foodAct('japanese'),xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut')};
+export const FOODS={...EXTRA_FOODS,...FASTFOOD_ACTS,xFoodBreakfast:BREAKFAST_ACT,xFoodJapanese:foodAct('japanese'),xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodJapaneseSit:sitAct('japanese'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut')};

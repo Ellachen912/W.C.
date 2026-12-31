@@ -8,7 +8,7 @@ import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
-import { food } from './food_mini.js?v=jp1231';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀
+import { food } from './food_mini.js?v=jp1231b';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀
 
 const PLASTER='#f0dcae', WOOD='#8a4a1a', WOODL='#a4622a', TEAL='#0f5a52', TEAL2='#1b7a6c', TERRA='#b4472a', TERRA2='#9a3a22', CREAM='#fbf1d8', PAVE='#d6c9ad';
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }

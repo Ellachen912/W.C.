@@ -2,7 +2,8 @@
    go＝visits/*.js 的組名；t＝哪一棟；lv＝哪幾級有；fest＝哪些節慶；view＝一開始的鏡頭 [離多遠, 左右轉幾度, 高度角] */
 export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
-  {k:'japanese',label:'日式料理店・鯛魚燒與三色糰子',go:'vipJapanese',t:'japanese',lv:[1],fest:['none'],view:[2.55,0,25]},
+  {k:'japanese',label:'日式料理店・站著吃鯛魚燒',go:'vipJapanese',t:'japanese',lv:[1],fest:['none'],view:[2.55,0,25]},
+  {k:'japaneseSit',label:'日式料理店・坐著吃三色丸子',go:'vipJapaneseSit',t:'japanese',lv:[1],fest:['none'],view:[2.4,0,22]},
   {k:'lemon',label:'搖檸檬樹',go:'yardLemon',t:'mayor',lv:[3,4,5],fest:['none'],view:[2.6,0,20]},
   {k:'pumpkin',label:'拔南瓜・用力版',go:'vipPumpkin',t:'garden',lv:[2],fest:['none'],view:[2.0,0,22]},
   {k:'garden',label:'菜園・整趟（用點的）',go:'vipGarden',t:'garden',lv:[1,2],fest:['none'],view:[2.6,0,24]},
