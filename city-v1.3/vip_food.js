@@ -5,7 +5,7 @@
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
 import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
-import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231b';
+import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231c';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
@@ -119,8 +119,8 @@ function foodAct(kind){
 const SITK={ ice:{m:'boat',a:'sundae',size:{m:1.42,a:1.55}}, donut:{m:'starDonut',a:'bunnyDonut',size:{m:1.55,a:1.55}}, japanese:{size:{m:1.10,a:1.10}} };
 function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kind];
   const def=info=>{ const seat=info.seat, X=seat.x, W={}, WI=info.from, rev=L=>[...L].reverse(); for(const k of ['m','a']) W[k]=info.way[k];   /* way 第一點＝椅子後面站的地方 */
-    const go={m:1.0,a:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), back={m:TIN+.7,a:TIN+2.4}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)};
-    const UPJ={m:home1.m+.25,a:home1.a+.25}, C=max(UPJ.m,UPJ.a)+1.0, Q=q=>C+q, YAW={m:.62,a:-.62};
+    const go={m:1.0,a:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), back=jp?{a:TIN+.7,m:TIN+2.4}:{m:TIN+.7,a:TIN+2.4}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)};
+    const UPJ={m:home1.m+.25,a:home1.a+.25}, C=max(UPJ.m,UPJ.a)+1.0, Q=q=>C+q, YAW={m:seat.yaw??.62,a:-(seat.yaw??.62)};
     const E0=Q(.5), BT=[1.0,2.25,3.5,4.75].map(x=>E0+x), ATE=BT.at(-1)+.35, PUTD=ATE+.15, JD=ATE+(ice?1.25:.75), LAUGH=JD+.75, END=LAUGH+2.9;
     const sitK=(k,t)=>E(UPJ[k]+.12,UPJ[k]+.55,t)*(1-E(JD+.08,JD+.45,t)), sway=t=>IN(E0,E0+.8,ATE-.2,ATE+.5,t)*sin((t-E0)*2*PI/2.6);
     const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={};

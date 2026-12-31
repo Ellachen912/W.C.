@@ -1,5 +1,5 @@
 /* s2_japanese.js：從三塊踏腳石到門檻，紅布長板凳座面為 .37。 */
-import { xmasAct } from './xmas-acts.js?v=jp1231b';
+import { xmasAct } from './xmas-acts.js?v=jp1231c';
 const entrance = {
   inside:true, stairs:true, door:[.10,1.52],
   in:[[.10,1.35],[0,1.0],[.06,.65],[.06,.34],[.06,-.26]],
@@ -15,9 +15,9 @@ const snack=xmasAct('xFoodJapanese',[...center,0],{door:entrance.door,info:{type
 /* 12-31 家長：紅布長板凳坐著吃三色丸子。站位：椅子前面跳上去、跳下來 */
 const sc=[.99,1.15], sr=L=>L.map(([x,z])=>[+(x-sc[0]).toFixed(3),+(z-sc[1]).toFixed(3)]), IM=insideM, IA=insideA;   // 門裡面和站著吃同一點
 const sit=xmasAct('xFoodJapaneseSit',[...sc,0],{door:entrance.door,go:[],info:{type:'japanese',lv:1,fade:.16,deep:.08,front:.32,
- seat:{x:.17,y:.37,table:.37,fwd:.03,sink:{m:.110,a:.095}},
+ seat:{x:.18,y:.37,table:.37,fwd:.095,yaw:.25,sink:{m:.110,a:.095}},
  from:{m:sr([[-.20,1.22],[.06,.83],[.06,.34],[.06,.05],IM]),a:sr([[.32,1.39],[.10,.94],[.06,.34],[.06,.06],IA])},
- way:{m:sr([[.82,1.46],[.45,1.45],[.10,1.15],[.06,.65],[.06,.34],[.06,.05],IM]),a:sr([[1.16,1.46],[.80,1.62],[.30,1.45],[.06,1.0],[.06,.34],[.06,.06],IA])}},
+ way:{m:sr([[.81,1.46],[.45,1.45],[.10,1.15],[.06,.65],[.06,.34],[.06,.05],IM]),a:sr([[1.17,1.46],[.81,1.47],[.45,1.45],[.10,1.15],[.06,.65],[.06,.34],[.06,.06],IA])}},
  extra:{pool:'special',clears:['bench']}});
 export default {t:'japanese', lv:{1:{groups:{
   vipJapanese:snack,
