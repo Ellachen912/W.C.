@@ -1,11 +1,11 @@
 /* 12-31 階段15-4 菜園收麥子→磨麵粉（家長同意的分鏡）：
    在入口點麥田 → Avery 帶頭小跑步 → 跳一下拿到小鐮刀 → 市長割三叢、Avery 接 → Avery 打噴嚏 → 分著抱，搖晃等
-   → 點風車 → 小跑步到磨麵箱 → 輪流倒麥子 → 抬頭看葉片越轉越快 → 裝三袋 → 麵粉撲出來、鼻尖白白 → 市長抱兩袋、Avery 抱一袋，搖晃等
+   → 點風車 → 小跑步到磨麵箱 → 輪流倒麥子 → 抬頭看葉片越轉越快 → 裝三袋 → 麵粉撲出來 → 市長抱兩袋、Avery 抱一袋，搖晃等
    → 接推車（vip_cart.js，mode flour）：一次放滿三袋 → 推進倉庫。舞台＝菜園座標。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { withCart, lag, makeHint, hintAt, flat, setMode } from './vip_cart.js?v=wheat5';
-import { flourSack } from './s1_farm.js?v=wheat5';
+import { withCart, lag, makeHint, hintAt, flat, setMode } from './vip_cart.js?v=wheat6';
+import { flourSack } from './s1_farm.js?v=wheat6';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,atan2}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.44, CUT={m:[1.28,1.76],a:[1.66,1.72]}, STEP=.38, MILL={m:[1.88,.50],a:[2.55,.52]}, BOX=[2.30,.22], CLUMP=[1.28,.90,.52].map(x=>[x,1.95]);
 const len=L=>new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)),false,'centripetal').getLength();
@@ -77,7 +77,7 @@ function make(){
   let blades=null, lastT=null;
   return { livePos:true, preHolds:[HW], hold:H0, holds:[HW,H0], t0:0, seconds:H0+1, hops:[HOP1,HOP2], shots, cam:1.3, mateCam:1.3, camF:1.7, squatStyle:'B', leanMax:.4,
     move, look, face, fx, hands, nod, lean, squat, jump, twist:{m:[],a:[]}, sway, run, stance:(k,t)=>E(ARR,ARR+.7,t)*(1-E(G2-.4,G2,t))+E(ARR2,ARR2+.7,t),
-    build(S,H){ const P={sickle:sickle(), sheaf:[0,1,2].map(i=>bundle(i*7+1)), sacks:[0,1,2].map(()=>{ const g=flourSack(); g.visible=false; return g; }), bits:[], puff:[], nose:{}};
+    build(S,H){ const P={sickle:sickle(), sheaf:[0,1,2].map(i=>bundle(i*7+1)), sacks:[0,1,2].map(()=>{ const g=flourSack(); g.visible=false; return g; }), bits:[], puff:[]};
       S.add(P.sickle,...P.sheaf,...P.sacks); P.wheat=H.lot?.getObjectByName('收麥子'); P.box=H.lot?.getObjectByName('磨麵箱');
       const chaff=new THREE.MeshBasicMaterial({color:'#f2cd6a'}); for(let i=0;i<48;i++){ const q=new THREE.Mesh(new THREE.BoxGeometry(.012,.004,.004),chaff); q.visible=false; S.add(q); P.bits.push(q); }
       for(let i=0;i<60;i++){ const q=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:'#fffaf0',transparent:true,opacity:0,depthWrite:false})); q.visible=false; S.add(q); P.puff.push(q); }
@@ -107,21 +107,13 @@ function make(){
       P.puff.forEach((q,i)=>{ let u=-1, o, r=0, sp=0; if(i<18){ const j=i%3, f=FILL[j]; u=((t*2.2+i*.17)%1); if(t<f-.35||t>f+.55) u=-1; o=V(BOX[0],.11,BOX[1]+.14); if(u>=0){ q.position.set(o.x+(rnd(i)-.5)*.02,o.y-.05*u,o.z+.02*u); r=.008; } }
           else { u=(t-PUFF-rnd(i)*.15)/1.3; if(u>0&&u<1){ const a=rnd(i+5)*PI*2, e=1-(1-u)*(1-u); sp=.05+.19*rnd(i+7); q.position.set(BOX[0]+cos(a)*sp*e,.16+.20*rnd(i+11)*e,BOX[1]+.20+sin(a)*sp*.7*e); r=.014+.030*u; } else u=-1; }
         q.visible=u>=0&&u<1; if(q.visible){ q.scale.setScalar(r); q.material.opacity=i<18?.95:.75*(1-u); } });
-      /* 鼻尖白白的 */
-      for(const k of ['m','a']){ let n=P.nose[k]; const head=PP()[k].head; if(!n&&t>PUFF+.2){ n=P.nose[k]=noseDot(head,k); } if(n) n.visible=t>PUFF+.2; }
       /* 風車的提示特效 */
       const at=T>=HW-.001&&H.holding&&!(H.goN>0); if(lot&&!P.hint&&t>HW-.2){ P.hint=makeHint({rect:[1.98,2.72,.05,.74],rad:.2,wide:.10,map:flat(.02)}); lot.add(P.hint.g); }
       if(P.hint){ const w=(H.goN>0)?1-E(HW,HW+.4,t):at?E(.2,1.3,H.hT||0):0; hintAt(P.hint,w,H.hT||0,(H.goN>0)?(t-HW)/.55:0); }
       if(t<H0) setMode(at&&!H.next?'mill':'');
     },
-    end(H){ const P=H.props; if(!P) return; setMode(''); P.hint?.g.removeFromParent(); Object.values(P.nose).forEach(n=>n.removeFromParent()); const c=P.wheat?.userData.rows.flat().filter(p=>p.cut>0); if(c?.length){ c.forEach(p=>p.tip=0); let q=0; const id=setInterval(()=>{ q+=1/30; c.forEach(p=>p.cut=1-E(.8,2.6,q)); if(q>2.7) clearInterval(id); },33); } P.sacks.forEach(o=>o.visible=false); lastT=null; }
+    end(H){ const P=H.props; if(!P) return; setMode(''); P.hint?.g.removeFromParent(); const c=P.wheat?.userData.rows.flat().filter(p=>p.cut>0); if(c?.length){ c.forEach(p=>p.tip=0); let q=0; const id=setInterval(()=>{ q+=1/30; c.forEach(p=>p.cut=1-E(.8,2.6,q)); if(q>2.7) clearInterval(id); },33); } P.sacks.forEach(o=>o.visible=false); lastT=null; }
   };
 }
-/* 鼻尖：在頭的正前方找到臉的表面，點一小團白 */
-function noseDot(head,k){ head.updateWorldMatrix(true,true); const inv=head.matrixWorld.clone().invert(), box=new THREE.Box3(), v=V(); let best=null;
-  head.traverse(m=>{ if(!m.isMesh||!m.visible) return; const a=m.geometry.attributes.position, M=inv.clone().multiply(m.matrixWorld); for(let i=0;i<a.count;i++){ v.fromBufferAttribute(a,i).applyMatrix4(M); box.expandByPoint(v); } });
-  const size=box.getSize(V()), c=box.getCenter(V()), y=box.min.y+size.y*(k==='m'?.34:.36), ray=new THREE.Raycaster(), from=V(c.x,y,box.max.z+size.z).applyMatrix4(head.matrixWorld), to=V(c.x,y,c.z).applyMatrix4(head.matrixWorld);
-  ray.set(from,to.sub(from).normalize()); const L=[]; head.traverseVisible(o=>{ if(o.isMesh) L.push(o); }); const hit=ray.intersectObjects(L,false)[0];   // 只打網格：頭上有特效圖片（Sprite）時射線會出錯、整個畫面停住
-  const p=hit?head.worldToLocal(hit.point.clone()):V(c.x,y,box.max.z*.9), r=size.x*.045, n=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),new THREE.MeshBasicMaterial({color:'#fffdf7'})); n.scale.set(1.25,.9,.55); n.position.copy(p); n.position.z+=r*.3; head.add(n); return n; }
 const F=withCart(make,{o:[0,0],r:0,side:1,via:[[2.20,1.10],[1.92,1.68],[.45,1.66],[-.50,1.76],[-1.06,1.34]],mode:'flour',ownEntry:true,kind:'flour',items:P=>P.sacks,wide:.062,low:-.01});
 export const WHEAT={xWheat:F};
