@@ -13,7 +13,7 @@ import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tiledHip, canvasTex, anims } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
-import { food } from './food_mini.js?v=jp1231c';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
+import { food } from './food_mini.js?v=jp1231d';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
 
 const WOODD='#4a2f1f', WOOD='#7a4e30', WOODL='#a8784e', PLASTER='#efe9dc', TILE='#5d636b', INDIGO='#2c3e66', STONE='#b9b4aa', STONE2='#9d978c', SAND='#ece6d6';
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }

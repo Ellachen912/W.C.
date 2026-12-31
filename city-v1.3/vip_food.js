@@ -5,7 +5,7 @@
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
 import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
-import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231c';
+import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231d';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
