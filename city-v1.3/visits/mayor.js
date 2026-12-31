@@ -4,7 +4,7 @@ import { deerSites, sleighDepthOffset, teaSite } from '../xmas-layout.js?v=back1
 const frontDoor=[0,3.43];
 /* mayor.js M1–M5: use the villa front door. Lv2+ paths go around
    the fountain; Lv5 also keeps the original white gazebo bench. */
-import { xmasAct } from './xmas-acts.js?v=harvest1262';
+import { xmasAct } from './xmas-acts.js?v=water1231b';
 import { activeFestival } from '../festival.js?v=1ef';
 import { dogStand, dogPlaySeconds } from '../dog_play.js?v=m1224x';
 /* 12-23 家長：市長、Avery 和小狗一起玩，六組各約 40 秒（動作在 dog_acts_a.js、dog_acts_b.js）。站的位置直接用動作的第一個走位，這裡只寫從大門怎麼走過去
