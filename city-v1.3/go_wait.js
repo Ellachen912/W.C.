@@ -1,7 +1,7 @@
 /* 出去玩：到店門口等小朋友點（家長 01-01）。站著吃的點店面、坐著吃的點桌子，點之前發光提示。
    一間店可以兩種都有，點哪個框就做哪個動作。座標＝建築圖紙 x、z（跟 visits/*.js 一樣），y＝高度。 */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=go0101e';
+import { makeHint, hintAt } from './vip_cart.js?v=go0101f';
 const flat=y=>(x,z)=>[x,y,z];
 /* 01-01 家長：一律框「底座」——貼著地面，圍住整棟店或整組桌椅；數量不限制。rect＝[左,右,後,前]（實量，在牆腳、椅腳外面），
    h＝可以點的高度：點到店面、桌椅本身都算，不用剛好點到光。店家地磚 .11、珍奶 .10 */

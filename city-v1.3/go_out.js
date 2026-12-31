@@ -19,7 +19,7 @@ export const NO={ power:'這裡有很強的電，很危險。', water:'這裡的
   hospital:'生病的人要安靜休息。', clinic:'生病的人要安靜休息。', firedept:'消防員要準備去救火。', firestation:'消防員要準備去救火。', police:'警察正在忙著工作。', policebox:'警察正在忙著工作。',
   home:'這是別人的家，不能隨便進去。' };
 /* 第一次指引先帶去這些比較好玩的地方 */
-const FUN=['zoo','dino','park','aquarium','gym','art','music','observatory',...FOOD];
+const FUN=[...FOOD];   // 01-01 家長：「點這裡試試看」放在早餐店；沒蓋早餐店就換其他已經能玩的店
 
 const CSS=`
 .goR{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -110,7 +110,7 @@ export function createGoOut(c){
 
   /* ---- 第一次帶著玩：飛到一棟可以去的建築，寫「點這裡試試看」 ---- */
   let tipPid=null;
-  function startTip(){ const L=built(); if(!L.length||go().done) return; const rk=p=>{ const i=FUN.indexOf(S.b[p].t); return i<0?99:i; }; tipPid=L.sort((a,b)=>rk(a)-rk(b))[0]; c.setHi([tipPid]); c.flyTo(c.plotPos(tipPid,S.b[tipPid]),S.b[tipPid].t,tipPid); tip.innerHTML=text('點這裡試試看'); requestAnimationFrame(tipTick); }
+  function startTip(){ const L=built().filter(p=>READY[S.b[p].t]); if(!L.length||go().done) return; const rk=p=>{ const i=FUN.indexOf(S.b[p].t); return i<0?99:i; }; tipPid=L.sort((a,b)=>rk(a)-rk(b))[0]; c.setHi([tipPid]); c.flyTo(c.plotPos(tipPid,S.b[tipPid]),S.b[tipPid].t,tipPid); tip.innerHTML=text('點這裡試試看'); requestAnimationFrame(tipTick); }
   function endTip(){ if(tipPid==null) return; tipPid=null; tip.hidden=true; c.setHi([]); }
   function tipTick(){ if(tipPid==null) return; const r=S.b[tipPid]; if(!r||c.isMoving()){ endTip(); return; } const p=c.plotPos(tipPid,r), v=c.camera.position.clone().set(p.x,2.6,p.z).project(c.camera); const on=v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95; tip.hidden=!on; if(on){ tip.style.left=(v.x+1)/2*innerWidth+'px'; tip.style.top=(1-v.y)/2*innerHeight+'px'; } requestAnimationFrame(tipTick); }
 
