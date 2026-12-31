@@ -4,7 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
-import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=wheat4';
+import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=wheat5';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -241,35 +241,31 @@ function egret(x,z,rot=0){                  // 白鷺鷥
 }
 function wheat(x,z,w,d,plants){
   rbox(w+.1,.1,d+.1,'#b58a5c',x,0,z,.03);
-  const nx=3,nz=3;
+  const nx=6,nz=3;
   for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){
     const mesh=kit('models/farmx/wheat.glb',x-w/2+(i+.5)*w/nx+(j%2)*.06,
       z-d/2+(j+.5)*d/nz,{w:.62,y0:.09,rot:(i*3+j)*.9});
-    plants.push({ mesh, phase:mesh.position.x*1.3+mesh.position.z*.7 });
+    plants.push({ mesh, i, cut:0, tip:0, phase:mesh.position.x*1.3+mesh.position.z*.7 });
   }
 }
 function wheatFields(){
   const parent=ROOT, plants=[], start=pendingLen();
   // 12-30 家長：左邊那片麥田拿掉，走進去才方便
-  wheat(.65,2.15,.70,.65,plants);
+  wheat(1,2.15,1.4,.65,plants);
   let sync;
   Promise.all(pendingFrom(start)).then(()=>{
     if(parent.parent)sync=instanceWheat(parent,plants.map(plant=>plant.mesh));
   }).catch(error=>console.warn('Wheat instances',error));
+  /* 麥子→麵粉：整片麥田分三排割，從右到左 */
+  const G=new THREE.Group(); G.name='收麥子'; G.userData.moving=true; G.userData.rows=[2,1,0].map(r=>plants.filter(p=>p.i>>1===r)); parent.add(G);
   anims.push(t=>{
-    for(const {mesh,phase} of plants){
+    for(const p of plants){ const {mesh,phase}=p;
       mesh.rotation.x=Math.sin(t*1.3+phase)*.045;
-      mesh.rotation.z=Math.sin(t*1.1+phase)*.03;
+      mesh.rotation.z=Math.sin(t*1.1+phase)*.03+p.tip;
+      const y=mesh.userData.y1??=mesh.scale.y; mesh.scale.y=y*(1-.72*p.cut);   // 01-01：整片都可以割（vip_wheat.js 改 cut 0～1）
     }
     sync?.();
   });
-}
-/* 12-31 麥子→麵粉：右半片麥田（分三直排）是可以割的（vip_wheat.js），不併進麥田的合併網格 */
-function cutWheat(){
-  const G=new THREE.Group(); G.name='收麥子'; G.userData.moving=true; ROOT.add(G);
-  rbox(.74,.1,.75,'#b58a5c',1.36,0,2.15,.03);
-  G.userData.clumps=[1.58,1.35,1.12].map((x,i)=>{ const c=new THREE.Group(); c.position.set(x,.09,2.15); G.add(c);
-    [-.65/3,0,.65/3].forEach((z,j)=>kit('models/farmx/wheat.glb',(j%2)*.06,z,{w:.62,y0:0,rot:(i*3+j)*.9,parent:c})); return c; });
 }
 /* 磨麵箱（12-31 家長同意）：上面是倒麥子的漏斗，下面小口流出麵粉 */
 function millChest(){
@@ -319,7 +315,7 @@ export function garden(lv){
     rbox(2.05,.16,.5,GARDEN.soil,.475,0,1.2,.06); eggplants();   // 12-30 家長：青椒拿掉，讓出走進走道的路
     wheatFields();   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
     kit(FARMB('TowerWindmill'),2.45,-.35,{h:3.4,rot:-.5,spin:'Blades',rotors});      // 荷蘭風車：把小麥磨成麵粉
-    cutWheat(); millChest();
+    millChest();
     T(-2.7,-.35,.65,'#6fc463'); bush(-2.2,.2,.55,'#ff8fa3');                // 家長 18:56：不要藤架，改種樹和花
   }
   gardenFence(lv);

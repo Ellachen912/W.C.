@@ -78,9 +78,9 @@ function deliver(d,C){
   const end0=k=>{ const e=d.move[k].at(-1); return e.length>4?lot([e[2],e[3]]):lot([e[0],e[1]]); }, at0={m:end0('m'),a:end0('a')}, now=k=>at0[k];
   const two=C.mode==='two'||flour, bask=C.mode==='basket', sz=CZ+SLOT[n], P=[CX+.305,sz], Q=[CX+.345,sz+S0*.35], R=[CX+.320,sz-S0*.36], FACE=-PI/2;
   const M=d.move, L=d.look, H=d.hands, F=d.face, X=d.fx, W={m:[],a:[]}, runs=preRuns, go=(k,t0,pts,yaw,v=JOG,run=1)=>{ const t1=t0+len(pts)/v+.25; M[k].push({t0,t1,curve:pts.map(st),yaw:Y(yaw),steady:true}); if(run) runs[k].push([t0,t1]); return t1; };
-  const sackP=()=>st3(SX,FLOOR+.10,sz), G1=H0+(two?.35:1.15), pm=[now('m'),...C.via,P], pa=[now('a'),...(flour?C.via:S0>0?[C.via[0],[-.98,max(.82,sz+.24)]]:C.via),Q];
+  const sackP=()=>st3(SX,FLOOR+.10,sz), G1=H0+(two?.35:1.15), pm=[now('m'),...C.via,flour?[P[0],.42]:P], pa=[now('a'),...(flour?C.via:S0>0?[C.via[0],[-.98,max(.82,sz+.24)]]:C.via),Q];
   const A1=go('m',G1,pm,FACE), AQ=go('a',G1+lag(pm,pa),pa,FACE);
-  const Lm=A1+.05, Dm=Lm+.85, dropN=bask?3:flour?2:1, DmE=Dm+(dropN-1)*(flour?.35:.20)+.25, az=flour?CZ+SLOT[2]:sz;
+  const Lm=A1+.05, Dm=Lm+.85, dropN=bask?3:flour?2:1, DmE=Dm+(dropN-1)*(flour?.35:.20)+.25, az=sz;
   let Da=0, La=0; if(two){ M.m.push([DmE+.15,DmE+1.0,...st(R),Y(-PI/2-S0*.35),1]); const A2=DmE+.75; M.a.push([A2,A2+.95,...st([P[0]+.004,az]),Y(FACE),1]); La=max(A2+.95,AQ+.3)+.05; Da=La+.80; }
   const SEE=(two?Da+.25:DmE)+.35, DONE=SEE+2.1, HOP=bask?DONE:null, H2=DONE+(bask?2.0:.7), IDLE=!last;
   /* 看哪裡 */
@@ -122,7 +122,7 @@ function deliver(d,C){
   d.build=(S,h,K)=>{ const p=build(S,h,K)||{}, G=h.lot?.getObjectByName('菜園推車'), U=G?.userData, door=h.lot?.getObjectByName('倉庫門'); p.K={G,U,door,pos:[],wide:C.wide||.075,low:C.low||0,done:false}; if(!G) return p;
     clearInterval(U.back); G.visible=true; G.scale.setScalar(1); G.position.set(...U.home); door?.userData.open(0); U.wheels.forEach(w=>w.rotation.x=0);
     for(let j=0;j<3;j++){ if(j>=n) U.clear(j); else if(!U.slots[j].crops.children.length) U.fill(j,FULL[j]); if(j<n) U.slots[j].crops.children.forEach(o=>o.visible=true); }
-    p.K.fin=flour?[0,1,2].flatMap(j=>U.fill(j,'flour')):U.fill(n,C.kind); G.updateWorldMatrix(true,true);
+    p.K.fin=flour?[2,1,0].flatMap(j=>U.fill(j,'flour')):U.fill(n,C.kind); G.updateWorldMatrix(true,true);
     if(C.mode==='one'){ const I=new THREE.Group(), c0=p.K.fin.reduce((v,o)=>v.add(o.position),V()).multiplyScalar(1/p.K.fin.length); p.K.fin.forEach(o=>{ const q=o.clone(true); q.visible=true; q.position.sub(c0); I.add(q); }); I.visible=false; S.add(I); p.K.I=I; p.K.c0=c0; }
     const bag=U.slots[n]; const hull=[U.cart,...U.sacks.map(q=>{ const o=q.bag.clone(true); o.position.add(q.g.position); return o; })]; p.K.h1=makeHint({rect:[-.27,.27,-.45,.45],rad:.08,wide:.075,map:flat(.022),hull,center:V(0,.18,-.05)}); G.add(p.K.h1.g);   /* 推車：整台外圍描一圈＋地上一圈 */
     if(last&&door){ p.K.h2=makeHint({rect:[-1.50,1.50,-.30,2.50],rad:.22,wide:.34,map:up(3.16)}); door.add(p.K.h2.g); } /* 倉庫：框住大門 */ p.K.h3=[]; if(last){ p.K.fl=[...Array(12)].map(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:flowerTex(),transparent:true,opacity:0,depthWrite:false,depthTest:false})); q.renderOrder=6; q.visible=false; G.add(q); return q; }); }
@@ -140,7 +140,7 @@ function deliver(d,C){
       const above=j=>inS(K.fin[j]).add(st3(C.o[0]+.045,.13,C.o[1])), body=(k,v)=>hs.worldToLocal(PP()[k].body.localToWorld(v));
       const fly=(j,o,p0,q0,A,D,fin)=>{ const u=E(A,A+.62,t), v=min(1,max(0,(t-D)/.22)), a=above(j), f=inS(fin), x=p0.clone().lerp(a,u); if(v>0){ x.x=a.x+(f.x-a.x)*v; x.z=a.z+(f.z-a.z)*v; x.y=a.y+(f.y-a.y)*v*v; } o.position.copy(x); const qf=hs.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(fin.getWorldQuaternion(new THREE.Quaternion())); o.quaternion.copy(q0).slerp(qf,u); return v>=1; };
       let bump=0;
-      if(flour){ const it=C.items(p); [[Lm,Dm],[Lm+.35,Dm+.35],[La,Da]].forEach(([A,D],j)=>{ const o=it[j]; let ok=false; if(t>A){ ok=fly(j,o,o.position.clone(),o.quaternion.clone(),A,D,K.fin[j]); o.visible=!ok; K.fin[j].visible=ok; } U.slots[j].bag.visible=!ok; bump+=wob(D+.22)*.5; }); K.pos[0]=it[0].position.clone().add(it[1].position).multiplyScalar(.5); K.pos[1]=it[2].position.clone(); }
+      if(flour){ const it=C.items(p); [[Lm,Dm],[Lm+.35,Dm+.35],[La,Da]].forEach(([A,D],j)=>{ const o=it[j]; let ok=false; if(t>A){ ok=fly(j,o,o.position.clone(),o.quaternion.clone(),A,D,K.fin[j]); o.visible=!ok; K.fin[j].visible=ok; } U.slots[2-j].bag.visible=!ok; bump+=wob(D+.22)*.5; }); K.pos[0]=it[0].position.clone().add(it[1].position).multiplyScalar(.5); K.pos[1]=it[2].position.clone(); }
       else if(two){ C.items(p).forEach((o,j)=>{ const A=j?La:Lm, D=j?Da:Dm; if(!o) return; if(t>A){ const ok=fly(j,o,o.position.clone(),o.quaternion.clone(),A,D,K.fin[j]); o.visible=!ok; K.fin[j].visible=ok; } K.pos[j]=o.position.clone(); bump+=wob(D+.22); }); }
       else if(C.mode==='one'){ K.from??=C.start(p,h); C.hide(p); const o=K.I, base=K.from.clone().lerp(body('m',V(...C.hold)),E(H0+.10,H0+1.0,t)), f0=V().copy(K.c0), A=Lm, D=Dm, u=E(A,A+.62,t), v=min(1,max(0,(t-D)/.22)), f=hs.worldToLocal(U.slots[n].crops.localToWorld(f0)), a=f.clone().add(st3(C.o[0]+.045,.13,C.o[1])), x=base.clone().lerp(a,u); if(v>0) x.lerpVectors(a,f,v).y=a.y+(f.y-a.y)*v*v;
         const q=hs.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(U.slots[n].crops.getWorldQuaternion(new THREE.Quaternion())); o.position.copy(x); o.quaternion.copy(q); o.visible=v<1; K.fin.forEach(q=>q.visible=v>=1); K.pos[0]=x.clone(); bump=wob(D+.22); }
