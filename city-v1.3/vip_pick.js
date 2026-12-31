@@ -41,7 +41,7 @@ const make=kind=>()=>{ const P0=SPOT[kind], c=cos(P0.r), s=sin(P0.r);
   const RM=.064*BS/SC.a, hold=i=>()=>PP().a.body.localToWorld(V((i?-1:1)*RM*.80,CEN[1]+.070*BS/SC.a,CEN[2]-RM*.62)).applyMatrix4(HH().S.matrixWorld.clone().invert());
   for(const i of [0,1]) hands.a[i].push([HOPA+.40,HOPA+.75,hold(i)],[HOPE+.35,HOPE+.8,null]);
   hands.a[0].splice(1,0,[LOOK,LOOK+.5,()=>{ const p=HH().pos('a'), f=fruit(0), S0=HH().front('a',.10,.44,.02), d=f.clone().sub(S0).normalize(); return S0.add(d.multiplyScalar(.092)); }],[LOOK+1.15,LOOK+1.65,hold(0)]);
-  /* 搖晃統一 7 度（12-31 11:43 家長） */
+  /* 搖晃統一 4 度（12-31 11:46 家長），幅度寫在 vip_xmas_acts.js */
   /* 誰在等：[強度, 從什麼時候開始搖] */
   const W={m:[],a:[]}; for(let j=0;j<N;j++) W.a.push([G1+j*PER-(j?.35:.1),DROP(j)-.65]); W.m.push([WAIT+.7,HOPE-.3]); W.a.push([WAIT+.7,HOPE-.3]);
   const sway=(k,t)=>{ for(const [a,b] of W[k]) if(t>a&&t<b) return [IN(a,a+.5,b-.5,b,t),t-a+(HH().holdT||0)]; return null; };
