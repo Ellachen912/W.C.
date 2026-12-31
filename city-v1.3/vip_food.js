@@ -5,7 +5,7 @@
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
 import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
-import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231d';
+import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231e';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
@@ -22,29 +22,30 @@ function foodAct(kind){
   const def=info=>{
     const at={m:[-GAP,0],a:[GAP,0]}, W={}, WI=info.from, rev=L=>[...L].reverse(); for(const k of ['m','a']) W[k]=[at[k],...info.way[k]];
     const go={m:1.0,a:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), back={a:TIN+(jp?1.3:.7),m:TIN+(jp?3.35:2.55)}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)}, B=max(home1.m,home1.a), Q=q=>B+q;
-    const S0={a:Q(.1),m:Q(5.3)}, UP={a:Q(1.0),m:Q(6.2)}, DOWN={a:Q(4.3),m:Q(9.5)};
+    /* 12-31 家長：日料兩個人吃一樣的 → 一起展示、一起吃 */
+    const S0={a:Q(.1),m:Q(jp?.1:5.3)}, UP={a:Q(1.0),m:Q(jp?1.0:6.2)}, DOWN={a:Q(4.3),m:Q(jp?4.3:9.5)};
     /* 情節的時間 */
     /* 12-31 家長：日料展示完直接吃，不學甜甜圈從洞裡看、扭身體 */
-    const P0=Q(10.6), BT=ice?[12.3,20.6,21.4,22.2,23.0].map(Q):(jp?[11.4,12.3,13.1,13.9]:[19.9,20.8,21.6,22.4]).map(Q), BITE=BT[0], FIN=BT[ice?1:0], ATE=BT.at(-1)+.3, COLD=Q(12.8), JIG=Q(14.4), SPIN=Q(18.0), LAUGH=ATE+.75, HOPE=LAUGH+2.3, PEEK=Q(12.2), SEE=Q(16.1);
+    const P0=Q(10.6), BT=ice?[12.3,20.6,21.4,22.2,23.0].map(Q):(jp?[5.8,6.7,7.5,8.3]:[19.9,20.8,21.6,22.4]).map(Q), BITE=BT[0], FIN=BT[ice?1:0], ATE=BT.at(-1)+.3, COLD=Q(12.8), JIG=Q(14.4), SPIN=Q(18.0), LAUGH=ATE+.75, HOPE=LAUGH+2.3, PEEK=Q(12.2), SEE=Q(16.1);
     const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, squat={};
     for(const k of ['m','a']){ const o=OUT[k], K=k==='m'?'a':'m', x=at[k][0], end=W[k].at(-1), first=k==='a', d=k==='a'?.12:0;
       const curve=(L,t0,yaw,v)=>({t0,t1:t0+secs(L,v),curve:L,yaw,steady:true}), f0=WI[k][0], dE=(()=>{ const L=rev(W[k]); return dir(L[0],L[1]); })(), home={m:.80,a:-.80}[k];
       move[k]=[[...f0,near(home)],[go[k]-.75,go[k]+.05,...f0,dir(WI[k][0],WI[k][1])],curve(WI[k],go[k]+.05,PI,IN_SPD),[TIN+.12,TIN+(jp?1.12:.6),...end,dE],curve(rev(W[k]),back[k],first?-.35:.5,OUT_SPD)];
-      if(first) move[k].push([home1.a+.1,home1.a+.9,x,0,0],[Q(4.4),Q(5.2),x,0,-.45]); else move[k].push([Q(5.0),Q(5.8),x,0,0],[Q(9.8),Q(10.4),x,0,.45]);
-      if(ice) move[k].push([Q(10.6),Q(11.4),x,0,-o*.40],[Q(13.9),Q(14.4),x,0,-o*.12],...[0,1,2,3,4,5].map(i=>[JIG+i*.6+.04,JIG+i*.6+.56,x+(i===5?0:(i%2?-1:1)*.075),0,-o*.12,1]),[Q(19.5),Q(20.1),x,0,-o*.50],[ATE+.05,ATE+.65,x,0,-o*.20],[LAUGH+2.1,LAUGH+2.8,x,0,0]);
-      else if(jp) move[k].push([Q(10.3),Q(10.9),x,0,-o*.20],[LAUGH+2.1,LAUGH+2.8,x,0,0]);
+      if(jp) move[k].push([home1[k]+.1,home1[k]+.9,x,0,0],[Q(4.4),Q(5.1),x,0,-o*.20],[LAUGH+2.1,LAUGH+2.8,x,0,0]);
+      else if(first) move[k].push([home1.a+.1,home1.a+.9,x,0,0],[Q(4.4),Q(5.2),x,0,-.45]); else move[k].push([Q(5.0),Q(5.8),x,0,0],[Q(9.8),Q(10.4),x,0,.45]);
+      if(jp){} else if(ice) move[k].push([Q(10.6),Q(11.4),x,0,-o*.40],[Q(13.9),Q(14.4),x,0,-o*.12],...[0,1,2,3,4,5].map(i=>[JIG+i*.6+.04,JIG+i*.6+.56,x+(i===5?0:(i%2?-1:1)*.075),0,-o*.12,1]),[Q(19.5),Q(20.1),x,0,-o*.50],[ATE+.05,ATE+.65,x,0,-o*.20],[LAUGH+2.1,LAUGH+2.8,x,0,0]);
       else move[k].push([Q(10.6),Q(11.5),x+o*.07,0,-o*.48,1],[SEE-.5,SEE+.1,x+o*.07,0,-o*.70],[SEE+.32,SEE+.98,x+o*.19,0,-o*.70,1],[Q(17.8),Q(18.8),x,0,-o*.85,1],[ATE+.05,ATE+.65,x,0,-o*.20],[LAUGH+2.1,LAUGH+2.8,x,0,0]);
       const itemAt=j=>()=>HH().props?.[j]?.itemP?.clone()||HH().front(j,0,.40,.18), cam=()=>HH().front(k,0,.80,1.6), side=s=>()=>HH().front(k,s*.9,.60,1.2);
-      look[k]=[[0,'mate'],[go[k]-.6,null],[home1[k]-.7,'mate'],...(first?[[Q(0),itemAt(k)],[Q(1.2),cam],[Q(4.4),'mate'],[Q(5.9),itemAt(K)],[Q(8.9),'mate']]:[[Q(.3),itemAt(K)],[Q(4.0),'mate'],[Q(5.3),itemAt(k)],[Q(6.4),cam],[Q(9.7),'mate']]),
-        ...(ice?[[Q(11.5),null],[Q(13.9),cam],[Q(19.4),null],[ATE,'mate'],[LAUGH+.2,cam]]:jp?[[Q(10.4),null],[ATE,'mate'],[LAUGH+.2,cam]]:[[Q(11.0),()=>HH().front(k,-o*.22,.70,1.2)],[SEE-.35,'mate'],[Q(19.0),null],[ATE,'mate'],[LAUGH+.2,cam]])];
+      look[k]=[[0,'mate'],[go[k]-.6,null],[home1[k]-.7,'mate'],...(jp?[[Q(0),cam],[Q(4.4),'mate']]:first?[[Q(0),itemAt(k)],[Q(1.2),cam],[Q(4.4),'mate'],[Q(5.9),itemAt(K)],[Q(8.9),'mate']]:[[Q(.3),itemAt(K)],[Q(4.0),'mate'],[Q(5.3),itemAt(k)],[Q(6.4),cam],[Q(9.7),'mate']]),
+        ...(ice?[[Q(11.5),null],[Q(13.9),cam],[Q(19.4),null],[ATE,'mate'],[LAUGH+.2,cam]]:jp?[[ATE,'mate'],[LAUGH+.2,cam]]:[[Q(11.0),()=>HH().front(k,-o*.22,.70,1.2)],[SEE-.35,'mate'],[Q(19.0),null],[ATE,'mate'],[LAUGH+.2,cam]])];
       nod[k]=[[.25,.48,.52,.8,.13],...BT.map(b=>[b-.28+d,b+d,b+.06+d,b+.34+d,.15])];
       lean[k]=[[S0[k],S0[k]+.4,UP[k],UP[k]+.6,.04],...BT.map(b=>[b-.30+d,b+d,b+.06+d,b+.36+d,.08]),...(ice||jp?[]:[[PEEK+3.1,PEEK+3.6,SEE+.2,SEE+.4,.10]])];
       squat[k]=[...(ice?[[COLD,COLD+.25,Q(14.0),Q(14.35),.34]]:[]),...BT.slice(ice?1:0).map(b=>[b-.26+d,b+d,b+.05+d,b+.32+d,.26])];   /* 每咬一口，整個人點一下 */
       const show=[UP[k]+.3,DOWN[k]], see=first?[UP.m,Q(8.8)]:[UP.a,Q(3.8)], wow=first?Q(9.2):Q(4.0);
-      const F=[[0,'smile'],[show[0],'laugh'],[show[0]+2.2,'smile'],[wow,'singOpen'],[wow+1.1,'smile'],...BT.flatMap((b,i)=>[[b-(i?.42:.55)+d,'singOpen'],[b+.05+d,'smile']])];
+      const F=[[0,'smile'],[show[0],'laugh'],[show[0]+2.2,'smile'],...(jp?[]:[[wow,'singOpen'],[wow+1.1,'smile']]),...BT.flatMap((b,i)=>[[b-(i?.42:.55)+d,'singOpen'],[b+.05+d,'smile']])];
       if(ice) F.push([COLD+d,'cold'],[Q(19.4),'smile'],[LAUGH,'laugh'],[LAUGH+2.1,'smile']); else if(jp) F.push([LAUGH,'laugh'],[LAUGH+2.0,'smile']); else F.push([Q(10.9),'normal'],[SEE,'oh'],[SEE+1.1,'laugh'],[Q(18.9),'smile'],[LAUGH,'laugh'],[LAUGH+2.0,'smile']);
       face[k]=F.sort((p,q)=>p[0]-q[0]);
-      fx[k]=[[UP[k]+.4,'star'],[wow,'exclaim',[]],...(ice||jp?[]:[[SEE,'exclaim',[]]]),...(ice?eatFx(BT[1],BT[3]-.1):eatFx(BT[0],BT[2]-.05)),[LAUGH+.1,'joystar',[]]].sort((p,q)=>p[0]-q[0]);
+      fx[k]=[[UP[k]+.4,'star'],...(jp?[]:[[wow,'exclaim',[]]]),...(ice||jp?[]:[[SEE,'exclaim',[]]]),...(ice?eatFx(BT[1],BT[3]-.1):eatFx(BT[0],BT[2]-.05)),[LAUGH+.1,'joystar',[]]].sort((p,q)=>p[0]-q[0]);
       /* 手：外側的手拿食物（鏡頭看得到），內側的手一起托著、捧臉頰 */
       const out=[], inn=[], carry=[o*.135,.315,.150], showP=[o*.085,.335,.185], mouth=()=>HH().props?.[k]?.grip?.clone()||HH().front(k,o*.055,.45,.18), eye=()=>{ const A=PP()[k], S=HH().S; return S.worldToLocal(A.head.localToWorld(V(o*.092,-.118,.225))); }, chest=[o*.120,.345,.150];
       out.push([back[k]-.6,back[k]-.1,carry],[S0[k],UP[k],showP],[DOWN[k],DOWN[k]+.7,chest]); inn.push([S0[k]+.1,UP[k],[-o*.035,.300,.185]],[DOWN[k],DOWN[k]+.7,null]);
@@ -62,7 +63,7 @@ function foodAct(kind){
       run:(k,t)=>t>go[k]&&t<arr[k]?IN(go[k]+.05,go[k]+.4,99,100,t):0,
       hop(k,t){ const u=ice?jig(t):null; return ground(k,t)+(u==null?0:.085*sin(PI*(u%1))); },
       ...(ice?{spin:(k,t)=>-OUT[k]*2*PI*E(SPIN-.25,JEND+.05,t)}:{}),
-      T:{S0,UP,DOWN,BITE,BT,FIN,ATE,COLD,JIG,SPIN,LAUGH,PEEK,SEE,HOPE,ZA:[Q(.6),Q(1.2),Q(3.6),Q(4.3)],ZM:[Q(5.8),Q(6.4),Q(8.8),Q(9.5)],W:jp?1.04:ice?1.14:1.44,H:.94,ZB:jp?[Q(10.3),Q(11.0),HOPE-.5,HOPE+.3]:[Q(10.9),Q(11.7),HOPE-.5,HOPE+.3],B,TIN,back,arr},
+      T:{S0,UP,DOWN,BITE,BT,FIN,ATE,COLD,JIG,SPIN,LAUGH,PEEK,SEE,HOPE,ZA:jp?[1e6,1e6+1,1e6+2,1e6+3]:[Q(.6),Q(1.2),Q(3.6),Q(4.3)],ZM:jp?[1e6,1e6+1,1e6+2,1e6+3]:[Q(5.8),Q(6.4),Q(8.8),Q(9.5)],W:jp?1.04:ice?1.14:1.44,H:.94,ZB:jp?[Q(.6),Q(1.2),HOPE-.5,HOPE+.3]:[Q(10.9),Q(11.7),HOPE-.5,HOPE+.3],B,TIN,back,arr},
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
       build(S,H){ const P={}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const f=jp?taiyaki():makeFood(KIND[kind][k]);   /* 12-31 家長：站著吃兩人都是鯛魚燒，坐著吃兩人都是三色丸子 */ S.add(f.g); P[k]={f,flakes:ice?makeFlakes(S):null}; } P.door=visitDoorFor(H.lot); return P; },
       actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
