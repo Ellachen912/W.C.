@@ -18,6 +18,7 @@ const withPumpkin=v=>{ v.groups.vipPumpkin=xmasAct('xPickPumpkin',[-.294,.80,0],
   v.groups.vipTomato=xmasAct('xPickTomato',[-.20,.68,0],{door:[0,3.40],go:[...IN,[-1.05,.80,1],[-.70,.72,1]],extra});
   v.groups.vipEggplant=xmasAct('xPickEggplant',[.76,.80,R],{door:[0,3.40],go:[...IN,[-1.05,.84,1],[.30,.77,1]],extra});
   /* 南瓜正常版：一人站一顆前面；紅蘿蔔兩個版本：站在紅蘿蔔那排後面、面向鏡頭（12-31） */
+  v.groups.vipGarden=xmasAct('xGarden',[-.36,2.42,0],{door:[0,3.40],go:[[-.05,2.95,1]],extra});   // 整趟：入口待機 → 點菜園 → 推車 → 倉庫
   const CA=[...IN,[-1.10,.40,1],[-1.0,-.20,1],[-.76,-.68,1]];
   v.groups.vipPumpkin2=xmasAct('xPickPumpkin2',[-.1215,.80,0],{door:[0,3.40],go:[...IN,[-1.05,.84,1]],extra});
   v.groups.vipCarrot=xmasAct('xPickCarrot',[-.25,-.74,0],{door:[0,3.40],go:CA,extra});
