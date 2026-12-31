@@ -35,13 +35,16 @@ function carrot(o,x,y,z,j,full=true){
  for(let i=0;i<(full?9:7);i++){const a=i*2.4+j,t=.18+.42*(i%3)/2,h=.050+.014*(i%2),l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,full?1:0),mat(LEAF[i%3]))
   l.scale.set(.0095,h,.0045);const d=new THREE.Vector3(Math.cos(a)*Math.sin(t),Math.cos(t),Math.sin(a)*Math.sin(t));l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);l.position.set(x,y,z).addScaledVector(d,h*.9);l.castShadow=true;o.add(l)}
 }
+/* 12-31 12:12 家長：土裡每一根看起來都一樣，用力版拔起來才變三根（驚喜）。後排中間那根＝用力版；它左右兩根＝正常版，市長、Avery 各拔一根 */
 function carrotRow(z){
- const G=new THREE.Group(),pick=new THREE.Group(),y=.176,cx=-.20,cz=z-.192;G.name='拔紅蘿蔔';G.userData.moving=true;G.add(pick);ROOT.add(G)
+ const G=new THREE.Group(),pick=new THREE.Group(),y=.176,cx=-.25,cz=z-.192;G.name='拔紅蘿蔔';G.userData.moving=true;G.add(pick);ROOT.add(G)
  rbox(2.6,.16,.5,GARDEN.soil,.75,0,z,.06)
- for(let i=0;i<12;i++)for(const s of [-1,1]){const x=-.55+(i+.5+s*.1)*2.6/12;if(s<0&&Math.abs(x-cx)<.12)continue;carrot(ROOT,x,.168,z+s*.098,i+s,false)}
- const at=[[-.045,0],[.045,0],[0,-.014]].map(([dx,dz])=>[cx+dx,y+.010,cz+dz])
- const each=at.map(([x,,zz],j)=>{const o=new THREE.Group();pick.add(o);carrot(o,x,y,zz,j);return o})
- Object.assign(G.userData,{pick,vine:new THREE.Group(),at:[cx,y+.010,cz],each,eachAt:at,reset(){for(const o of [pick,...each]){o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()}}})
+ const one=(p,x)=>{const o=new THREE.Group();p.add(o);carrot(o,x,y,cz,1);return o}
+ for(let i=0;i<13;i++){const x=-.45+i*.2;if(i>2)carrot(ROOT,x,y,cz,i,false);if(i<12)carrot(ROOT,x+.1,.168,z+.098,i+1,false)}
+ const each=[one(G,cx-.2),one(G,cx+.2)],single=one(pick,cx),D=[[-.045,0],[.045,0],[0,-.014]]
+ const trio=D.map(([dx,dz],j)=>{const o=new THREE.Group();pick.add(o);carrot(o,cx+dx,y,cz+dz,j);return o})
+ const swap=u=>{single.visible=u<=0;trio.forEach((o,j)=>{o.visible=u>0;o.position.set(-D[j][0]*(1-u),0,-D[j][1]*(1-u))})};swap(0)   // u 0＝一根；0～1 從一根散開成三根
+ Object.assign(G.userData,{pick,swap,vine:new THREE.Group(),at:[cx,y+.010,cz],each,eachAt:[[cx-.2,y+.010,cz],[cx+.2,y+.010,cz]],reset(){swap(0);for(const o of [pick,...each]){o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()}}})
 }
 function eggplants(){
  for(let i=0;i<4;i++){

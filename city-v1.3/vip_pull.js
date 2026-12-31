@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 import { camOff, idleLook } from './vip_pumpkin.js?v=harvest1262';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1}, SC={m:.56,a:.448};
-const make=kind=>()=>{ const C=kind==='carrot', AT=C?{m:[-.200,.076],a:[.185,.088]}:{m:[-.172,.072],a:[.172,.078]};
+const make=kind=>()=>{ const C=kind==='carrot', AT=C?{m:[-.200,.074],a:[.200,.080]}:{m:[-.172,.072],a:[.172,.078]};
   const ARR=1, NOD=ARR+1.0, SQ=ARR+1.9, GRAB=SQ+.95, PICK=GRAB+1.0, STAND=PICK+.45;
   const SEE=STAND+.9, JOY=SEE+1.5, WAIT=JOY+2.7, HOLD=WAIT+1.4, HOPE=HOLD+1.3, SEC=HOPE+1.6;
   const who=['m','a'], n=2;   // 一人一個（12-31 12:06 家長：紅蘿蔔正常版也是一人一根就好）
