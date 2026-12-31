@@ -1,5 +1,5 @@
 /* 左披薩、右漢堡；以正式半格、座面與實際入口為準。 */
-import { xmasAct } from './xmas-acts.js?v=go0101d';
+import { xmasAct } from './xmas-acts.js?v=go0101e';
 import { FASTFOOD_LAYOUT as FL } from '../fastfood-layout.js';
 const pizza={inside:true,stairs:true,doorKind:'pizza',door:[-1.78,1.57],in:[[-1.74,1.19],[-1.66,.77],[-1.56,.097],[-1.56,-.317],[-1.56,-.368],[-1.56,-.413],[-1.56,-.79]],out:[[-1.56,-.413],[-1.56,-.368],[-1.56,-.317],[-1.56,.097],[-1.66,.77],[-1.74,1.19]]};
 const burger={inside:false,door:[2.13,1.54],in:[[2.13,1.13],[2.13,.59]],stay:[{at:[2.13,.59],act:'stand',face:[2.13,.05],sec:[3,5]}],out:[[2.13,1.13]]};
