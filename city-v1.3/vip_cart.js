@@ -12,28 +12,29 @@ const CX=-1.638, CZ=.62, SLOT=[.055,-.115,-.285], SX=CX+.082, FLOOR=.239, JOG=.4
 export const cartN=()=>min(2,globalThis.__cartN||0);
 const len=L=>L.slice(1).reduce((s,p,i)=>s+hypot(p[0]-L[i][0],p[1]-L[i][1]),0);
 
-/* ---------- 提示特效：柔和、淡淡的。東西外圍一圈暖黃光慢慢變亮變暗，上面一顆小木星輕輕跳；點下去往外散開 ---------- */
-let halo=null; const haloTex=()=>{ if(halo) return halo; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), r=g.createRadialGradient(64,64,6,64,64,64); r.addColorStop(0,'rgba(255,236,180,.85)'); r.addColorStop(.45,'rgba(255,224,150,.38)'); r.addColorStop(1,'rgba(255,220,140,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); halo=new THREE.CanvasTexture(c); halo.colorSpace=THREE.SRGBColorSpace; return halo; };
-function makeHint(target,center,size,jup){   // jup：小木星在哪裡跳、多大
-    // target：要亮的東西（會做一層淡淡的外框）
-  const g=new THREE.Group(), line=new THREE.MeshBasicMaterial({color:'#ffe3a1',side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false}), shell=new THREE.Group();
-  for(const o of target){ const c=o.clone(true); c.traverse(m=>{ if(m.isMesh){ m.material=line; m.castShadow=m.receiveShadow=false; } }); shell.add(c); } g.add(shell);
-  const h=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex(),transparent:true,opacity:0,depthWrite:false,depthTest:false})); h.renderOrder=5; h.position.copy(center); h.scale.setScalar(size); g.add(h);
-  const ring=new THREE.Sprite(new THREE.SpriteMaterial({map:haloTex(),transparent:true,opacity:0,depthWrite:false})); ring.position.copy(center); g.add(ring);
-  const jc=document.createElement('canvas'); jc.width=64; jc.height=64; const x=jc.getContext('2d'); ['#f3dcb8','#d9a066','#f0d2a4','#c98a55','#f3dcb8','#d9a066','#efd0a0','#e3b885'].forEach((c,i)=>{ x.fillStyle=c; x.fillRect(0,i*8,64,8); }); const jt=new THREE.CanvasTexture(jc); jt.colorSpace=THREE.SRGBColorSpace;
-  const j=new THREE.Mesh(new THREE.SphereGeometry(.040,18,12),new THREE.MeshStandardMaterial({map:jt,roughness:.7,emissive:'#ffcf80',emissiveIntensity:.25})); j.rotation.z=.25; g.add(j);
-  g.visible=false; return {jup,g,shell,line,h,ring,j,center,size}; }
-function hintAt(F,w,s,burst){ const b=.5-.5*cos(s*2*PI/2.6), late=E(10,11,s); F.g.visible=w>.01||(burst>0&&burst<1); if(!F.g.visible) return;
-  F.line.opacity=w*(.42+.30*b); F.shell.children.forEach(o=>{ o.userData.p0??=o.position.clone(); o.userData.s0??=o.scale.clone(); const k=F.size>.8?1.03+.01*b:1.07+.02*b; o.scale.copy(o.userData.s0).multiplyScalar(k); o.position.copy(o.userData.p0).lerp(F.center,1-k); });
-  F.h.material.opacity=w*(F.size>.8?.30+.20*b:.55+.30*b); F.h.scale.setScalar(F.size*(1+.05*b)); const J=Math.abs(sin(s*PI/1.1)); F.j.visible=w>.02; F.j.scale.setScalar(max(.001,w)*F.jup[3]); F.j.position.set(F.jup[0],F.jup[1]+(.024+.030*late)*J,F.jup[2]); F.j.rotation.y=s*1.2;
-  const u=min(1,max(0,burst)); F.ring.material.opacity=burst>0&&burst<1?.38*(1-u):0; F.ring.scale.setScalar(F.size*(.9+.9*u)); }
+/* ---------- 提示特效（12-31 13:02 家長）：一圈淡淡的暖黃光「框住」可以點的東西，慢慢呼吸，偶爾閃一下星光；不要小木星、不要懸空的東西 ---------- */
+let starT=null; const starTex=()=>{ if(starT) return starT; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); const r=g.createRadialGradient(32,32,0,32,32,13); r.addColorStop(0,'rgba(255,226,130,1)'); r.addColorStop(1,'rgba(255,205,80,0)'); g.fillStyle=r; g.fillRect(0,0,64,64); g.fillStyle='#ffc53a'; g.beginPath(); for(let i=0;i<8;i++){ const a=i*PI/4, R=i%2?4.2:30; g.lineTo(32+cos(a)*R,32+sin(a)*R); } g.closePath(); g.fill(); g.fillStyle='rgba(255,250,225,.95)'; g.beginPath(); g.arc(32,32,5,0,7); g.fill(); starT=new THREE.CanvasTexture(c); starT.colorSpace=THREE.SRGBColorSpace; return starT; };
+/* 光框：rect=[左,右,上,下] 圓角長方形，中間最亮、往兩邊淡掉。map 把平面上的點換成立體位置 */
+function frameGeo(rect,rad,wide,map){ const [a,b,c,d]=rect, pts=[], n=7; for(const [x,z,q] of [[b-rad,d-rad,0],[a+rad,d-rad,1],[a+rad,c+rad,2],[b-rad,c+rad,3]]) for(let i=0;i<=n;i++){ const t=(q+i/n)*PI/2; pts.push([x,z,cos(t),sin(t)]); }
+  const off=[-.75,-.20,.12,.42,1], al=[0,.85,1,.45,0], P=[], C=[], I=[], N=pts.length, M=off.length; for(let i=0;i<=N;i++){ const [x,z,u,v]=pts[i%N]; for(let k=0;k<M;k++){ const R=rad+off[k]*wide; P.push(...map(x+u*R,z+v*R)); C.push(1,.86,.52,al[k]); } }
+  for(let i=0;i<N;i++) for(let k=0;k<M-1;k++){ const p=i*M+k; I.push(p,p+M,p+1,p+1,p+M,p+M+1); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(C,4)); g.setIndex(I); return {g,at:u=>{ const L=pts.map(([x,z,p,q])=>[x+p*rad,z+q*rad]); L.push(L[0]); let d=u*len(L); for(let i=1;i<L.length;i++){ const D=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); if(d<=D){ const w=d/(D||1); return V(...map(L[i-1][0]+(L[i][0]-L[i-1][0])*w,L[i-1][1]+(L[i][1]-L[i-1][1])*w)); } d-=D; } return V(...map(...L[0])); }}; }
+const flat=y=>(x,z)=>[x,y,z], up=z=>(x,y)=>[x,y,z];
+function makeHint(o){ const g=new THREE.Group(), f=frameGeo(o.rect,o.rad,o.wide,o.map), glow=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}), m=new THREE.Mesh(f.g,glow); m.renderOrder=3; g.add(m);
+  const line=new THREE.MeshBasicMaterial({color:'#ffdf94',side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false}), shell=new THREE.Group(); for(const q of o.hull||[]){ const c=q.clone(true); c.traverse(n=>{ if(n.isMesh){ n.material=line; n.castShadow=n.receiveShadow=false; } }); shell.add(c); } g.add(shell);
+  const stars=[0,1,2].map(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:starTex(),transparent:true,opacity:0,depthWrite:false,depthTest:false})); q.renderOrder=4; g.add(q); return q; }); g.visible=false; return {...o,g,f,glow,line,shell,stars}; }
+const rnd=n=>{ const x=sin(n*127.1+11.7)*43758.5; return x-Math.floor(x); };
+function hintAt(F,w,s,burst){ const b=.5-.5*cos(s*2*PI/2.8), hit=burst>0&&burst<1?1-burst:0, a=max(w,hit); F.g.visible=a>.01; if(!F.g.visible) return;
+  F.glow.opacity=min(1,w*(.50+.38*b)+hit*.5); F.line.opacity=min(.9,w*(.34+.26*b)+hit*.35);
+  F.shell.children.forEach(o=>{ o.userData.p0??=o.position.clone(); o.userData.s0??=o.scale.clone(); const k=1.028+.008*b; o.scale.copy(o.userData.s0).multiplyScalar(k); o.position.copy(o.userData.p0).lerp(F.center,1-k); });
+  /* 星光：每顆 1.2 秒，輪流在框上不同的地方亮一下，中間會停一下 */
+  F.stars.forEach((q,i)=>{ const T=4.2, c=s/T+i/3+rnd(F.rect[0]+F.rect[2]*3), n=Math.floor(c), u=(c-n)*T/1.2, on=u<1?sin(PI*u):0, key=n*3+i; if(q.userData.key!==key){ q.userData.key=key; q.position.copy(F.f.at(rnd(key+F.rect[0]*7))); if(F.lift) q.position.y+=F.lift*rnd(key+5); } q.material.opacity=on*a; q.material.rotation=u*.7; q.scale.setScalar(max(.001,F.star*(.55+.45*on))); }); }
 
 /* ---------- 菜園裡可以點的東西 ---------- */
 export const CROPS={
-  tomato:{acts:['xPickTomato'],stage:[-.20,.68,0],group:'採番茄',c:[-.27,.28,.51],size:.62,jup:[-.27,.52,.55,1.7],area:[-.62,2.12,.02,.62]},
-  carrot:{acts:['xPickCarrot','xPickCarrot2'],stage:[-.25,-.74,0],group:'拔紅蘿蔔',c:[-.25,.20,-.53],size:.85,jup:[-.25,.38,-.50,1.7],area:[-.62,2.12,-.68,.02]},
-  pumpkin:{acts:['xPickPumpkin','xPickPumpkin2'],stages:[[-.294,.80,0],[-.1215,.80,0]],group:'拔南瓜',c:[-.12,.20,1.01],size:.80,jup:[-.12,.38,1.04,1.7],area:[-.62,.70,.90,1.52]},
-  eggplant:{acts:['xPickEggplant'],stage:[.76,.80,-15*D2],group:'採茄子',c:[.735,.28,1.06],size:.62,jup:[.735,.58,1.10,1.7],area:[.70,2.12,.90,1.52]}};
+  tomato:{acts:['xPickTomato'],stage:[-.20,.68,0],group:'採番茄',rect:[-.60,2.10,.03,.60],area:[-.62,2.12,.02,.62]},
+  carrot:{acts:['xPickCarrot','xPickCarrot2'],stage:[-.25,-.74,0],group:'拔紅蘿蔔',rect:[-.60,2.10,-.63,-.055],area:[-.62,2.12,-.68,.02]},
+  pumpkin:{acts:['xPickPumpkin','xPickPumpkin2'],stages:[[-.294,.80,0],[-.1215,.80,0]],group:'拔南瓜',rect:[-.60,.745,.90,1.50],area:[-.62,.70,.90,1.52]},
+  eggplant:{acts:['xPickEggplant'],stage:[.76,.80,-15*D2],group:'採茄子',rect:[.745,2.10,.90,1.50],area:[.70,2.12,.90,1.52]}};
 const times={};   // 南瓜、紅蘿蔔有兩個版本，輪流
 let mode='';      // 現在在等點什麼：crops 菜園、cart 推車、barn 倉庫、''＝動作中，都不能點
 export const gardenMode=()=>mode;
@@ -42,7 +43,9 @@ export function pickCrop(kind){ const C=CROPS[kind], H=HH(); if(mode!=='crops'||
 export function gardenTap(ray,lot){ if(!mode||!lot) return false; const box=n=>{ const o=lot.getObjectByName(n); return o&&ray.intersectsBox(new THREE.Box3().setFromObject(o).expandByScalar(.10)); };
   if(mode==='cart'){ if(!box('菜園推車')) return false; mode=''; actGo(); return true; } if(mode==='barn'){ const p=lot.localToWorld(V(-1.65,.5,-1.6)), b=new THREE.Box3().setFromCenterAndSize(p,V(1.7,1.4,1.8)); if(!ray.intersectsBox(b)&&!box('倉庫門')) return false; mode=''; actGo(); return true; }
   const q=ray.intersectPlane(new THREE.Plane(V(0,1,0),-lot.localToWorld(V(0,.20,0)).y),V()); if(!q) return false; const p=lot.worldToLocal(q); let best=null, bd=.45; for(const k in CROPS){ const [a,b,c,d]=CROPS[k].area, dx=max(a-p.x,0,p.x-b), dz=max(c-p.z,0,p.z-d), D=hypot(dx,dz); if(D<bd){ bd=D; best=k; } } return best?pickCrop(best):false; }
-function cropHints(lot){ const L=[]; for(const k in CROPS){ const C=CROPS[k], G=lot.getObjectByName(C.group); if(!G) continue; const U=G.userData, T=[...(U.each||U.picks||[])]; if(k==='carrot') T.push(U.pick); const h=makeHint(T.map(o=>{ const c=o.clone(true); c.visible=true; c.scale.setScalar(1); if(U.each) c.position.set(0,0,0); return c; }),V(...C.c),C.size,C.jup); h.kind=k; h.lead=true; lot.add(h.g); L.push(h); } return L; }
+/* 南瓜和茄子種在同一塊土上：兩個框中間那一邊要放在土上面，才看得出是兩塊 */
+const soil=(x,z)=>[x,x>.62&&x<.88&&z>.955&&z<1.445?.172:.062,z];
+function cropHints(lot){ return Object.entries(CROPS).map(([k,C])=>{ const h=makeHint({rect:C.rect,rad:.09,wide:.085,map:soil,star:.30,lift:.10}); h.kind=k; lot.add(h.g); return h; }); }   // 一圈光框住整塊菜園
 function runHints(L,h,on){ const p=h.picked; for(const F of L){ const s=h.hT||0; if(!p) hintAt(F,on?E(.2,1.3,s):0,s,0); else { const u=(h.pt=(h.pt||0)); hintAt(F,max(0,1-u/.3),s,F.kind===p.kind?u/.4+.01:0); } } }
 /* 兩個人走同一條路：後面那個人要晚幾秒出發，才不會靠太近 */
 function lag(p1,p2,v=JOG,lo=.35){ const at=(L,d)=>{ if(d<=0) return L[0]; for(let i=1;i<L.length;i++){ const D=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); if(d<=D){ const u=d/D; return [L[i-1][0]+(L[i][0]-L[i-1][0])*u,L[i-1][1]+(L[i][1]-L[i-1][1])*u]; } d-=D; } return L.at(-1); };
@@ -66,7 +69,7 @@ function deliver(d,C){
   const end0=k=>{ const e=d.move[k].at(-1); return e.length>4?lot([e[2],e[3]]):lot([e[0],e[1]]); }, at0={m:end0('m'),a:end0('a')}, now=k=>at0[k];
   const two=C.mode==='two', bask=C.mode==='basket', sz=CZ+SLOT[n], P=[CX+.305,sz], Q=[CX+.345,sz+S0*.35], R=[CX+.320,sz-S0*.36], FACE=-PI/2;
   const M=d.move, L=d.look, H=d.hands, F=d.face, X=d.fx, W={m:[],a:[]}, runs=preRuns, go=(k,t0,pts,yaw,v=JOG,run=1)=>{ const t1=t0+len(pts)/v+.25; M[k].push({t0,t1,curve:pts.map(st),yaw:Y(yaw),steady:true}); if(run) runs[k].push([t0,t1]); return t1; };
-  const sackP=()=>st3(SX,FLOOR+.10,sz), G1=H0+(two?.35:1.15), pm=[now('m'),...C.via,P], pa=[now('a'),...C.via,Q];
+  const sackP=()=>st3(SX,FLOOR+.10,sz), G1=H0+(two?.35:1.15), pm=[now('m'),...C.via,P], pa=[now('a'),...(S0>0?[C.via[0],[-.98,max(.82,sz+.24)]]:C.via),Q];
   const A1=go('m',G1,pm,FACE), AQ=go('a',G1+lag(pm,pa),pa,FACE);
   const Lm=A1+.05, Dm=Lm+.85, dropN=bask?3:1, DmE=Dm+(dropN-1)*.20+.25;
   let Da=0, La=0; if(two){ M.m.push([DmE+.15,DmE+1.0,...st(R),Y(-PI/2-S0*.35),1]); const A2=DmE+.75; M.a.push([A2,A2+.95,...st([P[0]+.004,sz]),Y(FACE),1]); La=max(A2+.95,AQ+.3)+.05; Da=La+.80; }
@@ -111,8 +114,8 @@ function deliver(d,C){
     for(let j=0;j<3;j++){ if(j>=n) U.clear(j); else if(!U.slots[j].crops.children.length) U.fill(j,FULL[j]); if(j<n) U.slots[j].crops.children.forEach(o=>o.visible=true); }
     p.K.fin=U.fill(n,C.kind); G.updateWorldMatrix(true,true);
     if(C.mode==='one'){ const I=new THREE.Group(), c0=p.K.fin.reduce((v,o)=>v.add(o.position),V()).multiplyScalar(1/p.K.fin.length); p.K.fin.forEach(o=>{ const q=o.clone(true); q.visible=true; q.position.sub(c0); I.add(q); }); I.visible=false; S.add(I); p.K.I=I; p.K.c0=c0; }
-    const bag=U.slots[n]; const all=[U.cart,...U.sacks.map(q=>{ const o=q.bag.clone(true); o.position.add(q.g.position); return o; })], b0=bag.g.position; p.K.h1=makeHint(all,V(0,.20,-.10),1.05,[b0.x,.46,b0.z,1.6]); G.add(p.K.h1.g);   /* 推車：小木星在下一個空袋子上面跳 */
-    if(last&&door){ p.K.h2=makeHint(door.children,V(0,1.15,2.95),4.6,[0,2.95,3.3,7.2]); door.add(p.K.h2.g); } p.K.h3=[];
+    const bag=U.slots[n]; const hull=[U.cart,...U.sacks.map(q=>{ const o=q.bag.clone(true); o.position.add(q.g.position); return o; })]; p.K.h1=makeHint({rect:[-.27,.27,-.45,.45],rad:.08,wide:.075,map:flat(.022),hull,center:V(0,.18,-.05),star:.22,lift:.34}); G.add(p.K.h1.g);   /* 推車：整台外圍描一圈＋地上一圈 */
+    if(last&&door){ p.K.h2=makeHint({rect:[-1.50,1.50,-.30,2.50],rad:.22,wide:.34,map:up(3.16),star:1.0}); door.add(p.K.h2.g); } /* 倉庫：框住大門 */ p.K.h3=[];
     return p; };
   const inS=o=>HH().S.worldToLocal(o.getWorldPosition(V()));
   d.props=(t,h,K0,p)=>{ if(!p.K.ended) props(min(t,H0),h,K0,p); const K=p.K, G=K.G; if(!G||!PP().m?.on||!PP().a?.on) return; const U=K.U, hs=h.S;

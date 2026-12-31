@@ -100,8 +100,15 @@ function cart(x,z){
   return P([[-.028,.112,.016],[.028,.116,.014],[0,.120,-.028]],(o,k)=>{kit(FOOD('Eggplant'),0,0,{h:cropSize.Eggplant,y0:-cropSize.Eggplant/2,rot:k*1.4,parent:o});o.rotation.set([.16,.16,-.24][k],0,[.22,-.22,0][k])}) }
  U.fill=(n,kind)=>{const c=U.slots[n].crops;U.clear(n);const L=U.crop(c,kind);L.forEach(o=>o.visible=false);return L}
  U.clear=n=>{const c=U.slots[n].crops;while(c.children.length)c.remove(c.children[0])}
- /* 左邊兩個：一袋南瓜、一袋番茄和茄子，滿到袋口 */
- U.crop(U.sacks[0].crops,'pumpkin'); { const c=U.sacks[1].crops; for(let k=0;k<9;k++){const a=k*2.4,r=k<6?.044:.020;cartCrop(c,'Tomato',Math.cos(a)*r,Math.sin(a)*r,k<6?.062:.094)} }
+ /* 左邊兩個原本就滿：一袋麥粒（12-31 13:02 家長：不要南瓜）、一袋番茄 */
+ grain(U.sacks[0].crops); { const c=U.sacks[1].crops; for(let k=0;k<9;k++){const a=k*2.4,r=k<6?.044:.020;cartCrop(c,'Tomato',Math.cos(a)*r,Math.sin(a)*r,k<6?.062:.094)} }
+}
+/* 滿滿一袋麥粒：圓圓的一堆，上面看得到一粒一粒 */
+function grain(c){ const H=r=>.088+.034*Math.cos(Math.min(1,r/.060)*Math.PI/2),pts=[];for(let i=0;i<=8;i++){const r=.062*i/8;pts.push(new THREE.Vector2(Math.max(.0005,r),H(r)))}
+ const heap=new THREE.Mesh(new THREE.LatheGeometry(pts.reverse(),24),mat('#d9a441',{roughness:.95,userData:{keep:true,noNightGlow:true}}));heap.castShadow=heap.receiveShadow=true;c.add(heap)
+ const N=150,geo=new THREE.SphereGeometry(1,7,5),m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8}),N),o=new THREE.Object3D(),col=new THREE.Color(),tone=['#f0c566','#e2ad48','#cf9334','#f6d684'];m.material.userData={keep:true,noNightGlow:true}
+ for(let i=0;i<N;i++){const r=.060*Math.sqrt((i+.5)/N),a=i*2.39996;o.position.set(Math.cos(a)*r,H(r)+.002,Math.sin(a)*r);o.rotation.set(Math.sin(i*3.1)*.5,i*1.7,Math.cos(i*2.3)*.5);o.scale.set(.0088,.0042,.0044);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(tone[i%4]))}
+ m.castShadow=true;c.add(m)
 }
 /* 推車模型的兩個輪子拆出來，推的時候才會轉 */
 function splitWheels(o,G){ const L=[];o.traverse(m=>{if(m.isMesh)L.push(m)})
