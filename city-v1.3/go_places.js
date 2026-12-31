@@ -33,7 +33,6 @@ const SWING=(...P)=>({gns:['yardSwing'],area:box(P),h:1.5,y:.15,fr:[poly(P,.06,.
 const TRI=(r,P=[90,210,330])=>P.map(a=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)]);   // 一個角朝正前方
 /* 圓頂＋門口凸出來的一塊 */
 const DOME=(x,z,r,w,front)=>{ const a=Math.asin(w/r)*180/Math.PI, P=[[x+w,front],[x-w,front]]; for(let i=0;i<=20;i++){ const t=(90+a+(360-2*a)*i/20)*Math.PI/180; P.push([x+r*Math.cos(t),z+r*Math.sin(t)]); } return P; };
-const POOL=[[-2.85,-.75],[-3.78,-.75],[-3.78,-.39],[-4.42,-.39],[-4.42,-.75],[-6.18,-.75],[-6.18,-2.73],[-2.85,-2.73]];   // 泳池館＋門口
 /* 跑道：兩頭半圓、中間直的。x、z＝中心，a＝半長，r＝半圓半徑 */
 const TRACK=(x,z,a,r)=>[...Array(26)].map((_,i)=>{ const L=i>=13, t=(L?90+(i-13)*15:-90+i*15)*Math.PI/180; return [x+(L?-1:1)*(a-r)+r*Math.cos(t),z+r*Math.sin(t)]; });
 const PLAY=['go_bubbleDuo','go_bubbles','go_feedBird'], front=(x=.25,z=3.0,c=0)=>[[c-x,z],[c+x,z]];
@@ -49,6 +48,8 @@ const P={
     list:[seat('vipBurger',[.40,1.47,.85,1.39],1.2,ring(.634,1.12,.15),ring(1.234,1.12,.15)),seat('vipPizza',[-1.47,-.40,.85,1.39],1.2,ring(-.634,1.12,.15),ring(-1.234,1.12,.15))]}},
   boba:{1:{list:[shop('vipFood',RECT(-1.85,1.85,-1.45,.29),.12)]}},
   hotpot:{1:{list:[shop('vipFood',RECT(-1.61,1.61,-1.51,-.10))]}},
+  /* 菜園自己有一整套點選（vip_cart.js）：一到就在入口搖晃等，點菜、水井、小麥、推車、倉庫、風車 */
+  garden:{1:{direct:'vipGarden',list:[]}},
   /* 購物 */
   bookstore:{1:{list:[shop('vipShop',RECT(-1.56,1.54,-1.18,1.08))]}},
   stationery:{1:{list:[shop('vipShop',RECT(-1.48,1.09,-1.36,.14))]}},
@@ -80,9 +81,8 @@ const P={
   school:{1:{spot:front(),list:[shop('go_blocks',RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop('go_blocks',[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
     /* 01-01 家長：操場另外框一個 → 接力賽（分支 school-relay，還在做；接上以前框先出現、點了沒反應） */
     {gns:['schoolRelay'],always:true,area:[-2.19,2.19,-3.04,-.87],h:.3,y:.13,fr:[poly(TRACK(0,-1.955,2.19,1.085),.05,.12)]}]}},
-  /* 運動中心：足球場→運球；泳池館→跳格子、泡泡；棒球場（Lv2 才有）→揮棒、投球 */
-  gym:{1:{spot:front(.25,.05,-1.3),list:[{gns:['go_dribble'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]},shop(['go_hop','go_bubbleDuo'],POOL,.12)]},
-    2:{spot:front(.25,.05,-1.3),list:[{gns:['go_dribble'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]},shop(['go_hop','go_bubbleDuo'],POOL,.12),disc(['go_batSwing','go_pretendPitch'],4.47,0,3.3,.12,1.2)]}},
+  /* 運動中心：只框足球場→運球。01-01 家長：泳池館、棒球場先不用框（跳格子、泡泡、揮棒、投球的位置留在下面 G0） */
+  gym:{1:{spot:front(.25,.05,-1.3),list:[{gns:['go_dribble'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]}]}},
 };
 const lvPick=(T,lv)=>{ let b=null; if(T) for(const k of Object.keys(T).map(Number).sort((x,y)=>x-y)) if(k<=lv) b=T[k]; return b; };
 export const placeOf=(t,lv)=>lvPick(P[t],lv);

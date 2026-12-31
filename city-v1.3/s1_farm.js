@@ -4,7 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
-import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=harvest1323';
+import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=garden0101';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -92,6 +92,7 @@ function cart(x,z){
  U.sacks=[[-.082,-.235],[-.082,.005],[.082,.055],[.082,-.115],[.082,-.285]].map(([dx,dz],k)=>{const g=new THREE.Group();g.position.set(dx,FLOOR,dz);G.add(g);const b=sack(g,0,0,0,k);b.scale.set(.96,.74,.96);const c=new THREE.Group();g.add(c);return {g,bag:b,crops:c}})
  U.slots=U.sacks.slice(2)
  U.crop=(c,kind)=>{ const P=(list,f)=>list.map((p,k)=>{const o=new THREE.Group();o.position.set(...p);c.add(o);f(o,k);return o})
+  if(kind==='flour') return P([[0,.046,0]],o=>o.add(flourSack()))
   if(kind==='pumpkin') return P([[0,.098,0],[.006,.176,.004]],(o,k)=>{cartCrop(o,'Pumpkin',0,0,-.0362);o.rotation.y=k*1.1})
   if(kind==='pumpkin1') return P([[0,.104,0]],o=>cartCrop(o,'Pumpkin',0,0,-.0362))
   if(kind==='carrot') return P([[-.022,.148,.012],[.024,.142,-.010]],(o,k)=>carrot(o,0,-.010,0,k+1))
@@ -102,6 +103,15 @@ function cart(x,z){
  U.clear=n=>{const c=U.slots[n].crops;while(c.children.length)c.remove(c.children[0])}
  /* 左邊兩個原本就滿：一袋麥粒（12-31 13:02 家長：不要南瓜）、一袋番茄 */
  grain(U.sacks[0].crops); { const c=U.sacks[1].crops; for(let k=0;k<9;k++){const a=k*2.4,r=k<6?.044:.020;cartCrop(c,'Tomato',Math.cos(a)*r,Math.sin(a)*r,k<6?.062:.094)} }
+}
+/* 一袋麵粉：米白色布袋、束口打結（原點在袋子中間） */
+export function flourSack(){
+ const g=new THREE.Group(),cloth=mat('#f3ead6',{roughness:1,userData:{keep:true,noNightGlow:true}}),tie=mat('#b9874f',{userData:{keep:true,noNightGlow:true}})
+ const b=new THREE.Mesh(new THREE.LatheGeometry([[.001,-.045],[.043,-.044],[.056,-.026],[.056,.006],[.045,.028],[.019,.040],[.016,.046],[.030,.062],[.001,.056]].map(q=>new THREE.Vector2(...q)),22),cloth)
+ const t=new THREE.Mesh(new THREE.TorusGeometry(.019,.005,6,18),tie);t.rotation.x=Math.PI/2;t.position.y=.042
+ const m=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),mat('#e0a93e',{userData:{keep:true,noNightGlow:true}}));m.scale.set(.7,1.2,.3);m.position.set(0,-.008,.055)
+ for(const o of [b,t,m]){o.castShadow=true;g.add(o)}
+ return g
 }
 /* 滿滿一袋麥粒：圓圓的一堆，上面看得到一粒一粒 */
 function grain(c){ const H=r=>.088+.034*Math.cos(Math.min(1,r/.060)*Math.PI/2),pts=[];for(let i=0;i<=8;i++){const r=.062*i/8;pts.push(new THREE.Vector2(Math.max(.0005,r),H(r)))}
@@ -136,18 +146,18 @@ function carrot(o,x,y,z,j,full=true){
   l.scale.set(.0095,h,.0045);const d=new THREE.Vector3(Math.cos(a)*Math.sin(t),Math.cos(t),Math.sin(a)*Math.sin(t));l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);l.position.set(x,y,z).addScaledVector(d,h*.9);l.castShadow=true;o.add(l)}
 }
 /* 12-31 12:12 家長：土裡每一根看起來都一樣，用力版拔起來才變三根（驚喜）。後排中間那根＝用力版；它左右兩根＝正常版，市長、Avery 各拔一根 */
-function carrotRow(z){
+function carrotRow(z,short){
  const G=new THREE.Group(),pick=new THREE.Group(),y=.176,cx=-.25,cz=z-.192;G.name='拔紅蘿蔔';G.userData.moving=true;G.add(pick);ROOT.add(G)
- rbox(2.6,.16,.5,GARDEN.soil,.75,0,z,.06)
+ rbox(short?2.05:2.6,.16,.5,GARDEN.soil,short?.475:.75,0,z,.06)
  const one=(p,x)=>{const o=new THREE.Group();p.add(o);carrot(o,x,y,cz,1);return o}
- for(let i=0;i<13;i++){const x=-.45+i*.2;if(i>2)carrot(ROOT,x,y,cz,i,false);if(i<12)carrot(ROOT,x+.1,.168,z+.098,i+1,false)}
+ for(let i=0;i<(short?10:13);i++){const x=-.45+i*.2;if(i>2)carrot(ROOT,x,y,cz,i,false);if(i<(short?9:12))carrot(ROOT,x+.1,.168,z+.098,i+1,false)}
  const each=[one(G,cx-.2),one(G,cx+.2)],single=one(pick,cx),D=[[-.045,0],[.045,0],[0,-.014]]
  const trio=D.map(([dx,dz],j)=>{const o=new THREE.Group();pick.add(o);carrot(o,cx+dx,y,cz+dz,j);return o})
  const swap=u=>{single.visible=u<=0;trio.forEach((o,j)=>{o.visible=u>0;o.position.set(-D[j][0]*(1-u),0,-D[j][1]*(1-u))})};swap(0)   // u 0＝一根；0～1 從一根散開成三根
  Object.assign(G.userData,{pick,swap,vine:new THREE.Group(),at:[cx,y+.010,cz],each,eachAt:[[cx-.2,y+.010,cz],[cx+.2,y+.010,cz]],reset(){swap(0);for(const o of [pick,...each]){o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()}}})
 }
 function eggplants(){
- for(let i=0;i<4;i++){
+ for(let i=0;i<2;i++){
   const x=.91+i*.316,z=1.19
   beam([x,.15,z],[x,.566,z],.012,'#c49857',7)
   beam([x-.046,.15,z+.025],[x-.021,.489,z+.025],.008,'#558438',6)
@@ -165,7 +175,7 @@ function eggplants(){
    }
   }
  }
- beam([.845,.522,1.19],[1.932,.522,1.19],.009,'#d6ad64',6)
+ beam([.845,.522,1.19],[1.30,.522,1.19],.009,'#d6ad64',6)
  /* 12-31：走道這一側多掛三根，兩人站在走道、面向鏡頭摘（vip_pick.js） */
  const G=new THREE.Group(),twig=new THREE.Group(),H=cropSize.Eggplant;G.name='採茄子';G.userData.moving=true;G.add(twig);ROOT.add(G)
  G.userData.twig=twig;G.userData.mid=H/2;G.userData.branch=[]
@@ -175,6 +185,18 @@ function eggplants(){
   return kit(FOOD('Eggplant'),x,1.07,{h:H,y0:h-H+.006,rot:.3*i,parent:G})
  })
 }
+/* 12-31 家長同意：水井的轉把、捲軸和繩子從模型裡分出來，打水時可以轉、繩子跟著收 */
+function splitWell(o){ let mesh=null; o.traverse(m=>{ if(m.isMesh&&Array.isArray(m.material)) mesh=m; }); if(!mesh) return;
+  const g=mesh.geometry, P=g.attributes.position, N=g.attributes.normal, rest=[], crank=[], rope=[], mats=[];
+  for(const gr of g.groups){ let wide=0; for(let i=gr.start;i<gr.start+gr.count;i++) wide=Math.max(wide,Math.abs(P.getX(i)));
+    for(let i=gr.start;i<gr.start+gr.count;i+=3){ const tri=[i,i+1,i+2], isRope=wide<=.06&&tri.every(j=>Math.abs(P.getX(j))<.018&&P.getZ(j)>-.04&&P.getZ(j)<-.005);
+      (wide>.06?rest:isRope?rope:crank).push({tri,m:gr.materialIndex}); } }
+  const build=(list,dy)=>{ const pos=[], nor=[], G=new THREE.BufferGeometry(); let at=0;
+    list.sort((a,b)=>a.m-b.m);
+    for(const t of list){ const last=G.groups.at(-1); if(last&&last.materialIndex===t.m) last.count+=3; else G.addGroup(at,3,t.m); at+=3; for(const j of t.tri){ pos.push(P.getX(j),P.getY(j)-dy,P.getZ(j)); nor.push(N.getX(j),N.getY(j),N.getZ(j)); } }
+    G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); return G; };
+  const part=(list,y,name)=>{ const q=new THREE.Mesh(build(list,y),mesh.material); q.name=name; q.position.y=y; q.castShadow=q.receiveShadow=true; q.userData.keep=q.userData.moving=1; mesh.parent.add(q); };
+  part(crank,1.165,'水井轉把'); part(rope,1.116,'水井繩子'); mesh.geometry=build(rest,0); }
 function picket(x0,x1,z){ const n=Math.max(1,Math.round((x1-x0)/1.4)); for(let i=0;i<n;i++) kit(FARMB('Fence2'),x0+(i+.5)*(x1-x0)/n,z,{w:(x1-x0)/n}); }
 function railFence(x0,z0,x1,z1){ const len=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(len/1.4)), rot=-Math.atan2(z1-z0,x1-x0);
   for(let i=0;i<n;i++){ const t=(i+.5)/n; kit(FARMB('Fence'),x0+(x1-x0)*t,z0+(z1-z0)*t,{h:.32,rot}); } }
@@ -219,11 +241,11 @@ function egret(x,z,rot=0){                  // 白鷺鷥
 }
 function wheat(x,z,w,d,plants){
   rbox(w+.1,.1,d+.1,'#b58a5c',x,0,z,.03);
-  const nx=5,nz=3;
+  const nx=6,nz=3;
   for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){
     const mesh=kit('models/farmx/wheat.glb',x-w/2+(i+.5)*w/nx+(j%2)*.06,
       z-d/2+(j+.5)*d/nz,{w:.62,y0:.09,rot:(i*3+j)*.9});
-    plants.push({ mesh, phase:mesh.position.x*1.3+mesh.position.z*.7 });
+    plants.push({ mesh, i, cut:0, tip:0, phase:mesh.position.x*1.3+mesh.position.z*.7 });
   }
 }
 function wheatFields(){
@@ -234,13 +256,26 @@ function wheatFields(){
   Promise.all(pendingFrom(start)).then(()=>{
     if(parent.parent)sync=instanceWheat(parent,plants.map(plant=>plant.mesh));
   }).catch(error=>console.warn('Wheat instances',error));
+  /* 麥子→麵粉：整片麥田分三排割，從右到左 */
+  const G=new THREE.Group(); G.name='收麥子'; G.userData.moving=true; G.userData.rows=[2,1,0].map(r=>plants.filter(p=>p.i>>1===r)); parent.add(G);
   anims.push(t=>{
-    for(const {mesh,phase} of plants){
+    for(const p of plants){ const {mesh,phase}=p;
       mesh.rotation.x=Math.sin(t*1.3+phase)*.045;
-      mesh.rotation.z=Math.sin(t*1.1+phase)*.03;
+      mesh.rotation.z=Math.sin(t*1.1+phase)*.03+p.tip;
+      const y=mesh.userData.y1??=mesh.scale.y; mesh.scale.y=y*(1-.72*p.cut);   // 01-01：整片都可以割（vip_wheat.js 改 cut 0～1）
     }
     sync?.();
   });
+}
+/* 磨麵箱（12-31 家長同意）：上面是倒麥子的漏斗，下面小口流出麵粉 */
+function millChest(){
+  const G=new THREE.Group(); G.name='磨麵箱'; G.userData.moving=true; G.position.set(2.30,0,.22); G.rotation.y=-.25; ROOT.add(G);
+  const wood=mat('#c08a55'), dark=mat('#8a5a36'), put=(g,m,x,y,z)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.castShadow=o.receiveShadow=true; G.add(o); return o; };
+  put(new THREE.BoxGeometry(.19,.13,.15),wood,0,.075,0);
+  for(const y of [.02,.135]) put(new THREE.BoxGeometry(.205,.016,.165),dark,0,y,0);
+  const f=put(new THREE.CylinderGeometry(.115,.062,.085,4,1,true),mat('#d6a86e',{side:THREE.DoubleSide}),0,.185,0); f.rotation.y=Math.PI/4;
+  const rim=put(new THREE.TorusGeometry(.115,.008,4,4),dark,0,.228,0); rim.rotation.set(Math.PI/2,0,Math.PI/4);
+  const sp=put(new THREE.BoxGeometry(.045,.022,.06),dark,0,.085,.095); sp.rotation.x=.45;
 }
 function trellis(x,z){                      // 竹棚瓜架：高高的竹架，上面爬滿葉子，吊著南瓜和絲瓜
   const W=1.2, D=.9, H=1.5;
@@ -253,24 +288,34 @@ function trellis(x,z){                      // 竹棚瓜架：高高的竹架，
 export function garden(lv){
   butterfly(...(lv>=2?[.9,.85,-1.75]:[-.3,.75,.6]),{c:'#ffffff',c2:'#f2c230',r:.7}); butterfly(1.2,.8,-.3,{c:'#f2a33a',r:.5});   /* 家長 11-13：菜園蝴蝶 */
   barn();                                   // 紅色小穀倉＝工具屋
-  const back=lv>=2?GARDEN_BACK:0;                                                  // 12-30 家長：Lv2 後面三排菜往後移，南瓜後面留一條走道
-  if(lv<2){ bed(.75,-.75,2.6,['Lettuce_Whole']); bed(.75,-.1,2.6,['Carrot']); } else carrotRow(-.1-back);   // 12-31 家長畫叉：Lv2 高麗菜那排拿掉，紅蘿蔔後面空出來站人
-  rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55-back,.06); plantGarden(ROOT,lv);
+  const back=GARDEN_BACK;                                                  // 12-30 家長：Lv2 後面三排菜往後移，南瓜後面留一條走道
+  carrotRow(-.1-back,lv>=2);   // 12-31 家長：Lv1、Lv2 都拿掉高麗菜那排，紅蘿蔔後面空出來站人
+  rbox(lv>=2?2.05:2.6,.16,.5,GARDEN.soil,lv>=2?.475:.75,0,.55-back,.06); plantGarden(ROOT,lv);
   scarecrow(.42,-1.68,1.0);   // 12-31 家長畫圖：移到後面、水井左邊，讓出推車到倉庫的路
-  kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55});                                            // 11-28：往內挪，讓出柵欄
+  kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55,then:lv>=2?splitWell:null});                                            // 11-28：往內挪，讓出柵欄
   cart(-1.638,.62);
+  if(lv>=2){   // 12-31 家長同意：井邊的小水桶。中空的，看得到深度；平常是空的，打水倒進去水面才升上來
+    const M=(c,side)=>new THREE.MeshStandardMaterial({color:c,roughness:.8,side:side??THREE.FrontSide}), put=(geo,m,y,flat)=>{ const q=new THREE.Mesh(geo,m); q.position.set(1.02,y,-1.22); if(flat) q.rotation.x=-Math.PI/2; q.castShadow=q.receiveShadow=true; ROOT.add(q); return q; };
+    put(new THREE.CylinderGeometry(.118,.098,.160,22,1,true),M('#b98555'),.080);                 // 外壁
+    put(new THREE.CylinderGeometry(.105,.087,.140,22,1,true),M('#8a5f3c',THREE.BackSide),.090);  // 內壁（比較深）
+    put(new THREE.RingGeometry(.105,.118,22),M('#c99a68'),.160,true);                              // 桶口
+    put(new THREE.CircleGeometry(.088,22),M('#5f4129'),.078,true);                                 // 桶底
+    for(const [r,y] of [[.106,.070],[.117,.126]]) put(new THREE.CylinderGeometry(r+.002,r,.014,22,1,true),M('#8a5c38'),y);
+    const water=put(new THREE.CircleGeometry(.103,22),M('#8fd3ee'),.082,true); water.name='井邊水面'; water.visible=false; water.userData.keep=water.userData.moving=1; }
   const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
-  cyl(.12,.1,.22,bucket,2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
+  const [bx,bz]=lv>=2?[2.62,-1.0]:[2.3,1.0];   // 12-31 家長同意：Lv2 澆水桶挪開，讓出磨麵箱前面
+  cyl(.12,.1,.22,bucket,bx,0,bz,14); beam([bx,.22,bz],[bx+.15,.3,bz+.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');
   // 家長 18:45：照牧場的風格，樹多一點、木頭柵欄（11-28：樹不壓到柵欄，靠近的往內或往外挪一點）
   const T=(x,z,s,c)=>{ const [a,b]=clearOf(x,z); tree(a,b,s,c); };
-  [[-.3,-2.85,.7,'#6fc463'],[.9,-2.6,.65],[2.0,-2.4,.6,'#6fc463'],[-2.7,-.4,.65],[2.75,.4,.6,'#6fc463'],[-2.55,-1.45,.55]].forEach(([x,z,sc,c])=>T(x,z,sc,c));
+  [[-.3,-2.85,.7,'#6fc463'],[.9,-2.6,.65],[2.0,-2.4,.6,'#6fc463'],[-2.7,-.4,.65],[2.75,.4,.6,'#6fc463'],[-2.55,-1.45,.55]].forEach(([x,z,sc,c])=>{ if(!(lv>=2&&x===2.75)) T(x,z,sc,c); });   // 12-31 家長：風車前面那棵樹拿掉
   if(lv<2){ T(-2.35,2.1,.55,'#6fc463');   // 家長 20:12：前面的木柵欄不要（11-28 改成整圈矮木柵＋大入口）
     T(2.35,2.0,.55); bush(-1.4,1.7,.55,'#ff8fa3'); bush(1.4,1.6,.55,'#c99be8'); }
   if(lv>=2){
-    rbox(2.6,.16,.5,GARDEN.soil,.75,0,1.2,.06); eggplants();   // 12-30 家長：青椒拿掉，讓出走進走道的路
+    rbox(2.05,.16,.5,GARDEN.soil,.475,0,1.2,.06); eggplants();   // 12-30 家長：青椒拿掉，讓出走進走道的路
     wheatFields();   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
     kit(FARMB('TowerWindmill'),2.45,-.35,{h:3.4,rot:-.5,spin:'Blades',rotors});      // 荷蘭風車：把小麥磨成麵粉
+    millChest();
     T(-2.7,-.35,.65,'#6fc463'); bush(-2.2,.2,.55,'#ff8fa3');                // 家長 18:56：不要藤架，改種樹和花
   }
   gardenFence(lv);

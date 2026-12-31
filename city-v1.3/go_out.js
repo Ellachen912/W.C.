@@ -4,9 +4,9 @@
    ・市政廳 Lv4 第一次開放的說明卡片和指引；家長頁可以手動補滿
    主角還不會跳過去：之後把 onGo(pid,{dog}) 接上 life.js 就好。
    規則：專案《Winston City 階段15 按鈕帶主角出去玩》。文字全部要有注音，新句子加在 zy.js 最後面。 */
-import { placeOf } from './go_places.js?v=go0101n';
+import { placeOf } from './go_places.js?v=go0101p';
 export const HALL_LV=4, FULL=2;   // 12-31 家長：每天只有一顆木星（程式記兩個 0.5）
-/* 已經接好遊玩動作的地方才放按鈕（go_places.js 的地方表）。菜園還在改，先不放 */
+/* 已經接好遊玩動作的地方才放按鈕（go_places.js 的地方表）。*/
 const READY=r=>!!placeOf(r.t,r.lv);
 const DEMO=typeof location!=='undefined'&&new URLSearchParams(location.search).has('goout');   // 示範網址固定白天，家長半夜也能看
 const NIGHT=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return !DEMO&&(m>=21*60+30||m<7*60); };

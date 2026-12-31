@@ -51,12 +51,13 @@ export function plantGarden(root,lv){
  const plot=sel=>(fruit,stem,leaves,squashLeaf,setBack)=>{
   for(let i=0;i<6;i++){
    if(sel==='pick2'?i!==1:sel!=='bed'&&i) continue
-   setBack(tip?0:GARDEN_BACK)   // 番茄跟著土畦往後，南瓜不動
+   if(!tip&&i>4) continue   // 01-01 家長：Lv2 菜圃右邊收短
+   setBack(GARDEN_BACK)   // 番茄跟著土畦往後，南瓜不動（12-31 Lv1 同 Lv2）
    const x=-.34+i*2.6/6,h=.424+.022*Math.sin(i*4),top=V(x,h,.545)
    if(sel==='bed'||sel==='truss'){
    if(sel==='bed'){ stem(V(x,.14,.55),top,.009);leaves(top);leaves(V(x,.228,.55),-1) }
    for(const side of [-1,1]){
-    if((sel==='truss')!==(!tip&&i===0&&side===1)) continue   // 12-31：最左邊那棵右前方的一串番茄（往走道移 .05，手才摘得到）分開做，才能一顆一顆摘（vip_pick.js）；樣子不變
+    if((sel==='truss')!==(i===0&&side===1)) continue   // 12-31：最左邊那棵右前方的一串番茄（往走道移 .05，手才摘得到）分開做，才能一顆一顆摘（vip_pick.js）；樣子不變
     const fork=V(x+side*.092,h-.036,.62)
     stem(top,sel==='truss'?fork.setZ(.67):fork);leaves(fork)
     const bend=V(x+side*.086,.347+.008*Math.cos(i),sel==='truss'?.745:.695)
@@ -116,12 +117,14 @@ export function plantGarden(root,lv){
  }
  const bed=model(tip?'red':'gold',plot('bed'))
  bed.name='GardenRow';root.add(bed)
+ { // 12-31 家長：Lv1 的番茄和 Lv2 一樣，可以摘
+  const Q=new T.Group(),twig=model('goldTruss',plot('truss')),picks=[[-.235,.311,.492],[-.30,.257,.482],[-.27,.252,.565]].map(p=>{const o=model('oneTomato',fruit=>fruit(1,V(),.028));o.position.set(...p);Q.add(o);return o})
+  Q.name='採番茄';Q.userData.moving=true;Q.userData.twig=twig;Q.userData.picks=picks;Q.add(twig);root.add(Q)
+ }
  if(!tip){
   const G=new T.Group(),vine=model('goldVine',plot('vine')),pick=model('goldPick',plot('pick'))
   G.name='拔南瓜';G.userData.moving=true;G.add(vine,pick);G.userData.vine=vine;G.userData.pick=pick;G.userData.at=[-.294,.196,1.008];const pick2=model('goldPick2',plot('pick2'));G.add(pick2);G.userData.each=[pick,pick2];G.userData.eachAt=[[-.294,.196,1.008],[.051,.196,1.012]]
   G.userData.reset=()=>G.userData.each.forEach(o=>{o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()});root.add(G)
-  const Q=new T.Group(),twig=model('goldTruss',plot('truss')),picks=[[-.235,.311,.492],[-.30,.257,.482],[-.27,.252,.565]].map(p=>{const o=model('oneTomato',fruit=>fruit(1,V(),.028));o.position.set(...p);Q.add(o);return o})
-  Q.name='採番茄';Q.userData.moving=true;Q.userData.twig=twig;Q.userData.picks=picks;Q.add(twig);root.add(Q)
  }
 
 }
