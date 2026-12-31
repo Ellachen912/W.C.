@@ -4,8 +4,8 @@
    → 接推車（vip_cart.js，mode flour）：一次放滿三袋 → 推進倉庫。舞台＝菜園座標。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { withCart, lag, makeHint, hintAt, flat, setMode } from './vip_cart.js?v=wheat6';
-import { flourSack } from './s1_farm.js?v=wheat6';
+import { withCart, lag, makeHint, hintAt, setMode } from './vip_cart.js?v=wheat8';
+import { flourSack } from './s1_farm.js?v=wheat8';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,atan2}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.44, CUT={m:[1.28,1.76],a:[1.66,1.72]}, STEP=.38, MILL={m:[1.88,.50],a:[2.55,.52]}, BOX=[2.30,.22], CLUMP=[1.28,.90,.52].map(x=>[x,1.95]);
 const len=L=>new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)),false,'centripetal').getLength();
@@ -72,8 +72,8 @@ function make(){
   }
   const sway=(k,t)=>{ for(const [a,b] of W[k]) if(t>a&&t<b) return [IN(a,a+.4,b-.4,b,t),t-a]; if(t>HW-1.0&&t<G2) return [IN(HW-1.0,HW-.5,G2-.3,G2,t),t-HW+(HH().holdT||0)]; if(t>TAKE+2.0&&t<=H0+.02) return [E(TAKE+2.0,H0,t),t-H0+(HH().holdT||0)]; return null; };
   const run=(k,t)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.30,b-.45,b-.05,t); return 0; };
-  const F=[[1.0,.25,1.9],0,36,2.6,2.0], NR=j=>[[1.40-j*STEP,.30,1.86],0,28,1.55,1.15], NEAR=NR(2), SNEEZE=[[CUT.a[0]-2*STEP,.40,1.74],-8,14,1.0,.90], MID=[[2.05,.3,1.5],-10,32,2.0,1.7], BX=[[2.28,.28,.45],-14,24,1.25,1.05], UPV=[[2.3,.85,.2],-14,8,2.0,2.2];
-  const shots=[[-99,...F],[ARR-1.6,null],[ARR+.3,...NR(0)],[CUTS[1]-2.2,null],[CUTS[1]-.5,...NR(1)],[CUTS[2]-2.2,null],[CUTS[2]-.5,...NR(2)],[SNZ-1.3,null],[SNZ-.6,...SNEEZE],[SNZ+2.0,null],[SNZ+2.7,...NEAR],[G2,null],[G2+1.2,...MID],[ARR2-.8,null],[ARR2+.4,...BX],[LOOK,null],[LOOK+1.0,...UPV],[LOOK+2.6,null],[BAG+.4,...BX]];
+  const WAIT=[[1.38,.72,.85],0,24,3.1,2.7], F=[[1.0,.25,1.9],0,36,2.6,2.0], NR=j=>[[1.40-j*STEP,.30,1.86],0,28,1.55,1.15], NEAR=NR(2), SNEEZE=[[CUT.a[0]-2*STEP,.40,1.74],-8,14,1.0,.90], MID=[[2.05,.3,1.5],-10,32,2.0,1.7], BX=[[2.28,.28,.45],-14,24,1.25,1.05], UPV=[[2.3,.85,.2],-14,8,2.0,2.2];
+  const shots=[[-99,...F],[ARR-1.6,null],[ARR+.3,...NR(0)],[CUTS[1]-2.2,null],[CUTS[1]-.5,...NR(1)],[CUTS[2]-2.2,null],[CUTS[2]-.5,...NR(2)],[SNZ-1.3,null],[SNZ-.6,...SNEEZE],[SNZ+2.0,null],[SNZ+2.7,...NEAR],[SPLIT+.9,null],[HW-.15,...WAIT],[G2,null],[G2+1.2,...MID],[ARR2-.8,null],[ARR2+.4,...BX],[LOOK,null],[LOOK+1.0,...UPV],[LOOK+2.6,null],[BAG+.4,...BX]];
   let blades=null, lastT=null;
   return { livePos:true, preHolds:[HW], hold:H0, holds:[HW,H0], t0:0, seconds:H0+1, hops:[HOP1,HOP2], shots, cam:1.3, mateCam:1.3, camF:1.7, squatStyle:'B', leanMax:.4,
     move, look, face, fx, hands, nod, lean, squat, jump, twist:{m:[],a:[]}, sway, run, stance:(k,t)=>E(ARR,ARR+.7,t)*(1-E(G2-.4,G2,t))+E(ARR2,ARR2+.7,t),
@@ -108,7 +108,7 @@ function make(){
           else { u=(t-PUFF-rnd(i)*.15)/1.3; if(u>0&&u<1){ const a=rnd(i+5)*PI*2, e=1-(1-u)*(1-u); sp=.05+.19*rnd(i+7); q.position.set(BOX[0]+cos(a)*sp*e,.16+.20*rnd(i+11)*e,BOX[1]+.20+sin(a)*sp*.7*e); r=.014+.030*u; } else u=-1; }
         q.visible=u>=0&&u<1; if(q.visible){ q.scale.setScalar(r); q.material.opacity=i<18?.95:.75*(1-u); } });
       /* 風車的提示特效 */
-      const at=T>=HW-.001&&H.holding&&!(H.goN>0); if(lot&&!P.hint&&t>HW-.2){ P.hint=makeHint({rect:[1.98,2.72,.05,.74],rad:.2,wide:.10,map:flat(.02)}); lot.add(P.hint.g); }
+      const at=T>=HW-.001&&H.holding&&!(H.goN>0); if(lot&&!P.hint&&t>HW-.2){ P.hint=makeHint({rect:[-.34,.42,.04,.66],rad:.14,wide:.15,map:(x,y)=>[2.10+.88*x,y,.30+.48*x],hull:P.box?[P.box]:[],center:V(BOX[0],.12,BOX[1])}); lot.add(P.hint.g); }
       if(P.hint){ const w=(H.goN>0)?1-E(HW,HW+.4,t):at?E(.2,1.3,H.hT||0):0; hintAt(P.hint,w,H.hT||0,(H.goN>0)?(t-HW)/.55:0); }
       if(t<H0) setMode(at&&!H.next?'mill':'');
     },

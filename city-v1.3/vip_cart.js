@@ -76,12 +76,12 @@ function deliver(d,C){
     for(const [k,a,b] of [['a',z,z+ta],['m',z+g,z+tm]]){ d.move[k].splice(0,1,[...st([src[k][0],src[k][1]]),Y(src[k][2])],{t0:a,t1:b,curve:P1[k].map(st),yaw:to[k][2],steady:true}); preRuns[k].push([a,b]); d.look[k].unshift([-99,null]); } d.t0=z; if(Tw-ta>.9) preW=['a',z+ta,T0]; else if(Tw-tm>.9) preW=['m',z+tm,T0]; }
   const cut=L=>L.filter(e=>(e.t0??e[0])<=H0+.01); for(const g of ['move','look','face','fx','nod','lean','squat','twist','tilt','jump']) if(d[g]) for(const k in d[g]) d[g][k]=cut(d[g][k]); for(const k in d.hands) d.hands[k]=d.hands[k].map(cut); d.jump??={m:[],a:[]}; d.nod??={m:[],a:[]}; d.lean??={m:[],a:[]}; d.squat??={m:[],a:[]};
   const end0=k=>{ const e=d.move[k].at(-1); return e.length>4?lot([e[2],e[3]]):lot([e[0],e[1]]); }, at0={m:end0('m'),a:end0('a')}, now=k=>at0[k];
-  const two=C.mode==='two'||flour, bask=C.mode==='basket', sz=CZ+SLOT[n], P=[CX+.305,sz], Q=[CX+.345,sz+S0*.35], R=[CX+.320,sz-S0*.36], FACE=-PI/2;
+  const two=C.mode==='two'||flour, bask=C.mode==='basket', sz=CZ+SLOT[n], P=[CX+(flour?.405:.305),sz], Q=[CX+(flour?.43:.345),sz+S0*.35], R=[CX+.320,sz-S0*.36], FACE=-PI/2;
   const M=d.move, L=d.look, H=d.hands, F=d.face, X=d.fx, W={m:[],a:[]}, runs=preRuns, go=(k,t0,pts,yaw,v=JOG,run=1)=>{ const t1=t0+len(pts)/v+.25; M[k].push({t0,t1,curve:pts.map(st),yaw:Y(yaw),steady:true}); if(run) runs[k].push([t0,t1]); return t1; };
   const sackP=()=>st3(SX,FLOOR+.10,sz), G1=H0+(two?.35:1.15), pm=[now('m'),...C.via,flour?[P[0],.42]:P], pa=[now('a'),...(flour?C.via:S0>0?[C.via[0],[-.98,max(.82,sz+.24)]]:C.via),Q];
   const A1=go('m',G1,pm,FACE), AQ=go('a',G1+lag(pm,pa),pa,FACE);
   const Lm=A1+.05, Dm=Lm+.85, dropN=bask?3:flour?2:1, DmE=Dm+(dropN-1)*(flour?.35:.20)+.25, az=sz;
-  let Da=0, La=0; if(two){ M.m.push([DmE+.15,DmE+1.0,...st(R),Y(-PI/2-S0*.35),1]); const A2=DmE+.75; M.a.push([A2,A2+.95,...st([P[0]+.004,az]),Y(FACE),1]); La=max(A2+.95,AQ+.3)+.05; Da=La+.80; }
+  let Da=0, La=0; const IN1=CX+.325; if(two){ if(flour) M.m.push([Lm+.24,Lm+.64,...st([IN1,.42]),Y(FACE),1]); M.m.push([DmE+.15,DmE+1.0,...st(R),Y(-PI/2-S0*.35),1]); const A2=DmE+.75; M.a.push([A2,A2+.95,...st([P[0]+.004,az]),Y(FACE),1]); La=max(A2+.95,AQ+.3)+.05; Da=La+.80; if(flour) M.a.push([La+.12,La+.60,...st([IN1,az]),Y(FACE),1]); }
   const SEE=(two?Da+.25:DmE)+.35, DONE=SEE+2.1, HOP=bask?DONE:null, H2=DONE+(bask?2.0:.7), IDLE=!last;
   /* 看哪裡 */
   for(const k of ['m','a']){ const mine=k==='m'; L[k].push([H0+.05,()=>st3(CX,.35,CZ)],[G1+.6,null],[(mine?A1:AQ)-.4,sackP],[SEE+.55,'mate'],[SEE+1.5,()=>HH().front(k,0,.64,1.5)]); F[k].push([H0,'smile'],[SEE+.6,'laugh'],[DONE,'smile']); X[k].push([SEE+.6,'flower',null,3]); d.nod[k].push([H0+.02,H0+.2,H0+.22,H0+.45,.10]); }
@@ -92,12 +92,15 @@ function deliver(d,C){
   const toe=d.toe; d.toe=(k,t)=>(k==='m'?.045*IN(Lm+.15,Lm+.6,DmE,DmE+.35,t):0)+(toe?.(k,t)||0);
   /* 手 */
   const hold=(k,i,j)=>t=>{ const K=HH().props.K, p=K.pos[j]; if(!p) return HH().front(k,(i?-1:1)*.1,.38,.22); const y=HH().pos(k,t).yaw, w=K.wide, g=i?-1:1; return p.clone().add(V(g*w*cos(y)-.012*sin(y),K.low,-g*w*sin(y)-.012*cos(y))); };
-  if(two){ for(const [k,j,a,b] of [['m',0,Lm,flour?Dm+.35:Dm],['a',1,La,Da]]) for(const i of [0,1]) H[k][i].push([a,a+.10,hold(k,i,j)],[b+.04,b+.45,null]); }
+  /* 麵粉袋：一手一袋（Avery 兩手一袋），手扶在靠自己這一側；袋子往下掉時手留在邊板上方放開，不伸進推車 */
+  const holdF=(k,i,j,D)=>t=>{ const K=HH().props.K, p=K.it?.[j]?.position, g=i?-1:1; if(!p) return HH().front(k,g*.1,.38,.22); const yw=HH().pos(k,t).yaw, sx=g*(k==='m'?.022:.046), q=p.clone().add(V(-sin(yw)*.050+cos(yw)*sx,.004,-cos(yw)*.050-sin(yw)*sx)); if(t>=D-.05) q.y=max(q.y,K.hov||.45); else K.hov=q.y; return q; };
+  if(flour){ for(const [k,i,j,a,b] of [['m',1,0,Lm,Dm],['m',0,1,Lm+.35,Dm+.35],['a',0,2,La,Da],['a',1,2,La,Da]]) H[k][i].push([k==='m'?A1-1.1:a-.9,k==='m'?A1-.6:a-.5,holdF(k,i,j,b)],[b,b+.30,null]); }
+  else if(two){ for(const [k,j,a,b] of [['m',0,Lm,Dm],['a',1,La,Da]]) for(const i of [0,1]) H[k][i].push([a,a+.10,hold(k,i,j)],[b+.04,b+.45,null]); }
   else { for(const i of [0,1]){ H.a[i].push([H0+.55,H0+1.0,null]); H.m[i].push([H0+.10,H0+.60,hold('m',i,0)]); H.m[i].push(bask?[DONE+.35,DONE+.8,null]:[Dm+.04,Dm+.45,null]); } M.m.push([H0+.02,H0+.6,...st(now('m')),Y((()=>{ const [a,b]=now('m'), [e,f]=now('a'); return Math.atan2(e-a,f-b); })()*.7)]); M.m.sort((a,b)=>(a.t0??a[0])-(b.t0??b[0])); M.m.unshift(...M.m.splice(M.m.findIndex(e=>e.length===3),1));   /* 起點一定放最前面 */ }
   /* ---------- 三袋都滿：推進倉庫 ---------- */
   const slow=[]; let T={}, SEC=H2+1, exit=[[-1.10,1.05],[-1.06,1.50],[-.50,2.25],[0,2.95]];
   const handZ=CZ+.49, IN_Z=2.24, bx={m:CX-.158,a:CX+.158};
-  if(last){ const pm0=two?R:P, pa0=two?P:Q, t=H2+.35;
+  if(last){ const pm0=two?R:P, pa0=flour?[IN1,sz]:two?P:Q, t=H2+.35;
     const B1=go('m',t,[pm0,[CX+.66,pm0[1]+.04],[CX+.55,1.12],[CX+.18,1.42],[bx.m,1.36],[bx.m,handZ]],PI), B2=(()=>{ const p1=[pm0,[CX+.66,pm0[1]+.04],[CX+.55,1.12],[CX+.18,1.42],[bx.m,1.36],[bx.m,handZ]], p2=[pa0,[CX+.52,max(.80,pa0[1])],[CX+.40,1.28],[bx.a,1.32],[bx.a,handZ]]; return go('a',t+lag(p1,p2),p2,PI); })(), B=max(B1,B2);
     const PS=B+1.35, PE=go('m',PS,[[bx.m,handZ],[bx.m,handZ-IN_Z]],PI,.27,0); go('a',PS,[[bx.a,handZ],[bx.a,handZ-IN_Z]],PI,.27,0);
     const OUTT=PE+1.05; for(const k of ['m','a']) M[k].push([PE+.25,PE+1.0,...st([bx[k],handZ-IN_Z]),Y(OUT[k]*.05)]);
@@ -137,10 +140,13 @@ function deliver(d,C){
     const wob=T0=>t>T0&&t<T0+1?-.10*Math.exp(-(t-T0)*5)*cos((t-T0)*20):0;
     if(t>=DONE+(bask?1.0:0)&&!K.ended){ K.ended=true; end?.(h,K0); if(p.bask) p.bask.visible=false; p.f?.forEach(o=>o.visible=false); if(K.I) K.I.visible=false; K.fin.forEach(o=>o.visible=true); }   /* 放好了，菜園的菜慢慢長回來 */
     if(t>H0&&!K.ended){
-      const above=j=>inS(K.fin[j]).add(st3(C.o[0]+.045,.13,C.o[1])), body=(k,v)=>hs.worldToLocal(PP()[k].body.localToWorld(v));
+      const above=j=>inS(K.fin[j]).add(st3(C.o[0]+(flour?(j<2?.015:.045):.045),flour?.128:.13,C.o[1])), body=(k,v)=>hs.worldToLocal(PP()[k].body.localToWorld(v));
+      /* 麵粉袋：先往上舉過邊板，再往裡移，最後拋物線放下去，不會穿過推車 */
+      const flyF=(j,o,p0,q0,A,D,fin)=>{ const up=j<2?E(Lm,Lm+.36,t):E(A,A+.36,t), ov=j<2?E(Lm+.24,Lm+.64,t):E(A+.24,A+.64,t), v=min(1,max(0,(t-D)/.34)), a=above(j), f=inS(fin), x=V(p0.x+(a.x-p0.x)*ov,p0.y+(a.y-p0.y)*up,p0.z+(a.z-p0.z)*ov); if(v>0){ const w=1-(1-v)**3; x.set(a.x+(f.x-a.x)*w,a.y+(f.y-a.y)*v**3+.035*sin(PI*min(1,v*1.3))*(1-v),a.z+(f.z-a.z)*w); } o.position.copy(x); const qf=hs.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(fin.getWorldQuaternion(new THREE.Quaternion())); o.quaternion.copy(q0).slerp(qf,ov); return v>=1; };
       const fly=(j,o,p0,q0,A,D,fin)=>{ const u=E(A,A+.62,t), v=min(1,max(0,(t-D)/.22)), a=above(j), f=inS(fin), x=p0.clone().lerp(a,u); if(v>0){ x.x=a.x+(f.x-a.x)*v; x.z=a.z+(f.z-a.z)*v; x.y=a.y+(f.y-a.y)*v*v; } o.position.copy(x); const qf=hs.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(fin.getWorldQuaternion(new THREE.Quaternion())); o.quaternion.copy(q0).slerp(qf,u); return v>=1; };
       let bump=0;
-      if(flour){ const it=C.items(p); [[Lm,Dm],[Lm+.35,Dm+.35],[La,Da]].forEach(([A,D],j)=>{ const o=it[j]; let ok=false; if(t>A){ ok=fly(j,o,o.position.clone(),o.quaternion.clone(),A,D,K.fin[j]); o.visible=!ok; K.fin[j].visible=ok; } { const b=U.slots[2-j].bag, s0=b.userData.s0??=b.scale.clone(), z=1-E(A-.35,A+.12,t); b.visible=z>.02; b.scale.copy(s0).multiplyScalar(max(.02,z)); } bump+=wob(D+.22)*.5; }); K.pos[0]=it[0].position.clone().add(it[1].position).multiplyScalar(.5); K.pos[1]=it[2].position.clone(); }
+      if(flour){ const it=C.items(p); K.it=it; [[Lm,Dm],[Lm+.35,Dm+.35],[La,Da]].forEach(([A,D],j)=>{ const o=it[j]; let ok=false; { /* 靠近推車前先舉高：市長兩袋改成左右各一袋 */ const m=j<2, w=m?E(A1-1.1,A1-.35,t):E(La-.9,La-.15,t), yw=h.pos(m?'m':'a',t).yaw, sd=m?(j?.062:-.062):0; const fw=m?.045:.02; o.position.x+=(cos(yw)*sd+sin(yw)*fw)*w; o.position.z+=(-sin(yw)*sd+cos(yw)*fw)*w; o.position.y+=(m?(j?.146:.238):.15)*w; }
+        if(t>(j<2?Lm:A)){ ok=flyF(j,o,o.position.clone(),o.quaternion.clone(),A,D,K.fin[j]); o.visible=!ok; K.fin[j].visible=ok; } { const b=U.slots[2-j].bag, s0=b.userData.s0??=b.scale.clone(), z=1-E(A-.35,A+.12,t); b.visible=z>.08; b.scale.copy(s0).multiplyScalar(max(.02,z)); } bump+=wob(D+.22)*.5; }); K.pos[0]=it[0].position.clone().add(it[1].position).multiplyScalar(.5); K.pos[1]=it[2].position.clone(); }
       else if(two){ C.items(p).forEach((o,j)=>{ const A=j?La:Lm, D=j?Da:Dm; if(!o) return; if(t>A){ const ok=fly(j,o,o.position.clone(),o.quaternion.clone(),A,D,K.fin[j]); o.visible=!ok; K.fin[j].visible=ok; } K.pos[j]=o.position.clone(); bump+=wob(D+.22); }); }
       else if(C.mode==='one'){ K.from??=C.start(p,h); C.hide(p); const o=K.I, base=K.from.clone().lerp(body('m',V(...C.hold)),E(H0+.10,H0+1.0,t)), f0=V().copy(K.c0), A=Lm, D=Dm, u=E(A,A+.62,t), v=min(1,max(0,(t-D)/.22)), f=hs.worldToLocal(U.slots[n].crops.localToWorld(f0)), a=f.clone().add(st3(C.o[0]+.045,.13,C.o[1])), x=base.clone().lerp(a,u); if(v>0) x.lerpVectors(a,f,v).y=a.y+(f.y-a.y)*v*v;
         const q=hs.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(U.slots[n].crops.getWorldQuaternion(new THREE.Quaternion())); o.position.copy(x); o.quaternion.copy(q); o.visible=v<1; K.fin.forEach(q=>q.visible=v>=1); K.pos[0]=x.clone(); bump=wob(D+.22); }
