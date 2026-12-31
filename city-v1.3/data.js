@@ -318,7 +318,7 @@ function normalize(j){
 /* ?goout=1：給家長看「出去玩」介面的示範城市，不讀也不寫存檔（goout=nodog 沒養小狗、goout=lv3 市政廳還差一級） */
 const DEMO=typeof location==='undefined'?null:new URLSearchParams(location.search).get('goout');
 if(DEMO) Object.assign(S,{stars:30,b:{'HEX-026':{t:'hall',lv:DEMO==='lv3'?3:4},'HEX-027':{t:'mayor',lv:3,...(DEMO==='nodog'?{}:{dog:'小黃'})},'HEX-024':{t:'home',lv:2},'HEX-017':{t:'school',lv:1},'HEX-018':{t:'library',lv:1},'HEX-041':{t:'power',lv:2},'HEX-001':{t:'water',lv:2},'HEX-052':{t:'sewage',lv:1},'HEX-002':{t:'garden',lv:2},'HEX-003':{t:'ranch',lv:2},'HEX-023':{t:'market',lv:2},'HEX-028':{t:'hospital',lv:1},'HEX-042-A':{t:'firestation',lv:1},'HEX-042-B':{t:'policebox',lv:1},
-  'HEX-037-A':{t:'park',lv:2,occ:['HEX-037-B']},'HEX-019':{t:'art',lv:1},'HEX-011':{t:'zoo',lv:1,occ:['HEX-012']},'HEX-035-A':{t:'breakfast',lv:1},'HEX-035-B':{t:'bakery',lv:1},'HEX-036-B':{t:'icecream',lv:1},'HEX-036-A':{t:'donut',lv:1},'HEX-034-A':{t:'japanese',lv:1},'HEX-034-B':{t:'burger',lv:1},'HEX-033-A':{t:'boba',lv:1}}});
+  'HEX-037-A':{t:'park',lv:2,occ:['HEX-037-B']},'HEX-019':{t:'art',lv:1},'HEX-011':{t:'zoo',lv:1,occ:['HEX-012']},'HEX-035-A':{t:'breakfast',lv:1},'HEX-035-B':{t:'bakery',lv:1},'HEX-036-B':{t:'icecream',lv:1},'HEX-036-A':{t:'donut',lv:1},'HEX-044-A':{t:'japanese',lv:1},'HEX-044-B':{t:'burger',lv:1},'HEX-046-A':{t:'boba',lv:1}}});
 else try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&typeof j==='object') Object.assign(S,normalize(j)); }catch(e){}
 export function save(){ if(SB.on||DEMO) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 export function reset(){ for(const k of Object.keys(S)) delete S[k]; Object.assign(S,fresh()); save(); }

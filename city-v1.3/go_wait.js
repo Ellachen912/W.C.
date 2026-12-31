@@ -1,7 +1,7 @@
 /* 出去玩：到店門口等小朋友點（家長 01-01）。站著吃的點店面、坐著吃的點桌子，點之前發光提示。
    一間店可以兩種都有，點哪個框就做哪個動作。座標＝建築圖紙 x、z（跟 visits/*.js 一樣），y＝高度。 */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=go0101b';
+import { makeHint, hintAt } from './vip_cart.js?v=go0101c';
 const flat=y=>(x,z)=>[x,y,z], up=z=>(x,y)=>[x,y,z];
 const table=(gn,x,z,y,hw=.55,hd=.30)=>({gn,o:{rect:[x-hw,x+hw,z-hd,z+hd],rad:.10,wide:.09,map:flat(y+.02)}});
 const front=(gn,x,z,hw=.42)=>({gn,o:{rect:[x-hw,x+hw,.06,1.02],rad:.14,wide:.11,map:up(z)}});
