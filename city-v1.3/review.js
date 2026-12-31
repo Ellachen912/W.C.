@@ -4,7 +4,7 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=ray1';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=shop1229r1';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=onlyAwards1';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv):not(#wcPhoto):not(#relayFlash){display:none!important}
@@ -27,7 +27,7 @@ const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div clas
 $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 /* 狀態 */
 // 鞋服展示沿用採買分鏡。手動轉向只關閉自動選角，特寫結束後回到玩家角度。
-const fashion=A.k==='schoolRelay'||A.k==='shoe'||A.k==='clothing';
+const fashion=A.k==='schoolAwards'||A.k==='shoe'||A.k==='clothing';
 let phase='load', tries=0, doneT=0, focus=A.f||'b', paused=false, slow=false, picked=false, touched=false, T0=0, snap=true;
 let size='mid', zoom=A.view?.[0]||1.9, az=(A.view?.[1]??-18)*Math.PI/180, el=(A.view?.[2]??17)*Math.PI/180;
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); $('#rvSl').textContent=slow?'慢動作中（按一下恢復）':'慢動作'; R.speed=paused?0:slow?.35:1; }; mark();
