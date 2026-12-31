@@ -92,6 +92,7 @@ function cart(x,z){
  U.sacks=[[-.082,-.235],[-.082,.005],[.082,.055],[.082,-.115],[.082,-.285]].map(([dx,dz],k)=>{const g=new THREE.Group();g.position.set(dx,FLOOR,dz);G.add(g);const b=sack(g,0,0,0,k);b.scale.set(.96,.74,.96);const c=new THREE.Group();g.add(c);return {g,bag:b,crops:c}})
  U.slots=U.sacks.slice(2)
  U.crop=(c,kind)=>{ const P=(list,f)=>list.map((p,k)=>{const o=new THREE.Group();o.position.set(...p);c.add(o);f(o,k);return o})
+  if(kind==='flour') return P([[0,.046,0]],o=>o.add(flourSack()))
   if(kind==='pumpkin') return P([[0,.098,0],[.006,.176,.004]],(o,k)=>{cartCrop(o,'Pumpkin',0,0,-.0362);o.rotation.y=k*1.1})
   if(kind==='pumpkin1') return P([[0,.104,0]],o=>cartCrop(o,'Pumpkin',0,0,-.0362))
   if(kind==='carrot') return P([[-.022,.148,.012],[.024,.142,-.010]],(o,k)=>carrot(o,0,-.010,0,k+1))
@@ -102,6 +103,15 @@ function cart(x,z){
  U.clear=n=>{const c=U.slots[n].crops;while(c.children.length)c.remove(c.children[0])}
  /* 左邊兩個原本就滿：一袋麥粒（12-31 13:02 家長：不要南瓜）、一袋番茄 */
  grain(U.sacks[0].crops); { const c=U.sacks[1].crops; for(let k=0;k<9;k++){const a=k*2.4,r=k<6?.044:.020;cartCrop(c,'Tomato',Math.cos(a)*r,Math.sin(a)*r,k<6?.062:.094)} }
+}
+/* 一袋麵粉：米白色布袋、束口打結（原點在袋子中間） */
+export function flourSack(){
+ const g=new THREE.Group(),cloth=mat('#f3ead6',{roughness:1,userData:{keep:true,noNightGlow:true}}),tie=mat('#b9874f',{userData:{keep:true,noNightGlow:true}})
+ const b=new THREE.Mesh(new THREE.LatheGeometry([[.001,-.045],[.043,-.044],[.056,-.026],[.056,.006],[.045,.028],[.019,.040],[.016,.046],[.030,.062],[.001,.056]].map(q=>new THREE.Vector2(...q)),22),cloth)
+ const t=new THREE.Mesh(new THREE.TorusGeometry(.019,.005,6,18),tie);t.rotation.x=Math.PI/2;t.position.y=.042
+ const m=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),mat('#e0a93e',{userData:{keep:true,noNightGlow:true}}));m.scale.set(.7,1.2,.3);m.position.set(0,-.008,.055)
+ for(const o of [b,t,m]){o.castShadow=true;g.add(o)}
+ return g
 }
 /* 滿滿一袋麥粒：圓圓的一堆，上面看得到一粒一粒 */
 function grain(c){ const H=r=>.088+.034*Math.cos(Math.min(1,r/.060)*Math.PI/2),pts=[];for(let i=0;i<=8;i++){const r=.062*i/8;pts.push(new THREE.Vector2(Math.max(.0005,r),H(r)))}
@@ -231,7 +241,7 @@ function egret(x,z,rot=0){                  // 白鷺鷥
 }
 function wheat(x,z,w,d,plants){
   rbox(w+.1,.1,d+.1,'#b58a5c',x,0,z,.03);
-  const nx=5,nz=3;
+  const nx=4,nz=3;
   for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){
     const mesh=kit('models/farmx/wheat.glb',x-w/2+(i+.5)*w/nx+(j%2)*.06,
       z-d/2+(j+.5)*d/nz,{w:.62,y0:.09,rot:(i*3+j)*.9});
@@ -241,7 +251,8 @@ function wheat(x,z,w,d,plants){
 function wheatFields(){
   const parent=ROOT, plants=[], start=pendingLen();
   // 12-30 家長：左邊那片麥田拿掉，走進去才方便
-  wheat(1,2.15,1.4,.65,plants);
+  wheat(.86,2.15,1.12,.65,plants);
+  rbox(.24,.1,.75,'#b58a5c',1.66,0,2.15,.03);
   let sync;
   Promise.all(pendingFrom(start)).then(()=>{
     if(parent.parent)sync=instanceWheat(parent,plants.map(plant=>plant.mesh));
@@ -253,6 +264,22 @@ function wheatFields(){
     }
     sync?.();
   });
+}
+/* 12-31 麥子→麵粉：麥田右邊三叢是可以割的（vip_wheat.js），不併進麥田的合併網格 */
+function cutWheat(){
+  const G=new THREE.Group(); G.name='收麥子'; G.userData.moving=true; ROOT.add(G);
+  G.userData.clumps=[2.00,2.18,2.36].map((z,i)=>{ const c=new THREE.Group(); c.position.set(1.68,.09,z); G.add(c);
+    kit('models/farmx/wheat.glb',0,0,{w:.34,y0:0,rot:i*1.9,parent:c}); return c; });
+}
+/* 磨麵箱（12-31 家長同意）：上面是倒麥子的漏斗，下面小口流出麵粉 */
+function millChest(){
+  const G=new THREE.Group(); G.name='磨麵箱'; G.userData.moving=true; G.position.set(2.30,0,.22); G.rotation.y=-.25; ROOT.add(G);
+  const wood=mat('#c08a55'), dark=mat('#8a5a36'), put=(g,m,x,y,z)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.castShadow=o.receiveShadow=true; G.add(o); return o; };
+  put(new THREE.BoxGeometry(.19,.13,.15),wood,0,.075,0);
+  for(const y of [.02,.135]) put(new THREE.BoxGeometry(.205,.016,.165),dark,0,y,0);
+  const f=put(new THREE.CylinderGeometry(.115,.062,.085,4,1,true),mat('#d6a86e',{side:THREE.DoubleSide}),0,.185,0); f.rotation.y=Math.PI/4;
+  const rim=put(new THREE.TorusGeometry(.115,.008,4,4),dark,0,.228,0); rim.rotation.set(Math.PI/2,0,Math.PI/4);
+  const sp=put(new THREE.BoxGeometry(.045,.022,.06),dark,0,.085,.095); sp.rotation.x=.45;
 }
 function trellis(x,z){                      // 竹棚瓜架：高高的竹架，上面爬滿葉子，吊著南瓜和絲瓜
   const W=1.2, D=.9, H=1.5;
@@ -280,17 +307,19 @@ export function garden(lv){
     for(const [r,y] of [[.106,.070],[.117,.126]]) put(new THREE.CylinderGeometry(r+.002,r,.014,22,1,true),M('#8a5c38'),y);
     const water=put(new THREE.CircleGeometry(.103,22),M('#8fd3ee'),.082,true); water.name='井邊水面'; water.visible=false; water.userData.keep=water.userData.moving=1; }
   const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
-  cyl(.12,.1,.22,bucket,2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
+  const [bx,bz]=lv>=2?[2.42,1.38]:[2.3,1.0];   // 12-31 家長同意：Lv2 澆水桶挪開，讓出磨麵箱前面
+  cyl(.12,.1,.22,bucket,bx,0,bz,14); beam([bx,.22,bz],[bx+.15,.3,bz+.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');
   // 家長 18:45：照牧場的風格，樹多一點、木頭柵欄（11-28：樹不壓到柵欄，靠近的往內或往外挪一點）
   const T=(x,z,s,c)=>{ const [a,b]=clearOf(x,z); tree(a,b,s,c); };
-  [[-.3,-2.85,.7,'#6fc463'],[.9,-2.6,.65],[2.0,-2.4,.6,'#6fc463'],[-2.7,-.4,.65],[2.75,.4,.6,'#6fc463'],[-2.55,-1.45,.55]].forEach(([x,z,sc,c])=>T(x,z,sc,c));
+  [[-.3,-2.85,.7,'#6fc463'],[.9,-2.6,.65],[2.0,-2.4,.6,'#6fc463'],[-2.7,-.4,.65],[2.75,.4,.6,'#6fc463'],[-2.55,-1.45,.55]].forEach(([x,z,sc,c])=>{ if(!(lv>=2&&x===2.75)) T(x,z,sc,c); });   // 12-31 家長：風車前面那棵樹拿掉
   if(lv<2){ T(-2.35,2.1,.55,'#6fc463');   // 家長 20:12：前面的木柵欄不要（11-28 改成整圈矮木柵＋大入口）
     T(2.35,2.0,.55); bush(-1.4,1.7,.55,'#ff8fa3'); bush(1.4,1.6,.55,'#c99be8'); }
   if(lv>=2){
     rbox(2.6,.16,.5,GARDEN.soil,.75,0,1.2,.06); eggplants();   // 12-30 家長：青椒拿掉，讓出走進走道的路
     wheatFields();   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
     kit(FARMB('TowerWindmill'),2.45,-.35,{h:3.4,rot:-.5,spin:'Blades',rotors});      // 荷蘭風車：把小麥磨成麵粉
+    cutWheat(); millChest();
     T(-2.7,-.35,.65,'#6fc463'); bush(-2.2,.2,.55,'#ff8fa3');                // 家長 18:56：不要藤架，改種樹和花
   }
   gardenFence(lv);
