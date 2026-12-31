@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
 <title>Winston City｜學校大隊接力 V3 試看</title>
-<script>history.replaceState(null,'',location.pathname+'?nl=all&nllv=2&dev=1&festival=none&types=school,hall,mayor')</script>
+<script>window.raceDirect=new URLSearchParams(location.search).has('raceDirect');history.replaceState(null,'',location.pathname+'?nl=all&nllv=2&dev=1&festival=none&types=school,hall,mayor')</script>
 <base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@1e8820dbd951c1846a11f624f712c66ad59f60f5/city-v1.3/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+
 <style>
 :root{
   /* 單一主題：晴天的海島 */
@@ -354,7 +354,7 @@ body>*:not(#c):not(#relayUI){display:none!important}
 <script>
 (()=>{
 const $=id=>document.getElementById(id),status=$('rs');
-let mode='load',job='gate',slow=false,paused=false,elapsed=0,done=false;
+let mode='load',job=window.raceDirect?'race':'gate',slow=false,paused=false,elapsed=0,done=false;
 const rv=window.__review={speed:1};
 function sync(){rv.speed=paused?0:slow?.35:1;$('pauseRace').textContent=paused?'繼續':'暫停';$('slowRace').textContent=slow?'正常速度':'慢動作'}
 function start(k){job=k;paused=false;sync()}
@@ -372,6 +372,7 @@ rv.life=(l,dt,t,...args)=>{
  l.setNight(0);
  if(job&&l.eventReady()&&l.visits.files.school&&window.__nlAll?.school){
   const r=l.reviewStart('schoolRelay');
+  if(!r&&mode!=='load'){const direct=job==='race';job=null;status.textContent='重新載入接力…';location.replace(location.pathname+'?replay='+Date.now()+(direct?'&raceDirect=1':''));return}
   if(r){const {m,a}=l.reviewState();if(job==='race')l.reviewSnap();else l.visits.skipWalk(m,a);mode=job;job=null;done=false;elapsed=0}
  }
  if(dt>0&&!done)l.update(dt,t,...args);
