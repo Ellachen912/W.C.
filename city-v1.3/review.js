@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=harvest1262';
 import { actHolding, actGo } from './vip_xmas_acts.js?v=fd5';
 import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=harvest1262';
+import { introCard, helpButton } from './garden_card.js?v=harvest1262';
 import { LIVE, FEST, reviewUrl } from './review-list.js?v=harvest1262';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
@@ -36,6 +37,7 @@ $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 /* 狀態 */
 // 鞋服展示沿用採買分鏡。手動轉向只關閉自動選角，特寫結束後回到玩家角度。
 const fashion=A.k==='shoe'||A.k==='clothing';
+let carded=false;   // 介紹卡這次打開網頁出現過了
 let phase='load', tries=0, doneT=0, focus=A.f||'b', paused=false, slow=false, picked=false, touched=false, T0=0, snap=true, skip=false, stuck=false, jumped=false; const az0=(A.view?.[1]??-18)*Math.PI/180;
 let size='mid', zoom=A.view?.[0]||1.9, az=(A.view?.[1]??-18)*Math.PI/180, el=(A.view?.[2]??17)*Math.PI/180;
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); $('#rvSl').textContent=slow?'慢動作中（按一下恢復）':'慢動作'; R.speed=paused?0:slow?.35:1; }; mark();
@@ -71,7 +73,8 @@ R.life=(life,dt,t,...rest)=>{
   if(phase==='walk'){ if(!tries++) life.reviewGate(); if(skip){ skip=false; jumped=true; life.reviewSnap(); } life.update(dt,t,...rest); T0+=dt; $('#rvS').textContent='走過去 '+T0.toFixed(1)+' 秒'; const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; }
     if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; walkUI(); const g=window.__wc.groupOf[v.mv.pid], sg=v.mv.G.stage; if(sg){ const f=(g?g.rotation.y:0)+(sg[2]||0); az+=front-f; front=f; }   /* 走進去用平常的方向看；開始做動作才轉到看得到臉的那一面 */
       if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } if(jumped&&sg) az=az0; if(jumped||!sg) snap=true; } else if(T0>150&&!stuck){ stuck=true; say('走太久了，可能卡住了，請告訴我是哪一個、哪一級'); } return; }
-  life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; { const gm=gardenMode(), h=gm==='cart'||gm==='barn'?'':'none', b=$('#rvG'); if(gm==='cart'||gm==='barn') b.textContent=gm==='cart'?'點推車':'點倉庫'; if(b.style.display!==h) b.style.display=h; } if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=actHolding()?'待機中，等小朋友點'+({crops:'菜園',cart:'推車',barn:'倉庫'}[gardenMode()]||''):T0.toFixed(1)+' 秒';
+  life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; { const gm=gardenMode(); if(A.k==='garden'&&gm==='crops'&&!carded){ carded=true; introCard('garden',{host:ui,onClose:()=>helpButton('garden',{host:ui})}); }   /* 第一次到入口：介紹卡 */
+    const h=gm==='cart'||gm==='barn'?'':'none', b=$('#rvG'); if(gm==='cart'||gm==='barn') b.textContent=gm==='cart'?'點推車':'點倉庫'; if(b.style.display!==h) b.style.display=h; } if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=actHolding()?'待機中，等小朋友點'+({crops:'菜園',cart:'推車',barn:'倉庫'}[gardenMode()]||''):T0.toFixed(1)+' 秒';
   const v=life.reviewState(); const off=q=>!q||q.phase==='out'||q.phase==='go'; if(off(v.mv)&&off(v.av)){ doneT+=dt; if(doneT===dt){ skip=false; walkUI(); } $('#rvS').textContent='走出去 '+doneT.toFixed(1)+' 秒'; const next=v.mv?.phase==='go'||v.av?.phase==='go'; if(skip||(next?doneT>4:doneT>90||life.reviewLeft())){ skip=false; doneT=0; phase='start'; tries=0; say('準備重播…'); } } else doneT=0; };
 window.__rv={pick:pickCrop,mode:gardenMode,get phase(){return phase},get T(){return T0},see(){return view.see},get cam(){return [az,el,zoom]},A,place,set(z,a,e){ zoom=z; az=a; el=e; place(); }};   // 自動檢查用
 
