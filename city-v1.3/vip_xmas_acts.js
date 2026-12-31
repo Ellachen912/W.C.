@@ -86,7 +86,7 @@ globalThis.__xshow=()=>({show,PP});
 
 export function installXmasActs(out,ctx){
   const {avery,body,head,legs,knees,ankles,rigs,dress,poseHand}=ctx, k=avery?'a':'m', s=SC[k];
-  const A=PP[k]={out,poseHand,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0]};
+  const A=PP[k]={headwear:ctx.headwear,out,poseHand,rigs,head,body,legs,knees,ankles,el:0,on:null,lift:0,s,err:[0,0]};
   const base=out.anim; const legRest=legs.map(l=>l.position.clone()); let skirt=null, chairSkirt=null, chairT=0, baseY=0, from=null, extra=null;
   /* 12-22 家長：頭不能像一顆球直接掛在身體上轉。做法：
      ① 先左右轉、再上下（YXZ），轉頭時低頭才不會變成歪頭；② 起步慢、停下來也慢（彈簧），不會突然甩；
@@ -108,7 +108,7 @@ export function installXmasActs(out,ctx){
       /* 12-22 家長：坐長椅、鞦韆、茶桌時 Avery 的裙子搭在腿上、鋪在椅面上，膝蓋不會穿出來（和草地野餐同一套 vip_skirt.js） */
       if(dress){ const sk=st.hopSeat?(out.foldK??out.sitK??0):0; if(sk>.02&&(!chairSkirt||dress.geometry===chairSkirt.debug.geo||chairSkirt.src===dress.geometry)){ if(!chairSkirt){ const src=dress.geometry; chairSkirt=createSkirt(dress); chairSkirt.src=src; } chairT+=dt; chairSkirt.drape({body,legs,knees,sit:sk,t:chairT,ground:out.sitDrop/s*sk}); } else if(chairSkirt) chairSkirt.restore(); }
       return; }
-    const mate=PP[avery?'m':'a']; const pre=show.def.pre||0; A.el=avery&&mate?.on===act?mate.el:min((show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
+    const mate=PP[avery?'m':'a']; const pre=show.def.pre||0; A.el=avery&&mate?.on===act?mate.el:min(show.def.hold?Infinity:(show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
     const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit, q=H.pos(k,t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, seatMount=d.seatMount?.(k,t), going=seatMount==null&&!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
     const run=going&&d.run?d.run(k,t,q):0, SL=avery?.52:.48;   /* run：小跑步（和家長確認過的小跑步同一套，步幅照實際前進的距離，腳不會打滑） */
     base(dt,{...st,...(seatMount!=null?{sit:seatMount>0,climb:true,hopSeat:true,deepSeat:true,seatMount}:{}),act:undefined,stage:undefined,walk:going||undefined,ph:run?q.len*2*PI/(SL*s):q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});
@@ -136,7 +136,7 @@ export function installXmasActs(out,ctx){
     if(mixW>.001) { parts.forEach((p,i)=>p.quaternion.slerp(A.mix[i],mixW)); body.position.lerp(A.mix.bp,mixW); } A.snap=parts.map(p=>p.quaternion.clone()); A.snap.bp=body.position.clone();
     /* 手 */
     if(HP.air>.01){ const g=[0,1].map(i=>V(i?-.23:.23,.355,.052)); H.hopHand=g; } else H.hopHand=null;
-    const toBody=f=>typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
+    const toBody=f=>f?.local?f(t):typeof f==='function'?body.worldToLocal(S.localToWorld(f(t))):V(...f);
     A.need=[0,0]; for(const i of [0,1]){ const h=seg(d.hands[k][i],t,toBody); if(H.hopHand&&(!h.p||h.w<HP.air)){ h.p=H.hopHand[i].clone(); h.w=HP.air; } A.err[i]=0; if(!h.p||h.w<.001) continue; if(H.hopHand) h.p.lerp(H.hopHand[i],HP.air); const pole=d.elbowPole?.(k,t,i)||V((i?-1:1)*.75,-1,-.25); out.easeHand&&h.w<1?out.easeHand(rigs[i],h.p,h.w,pole):poseHand(rigs[i],h.p,h.w,true,pole); { const sp=rigs[i].arm.position, dv=h.p.clone().sub(sp), L0=avery?.208:.215, over=dv.length()-L0; if(over>0&&h.w>.6){ dv.normalize().multiplyScalar(over*1.25).applyQuaternion(body.quaternion); A.need[0]+=dv.x; A.need[1]+=dv.z; } } if(h.w>.999) A.err[i]=rigs[i].palm.position.clone().applyQuaternion(rigs[i].arm.quaternion).add(rigs[i].arm.position).distanceTo(h.p)*s; }
     if(skirt&&sit) skirt.drape({body,legs,knees,sit:1,t,belly:d.belly?.(k,t)||0,ground:out.sitDrop/s});
     if(skirt&&!sit){ const sk=d.sitK?d.sitK(k,t):0; if(going) skirt.restore(); else skirt.drape(sk>.02?{body,legs,knees,sit:sk,t,belly:d.belly?.(k,t)||0,ground:(d.sitSink?.[k]??out.sitDrop)/s*sk}:{body,legs,knees,sit:0,t}); }

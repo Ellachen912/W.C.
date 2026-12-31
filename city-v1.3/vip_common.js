@@ -657,7 +657,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   };
   installV6(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});
   installPair(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-17：花園小劇場的動作，包在最外面   // 12-17 V6：包在 out.anim 外面，先跑上面的基本動畫再用 V6 姿勢覆蓋
-  installXmasActs(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-22 聖誕節雙人動作（vip_xmas_acts.js），包在最外面
+  installXmasActs(out,{avery,headwear,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-22 聖誕節雙人動作（vip_xmas_acts.js），包在最外面
   // A stride is measured in actor-local units. IK keeps the support foot
   // planted while the other heel folds back and swings through.
   function jog(phase,blend,stride){

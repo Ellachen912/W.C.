@@ -553,7 +553,7 @@ export function createVisits(o){
       if(!(v.stayT>1)) o3.userData.xHold=false;   // 聖誕動作演完：維持最後的面向直到離開
       if(v.faceW&&!o3.userData.xHold&&(v.G.gardenAction!=='lantern'||waitMate)) turnTo(o3,Math.atan2(v.faceW.x-o3.position.x,v.faceW.z-o3.position.z)+(w.P.nyYaw||0),dt);
       const lantern=v.G.gardenAction==='lantern'?v.g.userData.yard?.lanternPose(v.si):null;
-      const weatherExit=rain&&(!lantern||lantern.canLeave);
+      const relayHold=v.gname==='schoolRelay'&&!v.relayLeave; if(relayHold)v.left=Math.max(1,v.left); const weatherExit=!relayHold&&rain&&(!lantern||lantern.canLeave);
       /* 12-19 23:37 家長：鞦韆先停住才下來 → 時間到了先叫鞦韆停（swingStop），擺幅小到幾乎不動才站起來 */
       if(v.swing&&mate2&&mate2.vis.swingStop) v.left=Math.min(v.left,0);   // 一個人要下來，另一個也一起下來
       const swingStill=!v.swing||(v.swing.userData.amp??0)<.012;
