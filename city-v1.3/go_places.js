@@ -34,6 +34,8 @@ const TRI=(r,P=[90,210,330])=>P.map(a=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*M
 /* 圓頂＋門口凸出來的一塊 */
 const DOME=(x,z,r,w,front)=>{ const a=Math.asin(w/r)*180/Math.PI, P=[[x+w,front],[x-w,front]]; for(let i=0;i<=20;i++){ const t=(90+a+(360-2*a)*i/20)*Math.PI/180; P.push([x+r*Math.cos(t),z+r*Math.sin(t)]); } return P; };
 const POOL=[[-2.85,-.75],[-3.78,-.75],[-3.78,-.39],[-4.42,-.39],[-4.42,-.75],[-6.18,-.75],[-6.18,-2.73],[-2.85,-2.73]];   // 泳池館＋門口
+/* 跑道：兩頭半圓、中間直的。x、z＝中心，a＝半長，r＝半圓半徑 */
+const TRACK=(x,z,a,r)=>[...Array(26)].map((_,i)=>{ const L=i>=13, t=(L?90+(i-13)*15:-90+i*15)*Math.PI/180; return [x+(L?-1:1)*(a-r)+r*Math.cos(t),z+r*Math.sin(t)]; });
 const PLAY=['go_bubbleDuo','go_bubbles','go_feedBird'], front=(x=.25,z=3.0,c=0)=>[[c-x,z],[c+x,z]];
 
 /* ★ 地方表：type → 等級 → {spot,list}。沒寫的等級用比較低的那一級 */
@@ -75,7 +77,9 @@ const P={
   music:{1:{spot:front(),list:[shop('go_singAvery',RECT(-2.05,2.10,-1.50,.99),.11)]}},
   observatory:{1:{spot:front(.25,3.05,-4.1),list:[shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6)]}},
   pier:{1:{spot:front(.22,-.72,.12),list:[shop('go_hula',RECT(.72,2.50,-1.82,-.85),.36)]}},
-  school:{1:{spot:front(),list:[shop('go_blocks',RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop('go_blocks',[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10)]}},
+  school:{1:{spot:front(),list:[shop('go_blocks',RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop('go_blocks',[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
+    /* 01-01 家長：操場另外框一個 → 接力賽（分支 school-relay，還在做；接上以前框先出現、點了沒反應） */
+    {gns:['schoolRelay'],always:true,area:[-2.19,2.19,-3.04,-.87],h:.3,y:.13,fr:[poly(TRACK(0,-1.955,2.19,1.085),.05,.12)]}]}},
   /* 運動中心：足球場→運球；泳池館→跳格子、泡泡；棒球場（Lv2 才有）→揮棒、投球 */
   gym:{1:{spot:front(.25,.05,-1.3),list:[{gns:['go_dribble'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]},shop(['go_hop','go_bubbleDuo'],POOL,.12)]},
     2:{spot:front(.25,.05,-1.3),list:[{gns:['go_dribble'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]},shop(['go_hop','go_bubbleDuo'],POOL,.12),disc(['go_batSwing','go_pretendPitch'],4.47,0,3.3,.12,1.2)]}},
