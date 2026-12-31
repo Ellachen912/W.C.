@@ -4,9 +4,10 @@
    ・市政廳 Lv4 第一次開放的說明卡片和指引；家長頁可以手動補滿
    主角還不會跳過去：之後把 onGo(pid,{dog}) 接上 life.js 就好。
    規則：專案《Winston City 階段15 按鈕帶主角出去玩》。文字全部要有注音，新句子加在 zy.js 最後面。 */
+import { placeOf } from './go_places.js?v=go0101n';
 export const HALL_LV=4, FULL=2;   // 12-31 家長：每天只有一顆木星（程式記兩個 0.5）
-/* 已經接好遊玩動作的地方才放按鈕（要做哪個動作在 go_wait.js）。菜園還在改，先拿掉 */
-export const READY={breakfast:1,icecream:1,donut:1,japanese:1,burger:1,boba:1};
+/* 已經接好遊玩動作的地方才放按鈕（go_places.js 的地方表）。菜園還在改，先不放 */
+const READY=r=>!!placeOf(r.t,r.lv);
 const DEMO=typeof location!=='undefined'&&new URLSearchParams(location.search).has('goout');   // 示範網址固定白天，家長半夜也能看
 const NIGHT=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return !DEMO&&(m>=21*60+30||m<7*60); };
 /* 12-24 18:07～18:09 家長：蓋好的建築都有「去這裡玩」，包含一開始開放的三個；不分群組，每一棟各自獨立。
@@ -73,7 +74,7 @@ export function createGoOut(c){
   let sayT=0; function tell(...L){ say.innerHTML=L.map(t=>`<div${t.includes('＝')?' class="eq"':''}>${text(t)}</div>`).join(''); say.hidden=false; clearTimeout(sayT); sayT=setTimeout(()=>say.hidden=true,4200); }
 
   /* ---- 建築卡 ---- */
-  function cardHtml(pid){ const r=S.b[pid]; if(!r||!open()||!(READY[r.t]||NO[r.t])) return ''; const g=go();
+  function cardHtml(pid){ const r=S.b[pid]; if(!r||!open()||!(READY(r)||NO[r.t])) return ''; const g=go();
     return `<div class="goBox">${dogOK()&&!NO[r.t]?`<button class="goDog" id="goDog" type="button" role="checkbox" aria-checked="${!!g.dog}">${TICK}<span>${text('帶小狗一起去')}</span><img src="thumbs/dog.png?v=1" alt=""></button>`:''}<button class="go${g.done||NO[r.t]||!costOf(r.t)?'':' goHint'}" id="goGo" type="button">${text('去這裡玩')}</button></div>`; }
   function wire(pid){ const b=$('goGo'); if(!b) return; endTip(); const g=go(), d=$('goDog');
     if(d) d.onclick=()=>{ g.dog=!g.dog; d.setAttribute('aria-checked',String(g.dog)); c.save(); };
@@ -82,10 +83,10 @@ export function createGoOut(c){
   function press(pid){ const g=go(), r=S.b[pid], cost=costOf(r.t), name=c.nameOfT(r.t);
     if(NO[r.t]){ tell('這裡不適合玩。',NO[r.t]); return; }
     if(NIGHT()){ tell('太晚了，','明天再出來玩'); return; }
-    if(!cost){ c.closeSheet(); c.setHi([]); return; }
-    if(!g.left){ tell('今天已經很累了，','明天再出來玩'); return; }
+    if(cost&&!g.left){ tell('今天已經很累了，','明天再出來玩'); return; }
     if(g.left<cost){ tell(name+'要 1 顆，','現在只有 0.5 顆，','可以去美食店'); return; }
-    if(!api.onGo?.(pid)){ tell('市長正在忙，','等一下再去'); return; }
+    const ok=api.onGo?.(pid); if(ok==='rain'){ tell('下雨了，','雨停再出來玩'); return; }
+    if(!ok){ tell('市長正在忙，','等一下再去'); return; }
     g.left-=cost; g.done=1; c.save(); refresh(); $('goGo')?.classList.remove('goHint');
     c.closeSheet(); c.setHi([]); }   // 01-01 家長：不出現計算式
   function refill(){ go().left=FULL; c.save(); refresh(); }
@@ -110,7 +111,7 @@ export function createGoOut(c){
 
   /* ---- 第一次帶著玩：飛到一棟可以去的建築，寫「點這裡試試看」 ---- */
   let tipPid=null;
-  function startTip(){ const L=built().filter(p=>READY[S.b[p].t]); if(!L.length||go().done) return; const rk=p=>{ const i=FUN.indexOf(S.b[p].t); return i<0?99:i; }; tipPid=L.sort((a,b)=>rk(a)-rk(b))[0]; c.setHi([tipPid]); c.flyTo(c.plotPos(tipPid,S.b[tipPid]),S.b[tipPid].t,tipPid); tip.innerHTML=text('點這裡試試看'); requestAnimationFrame(tipTick); }
+  function startTip(){ const L=built().filter(p=>READY(S.b[p])); if(!L.length||go().done) return; const rk=p=>{ const i=FUN.indexOf(S.b[p].t); return i<0?99:i; }; tipPid=L.sort((a,b)=>rk(a)-rk(b))[0]; c.setHi([tipPid]); c.flyTo(c.plotPos(tipPid,S.b[tipPid]),S.b[tipPid].t,tipPid); tip.innerHTML=text('點這裡試試看'); requestAnimationFrame(tipTick); }
   function endTip(){ if(tipPid==null) return; tipPid=null; tip.hidden=true; c.setHi([]); }
   function tipTick(){ if(tipPid==null) return; const r=S.b[tipPid]; if(!r||c.isMoving()){ endTip(); return; } const p=c.plotPos(tipPid,r), v=c.camera.position.clone().set(p.x,2.6,p.z).project(c.camera); const on=v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95; tip.hidden=!on; if(on){ tip.style.left=(v.x+1)/2*innerWidth+'px'; tip.style.top=(1-v.y)/2*innerHeight+'px'; } requestAnimationFrame(tipTick); }
 

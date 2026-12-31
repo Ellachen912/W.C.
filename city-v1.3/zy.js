@@ -63,3 +63,5 @@ for(const [word,reading] of Object.entries({"這裡不適合玩。": "ㄓㄜˋ �
 for(const [word,reading] of Object.entries({"這裡在做吃的東西，要保持乾淨，不能進去玩。":"ㄓㄜˋ ㄌㄧˇ ㄗㄞˋ ㄗㄨㄛˋ ㄔ ㄉㄜ˙ ㄉㄨㄥ ㄒㄧ˙  ㄧㄠˋ ㄅㄠˇ ㄔˊ ㄍㄢ ㄐㄧㄥˋ  ㄅㄨˋ ㄋㄥˊ ㄐㄧㄣˋ ㄑㄩˋ ㄨㄢˊ ","小店":"ㄒㄧㄠˇ ㄉㄧㄢˋ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
 /* 01-01 出去玩：一天一顆 */
 for(const [word,reading] of Object.entries({"每天有一顆木星":"ㄇㄟˇ ㄊㄧㄢ ㄧㄡˇ ㄧˋ ㄎㄜ ㄇㄨˋ ㄒㄧㄥ","明天又有一顆木星！":"ㄇㄧㄥˊ ㄊㄧㄢ ㄧㄡˋ ㄧㄡˇ ㄧˋ ㄎㄜ ㄇㄨˋ ㄒㄧㄥ ","太晚了，":"ㄊㄞˋ ㄨㄢˇ ㄌㄜ˙ ","市長正在忙，":"ㄕˋ ㄓㄤˇ ㄓㄥˋ ㄗㄞˋ ㄇㄤˊ ","等一下再去":"ㄉㄥˇ ㄧˊ ㄒㄧㄚˋ ㄗㄞˋ ㄑㄩˋ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
+
+for(const [word,reading] of Object.entries({"下雨了，":"ㄒㄧㄚˋ ㄩˇ ㄌㄜ˙ ","雨停再出來玩":"ㄩˇ ㄊㄧㄥˊ ㄗㄞˋ ㄔㄨ ㄌㄞˊ ㄨㄢˊ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
