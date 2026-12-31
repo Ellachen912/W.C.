@@ -13,7 +13,7 @@ import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { ROOT, add, rbox, cyl, sphere, mat, tiledHip, canvasTex, anims } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
-import { food } from './food_mini.js?v=jp1231e';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
+import { food } from './food_mini.js?v=jp1231f';   // 家長 11-25：櫥窗食物改成自己畫的簡單形狀（比模型省力）
 
 const WOODD='#4a2f1f', WOOD='#7a4e30', WOODL='#a8784e', PLASTER='#efe9dc', TILE='#5d636b', INDIGO='#2c3e66', STONE='#b9b4aa', STONE2='#9d978c', SAND='#ece6d6';
 function grp(x,y,z,ry=0,parent){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; (parent||ROOT).add(g); return g; }
@@ -157,7 +157,7 @@ function japanese(){ halfPad();
   // 右邊：日式販賣機、酒樽、長板凳
   kit('models/sk/jp_vend.glb',cx+1.96,fz-.05,{h:.74,y0:.09,rot:0,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh) m.material.color.multiplyScalar(.85); }); }});
   sakeBarrel(cx+1.05,fz+.3); sakeBarrel(cx+1.28,fz+.26);
-  { const bx=cx+1.15, bz=fz+.95; rbox(.6,.04,.18,'#c8322a',bx,.33,bz,.004); rbox(.62,.03,.2,WOOD,bx,.3,bz,.004); for(const s of [-1,1]) rbox(.04,.22,.16,WOODD,bx+s*.25,.09,bz,.004);
-    const um=cyl(.012,.012,.95,'#8a5a3a',bx+.42,.09,bz-.05,6); const top=add(new THREE.Mesh(new THREE.ConeGeometry(.42,.16,16,1,true),mat('#c8322a',{side:THREE.DoubleSide,roughness:.8}))); top.position.set(bx+.42,1.1,bz-.05); }   // 紅布長板凳＋野點傘
+  { const bx=cx+1.13, bz=fz+.95; rbox(.8,.04,.18,'#c8322a',bx,.33,bz,.004); rbox(.82,.03,.2,WOOD,bx,.3,bz,.004); for(const s of [-1,1]) rbox(.04,.22,.16,WOODD,bx+s*.35,.09,bz,.004);   // 12-31 家長：長板凳加長
+    const um=cyl(.012,.012,.95,'#8a5a3a',bx+.45,.09,bz-.05,6); const top=add(new THREE.Mesh(new THREE.ConeGeometry(.42,.16,16,1,true),mat('#c8322a',{side:THREE.DoubleSide,roughness:.8}))); top.position.set(bx+.45,1.1,bz-.05); }   // 紅布長板凳＋野點傘
 }
 export const JAPANESE_LV=[['japanese','日式料理店',japanese,'half']], JAPANESE_TOP=[0,3.32];
