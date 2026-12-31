@@ -1,7 +1,8 @@
 import {EXPLORE,complete} from './explore.js';
+import { createGoOut } from './go_out.js?v=go0101';   // 階段15 帶主角出去玩
 /* Winston City 介面：點空地選建築、建造選單、建築卡片（加注音、可以改名）、木星頁、家長功能、升級慶祝、測試模式選單。
    3D 場景的東西（鏡頭、畫建築、拍照）由 index.html 透過 initUI 傳進來。 */
-import { S, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
+import { S, SB, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
   canPlace, whyNoUp, occupied, instances, bestLv, shownName, nameOfT, reqList, reqState, unmet, otherHalf, FOOD_SHOPS,
   movable, emptyTargets, swapTargets, applyBoard } from './data.js?v=m1211';
 import { TEXT } from './texts.js?v=plz1';
@@ -67,7 +68,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
 
   const sheet=$('sheet'); let toastT;
   function toast(t){ const e=$('toast'); e.innerHTML=zt(t); e.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>e.style.display='none',3000); }
-  function refreshTop(){ $('stage').innerHTML=zt(STAGES[bestLv(S.b,'hall')]||STAGES[1]); $('cityN').textContent=S.city; $('starN').textContent=S.stars; }
+  function refreshTop(){ $('stage').innerHTML=zt(STAGES[bestLv(S.b,'hall')]||STAGES[1]); $('cityN').textContent=S.city; $('starN').textContent=S.stars; GO?.refresh(); }
   { const g=$('flagc').getContext('2d'); g.drawImage(L.cityFlagTex.image,0,0,110,68); }
   /* 12-24、12-26 家長：叉叉要大、要明顯 → 一顆橘黃色「✕ 關閉」浮在卡片（或建造清單）右上角的外面，內容怎麼滑都看得到。
      一次只開一個：開卡片就關建造清單，開建造清單就關卡片 */
@@ -90,6 +91,8 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     addEventListener('pointerup',e=>{ fingers.delete(e.pointerId); const q=d; d=null; if(q&&!many&&e.target===canvas) setTimeout(()=>{ if(card()&&sheet.firstChild===q.el) hide(); },0); },true);
     addEventListener('pointercancel',e=>{ fingers.delete(e.pointerId); d=null; },true);
     addEventListener('click',e=>{ if(card()&&e.target!==canvas&&e.isTrusted&&!e.target.closest?.('#sheet,#closeX,.lvup,#toast,.tag,#tmc,#tmW')) hide(); },true); }
+  let GO=null;
+  queueMicrotask(()=>{ GO=createGoOut({S,SB,save,todayKey,bestLv,nameOfT,text:t=>ZY[t]&&S.zy?ruby(t):zt(t),setHi,flyTo,plotPos,camera,closeSheet,isMoving:()=>!!moving||picking||!!pending,thumb:t=>`thumbs/${t}.png?v=${thumbVersion(t)}`}); GO.onGo=pid=>goHook?.(pid); }); let goHook=null;
   function closeSheet(){ document.querySelector('.tree')?.remove(); sheet.classList.remove('on','side','wide','lotc'); delete sheet.dataset.pid; sheet.innerHTML=''; shiftView(); }
   function shiftView(){ // 卡片打開時：把建築放在「標題列」和「卡片」中間，空間不夠就縮小一點
     const W=innerWidth,H=innerHeight;
@@ -202,11 +205,12 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
       
       /* 12-22 家長：已經最高級的不放升級符號（灰的、綠的都不要） */
       /* 12-08 家長：名字旁的「Lv1」拿掉（下面已經寫第幾級），改成升級圖示，點了就跟原本的升級按鈕一樣；大的升級按鈕不要 */
-      +`<p class="now">${ruby(about)}</p>`+(fact?`<button class="go alt" id="factBtn" type="button" aria-expanded="false">${ruby('城市小知識')}</button><div class="fact" id="factBox" hidden>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+(r.t==='mayor'?dogCardHtml(r):'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
+      +(GO?.cardHtml(pid)||'')+`<p class="now">${ruby(about)}</p>`+(fact?`<button class="go alt" id="factBtn" type="button" aria-expanded="false">${ruby('城市小知識')}</button><div class="fact" id="factBox" hidden>${ruby(fact)}</div>`:'')+(EXPLORE[r.t]?`<button class="go alt" id="exploreBtn">${ruby('職業探索')}${S.explore?.[r.t]?' ✓':''}</button>`:'')+(r.t==='zoo'?'<p class="sub"><a href="../zoo-test/models/LICENSE.txt" target="_blank" rel="noopener">動物素材與修改說明 · EdwinRC · CC BY 4.0</a></p>':'')+(r.t==='aquarium'?'<p class="sub"><a href="../aquarium-sea-test/models/LICENSE.txt" target="_blank" rel="noopener">海洋動物素材與修改說明 · The WarVet · CC BY 4.0</a></p>':'')+(r.t==='mayor'?dogCardHtml(r):'')+`<button class="go alt" id="exploreLog">${ruby('探索紀錄')}</button>`,back);
     { const W=innerWidth,H=innerHeight, land=W>=700&&W>H*1.05; sheet.dataset.pid=pid; sheet.classList.add(land?(ty.size===2?'wide':'side'):'lotc');
       if(land&&ty.size===2){ const A=document.createElement('div'), Bc=document.createElement('div'); for(const el of [...sheet.children]){ if(el.matches('.x,.back')) continue; (el.matches('h2,.sub,.lvs,.why')||(el.matches('.go')&&!el.matches('.alt'))?A:Bc).appendChild(el); } sheet.append(A,Bc); }   // 橫的卡片：左欄名字和升級，右欄介紹
       fitSheet(); }   /* 12-08 家長：卡片不擋建築——橫螢幕靠左；佔兩格的在下面、橫的 */
     if($('factBtn')) $('factBtn').onclick=()=>{ const b=$('factBox'); b.hidden=!b.hidden; $('factBtn').setAttribute('aria-expanded',String(!b.hidden)); fitSheet(); if(!b.hidden) b.scrollIntoView({block:'nearest'}); };
+    GO?.wire(pid);
     if($('exploreBtn')) $('exploreBtn').onclick=()=>exploreView(r.t,()=>openCard(pid,back)); $('exploreLog').onclick=()=>exploreLog(()=>openCard(pid,back));
     const gb=$('goBtn'); if(gb) gb.onclick=()=>why?needView(r.t,lv+1,pid):askLot(pid,r.t,back,true);   /* 家長 11-18：條件沒達成點下去，跳提醒說要先做什麼 */
     $('pen').onclick=()=>renameView(pid,()=>openCard(pid,back));
@@ -489,7 +493,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     let n=1, why='', warned=false;
     const draw=()=>{
       warned=false;
-      openSheet(`<h2>發木星</h2><div class="sub">要發幾顆？為什麼？今天已發 ${givenToday()} 顆</div><div class="amt"><button id="mi" type="button" aria-label="少一顆">－</button><b>${J} ${n}</b><button id="pl" type="button" aria-label="多一顆">＋</button></div><div class="chips">${[1,2,3,5,10].map(v=>`<button data-n="${v}" class="${v===n?'on':''}" type="button">${v}</button>`).join('')}</div><div class="sub" style="margin-top:10px">理由</div><div class="chips">${REASONS.map(([r])=>`<button data-r="${r}" class="${r===why?'on':''}" type="button">${r}</button>`).join('')}</div><input id="why" type="text" placeholder="或自己寫理由" value="${esc(REASONS.some(([r])=>r===why)?'':why)}" maxlength="20"><button class="go" id="ok" type="button" ${why.trim()?'':'disabled'}>發給 Winston　${J} ${n}</button><button class="go alt" id="fix" type="button">修正按錯（扣回多發的木星）</button><button class="cat" id="tmGo" type="button">測試模式<small>家長看每一棟、試蓋，不扣木星、不存檔</small></button>`,openStars);
+      openSheet(`<h2>發木星</h2><div class="sub">要發幾顆？為什麼？今天已發 ${givenToday()} 顆</div><div class="amt"><button id="mi" type="button" aria-label="少一顆">－</button><b>${J} ${n}</b><button id="pl" type="button" aria-label="多一顆">＋</button></div><div class="chips">${[1,2,3,5,10].map(v=>`<button data-n="${v}" class="${v===n?'on':''}" type="button">${v}</button>`).join('')}</div><div class="sub" style="margin-top:10px">理由</div><div class="chips">${REASONS.map(([r])=>`<button data-r="${r}" class="${r===why?'on':''}" type="button">${r}</button>`).join('')}</div><input id="why" type="text" placeholder="或自己寫理由" value="${esc(REASONS.some(([r])=>r===why)?'':why)}" maxlength="20"><button class="go" id="ok" type="button" ${why.trim()?'':'disabled'}>發給 Winston　${J} ${n}</button><button class="go alt" id="fix" type="button">修正按錯（扣回多發的木星）</button>${GO?.open()?`<button class="cat" id="goFill" type="button">補滿今天的木星<small>出去玩用的，現在剩 ${GO.left()}</small></button>`:''}<button class="cat" id="tmGo" type="button">測試模式<small>家長看每一棟、試蓋，不扣木星、不存檔</small></button>`,openStars);
       sheet.classList.add('tall'); fitSheet();   /* 家長 11-26 00:37：發木星一個畫面就能完成，不用往下滑 */
       $('mi').onclick=()=>{ n=Math.max(1,n-1); draw(); }; $('pl').onclick=()=>{ n=Math.min(50,n+1); draw(); };
       sheet.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ n=+b.dataset.n; draw(); });
@@ -501,6 +505,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
         logStar(why.trim(),n); toast('發了 '+n+' 顆木星'); openStars();
       };
       $('fix').onclick=fixForm;
+      if($('goFill')) $('goFill').onclick=()=>{ GO.refill(); toast('今天的木星補滿了'); openStars(); };
       $('tmGo').onclick=()=>{ closeSheet(); const b=document.getElementById('tmB'); b.hidden=false; b.style.display=''; if(!TM.on) b.click(); };   /* 家長 11-13：測試模式收進要密碼的發木星畫面；進去後右上角才出現「離開測試」 */
     };
     draw();
@@ -520,5 +525,5 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
   $('bStars').onclick=openStars;
   $('flagc').parentElement.onclick=()=>openLog();
 
-  return { needView, toast, ruby, zt, refreshTop, tapFx, closeSheet, openCard, openPlot, testPlace, shiftView, pendingType:()=>pending, moveTap, moveTapPlot, isMoving:()=>!!moving||picking, cancelMove, setTestPlace:f=>{ testPlaceFn=f; } };
+  return { setGoHook:f=>{ goHook=f; }, needView, toast, ruby, zt, refreshTop, tapFx, closeSheet, openCard, openPlot, testPlace, shiftView, pendingType:()=>pending, moveTap, moveTapPlot, isMoving:()=>!!moving||picking, cancelMove, setTestPlace:f=>{ testPlaceFn=f; } };
 }
