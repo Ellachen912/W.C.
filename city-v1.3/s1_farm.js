@@ -169,11 +169,10 @@ function eggplants(){
  /* 12-31：走道這一側多掛三根，兩人站在走道、面向鏡頭摘（vip_pick.js） */
  const G=new THREE.Group(),twig=new THREE.Group(),H=cropSize.Eggplant;G.name='採茄子';G.userData.moving=true;G.add(twig);ROOT.add(G)
  G.userData.twig=twig;G.userData.mid=H/2;G.userData.branch=[]
- G.userData.picks=[[.665,.340,.885],[.735,.330,.895],[.805,.342,.905]].map(([x,h,from],i)=>{
-  const O=new THREE.Vector3(from,h-.03,1.18),B=new THREE.Group(),put=m=>{m.position.sub(O);B.add(m)};B.position.copy(O);twig.add(B);G.userData.branch.push(B)   // 每一根枝條各自一組，摘下來會彈回竹竿旁邊
-  put(beam([from,h-.03,1.18],[x,h,1.06],.006,'#517737',6))
-  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),mat(i%2?'#659438':'#408245'));l.position.set(x+.012*(i-1),h+.012,1.075);l.scale.set(.026,.010,.036);l.rotation.y=.6*(i-1);l.castShadow=true;put(l)
-  return kit(FOOD('Eggplant'),x,1.06,{h:H,y0:h-H+.006,rot:.3*i,parent:G})
+ G.userData.picks=[[.675,.340],[.738,.332],[.800,.344]].map(([x,h],i)=>{
+  const O=new THREE.Vector3(x,h,1.07),B=new THREE.Group(),put=m=>{m.position.sub(O);B.add(m)};B.position.copy(O);twig.add(B);G.userData.branch.push(B)   // 12-31 家長：長枝條擋住鏡頭，拿掉；只留每根茄子上面的葉子，摘下來就一起收掉
+  const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),mat(i%2?'#659438':'#408245'));l.position.set(x+.018,h+.010,1.082);l.scale.set(.046,.011,.042);l.rotation.y=.6*(i-1);l.castShadow=true;put(l)
+  return kit(FOOD('Eggplant'),x,1.07,{h:H,y0:h-H+.006,rot:.3*i,parent:G})
  })
 }
 function picket(x0,x1,z){ const n=Math.max(1,Math.round((x1-x0)/1.4)); for(let i=0;i<n;i++) kit(FARMB('Fence2'),x0+(i+.5)*(x1-x0)/n,z,{w:(x1-x0)/n}); }

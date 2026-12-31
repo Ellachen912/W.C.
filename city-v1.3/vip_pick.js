@@ -61,11 +61,11 @@ const make=kind=>()=>{ const P0=SPOT[kind], c=cos(P0.r), s=sin(P0.r);
         if(t<R) o.position.copy(P.home[j]).lerp(pal,E(T-.02,T+.12,t)); else { o.userData.rel??=pal.clone(); const u=min(1,(t-R)/.20); o.position.copy(o.userData.rel).lerp(sl,u); o.position.y=o.userData.rel.y+(sl.y-o.userData.rel.y)*u*u; }
         if(P0.tilt){ const u=E(R-.1,R+.2,t), a=P0.slot[j]; o.rotation.set(a[2]/.035*P0.tilt*u,0,-a[0]/.035*P0.tilt*u); } });
       /* 摘下來時，那一枝輕輕晃 */
-      P.G?.userData.branch?.forEach((b,j)=>{ const u=t-TAKE(j); b.scale.setScalar(u<0?1:1-.80*E(0,.30,u)+.10*Math.exp(-u*5)*sin(u*16)*E(.1,.3,u)); });   /* 12-31 家長：摘完的長枝條擋住籃子 → 彈回竹竿旁邊 */
+      P.G?.userData.branch?.forEach((b,j)=>{ const u=t-TAKE(j); b.scale.setScalar(max(1e-4,1-E(-.05,.15,u))); });   /* 葉子跟著摘下來 */
       const tw=P.G?.userData.twig; if(tw){ let q=0; for(let j=0;j<N;j++){ const u=t-TAKE(j); if(u>-.35) q+=u<0?.35*E(-.35,0,u):.35*Math.exp(-u*3.2)*cos(u*15); } tw.position.set(-.012*q*sin(P0.yp),.004*q,-.012*q*cos(P0.yp)); }
     },
     end(H){ camOff(); const P=H.props, G=P?.G; if(!G) return; G.userData.twig?.position.set(0,0,0); let n=0; clearInterval(G.userData.back); const L=P.src.filter(o=>o&&!o.visible); L.forEach(o=>{ o.visible=true; o.scale.setScalar(1e-4); });
-      G.userData.back=setInterval(()=>{ n+=1/30; L.forEach(o=>o.scale.setScalar(max(1e-4,E(.6,2.4,n)))); G.userData.branch?.forEach(b=>b.scale.setScalar(max(b.scale.x,.20+.80*E(0,1.2,n)))); if(n>2.5) clearInterval(G.userData.back); },33); }
+      G.userData.back=setInterval(()=>{ n+=1/30; L.forEach(o=>o.scale.setScalar(max(1e-4,E(.6,2.4,n)))); G.userData.branch?.forEach(b=>b.scale.setScalar(max(b.scale.x,1e-4,E(.6,2.4,n)))); if(n>2.5) clearInterval(G.userData.back); },33); }
   }; };
 /* 12-31：採完接推車（vip_cart.js）。Avery 比較矮，舉不到袋口 → 點了以後把籃子交給市長倒 */
 const VIA=[[-.80,.79],[-1.04,.74]], cartOf=k=>({o:SPOT[k].o,r:SPOT[k].r,side:1,via:VIA,mode:'basket',kind:k,items:P=>P.f,wide:.078,low:.010});
