@@ -4,7 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
-import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=lv1a';
+import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=wheat3';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -146,18 +146,18 @@ function carrot(o,x,y,z,j,full=true){
   l.scale.set(.0095,h,.0045);const d=new THREE.Vector3(Math.cos(a)*Math.sin(t),Math.cos(t),Math.sin(a)*Math.sin(t));l.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);l.position.set(x,y,z).addScaledVector(d,h*.9);l.castShadow=true;o.add(l)}
 }
 /* 12-31 12:12 家長：土裡每一根看起來都一樣，用力版拔起來才變三根（驚喜）。後排中間那根＝用力版；它左右兩根＝正常版，市長、Avery 各拔一根 */
-function carrotRow(z){
+function carrotRow(z,short){
  const G=new THREE.Group(),pick=new THREE.Group(),y=.176,cx=-.25,cz=z-.192;G.name='拔紅蘿蔔';G.userData.moving=true;G.add(pick);ROOT.add(G)
- rbox(2.6,.16,.5,GARDEN.soil,.75,0,z,.06)
+ rbox(short?2.05:2.6,.16,.5,GARDEN.soil,short?.475:.75,0,z,.06)
  const one=(p,x)=>{const o=new THREE.Group();p.add(o);carrot(o,x,y,cz,1);return o}
- for(let i=0;i<13;i++){const x=-.45+i*.2;if(i>2)carrot(ROOT,x,y,cz,i,false);if(i<12)carrot(ROOT,x+.1,.168,z+.098,i+1,false)}
+ for(let i=0;i<(short?10:13);i++){const x=-.45+i*.2;if(i>2)carrot(ROOT,x,y,cz,i,false);if(i<(short?9:12))carrot(ROOT,x+.1,.168,z+.098,i+1,false)}
  const each=[one(G,cx-.2),one(G,cx+.2)],single=one(pick,cx),D=[[-.045,0],[.045,0],[0,-.014]]
  const trio=D.map(([dx,dz],j)=>{const o=new THREE.Group();pick.add(o);carrot(o,cx+dx,y,cz+dz,j);return o})
  const swap=u=>{single.visible=u<=0;trio.forEach((o,j)=>{o.visible=u>0;o.position.set(-D[j][0]*(1-u),0,-D[j][1]*(1-u))})};swap(0)   // u 0＝一根；0～1 從一根散開成三根
  Object.assign(G.userData,{pick,swap,vine:new THREE.Group(),at:[cx,y+.010,cz],each,eachAt:[[cx-.2,y+.010,cz],[cx+.2,y+.010,cz]],reset(){swap(0);for(const o of [pick,...each]){o.visible=true;o.scale.setScalar(1);o.position.set(0,0,0);o.quaternion.identity()}}})
 }
 function eggplants(){
- for(let i=0;i<4;i++){
+ for(let i=0;i<2;i++){
   const x=.91+i*.316,z=1.19
   beam([x,.15,z],[x,.566,z],.012,'#c49857',7)
   beam([x-.046,.15,z+.025],[x-.021,.489,z+.025],.008,'#558438',6)
@@ -175,7 +175,7 @@ function eggplants(){
    }
   }
  }
- beam([.845,.522,1.19],[1.932,.522,1.19],.009,'#d6ad64',6)
+ beam([.845,.522,1.19],[1.30,.522,1.19],.009,'#d6ad64',6)
  /* 12-31：走道這一側多掛三根，兩人站在走道、面向鏡頭摘（vip_pick.js） */
  const G=new THREE.Group(),twig=new THREE.Group(),H=cropSize.Eggplant;G.name='採茄子';G.userData.moving=true;G.add(twig);ROOT.add(G)
  G.userData.twig=twig;G.userData.mid=H/2;G.userData.branch=[]
@@ -293,8 +293,8 @@ export function garden(lv){
   butterfly(...(lv>=2?[.9,.85,-1.75]:[-.3,.75,.6]),{c:'#ffffff',c2:'#f2c230',r:.7}); butterfly(1.2,.8,-.3,{c:'#f2a33a',r:.5});   /* 家長 11-13：菜園蝴蝶 */
   barn();                                   // 紅色小穀倉＝工具屋
   const back=GARDEN_BACK;                                                  // 12-30 家長：Lv2 後面三排菜往後移，南瓜後面留一條走道
-  carrotRow(-.1-back);   // 12-31 家長：Lv1、Lv2 都拿掉高麗菜那排，紅蘿蔔後面空出來站人
-  rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55-back,.06); plantGarden(ROOT,lv);
+  carrotRow(-.1-back,lv>=2);   // 12-31 家長：Lv1、Lv2 都拿掉高麗菜那排，紅蘿蔔後面空出來站人
+  rbox(lv>=2?2.05:2.6,.16,.5,GARDEN.soil,lv>=2?.475:.75,0,.55-back,.06); plantGarden(ROOT,lv);
   scarecrow(.42,-1.68,1.0);   // 12-31 家長畫圖：移到後面、水井左邊，讓出推車到倉庫的路
   kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55,then:lv>=2?splitWell:null});                                            // 11-28：往內挪，讓出柵欄
   cart(-1.638,.62);
@@ -316,7 +316,7 @@ export function garden(lv){
   if(lv<2){ T(-2.35,2.1,.55,'#6fc463');   // 家長 20:12：前面的木柵欄不要（11-28 改成整圈矮木柵＋大入口）
     T(2.35,2.0,.55); bush(-1.4,1.7,.55,'#ff8fa3'); bush(1.4,1.6,.55,'#c99be8'); }
   if(lv>=2){
-    rbox(2.6,.16,.5,GARDEN.soil,.75,0,1.2,.06); eggplants();   // 12-30 家長：青椒拿掉，讓出走進走道的路
+    rbox(2.05,.16,.5,GARDEN.soil,.475,0,1.2,.06); eggplants();   // 12-30 家長：青椒拿掉，讓出走進走道的路
     wheatFields();   /* 家長 11-13：兩片麥田，不要稻田、白鷺鷥、小水溝（11-28：往後收、變窄，中間留步道，不碰柵欄） */
     kit(FARMB('TowerWindmill'),2.45,-.35,{h:3.4,rot:-.5,spin:'Blades',rotors});      // 荷蘭風車：把小麥磨成麵粉
     cutWheat(); millChest();

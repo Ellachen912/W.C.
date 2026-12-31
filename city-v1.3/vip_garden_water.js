@@ -4,11 +4,11 @@
    舞台＝菜園座標（stage [0,0,0]）。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { lag } from './vip_cart.js?v=wheat2';
+import { lag } from './vip_cart.js?v=wheat3';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.46, BUCKET=[1.02,-1.22], FILL={m:[1.26,-1.22],a:[.78,-1.22]}, CRANK=[1.76,-1.44], AXIS=[1.50,.505,-1.447], KNOB=.056, DRUM=[1.50,-1.785], SPRAY={m:[-.04,.77],a:[.64,.77]};
 /* 四塊土（菜園座標）：番茄、紅蘿蔔、南瓜＋茄子 */
-const BEDS=[[-.55,2.05,.06,.56],[-.55,2.05,-.59,-.09],[-.55,2.05,.95,1.45]], SOIL=.162;
+const BEDS=[[-.55,1.50,.06,.56],[-.55,1.50,-.59,-.09],[-.55,1.50,.95,1.45]], SOIL=.162;
 /* 走的長度照彎曲後的實際路線算（折線會少算，跑起來太快） */
 const len=L=>{ const c=new THREE.CatmullRomCurve3(L.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'); c.arcLengthDivisions=120; return c.getLength(); };
 /* 把路線重新切成一樣長的小段，跑的速度才會平均 */

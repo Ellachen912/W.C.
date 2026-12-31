@@ -4,10 +4,10 @@
    → 接推車（vip_cart.js，mode flour）：一次放滿三袋 → 推進倉庫。舞台＝菜園座標。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { withCart, lag, makeHint, hintAt, flat, setMode } from './vip_cart.js?v=wheat2';
-import { flourSack } from './s1_farm.js?v=wheat2';
+import { withCart, lag, makeHint, hintAt, flat, setMode } from './vip_cart.js?v=wheat3';
+import { flourSack } from './s1_farm.js?v=wheat3';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,atan2}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
-const JOG=.44, CUT={m:[1.58,1.70],a:[1.93,1.72]}, MILL={m:[2.07,.60],a:[2.53,.64]}, BOX=[2.30,.22], CLUMP=[1.58,1.35,1.12].map(x=>[x,1.90]);
+const JOG=.44, CUT={m:[1.58,1.70],a:[1.93,1.72]}, MILL={m:[2.12,.52],a:[2.50,.54]}, BOX=[2.30,.22], CLUMP=[1.58,1.35,1.12].map(x=>[x,1.90]);
 const len=L=>new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)),false,'centripetal').getLength();
 const even=L=>{ const c=new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=1500; return c.getSpacedPoints(Math.ceil(c.getLength()/.22)).map(v=>[v.x,v.z]); };
 const rnd=i=>{ const x=sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); };
@@ -64,18 +64,18 @@ function make(){
     const reach=()=>{ const c=CLUMP[j()], t=HH().t, s=IN(CUTS[j()]-.3,CUTS[j()],CUTS[j()]+.05,CUTS[j()]+.45,t); return i?V(c[0]-.09+.11*s,.15,c[1]-.05):V(c[0]+.07,.21,c[1]-.06); };
     hands.m[i].push(i?[HOP1+.4,HOP1+.9,arms('m',.34,.12,.2)]:[HOP1+1.0,HOP1+1.4,null],[SQ+.4,SQ+1.0,reach],[UP,UP+.6,i?arms('m',.34,.12,.2):null],
       [SPLIT,SPLIT+.6,arms('m')],
-      [PM,PM+.4,()=>V(BOX[0]-.05,.30,BOX[1]+.05+d*.03)],[PM+1.0,PM+1.5,null],
-      [BAG+.2,BAG+.8,()=>V(BOX[0]-.08,.14,BOX[1]+.17+d*.03)],[PUFF+1.4,PUFF+2.0,null],
+      [PM,PM+.4,arms('m',.46,.07,.29)],[PM+1.0,PM+1.5,null],
+      [BAG+.2,BAG+.8,arms('m',.24,.07,.28)],[PUFF+1.4,PUFF+2.0,null],
       [TAKE,TAKE+.7,arms('m',.34,.105,.28)]);
-    hands.a[i].push([CUTS[0]-.2,CUTS[0]+.4,arms('a')],[PA,PA+.4,()=>V(BOX[0]+.07,.29,BOX[1]+.09-d*.03)],[PA+1.0,PA+1.5,null],
-      [BAG+.2,BAG+.8,()=>V(BOX[0]+.08,.11,BOX[1]+.19-d*.03)],[PUFF+1.4,PUFF+2.0,null],[TAKE,TAKE+.7,arms('a',.36,.11,.28)]);
+    hands.a[i].push([CUTS[0]-.2,CUTS[0]+.4,arms('a')],[PA,PA+.4,arms('a',.46,.07,.29)],[PA+1.0,PA+1.5,null],
+      [BAG+.2,BAG+.8,arms('a',.24,.07,.28)],[PUFF+1.4,PUFF+2.0,null],[TAKE,TAKE+.7,arms('a',.36,.11,.28)]);
   }
   const sway=(k,t)=>{ for(const [a,b] of W[k]) if(t>a&&t<b) return [IN(a,a+.4,b-.4,b,t),t-a]; if(t>HW-1.0&&t<G2) return [IN(HW-1.0,HW-.5,G2-.3,G2,t),t-HW+(HH().holdT||0)]; if(t>TAKE+2.0&&t<=H0+.02) return [E(TAKE+2.0,H0,t),t-H0+(HH().holdT||0)]; return null; };
   const run=(k,t)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.30,b-.45,b-.05,t); return 0; };
   const F=[[1.0,.25,1.9],0,36,2.6,2.0], NEAR=[[1.55,.30,1.82],0,28,1.55,1.15], SNEEZE=[[1.90,.40,1.74],-8,14,1.0,.90], MID=[[2.05,.3,1.5],-10,32,2.0,1.7], BX=[[2.28,.28,.45],-14,24,1.25,1.05], UPV=[[2.3,.85,.2],-14,8,2.0,2.2];
   const shots=[[-99,...F],[ARR-1.6,null],[ARR+.3,...NEAR],[SNZ-1.3,null],[SNZ-.6,...SNEEZE],[SNZ+2.0,null],[SNZ+2.7,...NEAR],[G2,null],[G2+1.2,...MID],[ARR2-.8,null],[ARR2+.4,...BX],[LOOK,null],[LOOK+1.0,...UPV],[LOOK+2.6,null],[BAG+.4,...BX]];
   let blades=null, lastT=null;
-  return { livePos:true, preHolds:[HW], hold:H0, holds:[HW,H0], t0:0, seconds:H0+1, hops:[HOP1,HOP2], shots, jupKeep:true, cam:1.3, mateCam:1.3, camF:1.7, squatStyle:'B', leanMax:.4,
+  return { livePos:true, preHolds:[HW], hold:H0, holds:[HW,H0], t0:0, seconds:H0+1, hops:[HOP1,HOP2], shots, cam:1.3, mateCam:1.3, camF:1.7, squatStyle:'B', leanMax:.4,
     move, look, face, fx, hands, nod, lean, squat, jump, twist:{m:[],a:[]}, sway, run, stance:(k,t)=>E(ARR,ARR+.7,t)*(1-E(G2-.4,G2,t))+E(ARR2,ARR2+.7,t),
     build(S,H){ const P={sickle:sickle(), sheaf:[0,1,2].map(i=>bundle(i*7+1)), sacks:[0,1,2].map(()=>{ const g=flourSack(); g.visible=false; return g; }), bits:[], puff:[], nose:{}};
       S.add(P.sickle,...P.sheaf,...P.sacks); P.wheat=H.lot?.getObjectByName('收麥子'); P.box=H.lot?.getObjectByName('磨麵箱');

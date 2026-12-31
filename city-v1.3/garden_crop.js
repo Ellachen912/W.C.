@@ -51,6 +51,7 @@ export function plantGarden(root,lv){
  const plot=sel=>(fruit,stem,leaves,squashLeaf,setBack)=>{
   for(let i=0;i<6;i++){
    if(sel==='pick2'?i!==1:sel!=='bed'&&i) continue
+   if(!tip&&i>4) continue   // 01-01 家長：Lv2 菜圃右邊收短
    setBack(GARDEN_BACK)   // 番茄跟著土畦往後，南瓜不動（12-31 Lv1 同 Lv2）
    const x=-.34+i*2.6/6,h=.424+.022*Math.sin(i*4),top=V(x,h,.545)
    if(sel==='bed'||sel==='truss'){

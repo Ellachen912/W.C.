@@ -29,10 +29,10 @@ export function hintAt(F,w,s,burst){ const b=.5-.5*cos(s*2*PI/2.8), hit=burst>0&
 
 /* ---------- 菜園裡可以點的東西 ---------- */
 export const CROPS={
-  tomato:{acts:['xPickTomato'],stage:[-.20,.68,0],group:'採番茄',rect:[-.60,2.10,.03,.60],area:[-.62,2.12,.02,.62]},
-  carrot:{acts:['xPickCarrot','xPickCarrot2'],stage:[-.25,-.74,0],group:'拔紅蘿蔔',rect:[-.60,2.10,-.63,-.055],area:[-.62,2.12,-.68,.02]},
+  tomato:{acts:['xPickTomato'],stage:[-.20,.68,0],group:'採番茄',rect:[-.60,1.55,.03,.60],area:[-.62,1.57,.02,.62]},
+  carrot:{acts:['xPickCarrot','xPickCarrot2'],stage:[-.25,-.74,0],group:'拔紅蘿蔔',rect:[-.60,1.55,-.63,-.055],area:[-.62,1.57,-.68,.02]},
   pumpkin:{acts:['xPickPumpkin','xPickPumpkin2'],stages:[[-.294,.80,0],[-.1215,.80,0]],group:'拔南瓜',rect:[-.60,.745,.90,1.50],area:[-.62,.70,.90,1.52]},
-  eggplant:{acts:['xPickEggplant'],stage:[.76,.80,-15*D2],group:'採茄子',rect:[.745,2.10,.90,1.50],area:[.70,2.12,.90,1.52]}};
+  eggplant:{acts:['xPickEggplant'],stage:[.76,.80,-15*D2],group:'採茄子',rect:[.745,1.55,.90,1.50],area:[.70,1.57,.90,1.52]}};
 /* 12-31 澆水：只有在入口（整趟還沒開始）可以點水井；點了整園澆完就走出菜園 */
 const WELL={rect:[1.11,1.89,-2.14,-1.35],at:[1.50,.45,-1.60],size:[.62,.90,.80]};
 let atGate=false;
