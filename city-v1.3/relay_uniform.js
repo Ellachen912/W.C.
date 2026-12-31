@@ -41,6 +41,9 @@ export function kit(A,small){
  for(let i=0;i<2;i++){
  const {arm,upper,forearm}=rigs[i];
  for(const o of arm.children)if(o.isMesh&&o!==upper&&o!==forearm&&o.geometry.type!=='BufferGeometry')stash(o);
+ // Follow the solved elbow and wrist even when the shared dynamic mesh is culled.
+ const bridge=layer(forearm);
+ ball(bridge,small?'#f2c4a2':'#f6c9ab',0,0,0,.031,.092,.031);
  let a=layer(arm);
  lat(a,mint,[[0,-.092],[.055,-.092],[.052,.003],[.044,.025],[.029,.04],[0,.045]]);
  lat(a,lilac,[[.056,-.092],[.0555,-.072]]);
