@@ -175,6 +175,18 @@ function eggplants(){
   return kit(FOOD('Eggplant'),x,1.07,{h:H,y0:h-H+.006,rot:.3*i,parent:G})
  })
 }
+/* 12-31 家長同意：水井的轉把、捲軸和繩子從模型裡分出來，打水時可以轉、繩子跟著收 */
+function splitWell(o){ let mesh=null; o.traverse(m=>{ if(m.isMesh&&Array.isArray(m.material)) mesh=m; }); if(!mesh) return;
+  const g=mesh.geometry, P=g.attributes.position, N=g.attributes.normal, rest=[], crank=[], rope=[], mats=[];
+  for(const gr of g.groups){ let wide=0; for(let i=gr.start;i<gr.start+gr.count;i++) wide=Math.max(wide,Math.abs(P.getX(i)));
+    for(let i=gr.start;i<gr.start+gr.count;i+=3){ const tri=[i,i+1,i+2], isRope=wide<=.06&&tri.every(j=>Math.abs(P.getX(j))<.018&&P.getZ(j)>-.04&&P.getZ(j)<-.005);
+      (wide>.06?rest:isRope?rope:crank).push({tri,m:gr.materialIndex}); } }
+  const build=(list,dy)=>{ const pos=[], nor=[], G=new THREE.BufferGeometry(); let at=0;
+    list.sort((a,b)=>a.m-b.m);
+    for(const t of list){ const last=G.groups.at(-1); if(last&&last.materialIndex===t.m) last.count+=3; else G.addGroup(at,3,t.m); at+=3; for(const j of t.tri){ pos.push(P.getX(j),P.getY(j)-dy,P.getZ(j)); nor.push(N.getX(j),N.getY(j),N.getZ(j)); } }
+    G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); return G; };
+  const part=(list,y,name)=>{ const q=new THREE.Mesh(build(list,y),mesh.material); q.name=name; q.position.y=y; q.castShadow=q.receiveShadow=true; q.userData.keep=q.userData.moving=1; mesh.parent.add(q); };
+  part(crank,1.165,'水井轉把'); part(rope,1.116,'水井繩子'); mesh.geometry=build(rest,0); }
 function picket(x0,x1,z){ const n=Math.max(1,Math.round((x1-x0)/1.4)); for(let i=0;i<n;i++) kit(FARMB('Fence2'),x0+(i+.5)*(x1-x0)/n,z,{w:(x1-x0)/n}); }
 function railFence(x0,z0,x1,z1){ const len=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(len/1.4)), rot=-Math.atan2(z1-z0,x1-x0);
   for(let i=0;i<n;i++){ const t=(i+.5)/n; kit(FARMB('Fence'),x0+(x1-x0)*t,z0+(z1-z0)*t,{h:.32,rot}); } }
@@ -257,11 +269,12 @@ export function garden(lv){
   if(lv<2){ bed(.75,-.75,2.6,['Lettuce_Whole']); bed(.75,-.1,2.6,['Carrot']); } else carrotRow(-.1-back);   // 12-31 家長畫叉：Lv2 高麗菜那排拿掉，紅蘿蔔後面空出來站人
   rbox(2.6,.16,.5,GARDEN.soil,.75,0,.55-back,.06); plantGarden(ROOT,lv);
   scarecrow(.42,-1.68,1.0);   // 12-31 家長畫圖：移到後面、水井左邊，讓出推車到倉庫的路
-  kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55});                                            // 11-28：往內挪，讓出柵欄
+  kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55,then:lv>=2?splitWell:null});                                            // 11-28：往內挪，讓出柵欄
   cart(-1.638,.62);
-  if(lv>=2){ const wood='#b98555';   // 12-31 家長同意：井邊的小水桶（澆水壺在這裡裝水）
-    cyl(.108,.090,.158,wood,1.50,0,-1.22,18); cyl(.098,.098,.014,'#8a5c38',1.50,.028,-1.22,18); cyl(.110,.110,.014,'#8a5c38',1.50,.122,-1.22,18); cyl(.094,.094,.006,'#8fd3ee',1.50,.156,-1.22,18);   // 12-31 家長：加高，才像水桶
-    for(const d of [-1,1]) beam([1.50,.150,-1.22+d*.100],[1.50,.205,-1.22+d*.100],.012,wood,6); }
+  if(lv>=2){ const wood='#b98555';   // 12-31 家長同意：井邊的小水桶（打上來的井水倒在這裡，澆水壺在這裡裝水）
+    cyl(.108,.090,.158,wood,1.02,0,-1.22,18); cyl(.098,.098,.014,'#8a5c38',1.02,.028,-1.22,18); cyl(.110,.110,.014,'#8a5c38',1.02,.122,-1.22,18);   // 12-31 家長：加高，才像水桶
+    const water=new THREE.Mesh(new THREE.CylinderGeometry(.094,.094,.006,18),new THREE.MeshStandardMaterial({color:'#8fd3ee',roughness:.5})); water.name='井邊水面'; water.position.set(1.02,.159,-1.22); water.userData.keep=water.userData.moving=1; ROOT.add(water);
+    for(const d of [-1,1]) beam([1.02,.150,-1.22+d*.100],[1.02,.205,-1.22+d*.100],.012,wood,6); }
   const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
   cyl(.12,.1,.22,bucket,2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');
