@@ -3,7 +3,7 @@
    舞台＝菜園座標（stage [0,0,0]）。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { lag } from './vip_cart.js?v=water1231b';
+import { lag } from './vip_cart.js?v=water1231c';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.46, BUCKET=[1.50,-1.22], FILL={m:[1.27,-1.22],a:[1.73,-1.22]}, SPRAY={m:[-.04,.77],a:[.64,.77]};
 /* 四塊土（菜園座標）：番茄、紅蘿蔔、南瓜＋茄子 */
@@ -56,7 +56,7 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
   for(const k of ['m','a']){ const o=OUT[k], m=k==='m', g=m?1:-1, yFill=g*1.15;   // 井邊兩人面對面（略朝鏡頭）
     move[k]=[[...AT[k],src[k][2]||0],{t0:S1[k],t1:T1[k],curve:P1[k],yaw:yFill,steady:true},[G2-.9,G2-.1,...FILL[k],m?-PI*.55:-.70,1],{t0:S2[k],t1:T2[k],curve:P2[k],yaw:0,steady:true}];
     runs[k].push([S1[k],T1[k]],[S2[k],T2[k]]);
-    const bk=()=>V(BUCKET[0],.10,BUCKET[1]), veg=()=>V(m?-.20:.80,.25,1.20);
+    const bk=()=>V(BUCKET[0],.16,BUCKET[1]), veg=()=>V(m?-.20:.80,.25,1.20);
     look[k]=[[0,null],[ARR+.1,'mate'],[HOP1+1.1,bk],[UP+.5,'mate'],[G2,null],[ARR2+.2,'mate'],[SW-.3,null],[SW,()=>V(SPRAY[k][0]+sx(HH().t)*.9,.66,SPRAY[k][1]+2.4)],[SWE+.2,veg],[RB+1.2,'mate'],[JOY+1.0,()=>HH().front(k,0,.64,1.5)]];
     nod[k]=[[ARR+.35,ARR+.6,ARR+.62,ARR+.9,.11],[ARR2+.5,ARR2+.75,ARR2+.77,ARR2+1.05,.11]];
     face[k]=[[0,'smile'],[SQ+.5,'focus'],[UP+.4,'laugh'],[G2,'smile'],[SW,'laugh'],[SWE+.2,'smile'],[RB+1.2,'laugh'],[HOPE,'smile']];
@@ -66,7 +66,7 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
     jump[k]=[[JOY+.1,JOY+.35,JOY+.4,JOY+.65,.55],[JOY+.9,JOY+1.15,JOY+1.2,JOY+1.45,.55]];
     /* 手：兩手握提把。i=0 在自己的左邊 */
     hands[k]=[0,1].map(i=>{ const d=i?-1:1, q=()=>HH().t;
-      const carry=()=>HH().front(k,d*.080,.345,.235,q()), fill=()=>V(BUCKET[0]-g*.10+d*.012,.168,BUCKET[1]-g*d*.040),
+      const carry=()=>HH().front(k,d*.080,.345,.235,q()), fill=()=>V(BUCKET[0]-g*.10+d*.012,.235,BUCKET[1]-g*d*.040),
         swing=()=>{ const t=q(), x=sx(t)*.30; return HH().front(k,x+d*.078,.43+abs(x)*.30,.28,t); };
       return [[CAN-.35,CAN+.1,carry],[SQ+.15,SQ+1.2,fill],[UP,UP+.95,carry],[SW-.5,SW,swing],[SWE,SWE+.6,carry],[HOPE+.35,HOPE+.8,null]]; });
     /* 先到的人搖晃等 */
@@ -83,24 +83,29 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
       const veil=new THREE.MeshBasicMaterial({color:'#2a1608',transparent:true,opacity:0,depthWrite:false});
       for(const [a,b,c,d] of BEDS){ const q=new THREE.Mesh(new THREE.PlaneGeometry(b-a-.04,d-c-.04),veil); q.rotation.x=-PI/2; q.position.set((a+b)/2,SOIL,(c+d)/2); S.add(q); P.veil.push(q); }
       /* 水桶水面的小水波 */
-      for(let i=0;i<2;i++){ const q=new THREE.Mesh(new THREE.RingGeometry(.84,1,28),new THREE.MeshBasicMaterial({color:'#eefaff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); q.rotation.x=-PI/2; q.position.set(BUCKET[0],.101,BUCKET[1]); q.visible=false; S.add(q); P.rings.push(q); }
+      for(let i=0;i<2;i++){ const q=new THREE.Mesh(new THREE.RingGeometry(.84,1,28),new THREE.MeshBasicMaterial({color:'#eefaff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); q.rotation.x=-PI/2; q.position.set(BUCKET[0],.166,BUCKET[1]); q.visible=false; S.add(q); P.rings.push(q); }
       /* 小雨 */
-      const N=600, drop=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:'#8fd2fb',transparent:true,opacity:.9,depthWrite:false}),N); drop.frustumCulled=false; S.add(drop); P.drop=drop; P.N=N;
+      const N=600, drop=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:'#8fd2fb',transparent:true,opacity:.9,depthWrite:false}),N); drop.frustumCulled=false; S.add(drop); P.drop=drop; P.N=N; P.org=[];
       if(H.lot) P.B=bouncer(H.lot);
       return P; },
     actor(k,t,A){ if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(HOPE+.3,HOPE+1.5,t))); },
     props(t,H,K,P){ if(!PP().m?.on||!PP().a?.on) return; const S=H.S;
       /* 澆水壺掛在兩手中間 */
       for(const k of ['m','a']){ const c=P.cans[k], on=t>=CAN&&t<HOPE+.65; c.visible=on; if(!on) continue; c.position.copy(H.palms(k)); c.position.y+=.006;
-        const e=new THREE.Euler().setFromQuaternion(PP()[k].body.getWorldQuaternion(new THREE.Quaternion()),'YXZ'); c.rotation.set(.62*IN(SW-.2,SW+.3,SWE-.2,SWE+.3,t),e.y-S.rotation.y,0,'YXZ'); }
+        const e=new THREE.Euler().setFromQuaternion(PP()[k].body.getWorldQuaternion(new THREE.Quaternion()),'YXZ'); /* 澆水時壺嘴朝外、跟著揮的方向轉 */
+        c.rotation.set(.10*IN(SW-.2,SW+.3,SWE-.2,SWE+.3,t),e.y-S.rotation.y+sx(t)*1.9,0,'YXZ'); c.updateWorldMatrix(true,true); }
       /* 水波 */
       P.rings.forEach((q,i)=>{ const on=t>SQ+1.0&&t<UP+.6; q.visible=on; if(!on) return; const u=(t*.9+i*.5)%1; q.scale.setScalar(.025+.07*u); q.material.opacity=.8*(1-u); });
-      /* 小雨：從壺嘴往上拋成弧線，落到整個菜園 */
-      const D=new THREE.Object3D(), N=P.N, T0=SW+.35, T1=SWE-.1, FL=1.15;
+      /* 小雨：每一滴都從「那一刻的壺嘴」沿壺嘴方向噴出去，再拋成弧線落到菜園（12-31 家長：水要從出水口出來） */
+      const D=new THREE.Object3D(), N=P.N, T0=SW+.15, T1=SWE-.1, FL=1.15;
+      if(t<T0) P.org.length=0;
       for(let i=0;i<N;i++){ const k=i%2?'a':'m', born=T0+(T1-T0)*i/N, u=(t-born)/FL; let r=0;
-        if(u>0&&u<1){ const at=SPRAY[k], x=sx(born), fx0=at[0]+sin(x)*.17, fz=at[1]+cos(x)*.17, B=BEDS[Math.floor(rnd(i)*3)], half=k==='m'?0:1, mid=(B[0]+B[1])/2,
-            tx=(half?mid-.15:B[0])+rnd(i+1000)*(B[1]-B[0]+.30)/2, tz=B[2]+rnd(i+2000)*(B[3]-B[2]), y0=.34, cy=1.20+.25*rnd(i+3000), cx=fx0+x*.9, cz=fz+.10, a=(1-u)*(1-u), b=2*u*(1-u), c=u*u;
-          D.position.set(a*fx0+b*cx+c*tx, a*y0+b*cy+c*.20, a*fz+b*cz+c*tz); r=.0125*min(1,u*8); D.scale.set(r,r*1.7,r); }
+        if(u>0&&u<1){ let o=P.org[i];
+          if(!o){ const c=P.cans[k], tip=S.worldToLocal(c.localToWorld(V(0,-.0175,.108))), to=S.worldToLocal(c.localToWorld(V(0,.4825,.974))), B=BEDS[Math.floor(rnd(i)*3)], half=k==='m'?0:1, mid=(B[0]+B[1])/2;
+            o=P.org[i]={p:tip,d:to.sub(tip).normalize(),x:(half?mid-.15:B[0])+rnd(i+1000)*(B[1]-B[0]+.30)/2, z:B[2]+rnd(i+2000)*(B[3]-B[2]), h:1.30+.30*rnd(i+3000)}; }
+          const q=1-u, a=q*q*q, b=3*q*q*u, c=3*q*u*u, e=u*u*u, side=OUT[k]*.30;
+          D.position.set(a*o.p.x+b*(o.p.x+o.d.x*.42+side*.5)+c*(o.x+side)+e*o.x, a*o.p.y+b*(o.p.y+o.d.y*.42+.16)+c*o.h+e*.20, a*o.p.z+b*(o.p.z+o.d.z*.42)+c*(o.z+.10)+e*o.z);
+          r=.0125*min(1,.45+u*5); D.scale.set(r,r*1.7,r); }
         else D.scale.setScalar(1e-6);
         D.updateMatrix(); P.drop.setMatrixAt(i,D.matrix); }
       P.drop.instanceMatrix.needsUpdate=true; P.drop.visible=t>T0&&t<T1+FL;
