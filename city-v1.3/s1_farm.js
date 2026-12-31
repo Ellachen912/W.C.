@@ -4,7 +4,7 @@
    牧場（18:38 定稿）Lv1 紅色穀倉、網子雞舍（架高小屋＋斜坡＋產蛋箱＋鐵絲網運動場）、雞蛋攤、圓形豬圈、抽水風車（會轉）
    → Lv2 穀倉換成大牛舍、圓筒穀倉、圓形牛欄（乳牛、乾草架、水槽）、圓捆乾草、牛奶桶。
    11-28 07:59 家長：菜園加一圈木柵（不要貼著六角格邊緣、入口大一點，不要像關起來）。 */
-import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=wheat3';
+import {plantGarden,cartCrop,GARDEN_BACK} from './garden_crop.js?v=wheat4';
 import * as THREE from 'three';
 import { instanceWheat } from './exact-batches.js';
 import { prepareZooAnimal } from '../zoo-test/motion.js?v=farm2';
@@ -269,7 +269,7 @@ function cutWheat(){
   const G=new THREE.Group(); G.name='收麥子'; G.userData.moving=true; ROOT.add(G);
   rbox(.74,.1,.75,'#b58a5c',1.36,0,2.15,.03);
   G.userData.clumps=[1.58,1.35,1.12].map((x,i)=>{ const c=new THREE.Group(); c.position.set(x,.09,2.15); G.add(c);
-    [-.22,0,.22].forEach((z,j)=>kit('models/farmx/wheat.glb',(j%2)*.04,z,{w:.52,y0:0,rot:(i*3+j)*.9,parent:c})); return c; });
+    [-.65/3,0,.65/3].forEach((z,j)=>kit('models/farmx/wheat.glb',(j%2)*.06,z,{w:.62,y0:0,rot:(i*3+j)*.9,parent:c})); return c; });
 }
 /* 磨麵箱（12-31 家長同意）：上面是倒麥子的漏斗，下面小口流出麵粉 */
 function millChest(){

@@ -4,8 +4,8 @@
    → 接推車（vip_cart.js，mode flour）：一次放滿三袋 → 推進倉庫。舞台＝菜園座標。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { withCart, lag, makeHint, hintAt, flat, setMode } from './vip_cart.js?v=wheat3';
-import { flourSack } from './s1_farm.js?v=wheat3';
+import { withCart, lag, makeHint, hintAt, flat, setMode } from './vip_cart.js?v=wheat4';
+import { flourSack } from './s1_farm.js?v=wheat4';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,atan2}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.44, CUT={m:[1.58,1.70],a:[1.93,1.72]}, MILL={m:[2.12,.52],a:[2.50,.54]}, BOX=[2.30,.22], CLUMP=[1.58,1.35,1.12].map(x=>[x,1.90]);
 const len=L=>new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)),false,'centripetal').getLength();
