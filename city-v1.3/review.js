@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=harvest1262';
 import { actHolding, actGo } from './vip_xmas_acts.js?v=fd5';
-import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=wheat8';
+import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=wheat9';
 import { LIVE, FEST, reviewUrl } from './review-list.js?v=lv1a';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
