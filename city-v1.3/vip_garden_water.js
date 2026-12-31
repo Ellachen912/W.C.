@@ -4,7 +4,7 @@
    舞台＝菜園座標（stage [0,0,0]）。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { lag } from './vip_cart.js?v=water1231n';
+import { lag } from './vip_cart.js?v=water1231q';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.46, BUCKET=[1.02,-1.22], FILL={m:[1.26,-1.22],a:[.78,-1.22]}, CRANK=[1.76,-1.44], AXIS=[1.50,.505,-1.447], KNOB=.056, DRUM=[1.50,-1.785], SPRAY={m:[-.04,.77],a:[.64,.77]};
 /* 四塊土（菜園座標）：番茄、紅蘿蔔、南瓜＋茄子 */
@@ -38,9 +38,9 @@ function makePail(){ const g=new THREE.Group(), mk=c=>new THREE.MeshStandardMate
 
 function makeCan(s){ const g=new THREE.Group(), mk=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.1}), body=mk('#5aa9d6'), trim=mk('#f4f1e6'),
   put=(geo,m,x,y,z,rx=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.rotation.set(rx,0,rz); o.castShadow=true; g.add(o); return o; };
-  put(new THREE.CylinderGeometry(.044,.051,.078,18),body,0,-.055,0); put(new THREE.TorusGeometry(.044,.0055,6,18),trim,0,-.020,0,PI/2);
-  put(new THREE.CylinderGeometry(.006,.006,.092,8),trim,0,0,0,0,PI/2); for(const i of [-1,1]) put(new THREE.CylinderGeometry(.005,.005,.026,8),trim,i*.036,-.012,0);
-  put(new THREE.CylinderGeometry(.008,.012,.078,10),body,0,-.042,.064,1.05); put(new THREE.CylinderGeometry(.019,.010,.018,12),trim,0,-.022,.099,1.05);
+  put(new THREE.CylinderGeometry(.044,.051,.078,18),body,0,-.079,0); put(new THREE.TorusGeometry(.044,.0055,6,18),trim,0,-.044,0,PI/2);
+  put(new THREE.CylinderGeometry(.006,.006,.150,8),trim,0,0,0,0,PI/2); for(const i of [-1,1]) put(new THREE.CylinderGeometry(.005,.005,.046,8),trim,i*.028,-.022,0);
+  put(new THREE.CylinderGeometry(.008,.012,.078,10),body,0,-.066,.064,1.05); put(new THREE.CylinderGeometry(.019,.010,.018,12),trim,0,-.046,.099,1.05);
   g.scale.setScalar(s); g.visible=false; return g; }
 
 const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
@@ -81,8 +81,8 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
     jump[k]=[[JOY+.1,JOY+.35,JOY+.4,JOY+.65,.55],[JOY+.9,JOY+1.15,JOY+1.2,JOY+1.45,.55]];
     /* 手：兩手握提把。i=0 在自己的左邊 */
     hands[k]=[0,1].map(i=>{ const d=i?-1:1, q=()=>HH().t;
-      const carry=()=>HH().front(k,d*.080,.345,.235,q()), fill=()=>V(BUCKET[0]-g*.078+d*.010,.228,BUCKET[1]-g*d*.036),
-        swing=()=>{ const t=q(), x=sx(t)*.50; return HH().front(k,x+d*.074,.56,.23,t); };
+      const G_=.062, yF=g*1.15, carry=()=>HH().front(k,d*G_,.365,.245,q()), fill=()=>V(BUCKET[0]-g*.080+d*G_*cos(yF),.268,BUCKET[1]-d*G_*sin(yF)),
+        swing=()=>{ const t=q(), x=sx(t)*.50, p=sx(t)*1.6; return HH().front(k,x+d*G_*cos(p),.58+abs(x)*.10,.25-d*G_*sin(p),t); };
       /* 市長兩手握轉把 → 提吊桶 → 倒水 */
       const grip=()=>knob(q()).add(V(.008,0,d*.022)), hold=()=>pailAt(q()).add(V(d*.0,.052,d*.048)),
         well=m?[[A0-.3,C0-.05,grip],[C1+.1,C1+.6,null],[LIFT,LIFT+.6,hold],[PE,PE+.45,null]]:[];
@@ -125,9 +125,10 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
     actor(k,t,A){ if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(HOPE+.3,HOPE+1.5,t))); },
     props(t,H,K,P){ if(!PP().m?.on||!PP().a?.on) return; const S=H.S;
       /* 澆水壺掛在兩手中間 */
-      for(const k of ['m','a']){ const c=P.cans[k], on=t>=CAN&&t<HOPE+.65; c.visible=on; if(!on) continue; c.position.copy(H.palms(k)); c.position.y+=.006+.055*IN(SW-.4,SW,SWE,SWE+.4,t);   // 澆水時壺舉高，水才有得往下掉
-        const e=new THREE.Euler().setFromQuaternion(PP()[k].body.getWorldQuaternion(new THREE.Quaternion()),'YXZ'); /* 澆水時壺嘴朝外、跟著揮的方向轉 */
-        c.rotation.set(.70*IN(SW-.2,SW+.3,SWE-.2,SWE+.3,t),e.y-S.rotation.y+sx(t)*2.6,0,'YXZ'); c.updateWorldMatrix(true,true); }
+      for(const k of ['m','a']){ const c=P.cans[k], on=t>=CAN&&t<HOPE+.45; c.visible=on; if(!on) continue;
+        const p0=H.palm(k,0), p1=H.palm(k,1); c.position.copy(p0).add(p1).multiplyScalar(.5); c.position.y+=.004;
+        /* 壺口永遠和兩手連線垂直，手才不會插進壺身 */
+        c.rotation.set(.36*IN(SW-.2,SW+.3,SWE-.2,SWE+.3,t),Math.atan2(-(p0.z-p1.z),p0.x-p1.x),0,'YXZ'); c.updateWorldMatrix(true,true); }
       /* 打水：轉把轉、繩子跟著收、吊桶升起來、提下來倒進水桶 */
       const a=turn(t)*4*PI*2, pail=pailAt(t), tilt=E(POUR+.3,POUR+.65,t)*(1-E(PE-.4,PE-.1,t));
       if(P.crank) P.crank.rotation.z=a;
@@ -145,7 +146,7 @@ const water=()=>{ const src=globalThis.__actFrom||{m:[-.18,0,0],a:[.17,.02,0]};
       if(t<T0) P.org.length=0;
       for(let i=0;i<N;i++){ const k=i%2?'a':'m', born=T0+(T1-T0)*i/N, u=t-born;
         let o=P.org[i];
-        if(!o&&u>0&&u<1.0){ const c=P.cans[k], tip=S.worldToLocal(c.localToWorld(V(0,-.0175,.108))), to=S.worldToLocal(c.localToWorld(V(0,.4825,.974))),
+        if(!o&&u>0&&u<1.0){ const c=P.cans[k], tip=S.worldToLocal(c.localToWorld(V(0,-.0415,.108))), to=S.worldToLocal(c.localToWorld(V(0,.4585,.974))),
             v=to.sub(tip).normalize().applyAxisAngle(UPY,(rnd(i+1000)-.5)*.80); v.y+=(rnd(i+2000)-.5)*.34; v.multiplyScalar(.62+.48*rnd(i+3000));
           let ground=.072, T=0; for(let n=0;n<2;n++){ T=(v.y+Math.sqrt(v.y*v.y+2*G*max(0,tip.y-ground)))/G; ground=inBed(tip.x+v.x*T,tip.z+v.z*T)?SOIL+.012:.072; }
           o=P.org[i]={p:tip,v,T}; }
