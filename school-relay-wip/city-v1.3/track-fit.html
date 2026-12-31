@@ -1,0 +1,188 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>溫斯頓城｜接力隊試衣間</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#fffdf6,#e4f4eb);color:#183f3b;font:15px system-ui;text-align:center;height:100dvh;display:flex;flex-direction:column;padding:max(17px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom))}header{font:bold 11px system-ui;letter-spacing:3px;color:#537f77}h1{font-size:24px;margin:6px 0 14px}button{border:0;background:#fff;color:inherit;font:600 14px system-ui;padding:10px 14px;border-radius:26px;box-shadow:0 2px 6px #21423312}button.on{background:#204940;color:white}canvas{width:100%;flex:1;min-height:0;touch-action:none}p{margin:8px 0 15px;font-size:14px}#ext{background:transparent;box-shadow:none;color:#37655f;text-decoration:underline}small{color:#54736b}nav{display:flex;justify-content:center;gap:6px}
+</style><header>WINSTON CITY　/　TRACK CLUB</header><h1>接力隊試衣間</h1>
+<nav id=teams><button class=on>主角隊</button><button>居民紅隊</button><button>居民藍隊</button></nav>
+<canvas></canvas><small id=msg>載入隊服中…</small><p>拖曳旋轉　·　雙指縮放</p>
+<nav><button id=front>正面</button><button id=back>背面</button><button id=spin>自動旋轉</button><button id=band>脫下頭帶</button></nav><div><button id=ext>以其他瀏覽器開啟</button></div>
+<script>
+ext.onclick=async()=>{try{if(navigator.share)return await navigator.share({url:location.href});await navigator.clipboard.writeText(location.href);ext.textContent='已複製網址，請貼到瀏覽器'}catch(e){if(e.name!='AbortError')prompt('複製網址至其他瀏覽器',location.href)}}
+window.onerror=()=>msg.textContent='載入失敗，請重新整理或換瀏覽器'
+</script>
+<script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type=module>
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {M,add,spawnDoll} from 'https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@109d76d3ba9fcf6556aa226d585f0dd69299e1bb/city-v1.3/people.js';
+function mayor(){const body=new THREE.Group(),mSkin=M("#f6c9ab"),mHair=M("#503b32",{side:2}),mInk=M("#22202a"),mLip=M("#b8574e");const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
+const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
+const HR=.23;
+const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
+const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
+const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
+for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
+hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
+const P=(yaw,pitch,rad=HR)=>shapeHeadPoint(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad));
+function onHead(obj,yaw,pitch,rad=HR){ const p=P(yaw,pitch,rad); obj.position.copy(p); obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.clone().normalize()); face.add(obj); return obj; }
+const wrap=(m,rz=0)=>{ const g=new THREE.Group(), i=new THREE.Group(); i.add(m); i.rotation.z=rz; g.add(i); return g; };
+const eyes=[], eyeVariants=[],normalBrows=[];
+const eyeInk=new THREE.MeshBasicMaterial({color:'#302923'}), eyeWhite=new THREE.MeshBasicMaterial({color:'#fff9ec'}), eyeShine=new THREE.MeshBasicMaterial({color:'#ffffff'});
+// Curved patches projected onto the actual spherical face, rather than protruding eyeballs.
+function eyePatch(parent,yaw,pitch,rx,ry,dx,dy,mat,depth,shape='oval'){
+ const n=P(yaw,pitch,1), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),n);
+ const center=n.clone().multiplyScalar(HR), pos=[], idx=[], rings=4, seg=28;
+ for(let j=0;j<=rings;j++)for(let i=0;i<=seg;i++){
+  const a=i/seg*Math.PI*2,r=j/rings, c=Math.cos(a),t=Math.sin(a);
+  const x=dx+rx*r*c*(shape==='round'?(.92+.12*t):1), y=dy+ry*r*(shape==='arch'?Math.max(t,-.48):t);
+  const v=new THREE.Vector3(x,y,0).applyQuaternion(q).add(center).normalize().multiplyScalar(HR+depth);
+  pos.push(v.x,v.y,v.z);
+ }
+ for(let j=0;j<rings;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+seg+1;idx.push(a,b,a+1,a+1,b,b+1);}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,mat);mesh.material.side=THREE.DoubleSide;parent.add(mesh);
+}
+for(const s of [-1,1]){
+ const yaw=s*.33,pitch=-.03;
+ /* 家長 11-26：市長的眼睛用「F 圓眼微調」 */
+ const g=new THREE.Group();face.add(g);
+ const patch=(rx,ry,dx,dy,mat,d,shape)=>eyePatch(g,yaw,pitch,rx,ry,dx,dy,mat,d,shape);
+ {const outer=new THREE.MeshBasicMaterial({color:'#49342e'}),iris=new THREE.MeshBasicMaterial({color:'#765342'}),inner=new THREE.MeshBasicMaterial({color:'#513b32'}),pupil=new THREE.MeshBasicMaterial({color:'#302629'});patch(.027,.033,0,0,outer,.0015,'round');patch(.0235,.029,0,0,iris,.0023,'round');patch(.019,.024,0,.001,inner,.0031,'round');patch(.014,.019,0,.002,pupil,.0039,'round');patch(.007,.009,-.009,.011,eyeShine,.0047);patch(.0025,.003,.010,-.014,new THREE.MeshBasicMaterial({color:'#b08a6e'}),.0047);}
+ const lid=new THREE.Group();face.add(lid);eyePatch(lid,yaw,pitch,.024,.003,0,0,eyeInk,.002);
+ // 沿臉部球面移動瞳孔與反光，保持眼框和眼皮的位置。
+ const gaze=g.children.slice(2,6);
+ eyeVariants.push({eye:g,lid,gaze});
+  // 眉毛：細細彎彎的，往外微微下垂，看起來親切
+  const b=new THREE.Mesh(new THREE.TorusGeometry(.06,.0085,12,32,Math.PI*.36),M('#51403a',{roughness:.85})); b.rotation.z=Math.PI/2-Math.PI*.18; b.position.y=-.06; b.scale.z=.6; normalBrows.push(onHead(wrap(b,s*.1),s*.33,.19,HR*.995));
+  const blushCanvas=document.createElement('canvas');blushCanvas.width=blushCanvas.height=128;const ctx=blushCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,4,64,64,62);gradient.addColorStop(0,'rgba(231,122,105,0.36)');gradient.addColorStop(.5,'rgba(231,122,105,0.23)');gradient.addColorStop(1,'rgba(231,122,105,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);const tex=new THREE.CanvasTexture(blushCanvas);tex.colorSpace=THREE.SRGBColorSpace;const k=new THREE.Mesh(new THREE.PlaneGeometry(.087,.052),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));onHead(k,s*.58,-.22,HR*1.002);
+  // 耳朵：貼在頭的兩側，立體的耳殼＋裡面的凹
+  const ear=new THREE.Group(); ear.position.set(s*HR*1.0,-.035,-.004); ear.rotation.y=s*.28; face.add(ear);
+  add(ear,new THREE.SphereGeometry(1,16,12),mSkin,[s*.004,0,0],[0,0,0],[.016,.05,.04]);
+  add(ear,new THREE.SphereGeometry(1,12,10),M('#e6b196'),[s*.013,.002,.002],[0,0,0],[.005,.028,.02]);
+}
+{const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12});const nose=new THREE.Mesh(geo,M('#dc925e'));onHead(nose,0,-.15,HR*.997);}
+const originalMouth=(()=>{const arc=Math.PI*.6;
+  const m=new THREE.Mesh(new THREE.TorusGeometry(.046,.0055,8,24,arc),mLip);m.rotation.z=Math.PI+(Math.PI-arc)/2;return onHead(wrap(m,0),0,-.27,HR*.994);})();
+
+// Smooth continuous sculpted hair shell, including fringe and sideburns.
+const HRH=HR*1.05;
+const sstep=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+function hairBase(yaw){
+ const f=Math.abs(yaw),pts=[[0,.285],[.65,.29],[1.05,.25],[1.28,.10],[1.52,.23],[1.76,.20],[2.0,-.03],[2.35,-.36],[2.75,-.50],[Math.PI,-.55]];
+ for(let i=1;i<pts.length;i++)if(f<=pts[i][0]){const [a,p]=pts[i-1],[b,q]=pts[i];return p+(q-p)*sstep(a,b,f);}return -.55;
+}
+function hairline(yaw){const f=Math.abs(yaw),fade=1-sstep(.8,1.28,f);return hairBase(yaw)+fade*(.035*Math.cos(3.4*yaw-.7)+.024*Math.sin(7*yaw-.5));}
+function ridge(yaw,pitch){const t=(pitch-hairline(yaw))/(Math.PI/2-hairline(yaw)),fade=Math.sin(Math.PI*Math.max(0,Math.min(1,t)));return fade*(.009*Math.cos(5*yaw+2.2*t)+.005*Math.cos(9*yaw+3*t));}
+{const NY=96,NP=28,pos=[],idx=[];
+ for(let i=0;i<=NY;i++){const yaw=-Math.PI+2*Math.PI*i/NY,hl=hairline(yaw);
+ for(let j=0;j<=NP;j++){const t=j/NP,pitch=hl+(Math.PI/2-hl)*t;const back=sstep(.9,2.4,Math.abs(yaw));const fade=Math.sin(Math.PI*t);const rad=HR*(1+.014+.067*sstep(0,.13,t)+ridge(yaw,pitch)+fade*(back*.055+.014*Math.cos(12*(yaw+.45*t))));const p=P(yaw,pitch,rad);pos.push(p.x,p.y,p.z);}}
+ for(let i=0;i<NY;i++)for(let j=0;j<NP;j++){const a=i*(NP+1)+j,b=a+NP+1;idx.push(a,b,a+1,b,b+1,a+1);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ const colors=[];for(let i=0;i<=NY;i++){const y=-Math.PI+2*Math.PI*i/NY;for(let j=0;j<=NP;j++){const t=j/NP,f=.25+.65*Math.sin(Math.PI*t)*(.5+.5*Math.cos(9*(y+.45*t)));const c=new THREE.Color('#24232a').lerp(new THREE.Color('#393740'),f);colors.push(c.r,c.g,c.b);}}g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide}));m.castShadow=true;m.userData.noMerge=1;face.add(m);}   /* 頭髮有深淺（頂點顏色），不能合併，不然會變白色 */
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const FRINGE=[];
+// Two tapered, curved hair locks: broad roots buried in the existing shell, rounded tips.
+function crownLock(start,mid,end,w,depth){
+ const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...start),new THREE.Vector3(...mid),new THREE.Vector3(...end));
+ const pos=[],idx=[],N=32,K=24;
+ for(let i=0;i<=N;i++){const t=i/N,p=curve.getPoint(t),v=curve.getTangent(t).normalize(),side=new THREE.Vector3(0,0,1).cross(v).normalize(),normal=v.clone().cross(side).normalize();const taper=Math.pow(1-t,.85)*(.85+.35*Math.sin(Math.PI*t));
+ for(let j=0;j<=K;j++){const a=j/K*Math.PI*2,q=p.clone().addScaledVector(side,Math.cos(a)*w*taper).addScaledVector(normal,Math.sin(a)*depth*taper);pos.push(q.x,q.y,q.z);}}
+ for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,a+1,b,b,a+1,b+1);}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:'#24232a',roughness:.85,side:THREE.DoubleSide}));m.castShadow=true;face.add(m);FRINGE.push(m);
+}
+crownLock([-.075,.205,.025],[-.085,.251,.016],[-.127,.272,.005],.040,.030);
+crownLock([-.012,.224,.005],[-.024,.270,-.002],[-.065,.294,-.015],.038,.027);
+
+return head}
+function little(){const body=new THREE.Group(),mSkin=M("#f2c4a2"),mHair=M("#503b32",{side:2}),mInk=M("#22202a"),mLip=M("#b8574e");const head=new THREE.Group(); head.position.set(0,.76,0); body.add(head);
+const face=new THREE.Group(); head.add(face); face.scale.set(1.05,.97,1);
+const HR=.23;
+const smoothHead=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
+const shapeHeadPoint=v=>{ const ny=THREE.MathUtils.clamp(v.y/HR,-1,1), lower=smoothHead((-ny-.02)/.52), chin=smoothHead((-ny-.60)/.30), cheek=lower*(1-chin); v.x*=1+.10*cheek+.12*chin; v.z*=1+.04*cheek+.05*chin; return v; };
+const headGeo=new THREE.SphereGeometry(HR,48,32), hp=headGeo.attributes.position;
+for(let i=0;i<hp.count;i++){ const v=shapeHeadPoint(new THREE.Vector3(hp.getX(i),hp.getY(i),hp.getZ(i))); hp.setXYZ(i,v.x,v.y,v.z); }
+hp.needsUpdate=true; headGeo.computeVertexNormals(); add(face,headGeo,mSkin);
+const P=(yaw,pitch,rad=HR)=>shapeHeadPoint(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(rad));
+function onHead(obj,yaw,pitch,rad=HR){ const p=P(yaw,pitch,rad); obj.position.copy(p); obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),p.clone().normalize()); face.add(obj); return obj; }
+const wrap=(m,rz=0)=>{ const g=new THREE.Group(); g.add(m); g.rotation.z=rz; return g; };
+const eyes=[],normalLashes=[],normalBrows=[];
+for(const s of [-1,1]){
+  const e=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),M('#4b3430',{roughness:.76})); e.scale.set(.024,.034,.012); onHead(e,s*.33,-.02,HR*.995); eyes.push(e);
+  for(const [c,p,sc] of [['#634638',[0,-.10,.75],[.69,.77,.26]],['#302629',[0,.02,.96],[.47,.59,.12]],['#fff9ef',[-.26,.32,1.02],[.19,.15,.10]]]){const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:c}));m.position.set(...p);m.scale.set(...sc);e.add(m);}
+  {const pts=[];for(let i=0;i<=16;i++){const t=i/16;pts.push(P(s*(.405+.10*t),.015+.055*t*t,HR+.006));}normalLashes.push(add(face,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.0035,8,false),mInk));}
+  {const pos=[],idx=[],N=48,K=8;for(let i=0;i<=N;i++){const t=i/N,x=(t-.5)*.054,cy=.009*Math.sin(Math.PI*t)-.001*t,w=.006*Math.pow(Math.sin(Math.PI*t),.48)*(1-.43*t);for(let j=0;j<=K;j++){const u=j/K*2-1;const p=P(s*.33+s*x/HR,.21+(cy+w*u)/HR,HR+.004+.0018*(1-u*u));pos.push(p.x,p.y,p.z);}}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();normalBrows.push(add(face,g,new THREE.MeshBasicMaterial({color:'#49352e',side:THREE.DoubleSide})));}
+  {const pos=[],uv=[],idx=[],N=48,K=12;for(let i=0;i<=K;i++){const r=i/K;for(let j=0;j<=N;j++){const a=j*2*Math.PI/N,x=.041*r*Math.cos(a),y=.025*r*Math.sin(a);const p=P(s*.55+x/HR,-.2+y/HR,HR+.0015);pos.push(p.x,p.y,p.z);uv.push(.5+.5*r*Math.cos(a),.5+.5*r*Math.sin(a));}}for(let i=0;i<K;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(239,128,133,0.48)');grad.addColorStop(.45,'rgba(239,128,133,0.30)');grad.addColorStop(1,'rgba(239,128,133,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);add(face,g,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,side:THREE.DoubleSide}));}
+  add(face,new THREE.SphereGeometry(1,14,10),mSkin,[s*HR*1.0,-.035,0],[0,0,0],[.028,.046,.036]);
+}
+{const shape=new THREE.Shape();shape.moveTo(-.016,-.018);shape.quadraticCurveTo(-.019,-.018,-.017,-.013);shape.lineTo(-.003,.023);shape.quadraticCurveTo(0,.028,.003,.023);shape.lineTo(.017,-.013);shape.quadraticCurveTo(.019,-.018,.014,-.018);shape.closePath();const nose=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.007,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:3,steps:1,curveSegments:12}),M('#dc925e'));nose.scale.set(.85,.85,.85);onHead(nose,0,-.15,HR*.997);}
+let originalMouth;{ const arc=Math.PI*.62, m=new THREE.Mesh(new THREE.TorusGeometry(.036,.0052,8,20,arc),mLip); m.rotation.z=Math.PI+(Math.PI-arc)/2; originalMouth=onHead(wrap(m),0,-.24,HR*.994); }
+
+
+// Sculpted bob: raised forehead clearance, rounded volume and directional locks.
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+function hairline(y){const f=Math.abs(y),pts=[[0,.49],[.45,.48],[.72,.43],[.95,.31],[1.18,-.10],[1.5,-.43],[2.2,-.56],[Math.PI,-.58]];let v=-.58;for(let i=1;i<pts.length;i++)if(f<=pts[i][0]){v=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*smooth((f-pts[i-1][0])/(pts[i][0]-pts[i-1][0]));break;}return v+(1-smooth(f/1.0))*(.065*Math.sin(3*y+.4)+.025*Math.cos(7*y))+.045*smooth((f-1)/.6)*Math.cos(6*y);}
+{const pos=[],idx=[],N=96,K=32;for(let i=0;i<=N;i++){const y=-Math.PI+2*Math.PI*i/N,hl=hairline(y);for(let j=0;j<=K;j++){const t=j/K,p=hl+(Math.PI/2-hl)*t;const edge=.018+.082*smooth(t/.12),flow=.023*Math.sin(Math.PI*t)*Math.cos(9*y+3*t);const back=smooth((Math.abs(y)-.95)/1.5);const volume=back*Math.pow(Math.sin(Math.PI*t),.8)*(.095+.025*Math.cos(11*y+2.4*t));const sweep=y+.48*t;const ridges=.014*Math.sin(Math.PI*t)*Math.cos(18*sweep);const front=1-smooth(Math.abs(y)/1.4);const locks=.033*front*Math.sin(Math.PI*t)*Math.cos(5*(y+.65*t));const r=HR*(1+edge+flow+volume+ridges+locks);const v=P(y,p,r);pos.push(v.x,v.y,v.z);}}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(face,g,mHair);}
+function sweptLock(y0,p0,y1,p1,w){const pos=[],idx=[],N=40,K=20;for(let i=0;i<=N;i++){const t=i/N,y=y0+(y1-y0)*t,p=p0+(p1-p0)*t;const width=w*Math.pow(Math.sin(Math.PI*t),.65);for(let j=0;j<=K;j++){const u=j/K*2-1,yy=y+u*width;const rad=HR*(1.095+.065*Math.sin(Math.PI*t)*Math.sqrt(Math.max(0,1-u*u)));const v=P(yy,p,rad);pos.push(v.x,v.y,v.z);}}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(face,g,mHair);}
+// Hair flow integrated into continuous shell to eliminate overlapping seams.
+return head}
+
+const T=THREE,canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,25),ctrl=new OrbitControls(cam,canvas);
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));ctrl.enablePan=false;ctrl.minZoom=.75;ctrl.maxZoom=3;ctrl.minPolarAngle=1;ctrl.maxPolarAngle=1.82;
+scene.add(new T.HemisphereLight(0xfffaf3,0xf0e6e4,1.85));
+for(let [x,y,z,p] of [[-3,5,4,1.9],[2,3,-4,2],[3,1,4,.6]]){let l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);scene.add(l)}
+const white='#fffdf4',mint='#82e5c3',purple='#532f76',lilac='#bc91e7',ink='#1f222b',yellow='#ffcb28',pi=Math.PI;
+const ball=(g,c,x,y,z,a,b,d)=>add(g,new T.SphereGeometry(1,28,18),M(c),[x,y,z],[0,0,0],[a,b,d]);
+function lat(g,c,pts,x=0,z=1){return add(g,new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),48),typeof c=='string'?M(c):c,[x,0,0],[0,0,0],[1,1,z])}
+function jersey(index,n){
+ let c=document.createElement('canvas');c.width=1536;c.height=512;let ctx=c.getContext('2d');
+ ctx.fillStyle=index?yellow:mint;ctx.fillRect(0,0,1536,512);
+ for(let x of [0,768,1536]){
+ ctx.save();ctx.translate(x,256);
+ if(!index){ctx.fillStyle=white;ctx.rotate(.7);ctx.fillRect(-61,-550,122,1100);ctx.rotate(-.7)}
+ ctx.textAlign='center';ctx.font='1000 156px Arial';ctx.lineWidth=15;ctx.strokeStyle=white;ctx.strokeText(n,0,92);ctx.fillStyle=index?ink:purple;ctx.fillText(n,0,92);
+ ctx.translate(92,-87);ctx.beginPath();for(let j=0;j<10;j++){let r=j%2?15:32;ctx.lineTo(r*Math.sin(pi*j/5),-r*Math.cos(pi*j/5))}ctx.closePath();ctx.lineWidth=9;ctx.strokeStyle=index?ink:purple;ctx.stroke();ctx.fillStyle=index?white:yellow;ctx.fill();ctx.restore()}
+ let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return M('white',{map:t})
+}
+let bands=[],pairs=[],active=0;
+function outfit(i,j){
+ const g=new T.Group(),kid=i>0,s=kid?.69:j?.8:1,accent=i===1?'#e74340':i===2?'#2870d9':lilac,top=kid?yellow:mint,pant=kid?ink:purple,skin=j||kid?'#f2c4a2':'#f6c9ab';
+ let h=kid?spawnDoll({kind:j?'小女孩':'小孩',acc:'無'}).d.head:j?little():mayor();if(kid)h.traverse(o=>{if(o.material?.color?.getHexString()==='f06292')o.visible=false});
+ g.add(h);h.position.set(0,.76,0);if(kid)h.scale.setScalar(1.43);
+ const b=new T.Group();g.add(b);bands.push(b);b.position.y=.76;
+ let r=kid?.265:j?.276:.255;ball(g,skin,0,.538,0,.058,.046,.055);
+ lat(b,accent,[[.211,.079],[r-.004,.079],[r,.084],[r-.014,.129],[r-.02,.133],[.194,.133]],0,.97);
+ lat(b,white,[[r-.002,.094],[r-.004,.102]],0,.971);
+ lat(b,white,[[r-.008,.114],[r-.010,.121]],0,.971);
+ const star=new T.Shape();for(let k=0;k<10;k++){let a=k*pi/5,d=k%2?.016:.032;star.lineTo(d*Math.sin(a),d*Math.cos(a))}star.closePath();
+ for(let k=0;k<2;k++){let badge=add(b,new T.ExtrudeGeometry(star,{depth:.002,bevelEnabled:false}),M(k?yellow:pant),[0,.106,(r-.002)*.97+k*.003]);badge.scale.setScalar(k?.79:1.06)}
+ const shirt=lat(g,jersey(i,String(i*2+j+1).padStart(2,'0')),[[.127,.296],[.13,.305],[.117,.413],[.118,.462],[.103,.497],[.059,.533]],0,.83);
+ let {uv,position}=shirt.geometry.attributes;for(let k=0;k<uv.count;k++)uv.setY(k,(position.getY(k)-.296)/.237);
+ lat(g,kid?ink:purple,[[.083,.511],[.079,.525],[.067,.535],[.053,.535]],0,.91);
+ lat(g,pant,[[0,.224],[.111,.224],[.127,.252],[.124,.313],[0,.313]],0,.8);
+ for(let sign of [-1,1]){
+ let x=sign*.064;
+ lat(g,pant,[[0,.166],[.069,.166],[.067,.228],[.059,.257],[0,.26]],x,1.24);
+ lat(g,kid?yellow:mint,[[.0695,.175],[.0693,.184]],x,1.25);
+ ball(g,skin,x,.136,0,.043,.084,.046);
+ lat(g,white,[[.042,.044],[.046,.119],[0,.119]],x);
+ lat(g,accent,[[.0466,.098],[.0466,.106]],x);
+ let foot=new T.Group();g.add(foot);foot.position.x=x;foot.rotation.y=sign*.1;
+ ball(foot,white,0,.027,.024,.06,.026,.092);ball(foot,kid?ink:lilac,0,.052,.021,.059,.036,.089);
+ ball(foot,white,0,.066,.044,.042,.023,.042);
+ for(let y of [.039,.059])ball(foot,kid?accent:purple,0,.087-(y-.039)*.4,y,.029,.004,.005);
+ for(let v of [-1,1])ball(foot,kid?accent:mint,v*.054,.052,.018,.007,.013,.042).rotation.x=-.37;
+ let a=new T.Group();g.add(a);a.position.set(sign*.124,.477,0);a.rotation.z=sign*.285;
+ ball(a,skin,0,-.123,0,.034,.112,.035);ball(a,skin,0,-.222,.008,.039,.047,.043);
+ lat(a,top,[[0,-.098],[.05,-.098],[.049,-.006],[.044,.019],[.024,.037],[0,.041]]);
+ lat(a,kid?ink:lilac,[[.051,-.098],[.051,-.076]]);
+ }
+ g.scale.setScalar(s);g.position.x=(j?.31:-.27)*(kid?.8:1);return g
+}
+for(let i=0;i<3;i++){let p=new T.Group();scene.add(p);p.add(outfit(i,0),outfit(i,1));pairs.push(p)}
+let stage=add(scene,new T.CylinderGeometry(.77,.78,.05,96),M('#fdfbf1'),[0,-.025,0]);lat(scene,'#88c6ac',[[.782,-.043],[.779,-.032]]);
+function size(){let w=canvas.clientWidth,h=canvas.clientHeight,a=w/h,d=Math.max(1.27,1.32/a)*(active?.81:1);renderer.setSize(w,h,false);Object.assign(cam,{left:-d*a/2,right:d*a/2,top:d/2,bottom:-d/2});cam.updateProjectionMatrix()}
+function view(z=1){let y=active?.36:.51;cam.position.set(0,y+.28,4*z);cam.zoom=1;ctrl.target.set(0,y,0);ctrl.autoRotate=false;spin.textContent='自動旋轉';size();ctrl.update();renderer.render(scene,cam)}
+function select(i){active=i;pairs.forEach((p,j)=>p.visible=i===j);[...teams.children].forEach((b,j)=>b.classList.toggle('on',i===j));msg.textContent=['薄荷綠斜紋上衣　／　深紫短褲','黃上衣　／　黑短褲　／　紅頭帶','黃上衣　／　黑短褲　／　藍頭帶'][i];view()}
+;[...teams.children].forEach((b,i)=>b.onclick=()=>select(i));front.onclick=()=>view();back.onclick=()=>view(-1);spin.onclick=()=>{ctrl.autoRotate=!ctrl.autoRotate;spin.textContent=ctrl.autoRotate?'停止旋轉':'自動旋轉'};band.onclick=()=>{bands.forEach(b=>b.visible=!b.visible);band.textContent=bands[0].visible?'脫下頭帶':'戴上頭帶';renderer.render(scene,cam)};
+select(0);window.onresize=()=>{size();renderer.render(scene,cam)};ctrl.autoRotateSpeed=1.5;ctrl.addEventListener('change',()=>renderer.render(scene,cam));renderer.setAnimationLoop(()=>{if(ctrl.autoRotate)ctrl.update()});renderer.render(scene,cam);
+</script></html>
