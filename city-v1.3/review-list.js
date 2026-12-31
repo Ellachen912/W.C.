@@ -2,7 +2,7 @@
    go＝visits/*.js 的組名；t＝哪一棟；lv＝哪幾級有；fest＝哪些節慶；view＝一開始的鏡頭 [離多遠, 左右轉幾度, 高度角] */
 export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
-  {k:'schoolRelay',label:'大隊接力・冠軍頒獎',go:'schoolRelay',t:'school',lv:[2],fest:['none'],view:[3,180,25]},
+  {k:'schoolAwards',label:'冠軍頒獎',go:'schoolAwards',t:'school',lv:[2],fest:['none'],view:[3,180,25]},
   {k:'shoe',label:'鞋店・購物戰利品',go:'vipShop',t:'shoe',lv:[1],fest:['none']},
   {k:'clothing',label:'服飾店・購物戰利品',go:'vipShop',t:'clothing',lv:[1],fest:['none']},
   {k:'boba',label:'珍珠奶茶店・一次喝完再跳舞',go:'vipFood',t:'boba',lv:[1],fest:['none'],view:[2.65,0,23]},
