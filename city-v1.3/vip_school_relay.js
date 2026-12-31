@@ -1,95 +1,22 @@
-/* 大隊接力 V1 — only the actual school S3 playground. No building or ground meshes.
- * School coordinates match buildings.js track(0,-1.95,1.1,.85,1.1).
- * Two teams x three runners; the VIPs run the final leg. */
+/* School relay V2.3 — signed distances from the original S3 stripe. */
 import * as THREE from 'three';
 import { spawnDoll } from './people.js?v=nykid1';
 import { audioOut } from './ambient.js?v=sl1';
 import { tugSweatMap } from './dog_acts_a.js?v=relay1230';
-const PI=Math.PI, L=1.1, R=.975, START=.66, Z=-1.95, C=4*L+2*PI*R;
-const E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), mix=THREE.MathUtils.lerp, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mod=(n,d)=>(n%d+d)%d;
-// Both teams follow the real stadium outline. Near the existing rear-corner trees,
-// briefly use the inside of the red track; longitudinal staggering keeps heads apart.
-function track(k,s){
-  const d=mod(s+L-START,C), arc=PI*R; let x,z,yaw,r=k==='m'?.893:1.055;
-  const narrow=a=>k==='m'?r:mix(r,.888,E(.35,.68,a)*(1-E(1.05,1.35,a)));
-  if(d<2*L){ x=L-d;z=Z+r;yaw=-PI/2; }
-  else if(d<2*L+arc){const a=(d-2*L)/R;r=narrow(PI-a);x=-L-r*Math.sin(a);z=Z+r*Math.cos(a);yaw=-PI/2-a;}
-  else if(d<4*L+arc){x=-L+d-(2*L+arc);z=Z-r;yaw=PI/2;}
-  else {const a=(d-4*L-arc)/R;r=narrow(a);x=L+r*Math.sin(a);z=Z-r*Math.cos(a);yaw=PI/2-a;}
-  return {x,z,yaw};
-}
-// Monotone Hermite distance curve, with explicit zero speed at waits and stops.
-function dist(keys,t){
-  if(t<=keys[0][0])return keys[0][1];if(t>=keys.at(-1)[0])return keys.at(-1)[1];
-  for(let i=1;i<keys.length;i++)if(t<=keys[i][0]){
-    const [a,x,v]=keys[i-1], [b,y,w]=keys[i], h=b-a,u=(t-a)/h;
-    return (2*u**3-3*u*u+1)*x+(u**3-2*u*u+u)*h*v+(-2*u**3+3*u*u)*y+(u**3-u*u)*h*w;
-  }
-}
-const teams={
-  m:{s:-.38, h1:2.83,h2:6.65, e1:19.1,e2:30.25,end:43.15,color:0x3989d9},
-  a:{s:0,h1:3.20,h2:7.02,e1:19.1,e2:30.25,end:42.05,color:0xf1a447},
-};
-function schedule(k,n){
-  const a=teams[k],{s,h1,h2,e1,e2,end}=a;
-  if(n===0)return [[0,s-.80,0],[5,s,0],[8.4,s,0],[9,s+.10,.29],[e1,h1,.31],[e1+1.75,h1+.25,0]];
-  if(n===1)return [[0,h1-.80,0],[5,h1-.10,0],[17,h1-.10,0],[18,h1+.01,.14],[e1,h1+.24,.26],[e1+1,h1+.51,.32],[e2,h2,.30],[e2+1.6,h2+.24,0]];
-  return [[0,h2-.84,0],[.38,h2-.84,0],[.65,h2-.78,.45],[2.0,h2-.16,.45],[2.27,h2-.10,0],[28,h2-.10,0],[29,h2+.01,.14],[e2,h2+.24,.26],[31,h2+.47,.30],[34,h2+1.45,.30],[39,C-(k==='a'?.95:1.32),.32],[end,C,.33],[end+1.4,C+(k==='a'?.435:.135),0]];
-}
-const keys=Object.fromEntries(Object.keys(teams).map(k=>[k,[0,1,2].map(n=>schedule(k,n))]));
-function pose(k,n,t){
- const a=teams[k], s=dist(keys[k][n],t); let q=track(k,s), u=s;
- // Finish on the existing straight; Avery keeps moving a little farther
- // longitudinally, then both face each other without stepping into the stands.
- if(n===2&&t>=44.6){
-   const p=track(k,C+(k==='a'?.435:.135)), target={x:k==='a'?.225:.595,z:k==='a'?-1.01:-.88}, f=E(44.6,45.9,t);
-   q={x:mix(p.x,target.x,f),z:mix(p.z,target.z,f),yaw:p.yaw};
-   q.yaw=-PI/2-(k==='a'?PI:0)*E(45,46.6,t);
-   if(t>=47.8&&t<52.4){const w=E(47.8,48.7,t)*(1-E(49.25,50.3,t));q.x+=(k==='a'?.046:-.044)*w;q.z+=(k==='a'?.02:-.02)*w;}
-   if(t>=52.4){const b=E(52.4,53.4,t),j=E(53,55,t);q.yaw=mix(q.yaw,k==='a'?-3*PI/2:PI/2,b);q.x+=j*.32;u+=j*.32;}
- } else if(n<2&&t>=(n===0?a.e1+1.75:a.e2+1.6)){
-   // Passed runners peel inward toward the grass, then watch the final leg.
-   const f=E(n===0?a.e1+2:a.e2+1.8,n===0?a.e1+4:a.e2+3.8,t);
-   const p=track(k,s);q.x=p.x-Math.sin(p.yaw+PI/2)*.20*f;q.z=p.z-Math.cos(p.yaw+PI/2)*.20*f;
- }
- return {...q,len:u};
-}
-function motion(k,n,t){const q=pose(k,n,t),p=pose(k,n,t-.005),r=pose(k,n,t+.005),vx=(r.x-p.x)/.01,vz=(r.z-p.z)/.01;return {...q,v:Math.hypot(vx,vz),vx,vz};}
-const handPoint=(k,n,t)=>{
- const q=pose(k,n,t), f= n===2?-.055:.055, side=k==='m'?-.035:.035;
- return V(q.x+Math.sin(q.yaw)*f+Math.cos(q.yaw)*side,.205,q.z+Math.cos(q.yaw)*f-Math.sin(q.yaw)*side);
-};
-const exchange=(k,n,t)=>handPoint(k,n,t).lerp(handPoint(k,n+1,t),.5);
-const initial=k=>{const q=pose(k,2,0);return [q.x,q.z,q.yaw];};
-export const relayStart={m:initial('m'),a:initial('a')};
-const side=(k,t)=>{const q=pose(k,2,t);return V(q.x+Math.cos(q.yaw)*.045,.23,q.z-Math.sin(q.yaw)*.045);};
-const fist=(k,t)=>{const a=pose('m',2,t),b=pose('a',2,t);return V((a.x+b.x)/2,.27,(a.z+b.z)/2);};
+import {swayOf,seatTilt,swayHead,SWAY_BODY} from './vip_meal.js';
+const {sin,cos,PI,min,max,hypot}=Math,L=1.1,Z=-1.95,X=.66;
+const E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b),mix=THREE.MathUtils.lerp,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const clamp=(x,a,b)=>max(a,min(b,x)),pulse=(t,a,b,r=.4)=>E(a,a+r,t)*(1-E(b-r,b,t));
 function whistle(){
  const a=audioOut();if(!a||a.ctx.state!=='running'||globalThis.__wcMuted)return;
  const {ctx,master}=a, t=ctx.currentTime, o=ctx.createOscillator(),g=ctx.createGain();
  o.type='sine';o.frequency.setValueAtTime(2480,t);o.frequency.linearRampToValueAtTime(2730,t+.14);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.025);g.gain.setValueAtTime(.07,t+.20);g.gain.linearRampToValueAtTime(0,t+.29);o.connect(g);g.connect(master);o.start(t);o.stop(t+.31);
 }
-function grip(p,target,H,w=1){
- const rig=p.d.armRigs[1];p.obj.updateMatrixWorld(true);
- p.aimHand(1,rig.arm.parent.worldToLocal(H.S.localToWorld(target.clone())),w);p.obj.updateMatrixWorld(true);
-}
 function residentHand(p,H){return H.S.worldToLocal(p.d.armRigs[1].hand.getWorldPosition(V()));}
 function clap(p,t){
- const a=.028+.022*(1+Math.cos(t*PI*5));for(let i=0;i<2;i++){const r=p.d.armRigs[i];p.aimHand(i,V((i? -1:1)*a,.245,.12),1);}
+ const a=.028+.022*(1+Math.cos(t*PI*5));for(let i=0;i<2;i++){const r=p.d.armRigs[i];p.aimHand(i,V((i? -1:1)*a,.302,.12),1);}
 }
-function build(S,H,K){
- const runners={},baton={},sweat={},crowd=[];
- for(const k of ['m','a']){
-  const a=teams[k];runners[k]=[0,1].map((j)=>{const p=spawnDoll({kind:j===0?'小孩':'小女孩',acc:'無',hair:j===0?'短髮':'馬尾'});p.d.mats.mTop.color.setHex(a.color);p.obj.name='relay '+k+' runner '+(j+1);S.add(p.obj);return p;});
-  const mat=new THREE.MeshStandardMaterial({color:a.color,roughness:.5}); const o=K.cyl(S,mat,0,0,0,.012,.18);o.name='relay baton '+k;baton[k]=o;
-  sweat[k]=[0,1].map(()=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:tugSweatMap(),transparent:true,depthWrite:false}));p.visible=false;S.add(p);return p;});
- }
- for(let i=0;i<3;i++){const p=spawnDoll({kind:['叔叔','小女孩','阿姨'][i],acc:'無'});p.obj.name='relay stand spectator '+i;S.add(p.obj);crowd.push(p);}
- return {runners,baton,sweat,crowd,last:-1,whistled:false};
-}
-// Each extra springs into view at their own mark, with a short landing bend.
 function entrance(p,t,delay){
  const u=clamp((t-delay)/.68,0,1),air=4*u*(1-u);
  p.obj.visible=u>0;
@@ -101,85 +28,157 @@ function entrance(p,t,delay){
   leg.userData.knee.rotation.x=bend*1.8;
  }
 }
-function props(t,H,K,P){
- const dt=clamp(t-P.last,0,.06);P.last=t;if(t>=8.4&&!P.whistled){whistle();P.whistled=true;}
- const ground=H.lot?H.lot.getWorldPosition(V()).y+.106-H.S.position.y:-.01;
- for(const k of ['m','a']){
-  const a=teams[k],Rr=P.runners[k];let carrier=t<a.e1?0:t<a.e2?1:2;
-  for(let j=0;j<2;j++){
-   const p=Rr[j],q=motion(k,j,t),running=q.v>.025;
-   const delay=.12+j*.18+(k==='a'?.09:0);p.obj.position.set(q.x,0,q.z);p.obj.rotation.y=q.yaw;
-   p.anim(dt,{walk:running&&t>delay+.68,ph:q.len*32,face:t<45?'normal':'smile'});
-   entrance(p,t,delay);
-   // The existing resident face is a curved lip: flatten it only on these staged runners.
-   p.d.mouth.scale.y=t<45?.15:1; p.d.body.rotation.x=running?.14:0;
-   p.d.head.rotation.x=running?-.09:0;
-   const h=j===0?a.e1:a.e2, receive=j===1?a.e1:-100;
-   if(Math.abs(t-h)<.65)grip(p,exchange(k,j,t),H,E(h-.65,h-.25,t)*(1-E(h+.18,h+.65,t)));
-   else if(Math.abs(t-receive)<.65)grip(p,exchange(k,0,t),H,E(receive-.65,receive-.25,t)*(1-E(receive+.18,receive+.65,t)));
-   else if(carrier===j)grip(p,handPoint(k,j,t),H,.82);
-   else p.aimHand(1,null,0);
-   if(j===1&&t>=14&&t<18)p.d.head.rotation.y=.75*E(14,15,t)*(1-E(17.4,18,t));
-  }
-  const b=P.baton[k],hp=carrier===2?H.palm(k,0):residentHand(Rr[carrier],H);
-  // During the brief common grip the baton remains in the giver's actual palm until transfer.
-  b.position.copy(hp);b.rotation.set(.20,0,.15);
-  // Rotate a fixed-length baton between actual palms. Both hold it at transfer.
-  for(const [j,e] of [[0,a.e1],[1,a.e2]])if(Math.abs(t-e)<.48){
-   const from=residentHand(Rr[j],H), to=j?H.palm(k,0):residentHand(Rr[1],H);
-   const axis=to.clone().sub(from),span=axis.length();
-   if(span>1e-5){
-    axis.normalize();
-    const w=E(e-.48,e-.09,t)*(1-E(e+.09,e+.48,t));
-    const direction=V(0,1,0).applyQuaternion(b.quaternion).lerp(axis,w).normalize();
-    b.quaternion.setFromUnitVectors(V(0,1,0),direction);
-    b.position.addScaledVector(direction,(t<e?1:-1)*Math.min(.082,span*.5)*w);
-   }
-  }
-  const hide=E(51.45,51.88,t);const appear=E(.29,.49,t-(k==='a'?.09:0));b.scale.setScalar(Math.max(.001,appear*(1-hide)));b.visible=appear>0&&hide<.999;
-  for(let j=0;j<2;j++){const o=P.sweat[k][j],u=(t-39.05-j*.12-(k==='a'?.4:0))%1.6;const on=t>=39.05+j*.12+(k==='a'?.4:0)&&t<42&&u<1.05; o.visible=on;if(on){const PP=globalThis.__xshow().PP,c=H.S.worldToLocal(PP[k].head.getWorldPosition(V())),v=u/1.05,sign=k==='a'?1:-1; o.position.copy(c.add(V(sign*(.13+.06*j+.045*v),.11-.03*v*v,.06)));o.scale.setScalar((j?.052:.072)*E(0,.12,v)*(1-E(.76,1,v)));o.material.rotation=sign*.4;}}
- }
- for(let i=0;i<P.crowd.length;i++){
-  const p=P.crowd[i],x=-.71+i*.66, f=E(1.25,4.5,t),end=E(51,55,t),dx=(i===0?-.21:.21);p.obj.position.set(x-dx*(1-f)+dx*end,ground-.006,-.66);p.obj.rotation.y=PI;
-  p.anim(dt,{walk:((f>0&&f<.999)||end>.001),ph:(f+end)*5,face:t>44?'smile':'normal'});
-  entrance(p,t,.32+i*.11);
-  if(t>45&&t<48.1)clap(p,t);
- }
- // Shared game's cinematic camera. During relay it frames the active runners, then
- // uses the existing celebration close-up. The approved scene stays in view.
- function follow(k){
-  const {e1,e2}=teams[k], n=t<e1?0:t<e2?1:2;
-  for(const [i,e] of [[0,e1],[1,e2]])if(Math.abs(t-e)<.8){
-   const p=pose(k,i,t),q=pose(k,i+1,t),w=E(e-.8,e+.8,t);
-   return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w)};
-  }
-  return pose(k,n,t);
- }
- const m=follow('m'),a=follow('a');
- const at=H.S.localToWorld(V((m.x+a.x)/2,.24,(m.z+a.z)/2));
- const wide=1-E(7.6,10.6,t), focus=mix(1.8,1.4,E(44,46,t));
- at.lerp(H.S.localToWorld(V(0,.25,-1.95)),wide);
- // Keep the basket out of the sightline on both front straights.
- const front=E(-1.60,-1.20,(a.z+m.z)/2), x=(m.x+a.x)/2;
- const az=mix(-.50*clamp(x,-1,1),.81*Math.tanh(2*x),front);
- const high=E(.50,1.05,Math.abs(x))*(1-E(1.53,1.96,Math.abs(x)));
- globalThis.__actClose={cine:1,k:E(0,.15,t)*(1-E(53,55,t)),at,yaw:H.S.rotation.y+PI+az*(1-wide),el:mix(.52+.48*high,.88,wide),w:mix(focus,4.7,wide),h:mix(1.15,3.4,wide)};
-}
-const Def={
- seconds:55,entryBlend:.8,hopEnd:51,soft:true,afterShare:true,absY:true,
- move:{m:[relayStart.m],a:[relayStart.a]},position:(k,t)=>motion(k,2,t),
- run:(k,t,q)=>(t<5||t>=28&&t<=44.5)?E(.012,.10,q.v):0,
- squat:{m:[[27,28,28.8,29.6,.20]],a:[[27.1,28,28.8,29.6,.20]]},
- lean:{m:[[28,31,42.8,44.5,.12]],a:[[28,31,41.8,44,.12]]},
- face:{m:[[0,'focus'],[31.5,'squeeze'],[32.3,'focus'],[39.3,'squeeze'],[40.2,'focus'],[41.2,'squeeze'],[42.1,'focus'],[44.5,'smile'],[48.4,'laugh'],[50.3,'smile']],
-       a:[[0,'focus'],[31.1,'squeeze'],[31.85,'focus'],[39.05,'squeeze'],[39.8,'focus'],[41.0,'squeeze'],[41.7,'focus'],[44.5,'smile'],[45.5,'laugh'],[47.5,'smile'],[48.4,'laugh'],[50.3,'smile']]},
- look:{m:[[0,null],[24,t=>handPoint('m',1,t)],[30.5,null],[45,'mate'],[52.4,null]],a:[[0,null],[24,t=>handPoint('a',1,t)],[30.5,null],[45,'mate'],[52.4,null]]},
- cam:3.14,mateCam:3.14,
- fx:{m:[[48.5,'laugh','only']],a:[[45.6,'star','only'],[48.5,'laugh','only']]},
- hands:{m:[[[28.3,29.5,t=>exchange('m',1,t)],[30.5,31.15,[.14,.37,.13]],[44.8,45.45,[.09,.39,.12]],[47.7,48.2,[.12,.38,.11]],[50.65,51,null]],
-           [[45.2,45.6,[-.07,.39,.12]],[46.6,46.8,[-.11,.39,.10]],[47,47.3,[-.05,.39,.12]],[47.5,47.9,null],[48,48.65,t=>fist('m',t)],[49.1,49.6,null]]],
-        a:[[[28.3,29.5,t=>exchange('a',1,t)],[30.5,31.15,[.14,.37,.13]],[45,45.7,[.19,.60,.14]],[47.1,47.9,[.13,.37,.13]],[50.65,51,null]],
-           [[48,48.65,t=>fist('a',t)],[49.1,49.6,null]]]},
- build,props,end(H){globalThis.__actClose=null; for(const o of Object.values(H.props.sweat).flat())o.material.dispose();}
+const gun=7,makeTeam=(radius,pace,anchor,color)=>{
+ const lap=4*L+2*PI*radius,pass=gun+.4+(lap+.09)/pace,finish=pass+(lap-.302)/anchor;
+ return {radius,lap,pace,anchor,color,pass,finish};
 };
-export const RELAYS={xSchoolRelay:Def};
+const gold=makeTeam(.866,.45,.50,0xffbf16),blue=makeTeam(1.073,.48,.48,0x1976ec);
+const G=gold.pass,F=gold.finish,first=min(F,blue.finish),last=max(F,blue.finish),party=last+2,end=party+10;
+function lane(team,d){
+ const {radius:r,lap}=team,u=((d+L-X)%lap+lap)%lap;
+ if(u<2*L)return [L-u,Z+r,-PI/2];
+ if(u<2*L+PI*r){const a=(u-2*L)/r;return [-L-r*sin(a),Z+r*cos(a),-PI/2-a]}
+ if(u<4*L+PI*r)return [-L+u-2*L-PI*r,Z-r,PI/2];
+ const a=(u-4*L-PI*r)/r;return [L+r*sin(a),Z-r*cos(a),PI/2-a];
+}
+const ramp=(u,h)=>u<0?0:u<h?u*u/(2*h):u-h/2;
+const coast=(u,h)=>h/2-ramp(h-clamp(u,0,h),h);
+function path(team,n,t){
+ const {pace,anchor,pass,finish,lap}=team,vip=team===gold,r=team.radius;
+ if(!n){
+  if(t<gun)return lane(team,-.09-(vip?.48:.19)*(1-E(vip?0:1,2.5,t)));
+  if(t<=pass)return lane(team,pace*ramp(t-gun,.8)-.09);
+  const u=t-pass,f=E(.15,1.9,u);
+  let x=X-pace*coast(u,1.65),z=Z+r-(vip?.57:.2)*f;
+  if(!vip){x-=.64*E(1,3,u);z-=.49*E(1,3,u)}
+  let yaw=-PI/2+PI*E(1,2.4,u);
+  if(vip){
+   const approach=E(F+.65,F+2.4,t);
+   x=mix(x,-.15,approach);z=mix(z,-1.22,approach);
+   yaw+=PI*pulse(t,F+.2,F+2.8,.8);
+   x+=.88*E(party+7.6,end,t);
+  }
+  return [x,z,yaw]
+ }
+ if(t<pass){
+  const f=vip?E(pass-1.45,pass-.15,t):E(pass-4.6,pass-3.1,t),s=E(0,2,t);
+  const x=(vip?.67-.01*s:mix(-.32,.13,s)+.53*E(pass-3.1,pass-1.3,t))-anchor*ramp(t-pass+.604/anchor,.604/anchor);
+  const z=mix(vip?-1.43:-1.46,Z+r,f);
+  return [x,z,-PI/2+2.52*pulse(t,pass-3.5,pass-.2,1)];
+ }
+ if(t<=finish)return lane(team,.302+anchor*(t-pass));
+ const u=t-finish;
+ if(!vip)return [X-anchor*coast(u,3.7),Z+r,-PI/2];
+ const x=X-anchor*coast(u,1.92)+.88*E(party+7.6,end,t);
+ return [x,Z+r-.13*E(.4,2,u),-PI/2+PI*E(party+6.7,party+7.7,t)]
+}
+const who=k=>k==='m'?1:0;
+function sample(team,n,t){
+ const [x,z,yaw]=path(team,n,t),[a,b]=path(team,n,t-.005),[c,d]=path(team,n,t+.005),vx=(c-a)*100,vz=(d-b)*100;
+ const time=n?team.finish:team.pass;
+ const len=n?(t<team.pass?team.anchor*ramp(t-team.pass+.604/team.anchor,.604/team.anchor):.302+team.anchor*(min(t,time)-team.pass)):(t<gun?X+.09-x:team.pace*ramp(min(t,time)-gun,.8));
+ const approach=n&&t<team.pass?(team===blue?.45*(E(0,2,t)-1)+.583*(E(team.pass-4.6,team.pass-3.1,t)-1)+.53*(E(team.pass-3.1,team.pass-1.3,t)-1):.346*(E(team.pass-1.45,team.pass-.15,t)-1)):0;
+ const extra=t>time?(n?team.anchor*coast(t-time,team===gold?1.92:3.7):team.pace*coast(t-time,1.65)):0;
+ return {x,z,yaw,vx,vz,v:hypot(vx,vz),len:len+approach+extra+.88*E(party+7.6,end,t)}
+}
+function build(S,H,K){
+ const doll=kind=>{const p=spawnDoll({kind,acc:'無'});S.add(p.obj);return p};
+ const runners=[doll('小女孩'),doll('小孩')],crowd=['叔叔','小女孩','阿姨'].map(doll);
+ const rods=[gold,blue].map(a=>K.cyl(S,a.color,0,0,0,.014,.18));
+ const tape=[-1,1].map(side=>{
+  const pivot=K.group(S,X,0,Z+.975+side*.32);
+  K.box(pivot,0xf03c46,0,0,-side*.16,.009,.048,.32);return pivot;
+ });
+ const drops=['a','m'].map(()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:tugSweatMap(),transparent:true,depthWrite:false}));S.add(o);return o});
+ return {runners,crowd,rods,tape,drops,prev:0};
+}
+function relayGrip(t,team,H,rod,get){
+ const u=t-team.pass,p=get(u<0?0:1);rod.position.copy(p);rod.rotation.set(.12,0,.15);
+ if(Math.abs(u)<.45){
+  const a=get(0),b=get(1),axis=b.clone().sub(a),w=pulse(u,-.45,.45,.36);
+  rod.position.lerp(a.clone().lerp(b,.5),w);
+  if(axis.lengthSq()>1e-8)rod.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),axis.normalize()),w);
+ }
+ const size=E(.28,.58,t)*(1-E(party+6.42,party+6.86,t));
+ rod.visible=size>.001;rod.scale.setScalar(max(.001,size))
+}
+function raceKid(p,j,t,dt){
+ const q=sample(blue,j,t),d=p.d,ph=q.len*2*PI/.225,w=E(.03,.32,q.v);
+ p.obj.position.set(q.x,0,q.z);p.obj.rotation.y=q.yaw;
+ p.anim(dt,{walk:false,face:'normal'});entrance(p,t,.1+j*.21);
+ d.mouth.scale.y=.13;d.body.rotation.x=.19*w+.17*(1-j)*pulse(t,4,7.5);
+ d.head.rotation.x=-d.body.rotation.x*.8;
+ p.obj.position.y+=.024*w*max(0,-cos(2*ph));
+ for(const [i,leg] of [d.legL,d.legR].entries()){
+  const s=sin(ph+i*PI);
+  leg.rotation.x=w*(-.55*s-.38);leg.userData.knee.rotation.x=w*(.38+.76*max(0,-cos(ph+i*PI)));
+  const side=i?-1:1,arm=d.armRigs[i],reach=pulse(t,blue.pass-.86,blue.pass+.74,.55);
+  const swing=(i?.044:.098)*s*w;
+  const target=arm.shoulder.clone().add(V(side*.023,-.065,mix(.058-swing,j?-.14:.14,i?reach:0)));
+  p.aimHand(i,target,i?1:w);
+ }
+ p.obj.updateMatrixWorld(true)
+}
+function props(t,H,K,P){
+ const dt=clamp(t-P.prev,0,.07);if(t>=gun&&P.prev<gun)whistle();P.prev=t;
+ P.runners.forEach((p,i)=>raceKid(p,i,t,dt));
+ P.crowd.forEach((p,i)=>{
+  const e=E(party+6,party+10,t);
+  p.obj.position.set(-.74+i*.66+(i===0?-.23:.25)*e,.10-H.S.position.y+H.lot.position.y,-.66);p.obj.rotation.y=PI;
+  p.anim(dt,{walk:e>0,ph:e*7,face:'smile'});entrance(p,t,.32+.12*i);
+  if(t>first-.8&&t<party+5)clap(p,t+i*.13)
+ });
+ relayGrip(t,gold,H,P.rods[0],j=>H.palm(j?'m':'a',0));
+ relayGrip(t,blue,H,P.rods[1],j=>residentHand(P.runners[j],H));
+ const u=t-first;
+ P.tape.forEach((o,i)=>{
+  o.visible=t>first-5&&t<party+6.8;
+  o.scale.z=max(.001,E(first-5,first-4,t)*(1-E(party+6.4,party+6.8,t)));
+  o.position.y=.206*(1-E(.03,1.1,u))+.025;
+  o.rotation.y=(i?1:-1)*1.42*E(0,.56,u);o.rotation.x=(i?1:-1)*.45*sin(PI*E(0,.85,u))
+ });
+ P.drops.forEach((o,i)=>{
+  const k=i?'m':'a',a=i?F-3:G-6,v=(t-a)%1.6;
+  o.visible=t>a&&t<a+2.8&&v<1.1;
+  if(o.visible){o.position.copy(H.S.worldToLocal(globalThis.__xshow().PP[k].head.getWorldPosition(V()))).add(V(.14+.05*v,.12-.04*v,0));o.scale.setScalar(.085*pulse(v,0,1.1,.18))}
+ });
+ const middle=(team)=>{const a=path(team,0,t),b=path(team,1,t),f=E(team.pass-.65,team.pass+.65,t);return V(mix(a[0],b[0],f),.23,mix(a[1],b[1],f))};
+ const a=middle(gold),b=middle(blue),wide=1-E(1.25,4,t),celebrate=E(last,last+1.75,t);
+ const at=a.clone().lerp(b,.5).lerp(V(0,.25,-1.95),wide).lerp(V(.02+.88*E(party+7.6,end,t),.23,-1.2),celebrate);
+ const high=E(.32,.85,Math.abs(at.x))*(1-E(1.55,2.15,Math.abs(at.x)));
+ const yaw=PI+.72*Math.tanh(at.x*1.6)*E(-1.8,-1.15,at.z);
+ globalThis.__actClose={cine:1,k:1-E(end-1,end,t),at:H.S.localToWorld(at),yaw:H.S.rotation.y+yaw,el:.55+.62*high+.35*wide,w:mix(mix(1.16+a.distanceTo(b),4.8,wide),1.26,celebrate),h:1.25};
+}
+function arms(k,i){
+ const j=who(k),s=i?-1:1,events=[];
+ const start=j?G-1.45:gun,stop=j?F+1.55:G+1.6;
+ const pump=t=>{
+  const q=sample(gold,j,t),phase=q.len*2*PI/(j?.2688:.23296);
+  return globalThis.__xshow().show.front(k,s*.153,.325+.048*cos(phase+i*PI),.09-s*(i?.135:.057)*sin(phase),t)
+ };
+ events.push([start-.42,start,pump]);
+ if(!i)events.push([G-.94,G-.26,[.13,.36,j?-.205:.205]],[G+.12,G+.7,pump]);
+ events.push([stop-.45,stop,null]);
+ if(!j)for(let c=G+2;c<F-1.5;c+=.84)events.push([c,c+.27,[s*.044,.408,.15]],[c+.39,c+.75,[s*.16,.39,.12]]);
+ if(!i&&j)events.push([party,party+.72,[.225,.60,.11]],[party+2,party+2.7,[.16,.34,.092]],[party+5.3,party+5.85,null]);
+ if(i)events.push([party+2.5,party+3.22,t=>V(.02,.254,-1.21)],[party+3.55,party+4.2,null]);
+ return events;
+}
+const wait=t=>swayOf(t,.5,G-2.8);
+const def={
+ seconds:end,entryBlend:.8,soft:true,afterShare:true,hopEnd:party+6,absY:true,
+ move:{m:[path(gold,1,0)],a:[path(gold,0,0)]},
+ position:(k,t)=>sample(gold,who(k),t),
+ run:(k,t,q)=>E(.012,.19,q.v),
+ pose(k,t,A){if(k==='m')seatTilt(A,0,SWAY_BODY*wait(t))},
+ actor(k,t,A){if(k==='m')swayHead(A,wait(t))},
+ lean:{a:[[4,6,7.2,8,.14]]},
+ face:{a:[[0,'focus'],[G-5.7,'squeeze'],[G-5.05,'focus'],[G+1.8,'smile'],[F+.2,'focus'],[F+2.5,'smile'],[party+2.9,'laugh'],[party+5,'smile']],
+ m:[[0,'focus'],[G+1,'squeeze'],[G+1.6,'focus'],[F-2.4,'squeeze'],[F-1.7,'focus'],[F+1.95,'smile'],[party+.5,'laugh'],[party+5,'smile']]},
+ look:{a:[[0,null],[G+2,'mate'],[F,null],[F+2.5,'mate'],[party+6,null]],m:[[0,null],[G-3.2,'mate'],[G-.85,null],[F+2,'mate'],[party+6,null]]},
+ mateCam:3.14,cam:3.14,
+ fx:{a:[[party+3,'laugh','only']],m:[[party+.52,'star','only'],[party+3,'laugh','only']]},
+ hands:{a:[arms('a',0),arms('a',1)],m:[arms('m',0),arms('m',1)]},
+ build,props,end(H){globalThis.__actClose=null;H.props.drops.forEach(o=>o.material.dispose())}
+};
+export const RELAYS={xSchoolRelay:def};

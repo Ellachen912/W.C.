@@ -23,7 +23,7 @@ const file={t:'school',lv:{
 }};
 
 // Only the current Lv2 artwork (S3) has the actual track AND grandstand.
-const route=[[1.26,3.13],[2.30,2.84],[2.76,2.35],[2.80,1.65],[2.54,.20],[2.43,-.53],[2.15,-1.1],[2.03,-1.85],[1.92,-2.25],[1.37,-2.85]];
+const route=[[1.26,3.13],[2.30,2.84],[2.76,2.35],[2.80,1.65],[2.54,.20],[2.43,-.53],[1.88,-.86],[1.48,-1.12]];
 const relay=xmasAct('xSchoolRelay',[0,0,0],{door:[0,3.42],go:route,extra:{pool:'special',actionOnly:true}});
 relay.stay.forEach((s,i)=>{s.go=route.map(([x,z])=>[x+(i?.10:-.10),z]);s.exitGo=[[1.57,-1.19],[2.04,-1.10],[2.43,-.53],[2.54,.20],[2.80,1.65],[2.76,2.35],[2.30,2.84],[1.26,3.13]];});
 file.lv[3].groups.schoolRelay=relay;

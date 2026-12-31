@@ -657,7 +657,7 @@ export function createVisits(o){
       if(v.teaGo&&!v.standing&&v.left>0) ex.act=v.st?.treat==='gingerbread'?'xTea':'xTeaDay';
       if(v.G.stage){   /* 12-22 聖誕動作：這個動作在這棟建築裡的位置（路線檔 G.stage [x,z,轉向]），道具和走位都照它 */
         if(XMAS_ACTS.has(ex.act)){ if(!v.stageW){ const [sx,sz,sy=0]=v.G.stage, p=toW(v.g,sx,sz), q=toW(v.g,sx+Math.sin(sy),sz+Math.cos(sy)); v.stageW={key:v.pid+v.gname,x:p.x,y:v.pts[v.pts.length-1].y,z:p.z,yaw:Math.atan2(q.x-p.x,q.z-p.z),info:v.G.stageInfo,lot:v.g,yard:v.g.userData.yard}; } ex.stage=v.stageW; } }
-      if(waitMate&&P.mayor&&v.gname==='schoolRelay'){
+      if(waitMate&&v.gname==='schoolRelay'){
         ex.relayWait=v.stayT;
         ex.waitRemaining=restLen(mate2.vis,mate2.P.obj.position);
         ex.face='focus';

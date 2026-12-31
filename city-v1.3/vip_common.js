@@ -1,3 +1,4 @@
+import {swayOf,seatTilt,swayHead,SWAY_BODY} from './vip_meal.js';
 import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224x';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
@@ -759,14 +760,11 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       animatePose(dt,{...st,act:undefined,face:kind==='startle'?'normal':kind==='joystar'?(age>0&&age<2.4?'laugh':'smile'):age>0&&(kind==='idea'?age>.44&&age<1.85:age<1.12)?'singOpen':'normal'});
       out.playReaction(kind,age);
     }else animatePose(dt,st);
-    // vip_pair.js swayEach (mode 7), mayor only while the last runner approaches.
-    if(st.relayWait>0&&!avery&&!st.walk){
-      const t=st.relayWait,k=sstep(t,0,.28)*sstep(st.waitRemaining,0,.15);
-      const wave=4*Math.PI*t/3.6,a=.106*Math.sin(wave)*k;
-      body.rotation.z=a;
-      body.position.set(.315*Math.sin(a),.315*(1-Math.cos(a)),0);
-      legs.forEach((leg,i)=>{leg.position.copy(legRest[i]).sub(body.position).applyAxisAngle(zAxis,-a);leg.rotation.z=-a});
-      head.rotation.z=.038*k*Math.sin(wave-.43)-.52*a;
+    if(st.relayWait>0&&!st.walk){
+      const w=swayOf(st.relayWait,0,st.relayWait+st.waitRemaining/(avery?.5:.45));
+      seatTilt({body,legs},0,SWAY_BODY*w);
+      head.rotation.z-=.7*SWAY_BODY*w;
+      swayHead({head},w);
     }
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
     if(st.walk&&st.stopBlend>0){

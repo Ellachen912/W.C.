@@ -371,7 +371,7 @@ export function S3(){
   track(0,SZ);
   courtOnGrass(0,SZ);
   for(let i=0;i<3;i++){ rbox(2.2,.1+i*.1,.2,mat('#5b8fd0',{userData:{keep:true,noNightGlow:true}}),0,0,-.66+i*.2,.02); } rbox(2.3,.09,.7,'#e9e4d8',0,0,-.45,.02); for(const x of [-1.1,1.1]) rbox(.06,.4,.64,'#ffffff',x,0,-.45,.01);   // 看台
-  tree(-1.75,-2.75,.7); tree(1.75,-2.75,.7,'#6fc463'); tree(-2.3,2.0,.8); tree(2.3,2.0,.8,'#5aaf50');
+  tree(-2.39,-2.48,.7); tree(2.39,-2.48,.7,'#6fc463'); tree(-2.3,2.0,.8); tree(2.3,2.0,.8,'#5aaf50');
   flag(-1.95,2.45,2.0,'city');
 }
 
