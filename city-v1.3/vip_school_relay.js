@@ -89,7 +89,18 @@ function sample(team,n,t){
  const len=n?(t<team.pass?team.anchor*ramp(t-team.pass+.604/team.anchor,.604/team.anchor):.302+team.anchor*(min(t,time)-team.pass)):(t<gun?team===gold?.49*(E(2.6,4.5,t)-1):0:team.pace*ramp(min(t,time)-gun,.8));
  const approach=n&&t<team.pass?((Z+team.radius+(team===gold?1.46:team===red?1.64:1.89))*(E(team.pass-1.6,team.pass-.22,t)-1)+(team.id?team.id===1?.74:1.22:0)*(E(team.pass-3.5,team.pass-1.65,t)-1)):0;
  const extra=t>time?(n?team.anchor*coast(t-time,team===gold?1.56:team===red?4.65:3.1):team.pace*coast(t-time,1.65)):0;
- return {x,z,yaw,vx,vz,v:hypot(vx,vz),len:len+approach+extra}
+ let facing=yaw;
+ if(team===gold){
+   const w=n?pulse(t,6,G-1.7,1.4):pulse(t,G+1.8,F-.36,1.35);
+   if(w){
+     const [tx,tz]=path(team,1-n,t);
+     const delta=Math.atan2(tx-x,tz-z)-yaw;
+     let turn=Math.atan2(sin(delta),cos(delta));
+     if(w<1 && n && t<8 && turn<0)turn+=2*PI;
+     facing+=turn*w;
+   }
+ }
+ return {x,z,yaw:facing,vx,vz,v:hypot(vx,vz),len:len+approach+extra}
 }
 function build(S,H,K){
  const doll=kind=>{const p=spawnDoll({kind,acc:'無'});S.add(p.obj);return p};
@@ -166,12 +177,12 @@ function props(t,H,K,P){
  const pt=j=>{const [x,z]=path(gold,j,t);return V(x,.276,z)};
  const a=pt(0),m=pt(1),mid=a.clone().lerp(m,.5),at=a.clone().lerp(m,E(G-.65,G+.85,t));
  const duo=1-E(3.2,5.8,t)+E(F-.9,F+.24,t),overview=pulse(t,2.1,5.6,1.1);
- at.lerp(mid,duo).lerp(V(.32,.24,-1.16),overview);
+ at.lerp(mid,max(duo,pulse(t,6,10.9,1.1),pulse(t,G+1,G+3.9,.85))).lerp(V(.32,.24,-1.16),overview);
  const high=pulse(t,gun+3,G-4,2.8)+pulse(t,G+3.6,F-4,2.7);
  at.lerp(V(0,.26,Z),high*.77);
  const launch=pulse(t,4.4,11.5,1.8),finish=pulse(t,F-2.8,F+1.1,1);
  const yaw=PI+(.39+.54*launch+.23*finish)*E(3.5,6,t)*(1-E(F+.3,F+1.95,t))*(1-high);
- const width=1.13+.17*pulse(t,G-2,G+2,1)+.27*duo+2.4*overview+3.45*high;
+ const width=.26*(pulse(t,6,10.9,1.1)+pulse(t,G+1,G+3.9,.85))+1.13+.17*pulse(t,G-2,G+2,1)+.27*duo+2.4*overview+3.45*high;
  P.idle=t>=end;
  globalThis.__actClose={cine:1,k:1,at:H.S.localToWorld(at),yaw:H.S.rotation.y+yaw,el:.21+.05*launch+.6*high+.44*overview,w:width,h:1.14};
 }
@@ -183,16 +194,23 @@ function arms(k,i){
   return V(s*.155,.346+.033*cos(phase),.064+(i?.071:.048)*sin(phase))
  };
  pump.local=true;
+ const cheer=t=>{
+   const u=(t-(j?7:G+2))%1.68;
+   const lift=pulse(u,0,.72,.29)+pulse(u,.74,1.46,.29);
+   return i?V(-.145,.493,.164):V(.226+.026*lift,.49+.125*lift,.132-.064*lift);
+ };
+ cheer.local=true;
+ if(j)events.push([6.5,7,cheer]);
  events.push([start-.45,start,pump]);
  if(!i)events.push([G-.94,G-.26,[.135,.416,j?-.19:.19]],[G+.12,G+.7,pump]);
  if(!j){
   events.push([G+1.15,G+1.65,null]);
-  for(let c=G+4;c<F-1.8;c+=.89)events.push([c,c+.31,[s*.044,.409,.154]],[c+.41,c+.82,[s*.16,.39,.12]]);
+  events.push([G+1.7,G+2.1,cheer]);
  }
  events.push([F-.85,F,[s*.251,.666,.078]],[F+2.1,F+2.8,[s*.215,.465,.128]],[F+3.08,F+3.6,[s*.263,.61,.047]],[party+.15,party+.96,null]);
  return events;
 }
-const wait=(k,t,H)=>(k==='m'?swayOf(t,4.4,G-3.6):0)+swayOf(t,end-.9,H.release??t+1);
+const wait=(k,t,H)=>swayOf(t,end-.9,H.release??t+1);
 function restore(A){A.restoreRelay?.();A.restoreRelay=null}
 const def={
  seconds:end,hold:true,entryBlend:.48,soft:true,afterShare:true,hops:[.2],hopEnd:party+1.23,jupBack:party+1.9,absY:true,
@@ -203,6 +221,11 @@ const def={
  pose(k,t,A){
   const H=globalThis.__xshow().show;
   const w=wait(k,t,H);
+  const cheer=k==='m'?pulse(t,6.5,G-1.8,.48):pulse(t,G+1.7,F-.85,.48);
+  if(cheer){
+   A.body.rotation.x+=.075*cheer;
+   for(let i=0;i<2;i++)A.legs[i].rotation.z+=(i?-.14:.14)*cheer;
+  }
   if(w)seatTilt(A,0,SWAY_BODY*w);
   if(t>party+1.6){
    const b=E(party+1.6,party+2.2,t)*(H.release?1-E(H.release-.48,H.release,t):1);
@@ -218,9 +241,9 @@ const def={
  },
  actorEnd(k,A){restore(A)},
  lean:{a:[[5.4,7,8.2,9,.14]]},
- face:{a:[[0,'smile'],[4,'focus'],[G-5.7,'squeeze'],[G-5.05,'focus'],[G+1.8,'smile'],[F,'laugh'],[party+1,'smile']],
- m:[[0,'smile'],[4,'focus'],[G+1,'squeeze'],[G+1.6,'focus'],[F-2.4,'squeeze'],[F-1.7,'focus'],[F,'laugh'],[party+1,'smile']]},
- look:{a:[[0,null],[G+3,'mate'],[F-.55,null]],m:[[0,null],[G-3.2,'mate'],[G-.85,null]]},
+ face:{a:[[0,'smile'],[4,'focus'],[G-5.7,'squeeze'],[G-5.05,'focus'],[G+1.8,'singOpen'],[F,'laugh'],[party+1,'smile']],
+ m:[[0,'smile'],[4,'focus'],[6.7,'singOpen'],[G-2.2,'focus'],[G+1,'squeeze'],[G+1.6,'focus'],[F-2.4,'squeeze'],[F-1.7,'focus'],[F,'laugh'],[party+1,'smile']]},
+ look:{a:[[0,null],[G+1.8,'mate'],[F-.55,null]],m:[[0,null],[6,'mate'],[G-.85,null]]},
  mateCam:3.14,cam:3.14,
  fx:{a:[[F,'joystar','only']],m:[[F,'joystar','only']]},
  hands:{a:[arms('a',0),arms('a',1)],m:[arms('m',0),arms('m',1)]},
