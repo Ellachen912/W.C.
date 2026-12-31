@@ -1,4 +1,4 @@
-import './review.js?v=award0101';
+import './review.js?v=onlyAwards1';
 
 import * as THREE from 'three';
 import './light_cull.js?v=1';   /* 12-24 優化：投射燈照不到的地方不算 */
@@ -854,7 +854,7 @@ function followTick(dt){
   const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), inYard=!!vv&&(vv.phase!=='go'||vv.i>=vv.bi), vg=vv&&groupOf[vv.pid]||CLEAN&&Object.values(window.__nlAll||{}).map(p=>groupOf[p]).find(Boolean);   // 測試畫面：走路時也站在房子外側看，不會鑽進房子
   /* 12-24 家長：市長、Avery 做動作時，鏡頭在建築正前方，自動挑沒有東西擋住、看得到臉的角度（原本從 42 度高的地方看，只看到頭頂） */
   const acting=vv&&vv.phase==='stay'&&!CLEAN&&!vv.G.inside&&(follow.p.mayor||follow.p.avery)&&groupOf[vv.pid];
-  const fashionAct=!!acting&&(vv.gname==='schoolRelay'||vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t));
+  const fashionAct=!!acting&&(vv.gname==='schoolAwards'||vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t));
   if(acting){ const S=LIFE.reviewState(), ppl=[S.m,S.a].filter(w=>w?.vis&&w.vis.pid===vv.pid&&w.vis.phase==='stay'&&w.P.obj.visible&&w.P.obj.position.distanceTo(o.position)<1.7).map(w=>({obj:w.P.obj,body:w.P.actBody,mayor:!!w.P.mayor}));
     if(ppl.length){ followTarget.set(0,0,0); for(const q of ppl) followTarget.add(whereIs(q,cleanMid)); followTarget.divideScalar(ppl.length); followTarget.y+=.36; }
     const cu=closeUp(), dist=follow.distance*(1-(cu?cu.k*(1-CLOSE):0)); if(cu&&cu.at.distanceTo(followTarget)<1.5) followTarget.lerp(cu.at,cu.k*.85);
