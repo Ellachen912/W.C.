@@ -61,7 +61,7 @@ const make=kind=>()=>{ const P0=SPOT[kind], c=cos(P0.r), s=sin(P0.r);
         if(t<R) o.position.copy(P.home[j]).lerp(pal,E(T-.02,T+.12,t)); else { o.userData.rel??=pal.clone(); const u=min(1,(t-R)/.20); o.position.copy(o.userData.rel).lerp(sl,u); o.position.y=o.userData.rel.y+(sl.y-o.userData.rel.y)*u*u; }
         if(P0.tilt){ const u=E(R-.1,R+.2,t), a=P0.slot[j]; o.rotation.set(a[2]/.035*P0.tilt*u,0,-a[0]/.035*P0.tilt*u); } });
       /* 摘下來時，那一枝輕輕晃 */
-      P.G?.userData.branch?.forEach((b,j)=>{ const u=t-TAKE(j); b.scale.setScalar(max(1e-4,1-E(-.05,.15,u))); });   /* 葉子跟著摘下來 */
+      P.G?.userData.branch?.forEach((b,j)=>{ const u=t-TAKE(j); b.scale.setScalar(max(1e-4,1-E(-.05,.15,u))); });   /* 枝條和葉子跟著一起收掉 */
       const tw=P.G?.userData.twig; if(tw){ let q=0; for(let j=0;j<N;j++){ const u=t-TAKE(j); if(u>-.35) q+=u<0?.35*E(-.35,0,u):.35*Math.exp(-u*3.2)*cos(u*15); } tw.position.set(-.012*q*sin(P0.yp),.004*q,-.012*q*cos(P0.yp)); }
     },
     end(H){ camOff(); const P=H.props, G=P?.G; if(!G) return; G.userData.twig?.position.set(0,0,0); let n=0; clearInterval(G.userData.back); const L=P.src.filter(o=>o&&!o.visible); L.forEach(o=>{ o.visible=true; o.scale.setScalar(1e-4); });
