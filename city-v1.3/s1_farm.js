@@ -241,7 +241,7 @@ function egret(x,z,rot=0){                  // 白鷺鷥
 }
 function wheat(x,z,w,d,plants){
   rbox(w+.1,.1,d+.1,'#b58a5c',x,0,z,.03);
-  const nx=4,nz=3;
+  const nx=3,nz=3;
   for(let i=0;i<nx;i++) for(let j=0;j<nz;j++){
     const mesh=kit('models/farmx/wheat.glb',x-w/2+(i+.5)*w/nx+(j%2)*.06,
       z-d/2+(j+.5)*d/nz,{w:.62,y0:.09,rot:(i*3+j)*.9});
@@ -251,8 +251,7 @@ function wheat(x,z,w,d,plants){
 function wheatFields(){
   const parent=ROOT, plants=[], start=pendingLen();
   // 12-30 家長：左邊那片麥田拿掉，走進去才方便
-  wheat(.86,2.15,1.12,.65,plants);
-  rbox(.24,.1,.75,'#b58a5c',1.66,0,2.15,.03);
+  wheat(.65,2.15,.70,.65,plants);
   let sync;
   Promise.all(pendingFrom(start)).then(()=>{
     if(parent.parent)sync=instanceWheat(parent,plants.map(plant=>plant.mesh));
@@ -265,11 +264,12 @@ function wheatFields(){
     sync?.();
   });
 }
-/* 12-31 麥子→麵粉：麥田右邊三叢是可以割的（vip_wheat.js），不併進麥田的合併網格 */
+/* 12-31 麥子→麵粉：右半片麥田（分三直排）是可以割的（vip_wheat.js），不併進麥田的合併網格 */
 function cutWheat(){
   const G=new THREE.Group(); G.name='收麥子'; G.userData.moving=true; ROOT.add(G);
-  G.userData.clumps=[2.00,2.18,2.36].map((z,i)=>{ const c=new THREE.Group(); c.position.set(1.68,.09,z); G.add(c);
-    kit('models/farmx/wheat.glb',0,0,{w:.34,y0:0,rot:i*1.9,parent:c}); return c; });
+  rbox(.74,.1,.75,'#b58a5c',1.36,0,2.15,.03);
+  G.userData.clumps=[1.58,1.35,1.12].map((x,i)=>{ const c=new THREE.Group(); c.position.set(x,.09,2.15); G.add(c);
+    [-.22,0,.22].forEach((z,j)=>kit('models/farmx/wheat.glb',(j%2)*.04,z,{w:.52,y0:0,rot:(i*3+j)*.9,parent:c})); return c; });
 }
 /* 磨麵箱（12-31 家長同意）：上面是倒麥子的漏斗，下面小口流出麵粉 */
 function millChest(){
@@ -307,7 +307,7 @@ export function garden(lv){
     for(const [r,y] of [[.106,.070],[.117,.126]]) put(new THREE.CylinderGeometry(r+.002,r,.014,22,1,true),M('#8a5c38'),y);
     const water=put(new THREE.CircleGeometry(.103,22),M('#8fd3ee'),.082,true); water.name='井邊水面'; water.visible=false; water.userData.keep=water.userData.moving=1; }
   const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
-  const [bx,bz]=lv>=2?[2.42,1.38]:[2.3,1.0];   // 12-31 家長同意：Lv2 澆水桶挪開，讓出磨麵箱前面
+  const [bx,bz]=lv>=2?[2.62,-1.0]:[2.3,1.0];   // 12-31 家長同意：Lv2 澆水桶挪開，讓出磨麵箱前面
   cyl(.12,.1,.22,bucket,bx,0,bz,14); beam([bx,.22,bz],[bx+.15,.3,bz+.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');
   // 家長 18:45：照牧場的風格，樹多一點、木頭柵欄（11-28：樹不壓到柵欄，靠近的往內或往外挪一點）

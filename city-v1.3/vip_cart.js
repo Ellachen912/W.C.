@@ -37,7 +37,7 @@ export const CROPS={
 const WELL={rect:[1.11,1.89,-2.14,-1.35],at:[1.50,.45,-1.60],size:[.62,.90,.80]};
 let atGate=false;
 /* 12-31 麥子→麵粉（只有 Lv2）：在入口、推車還是空的時候可以點麥田；點了一趟磨出三袋，一次放滿推車 */
-const WHEAT={rect:[.24,1.82,1.76,2.56],at:[1.05,.30,2.16],size:[1.55,.55,.80]}, canWheat=lot=>!!lot.getObjectByName('收麥子')&&cartN()===0;
+const WHEAT={rect:[.24,1.82,1.76,2.56],at:[1.02,.30,2.16],size:[1.55,.55,.80]}, canWheat=lot=>!!lot.getObjectByName('收麥子')&&cartN()===0;
 export const setMode=m=>{ mode=m; };
 /* Lv1 只有番茄、紅蘿蔔；水井澆水只有 Lv2（拔南瓜只有 Lv2 有，用它分等級） */
 const crops=lot=>Object.entries(CROPS).filter(([,C])=>lot.getObjectByName(C.group)), canWater=lot=>!!lot.getObjectByName('拔南瓜');
