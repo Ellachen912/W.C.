@@ -34,7 +34,7 @@ export const CROPS={
   pumpkin:{acts:['xPickPumpkin','xPickPumpkin2'],stages:[[-.294,.80,0],[-.1215,.80,0]],group:'拔南瓜',rect:[-.60,.745,.90,1.50],area:[-.62,.70,.90,1.52]},
   eggplant:{acts:['xPickEggplant'],stage:[.76,.80,-15*D2],group:'採茄子',rect:[.745,2.10,.90,1.50],area:[.70,2.12,.90,1.52]}};
 /* 12-31 澆水：只有在入口（整趟還沒開始）可以點水井；點了整園澆完就走出菜園 */
-const WELL={rect:[1.18,1.84,-2.06,-1.06],at:[1.50,.45,-1.60],size:[.62,.90,.80]};
+const WELL={rect:[1.11,1.89,-2.14,-1.35],at:[1.50,.45,-1.60],size:[.62,.90,.80]};
 let atGate=false;
 const times={};   // 南瓜、紅蘿蔔有兩個版本，輪流
 let mode='';      // 現在在等點什麼：crops 菜園、cart 推車、barn 倉庫、''＝動作中，都不能點
@@ -169,7 +169,7 @@ const gate=()=>{ const AT={m:[-.18,0],a:[.17,.02]}, HOLD=1.6, W=.35, move={}, lo
   let L=[]; return { jupKeep:true, cam:1.3, mateCam:1.3, camF:1.7, t0:0, seconds:HOLD+1, hold:HOLD, holds:[HOLD], move, look, face, fx, hands, stance:(k,t)=>E(.1,.8,t), sway:(k,t)=>t>W?[E(W,W+.6,t),t-W+(HH().holdT||0)]:null,
     actor(k,t,A){ if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)); },
     build(S,h){ L=[]; const G=h.lot?.getObjectByName('菜園推車'); if(G){ const U=G.userData, n=globalThis.__cartN||0; for(let j=0;j<3;j++){ if(j>=n) U.clear(j); else { if(!U.slots[j].crops.children.length) U.fill(j,FULL[j]); U.slots[j].crops.children.forEach(o=>o.visible=true); } } } return {}; },
-    props(t,h){ const lot=h.lot; if(!lot) return; if(h.holding&&!L.length){ L=cropHints(lot); const w=makeHint({rect:WELL.rect,rad:.20,wide:.10,map:flat(.035)}); w.kind='water'; lot.add(w.g); L.push(w); } if(L.length) runHints(L,h,h.holding); mode=h.holding&&!h.next?'crops':''; atGate=mode==='crops';
+    props(t,h){ const lot=h.lot; if(!lot) return; if(h.holding&&!L.length){ L=cropHints(lot); const w=makeHint({rect:WELL.rect,rad:.34,wide:.11,map:flat(.072)}); w.kind='water'; lot.add(w.g); L.push(w); } if(L.length) runHints(L,h,h.holding); mode=h.holding&&!h.next?'crops':''; atGate=mode==='crops';
       const c=globalThis.__actClose??={k:0,at:V()}, f=lot.localToWorld(V(0,0,1)).sub(lot.localToWorld(V())), Z=[[-.12,.12,.95],0,40,3.55,3.3]; globalThis.__shot=Z; c.cine=1; c.front=1; c.k=E(.1,1.8,t+(h.hT||0)*0); c.at=lot.localToWorld(V(...Z[0])); c.yaw=Math.atan2(f.x,f.z); c.el=Z[2]*D2; c.w=Z[3]; c.h=Z[4]; },
     end(h){ mode=''; atGate=false; L.forEach(q=>q.g.removeFromParent()); L=[]; h.picked=null; h.pt=0; const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } } }; };
 gate.soft=true;

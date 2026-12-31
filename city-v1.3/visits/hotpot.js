@@ -1,6 +1,6 @@
 /* s2_hotpot.js：雙開門在 x=.80（門檻 z≈-.06）。市長與 Avery 依真實樓梯到二樓用餐；其他客人維持原路線；
    市長、Avery 站在店門口往屋頂的大鴛鴦鍋看。沒有店員、不做櫃台動作。避開：立牌(1.85,.55)、青菜箱(-2.05,-.05)、盆栽。 */
-import { xmasAct } from './xmas-acts.js?v=water1231e';
+import { xmasAct } from './xmas-acts.js?v=water1231h';
 import {HOTPOT_TABLE} from '../hotpot-table.js?v=bh1228r6focus';
 const hotpotShow=xmasAct('xFoodHotpot',[...HOTPOT_TABLE.at,0],{door:[.80,1.53],info:{},extra:{pool:'special',clears:['guests','bench','vip']}});
 // 路線起點／終點都在門外；動作中的樓梯及桌位由同一份室內尺寸決定。

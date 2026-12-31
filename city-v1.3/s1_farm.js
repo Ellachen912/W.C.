@@ -271,10 +271,14 @@ export function garden(lv){
   scarecrow(.42,-1.68,1.0);   // 12-31 家長畫圖：移到後面、水井左邊，讓出推車到倉庫的路
   kit(FARMB('Well'),lv>=2?1.5:1.95,lv>=2?-1.75:-1.3,{w:.55,then:lv>=2?splitWell:null});                                            // 11-28：往內挪，讓出柵欄
   cart(-1.638,.62);
-  if(lv>=2){ const wood='#b98555';   // 12-31 家長同意：井邊的小水桶（打上來的井水倒在這裡，澆水壺在這裡裝水）
-    cyl(.108,.090,.158,wood,1.02,0,-1.22,18); cyl(.098,.098,.014,'#8a5c38',1.02,.028,-1.22,18); cyl(.110,.110,.014,'#8a5c38',1.02,.122,-1.22,18);   // 12-31 家長：加高，才像水桶
-    const water=new THREE.Mesh(new THREE.CylinderGeometry(.094,.094,.006,18),new THREE.MeshStandardMaterial({color:'#8fd3ee',roughness:.5})); water.name='井邊水面'; water.position.set(1.02,.159,-1.22); water.userData.keep=water.userData.moving=1; ROOT.add(water);
-    for(const d of [-1,1]) beam([1.02,.150,-1.22+d*.100],[1.02,.205,-1.22+d*.100],.012,wood,6); }
+  if(lv>=2){   // 12-31 家長同意：井邊的小水桶。中空的，看得到深度；平常是空的，打水倒進去水面才升上來
+    const M=(c,side)=>new THREE.MeshStandardMaterial({color:c,roughness:.8,side:side??THREE.FrontSide}), put=(geo,m,y,flat)=>{ const q=new THREE.Mesh(geo,m); q.position.set(1.02,y,-1.22); if(flat) q.rotation.x=-Math.PI/2; q.castShadow=q.receiveShadow=true; ROOT.add(q); return q; };
+    put(new THREE.CylinderGeometry(.118,.098,.160,22,1,true),M('#b98555'),.080);                 // 外壁
+    put(new THREE.CylinderGeometry(.105,.087,.140,22,1,true),M('#8a5f3c',THREE.BackSide),.090);  // 內壁（比較深）
+    put(new THREE.RingGeometry(.105,.118,22),M('#c99a68'),.160,true);                              // 桶口
+    put(new THREE.CircleGeometry(.088,22),M('#5f4129'),.078,true);                                 // 桶底
+    for(const [r,y] of [[.106,.070],[.117,.126]]) put(new THREE.CylinderGeometry(r+.002,r,.014,22,1,true),M('#8a5c38'),y);
+    const water=put(new THREE.CircleGeometry(.103,22),M('#8fd3ee'),.082,true); water.name='井邊水面'; water.visible=false; water.userData.keep=water.userData.moving=1; }
   const bucket=mat('#4a8fd8',{userData:{keep:true,noNightGlow:true}});
   cyl(.12,.1,.22,bucket,2.3,0,1.0,14); beam([2.3,.22,1.0],[2.45,.3,1.1],.02,bucket,6);   // 澆水桶（11-28 挪到菜畦旁邊，Lv2 不會壓到南瓜茄子那一排）
   bush(-.4,-1.75,.6,'#ffd166');
