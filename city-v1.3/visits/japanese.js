@@ -1,11 +1,19 @@
 /* s2_japanese.js：從三塊踏腳石到門檻，紅布長板凳座面為 .37。 */
+import { xmasAct } from './xmas-acts.js?v=jp1231';
 const entrance = {
   inside:true, stairs:true, door:[.10,1.52],
-  in:[[.10,1.35],[0,1.0],[.06,.65],[.06,.34],[.06,.02]],
+  in:[[.10,1.35],[0,1.0],[.06,.65],[.06,.34],[.06,-.26]],
   out:[[.06,.34],[.06,.65],[0,1.0],[.10,1.35]],
 };
 
+// Same doorway and ground as ordinary visitors; snack stage left of the bench.
+const center=[-.36,1.47], rel=L=>L.map(([x,z])=>[x-center[0],z-center[1]]), insideM=[-.10,-.46],insideA=[.22,-.26];
+const snack=xmasAct('xFoodJapanese',[...center,0],{door:entrance.door,info:{type:'japanese',lv:1,fade:.16,deep:.08,
+ from:{m:rel([[-.20,1.22],[.06,.83],[.06,.34],[.06,.05],insideM]),a:rel([[.32,1.39],[.10,.94],[.06,.34],[.06,.06],insideA])},
+ way:{m:rel([[-.49,1.15],[-.22,.86],[.06,.63],[.06,.34],[.06,.05],insideM]),a:rel([[.10,1.15],[.06,.65],[.06,.34],[.06,.06],insideA])}},
+ extra:{pool:'special'}});
 export default {t:'japanese', lv:{1:{groups:{
+  vipJapanese:snack,
   work:{...entrance,who:['廚師'],max:1,sec:[30,60]},
   guests:{...entrance,who:'*',no:['廚師'],max:2},
   bench:{who:'*',no:['廚師'],max:2,door:[1.0,1.55],in:[[1.0,1.48]],
