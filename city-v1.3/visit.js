@@ -362,6 +362,11 @@ export function createVisits(o){
      附近（同一棟＋隔壁一圈）優先、附近的特殊優先、附近只剩一般就做一般（vip_plan.js 的 chooseNear）。
      同一棟最多連做 3 個、同一區（data.js 的 zone）最多 4 個或約 90 秒，之後換地方；最近 3 個做過的不算。 */
   /* 12-17：那棟建築門口正前方的人行道點（剛開遊戲時放市長和 Avery 用） */
+  /* 出去玩（家長 01-01）：直接出現在店家平台上。站在動作開始的位置（stay），所以點了就能直接開始；spot＝自己指定兩人的位置 */
+  function platform(pid,gn,spot){ const g=lotGroup(pid), B=curB(), file=FILES[B[pid]?.t], G=file&&lvOf(file,artLv(B[pid].t,B[pid].lv))?.groups[gn]; if(!g||g.userData.modelsLoading||g.userData.visitLoading||!(G?.stay?.length>1)) return null; g.updateMatrixWorld(true);
+    return [0,1].map(i=>{ const s=G.stay[i], at=spot?spot[i]:s.at, p=chain(g,[at],SW_Y)[0], f=toW(g,...(spot?[at[0]+(i?-.3:.3),at[1]+.9]:s.face)); return {pid,g,x:p.x,y:p.y,z:p.z,yaw:Math.atan2(f.x-p.x,f.z-p.z)}; }); }
+  /* 已經站在平台上：不走人行道，從現在的位置（經過 via）直接到動作開始的地方 */
+  function fromPlatform(w,pos,via=[]){ const v=w.vis; if(!v) return; w.P.obj.position.copy(pos); v.pts=[pos.clone(),...chain(v.g,via,pos.y),v.pts.at(-1)]; v.i=1; v.bi=0; v.gate=0; v.hop=true; }
   function doorNode(pid){ const g=lotGroup(pid), B=curB(), file=FILES[B[pid]?.t], L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!g||!L) return null;
     const G=Object.values(L.groups).find(G=>G.door); if(!G) return null; g.updateMatrixWorld(true); const n=nodeNear(toW(g,G.door[0],G.door[1]),pid); return n>=0?WALK.nodes[n]:null; }
   /* 12-17 家長：「附近」用實際要走的路長（沿人行道），不是直線距離。從市長現在的位置算一次到所有人行道點的距離（只在要選下一個動作時算） */
@@ -987,5 +992,5 @@ export function createVisits(o){
   /* 12-31 家長：驗收要從大門口慢慢走到動作的點。Avery 在前面，市長在後面一點 */
   const reviewGate=(w,back=0)=>{ const v=w.vis; if(!v||v.phase!=='go'||v.i>v.gate) return false; const g=v.pts[v.gate], b=v.pts[v.gate-1]||g, n=v.pts[v.gate+1]||g; if(!g) return false; const p=g.clone(); if(back){ const d=b.clone().sub(g).setY(0); if(d.lengthSq()>1e-4) p.add(d.normalize().multiplyScalar(back)); } v.delay=0; w.P.obj.position.copy(p); v.i=back?v.gate:Math.min(v.gate+1,v.pts.length); w.P.obj.rotation.y=Math.atan2(n.x-p.x,n.z-p.z); return true; };
   const reviewLeft=w=>{ const v=w.vis; if(!v) return true; if(v.phase!=='out') return false; if(v.revLeft) return true; const d=toW(v.g,v.G.door[0],v.G.door[1]), p=w.P.obj.position; return v.revLeft=Math.hypot(d.x-p.x,d.z-p.z)<.25; };   // 走出大門了
-  return { crowdClear, reviewStop, reviewSnap, reviewGate, reviewLeft, roadPair, startSolo, startPair, startHome, spots, findGroup, skipWalk, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
+  return { platform, fromPlatform, crowdClear, reviewStop, reviewSnap, reviewGate, reviewLeft, roadPair, startSolo, startPair, startHome, spots, findGroup, skipWalk, strollAt(m){ return m._strollPid||null; }, resetChain(m){ m._strollPid=null; m._done=null; m._gdone=null; if(m._chain) m._chain.nB=0; }, doorNode, sendGroup, afterReset, afterWalkers, catalog, firstLong(){ longOnce=true; }, audit, trace, update, step, social, faceTick, showRoutes, refresh, sendTo, faceTest, chatTest, stats, files:FILES };
 }

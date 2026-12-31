@@ -115,7 +115,9 @@ class Walker{
     const an=this.anc(); if(an&&Math.hypot(N[this.a].x-an.x,N[this.a].z-an.z)>this.rad&&Math.random()<.85){ let m=null,md=1e9; for(const e of c){ const d=Math.hypot(N[e.to].x-an.x,N[e.to].z-an.z); if(d<md){ md=d; m=e; } } c=[m]; }
     const w=c.map(e=>!e.cross?1:e.cross.zebra?1.3:.4); let r=Math.random()*w.reduce((a,b)=>a+b,0), k=0; while(k<c.length-1&&(r-=w[k])>0) k++;
     this.edge=c[k]; this.b=c[k].to; }
-  update(dt,rain,pace=this.speed,paired=false){ const N=this.W.nodes, A=N[this.a], B=N[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1, o=this.P.obj;
+  update(dt,rain,pace=this.speed,paired=false){
+    if(this.park){ const p=this.park, o=this.P.obj; o.position.set(p.x,p.y,p.z); o.rotation.y=p.yaw; p.t=(p.t||0)+dt; this.P.anim(dt,{walk:false,ph:this.ph,rain,waitSway:Math.min(1,p.t/.5)}); return; }   // 出去玩：站在店家平台上輕輕搖晃等（go_wait.js）
+    const N=this.W.nodes, A=N[this.a], B=N[this.b], dx=B.x-A.x, dz=B.z-A.z, len=Math.hypot(dx,dz)||1, o=this.P.obj;
     if(this.rejoin){
       const target=new THREE.Vector3(A.x,SW_Y,A.z), delta=target.sub(o.position), distance=delta.length();
       if(distance>dt*this.speed){
@@ -856,7 +858,7 @@ export function initLife(ctx){
     lanternRequestTick(); vipBedtime(dt); prepareHandWalk();
     VIS.afterReset();
     const roadVIPs=[mayor,avery].filter(w=>w&&w.P.obj.visible&&roadActor(w)&&!VISIT).map(w=>({p:w.P.obj.position,dir:roadDirection(w),r:w===mayor?.145:.12}));
-    for(const w of walkers){ if(w!==mayor&&w!==avery&&yieldResident(w,roadVIPs,dt,raining))continue; if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else if(w===mayor&&avery&&avery.mode==='follow') w.update(dt,raining,avery.speed); else w.update(dt,raining); }
+    for(const w of walkers){ if(w!==mayor&&w!==avery&&yieldResident(w,roadVIPs,dt,raining))continue; if(w.vis) w.park=null; else if(w.park&&!w.park.g.parent){ w.park=null; if(w===mayor) avery.park=null; joinMayor(); }   /* 建築搬走、改建了就不等 */ if(w.vis){ VIS.step(w,dt,raining); continue; } if(w===avery&&(w.mode==='follow'||w.mode==='visit')) continue; if(w===avery&&w.mode==='wait'){ w.P.anim(dt,{walk:false,ph:w.ph,wave:false,rain:raining}); continue; } if(w===mayor&&VISIT) continue; if(w===mayor&&handWalk) w.update(dt,raining,handWalkPace(),true); else if(w===mayor&&avery&&avery.mode==='follow') w.update(dt,raining,avery.speed); else w.update(dt,raining); }
     if(evPid) evClear();
     VIS.afterWalkers(dt);   /* 12-17 春節：市長發紅包給小朋友（手、紅包在人物動作之後才擺） */
     globalThis.__wcAfterWalkers?.(dt);   /* 12-17 元宵吃湯圓：手和碗要在人物動作更新之後才擺 */
@@ -1010,16 +1012,15 @@ export function initLife(ctx){
   let evPid=null; function evClear(){ const h=evPid&&hexOf(evPid); for(const w of walkers){ if(w===mayor||w===avery) continue; const o=w.P.obj, near=h&&!w.crowd&&(w.vis?.pid===evPid||Math.hypot(o.position.x-h.x,o.position.z-h.z)<9); if(near){ if(o.visible){ o.visible=false; w.evHide=1; } } else if(w.evHide){ w.evHide=0; o.visible=true; } } }
   function eventEnd(){ T.cap=false; evPid=null; evClear(); for(const w of [mayor,avery]) if(w?.vis?.phase==='stay') w.vis.left=0; tripT=6; }
   /* 出去玩（go_out.js）：把兩個人放到那一棟門口，開始做 gn；等點一下的部分由動作自己停住 */
-  function goOut(pid,gn){ const h=pid&&hexOf(pid); if(!h||!mayor||!avery||!ready) return false; VISIT=null; stroll=null; lanternRequest=null; handWalk=null;
-    for(const w of [mayor,avery]){ VIS.reviewStop(w); w.soc=null; w.wave=0; w.cheer=0; w.hold=0; w.st=null; w.P.obj.visible=true; }
-    VIS.resetChain(mayor); const nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); for(const w of [mayor,avery]) w.place(nd?nd.x:h.x,nd?nd.z:h.z); if(nd){ mayor.P.obj.position.set(nd.x,SW_Y,nd.z); avery.P.obj.position.set(nd.x-.3,SW_Y,nd.z); } joinMayor();
-    startState=2; if(!startTrip(pid,null,gn)) return false; tripT=6; return true; }
-  /* 出去玩（家長 01-01）：先帶到店門口站著等，點了店面或桌子才開始（go_wait.js） */
-  function goWait(pid){ const h=pid&&hexOf(pid); if(!h||!mayor||!avery||!ready) return false; VISIT=null; stroll=null; lanternRequest=null; handWalk=null;
-    for(const w of [mayor,avery]){ VIS.reviewStop(w); w.soc=null; w.wave=0; w.cheer=0; w.st=null; w.P.obj.visible=true; }
-    VIS.resetChain(mayor); const nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); for(const w of [mayor,avery]) w.place(nd?nd.x:h.x,nd?nd.z:h.z); if(nd){ mayor.P.obj.position.set(nd.x,SW_Y,nd.z); avery.P.obj.position.set(nd.x-.3,SW_Y,nd.z); }
-    joinMayor(); startState=2; avery.mode='trip'; avery.modeT=1e9; for(const w of [mayor,avery]) w.hold=1e9; return true; }
-  const waiting=()=>!!(mayor?.hold>1e8&&!mayor.vis);
+  /* 出去玩（家長 01-01）：直接出現在店家的平台上等，點了店面或桌子才開始（go_wait.js）。不從人行道走上來 */
+  function goPlace(pid){ const h=pid&&hexOf(pid); if(!h||!mayor||!avery||!ready) return false; VISIT=null; stroll=null; lanternRequest=null; handWalk=null;
+    for(const w of [mayor,avery]){ VIS.reviewStop(w); w.soc=null; w.wave=0; w.cheer=0; w.hold=0; w.st=null; w.park=null; w.P.obj.visible=true; }
+    VIS.resetChain(mayor); const nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); for(const w of [mayor,avery]) w.place(nd?nd.x:h.x,nd?nd.z:h.z); if(nd){ mayor.P.obj.position.set(nd.x,SW_Y,nd.z); avery.P.obj.position.set(nd.x-.3,SW_Y,nd.z); } joinMayor(); startState=2; return true; }
+  function goOut(pid,gn,via){ const at=mayor?.park?.pid===pid&&avery?.park?[mayor,avery].map(w=>[w,w.P.obj.position.clone(),w.P.obj.rotation.y]):null;
+    if(!goPlace(pid)||!startTrip(pid,null,gn)) return false; tripT=6; if(at) for(const [w,p,r] of at){ VIS.fromPlatform(w,p,via); w.P.obj.rotation.y=r; } return true; }
+  function goWait(pid,gn,spot){ const L=VIS.platform(pid,gn,spot); if(!L||!goPlace(pid)) return false;
+    avery.mode='trip'; avery.modeT=1e9; [mayor,avery].forEach((w,i)=>{ w.park=L[i]; w.P.obj.position.set(L[i].x,L[i].y,L[i].z); w.P.obj.rotation.y=L[i].yaw; }); return true; }
+  const waiting=()=>!!(mayor?.park&&!mayor.vis);
   const reviewSnap=()=>{ for(const w of [mayor,avery]) if(w?.vis) VIS.reviewSnap(w); };
   const reviewGate=()=>!!(mayor?.vis&&avery?.vis)&&[VIS.reviewGate(mayor,.36),VIS.reviewGate(avery)].every(Boolean), reviewLeft=()=>VIS.reviewLeft(mayor)&&VIS.reviewLeft(avery);
   const reviewState=()=>({m:mayor,a:avery,mv:mayor?.vis,av:avery?.vis});
