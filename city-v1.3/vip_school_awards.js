@@ -1,3 +1,4 @@
+import {createCelebration} from './vip_symbols_fx.js?v=m1224x';
 import {takePhoto,showPhoto} from './memories.js?v=mem4';
 import {kit,resident} from './relay_uniform.js';
 import * as THREE from 'three';
@@ -91,31 +92,17 @@ function awardSet(S,K,doll){
   }
   cups.push(cup)
  }
- const flowers=[],bits=[];
- const tile=document.createElement('canvas');tile.width=tile.height=64;
- const ctx=tile.getContext('2d');
- for(let j=0;j<6;j++){ctx.fillStyle='white';ctx.beginPath();ctx.arc(32+17*cos(j*PI/3),32+17*sin(j*PI/3),13,0,2*PI);ctx.fill()}
- ctx.fillStyle='#ffbb39';ctx.beginPath();ctx.arc(32,32,9,0,2*PI);ctx.fill();
- const tex=new THREE.CanvasTexture(tile);owned.push(tex);
+ const flowers=createCelebration(stage,owned,{offsetZ:podiumZ}),bits=[];
  for(let i=0;i<40;i++){
-  const m=new THREE.SpriteMaterial({map:tex,color:[0xffa6ce,0xffed96,0xdec0ff,0xffb79a,0xffffff][i%5],depthWrite:false});
-  const o=new THREE.Sprite(m);stage.add(o);flowers.push(o);owned.push(m);
   bits.push(K.box(stage,i%2?0xffdb65:0xff93a5,0,0,0,.013,.058,.009))
  }
  return {stage,teacher,cups,flowers,bits,owned};
 }
 function celebrate(A,t){
  const burst=t<15?11.95:t<22?18.15:t<30?25.55:30;
- A.flowers.forEach((o,i)=>{
-  const u=t-30-i*.022,f=(u/3.05)%1,s=i%2?1:-1;
-  o.visible=u>=0&&t<44;
-  if(o.visible){
-   const x=s*(1.03-(.17+(i*17%39)/43)*f+.08*sin(i+6*f));
-   o.position.set(x,.17+(.48+.37*((i*19)%41)/40)*4*f*(1-f),podiumZ+.21+i%4*.049);
-   o.scale.setScalar((.061+.015*sin(i))*pulse(f,0,1,.13)*(1-E(43,44,t)));
-   o.material.rotation=i+u*1.7;
-  }
-  const b=A.bits[i],big=burst===30,v=(t-burst-i*.018)/(big?3.1:1.65);
+ A.flowers(t-30);
+ A.bits.forEach((b,i)=>{
+  const s=i%2?1:-1,big=burst===30,v=(t-burst-i*.018)/(big?3.1:1.65);
   b.visible=v>0&&v<1&&(big||i<14);
   if(b.visible){
    const x=centers[burst<15?2:burst<22?1:0];
