@@ -28,6 +28,7 @@ export const FAMILIES=['dog'];
    新動作進遊戲時在這裡加一行。clapWatch（站著拍手看對方）是配合別人的，不列。 */
 /* 12-24 家長：平常動作全部改成特殊（下面各行舊備註裡的「一般」以這行為準） */
 export const ACT_POOL={
+  xSchoolAwards:'special',
   xFoodBoba:'special', xFoodHotpot:'special',
   xShopShoe:'special', xShopClothing:'special', xLemon:'special', xPickTomato:'special', xPickEggplant:'special', xGarden:'special', xPickPumpkin2:'special', xPickCarrot:'special', xPickCarrot2:'special', xPickPumpkin:'special', xPickTea:'special',
   xFoodBreakfast:'special', xFoodBurger:'special', xFoodPizza:'special',
@@ -42,6 +43,7 @@ export const ACT_POOL={
 /* ★ 誰做（家長 12-19 00:42 同意、01:02 定）：pair＝雙人（兩人一起做）、mayor＝市長單人、avery＝Avery 單人、either＝兩人都可以單獨做。
    和上面的類別分開標。沒寫的都是雙人。12-19 18:48 起排程照這張表挑單人動作（soloActs，用在 visits/stations.js 的各自做事）。 */
 export const ACT_WHO={
+  xSchoolAwards:'pair',
   xFoodBoba:'pair', xFoodHotpot:'pair',
   xShopShoe:'pair', xShopClothing:'pair', xLemon:'pair', xPickTomato:'pair', xPickEggplant:'pair', xGarden:'pair', xPickPumpkin2:'pair', xPickCarrot:'pair', xPickCarrot2:'pair', xPickPumpkin:'pair', xPickTea:'pair',
   xFoodBreakfast:'pair', xFoodBurger:'pair', xFoodPizza:'pair',
