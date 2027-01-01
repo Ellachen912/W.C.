@@ -81,13 +81,13 @@ const P={
     2:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[2],.125),mat(-1.585,2.38,.095,PLAY)]},
     3:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[3],.125),mat(-1.62,2.46,.095,PLAY),SWING([2.50,1.13],[1.43,.55],[1.73,0],[2.80,.60]),disc('yardLemon',-2.83,.56,.16,.095,1.6)]},
     4:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[4],.125),mat(-1.62,2.46,.095,PLAY),SWING([2.50,1.13],[1.43,.55],[1.73,0],[2.80,.60]),disc('yardLemon',-2.83,.56,.16,.095,1.6),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]},
-    5:{spot:front(.25,3.1),list:[shop(['go_home','go_blocks','go_bunny'],HOME[5],.125),mat(-1.62,2.46,.095,PLAY),SWING([2.49,.79],[1.28,.71],[1.34,.06],[2.54,.16]),disc('yardLemon',-2.83,.56,.16,.095,1.6),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]}},
+    5:{spot:front(.25,3.1),list:[shop(['go_home','go_blocks','go_bunny'],HOME[5],.125),mat(-1.62,2.46,.095,PLAY),SWING([2.49,.79],[1.28,.71],[1.34,.06],[2.54,.16]),disc('yardLemon',-2.83,.56,.16,.095,1.6),disc('yardScope',1.15,-1.95,.38,3.09,4.25),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]}},
   art:{1:{spot:[[-1.38,2.98],[-.95,2.98]],list:[shop('go_paintPlanets',RECT(-1.05,2.37,-2.25,-.41),.11)]}},
   music:{1:{spot:front(),list:[shop('go_singAvery',RECT(-2.05,2.10,-1.50,.99),.11)]}},
   observatory:{1:{spot:front(.25,3.05,-4.1),list:[shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6),
     {gns:['go_bench'],area:[-3.35,-2.63,1.25,1.85],h:.55,y:.13,fr:[poly(TILT(-2.99,1.55,-.5,.32,.12),.05,.07)]}]}},
   pier:{1:{spot:front(.22,-.72,.12),list:[shop('go_hula',RECT(.72,2.50,-1.82,-.85),.36)]}},
-  school:{1:{spot:front(),list:[shop('go_blocks',RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop('go_blocks',[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
+  school:{1:{spot:front(),list:[shop(['go_blocks','go_hop'],RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop(['go_blocks','go_hop'],[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
     /* 01-01 家長：操場另外框一個 → 接力賽＋頒獎（做完接力自動接） */
     {gns:['schoolRelay'],always:true,area:[-2.31,2.31,-3.16,-.74],h:.3,y:.13,fr:[poly(TRACK(0,-1.95,2.31,1.21),.03,.12)]}]}},
   /* 運動中心：只框足球場。01-01 家長：泳池館、棒球場不用框；足球場點了輪流做運球、揮棒、投球 */
@@ -110,7 +110,7 @@ const G0={
     /* 三級以上：下午茶桌前面那塊草地，離小狗走的路遠一點 */
     3:{bubbleDuo:[-1.62,2.46],bubbles:[-1.17,2.46],feedBird:[-1.41,2.46],blocks:[-1.33,2.46],bunny:[-1.33,2.46]}},
   art:{1:{paintPlanets:[-1.175,2.5]}}, music:{1:{singAvery:[0,2.62]}}, observatory:{1:{jupiter:[-4.0,2.45]}}, pier:{1:{hula:[.12,-1.1]}},
-  school:{1:{blocks:[.95,2.65]},2:{blocks:[1.25,2.65]}},
+  school:{1:{blocks:[.95,2.65],hop:[.95,2.65]},2:{blocks:[1.25,2.65],hop:[1.25,2.65]}},   /* 01-01 家長：跳格子和堆積木同一個框輪流 */
   gym:{1:{dribble:[-4.9,1.60],batSwing:[-4.6,1.85],pretendPitch:[-4.6,1.85]}},
 };
 const R=v=>+v.toFixed(3), same=n=>[n,n];
