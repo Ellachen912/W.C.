@@ -57,7 +57,7 @@ let front=0; function place(keep){ const C=window.__wc; if(!C||!mid(want)) retur
 const view=createActView(), cine=createCine(fashion?{maxDistance:Infinity}:undefined); let near=1;   // near：鏡頭拉近到幾成
 function autoTurn(dt,C){ if(phase!=='play'||touched||paused) return; const s=window.__life().reviewState(), v=s.mv||s.av, g=v&&C.groupOf[v.pid]; if(!g||v.G.inside) return; const all=[s.m,s.a].filter(w=>w.P.obj.visible&&(focus==='b'||w===(focus==='m'?s.m:s.a))); if(!all.length) return;
   const w=view.tick(dt,{groups:[g],people:all.map(q=>({obj:q.P.obj,body:q.P.actBody,mayor:q===s.m})),at:C.controls.target,front,dist:zoom,id:v}); az=w.yaw-front; el=w.el; const t=C.controls.target, z=C.camera.position.distanceTo(t); C.camera.position.set(t.x+Math.sin(w.yaw)*Math.cos(w.el)*z,t.y+Math.sin(w.el)*z,t.z+Math.cos(w.yaw)*Math.cos(w.el)*z); C.camera.lookAt(t); }
-R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; cine.pre(C.camera,C.controls); if(snap){ place(); snap=false; near=1; return; } const cu=!touched&&closeUp(); if(cu) want.lerp(cu.at,cu.k*.85); at.lerp(want,1-Math.exp(-(dt||.016)*7)); const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); { const f=1-(cu?cu.k*(1-CLOSE):0), g=near+(f-near)*(1-Math.exp(-(dt||.016)*7)); if(Math.abs(g-near)>1e-5) C.camera.position.sub(c.target).multiplyScalar(g/near).add(c.target); near=g; } autoTurn(dt||.016,C); cine.post(C.camera,C.controls,dt||.016,(fashion||!touched)&&phase==='play'); };
+R.frame=dt=>{ const C=window.__wc; if(!C||phase==='load'||!mid(want)) return; cine.pre(C.camera,C.controls); if(snap){ place(); snap=false; near=1; return; } const cu=!touched&&closeUp(); if(cu) want.lerp(cu.at,cu.k*.85); at.lerp(want,1-Math.exp(-(dt||.016)*7)); const c=C.controls; const d=at.clone().sub(last); if(d.lengthSq()>1){ snap=true; return; } last.copy(at); c.target.add(d); C.camera.position.add(d); { const f=1-(cu?cu.k*(1-CLOSE):0), g=near+(f-near)*(1-Math.exp(-(dt||.016)*7)); if(Math.abs(g-near)>1e-5) C.camera.position.sub(c.target).multiplyScalar(g/near).add(c.target); near=g; } autoTurn(dt||.016,C); cine.post(C.camera,C.controls,podiumOnly?.4:(dt||.016),(fashion||!touched)&&phase==='play'); };
 /* 遊戲的時間：走路那段快轉，其他照正常 */
 const say=x=>{ $('#rvW').style.display=x?'':'none'; if(x) $('#rvW').textContent=x; };
 R.life=(life,dt,t,...rest)=>{
@@ -68,7 +68,7 @@ R.life=(life,dt,t,...rest)=>{
  if(podiumOnly&&r)life.reviewSnap(); if(r){ const g=window.__wc.groupOf[r.pid]; front=(g?g.rotation.y:0); { const G=life.reviewState().mv?.G; if(G?.stage) front+=G.stage[2]||0; } phase='walk'; tries=0; say(podiumOnly?'準備頒獎中…':'快轉到動作開始…'); } else if(tries>500) say('這個動作現在開不起來，請告訴我是哪一個、哪一級'); return; }
   if(phase==='walk'){ if(tries===90&&!q.has('walk')) life.reviewSnap(); const fast=tries<2500; if(!fast) say('走過去中…'); for(let i=0;i<(fast?45:4);i++){ life.update(1/30,t,...rest); const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; } if(v.mv.phase!=='go'&&v.av.phase!=='go'){ if(podiumOnly){
  const sh=globalThis.__xshow?.()?.show;
- if(sh?.act!=='xSchoolAwards'||!(sh.t>=4.2)){
+ if(sh?.act!=='xSchoolAwards'||!(sh.t>=.06)){
   if(++tries>900){phase='stuck';say('未能啟動冠軍頒獎，請重新整理');return}
   continue;
  }
