@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { bakeLot } from './perf.js?v=batch1';
 import { kit, IND } from './s1_kit.js';
+import { shopEntrance } from './visit-doors.js?v=astro0102c';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, lamp, bench, hexPad, anims, GOLD, glassMat, jupiterTex, tiledGable, ionicCol, texMat, brickTex, stoneTex, canvasTex } from './lib.js';
 
 const WALL='#ece8f3', DOME='#efedf6', LAV='#667f79', LAVD='#47615e', SLIT='#3b3550', STONE='#d9d5c8', CAB='#efe3cf';
@@ -166,7 +167,7 @@ function radioDish(x,z,r=.95,spin=false){ const g=grp(x,0,z);
   return g; }
 
 /* 星象館：大圓頂、矮圓牆、前面有入口大廳和招牌 */
-function planetarium(x,z,r){ const g=grp(x,0,z);
+function planetarium(x,z,r){ const g=grp(x,0,z); g.name='星象館';   /* 01-02：夜宿動作（vip_planetarium.js）演出時把它切開來打開 */
   cyl(r+.12,r+.16,.14,LAVD,0,.09,0,48,g); cyl(r,r,.85,WALLM,0,.23,0,48,g); cornice(r,.92,g);
   for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.6) continue; { const w=rbox(.36,.4,.04,'#a8dcf0',Math.sin(a)*(r+.01),.45,Math.cos(a)*(r+.01),.02,g); w.material=glassMat; w.rotation.y=a; }
     rbox(.44,.05,.08,LAV,Math.sin(a)*(r+.02),.41,Math.cos(a)*(r+.02),.01,g).rotation.y=a; rbox(.4,.04,.06,LAV,Math.sin(a)*(r+.015),.86,Math.cos(a)*(r+.015),.01,g).rotation.y=a;   // 窗台、窗楣
@@ -177,7 +178,7 @@ function planetarium(x,z,r){ const g=grp(x,0,z);
   add(new THREE.Mesh(new THREE.SphereGeometry(r+.014,28,20,Math.PI/2-.17,.34,.05,Math.PI/2-.05),mat(SLIT,{side:THREE.DoubleSide})),sh);
   domeSeams(r,0,1,24,sh,a=>Math.abs(Math.atan2(Math.sin(a+Math.PI/2),Math.cos(a+Math.PI/2)))<.25);
   for(const s of [-1,1]){ const rail=add(new THREE.Mesh(new THREE.TorusGeometry(r+.025,.035,6,44,Math.PI/2),mat(LAV)),sh); rail.rotation.y=-Math.PI/2+s*.18; }
-  { const tg=new THREE.Group(); tg.rotation.x=.78; dg.add(tg); const tl=r*1.32, q=r*.86; cyl(q*.15,q*.19,tl,'#fbfaf6',0,0,0,28,tg); cyl(q*.2,q*.2,.10,LAV,0,tl*.70,0,28,tg); cyl(q*.185,q*.185,.05,GOLD,0,tl*.70+.11,0,28,tg); cyl(q*.18,q*.18,.10,LAVD,0,tl,0,28,tg); cyl(q*.14,q*.14,.02,'#2b2840',0,tl+.09,0,28,tg);
+  { const tg=new THREE.Group(); tg.name='大望遠鏡'; tg.userData.moving=1; tg.rotation.x=.78; dg.add(tg); const tl=r*1.32, q=r*.86; cyl(q*.15,q*.19,tl,'#fbfaf6',0,0,0,28,tg); cyl(q*.2,q*.2,.10,LAV,0,tl*.70,0,28,tg); cyl(q*.185,q*.185,.05,GOLD,0,tl*.70+.11,0,28,tg); cyl(q*.18,q*.18,.10,LAVD,0,tl,0,28,tg); cyl(q*.14,q*.14,.02,'#2b2840',0,tl+.09,0,28,tg);
     cyl(.05,.05,tl*.42,'#fbfaf6',0,tl*.56,-q*.26,12,tg); cyl(.065,.065,.05,LAVD,0,tl*.98,-q*.26,12,tg); for(const u of [.62,.9]) rbox(.05,.05,q*.16,LAV,0,tl*u,-q*.2,.008,tg); }   // 旁邊一支小尋星鏡
   sphere(.12,GOLD,0,r*.82+.06,0,{metalness:.5,roughness:.3},dg); star(0,r*.82+.18,0,.16,0,dg);
   spinDome({g,dg},r,.82);
@@ -186,7 +187,7 @@ function planetarium(x,z,r){ const g=grp(x,0,z);
   rbox(2.14,.07,1.04,LAVD,0,1.31,lz+.35,.01,g); rbox(2.26,.03,1.16,LAVD,0,1.5,lz+.35,.01,g);   // 屋簷下一條深色線腳、屋頂收邊
   for(const s of [-1,1]) rbox(.16,1.08,.16,TRIMC,s*1.0,.23,lz+.82,.02,g);   // 正面兩個轉角壁柱
   rbox(1.5,.07,.62,'#e8e3ee',0,.09,lz+1.12,.015,g); rbox(1.3,.07,.4,'#e8e3ee',0,.16,lz+1.02,.015,g);   // 門口兩階台階   /* 12-07 家長：魚鱗瓦像龜殼花、排列不好看 → 改回原本的平頂 */
-  rbox(1.0,.62,.04,'#a8dcf0',0,.25,lz+.86,.02,g).material=glassMat; rbox(.04,.62,.05,LAVD,0,.25,lz+.87,.01,g); rbox(1.08,.05,.06,LAVD,0,.86,lz+.87,.01,g);
+  shopEntrance(g,rbox,{x:0,y:.25,z:lz+.855,width:1.0,height:.62,kind:'stars',style:'slide',frame:LAVD,glass:glassMat});   /* 01-02：兩片玻璃門，走近會往左右滑開 */ rbox(1.08,.05,.06,LAVD,0,.86,lz+.87,.01,g);
   rbox(1.3,.06,.45,LAVD,0,.78,lz+1.07,.02,g); for(const s of [-1,1]) cyl(.035,.035,.55,'#d5d0de',s*.58,.23,lz+1.24,8,g);
   wallSign('木星天文館',1.3,0,1.08,lz+.86,0,g);   // 招牌嵌在雨棚上方的牆上
   for(const s of [-1,1]) star(s*.82,1.04,lz+.87,.1,0,g);
@@ -284,7 +285,8 @@ function astro(lv){
     lampV(CB-1.05,2.75); lampV(CB+.75,2.75);
     radioDish(0,-1.15,lv>=3?1.05:.9,lv>=3);             // 電波望遠鏡：兩格中間偏後（Lv3 變大、會慢慢轉）
     tree(CB+2.3,.9,.9,'#62b955'); bush(CB+1.7,1.95,.8,'#c9b6f0');
-    tree(CB-.6,-2.75,1.0,'#5aa957'); if(lv<3) bush(CB-1.85,1.7,.85,'#c9b6f0');
+    tree(CB+2.2,-2.3,1.0,'#5aa957');   /* 01-02：原本在 CB-.6,-2.75，樹冠插進星象館裡面，圓頂打開會看到 → 移到右後方 */
+    if(lv<3) bush(CB-1.85,1.7,.85,'#c9b6f0');
   }
   if(lv>=3) orrery(.5,.8);                             // 八大行星模型：家長 11-18 換到電波望遠鏡前面的空地
 }

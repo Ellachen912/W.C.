@@ -6,9 +6,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 forceFestival(null);   // 平常時間（聖誕期間市政廳 Lv2 西邊長椅會換成聖誕樹）
-import { BUILDINGS } from './buildings.js?v=mart0101g';
+import { BUILDINGS } from './buildings.js?v=astro0102c';
 import { MAYOR } from './mayor.js?v=harvest1323';
-import { makeMayor, makeAvery } from './people_vip.js?v=hint0102e';
+import { makeMayor, makeAvery } from './people_vip.js?v=astro0102c';
 
 const $=s=>document.querySelector(s), main=$('main');
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(36,1,.05,80), gl=new THREE.WebGLRenderer({antialias:true}), ctl=new OrbitControls(cam,gl.domElement);

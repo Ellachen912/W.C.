@@ -17,14 +17,14 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=hint0102e';
+import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=astro0102c';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
 import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=mart0101g';   // 12-23 市長、Avery 和小狗一起玩
-import { withGo } from './go_places.js?v=mart0101j';   // 01-01 出去玩的動作組
+import { withGo } from './go_places.js?v=astro0102c';   // 01-01 出去玩的動作組
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=g1';
 
@@ -513,6 +513,7 @@ export function createVisits(o){
     }
     if(rain&&v.phase==='go'&&!v.G.inside&&isVip(w))retreat(w);
     if(v.G.family==='dog'&&P.mayor&&!v.dogOn&&v.phase==='stay'&&averyW()?.vis?.phase==='stay'){ const d=dogStart(v.act); if(d) dogOf(v.g)?.call(...d); }   /* 12-23：兩人都站好了，小狗才跑到起點坐好（人還在走的時候小狗照平常讓路，不會互相穿過） */
+    if(globalThis.__astroOpen===v.g?.uuid&&v.gname==='planet'&&(v.phase==='inside'||v.i>v.bi)){ if(v.phase!=='inside') P.anim(dt,{walk:false,ph:w.ph}); return; }   /* 01-02 星象館打開演出時：參觀的居民先在原地等 */
     v.t+=dt; const relayIn=v.gname==="schoolRelay"&&v.phase==="go"&&v.i>v.bi;
     const sp=relayIn?(P.avery?.45:.50):(isVip(w)&&v.pool&&averyW()?Math.min(w.speed,averyW().speed):w.speed)*.9;   /* 12-18 23:33 家長：市長和 Avery 一起走，用同一個步速（Avery 的） */
     if(v.bedtime&&v.phase==='go'&&v.t<0)return;

@@ -4,7 +4,7 @@
    舞台＝菜園座標（stage [0,0,0]）。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { lag } from './vip_cart.js?v=hint0102e';
+import { lag } from './vip_cart.js?v=astro0102c';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.46, BUCKET=[1.02,-1.22], FILL={m:[1.26,-1.22],a:[.78,-1.22]}, CRANK=[1.76,-1.44], AXIS=[1.50,.505,-1.447], KNOB=.056, DRUM=[1.50,-1.785], SPRAY={m:[-.04,.77],a:[.64,.77]};
 /* 四塊土（菜園座標）：番茄、紅蘿蔔、南瓜＋茄子 */

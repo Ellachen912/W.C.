@@ -1,8 +1,8 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=hint0102e';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0102c';
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { placeOf } from './go_places.js?v=mart0101j';
+import { placeOf } from './go_places.js?v=astro0102c';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
 /* 01-01 家長：小卡片先說接下來要做什麼。鍵＝店的類型:動作組，或只有動作組 */
@@ -49,6 +49,7 @@ const SAY={
   'yardTea':'下午茶時間，休息一下！',
   'go_paintPlanets':'來畫太陽系的八大行星囉！',
   'go_singAvery':'噓，音樂會開始了！',
+  'vipPlanetNight':'大家來天文館夜宿囉！',
   'go_jupiter':'快來找最大的行星，木星！',
   'go_hula':'穿上草裙，準備扭一扭！',
   'go_hop':'格子畫好了，準備跳囉！',
@@ -57,6 +58,7 @@ const SAY={
   'go_batSwing':'現在是市長的運動時間！',
   'go_pretendPitch':'現在是市長的運動時間！'};
 const GARDEN={
+  'sleep':'大家來打地鋪睡覺囉！',
   'tomato':'準備採收番茄囉！',
   'eggplant':'準備採收茄子囉！',
   'pumpkin':'準備採收南瓜囉！',
@@ -102,4 +104,4 @@ export function waitTap(ray){ if(!cur||cur.hit) return null; cur.W.updateWorldMa
     const D=p.applyMatrix4(cur.W.matrixWorld).distanceTo(ray.origin); if(D<best){ best=D; hit=S; } }
   if(!hit||!hit.gns.length) return null; cur.hit=hit; cur.hitT=performance.now();
   const key=cur.type+':'+hit.gns.join(), n=turn.get(key)||0; turn.set(key,n+1); const k=n%hit.gns.length;
-  return {pid:cur.pid,say:sayOf(cur.type+':'+hit.gns[k])||SAY[hit.gns[k]],gns:[...hit.gns.slice(k),...hit.gns.slice(0,k)],via:cur.PL.via,spot:!!cur.PL.spot}; }
+  return {pid:cur.pid,say:sayOf(cur.type+':'+hit.gns[k])||SAY[hit.gns[k]],gns:[...hit.gns.slice(k),...hit.gns.slice(0,k)],via:cur.PL.via,spot:!!cur.PL.spot,at:hit.at}; }
