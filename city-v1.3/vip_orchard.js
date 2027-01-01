@@ -72,7 +72,8 @@ export function orchardTap(ray){ if(!mode) return false; mode.S.updateMatrixWorl
 const hints=(S,choices)=>choices.map(c=>{ const h=makeHint(c.door?{rect:c.door,rad:.07,wide:.10,map:up(-.735)}:{rect:c.rect,rad:.08,wide:.07,map:flat(.015)}); S.add(h.g); const [a,b,e,f]=c.rect; return {...c,h,box:new THREE.Box3(V(a,0,e),V(b,c.h,f))}; });
 function runHints(H,L){ const on=H.holding&&!H.next, s=H.hT||0; for(const c of L) hintAt(c.h,on?E(.2,1.2,s):0,s,0); if(on) mode={S:H.S,list:L}; else if(mode?.S===H.S) mode=null; }
 /* 待機：身體輕輕搖、輪流看對方和鏡頭 */
-const idle=(d,t0,item)=>{ d.sway=(k,t)=>t>t0?[E(t0,t0+.5,t),(HH.holdT||0)+t-t0]:null; d.stance=(k,t)=>E(t0-.5,t0+.3,t);
+const SWAY7=7/4;   /* 家長 01-02 01:09：果園待機用搖晃 7 度（引擎的 1 是 4 度） */
+const idle=(d,t0,item)=>{ d.sway=(k,t)=>t>t0?[SWAY7*E(t0,t0+.5,t),(HH.holdT||0)+t-t0]:null; d.stance=(k,t)=>E(t0-.5,t0+.3,t);
   both(k=>seq(d,'look',k,[t0+.1,()=>{ const H=HH.h, u=((H.holdT||0)+(k==='m'?0:2.6))%7.8; return u<2.6?H.front(k==='m'?'a':'m',0,.61,.05):u<5.4||!item?H.front(k,0,.64,1.5):item(); }])); };
 const HH={h:null,holdT:0};
 const note=H=>{ HH.h=H; HH.holdT=H.holdT||0; };
@@ -89,7 +90,7 @@ function entry(){ const d=blank({m:[...ENTRY.m,0],a:[...ENTRY.a,0]}), H0=.6; idl
 /* ---------- 三種採收共同的結尾：籃子裝滿 → 待機，點農舍或果汁攤 ---------- */
 /* 01-01 22:50 家長：採完水果要接待機畫面 → 採完先轉身面向鏡頭（和入口待機一樣），再搖晃等小朋友點 */
 function choose(d,kind,T0){ const at=BASKET[kind], H0=T0+.9; for(const k of ['m','a']){ const e=d.move[k].at(-1), p=e.curve?e.curve.at(-1):[e[2],e[3]]; d.move[k].push([T0,T0+.75,p[0],p[1],FACE[kind]+(k==='m'?.16:-.16),1]); seq(d,'look',k,[T0,'cam']); }
-  idle(d,H0,()=>V(at[0],.16,at[1])); d.hold=H0; d.seconds=H0+.8;
+  /* 01-02 修正：搖晃要在停住（hold）以前就開始，原本同一刻開始所以完全沒搖 */ idle(d,H0-.55,()=>V(at[0],.16,at[1])); d.hold=H0; d.seconds=H0+.8;
   return (S,H)=>hints(S,[{id:'barn',door:[1.40,2.10,.0,.89],rect:[.66,2.34,-1.86,-.70],h:1.5,/* 01-01 16:20 家長：倉庫沒有提示 → 原本畫在房子底下被地基蓋住，改成和菜園倉庫一樣框住大門 */go:()=>{ globalThis.__orchard={fruit:kind}; actSwap('xOrchardBarn',[0,0,0],.4); }},
     ...(H.info?.lv>=2?[{id:'juice',rect:[.48,1.86,1.40,2.22],h:1.4,go:()=>{ globalThis.__orchard={fruit:kind}; actSwap('xOrchardJuice',[0,0,0],.4); }}]:[])]); }
 /* 等小朋友點農舍／果汁攤：Lv2 從左前方看，水果攤才不會擋住農舍的門 */
@@ -205,7 +206,7 @@ function pear(){ const s=from(), d=blank(s); d.label='勾梨子'; const B=BASKET
   seq(d,'jump','a',[LAND+.05,LAND+.2,LAND+.25,LAND+.45,.6]); seq(d,'squat','m',[LAND,LAND+.18,LAND+.8,LAND+1.2,.35]);
   both(k=>{ seq(d,'jump',k,[J,J+.25,J+.35,J+.6,1],[BYE,BYE+.25,BYE+.35,BYE+.6,.7]);
     seq(d,'look',k,[T,'mate'],[ID,()=>V(-.5,.95,.2)],[ID+1.4,'mate'],[C[0]-1.0,t=>tip(HH.h.t)],[BYE,'mate'],[WKE,()=>V(B[0],.14,B[1])],[WKE+.6,'mate']);
-    /* 家長 01-01 22:55：不要幾乎都是微笑眼睛 */ seq(d,'face',k,...(k==='m'?[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]-.3,'focus'],[D[0]-.6,'smile'],[C[1]-.3,'focus'],[LAND,'oh'],[LAND+.95,'squeeze'],[H2+.9,'focus'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']]:[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]+.3,'normal'],[D[0]-.4,'smile'],[C[1],'normal'],[LAND-.3,'oh'],[LAND+1.6,'normal'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']])); seq(d,'fx',k,[ID+.7,'idea',[]],[C[0]+4.5,'star'],[LAND+.05,'startle',[]],[D[1]+.9,'laugh'],[WKE+.3,'star']); });
+    /* 家長 01-01 22:55：不要幾乎都是微笑眼睛 */ seq(d,'face',k,...(k==='m'?[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]-.3,'focus'],[D[0]-.6,'smile'],[C[1]-.3,'focus'],[LAND,'oh'],[LAND+.95,'squeeze'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']]:[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]+.3,'normal'],[D[0]-.4,'smile'],[C[1],'normal'],[LAND-.3,'oh'],[LAND+1.6,'normal'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']])); seq(d,'fx',k,[ID+.7,'idea',[]],[C[0]+4.5,'star'],[LAND+.05,'startle',[]],[D[1]+.9,'laugh'],[WKE+.3,'star']); });
   const tip=t=>grip(t).addScaledVector(dir(t),POLE);
   d.move.m.push({t0:WK,t1:WKE,curve:[M,[-.05,.26],M2],yaw:PI/2,steady:true});
   const make=choose(d,'pear',H0);
@@ -291,7 +292,7 @@ function juice(){ const s=from(), d=blank(s); d.label='榨果汁'; const kind=gl
   d.move.m.push([HO-1.0,HO-.4,M[0],M[1],1.0,1],[HO+.5,HO+1.1,M[0],M[1],YM,1]); d.move.a.push([HO+.7,a1,A[0],A[1],YA,1]);
   d.hop=(k,t)=>{ const q=HH.h?.pos(k,t); return q?STEPUP*E(.94,.975,q.x)*(.5*E(1.17,1.26,q.z)+.5*E(1.32,1.41,q.z)):0; };   // 檯子後面兩階木踏台
   /* 家長 01-02 00:41：Avery 拿水果過來時，市長不要呆站 → 左右搖晃、看看 Avery 再看鏡頭（張眼時本來就會自己眨眼） */
-  const W0=m1+.1, W1=HO-1.0; d.sway=(k,t)=>k==='m'&&t>W0&&t<W1?[IN(W0,W0+.5,W1-.5,W1,t),t-W0]:null; d.stance=(k,t)=>k==='m'?IN(W0-.3,W0+.4,W1-.5,W1,t):0;
+  const W0=m1+.1, W1=HO-1.0; d.sway=(k,t)=>k==='m'&&t>W0&&t<W1?[SWAY7*IN(W0,W0+.5,W1-.5,W1,t),t-W0]:null; d.stance=(k,t)=>k==='m'?IN(W0-.3,W0+.4,W1-.5,W1,t):0;
   const F0=HO+1.25, DROP=F0+.62, LID=F0+1.3,   /* 01-02 00:20 家長：放到盤子是多餘的動作 → 接到就直接丟進果汁機 */
      RUN=LID+1.5, REND=RUN+4.2, GRAB=REND+1.5, P1=GRAB+1.3, P2=P1+2.5, DOWN=P2+1.9, GIVE=DOWN+1.5, CLINK=GIVE+1.5, DRINK=CLINK+1.9, DONE=DRINK+4.2, JOY=DONE+.3;
   const J=V(...JUICER_AT), top=V(J.x,COUNTER+BH+JH,J.z), LREST=V(...LID_AT), CUP={m:V(...CUPS_AT[0]),a:V(...CUPS_AT[1])};
@@ -331,11 +332,11 @@ function juice(){ const s=from(), d=blank(s); d.label='榨果汁'; const kind=gl
   seq(d,'look','a',[T1+.9,'mate'],[G0-.1,()=>V(DEST[0],.14,DEST[1])],[G0+1.1,null],[a0-.2,'mate'],[HO+.9,see]);
   both(k=>{ seq(d,'nod',k,[NOD+(k==='a'?.3:0),NOD+.2+(k==='a'?.3:0),NOD+.25+(k==='a'?.3:0),NOD+.5+(k==='a'?.3:0),.14]); seq(d,'lean',k,[RUN+.05,RUN+.2,RUN+.6,RUN+1.1,-.10]);
     seq(d,'look',k,[F0,see],[RUN+1.0,'mate'],[RUN+2.2,see],[P1,()=>V(CUP.a.x-.05,COUNTER+.12,2.10)],[DOWN+.3,'mate'],[DRINK+.3,'cam'],[DRINK+3.3,'mate'],[JOY+.6,'cam']); seq(d,'nod',k,[DRINK+.4,DRINK+.8,DRINK+2.7,DRINK+3.0,.10],[DRINK+3.5,DRINK+3.7,DRINK+3.75,DRINK+4.0,.12]);
-    /* 家長 01-02 00:22：以自然為主，不要眼睛一下張開一下閉起來。榨果汁前張眼，按住時大笑再微笑（00:40：用力的臉改成微笑），榨完「哇」一次，之後倒果汁、干杯、喝完全部彎彎微笑 */
+    /* 家長 01-02 00:22：以自然為主，不要眼睛一下張開一下閉起來。榨果汁前張眼，按住時大笑再微笑（00:40：用力的臉改成微笑），榨完舉雙手張嘴笑（01:09：不要嘟嘴），之後倒果汁、干杯、喝完全部彎彎微笑 */
     seq(d,'face',k,[grab,'focus'],[go+1,'normal'],...(k==='m'
       ?[[IDEA-.3,'oh'],[IDEA+1.0,'smile'],[UP,'normal'],[HO-.5,'smile'],[RUN+1.1,'laugh'],[RUN+2.5,'smile']]
       :[[NOD,'smile'],[UP,'normal'],[HO-1.0,'smile'],[HO+.6,'normal'],[RUN+1.1,'laugh']]),
-      [REND,'oh'],[REND+1.45,'smile'],[DRINK+.35,'sipSmile'],[DRINK+2.95,'smile'],[JOY,'laugh'],[JOY+2.5,'smile']);
+      [REND,'laugh'],[REND+1.45,'smile'],[DRINK+.35,'sipSmile'],[DRINK+2.95,'smile'],[JOY,'laugh'],[JOY+2.5,'smile']);
     seq(d,'fx',k,...(k==='m'?[[IDEA,'idea',[0,1]]]:[[HO-1.0,'star']]),[RUN+.05,'startle',[]],[RUN+1.4,'laugh'],[REND+.15,'exclaim',[0,1]],[CLINK+.5,'star'],[DRINK+2.9,'yummy'],[JOY,'joystar',[0,1]]); });
   const ba=d.go('a',JOY+2.8,[A,[1.55,1.15],[1.0,1.08],[.45,1.45],[ENTRY.a[0],ENTRY.a[1]]],0,.34), bm=d.go('m',JOY+2.3,[M2,[1.28,1.16],[.95,1.08],[.22,1.55],[ENTRY.m[0],ENTRY.m[1]]],0,.34);
   d.seconds=max(ba,bm)+.4; d.hold=1e9;
