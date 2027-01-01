@@ -246,6 +246,10 @@ body:has(.tree) .pan{display:none}
 <script type="importmap">
 {
   "imports": {
+    "./relay_uniform.js": "./relay_uniform.js?v=award0101",
+    "./visits/school.js?v=clip1": "./visits/school.js?v=award0101",
+    "./vip_symbols_new.js?v=m1224x": "./vip_symbols_new.js?v=award0101",
+    "./vip_symbols_fx.js?v=m1224x": "./vip_symbols_fx.js?v=award0101",
     "./mayor.js?v=dogLie1223": "./mayor.js?v=harvest1323",
     "./xmas_villa.js?v=fd5": "./xmas_villa.js?v=harvest1323",
     "./spring/mayor.js?v=fd5": "./spring/mayor.js?v=harvest1323",
@@ -258,11 +262,11 @@ body:has(.tree) .pan{display:none}
     "./card_text.js?v=short1": "./card_text.js?v=fashion1228",
     "./data.js?v=m1211": "./data.js?v=fashion1228",
     "./data.js?v=hallReq1222": "./data.js?v=fashion1228",
-    "./life.js?v=chat1220": "./life.js?v=garden0101",
+    "./life.js?v=chat1220": "./life.js?v=award0101",
     "./visit.js?v=roadYield1220": "./visit.js?v=garden0101",
     "./visits/index.js?v=g1": "./visits/index.js?v=fashion1228",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=jp1231f",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=jp1231f",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=award0101",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=fd5",
     "./christmas_lights.js?v=19": "./christmas_lights.js?v=20",
     "./poinsettia.js?v=1222": "./poinsettia.js?v=inst1",
@@ -271,7 +275,7 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./ambient.js?v=sl1": "./ambient.js?v=bgm3",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=harvest1323",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=award0101",
     "./vip_common.js?v=pair25": "./vip_common.js?v=garden0101",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=garden0101",
     "./vip_expressions.js": "./vip_expressions.js?v=food1230live",
@@ -282,9 +286,9 @@ body:has(.tree) .pan{display:none}
     "./people_vip.js?v=pair25": "./people_vip.js?v=garden0101",
     "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=harvest1323",
     "./vip_common.js?v=run1": "./vip_common.js?v=garden0101",
-    "./people.js?v=nykid1": "./people.js?v=share1",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=garden0101",
-    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=garden0101",
+    "./people.js?v=nykid1": "./people.js?v=award0101",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=award0101",
+    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=award0101",
     "./vip_food.js?v=fd5": "./vip_food.js?v=jp1231f",
     "./act_view.js?v=ray1": "./act_view.js?v=harvest1323",
     "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=shoecloth1229live",
@@ -1196,7 +1200,7 @@ function followTick(dt){
   const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), inYard=!!vv&&(vv.phase!=='go'||vv.i>=vv.bi), vg=vv&&groupOf[vv.pid]||CLEAN&&Object.values(window.__nlAll||{}).map(p=>groupOf[p]).find(Boolean);   // 測試畫面：走路時也站在房子外側看，不會鑽進房子
   /* 12-24 家長：市長、Avery 做動作時，鏡頭在建築正前方，自動挑沒有東西擋住、看得到臉的角度（原本從 42 度高的地方看，只看到頭頂） */
   const acting=vv&&vv.phase==='stay'&&!CLEAN&&!vv.G.inside&&(follow.p.mayor||follow.p.avery)&&groupOf[vv.pid];
-  const fashionAct=!!acting&&vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t);
+  const fashionAct=!!acting&&(vv.gname==='schoolAwards'||vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t));
   if(acting){ const S=LIFE.reviewState(), ppl=[S.m,S.a].filter(w=>w?.vis&&w.vis.pid===vv.pid&&w.vis.phase==='stay'&&w.P.obj.visible&&w.P.obj.position.distanceTo(o.position)<1.7).map(w=>({obj:w.P.obj,body:w.P.actBody,mayor:!!w.P.mayor}));
     if(ppl.length){ followTarget.set(0,0,0); for(const q of ppl) followTarget.add(whereIs(q,cleanMid)); followTarget.divideScalar(ppl.length); followTarget.y+=.36; }
     const cu=closeUp(), dist=follow.distance*(1-(cu?cu.k*(1-CLOSE):0)); if(cu&&cu.at.distanceTo(followTarget)<1.5) followTarget.lerp(cu.at,cu.k*.85);
