@@ -2,13 +2,13 @@
    → Lv1 點農舍；Lv2 點果汁攤或農舍 → 兩人合抬大籃過去 → 超開心 → 走回入口。一直沒點就一直等。
    舞台原點＝這塊地的中心、不轉向，所以座標就是 s2_orchard.js 的座標；y=0 是兩人腳踩的高度。 */
 import * as THREE from 'three';
-import { makeHint, hintAt, flat } from './vip_cart.js?v=go0101';
+import { makeHint, hintAt, flat, up } from './vip_cart.js?v=go0101';
 import { legTo, ANK } from './vip_pose.js?v=xm1223';
 import { actSwap, actGo } from './vip_xmas_acts.js?v=fd5';
 const {sin,cos,PI,max,min,hypot,atan2}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t), OUT={m:-1,a:1};
 const COL={orange:'#ff9a1f',apple:'#d93a34',pear:'#cfd657'}, JUICE={orange:'#ff9a1f',apple:'#f2667c',pear:'#cfe06a'};
-const BASKET={orange:[-.40,-.72],apple:[-.34,1.50],pear:[.74,.41]};   // 大籃放在哪裡
+const BASKET={orange:[-.35,-.67],apple:[-.34,1.50],pear:[.32,.332]};   // 大籃放在哪裡
 const ENTRY={m:[-.20,2.40],a:[.20,2.40]}, HALF=.225;                  // HALF：抬籃時人離籃子中心多遠
 
 /* ---------- 走路 ---------- */
@@ -50,6 +50,14 @@ const pop=(o,a,t)=>{ const u=max(0,min(1,(t-a)/.4)); o.visible=u>0; o.scale.setS
 const fly=(o,a,b,t0,t1,t,arc=.08)=>{ const u=max(0,min(1,(t-t0)/(t1-t0))); o.position.lerpVectors(a,b,u); o.position.y=a.y+(b.y-a.y)*u*u+arc*sin(PI*u); o.visible=t>=t0&&u<1; };
 const stick=(o,a,b)=>{ const d=b.clone().sub(a), L=d.length(); o.position.copy(a).addScaledVector(d,.5); o.scale.set(1,max(.001,L),1); o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize()); };
 
+/* 樹、木梯跟著動作晃：a＝往 +x 倒幾弧度、b＝往 +z；轉軸在地上 */
+const bend=(H,name,a,b=0)=>{ const o=H.lot?.getObjectByName(name); if(o) o.rotation.set(b,0,-a); };
+const calm=H=>{ for(const n of ['果樹-orange','果樹-apple','果樹-pear','木梯']) bend(H,n,0,0); };
+const leafGeo=()=>new THREE.CircleGeometry(.019,6);
+const makeLeaves=(S,n)=>[...Array(n)].map((_,i)=>{ const q=new THREE.Mesh(leafGeo(),mat(i%2?'#4fae5a':'#2f8f45',{side:THREE.DoubleSide})); q.visible=false; S.add(q); return q; });
+/* 葉子從 c 附近一片一片飄下來 */
+const dropLeaves=(L,t,t0,c,gap=.12)=>L.forEach((q,i)=>{ const u=(t-t0-i*gap)/1.7; q.visible=u>0&&u<1; if(!q.visible) return; const a=i*2.4; q.position.set(c.x+.17*cos(a)+.03*sin(u*8+i),c.y*(1-u)+.01,c.z+.15*sin(a)+.03*cos(u*7+i)); q.rotation.set(u*6,i,u*4); });
+
 /* ---------- 點選 ---------- */
 let mode=null;   // {S, list:[{box, hint, go}]}
 export const orchardMode=()=>mode?mode.list.map(c=>c.id):null;
@@ -60,7 +68,7 @@ export function orchardTap(ray){ if(!mode) return false; mode.S.updateMatrixWorl
   let best=null, bd=1e9; for(const c of mode.list){ if(!r.intersectsBox(c.box)) continue; const D=r.distanceSqToPoint(c.box.getCenter(V())); if(D<bd){ bd=D; best=c; } }
   if(!best) return false; mode=null; best.go(); return true; }
 /* 建光框：choices＝[{id, rect:[左,右,後,前], h 高, go}] */
-const hints=(S,choices)=>choices.map(c=>{ const h=makeHint({rect:c.rect,rad:.08,wide:.07,map:flat(.015)}); S.add(h.g); const [a,b,e,f]=c.rect; return {...c,h,box:new THREE.Box3(V(a,0,e),V(b,c.h,f))}; });
+const hints=(S,choices)=>choices.map(c=>{ const h=makeHint(c.door?{rect:c.door,rad:.07,wide:.10,map:up(-.735)}:{rect:c.rect,rad:.08,wide:.07,map:flat(.015)}); S.add(h.g); const [a,b,e,f]=c.rect; return {...c,h,box:new THREE.Box3(V(a,0,e),V(b,c.h,f))}; });
 function runHints(H,L){ const on=H.holding&&!H.next, s=H.hT||0; for(const c of L) hintAt(c.h,on?E(.2,1.2,s):0,s,0); if(on) mode={S:H.S,list:L}; else if(mode?.S===H.S) mode=null; }
 /* 待機：身體輕輕搖、輪流看對方和鏡頭 */
 const idle=(d,t0,item)=>{ d.sway=(k,t)=>t>t0?[E(t0,t0+.5,t),(HH.holdT||0)+t-t0]:null; d.stance=(k,t)=>E(t0-.5,t0+.3,t);
@@ -79,22 +87,24 @@ function entry(){ const d=blank({m:[...ENTRY.m,0],a:[...ENTRY.a,0]}), H0=.6; idl
 
 /* ---------- 三種採收共同的結尾：籃子裝滿 → 待機，點農舍或果汁攤 ---------- */
 function choose(d,kind,H0){ const at=BASKET[kind]; idle(d,H0,()=>V(at[0],.16,at[1])); d.hold=H0; d.seconds=H0+.8;
-  return (S,H)=>hints(S,[{id:'barn',rect:[.88,2.34,-1.86,-.78],h:1.5,go:()=>{ globalThis.__orchard={fruit:kind}; actSwap('xOrchardBarn',[0,0,0],.4); }},
+  return (S,H)=>hints(S,[{id:'barn',door:[1.40,2.10,.0,.89],rect:[.66,2.34,-1.86,-.70],h:1.5,/* 01-01 16:20 家長：倉庫沒有提示 → 原本畫在房子底下被地基蓋住，改成和菜園倉庫一樣框住大門 */go:()=>{ globalThis.__orchard={fruit:kind}; actSwap('xOrchardBarn',[0,0,0],.4); }},
     ...(H.info?.lv>=2?[{id:'juice',rect:[.48,1.86,1.40,2.22],h:1.4,go:()=>{ globalThis.__orchard={fruit:kind}; actSwap('xOrchardJuice',[0,0,0],.4); }}]:[])]); }
-function finish(H){ mode=null; camOff(); }
+/* 等小朋友點農舍／果汁攤：Lv2 從左前方看，水果攤才不會擋住農舍的門 */
+const waitShot=H=>H.info?.lv>=2?shot(H,[.85,.40,.35],-22,30,3.3,2.8):shot(H,[.72,.40,-.05],4,27,3.7,2.9);
+function finish(H){ mode=null; calm(H); camOff(); }
 
 /* ================= 橘子：搖樹 ================= */
-function orange(){ const s=from(), d=blank(s); d.label='搖橘子樹'; const B=BASKET.orange, TRUNK=[-.40,-1.0], M=[-.575,-.985], A=[-.13,-.74];
-  const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.22,1.7],[.22,.6],[.02,-.35],A],-1.2), m1=d.go('m',.9,[[s.m[0],s.m[1]],[.05,1.8],[-.08,.7],[-.18,-.15],[-.52,-.55],M],PI/2);
+function orange(){ const s=from(), d=blank(s); d.label='搖橘子樹'; const B=BASKET.orange, TRUNK=[-.40,-1.0], M=[-.560,-.858], A=[-.125,-.67];
+  const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.22,1.7],[.22,.6],[.02,-.35],A],-1.2), m1=d.go('m',.9,[[s.m[0],s.m[1]],[.05,1.8],[-.08,.7],[-.18,-.15],[-.50,-.50],M],PI/2+.25);
   const T=max(a1,m1)+.2, J=T+1.0, S1=T+2.2, HIT=T+8.4, S2=T+11.6, END=T+19.6, LOOK=END+.2, H0=END+2.4;
   both(k=>{ seq(d,'look',k,[T,'mate']); seq(d,'nod',k,[T+.2,T+.4,T+.45,T+.75,.12]); seq(d,'jump',k,[J,J+.25,J+.35,J+.6,1]); });
-  seq(d,'look','m',[S1-.3,()=>V(-.40,.55,-1.0)],[HIT+.8,'mate'],[S2-.4,()=>V(-.40,.6,-1.0)],[LOOK,()=>V(B[0],.14,B[1])],[LOOK+1,'mate']);
+  seq(d,'look','m',[S1-.3,()=>V(-.15,.85,-.86)],[HIT+.8,'mate'],[S2-.4,()=>V(-.15,.85,-.86)],[LOOK,()=>V(B[0],.14,B[1])],[LOOK+1,'mate']);
   seq(d,'look','a',[S1,()=>V(-.40,.75,-1.0)],[HIT+.1,'mate'],[S2+.4,()=>V(B[0],.12,B[1])],[S2+3,()=>V(-.40,.7,-1.0)],[LOOK,()=>V(B[0],.14,B[1])],[LOOK+1,'mate']);
   /* 市長兩手扶樹幹搖 */
   const shaking=t=>IN(S1,S1+.3,HIT-.3,HIT,t)+IN(S2,S2+.3,END-.4,END,t);
-  for(const i of [0,1]) d.hands.m[i].push([S1-.5,S1,t=>V(-.462+(.012*sin(t*13))*shaking(t),.215+i*-.04,-1.0+(i?.045:-.045))],[END,END+.5,null]);
-  seq(d,'lean','m',[S1-.4,S1,END,END+.4,.14]); seq(d,'lean','a',[S2+.3,S2+.8,S2+5,S2+5.6,.2]); seq(d,'squat','a',[S2+.3,S2+1,S2+2.2,S2+2.9,.8],[S2+4,S2+4.7,S2+5.6,S2+6.3,.8]);
-  for(const i of [0,1]) d.hands.a[i].push([S2+.5,S2+1,()=>V(-.17+(i?-.04:.04),.09,-.68)],[S2+2.2,S2+2.7,null],[S2+4.1,S2+4.6,()=>V(B[0]+.1,.14,B[1]+(i?-.04:.04))],[S2+5.6,S2+6.1,null]);
+  for(const i of [0,1]) d.hands.m[i].push([S1-.5,S1,t=>V((i?-.470:-.424)+.012*sin(t*13)*shaking(t),.215,i?-.980:-.940)],[END,END+.5,null]);
+  seq(d,'lean','m',[S1-.4,S1,END,END+.4,.05]); seq(d,'lean','a',[S2+.3,S2+.8,S2+5,S2+5.6,.2]); seq(d,'squat','a',[S2+.3,S2+1,S2+2.2,S2+2.9,.8],[S2+4,S2+4.7,S2+5.6,S2+6.3,.8]);
+  for(const i of [0,1]) d.hands.a[i].push([S2+.5,S2+1,()=>V(-.19+(i?-.03:.03),.09,-.66)],[S2+2.2,S2+2.7,null],[S2+4.1,S2+4.6,()=>V(B[0]+.1,.14,B[1]+(i?-.04:.04))],[S2+5.6,S2+6.1,null]);
   both(k=>{ seq(d,'face',k,[S1,'focus'],[HIT,'smile'],[HIT+.9,'laugh'],[S2,'smile'],[LOOK+.8,'laugh']); seq(d,'fx',k,[HIT,'startle',[0,1]],[HIT+1.4,'laugh'],[LOOK+1.1,'star']); });
   seq(d,'jump','m',[HIT,HIT+.2,HIT+.25,HIT+.5,.25]);
   const make=choose(d,'orange',H0);
@@ -108,8 +118,8 @@ function orange(){ const s=from(), d=blank(s); d.label='搖橘子樹'; const B=B
       const hd=H.S.worldToLocal(H.front('m',0,0,0,t).applyMatrix4(H.S.matrixWorld)); hd.y=.60;
       if(t<HIT) fly(P.hat,V(-.46,.9,-.95),hd,HIT-.45,HIT,t,0); else fly(P.hat,hd,V(-.72,.03,-.8),HIT,HIT+.6,t,.14);
       runHints(H,P.L);
-      for(const j of H.lot?.getObjectsByProperty('name','果樹')||[]) j.rotation.z=.02*sin(t*13)*shaking(t);
-      t<T?shot(H,[-.05,.35,.4],12,28,2.9,2.2):t<END+2.2?shot(H,[-.36,.42,-.86],24,13,1.30,1.25):shot(H,[.35,.35,.3],6,30,3.6,2.6); },
+      bend(H,'果樹-orange',.045*sin(t*13)*shaking(t));
+      t<T?shot(H,[-.05,.35,.4],12,28,2.9,2.2):t<END+2.2?shot(H,[-.36,.42,-.86],24,13,1.30,1.25):waitShot(H); },
     end:finish });
   return d; }
 
@@ -124,56 +134,61 @@ function onLadder(w){ const n=Math.floor(w), u=w-n, lv=(a,b)=>part(n,a,b,u), up=
     hand:[lv(.48,.92)+2,lv(.02,.42)+2]}; }                             // 對側的手一格一格往上換
 function apple(){ const s=from(), d=blank(s); d.label='採蘋果'; const B=BASKET.apple, A=[-.575,.945], A2=[B[0]+HALF,B[1]], M2=[B[0]-HALF,B[1]], LZ=1.2, X0=onLadder(0).x;
   const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.16,1.7],[.0,1.05],[-.30,.90],A],0), m1=d.go('m',.9,[[s.m[0],s.m[1]],[-.06,1.9],[-.16,1.4],[X0,LZ]],-PI/2);
-  const T=max(a1,m1)+.2, UP=T+2.4, UPE=UP+TOPW*STEP, P0=UPE+.5, GAP=2.7, WOB=P0+3*GAP+.2, BIG=WOB+2.0, DN=BIG+2.0, DNE=DN+TOPW*STEP, WALK=DNE+.1, M2T=WALK+1.9, PUT=M2T+.3, H0=PUT+2.4;
+  const T=max(a1,m1)+.2, UP=T+2.4, UPE=UP+TOPW*STEP, P0=UPE+.5, GAP=2.7, BIG=P0+3*GAP+.2, TUG=BIG+.9, PL=TUG+2.0, DN=PL+1.6, DNE=DN+TOPW*STEP, WALK=DNE+.1, M2T=WALK+1.9, PUT=M2T+.3, H0=PUT+2.4;
   const w=t=>t<DN?TOPW*max(0,min(1,(t-UP)/(UPE-UP))):TOPW*(1-max(0,min(1,(t-DN)/(DNE-DN)))), lad=t=>t>UP-.01&&t<DNE+.01;
-  d.move.m.push({t0:UP,t1:UPE,fn:u=>[onLadder(TOPW*u).x,LZ,-PI/2]},{t0:DN,t1:DNE,fn:u=>[onLadder(TOPW*(1-u)).x,LZ,-PI/2]},
+  /* 拉最大顆：市長一拉一拉，樹和木梯一起晃（A 往外倒、BB 往旁邊）；摘前面三顆時樹輕輕彈一下 */
+  const picks=[0,1,2].map(i=>P0+i*GAP);
+  const env=t=>IN(TUG,TUG+.3,TUG+1.8,TUG+2.7,t), LA=t=>env(t)*(.028+.070*sin((t-TUG)*8)), LB=t=>env(t)*.045*sin((t-TUG)*4+.6);
+  const TA=t=>env(t)*.050*sin((t-TUG)*8)+picks.reduce((q,p)=>q+.022*sin((t-p-.8)*10)*IN(p+.8,p+.95,p+1.1,p+1.9,t),0);
+  const mv=(p,t)=>{ const a=LA(t), x=p.x+.52; return V(p.x+a*p.y,p.y-a*x,p.z+LB(t)*p.y); }, hang=(p,t)=>V(p.x+TA(t)*p.y,p.y,p.z);
+  d.move.m.push({t0:UP,t1:UPE,fn:u=>[onLadder(TOPW*u).x,LZ,-PI/2]},{t0:TUG,t1:TUG+2.75,fn:u=>{ const q=onLadder(TOPW), p=mv(V(q.x,q.y,LZ),TUG+2.75*u); return [p.x,p.z,-PI/2]; }},{t0:DN,t1:DNE,fn:u=>[onLadder(TOPW*(1-u)).x,LZ,-PI/2]},
     {t0:WALK,t1:M2T,curve:[[X0,LZ],[-.385,1.29],[-.43,1.40],M2],yaw:PI/2,steady:true});
   d.move.a.push({t0:DNE-1.2,t1:DNE+1.6,curve:[A,[-.30,.90],[.04,1.10],[.10,1.38],A2],yaw:-PI/2,steady:true});
-  d.still=(k,t)=>k==='m'&&lad(t); d.hop=(k,t)=>k==='m'?onLadder(w(t)).y:0;
+  d.still=(k,t)=>k==='m'&&lad(t); const by=t=>{ const q=onLadder(w(t)); return mv(V(q.x,q.y,LZ),t); }; d.hop=(k,t)=>k==='m'?by(t).y:0;
   /* 腳：直接踩在橫木上 */
-  d.pose=(k,t,A_,ctx)=>{ if(k!=='m'||!lad(t)) return; const q=onLadder(w(t)); for(const i of [0,1]){ const [f,lift]=q.foot[i], fx=f<1?X0+(RUNGX(1)+.022-X0)*f:RUNGX(f)+.022;
-    legTo(ctx,i,V((i?-1:1)*.055,ANK+(max(0,RUNG(f))+.018*lift-q.y)/.56,(q.x+.010*lift-fx)/.56),{fwd:V((i?-1:1)*.35,.1,1),rest:ctx.rest}); } };
-  const rung=(t,i)=>{ const n=onLadder(w(t)).hand[i]; return V(RUNGX(n)+.012,RUNG(n)+.012,LZ+(i?-.062:.062)); };
-  seq(d,'look','m',[T,'mate'],[UP-.3,()=>V(-.80,w(HH.h.t)*.08+.6,LZ)],[P0-.2,()=>V(-.80,.95,1.26)],[WOB,'mate'],[BIG-.1,()=>V(-.80,.95,1.26)],[BIG+1.3,'cam'],[DN-.1,()=>V(-.62,w(HH.h.t)*.08+.25,LZ)],[WALK+.6,()=>V(B[0],.14,B[1])],[PUT+1.1,'mate']);
+  d.pose=(k,t,A_,ctx)=>{ if(k!=='m'||!lad(t)) return; const q=onLadder(w(t)), bb=by(t); for(const i of [0,1]){ const [f,lift]=q.foot[i], fx=f<1?X0+(RUNGX(1)+.022-X0)*f:RUNGX(f)+.022;
+    const ft=mv(V(fx-.010*lift,max(0,RUNG(f))+.018*lift,LZ),t); legTo(ctx,i,V((i?-1:1)*.055+(ft.z-bb.z)/.56,ANK+(ft.y-bb.y)/.56,(bb.x-ft.x)/.56),{fwd:V((i?-1:1)*.35,.1,1),rest:ctx.rest}); } };
+  const rung=(t,i)=>{ const n=onLadder(w(t)).hand[i]; return mv(V(RUNGX(n)+.012,RUNG(n)+.012,LZ+(i?-.062:.062)),t); };
+  seq(d,'look','m',[T,'mate'],[UP-.3,()=>V(-.80,w(HH.h.t)*.08+.6,LZ)],[P0-.2,()=>V(-.80,.95,1.26)],[PL+.5,'cam'],[DN-.1,()=>V(-.62,w(HH.h.t)*.08+.25,LZ)],[WALK+.6,()=>V(B[0],.14,B[1])],[PUT+1.1,'mate']);
   seq(d,'look','a',[T,'mate'],[UP,()=>HH.h.front('m',0,.6,0)],[DNE-1.2,()=>V(B[0],.16,B[1])],[M2T-.3,'mate'],[PUT,()=>V(B[0],.16,B[1])],[PUT+1.1,'mate']);
   seq(d,'nod','a',[T+.8,T+1.0,T+1.05,T+1.35,.12]);
   /* Avery 從頭到尾兩手扶著梯子 */
-  for(const i of [0,1]) d.hands.a[i].push([T+1.3,T+1.9,()=>V(-.52-.331*(i?.13:.20),i?.13:.20,LZ-.125)],[DNE-1.5,DNE-1.1,null]);
-  seq(d,'lean','a',[T+1.3,T+1.9,DNE-1.6,DNE-1.1,.16]); seq(d,'lean','m',[UP-.3,UP+.2,DNE-.3,DNE+.1,.20]);
+  for(const i of [0,1]) d.hands.a[i].push([T+1.3,T+1.9,t=>mv(V(-.52-.331*(i?.13:.20),i?.13:.20,LZ-.125),t)],[DNE-1.5,DNE-1.1,null]);
+  seq(d,'lean','a',[T+1.3,T+1.9,DNE-1.6,DNE-1.1,.16],[TUG,TUG+.3,TUG+2.2,TUG+2.8,.10]); seq(d,'lean','m',[UP-.3,UP+.2,DNE-.3,DNE+.1,.20]);
   /* 市長：左手一直抓著梯子；右手慢慢往上摘 → 放低 → 丟進籃子，一顆大約 2.7 秒 */
-  const PICK=V(-.775,.845,LZ+.07), LOW=V(-.60,.655,LZ+.15), picks=[0,1,2].map(i=>P0+i*GAP);
+  const PK=[0,1,2].map(j=>V(-.772,.845-.012*j,LZ+.065+.045*j)), PICK=V(-.785,.85,LZ-.02), LOW=V(-.60,.655,LZ+.15);
   for(const i of [0,1]) d.hands.m[i].push([UP-.5,UP-.05,t=>rung(t,i)]);
-  for(const p of picks) d.hands.m[0].push([p,p+.85,()=>PICK],[p+1.15,p+1.95,()=>LOW]);
-  d.hands.m[0].push([WOB-.1,WOB+.4,t=>rung(t,0)],[BIG,BIG+.85,()=>PICK],[BIG+1.2,BIG+1.9,t=>HH.h.front('m',.17,.37,.13,t)],[PUT,PUT+.7,()=>V(B[0]-.045,.215,B[1]+.02)],[PUT+1.0,PUT+1.5,null]);
+  for(const [j,p] of picks.entries()) d.hands.m[0].push([p,p+.85,t=>hang(PK[j],t)],[p+1.15,p+1.95,()=>LOW]);
+  d.hands.m[0].push([BIG,BIG+.85,t=>hang(PICK,t)],[PL+.3,PL+1.1,t=>HH.h.front('m',.17,.37,.13,t)],[PUT,PUT+.7,()=>V(B[0]-.045,.215,B[1]+.02)],[PUT+1.0,PUT+1.5,null]);
   d.hands.m[1].push([DNE-.1,DNE+.4,null]);
-  both(k=>{ seq(d,'face',k,[UP,'smile'],[WOB,'focus'],[WOB+1.5,'smile'],[BIG+1.3,'laugh'],[DN,'smile'],[PUT+1.0,'laugh']); seq(d,'fx',k,[WOB,'startle',[]],[PUT+1.1,'star']); });
+  both(k=>{ seq(d,'face',k,[UP,'smile'],[TUG,'focus'],[PL+.5,'laugh'],[DN,'smile'],[PUT+1.0,'laugh']); seq(d,'fx',k,[TUG+.3,'startle',[]],[PUT+1.1,'star']); });
   const make=choose(d,'apple',H0);
   Object.assign(d,{
     build(S,H){ const b=basket('apple'); b.position.set(B[0],0,B[1]); b.userData.big.visible=false; S.add(b); const F=picks.map(()=>{ const f=fruit('apple',.03); f.visible=false; S.add(f); return f; }), big=fruit('apple',.045); big.visible=false; S.add(big);
-      const leaf=[...Array(6)].map(()=>{ const q=new THREE.Mesh(new THREE.CircleGeometry(.018,6),mat('#4fae5a',{side:THREE.DoubleSide})); q.visible=false; S.add(q); return q; }); return {b,F,big,leaf,L:make(S,H)}; },
+      const leaf=makeLeaves(S,10); return {b,F,big,leaf,L:make(S,H)}; },
     props(t,H,K,P){ note(H); pop(P.b,T+.6,t); const hand=()=>H.palm('m',0);
-      let n=0; picks.forEach((p,j)=>{ const f=P.F[j], a0=p+.85, go=p+2.0, to=go+.55; if(t>=a0&&t<go){ f.visible=true; f.position.copy(hand()); } else fly(f,LOW,V(B[0],.10+.02*j,B[1]),go,to,t,.07); if(t>=to) n++; });
-      const fin=V(B[0],.165,B[1]), put=E(PUT+.75,PUT+1.0,t); P.big.visible=t>=BIG+.85; if(P.big.visible) P.big.position.copy(hand()).add(V(0,.012,.018)).lerp(fin,put);
-      P.b.userData.fill(.30*n+.1*E(WOB,BIG,t));
-      P.leaf.forEach((q,i)=>{ const u=(t-WOB-.1-i*.08)/1.4; q.visible=u>0&&u<1; q.position.set(-.85+.06*i,.85-.7*u,1.1+.05*(i%3)+.05*sin(u*9+i)); q.rotation.set(u*6,i,u*4); });
+      let n=0; picks.forEach((p,j)=>{ const f=P.F[j], a0=p+.85, go=p+2.0, to=go+.55; if(t<a0){ f.visible=true; f.position.copy(hang(PK[j],t)); } else if(t>=a0&&t<go){ f.visible=true; f.position.copy(hand()); } else fly(f,LOW,V(B[0],.10+.02*j,B[1]),go,to,t,.07); if(t>=to) n++; });
+      const fin=V(B[0],.165,B[1]), put=E(PUT+.75,PUT+1.0,t); P.big.visible=true; if(t<PL) P.big.position.copy(hang(PICK,t)); else P.big.position.copy(hang(PICK,PL)).lerp(hand().add(V(0,.012,.018)),E(PL,PL+.3,t)).lerp(fin,put);
+      P.b.userData.fill(.30*n+.1*E(BIG,BIG+1,t));
+      bend(H,'果樹-apple',TA(t)); bend(H,'木梯',LA(t),LB(t)); dropLeaves(P.leaf,t,TUG+.3,V(-.86,.80,1.28),.17);
       runHints(H,P.L);
-      t<T?shot(H,[-.2,.35,1.3],12,26,2.8,2.1):t<H0-.4?shot(H,[-.46,.50,1.25],14,13,1.25,1.35):shot(H,[.35,.35,.5],6,30,3.6,2.6); },
+      t<T?shot(H,[-.2,.35,1.3],12,26,2.8,2.1):t<H0-.4?shot(H,[-.46,.50,1.25],14,13,1.25,1.35):waitShot(H); },
     end:finish });
   return d; }
 
 /* ================= 梨子：長桿網子 =================
    01-01 16:00 家長：網子效果很差、桿子忽長忽短 → 桿子是一支固定長度的硬桿子，市長雙手握著尾端，
    像雨刷一樣從梨樹（左上）慢慢擺到籃子（右邊），翻網子倒進去；Avery 在籃子旁邊接。 */
-const POLE=.72;
-function pear(){ const s=from(), d=blank(s); d.label='勾梨子'; const B=BASKET.pear, M=[.02,.30], A=[B[0]+HALF,B[1]], M2=[B[0]-HALF,B[1]];
-  const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.32,1.6],[.80,1.0],[1.02,.66],A],-PI/2), m1=d.go('m',.9,[[s.m[0],s.m[1]],[.0,1.8],[.20,1.0],[.16,.52],M],0);
+const POLE=.50;   // 01-01 16:18 家長：桿子太長 → .72 改 .50
+function pear(){ const s=from(), d=blank(s); d.label='勾梨子'; const B=BASKET.pear, M=[-.18,.22], A=[B[0]+HALF,B[1]], M2=[B[0]-HALF,B[1]];
+  const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.32,1.6],[.58,1.0],[.68,.62],A],-PI/2), m1=d.go('m',.9,[[s.m[0],s.m[1]],[-.05,1.8],[.02,1.0],[-.02,.48],M],0);
   const T=max(a1,m1)+.2, J=T+.5, ID=T+1.6, C=[T+4.0,T+10.6], BYE=C[1]+6.6, WK=BYE+.7, WKE=WK+2.0, H0=WKE+1.0;
   /* 每一趟：+0～1.8 勾梨子、1.8～3.6 擺下來、3.6～4.8 翻網子倒、4.9～6.3 擺回去 */
-  const UPA=-31.5*PI/180, DNA=91*PI/180, low=t=>C.reduce((q,c)=>q+IN(c+1.8,c+3.5,c+4.9,c+6.3,t),0), tug=t=>C.reduce((q,c)=>q+IN(c+.1,c+.4,c+1.4,c+1.7,t),0), pour=t=>C.reduce((q,c)=>q+IN(c+3.7,c+4.2,c+4.6,c+5.0,t),0);
+  const UPA=-28.5*PI/180, DNA=91*PI/180, low=t=>C.reduce((q,c)=>q+IN(c+1.8,c+3.5,c+4.9,c+6.3,t),0), tug=t=>C.reduce((q,c)=>q+IN(c+.1,c+.4,c+1.5,c+1.8,t),0), pour=t=>C.reduce((q,c)=>q+IN(c+3.7,c+4.2,c+4.6,c+5.0,t),0);
   const raise=t=>E(C[0]-1.3,C[0]-.1,t)*(1-E(C[1]+4.9,C[1]+6.3,t));   // 直直拿著 → 伸到樹上 → 最後收直
-  const ang=t=>{ const r=raise(t); return (UPA*(1-low(t))+DNA*low(t))*(t>C[1]+3?1-E(C[1]+4.9,C[1]+6.3,t):r)+.028*sin(t*7)*tug(t); };
+  const ang=t=>{ const r=raise(t); return (UPA*(1-low(t))+DNA*low(t))*(t>C[1]+3?1-E(C[1]+4.9,C[1]+6.3,t):r)+.075*sin(t*9)*tug(t); };
   const dir=t=>{ const a=ang(t), z=-.14*E(0,1,max(0,-a)/.55); return V(sin(a),cos(a),z).normalize(); };
-  const grip=t=>V(M[0],.222+.018*tug(t)*sin(t*7),M[1]+.112);
+  const grip=t=>V(M[0],.222+(.040+.016*cos(t*9))*tug(t),M[1]+.112);
   for(const i of [0,1]) d.hands.m[i].push([J,J+.4,t=>grip(t).addScaledVector(dir(t),(sin(ang(t))>0?1:-1)*(i?-1:1)*.045)],[BYE,BYE+.4,null]);
   /* Avery：先指梨子；網子過來就兩手扶著網框幫忙倒 */
   d.hands.a[1].push([ID,ID+.5,[-.14,.64,.14]],[ID+1.5,ID+2.0,null]);
@@ -183,7 +198,7 @@ function pear(){ const s=from(), d=blank(s); d.label='勾梨子'; const B=BASKET
     seq(d,'look',k,[T,'mate'],[ID,()=>V(-.5,.95,.2)],[ID+1.4,'mate'],[C[0]-1.0,t=>tip(HH.h.t)],[BYE,'mate'],[WKE,()=>V(B[0],.14,B[1])],[WKE+.6,'mate']);
     seq(d,'face',k,[ID+.4,'smile'],[C[0],'focus'],[C[0]+4.0,'smile'],[C[1],'focus'],[C[1]+3.9,'laugh'],[WK,'smile']); seq(d,'fx',k,[ID+.7,'idea',[]],[C[1]+1.8,'startle',[]],[C[1]+4.6,'laugh'],[WKE+.3,'star']); });
   const tip=t=>grip(t).addScaledVector(dir(t),POLE);
-  d.move.m.push({t0:WK,t1:WKE,curve:[M,[.25,.28],M2],yaw:PI/2,steady:true});
+  d.move.m.push({t0:WK,t1:WKE,curve:[M,[-.05,.26],M2],yaw:PI/2,steady:true});
   const make=choose(d,'pear',H0);
   Object.assign(d,{
     build(S,H){ const b=basket('pear'); b.position.set(B[0],0,B[1]); S.add(b);
@@ -193,15 +208,17 @@ function pear(){ const s=from(), d=blank(s); d.label='勾梨子'; const B=BASKET
       const prof=[...Array(9)].map((_,i)=>{ const a=i/8*PI/2; return new THREE.Vector2(max(.001,R*.97*cos(a)**.7),-.105*sin(a)); }), bag=new THREE.Group(), geo=new THREE.LatheGeometry(prof,16);
       bag.add(new THREE.Mesh(geo,mat('#fff1d0',{side:THREE.DoubleSide,transparent:true,opacity:.42,depthWrite:false}))); bag.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,1),new THREE.LineBasicMaterial({color:'#c9a468'}))); net.add(bag); S.add(net);
       const in_=[[-.03,-.05,.01],[.03,-.048,.014],[0,-.05,-.035],[.004,-.022,.03],[-.022,-.018,-.018],[.03,-.016,-.014]].map(p=>{ const f=fruit('pear',.025); f.userData.at=V(...p); S.add(f); return f; });
-      return {b,pole,net,bag,in_,L:make(S,H)}; },
+      return {b,pole,net,bag,in_,leaf:C.map(()=>makeLeaves(S,9)),L:make(S,H)}; },
     props(t,H,K,P){ note(H); pop(P.b,J+.2,t); const on=t>J+.2&&t<BYE+.3; P.pole.visible=P.net.visible=on;
       const g=grip(t), v=dir(t), q=tip(t); P.pole.position.copy(g); P.pole.quaternion.setFromUnitVectors(V(0,1,0),v); P.net.position.copy(q);
       const k=pour(t); P.net.rotation.set(k*2.5,0,0);                                  // 繞著桿子翻過去倒
       const c=C.findLast(x=>t>=x)??-99, u=t-c; P.in_.forEach((f,i)=>{ const got=.5+i*.17, out=4.05+i*.06, a=f.userData.at; f.visible=on&&u>got&&u<out+.3; if(!f.visible) return; const inNet=a.clone().applyEuler(P.net.rotation).add(q);
-        if(u<got+.25) f.position.lerpVectors(q.clone().add(V(a.x*1.5,.10,a.z*1.5)),inNet,(u-got)/.25); else if(u>out) f.position.lerpVectors(inNet,V(B[0]+a.x,.10,B[1]+a.z),(u-out)/.3); else f.position.copy(inNet); });
+        if(u<got+.35) f.position.lerpVectors(q.clone().add(V(a.x*1.5,.20,a.z*1.5)),inNet,((u-got)/.35)**2); else if(u>out) f.position.lerpVectors(inNet,V(B[0]+a.x,.10,B[1]+a.z),(u-out)/.3); else f.position.copy(inNet); });
+      /* 桿子擾樹：樹跟著晃、掉葉子，梨子掉進網子 */
+      bend(H,'果樹-pear',.034*sin(t*9)*tug(t),.014*cos(t*9)*tug(t)); C.forEach((c,i)=>dropLeaves(P.leaf[i],t,c+.35,V(-.44,.78,.26)));
       P.b.userData.fill(.5*E(C[0]+4.1,C[0]+4.6,t)+.5*E(C[1]+4.1,C[1]+4.6,t));
       runHints(H,P.L);
-      t<T?shot(H,[.1,.35,.9],8,26,2.8,2.1):t<H0-.4?shot(H,[.28,.44,.35],6,14,1.75,1.45):shot(H,[.5,.35,.4],6,30,3.6,2.6); },
+      t<T?shot(H,[.1,.35,.9],8,26,2.8,2.1):t<H0-.4?shot(H,[.02,.46,.30],6,14,1.35,1.35):waitShot(H); },
     end:finish });
   return d; }
 

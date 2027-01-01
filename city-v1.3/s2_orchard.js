@@ -28,15 +28,16 @@ const brickMat=(w,h)=>{ const t=brickTex.clone(); t.needsUpdate=true; t.repeat.s
 
 /* ---------- 果樹：樹幹＋三團樹冠＋樹下一圈土；果子用 InstancedMesh 一次畫 ---------- */
 const FR={ orange:[], pear:[], apple:[] };
-function fruitTree(x,z,s=1,kind='orange'){
-  cyl(.3*s,.34*s,.02,'#c9a46c',x,.09,z,20);                                    // 樹下的土圈
+/* name：這棵樹會被搖（01-01 家長：樹要配合動作晃）→ 樹幹、樹冠、果子放進同一個會動的群組，轉軸在樹根 */
+function fruitTree(x,z,s=1,kind='orange',name){ const soil=[x,z]; let G=null, list=FR[kind]; if(name){ G=grp(x,.1,z); G.name=name; G.userData.moving=true; x=0; z=0; list=[]; } const y0=G?0:.1;
+  cyl(.3*s,.34*s,.02,'#c9a46c',soil[0],.09,soil[1],20);                                    // 樹下的土圈
   const lift=Math.max(0,.66-.42*s) // tree clearance above soil
-  cyl(.055*s,.085*s,.55*s+lift,'#8a5a35',x,.1,z,8);
+  cyl(.055*s,.085*s,.55*s+lift,'#8a5a35',x,y0,z,8,G||undefined);
   const canopy=[[0,0,0,.36*s],[Math.cos(2.1)*.16*s,.12*s,Math.sin(2.1)*.16*s,.36*s*.78],
     [Math.cos(4.2)*.16*s,.08*s,Math.sin(4.2)*.16*s,.36*s*.72]];
   canopy.forEach(([dx,dy,dz,r],i)=>{
-    const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat([LEAF,LEAF3,LEAF2][i],{flatShading:true,roughness:.9})));
-    f.position.set(x+dx,.1+.78*s+lift+dy,z+dz);
+    const f=add(new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),mat([LEAF,LEAF3,LEAF2][i],{flatShading:true,roughness:.9})),G||undefined);
+    f.position.set(x+dx,y0+.78*s+lift+dy,z+dz);
     f.castShadow=true;
   });
   const n=kind==='apple'?12:14;
@@ -52,8 +53,9 @@ function fruitTree(x,z,s=1,kind='orange'){
     }
     // Sink the inner side of each fruit into the faceted canopy.
     distance-=.015*s;
-    FR[kind].push([x+dx*distance,.1+.78*s+lift+dy*distance,z+dz*distance]);
+    list.push([x+dx*distance,y0+.78*s+lift+dy*distance,z+dz*distance]);
   }
+  if(G){ const [label,size]={orange:['Orange',.090],pear:['Pear',.138],apple:['Apple',.089]}[kind]; addFruitInstances(G,label,list.map(p=>[...p,size,rnd()*6,rnd()*.35])); G.traverse(o=>{ o.userData.moving=true; }); }
 }
 function flushFruit(){
   for(const [kind,label,size] of [['orange','Orange',.090],['pear','Pear',.138],['apple','Apple',.089]]){
@@ -116,7 +118,7 @@ function farmhouse(hx,hz){ const W=1.7, D=1.05, h=.95, Y=.09, fz=hz+D/2;
   rbox(.18,.45,.18,'#9e3c28',hx+.55,ry+.15,hz-.2,.01); rbox(.22,.05,.22,'#e8dcc4',hx+.55,ry+.6,hz-.2,.01); }
 
 /* ---------- 小物：木梯、水果箱、手推車、竹籬笆、大橘子路標、石板步道 ---------- */
-function ladder(x,z,ry){ const g=grp(x,.09,z,ry); const p=grp(0,0,0,0,g); p.rotation.x=-.32;
+function ladder(x,z,ry){ const w=grp(x,.09,z); w.name='木梯'; w.userData.moving=true; const g=grp(0,0,0,ry,w); const p=grp(0,0,0,0,g); p.rotation.x=-.32;
   for(const s of [-1,1]) rbox(.03,1.0,.03,'#c49a5a',s*.12,0,0,.004,p); for(let i=1;i<12;i++) rbox(.24,.022,.022,'#b88a4a',0,i*.084,0,.003,p);   /* 01-01 橫木排密：市長腿短，原本一格太高踩不到 */ }
 function crate(x,y,z,ry=0,fruit=ORANGE){ const g=grp(x,y,z,ry); rbox(.34,.18,.24,'#c49a5a',0,0,0,.008,g);
   for(const yy of [.04,.1]) for(const s of [-1,1]) rbox(.35,.03,.005,'#9c7442',0,yy,s*.122,.002,g);
@@ -153,9 +155,9 @@ function orchard(lv){ seed=11;
   path([[0,2.95],[.15,1.9],[.9,.5],[1.4,-.55]]);
   // 果樹：後面兩排橘子、前面兩排梨樹
   for(const x of [-1.9,-.9,.1]) fruitTree(x,-2.05,.95,'orange');
-  for(const x of [-2.4,-1.4,-.4]) fruitTree(x,-1.0,1.0,'orange');
-  for(const x of [-2.6,-1.6,-.6]) fruitTree(x,.1,.95,'pear');
-  for(const x of [-2.1,-1.1]) fruitTree(x,1.2,.9,'apple');
+  for(const x of [-2.4,-1.4,-.4]) fruitTree(x,-1.0,1.0,'orange',x===-.4?'果樹-orange':'');
+  for(const x of [-2.6,-1.6,-.6]) fruitTree(x,.1,.95,'pear',x===-.6?'果樹-pear':'');
+  for(const x of [-2.1,-1.1]) fruitTree(x,1.2,.9,'apple',x===-1.1?'果樹-apple':'');
   ladder(-.52,1.2,Math.PI/2);   // 01-01 家長：木梯移到蘋果樹旁（蘋果用爬梯摘）
   farmhouse(1.5,-1.35);
   crate(2.05,.09,-.4,.3); crate(2.35,.09,-.25,-.2); crate(2.15,.27,-.33,.1);
