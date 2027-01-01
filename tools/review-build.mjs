@@ -8,7 +8,10 @@ for(const [a,b] of Object.entries(map)) if(a.startsWith('./')) table.set(path.jo
 let used=0, ver=new Date().toISOString().replace(/\D/g,'').slice(0,12);
 const main=[...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]; if(main.length!==1) throw Error('index.html 的 module 應該只有一段：'+main.length);
 /* 春節那行的網址是拼出來的，打包工具看不懂 → 展開成固定的四個 */
-const code=main[0][1].replace(/import\('\.\/spring\/'\+n\+'\.js\?v='\+\(([^;]*?)\)\)\)\)\.then/,(m,e)=>{ used++; const v=new Function('n','return '+e); return `({${['plaza','hall','mayor','visit'].map(n=>`${n}:()=>import('./spring/${n}.js?v=${v(n)}')`).join(',')}})[n]())).then`; }); if(used!==1) throw Error('春節那行沒對上');
+/* 正式版 index.html 沒有載入 review.js → 打包時補上，不然驗收頁沒有快轉、秒數和按鈕 */
+const rvVer=fs.readFileSync(path.join(CITY,'review.html'),'utf8').match(/review-list\.js\?v=([\w.-]+)/)[1];
+const hooked=main[0][1]+`\nwindow.__review&&import('./review.js?v=${rvVer}');\n`;
+const code=hooked.replace(/import\('\.\/spring\/'\+n\+'\.js\?v='\+\(([^;]*?)\)\)\)\)\.then/,(m,e)=>{ used++; const v=new Function('n','return '+e); return `({${['plaza','hall','mayor','visit'].map(n=>`${n}:()=>import('./spring/${n}.js?v=${v(n)}')`).join(',')}})[n]())).then`; }); if(used!==1) throw Error('春節那行沒對上');
 const plugin={name:'wc',setup(b){
   b.onResolve({filter:/^three(\/|$)/},a=>({path:a.path,external:true}));
   b.onResolve({filter:/^\.\.?\//},a=>{ let f=path.join(a.resolveDir,a.path); f=table.get(f)||f; const [p,q='']=f.split('?'); return {path:p,suffix:q?'?'+q:''}; });
@@ -16,5 +19,6 @@ const plugin={name:'wc',setup(b){
     if(s.includes("import('./model_chunks/'")){ s=s.replaceAll("import('./model_chunks/'","(p=>import(p))('./model_chunks/'"); used++; }   // 建築模型：要用到那棟才抓，不包進來
     if(s.includes('import.meta.url')) s=s.replaceAll('import.meta.url',`new URL(${JSON.stringify(path.relative(CITY,a.path))},import.meta.url).href`); return {contents:s,loader:'js',resolveDir:path.dirname(a.path)}; }); }};
 const r=await esbuild.build({stdin:{contents:code,resolveDir:CITY,sourcefile:'index-main.js',loader:'js'},bundle:true,format:'esm',target:'es2022',minifyWhitespace:true,minifySyntax:true,charset:'utf8',outfile:path.join(CITY,'review-app.js'),plugins:[plugin],metafile:true,logLevel:'error'}); if(used!==3) throw Error('有一處網址沒對上：'+used);
-fs.writeFileSync(path.join(CITY,'review-index.html'),html.replace(main[0][0],()=>`<script type="module" src="./review-app.js?v=${ver}"></script>`));
+fs.writeFileSync(path.join(CITY,'review-index.html'),html.replace(main[0][0],()=>fs.readFileSync(path.join(ROOT,'tools/review-boot.html'),'utf8')+`<script type="module" src="./review-app.js?v=${ver}"></script>`));
+if(!Object.keys(r.metafile.inputs).some(f=>f.includes('city-v1.3/review.js'))) throw Error('review.js 沒有包進去');
 console.log('包進',Object.keys(r.metafile.inputs).length,'個檔案，',(fs.statSync(path.join(CITY,'review-app.js')).size/1e6).toFixed(1),'MB，版本',ver);

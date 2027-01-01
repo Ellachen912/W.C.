@@ -1,7 +1,7 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=tea0101d';
-import { placeOf } from './go_places.js?v=tea0101d';
+import { makeHint, hintAt } from './vip_cart.js?v=tea0102';
+import { placeOf } from './go_places.js?v=tea0102';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
 function clear(){ if(!cur) return; for(const F of cur.L){ F.g.removeFromParent(); F.f.g.dispose(); F.glow.dispose(); F.line.dispose(); } cur=null; }

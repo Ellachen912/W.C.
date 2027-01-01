@@ -4,10 +4,10 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=harvest1262';
-import { actHolding, actGo, orchardTap, xmasShow } from './vip_xmas_acts.js?v=fd5';
-import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0101d';
-import { teaTap } from './vip_teapick.js?v=tea0101d';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0101d';
+import { actHolding, actGo, xmasShow } from './vip_xmas_acts.js?v=fd5';
+import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0102';
+import { teaTap } from './vip_teapick.js?v=tea0102';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0102';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -43,7 +43,7 @@ const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('
 ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; if(focus==='barn'){ touched=true; az=-front+(window.__wc.groupOf[window.__life().reviewState().mv?.pid]?.rotation.y||0)+.35; el=.5; zoom=3.2; } fit(); place(true); mark(); });
 ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
 /* 手指拖曳才算自己轉鏡頭；只是點一下＝點東西（待機時點推車） */
-{ const cv=document.querySelector('#c'); let p=null; cv.addEventListener('pointerdown',e=>{ p=[e.clientX,e.clientY]; }); cv.addEventListener('pointermove',e=>{ if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>10){ touched=true; p=null; } }); cv.addEventListener('pointerup',e=>{ if(!p) return; p=null; if(!actHolding()) return; const s=window.__life().reviewState(), g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(!g) return; const r=cv.getBoundingClientRect(), C=window.__wc.camera;  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C); gardenTap(ray.ray,g); orchardTap(ray); if(teaTap(ray.ray)) actGo(); }); } $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
+{ const cv=document.querySelector('#c'); let p=null; cv.addEventListener('pointerdown',e=>{ p=[e.clientX,e.clientY]; }); cv.addEventListener('pointermove',e=>{ if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>10){ touched=true; p=null; } }); cv.addEventListener('pointerup',e=>{ if(!p) return; p=null; if(!actHolding()) return; const s=window.__life().reviewState(), g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(!g) return; const r=cv.getBoundingClientRect(), C=window.__wc.camera;  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C); gardenTap(ray.ray,g); if(teaTap(ray.ray)) actGo(); }); } $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
 /* 鏡頭：跟著人移動；手指拖曳、兩指縮放照樣可以用 */
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
 function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; if(focus==='barn'){ const g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(g) return g.localToWorld(out.set(-1.64,.35,-.30)); } const m=whereIs({obj:s.m.P.obj,body:s.m.P.actBody},new THREE.Vector3()),a=whereIs({obj:s.a.P.obj,body:s.a.P.actBody},new THREE.Vector3()); if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
