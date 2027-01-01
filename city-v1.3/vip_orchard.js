@@ -18,9 +18,9 @@ function walker(d){ const M=d.move, runs={m:[],a:[]};
   d.go=(k,t0,pts,yaw,v=.40,run=1)=>{ const t1=t0+len(pts)/v+.3; M[k].push({t0,t1,curve:pts,yaw,steady:true}); if(run) runs[k].push([t0,t1]); return t1; };
   d.run=(k,t)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.3,b-.4,b-.05,t); return 0; };
   return d; }
-const blank=(at)=>walker({move:{m:[at.m],a:[at.a]},look:{m:[],a:[]},face:{m:[[0,'smile']],a:[[0,'smile']]},fx:{m:[],a:[]},
+const blank=(at)=>{ const d=walker({move:{m:[at.m],a:[at.a]},look:{m:[],a:[]},face:{m:[[0,'smile']],a:[[0,'smile']]},fx:{m:[],a:[]},
   hands:{m:[[],[]],a:[[],[]]},nod:{m:[],a:[]},lean:{m:[],a:[]},squat:{m:[],a:[]},jump:{m:[],a:[]},
-  livePos:true,squatStyle:'B',camF:1.7,mateCam:1.3,leanMax:.40,soft:true});
+  livePos:true,squatStyle:'B',stanceFeet:true,camF:1.7,mateCam:1.3,leanMax:.40,soft:true}); d.ph0=HH.live; HH.live=null; waits(d,()=>0,t=>t,()=>0); return d; };   // ph0：上一段待機搖到哪裡
 const both=f=>{ f('m'); f('a'); };
 const seq=(d,prop,k,...rows)=>d[prop][k].push(...rows);
 const from=()=>{ const s=globalThis.__actFrom; return s?{m:[s.m[0],s.m[1],s.m[2]],a:[s.a[0],s.a[1],s.a[2]]}:{m:[...ENTRY.m,0],a:[...ENTRY.a,0]}; };
@@ -73,14 +73,16 @@ const hints=(S,choices)=>choices.map(c=>{ const h=makeHint(c.door?{rect:c.door,r
 function runHints(H,L){ const on=H.holding&&!H.next, s=H.hT||0; for(const c of L) hintAt(c.h,on?E(.2,1.2,s):0,s,0); if(on) mode={S:H.S,list:L}; else if(mode?.S===H.S) mode=null; }
 /* 待機：身體輕輕搖、輪流看對方和鏡頭 */
 const SWAY7=7/4;   /* 家長 01-02 01:09：果園待機用搖晃 7 度（引擎的 1 是 4 度） */
-const idle=(d,t0,item)=>{ d.sway=(k,t)=>t>t0?[SWAY7*E(t0,t0+.5,t),(HH.holdT||0)+t-t0]:null; d.stance=(k,t)=>E(t0-.5,t0+.3,t);
+/* 家長 01-02 01:19：腳要微開才能搖 → 轉身站定時腳就分開，開好了才開始搖；點了以後從搖到一半的地方慢慢停，不會跳一下 */
+const waits=(d,w,phase,st)=>{ const ph=d.ph0; d.sway=(k,t)=>{ const q=w(k,t); return q>.001?[SWAY7*q,phase(t)]:ph!=null&&t<.7?[SWAY7*(1-E(0,.7,t)),ph+t]:null; }; d.stance=(k,t)=>max(st(k,t),ph!=null?1-E(.05,.45,t):0); };
+const idle=(d,t0,item)=>{ waits(d,(k,t)=>E(t0,t0+.5,t),t=>{ const p=(HH.holdT||0)+t-t0; if(d.hold!=null&&t>=d.hold-.01) HH.live=p; return p; },(k,t)=>E(max(0,t0-.70),t0-.05,t));
   both(k=>seq(d,'look',k,[t0+.1,()=>{ const H=HH.h, u=((H.holdT||0)+(k==='m'?0:2.6))%7.8; return u<2.6?H.front(k==='m'?'a':'m',0,.61,.05):u<5.4||!item?H.front(k,0,.64,1.5):item(); }])); };
-const HH={h:null,holdT:0};
+const HH={h:null,holdT:0,live:null};
 const note=H=>{ HH.h=H; HH.holdT=H.holdT||0; };
 
 /* ================= 入口：點一種水果 ================= */
 const CHOICE=[{id:'orange',rect:[-.74,-.06,-1.34,-.66],h:1.5},{id:'apple',rect:[-1.44,-.76,.86,1.54],h:1.45},{id:'pear',rect:[-.94,-.26,-.24,.44],h:1.45}];
-function entry(){ const d=blank({m:[...ENTRY.m,0],a:[...ENTRY.a,0]}), H0=.6; idle(d,0,null); d.label='入口';
+function entry(){ const d=blank({m:[...ENTRY.m,0],a:[...ENTRY.a,0]}), H0=1.05; idle(d,.5,null); d.label='入口';
   Object.assign(d,{hold:H0,seconds:H0+1,
     build(S,H){ return {L:hints(S,CHOICE.map(c=>({...c,go:()=>{ actSwap('xOrchard_'+c.id,[0,0,0],.4); }})))}; },
     props(t,H,K,P){ note(H); runHints(H,P.L); shot(H,[-.25,.35,.7],8,30,3.6,2.6); },
@@ -89,7 +91,7 @@ function entry(){ const d=blank({m:[...ENTRY.m,0],a:[...ENTRY.a,0]}), H0=.6; idl
 
 /* ---------- 三種採收共同的結尾：籃子裝滿 → 待機，點農舍或果汁攤 ---------- */
 /* 01-01 22:50 家長：採完水果要接待機畫面 → 採完先轉身面向鏡頭（和入口待機一樣），再搖晃等小朋友點 */
-function choose(d,kind,T0){ const at=BASKET[kind], H0=T0+.9; for(const k of ['m','a']){ const e=d.move[k].at(-1), p=e.curve?e.curve.at(-1):[e[2],e[3]]; d.move[k].push([T0,T0+.75,p[0],p[1],FACE[kind]+(k==='m'?.16:-.16),1]); seq(d,'look',k,[T0,'cam']); }
+function choose(d,kind,T0){ const at=BASKET[kind], H0=T0+1.35; for(const k of ['m','a']){ const e=d.move[k].at(-1), p=e.curve?e.curve.at(-1):[e[2],e[3]]; d.move[k].push([T0,T0+.75,p[0],p[1],FACE[kind]+(k==='m'?.16:-.16),1]); seq(d,'look',k,[T0,'cam']); }
   /* 01-02 修正：搖晃要在停住（hold）以前就開始，原本同一刻開始所以完全沒搖 */ idle(d,H0-.55,()=>V(at[0],.16,at[1])); d.hold=H0; d.seconds=H0+.8;
   return (S,H)=>hints(S,[{id:'barn',door:[1.40,2.10,.0,.89],rect:[.66,2.34,-1.86,-.70],h:1.5,/* 01-01 16:20 家長：倉庫沒有提示 → 原本畫在房子底下被地基蓋住，改成和菜園倉庫一樣框住大門 */go:()=>{ globalThis.__orchard={fruit:kind}; actSwap('xOrchardBarn',[0,0,0],.4); }},
     ...(H.info?.lv>=2?[{id:'juice',rect:[.48,1.86,1.40,2.22],h:1.4,go:()=>{ globalThis.__orchard={fruit:kind}; actSwap('xOrchardJuice',[0,0,0],.4); }}]:[])]); }
@@ -292,7 +294,7 @@ function juice(){ const s=from(), d=blank(s); d.label='榨果汁'; const kind=gl
   d.move.m.push([HO-1.0,HO-.4,M[0],M[1],1.0,1],[HO+.5,HO+1.1,M[0],M[1],YM,1]); d.move.a.push([HO+.7,a1,A[0],A[1],YA,1]);
   d.hop=(k,t)=>{ const q=HH.h?.pos(k,t); return q?STEPUP*E(.94,.975,q.x)*(.5*E(1.17,1.26,q.z)+.5*E(1.32,1.41,q.z)):0; };   // 檯子後面兩階木踏台
   /* 家長 01-02 00:41：Avery 拿水果過來時，市長不要呆站 → 左右搖晃、看看 Avery 再看鏡頭（張眼時本來就會自己眨眼） */
-  const W0=m1+.1, W1=HO-1.0; d.sway=(k,t)=>k==='m'&&t>W0&&t<W1?[SWAY7*IN(W0,W0+.5,W1-.5,W1,t),t-W0]:null; d.stance=(k,t)=>k==='m'?IN(W0-.3,W0+.4,W1-.5,W1,t):0;
+  const W0=m1+.1, W1=HO-1.0; waits(d,(k,t)=>k==='m'?IN(W0,W0+.5,W1-.5,W1,t):0,t=>t-W0,(k,t)=>k==='m'?IN(W0-.45,W0-.02,W1,W1+.4,t):0);
   const F0=HO+1.25, DROP=F0+.62, LID=F0+1.3,   /* 01-02 00:20 家長：放到盤子是多餘的動作 → 接到就直接丟進果汁機 */
      RUN=LID+1.5, REND=RUN+4.2, GRAB=REND+1.5, P1=GRAB+1.3, P2=P1+2.5, DOWN=P2+1.9, GIVE=DOWN+1.5, CLINK=GIVE+1.5, DRINK=CLINK+1.9, DONE=DRINK+4.2, JOY=DONE+.3;
   const J=V(...JUICER_AT), top=V(J.x,COUNTER+BH+JH,J.z), LREST=V(...LID_AT), CUP={m:V(...CUPS_AT[0]),a:V(...CUPS_AT[1])};

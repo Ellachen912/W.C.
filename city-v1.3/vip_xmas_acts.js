@@ -22,8 +22,8 @@ import { PULL } from './vip_pull.js?v=garden0101';
 import { GARDEN } from './vip_cart.js?v=garden0101';
 import { WATER } from './vip_garden_water.js?v=garden0101';
 import { WHEAT } from './vip_wheat.js?v=garden0101';
-import { ORCHARD } from './vip_orchard.js?v=orch0115';
-export { orchardTap } from './vip_orchard.js?v=orch0115';
+import { ORCHARD } from './vip_orchard.js?v=orch0117';
+export { orchardTap } from './vip_orchard.js?v=orch0117';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -166,7 +166,7 @@ export function installXmasActs(out,ctx){
     else if(seatMount!=null){ /* preserve the already approved afternoon-tea hop pose */ }
     else if(!going){   /* 12-22 家長：要真的蹲下來（屁股坐低、膝蓋彎起來往兩旁、背挺直），不是站著彎腰 */
       const Q=SQUATS[d.squatStyle||globalThis.__squat]||null, drop=(Q?.drop??DEEP)*sq, breath=.012*sin(t*1.9+(avery?1:0))*(1-sq), step=ease(.006,.045,q.v), ph=q.len/s/.17, dl=q.v>1e-4?[(q.vx*cos(q.yaw)-q.vz*sin(q.yaw))/q.v,(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v]:[0,0], inv=placeBody(body,{lean:lean+.05*sq+breath*.5,yaw:twist,roll:roll-.070*sc,drop:drop-.006*step*abs(sin(ph*2*PI))+.5*(A.sh[0]**2+A.sh[1]**2)/.2*(1-sq),x:A.sh[0]+.021*sc,z:(Q?.z??-.040)*sq+A.sh[1]});
-      for(const i of [0,1]){ const g=i?-1:1, f=((ph+(i?.5:0))%1+1)%1, st0=f<.5, w=step*.0425*(st0?1-4*f:-1+4*(f-.5)), up=st0?0:step*sin(2*PI*(f-.5))*.026;   /* 一隻腳踩住不動、另一隻腳抬起來跨過去 */ const F=Q?.foot[i]; if(F) legTo(ctx,i,V(g*.045*(1-sq)+F.at[0]*sq+dl[0]*w,ANK+up+F.at[1]*sq,F.at[2]*sq+dl[1]*w),{fwd:V(F.fwd[0]*sq,F.fwd[1]*sq,1+(F.fwd[2]-1)*sq),yaw:F.yaw*sq,pitch:F.pitch*sq,rest:legRest}); else { const [so,sl]=wide?spread(i,wide):[0,0]; legTo(ctx,i,V(g*(.045+.036*sq+so)+dl[0]*w,ANK+up+sl,.006*sq+dl[1]*w),{fwd:V(g*(.62*sq+4*so),.25*sq,1),yaw:g*(.42*sq+5*so),rest:legRest}); } if(d.toe&&!sq) ankles[i].rotation.x+=d.toe(k,t)*11; } body.position.y+=d.toe?d.toe(k,t):0; }
+      for(const i of [0,1]){ const g=i?-1:1, f=((ph+(i?.5:0))%1+1)%1, st0=f<.5, w=step*.0425*(st0?1-4*f:-1+4*(f-.5)), up=st0?0:step*sin(2*PI*(f-.5))*.026;   /* 一隻腳踩住不動、另一隻腳抬起來跨過去 */ const F=Q?.foot[i], [fo,fl]=d.stanceFeet&&wide?spread(i,wide).map(x=>x*(1-sq)):[0,0];   /* stanceFeet：有 squatStyle 的動作，微開的腳才會真的分開（01-02 果園） */ if(F) legTo(ctx,i,V(g*(.045*(1-sq)+fo)+F.at[0]*sq+dl[0]*w,ANK+up+fl+F.at[1]*sq,F.at[2]*sq+dl[1]*w),{fwd:V(F.fwd[0]*sq+g*4*fo,F.fwd[1]*sq,1+(F.fwd[2]-1)*sq),yaw:F.yaw*sq+g*5*fo,pitch:F.pitch*sq,rest:legRest}); else { const [so,sl]=wide?spread(i,wide):[0,0]; legTo(ctx,i,V(g*(.045+.036*sq+so)+dl[0]*w,ANK+up+sl,.006*sq+dl[1]*w),{fwd:V(g*(.62*sq+4*so),.25*sq,1),yaw:g*(.42*sq+5*so),rest:legRest}); } if(d.toe&&!sq) ankles[i].rotation.x+=d.toe(k,t)*11; } body.position.y+=d.toe?d.toe(k,t):0; }
     else { body.rotation.x+=lean; body.rotation.y+=twist; body.position.x+=A.sh[0]*.5; }
     d.pose?.(k,t,A,{body,legs,knees,ankles,going,rest:legRest});   /* 走路中途坐下（vip_food.js）：腿和身體在這裡改，後面的手、裙子會跟著 */
     o.updateMatrixWorld(true);
