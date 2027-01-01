@@ -35,6 +35,8 @@ const TRI=(r,P=[90,210,330])=>P.map(a=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*M
 const DOME=(x,z,r,w,front)=>{ const a=Math.asin(w/r)*180/Math.PI, P=[[x+w,front],[x-w,front]]; for(let i=0;i<=20;i++){ const t=(90+a+(360-2*a)*i/20)*Math.PI/180; P.push([x+r*Math.cos(t),z+r*Math.sin(t)]); } return P; };
 /* 跑道：兩頭半圓、中間直的。x、z＝中心，a＝半長，r＝半圓半徑 */
 const TRACK=(x,z,a,r)=>[...Array(26)].map((_,i)=>{ const L=i>=13, t=(L?90+(i-13)*15:-90+i*15)*Math.PI/180; return [x+(L?-1:1)*(a-r)+r*Math.cos(t),z+r*Math.sin(t)]; });
+/* 轉了角度的長方形（長椅）：ry＝模型的 rotation.y，a、b＝半長、半深 */
+const TILT=(x,z,ry,a,b)=>{ const c=Math.cos(ry), n=Math.sin(ry); return [[a,b],[-a,b],[-a,-b],[a,-b]].map(([u,v])=>[x+c*u+n*v,z-n*u+c*v]); };
 const PLAY=['go_bubbleDuo','go_bubbles','go_feedBird'], front=(x=.25,z=3.0,c=0)=>[[c-x,z],[c+x,z]];
 
 /* ★ 地方表：type → 等級 → {spot,list}。沒寫的等級用比較低的那一級 */
@@ -76,13 +78,14 @@ const P={
     5:{spot:front(.25,3.1),list:[shop(['go_home','go_blocks','go_bunny'],HOME[5],.125),disc(PLAY,0,1.67,.67,.12),mat(-1.235,2.79,.095),SWING([2.49,.79],[1.28,.71],[1.34,.06],[2.54,.16]),disc('yardLemon',-2.83,.56,.16,.095,1.6),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]}},
   art:{1:{spot:[[-1.38,2.98],[-.95,2.98]],list:[shop('go_paintPlanets',RECT(-1.05,2.37,-2.25,-.41),.11)]}},
   music:{1:{spot:front(),list:[shop('go_singAvery',RECT(-2.05,2.10,-1.50,.99),.11)]}},
-  observatory:{1:{spot:front(.25,3.05,-4.1),list:[shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6)]}},
+  observatory:{1:{spot:front(.25,3.05,-4.1),list:[shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6),
+    {gns:['go_bench'],area:[-3.35,-2.63,1.25,1.85],h:.55,y:.13,fr:[poly(TILT(-2.99,1.55,-.5,.32,.12),.05,.07)]}]}},
   pier:{1:{spot:front(.22,-.72,.12),list:[shop('go_hula',RECT(.72,2.50,-1.82,-.85),.36)]}},
   school:{1:{spot:front(),list:[shop('go_blocks',RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop('go_blocks',[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
     /* 01-01 家長：操場另外框一個 → 接力賽（分支 school-relay，還在做；接上以前框先出現、點了沒反應） */
     {gns:['schoolRelay'],always:true,area:[-2.19,2.19,-3.04,-.87],h:.3,y:.13,fr:[poly(TRACK(0,-1.955,2.19,1.085),.05,.12)]}]}},
-  /* 運動中心：只框足球場→運球。01-01 家長：泳池館、棒球場先不用框（跳格子、泡泡、揮棒、投球的位置留在下面 G0） */
-  gym:{1:{spot:front(.25,.05,-1.3),list:[{gns:['go_dribble'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]}]}},
+  /* 運動中心：只框足球場。01-01 家長：泳池館、棒球場不用框；足球場點了輪流做運球、揮棒、投球 */
+  gym:{1:{spot:front(.25,2.35,-4.4),list:[{gns:['go_dribble','go_batSwing','go_pretendPitch'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]}]}},
 };
 const lvPick=(T,lv)=>{ let b=null; if(T) for(const k of Object.keys(T).map(Number).sort((x,y)=>x-y)) if(k<=lv) b=T[k]; return b; };
 export const placeOf=(t,lv)=>lvPick(P[t],lv);
@@ -99,7 +102,7 @@ const G0={
     5:{bubbleDuo:[-.835,2.80],bubbles:[-.8,2.82],feedBird:[-.8,2.82],blocks:[-.8,2.82],bunny:[-.8,2.82],picnic:[-1.235,2.79]}},
   art:{1:{paintPlanets:[-1.175,2.5]}}, music:{1:{singAvery:[0,2.62]}}, observatory:{1:{jupiter:[-4.0,2.45]}}, pier:{1:{hula:[.12,-1.1]}},
   school:{1:{blocks:[.95,2.65]},2:{blocks:[1.25,2.65]}},
-  gym:{1:{dribble:[-3.6,1.55],hop:[-1.0,1.35],bubbleDuo:[-1.0,1.35]},2:{dribble:[-3.6,1.55],hop:[-1.0,1.45],bubbleDuo:[-1.0,1.45],batSwing:[3.35,0],pretendPitch:[3.55,0]}},
+  gym:{1:{dribble:[-4.9,1.60],batSwing:[-4.6,1.85],pretendPitch:[-4.6,1.85]}},
 };
 const R=v=>+v.toFixed(3), same=n=>[n,n];
 const SOLO={ // [市長做什麼, Avery 做什麼, 市長相對主角的位置, Avery 相對主角的位置, 秒數]；看的人跟著主角演（vip_support.js）
@@ -112,8 +115,12 @@ function goGroup(act,C,door){ const base={who:['市長','Avery'],max:2,byRole:tr
     return {...base,sec,stay:[one(M,ma,A),one(A,aa,M)]}; }
   const s=same(act==='stationChat'?CHAT_SECONDS:act==='hula'?38:PAIR_DUR[act]), q=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:act==='hula'?{m:[-.225,0,0],a:[.225,0,0]}:pairStart(act);
   return {...base,sec:s,stay:[q.m,q.a].map(p=>{ const at=[R(C[0]+p[0]),R(C[1]+p[1])]; return {at,act,face:[at[0]+Math.sin(p[2]),at[1]+Math.cos(p[2])],...(act==='paintPlaza'?{center:[0,0],rim:[1,0]}:{}),go:[],sec:s}; })}; }
+/* 長椅點心（和市政廳同一套）：seat＝椅面高度（從地塊算起）。lowBench：天文台的地面比較高，椅面離地其實只有 .19，可以用一般長椅的坐法 */
+function benchGo(x,z,yaw,seat,door){ const fx=Math.sin(yaw), fz=Math.cos(yaw), sec=same(BENCH_SNACK_SEC);
+  return {who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,bench:true,lowBench:true,door,in:[],out:[],sec,
+    stay:[-.165,.165].map(o=>{ const sx=x+Math.cos(yaw)*o, sz=z-fx*o; return {at:[R(sx),R(sz)],act:'sit',treat:'benchSnack',seat,face:[R(sx+fx),R(sz+fz)],pair:'go-bench',go:[[R(sx+fx*.45),R(sz+fz*.45)]],sec}; })}; }
 /* 包一層：多出 go_ 動作組（actionOnly，只有「去這裡玩」會叫） */
 export function withGo(file,type){ if(!G0[type]||!file) return file; const lv={};
   for(const k of Object.keys(file.lv)){ const L=file.lv[k], W=Object.create(L), D=lvPick(G0[type],+k)||{};
-    Object.defineProperty(W,'groups',{get(){ const g=L.groups, door=Object.values(g).find(G=>G.door)?.door||[0,3.4], out={...g}; for(const a in D) out['go_'+a]=goGroup(a,D[a],door); if(g.vipHome) out.go_home={...g.vipHome,max:2,actionOnly:true}; return out;   /* go_home：兩人一起進屋休息 */  },enumerable:true,configurable:true}); lv[k]=W; }
+    Object.defineProperty(W,'groups',{get(){ const g=L.groups, door=Object.values(g).find(G=>G.door)?.door||[0,3.4], out={...g}; for(const a in D) out['go_'+a]=goGroup(a,D[a],door); if(type==='observatory') out.go_bench=benchGo(-2.99,1.55,-.5,.30,door); if(g.vipHome) out.go_home={...g.vipHome,max:2,actionOnly:true}; return out;   /* go_home：兩人一起進屋休息 */  },enumerable:true,configurable:true}); lv[k]=W; }
   return {...file,lv}; }

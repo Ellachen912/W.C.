@@ -17,14 +17,14 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=go0101p';
+import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=go0101s';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
 import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=m1224x';   // 12-23 市長、Avery 和小狗一起玩
-import { withGo } from './go_places.js?v=go0101p';   // 01-01 出去玩的動作組
+import { withGo } from './go_places.js?v=go0101s';   // 01-01 出去玩的動作組
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=g1';
 
@@ -122,7 +122,7 @@ export function createVisits(o){
     let act=st?st.act||'stand':null, at=st?st.at:null;
     if(st&&!can(w,act)){ if(act==='sit'&&st.stand){ act='stand'; at=st.stand; } else if(act==='look'||act==='stand'){ act=can(w,'look')?act:'stand'; } else return null; }
     /* 12-18 家長：坐上椅子時直接穿過椅子 → 市長、Avery 坐椅子時，先走到椅子前面（離坐位 .17，椅面深 .2），轉身，再邊坐邊往後挪到坐位 */
-    const seatSit=isVip(w)&&act==='sit'&&st&&st.seat!=null&&st.seat<=.25&&st.face&&!G.inside&&(!!G.bench||G.gardenAction==='swing');   /* 12-20 家長：鞦韆改低到長椅高度，也用長椅坐法上下 */   // 長椅坐法只用在椅面 .25 以下的長椅（市政廳 .21）；市長家涼亭椅面 .315 比市長肩膀高，手撐會像骨折，做市長的家時再設計
+    const seatSit=isVip(w)&&act==='sit'&&st&&st.seat!=null&&(st.seat<=.25||G.lowBench)&&st.face&&!G.inside&&(!!G.bench||G.gardenAction==='swing');   /* 12-20 家長：鞦韆改低到長椅高度，也用長椅坐法上下 */   // 長椅坐法只用在椅面 .25 以下的長椅（市政廳 .21）；市長家涼亭椅面 .315 比市長肩膀高，手撐會像骨折，做市長的家時再設計
     const hopOn=isVip(w)&&act==='sit'&&!!st?.stand&&st.seat>.25&&G.gardenAction==='tea'&&!G.script&&activeFestival()==='xmas', newSwing=G.gardenAction==='swing'&&(!activeFestival()||activeFestival()==='xmas');   // 12-23 上傳：新的坐法（跳上去、腿伸平、屁股坐進椅墊）用在聖誕的鞦韆、下午茶和平常的鞦韆（12-23 18:15 家長確認）；其他照舊
       // 12-22：高椅子用跳的（vip_seat.js 的 hopSeat）
     let seatFront=null, handAt=null; if(seatSit){ const fx=st.face[0]-at[0], fz=st.face[1]-at[1], fl=Math.hypot(fx,fz)||1; if(newSwing){ at=[at[0]+fx/fl*SWING_F,at[1]+fz/fl*SWING_F]; handAt=at; } else if(G.gardenAction==='swing'){ handAt=at; at=[at[0]+fx/fl*.03,at[1]+fz/fl*.03]; }   /* 鞦韆：坐的位置往前 SWING_F（膝蓋超出椅墊前緣），手還是撐在椅墊上 */ seatFront=[at[0]+fx/fl*SEAT_FRONT,at[1]+fz/fl*SEAT_FRONT];   /* 先走到椅子前面（vip_seat.js） */ }
@@ -368,7 +368,7 @@ export function createVisits(o){
   function platform(pid,gn,spot){ const g=lotGroup(pid), G=goLevel(pid)?.groups[gn]; if(!g||g.userData.modelsLoading||g.userData.visitLoading||!spot&&!(G?.stay?.length>1)) return null; g.updateMatrixWorld(true); const S=routeMeshes(g);   // .5：碼頭的地比人行道高 .3
     return [0,1].map(i=>{ const s=spot?null:G.stay[i], at=spot?spot[i]:s.at, p=toW(g,...at), f=toW(g,...(spot?[at[0]+(i?-.3:.3),at[1]+.9]:s.face)); p.y=probe(S,p,SW_Y,.5); return {pid,g,x:p.x,y:p.y,z:p.z,yaw:Math.atan2(f.x-p.x,f.z-p.z)}; }); }
   /* 已經站在平台上：不走人行道，從現在的位置直接過去。via＝要繞的點；tail＝照動作組自己的路線走（從進大門以後開始） */
-  function fromPlatform(w,pos,via,tail){ const v=w.vis; if(!v) return; w.P.obj.position.copy(pos); const rest=v.pts.slice(v.gate+1); v.pts=[pos.clone(),...(via?chain(v.g,via,pos.y):[]),...(tail&&!via&&rest.length?rest:[v.pts.at(-1)])]; if(v.gname.startsWith('go_')&&!v.G.inside){ const q=v.pts.at(-1); q.y=probe(routeMeshes(v.g),q,pos.y); } v.i=1; v.bi=0; v.gate=0; v.hop=true; }
+  function fromPlatform(w,pos,via,tail){ const v=w.vis; if(!v) return; w.P.obj.position.copy(pos); const rest=v.pts.slice(v.gate+1); v.pts=[pos.clone(),...(via?chain(v.g,via,pos.y):[]),...(tail&&!via&&rest.length?rest:[v.pts.at(-1)])]; if(v.gname.startsWith('go_')&&!v.G.inside&&!v.G.bench){ const q=v.pts.at(-1); q.y=probe(routeMeshes(v.g),q,pos.y); } v.i=1; v.bi=0; v.gate=0; v.hop=true; }
   const goHas=(pid,gn)=>!!goLevel(pid)?.groups[gn];
   function doorNode(pid){ const g=lotGroup(pid), B=curB(), file=FILES[B[pid]?.t], L=file&&lvOf(file,artLv(B[pid].t,B[pid].lv)); if(!g||!L) return null;
     const G=Object.values(L.groups).find(G=>G.door); if(!G) return null; g.updateMatrixWorld(true); const n=nodeNear(toW(g,G.door[0],G.door[1]),pid); return n>=0?WALK.nodes[n]:null; }
