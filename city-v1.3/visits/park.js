@@ -1,3 +1,4 @@
+import { parkLayout } from '../park-layout.js';
 /* s1_more.js draws the park at 1.3 scale and adds .085 before scaling.
    Bench positions, orientation and seat height follow that transform. */
 const vip=['市長','Avery'];
@@ -26,11 +27,10 @@ function level(path,bench,benchPath,lookStops,sweepStop){
     }))},
   }};
 }
-export default {t:'park',lv:{
-  1:level([[0,3.03],[.195,1.69],[.08,1.14]],[-1.885,-.78,.7],
-    [[-.19,.585],[-.72,-.455],[-1.1,-.53]],
-    [[.07,.85],[.50,.77],[.195,1.235]],[.34,1.43]),
-  2:level([[0,3.03],[-.19,2.08],[-.53,1.48]],[-1.3,-1.365,.45],
-    [[.01,1.14],[.08,.50],[.07,-.29],[-.36,-.75]],
-    [[-.52,1.21],[-.03,1.53],[.195,1.235]],[-.30,1.89]),
-}};
+function parkVisit(lv){
+  const {trail,left}=parkLayout(lv);
+  const x=lv===1?.04:-.32;
+  return level(trail.slice(0,3),left,trail.slice(3,6).concat([[lv===1?-.59:-.91,lv===1?-1.22:-1.69]]),
+    [[x-.18,1.19],[x+.2,1.45],[.195,1.235]],[x,1.85]);
+}
+export default {t:'park',lv:{1:parkVisit(1),2:parkVisit(2)}};

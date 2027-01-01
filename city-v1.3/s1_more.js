@@ -1,3 +1,4 @@
+import { mergeGeometries as mergeParkParts } from 'three/addons/utils/BufferGeometryUtils.js';
 import {MART_GREEN,MART_MINT,MART_CREAM,MART_CORAL,martOrbit,drawMartPylon} from './mart-brand.js?v=mart0101g';
 /* Winston City 一之一 7 棟（2026-11-12 22:45 家長同意的各級規劃）：圖書館（3 級）、醫院（3）、市場（3）整格；早餐店（2）、診所（1）、便利商店（1）、社區公園（2）半格。
    一級比一級明顯長高、長寬，只加東西、不換顏色。整格全部縮在六角格裡面（家長：醫院突出來）；半格是「上下切」的梯形：橫寬、前後淺，建築靠後、門口朝前面的路。
@@ -6,7 +7,7 @@ import {MART_GREEN,MART_MINT,MART_CREAM,MART_CORAL,martOrbit,drawMartPylon} from
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { addFruitInstances } from './ipad_assets.js?v=n1210';
-import { waterJets } from './water-fx.js?v=w1';
+import { parkLayout } from './park-layout.js';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, flag, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
 import { kit, FT, FUR, COM, SUB, MKT } from './s1_kit.js';
@@ -728,9 +729,7 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
   for(const [x,z,k,c] of [[-2.3,-1.0,.55],[2.3,-1.05,.55,'#6fc463'],[-1.9,.3,.42,'#6fc463']]) tree(x,z,k,c);
 }); }
 
-/* ---------- 社區公園（家長 11-13 10:21～10:33：改一整格、2 級；松鼠和小鳥會動；不要垃圾桶、不要長輩健身器材、要沙坑；補充包的花不要用）
-   Lv1 草地底盤＋石邊、前面橫向石板步道、大榕樹＋樹下長椅、圓形花圃、後面矮樹籬、兩盞燈、長椅、松鼠和小鳥
-   Lv2 右邊遊戲區（橘色軟墊、溜滑梯、盪鞦韆、沙坑）、中間花圃換小噴水池、多兩棵樹和一張長椅、更多松鼠小鳥 ---------- */
+/* 社區公園 B 方案 */
 export function bird(x,z,rot=0,y=0,c='#7a6a5a',perch=false,r=.7){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=rot; ROOT.add(g); g.userData.rigid=true; animals.push({g,kind:'bird',x0:x,z0:z,y0:y,r,perch,ph:Math.random()*9});
   const b=sphere(.045,c,0,.05,0,{},g); b.scale.set(1.3,.9,.9); sphere(.03,c,.05,.09,0,{},g); sphere(.02,'#f3e3c8',.02,.035,0,{},g);
   const k=add(new THREE.Mesh(new THREE.ConeGeometry(.012,.035,6),mat('#f2b43a')),g); k.rotation.z=-Math.PI/2; k.position.set(.09,.09,0);
@@ -768,64 +767,189 @@ function springRider(x,z,rot,kind,c1,c2,k=1){ const g=new THREE.Group(); g.posit
     rbox(.05,.12,.03,c2,.12,.47,0,.02,g); const tl=rbox(.04,.12,.04,c2,-.22,.3,0,.02,g); tl.rotation.z=.6; }
   for(const sz of [-1,1]){ sphere(.016,'#222',kind==='duck'?.24:.27,kind==='duck'?.53:.51,sz*.06,{},g); }
   stick([.1,.5,-.1],[.1,.5,.1],.012,'#3b3550',g); for(const sz of [-1,1]) sphere(.022,c2,.1,.5,sz*.11,{},g); }   // 把手
-function sandbox(x,z,w,d,big){ // 木框沙坑：粗木框、沙丘、小城堡、水桶和鏟子
-  for(const sz of [-1,1]) rbox(w,.14,.12,'#b07a46',x,0,z+sz*(d/2-.06),.035); for(const sx of [-1,1]) rbox(.12,.14,d-.2,'#b07a46',x+sx*(w/2-.06),0,z,.035);
-  for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]) rbox(.2,.15,.2,'#c58c55',x+sx*(w/2-.1),0,z+sz*(d/2-.1),.04);
-  rbox(w-.2,.1,d-.2,'#f2dca6',x,0,z,.02); const dune=sphere(.22,'#ead09a',x-w*.22,.08,z+.02); dune.scale.set(1.3,.35,1);
-  const cx=x+w*.18, cz=z-.03; rbox(.22,.08,.18,'#e6c88d',cx,.1,cz,.01); for(const [dx,dz] of [[-.1,-.08],[.1,-.08],[-.1,.08],[.1,.08]]){ cyl(.035,.035,.13,'#e6c88d',cx+dx,.1,cz+dz,10); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.045,.07,10),mat('#e5484d'))); c.position.set(cx+dx,.27,cz+dz); }
-  const bx=x-w*.32, bz=z+d*.2; cyl(.055,.04,.09,'#4a8fd8',bx,.1,bz,14); const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.05,.006,4,14,Math.PI),mat('#2d5f9c'))); hd.position.set(bx,.19,bz);
-  const sh=new THREE.Group(); sh.position.set(x+w*.02,.12,z+d*.22); sh.rotation.y=.7; ROOT.add(sh); rbox(.17,.015,.02,'#f2c230',-.07,0,0,.006,sh); rbox(.08,.012,.07,'#f2c230',.06,0,0,.006,sh);
-  if(big){ cyl(.05,.04,.08,'#e5484d',x+w*.36,.1,z+d*.22,14); const t2=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.1,10),mat('#41b98f'))); t2.position.set(x-w*.05,.16,z-d*.2); t2.rotation.z=1.4; } }
-function playMat(x,z,w,d){ rbox(w+.08,.03,d+.08,'#b8452c',x,0,z,.03); rbox(w,.045,d,'#e0603e',x,0,z,.03); }   // 橘紅軟墊（家長 10:39）
-function slideTower(x,z,rot){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; ROOT.add(g); const Y=.55, s=.2, BL='#4a8fd8';
-  for(const [dx,dz] of [[-s,-s],[s,-s],[-s,s],[s,s]]) cyl(.025,.025,1.02,BL,dx,.04,dz,10,g);
-  rbox(.46,.05,.46,'#f2c230',0,Y,0,.015,g);
-  const roof=add(new THREE.Mesh(new THREE.ConeGeometry(.36,.22,4),mat('#e5484d',{flatShading:true})),g); roof.rotation.y=Math.PI/4; roof.position.y=1.17;
-  for(const dz of [-s,s]) stick([-s,Y+.25,dz],[s,Y+.25,dz],.015,BL,g); stick([-s,Y+.25,-s],[-s,Y+.25,s],.015,BL,g);   // 欄杆
-  for(const dz of [-.11,.11]) stick([-s-.32,.04,dz],[-s,Y+.05,dz],.017,'#f2c230',g);                                    // 梯子
-  for(let i=1;i<5;i++){ const t=i/5; stick([-s-.32+.32*t,.04+(Y)*t,-.11],[-s-.32+.32*t,.04+(Y)*t,.11],.011,'#f2c230',g); }
-  const sl=new THREE.Group(); sl.position.set(s+.02,Y+.03,0); sl.rotation.z=-.62; g.add(sl);                            // 溜滑梯
-  rbox(.78,.025,.24,'#41b98f',.39,0,0,.01,sl); for(const sz of [-1,1]) rbox(.78,.07,.025,'#2f9a76',.39,0,sz*.12,.01,sl);
-  const ex=s+.02+.78*Math.cos(.62), ey=Y+.03-.78*Math.sin(.62);                                     /* 家長 11-13：出口接在滑道尾端，用腳撐到地面 */
-  rbox(.24,.025,.24,'#41b98f',ex+.11,ey-.025,0,.01,g); for(const sz of [-1,1]) rbox(.24,.07,.025,'#2f9a76',ex+.11,ey-.025,sz*.12,.01,g);
-  for(const sz of [-.09,.09]) cyl(.02,.02,ey-.05,'#4a8fd8',ex+.18,.045,sz,8,g); }
-function swings(x,z,rot){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; ROOT.add(g); const W=.42, Y=.82, C='#e5484d';
-  for(const sx of [-1,1]){ stick([sx*W,.04,-.25],[sx*W,Y,0],.024,C,g); stick([sx*W,.04,.25],[sx*W,Y,0],.024,C,g); }
-  stick([-W-.04,Y,0],[W+.04,Y,0],.026,C,g);
-  for(const [x0,c] of [[-.18,'#f2c230'],[.18,'#4a8fd8']]){ const pv=new THREE.Group(); pv.position.set(x0,Y,0); g.add(pv);   /* 鞦韆前後盪（家長 11-13） */
-    for(const dx of [-.07,.07]) stick([dx,0,0],[dx,.26-Y,0],.005,'#6f7680',pv); rbox(.19,.025,.09,c,0,.25-Y,0,.01,pv);
-    pv.userData.rigid=true; anims.push(t=>{ pv.rotation.x=Math.sin(t*1.9+x0*9)*.38; }); } }
+// Cubic curves from plan B. Convert lot x,z to Shape x,-y before laying flat.
+function parkSurface(points,transform,color,height,lip){
+  const shape=new THREE.Shape();
+  const xy=([x,z])=>{const [u,v]=transform(x,z);return [u/1.3,-v/1.3];};
+  shape.moveTo(...xy(points[0]));
+  for(let i=1;i<points.length;i+=3)
+    shape.bezierCurveTo(...xy(points[i]),...xy(points[i+1]),...xy(points[i+2]));
+  shape.closePath();
+  const solid=(s,h,c)=>{
+    const g=new THREE.ExtrudeGeometry(s,{depth:h-.006,curveSegments:10,bevelThickness:.006,bevelSize:.006,bevelSegments:2});
+    g.rotateX(-Math.PI/2);
+    add(new THREE.Mesh(g,mat(c)));
+  };
+  solid(shape,height,color);
+  const rim=new THREE.Shape(), hole=new THREE.Path();
+  const center=new THREE.Box2().setFromPoints(shape.getPoints(10)).getCenter(new THREE.Vector2());
+  for(const [outline,offset] of [[rim,lip],[hole,-.011]]){
+    shape.getPoints(10).forEach((p,i)=>{
+      const q=p.clone().sub(center).setLength(offset).add(p);
+      outline[i?'lineTo':'moveTo'](q.x,q.y);
+    });
+    outline.closePath();
+  }
+  rim.holes.push(hole);
+  solid(rim,height+(lip>.05?.04:.009),lip>.05?'#b77d49':'#b8452c');
+}
+function sandbox(big){
+  parkSurface([[-1.58,-.54],[-2.20,-.52],[-2.62,-.22],[-2.56,.40],[-2.51,1.12],[-2.09,1.51],[-1.49,1.51],
+    [-.88,1.51],[-.43,1.15],[-.43,.67],[-.43,.13],[-.61,-.35],[-1.11,-.48],[-1.28,-.53],[-1.45,-.55],[-1.58,-.54]],
+    (x,z)=>big?[(x+1.5)*.9-1.7,(z-.5)*1.14-.28]:[x,(z-.5)*1.2+.12],'#f2dca6',.10,.068);
+  const x=(big?-1.70:-1.50)/1.3,z=(big?-.28:.12)/1.3;
+  const dune=sphere(.16,'#ead09a',x-.30,.085,z-.56); dune.scale.set(1.2,.35,.83);
+  const cx=x+.065, cz=z-.58; rbox(.22,.08,.18,'#e6c88d',cx,.1,cz,.01); for(const [dx,dz] of [[-.1,-.08],[.1,-.08],[-.1,.08],[.1,.08]]){ cyl(.035,.035,.13,'#e6c88d',cx+dx,.1,cz+dz,10); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.045,.07,10),mat('#e5484d'))); c.position.set(cx+dx,.27,cz+dz); }
+  const bx=x-.23, bz=z+.64; cyl(.055,.04,.09,'#4a8fd8',bx,.1,bz,14); const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.05,.006,4,14,Math.PI),mat('#2d5f9c'))); hd.position.set(bx,.19,bz);
+  const sh=new THREE.Group(); sh.position.set(x+.05,.12,z+.65); sh.rotation.y=.7; ROOT.add(sh); rbox(.17,.015,.02,'#f2c230',-.07,0,0,.006,sh); rbox(.08,.012,.07,'#f2c230',.06,0,0,.006,sh);
+  if(big){ cyl(.05,.04,.08,'#e5484d',x+.28,.1,z+.59,14); const t2=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.1,10),mat('#41b98f'))); t2.position.set(x+.32,.16,z-.49); t2.rotation.z=1.4; } }
+function slideTower(){
+  // Coordinates in lot units. +z is the front of the park.
+  const frame=new THREE.Group(); frame.scale.setScalar(1/1.3); ROOT.add(frame);
+  const wood='#af703e',honey='#e0a363',rope='#edc382',post='#90572f';
+  const plank=(x,y,z,w,h,d,c,parent=frame)=>rbox(w,h,d,c,x,y,z,.009,parent);
+  const rod=(a,b,r,c=rope,parent=frame)=>stick(a,b,r,c,parent);
+  const H=.78,Z=-.97,L=.57,R=2.16,A=.94,B=1.79,W=.34;
+  function upright(x,z,y=H){
+    plank(x,0,z,.055,y+.33,.055,post);
+    cyl(.04,.04,.025,honey,x,y+.33,z,10,frame);
+    for(const dy of [.24,.27])cyl(.041,.041,.015,rope,x,y+dy,z,10,frame);
+  }
+  function fence(x,z,u,v){
+    rod([x,H+.29,z],[u,H+.29,v],.023,wood);
+    for(let i=1;i<6;i++){
+      const a=x+(u-x)*i/6,b=z+(v-z)*i/6;
+      rod([a,H,b],[a,H+.29,b],.012,wood);
+    }
+  }
+  for(const x of [L,R]){
+    for(let i=0;i<8;i++)plank(x,H-.055,Z+(i-3.5)*.0925,.74,.055,.09,i%2?honey:'#d99955');
+    for(const side of [-1,1]){
+      for(const sign of [-1,1])upright(x+side*W,Z+sign*W);
+      plank(x+side*.29,H-.12,Z,.062,.066,.73,wood);
+    }
+    fence(x-W,Z-W,x+W,Z-W);
+  }
+  fence(L-W,Z-W,L-W,Z+W);
+  // Front stairs lead to the left landing.
+  for(let i=0;i<9;i++)plank(L,(i+1)*H/10-.047,.59-i*.14,.67,.047,.138,i%2?honey:'#cc894a');
+  for(const side of [-1,1]){
+    const x=L+side*W;
+    rod([x,.02,.65],[x,H-.07,-.61],.034,post);
+    rod([x,.335,.65],[x,H+.285,-.63],.021,wood);
+    for(let i=0;i<9;i++){
+      const z=.65-i*.14,y=.078*i;
+      rod([x,y,z],[x,y+.337,z],i%4?.012:.026,i%4?rope:post);
+    }
+  }
+  // Bridge deck and ropes share the same deformation; end points remain fixed.
+  const bridge=new THREE.Group();bridge.userData.moving=true;frame.add(bridge);
+  const wave=t=>Math.sin(Math.PI*t);
+  const height=t=>H-.104*wave(t);
+  const px=t=>A+(B-A)*t;
+  const parts=[];
+  for(let i=0;i<10;i++){
+    const t=(i+.5)/10;
+    const board=plank(px(t),height(t)-.045,Z,.081,.045,.68,i%2?honey:'#cf8b49',bridge);
+    board.rotation.z=Math.atan(-.104*Math.PI*Math.cos(Math.PI*t)/(B-A));
+    parts.push([board,t]);
+  }
+  for(const side of [-1,1]){
+    const z=Z+side*W;
+    const point=(t,h)=>[px(t),height(t)+h,z];
+    for(let i=0;i<10;i++){
+      const a=i/10,b=(i+1)/10;
+      for(const h of [-.014,.285])rod(point(a,h),point(b,h),.014,rope,bridge);
+      rod(point(a,0),point(b,.285),.006,rope,bridge);
+      rod(point(a,.285),point(b,0),.006,rope,bridge);
+    }
+  }
+  const strands=bridge.children.slice(10);
+  const net=mergeParkParts(strands.map(m=>{m.updateMatrix();return m.geometry.applyMatrix4(m.matrix);}));
+  bridge.remove(...strands);
+  add(new THREE.Mesh(net,mat(rope)),bridge);
+  const pos=net.attributes.position,base=pos.array.slice();
+  const weights=Array.from({length:pos.count},(_,i)=>wave(THREE.MathUtils.clamp((pos.getX(i)-A)/(B-A),0,1)));
+  anims.push(time=>{
+    const sway=.021*Math.sin(time*1.8),dip=.009*Math.sin(time*2.6);
+    for(const [m,t] of parts){m.position.z=Z+sway*wave(t);m.position.y=height(t)-.0225+dip*wave(t);}
+    {
+      for(let i=0;i<pos.count;i++){
+        const j=i*3,f=weights[i];
+        pos.setXYZ(i,base[j],base[j+1]+dip*f,base[j+2]+sway*f);
+      }
+      pos.needsUpdate=true;
+    }
+  });
+  // Open side of the right landing, with a sloping climbing net.
+  for(let i=0;i<5;i++){
+    const z=Z+(i-2)*.133;
+    rod([R+.37,H,z],[R+.74,.01,z+.48],.012,rope);
+  }
+  for(let i=0;i<=7;i++){
+    const t=i/7,x=R+.37+.37*t,y=H-.77*t,z=Z+.48*t;
+    rod([x,y,z-.273],[x,y,z+.273],.013,i%2?rope:wood);
+  }
+  const g=new THREE.Group();g.position.set(R,0,Z+.37);g.rotation.y=-Math.PI/2;frame.add(g);
+  const curve=new THREE.CatmullRomCurve3([[0,H],[.16,.76],[.42,.62],[.84,.255],[1.16,.084],[1.37,.046],[1.52,.046]].map(([a,b])=>new THREE.Vector3(a,b,0)));
+  const section=[[-.158,-.024],[-.158,.069],[-.15,.083],[-.129,.083],[-.118,.012],[-.105,0],[.105,0],[.118,.012],[.129,.083],[.15,.083],[.158,.069],[.158,-.024]];
+  const pts=curve.getPoints(36);
+  for(const [from,to,c] of [[0,36,'#7bb844']]){
+    const v=[],idx=[],n=section.length;
+    for(let i=from;i<=to;i++){
+      const p=pts[i];
+      section.forEach(([k,h],j)=>{
+        v.push(p.x,p.y+h*1.55,k*1.97);
+        if(i===from)return;
+        const a=(i-from)*n+j,b=(i-from)*n+(j+1)%n;
+        idx.push(a-n,b-n,a,a,b-n,b);
+      });
+    }
+    if(to===36)for(const tri of THREE.ShapeUtils.triangulateShape(section.map(([a,b])=>new THREE.Vector2(a,b)),[]))idx.push(...tri.map(j=>j+(to-from)*n));
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.setIndex(idx);geo.computeVertexNormals();
+    add(new THREE.Mesh(geo,mat(c,{side:THREE.DoubleSide,roughness:.48})),g);
+  }
+  for(const k of [-.21,.21])plank(.82,0,k,.055,.245,.055,wood,g);
+  plank(1.44,0,0,.15,.009,.56,wood,g);
+}
 function park(lv){
   hexPad('#ddd6c8',.3,.06); hexPad('#9fd27a',.48,.09);                                              // 石邊＋草地底盤（貼合六角格）
   scaled(1.3,()=>onY(.085,()=>{
-  /* hedgeRing(2.6,.42);  家長 11-13 13:38：外圈樹籬太拘束，拿掉（函式保留） */
-  const G=2.6*Math.sin(Math.PI/3);
-  if(lv<2){ // Lv1：S 形步道從入口彎到後面、左邊小水池、右後沙坑、右前搖搖樂
-    path([[0,G+.1],[.15,1.3],[-.15,.45],[-.55,-.35],[-.25,-1.15],[.25,-1.75]]);   // 12-19 19:58 家長：步道往左移一點（.3→.15），讓右邊站點的草地野餐墊不貼著步道
-    const px=-1.3, pz=.5; cyl(.56,.6,.1,'#d6cfc0',px,0,pz,36); add(new THREE.Mesh(new THREE.TorusGeometry(.5,.07,8,36),mat('#e8e2d4'))).rotation.x=-Math.PI/2; ROOT.children.at(-1).position.set(px,.12,pz);
-    cyl(.48,.48,.03,mat('#62c6e8',{roughness:.08,metalness:.1}),px,.09,pz,36); for(const [dx,dz] of [[.22,-.1],[-.1,.2]]){ const l=cyl(.06,.06,.01,'#5fb35a',px+dx,.125,pz+dz,12); }
-    sandbox(1.05,-.8,1.05,.75,false);
-    playMat(1.05,.85,1.0,.8); springRider(.8,.85,.3,'duck','#f2c230','#e5484d',0.80); springRider(1.3,.9,-.2,'horse','#e5484d','#f2c230',0.77);
-    bench(-1.45,-.6,.7); // visits/park.js 的居民座位
-    bush(-1.9,-.2,1.1,''); bush(1.75,-.1,1,'');   /* 12-17 家長：入口左右兩叢（原本 .65,1.85 和 -.6,1.6）拿掉，給市長、Avery 的一般動作站點 A、B 用 */
-    ptree('12',-1.4,-1.3,1.35); ptree('13',.5,-1.95,1.15); ptree('04',-2.05,1.05,1.0); }
-  else { // Lv2：中間噴水池廣場、後面大沙坑、右邊遊戲區（溜滑梯、盪鞦韆、搖搖樂）
-    const fx=-.75, fz=.25; path([[0,G+.1],[-.15,1.6],[fx+.3,fz+.9]]); 
-    disk(0,1.0,'#c9bfa8',fx,.014,fz); disk(0,.94,'#efe7d6',fx,.022,fz); disk(.6,.63,'#d8cfbb',fx,.026,fz);    // 圓形廣場
-    cyl(.6,.64,.14,'#d6d2c8',fx,0,fz,40); add(new THREE.Mesh(new THREE.TorusGeometry(.6,.06,8,40),mat('#ebe7de'))).rotation.x=-Math.PI/2; ROOT.children.at(-1).position.set(fx,.15,fz);
-    cyl(.55,.55,.03,mat('#62c6e8',{roughness:.08,metalness:.1}),fx,.125,fz,40);
-    cyl(.07,.09,.4,'#e3dfd6',fx,.12,fz,14); cyl(.28,.12,.1,'#ebe7de',fx,.5,fz,24); cyl(.25,.25,.02,mat('#62c6e8',{roughness:.08}),fx,.585,fz,24);
-    cyl(.04,.05,.18,'#e3dfd6',fx,.58,fz,10); cyl(.12,.06,.06,'#ebe7de',fx,.74,fz,16); sphere(.06,mat('#bfe9f7',{transparent:true,opacity:.75}),fx,.84,fz);
-    { const cs=[]; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+.3, c=Math.cos(a), s=Math.sin(a);   /* 噴水池頂端噴水，落回水盤（家長 11-13；12-07 改成水滴串＋水花＋漣漪） */
-        cs.push(new THREE.QuadraticBezierCurve3(new THREE.Vector3(fx+c*.03,.86,fz+s*.03),new THREE.Vector3(fx+c*.13,1.04,fz+s*.13),new THREE.Vector3(fx+c*.21,.6,fz+s*.21))); }
-      waterJets(cs,{per:22,size:.036}); }
-    sandbox(.3,-1.3,1.35,.8,true);
-    const mx=1.07, mz=.36; playMat(mx,mz,1.5,1.36);
-    slideTower(mx-.46,mz-.4,-Math.PI/2); swings(mx+.5,mz-.05,Math.PI/2);
-    springRider(mx-.04,mz-.12,.5,'horse','#4a8fd8','#f2c230',0.63); springRider(mx-.02,mz+.43,.2,'duck','#f2c230','#e5484d',0.66);
-    bench(-1.0,-1.05,.45); // visits/park.js 的居民座位
-    bush(-1.9,-.05,1.1,'');   /* 12-17 家長：入口左右兩叢（原本 .55,1.9 和 -.75,1.75）拿掉，給站點 A、B 用 */
-    ptree('12',-1.4,-1.3,1.35); ptree('13',-.55,-2.0,1.2); ptree('06',1.5,-1.35,1.1); ptree('04',-2.05,1.05,1.0); }
+  const two=lv>=2, {left,right,trail}=parkLayout(lv);
+  path(trail.map(([x,z])=>[x/1.3,z/1.3]),.54/1.3);
+  for(const [x,z] of [trail[0],trail.at(-1)]){
+    disk(0,.32/1.3,"#c9bfa8",x/1.3,.013,z/1.3);
+    disk(0,.27/1.3,"#efe7d6",x/1.3,.021,z/1.3);
+  }
+  for(const [x,z,yaw] of (two?[left]:[left,right])) bench(x/1.3,z/1.3,yaw);
+  sandbox(two);
+  const rear=-1.12;
+  if(two)parkSurface([[.94,-2.88],[1.91,-2.88],[2.26,-2.08],[2.73,-1.32],
+    [3.03,-.94],[3.24,-.65],[3.14,-.12],[3.03,.57],[2.84,1.17],[2.22,1.33],
+    [1.61,1.49],[.53,1.37],[.22,1.00],[-.01,.72],[.05,-.76],[.10,-1.23],
+    [.14,-2.04],[-.16,-2.88],[.94,-2.88]],(x,z)=>[x,z],'#e0603e',.045,.026);
+  else parkSurface([[1.40,rear],[2.12,rear],[2.68,rear+.39],[2.68,-.25],[2.70,.42],[2.46,1.03],[1.91,1.35],
+    [1.50,1.59],[.80,1.51],[.54,1.08],[.31,.70],[.43,-.02],[.55,-.52],[.65,rear+.13],[1.01,rear],[1.40,rear]],
+    (x,z)=>[x,z*1.08-.38],'#e0603e',.045,.026);
+  onY(.045,()=>{
+    if(two){
+      slideTower();
+      springRider(.52/1.3,-2.23/1.3,Math.atan2(-1.26,1.64),'horse','#4a8fd8','#f2c230',.63);
+      springRider(1.42/1.3,-2.14/1.3,Math.atan2(-1.17,.74),'duck','#f2c230','#e5484d',.66);
+    }else{
+      springRider(1.39/1.3,-.38/1.3,.3,'duck','#f2c230','#e5484d',.80);
+      springRider(1.90/1.3,.06/1.3,-.2,'horse','#e5484d','#f2c230',.77);
+    }
+  });
+  if(two){
+    bush(-3.02/1.3,-.30/1.3,.85,'');
+    ptree('12',-1.96/1.3,-2.72/1.3,.68); ptree('13',-.55,-2.085,.88); ptree('06',1.75/1.3,-2.87/1.3,.61);
+  }else{
+    bush(-2.82/1.3,-.72/1.3,.8,''); bush(2.80/1.3,.85/1.3,.8,'');
+    ptree('12',-1.46,-1.86,.95); ptree('13',.28,-2.15,.73);
+  }
+  ptree('04',-2.05,1.05,1);
   /* 12-10 家長：入口兩盞舊燈籠拿掉，改用新路燈（night_glow.js 的 RETRO_LAMPS，六角形左右對稱六盞） */
   butterfly(-1.0,.55,.9,{c:'#f6a8c9',r:.45}); butterfly(.4,.6,-1.2,{c:'#f2c230',r:.5});   // 蝴蝶（家長 11-13）
   // 公園居民會觀察小鳥
@@ -836,4 +960,3 @@ function park(lv){
 const LV=(id,name,fn,n,half)=>Array.from({length:n},(_,i)=>[id+(i?i+1:''),name+' Lv'+(i+1),()=>fn(i+1),half?'half':'whole']);
 export const LIBRARY_LV=LV('library','圖書館',library,3), CLINIC_LV=LV('clinic','診所',clinic,1,1), HOSPITAL_LV=LV('hospital','醫院',hospital,3),
   BREAKFAST_LV=LV('breakfast','早餐店',breakfast,2,1), MARKET_LV=LV('market','市場',market,3), CONV_LV=LV('conv','便利商店',conv,1,1), PARK_LV=LV('park','社區公園',park,2);   // 一整格（家長 10:21）
-
