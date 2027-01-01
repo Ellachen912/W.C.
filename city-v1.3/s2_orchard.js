@@ -29,7 +29,7 @@ const brickMat=(w,h)=>{ const t=brickTex.clone(); t.needsUpdate=true; t.repeat.s
 /* ---------- 果樹：樹幹＋三團樹冠＋樹下一圈土；果子用 InstancedMesh 一次畫 ---------- */
 const FR={ orange:[], pear:[], apple:[] };
 function fruitTree(x,z,s=1,kind='orange'){
-  cyl(.3*s,.34*s,.02,'#6b4a2e',x,.09,z,20);                                    // 樹下的土圈
+  cyl(.3*s,.34*s,.02,'#c9a46c',x,.09,z,20);                                    // 樹下的土圈
   const lift=Math.max(0,.66-.42*s) // tree clearance above soil
   cyl(.055*s,.085*s,.55*s+lift,'#8a5a35',x,.1,z,8);
   const canopy=[[0,0,0,.36*s],[Math.cos(2.1)*.16*s,.12*s,Math.sin(2.1)*.16*s,.36*s*.78],
