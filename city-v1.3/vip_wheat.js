@@ -4,7 +4,7 @@
    → 接推車（vip_cart.js，mode flour）：一次放滿三袋 → 推進倉庫。舞台＝菜園座標。只有菜園 Lv2。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { withCart, lag, makeHint, hintAt, setMode } from './vip_cart.js?v=mart0101e';
+import { withCart, lag, makeHint, hintAt, setMode } from './vip_cart.js?v=mart0101f';
 import { flourSack } from './s1_farm.js?v=garden0101';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,atan2}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1};
 const JOG=.44, CUT={m:[1.28,1.76],a:[1.66,1.72]}, STEP=.38, MILL={m:[1.88,.50],a:[2.55,.52]}, BOX=[2.30,.22], CLUMP=[1.28,.90,.52].map(x=>[x,1.95]);

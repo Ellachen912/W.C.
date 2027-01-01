@@ -1,4 +1,4 @@
-import {xmasAct} from './xmas-acts.js?v=mart0101e';
+import {xmasAct} from './xmas-acts.js?v=mart0101f';
 /* s1_more.js: all three floors retain the front door and portico.
    Source coordinates multiplied by the model's 1.3 scale. Lv3 stays left of the bookmobile. */
 import { shopVisit } from './shop-acts.js?v=fd5';   // 12-25 購物組

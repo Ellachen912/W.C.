@@ -1,4 +1,4 @@
-import {xmasAct} from './xmas-acts.js?v=mart0101e';
+import {xmasAct} from './xmas-acts.js?v=mart0101f';
 /* buildings.js S1–S3. At Lv2 and Lv3 the playground is behind the
    classrooms; the route uses the open east edge and returns to the front door. */
 function school({campus,steps,entrance,teachers=false}){

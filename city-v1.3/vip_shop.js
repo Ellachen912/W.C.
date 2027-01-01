@@ -1,6 +1,6 @@
 import { reading } from "./vip_read.js?v=lib1229live";
-import {makeMartBag} from './mart-bag.js?v=mart0101e';
-import {names,grocery} from './convGoods.js?v=mart0101e'
+import {makeMartBag} from './mart-bag.js?v=mart0101f';
+import {names,grocery} from './convGoods.js?v=mart0101f'
 /* 12-25 購物組（家長 04:48 同意的分鏡）：書店 xShopBook、文具店 xShopStat、圖書館 xShopLib、市場 xShopMarket、百貨公司 xShopMall。
    一句話：兩人進去買東西，出來各自把戰利品正面秀給玩家看，再一起高舉購物袋。
    門口對看點頭 → 進去 → 帶著袋子出來 → Avery 秀 → 市長秀 → 放回袋子 → 一起舉購物袋 → 跳一下，袋子消失。
@@ -8,7 +8,7 @@ import {names,grocery} from './convGoods.js?v=mart0101e'
    引擎在 vip_xmas_acts.js（舞台 +z 朝玩家）；道具在 vip_shop_props.js；站位、路線在 visits/shop-acts.js（寫在 stageInfo）。
    座標：手 [x,y,z] 是自己身體的比例；k＝m 市長（畫面左）、a Avery（畫面右）；o＝外側（市長 -1、Avery +1）。 */
 import * as THREE from 'three';
-import { makeBag, makeItem } from './vip_shop_props.js?v=mart0101e';
+import { makeBag, makeItem } from './vip_shop_props.js?v=mart0101f';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 const {sin,cos,PI,min,max,hypot,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);

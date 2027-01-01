@@ -1,4 +1,4 @@
-import {MART_GREEN,MART_MINT,MART_CREAM,MART_CORAL,martOrbit,drawMartPylon} from './mart-brand.js?v=mart0101e';
+import {MART_GREEN,MART_MINT,MART_CREAM,MART_CORAL,martOrbit,drawMartPylon} from './mart-brand.js?v=mart0101f';
 /* Winston City 一之一 7 棟（2026-11-12 22:45 家長同意的各級規劃）：圖書館（3 級）、醫院（3）、市場（3）整格；早餐店（2）、診所（1）、便利商店（1）、社區公園（2）半格。
    一級比一級明顯長高、長寬，只加東西、不換顏色。整格全部縮在六角格裡面（家長：醫院突出來）；半格是「上下切」的梯形：橫寬、前後淺，建築靠後、門口朝前面的路。
    座標：建地中心為原點，正門朝 +z。整格放大 1.3 倍（裡面約 ±2.3）；半格放大 1.25 倍，可用範圍約 x ±2.0（後面可到 ±3）、z -0.6～1.7。
