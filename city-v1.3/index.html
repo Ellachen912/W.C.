@@ -182,6 +182,7 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 .toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:#3b3550;color:#fff;border-radius:16px;padding:10px 18px;font-size:17px;display:none;max-width:90vw;text-align:center}
 #tmB{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 116px);font:inherit;font-size:14px;min-height:34px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.88);color:var(--ink);box-shadow:0 4px 12px rgba(59,53,80,.18);cursor:pointer;z-index:6}
 #tmB.on{background:#3b3550;color:#fff}
+body.playT #tmB{right:auto;left:12px;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}body.playT #tmW{right:auto;left:12px;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 126px);width:150px;justify-content:flex-start}body.playT :is(#tmRt,#tmGoB,#tmFace,#tmChat,#tmAll){display:none}body.playT:has(.sheet.on) :is(#tmB,#tmW){display:none!important}
 #tmW{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 156px);display:none;flex-wrap:wrap;gap:4px;width:150px;justify-content:flex-end;z-index:6}
 #tmW.on{display:flex}#tmW button{font:inherit;font-size:13px;min-height:32px;min-width:44px;border:0;border-radius:10px;background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 2px 6px rgba(59,53,80,.18)}
 .mtag{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.93);color:#3b3550;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;box-shadow:0 2px 7px rgba(59,53,80,.2);pointer-events:none;white-space:nowrap}   /* 家長 11-20 00:05：市長標示不要紅底 */
@@ -247,19 +248,19 @@ body:has(.tree) .pan{display:none}
 {
   "imports": {
     "./mayor.js?v=dogLie1223": "./mayor.js?v=dogLie1223",
-    "./xmas_villa.js?v=fd5": "./xmas_villa.js?v=go0101x",
-    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=go0101x",
-    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=go0101x",
+    "./xmas_villa.js?v=fd5": "./xmas_villa.js?v=go0101z",
+    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=go0101z",
+    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=go0101z",
     "./plaza_brick_beds.js?v=1222": "./plaza_brick_beds.js?v=1222",
     "./vip_xmas_plaza.js?v=m1224x": "./vip_xmas_plaza.js?v=m1224x",
     "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=m1224x",
     "./stage1.js": "./stage1.js?v=1222h",
     "./texts.js?v=plz1": "./texts.js?v=plz1",
     "./card_text.js?v=short1": "./card_text.js?v=short1",
-    "./data.js?v=m1211": "./data.js?v=go0101x",
-    "./data.js?v=m1211": "./data.js?v=go0101x",
-    "./life.js?v=chat1220": "./life.js?v=go0101x",
-    "./visit.js?v=roadYield1220": "./visit.js?v=go0101x",
+    "./data.js?v=m1211": "./data.js?v=go0101z",
+    "./data.js?v=m1211": "./data.js?v=go0101z",
+    "./life.js?v=chat1220": "./life.js?v=go0101z",
+    "./visit.js?v=roadYield1220": "./visit.js?v=go0101z",
     "./visits/index.js?v=g1": "./visits/index.js?v=g1",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=st32",
     "./vip_plan.js?v=plan60": "./vip_plan.js?v=plan60",
@@ -271,31 +272,31 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=v6d",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=m1224x",
     "./ambient.js?v=sl1": "./ambient.js?v=sl1",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=go0101x",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=go0101x",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=go0101x",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=go0101z",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=go0101z",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=go0101z",
     "./vip_expressions.js": "./vip_expressions.js?v=food1230live",
     "./vip_emotion.js": "./vip_emotion.js?v=fd5",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=go0101x",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=go0101x",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=go0101x",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=go0101x",
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=go0101z",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=go0101z",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=go0101z",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=go0101z",
     "./people.js?v=nykid1": "./people.js?v=nykid1",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=go0101x",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=go0101x",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=go0101z",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=go0101z",
     "./vip_food.js?v=fd5": "./vip_food.js?v=fd5",
     "./act_view.js?v=ray1": "./act_view.js?v=ray1",
     "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=fashion1228",
-    "./visits/library.js?v=fd5": "./visits/library.js?v=go0101x",
+    "./visits/library.js?v=fd5": "./visits/library.js?v=go0101z",
     "./s1_more.js?v=fd5": "./s1_more.js?v=fd5",
     "./vip_shop.js?v=fd5": "./vip_shop.js?v=fd5",
     "./vip_fashion_loot.js?v=shop29": "./vip_fashion_loot.js?v=shop29",
-    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=go0101x",
-    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=go0101x",
-    "./visits/shoe.js?v=clip1": "./visits/shoe.js?v=go0101x",
-    "./visits/clothing.js?v=clip1": "./visits/clothing.js?v=go0101x",
+    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=go0101z",
+    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=go0101z",
+    "./visits/shoe.js?v=clip1": "./visits/shoe.js?v=go0101z",
+    "./visits/clothing.js?v=clip1": "./visits/clothing.js?v=go0101z",
     "./breakfast-layout.js?v=bf4": "./breakfast-layout.js?v=bf4",
     "./fastfood-layout.js": "./fastfood-layout.js?v=food1230live",
     "./s2_fastfood.js?v=n1210": "./s2_fastfood.js?v=n1210",
@@ -307,11 +308,11 @@ body:has(.tree) .pan{display:none}
     "./vip_food_extra_props.js?v=bh1228": "./vip_food_extra_props.js?v=bh1228",
     "./vip_meal.js": "./vip_meal.js?v=food1230live",
     "./visit-doors.js?v=fd5": "./visit-doors.js?v=fd5",
-    "./visits/breakfast.js?v=eat1230": "./visits/breakfast.js?v=go0101x",
-    "./visits/garden.js?v=clip1": "./visits/garden.js?v=go0101x",
-    "./visits/tea.js?v=clip1": "./visits/tea.js?v=go0101x",
-    "./visits/mayor.js?v=dogLie1223": "./visits/mayor.js?v=go0101x",
-    "./visits/burger.js?v=eat1230": "./visits/burger.js?v=go0101x"
+    "./visits/breakfast.js?v=eat1230": "./visits/breakfast.js?v=go0101z",
+    "./visits/garden.js?v=clip1": "./visits/garden.js?v=go0101z",
+    "./visits/tea.js?v=clip1": "./visits/tea.js?v=go0101z",
+    "./visits/mayor.js?v=dogLie1223": "./visits/mayor.js?v=go0101z",
+    "./visits/burger.js?v=eat1230": "./visits/burger.js?v=go0101z"
   }
 }
 </script>
@@ -355,7 +356,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=harvest1323';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=go0101x';
+import { initUI } from './ui.js?v=go0101z';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
@@ -367,11 +368,11 @@ import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
 import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=ray1';
-import { startWait, waitTap } from './go_wait.js?v=go0101x';
-import { placeOf, FEST_RANDOM } from './go_places.js?v=go0101x';
+import { startWait, waitTap } from './go_wait.js?v=go0101z';
+import { placeOf, playCity, FEST_RANDOM } from './go_places.js?v=go0101z';
 import { actHolding } from './vip_xmas_acts.js?v=xm1223';
-import { gardenTap } from './vip_cart.js?v=go0101x';
-import { initNewYear } from './newyear_event.js?v=go0101x';
+import { gardenTap } from './vip_cart.js?v=go0101z';
+import { initNewYear } from './newyear_event.js?v=go0101z';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -412,7 +413,7 @@ import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=fashion12
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1ef';
 import { ART_LV, ART_TOP } from './s2_art.js?v=jets3';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=1222i';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=go0101x';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=go0101z';
 import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=fd5';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
@@ -983,7 +984,7 @@ UI=initUI({L,camera,BUILDINGS,renderCity,flyTo,lotIcon,readyLotIcon,bounce,plotP
 /* ---------- 測試模式（家長 19:48）：一進去 10 棟全部擺好、Lv1；點建築，名牌右邊出現 −／＋ 升降級；點空地可以試蓋別的 ---------- */
 const tmc=document.getElementById('tmc'); let tmSel=null;
 function tmPick(pid){ tmSel=pid; const r=TM.b[pid]; if(!r){ tmc.classList.remove('on'); return; } document.getElementById('tmL').textContent='Lv'+r.lv; document.getElementById('tmD').disabled=r.lv<=1; document.getElementById('tmU').disabled=r.lv>=TYPES[r.t].maxLv; tmc.classList.add('on'); }
-function tmStep(d){ if(!tmSel||!TM.b[tmSel]) return; const r=TM.b[tmSel]; r.lv=Math.max(1,Math.min(TYPES[r.t].maxLv,r.lv+d)); renderCity(); bounce(tmSel); tmPick(tmSel); }
+function tmStep(d){ if(!tmSel||!TM.b[tmSel]) return; const r=TM.b[tmSel]; r.lv=Math.max(1,Math.min(TYPES[r.t].maxLv,r.lv+d)); renderCity(); bounce(tmSel); tmPick(tmSel); if(TM.play&&document.querySelector('.sheet.on')) UI.openCard(tmSel); }
 document.getElementById('tmD').onclick=()=>tmStep(-1); document.getElementById('tmU').onclick=()=>tmStep(1);
 document.getElementById('tmX').onclick=()=>{ if(!tmSel) return; delete TM.b[tmSel]; tmSel=null; tmc.classList.remove('on'); renderCity(); };
 function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].occ=occ; setHi([]); renderCity(); bounce(pid); tmPick(pid); }
@@ -1004,13 +1005,17 @@ function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].o
     document.getElementById('tmFace').onclick=()=>V()&&V().faceTest();
     document.getElementById('tmChat').onclick=e=>{ const n=V()?V().chatTest():0; flash(e.target,n?n+' 組聊天':'附近沒有人'); }; }
   document.querySelectorAll('#tmW [data-n]').forEach(b=>b.onclick=()=>LIFE&&LIFE.setNight(+b.dataset.n)); document.querySelectorAll('#tmW [data-w]').forEach(b=>b.onclick=()=>LIFE&&LIFE.setWeather(b.dataset.w));
-  tmB.onclick=()=>{ TM.on=!TM.on; document.getElementById('tmW').classList.toggle('on',TM.on); if(!TM.on&&LIFE) LIFE.setNight(null); tmB.classList.toggle('on',TM.on); tmB.textContent=TM.on?'離開測試':'測試模式'; if(!TM.on){ tmB.hidden=true; tmB.style.display='none'; } tmSel=null; tmc.classList.remove('on'); setHi([]);
+  tmB.onclick=()=>{ TM.on=!TM.on; document.getElementById('tmW').classList.toggle('on',TM.on); if(!TM.on&&LIFE) LIFE.setNight(null); tmB.classList.toggle('on',TM.on); tmB.textContent=TM.on?(TM.play?'離開遊玩模式':'離開測試'):'測試模式'; document.body.classList.toggle('playT',TM.on&&!!TM.play); if(!TM.on){ tmB.hidden=true; tmB.style.display='none'; } tmSel=null; tmc.classList.remove('on'); setHi([]);
     if(TM.on){ /* 12-05 家長：測試模式直接用正式的建造清單／卡片／移動；暫時換一份測試的城市，木星不限、不管條件、不存檔，離開就換回來 */
       TM.bak=JSON.parse(JSON.stringify(S)); SB.on=true; for(const k of Object.keys(S.b)) delete S.b[k];
-      for(const t in TEST_LAYOUT){ const pid=TEST_LAYOUT[t]; S.b[pid]={t,lv:1}; if(PLOTS[pid]&&PLOTS[pid].half&&TYPES[t].size!=='half') S.b[pid].occ=[pid.slice(0,-1)+(pid.endsWith('A')?'B':'A')]; }   /* 12-07 家長：文具店地板閃爍＝測試排版把整格的公園放在半格上沒佔另一半，全部蓋好又把文具店蓋在另一半，兩塊地面疊在一起 */ S.b['HEX-026']={t:'hall',lv:5}; S.stars=9999; TM.b=S.b; UI.closeSheet(); UI.refreshTop(); }
-    else if(TM.bak){ SB.on=false; for(const k of Object.keys(S)) delete S[k]; Object.assign(S,TM.bak); TM.bak=null; TM.b={}; UI.cancelMove&&UI.cancelMove(); UI.refreshTop(); }
+      if(TM.play) Object.assign(S.b,playCity()); else for(const t in TEST_LAYOUT){ const pid=TEST_LAYOUT[t]; S.b[pid]={t,lv:1}; if(PLOTS[pid]&&PLOTS[pid].half&&TYPES[t].size!=='half') S.b[pid].occ=[pid.slice(0,-1)+(pid.endsWith('A')?'B':'A')]; }   /* 12-07 家長：文具店地板閃爍＝測試排版把整格的公園放在半格上沒佔另一半，全部蓋好又把文具店蓋在另一半，兩塊地面疊在一起 */ if(!TM.play) S.b['HEX-026']={t:'hall',lv:5}; SB.play=!!TM.play; if(TM.play){ forceFestival(null); document.getElementById('tmFest').textContent='節慶：不布置'; LIFE?.setNight?.(0); LIFE?.setWeather?.('sun'); } S.stars=9999; TM.b=S.b; UI.closeSheet(); UI.refreshTop(); }
+    else if(TM.bak){ SB.on=false; if(TM.play){ TM.play=SB.play=false; forceFestival(undefined); document.getElementById('tmFest').textContent='節慶：自動'; } for(const k of Object.keys(S)) delete S[k]; Object.assign(S,TM.bak); TM.bak=null; TM.b={}; UI.cancelMove&&UI.cancelMove(); UI.refreshTop(); }
     renderCity(); flyTo(null); };
 }
+/* 01-01 家長：遊玩模式＝可以遊玩的建築一次蓋好（go_places.js 的 playCity），從 Lv1 開始手動升級；木星不限、不存檔，離開就換回原本的城市。
+   從家長頁進去；測試網址 ?play=1 直接進去 */
+window.__wcPlay=()=>{ if(TM.on) return; const b=document.getElementById('tmB'); TM.play=true; b.hidden=false; b.style.display=''; b.click(); };
+if(new URLSearchParams(location.search).has('play')) queueMicrotask(()=>window.__wcPlay());
 UI.setTestPlace(tmPlace);
 /* 點畫面：先看有沒有點到建築，沒有就看點到哪一塊地 */
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let pd=null;

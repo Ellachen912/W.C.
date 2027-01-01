@@ -4,12 +4,13 @@
    ・市政廳 Lv4 第一次開放的說明卡片和指引；家長頁可以手動補滿
    主角還不會跳過去：之後把 onGo(pid,{dog}) 接上 life.js 就好。
    規則：專案《Winston City 階段15 按鈕帶主角出去玩》。文字全部要有注音，新句子加在 zy.js 最後面。 */
-import { placeOf } from './go_places.js?v=go0101x';
+import { placeOf } from './go_places.js?v=go0101z';
 export const HALL_LV=4, FULL=2;   // 12-31 家長：每天只有一顆木星（程式記兩個 0.5）
 /* 已經接好遊玩動作的地方才放按鈕（go_places.js 的地方表）。*/
 const READY=r=>!!placeOf(r.t,r.lv);
 const DEMO=typeof location!=='undefined'&&new URLSearchParams(location.search).has('goout');   // 示範網址固定白天，家長半夜也能看
-const NIGHT=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return !DEMO&&(m>=21*60+30||m<7*60); };
+import { SB as SBX } from './data.js?v=m1211';   // SB.play＝遊玩模式：不限木星、不管幾點、市政廳幾級都能玩
+const NIGHT=()=>{ const d=new Date(), m=d.getHours()*60+d.getMinutes(); return !DEMO&&!SBX.play&&(m>=21*60+30||m<7*60); };
 /* 12-24 18:07～18:09 家長：蓋好的建築都有「去這裡玩」，包含一開始開放的三個；不分群組，每一棟各自獨立。
    用幾個 0.5 顆：三個開放的地方不用木星、美食區和便利商店、文具店 0.5 顆、其他 1 顆 */
 const FREE=['plaza','hall','mayor'], FOOD=['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot','nightmarket'];
@@ -67,7 +68,7 @@ export function createGoOut(c){
 
   /* ---- 今天的三顆木星（跟著存檔走；換日就補滿） ---- */
   const go=()=>{ const g=S.go||(S.go={d:'',left:FULL,dog:false,seen:0,dogSeen:0,done:0}), t=c.todayKey(); if(g.d!==t){ g.d=t; g.left=FULL; c.save(); } return g; };
-  const open=()=>c.bestLv(S.b,'hall')>=HALL_LV, built=()=>Object.keys(S.b).filter(p=>costOf(S.b[p].t)&&!NO[S.b[p].t]), ready=()=>open()&&built().length>0;
+  const open=()=>SB.play||c.bestLv(S.b,'hall')>=HALL_LV, built=()=>Object.keys(S.b).filter(p=>costOf(S.b[p].t)&&!NO[S.b[p].t]), ready=()=>open()&&built().length>0;
   const dogOK=()=>false;   // 12-31 家長：先不帶小狗
   let shown='';
   function refresh(){ const on=ready(); document.body.classList.toggle('goOn',on); pill.hidden=!on; if(!on) return; const g=go(), k=g.left+'|'+S.zy; if(k===shown) return; shown=k; pill.innerHTML=`<b>${text('今天出去玩')}</b>${row(g.left)}`; pill.setAttribute('aria-label',`今天出去玩，還有 ${num(g.left)}木星，點一下看說明`); }
@@ -80,7 +81,7 @@ export function createGoOut(c){
     if(d) d.onclick=()=>{ g.dog=!g.dog; d.setAttribute('aria-checked',String(g.dog)); c.save(); };
     b.onclick=()=>press(pid);
     if(d&&g.seen&&!g.dogSeen) intro([DOG]); }   // 說明看過以後才養小狗：第一次看到打勾時補教一次
-  function press(pid){ const g=go(), r=S.b[pid], cost=costOf(r.t), name=c.nameOfT(r.t);
+  function press(pid){ const g=go(), r=S.b[pid], cost=SB.play?0:costOf(r.t), name=c.nameOfT(r.t);
     if(NO[r.t]){ tell('這裡不適合玩。',NO[r.t]); return; }
     if(NIGHT()){ tell('太晚了，','明天再出來玩'); return; }
     if(cost&&!g.left){ tell('今天已經很累了，','明天再出來玩'); return; }

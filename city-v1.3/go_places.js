@@ -94,6 +94,10 @@ const P={
 };
 const lvPick=(T,lv)=>{ let b=null; if(T) for(const k of Object.keys(T).map(Number).sort((x,y)=>x-y)) if(k<=lv) b=T[k]; return b; };
 export const placeOf=(t,lv)=>lvPick(P[t],lv);
+/* 01-01 家長：遊玩模式（家長頁進去測試用）：可以遊玩的建築一次全部蓋好，都從 Lv1 開始，自己點升級 */
+const PLAY_AT={hall:'026',mayor:'027',plaza:'025',park:'037-A+037-B',garden:'002',school:'017',library:'018',art:'019',music:'020',gym:'029+030',observatory:'009+010',pier:'051',bookstore:'022',mall:'023',market:'032',
+  clothing:'045-A',shoe:'045-B',stationery:'016-A',breakfast:'035-A',icecream:'036-B',donut:'036-A',japanese:'044-A',burger:'044-B',boba:'046-A',hotpot:'046-B'};
+export const playCity=()=>Object.fromEntries(Object.keys(P).map(t=>{ const [a,b]=PLAY_AT[t].split('+'); return ['HEX-'+a,{t,lv:1,...(b?{occ:['HEX-'+b]}:{})}]; }));
 export const FEST_RANDOM=new Set(['plaza','hall','mayor']);   // 01-01 家長：節慶期間這三個地方只用節慶動作，隨機挑一個
 
 /* ---------- go_ 動作組：位置照《動作位置總表》12-31。C＝兩人中間（或主角）站的地方 ---------- */

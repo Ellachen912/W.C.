@@ -1,5 +1,5 @@
 import {EXPLORE,complete} from './explore.js';
-import { createGoOut } from './go_out.js?v=go0101x';   // 階段15 帶主角出去玩
+import { createGoOut } from './go_out.js?v=go0101z';   // 階段15 帶主角出去玩
 /* Winston City 介面：點空地選建築、建造選單、建築卡片（加注音、可以改名）、木星頁、家長功能、升級慶祝、測試模式選單。
    3D 場景的東西（鏡頭、畫建築、拍照）由 index.html 透過 initUI 傳進來。 */
 import { S, SB, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,
@@ -493,7 +493,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
     let n=1, why='', warned=false;
     const draw=()=>{
       warned=false;
-      openSheet(`<h2>發木星</h2><div class="sub">要發幾顆？為什麼？今天已發 ${givenToday()} 顆</div><div class="amt"><button id="mi" type="button" aria-label="少一顆">－</button><b>${J} ${n}</b><button id="pl" type="button" aria-label="多一顆">＋</button></div><div class="chips">${[1,2,3,5,10].map(v=>`<button data-n="${v}" class="${v===n?'on':''}" type="button">${v}</button>`).join('')}</div><div class="sub" style="margin-top:10px">理由</div><div class="chips">${REASONS.map(([r])=>`<button data-r="${r}" class="${r===why?'on':''}" type="button">${r}</button>`).join('')}</div><input id="why" type="text" placeholder="或自己寫理由" value="${esc(REASONS.some(([r])=>r===why)?'':why)}" maxlength="20"><button class="go" id="ok" type="button" ${why.trim()?'':'disabled'}>發給 Winston　${J} ${n}</button><button class="go alt" id="fix" type="button">修正按錯（扣回多發的木星）</button>${GO?.open()?`<button class="cat" id="goFill" type="button">補滿今天的木星<small>出去玩用的，現在剩 ${GO.left()}</small></button>`:''}<button class="cat" id="tmGo" type="button">測試模式<small>家長看每一棟、試蓋，不扣木星、不存檔</small></button>`,openStars);
+      openSheet(`<h2>發木星</h2><div class="sub">要發幾顆？為什麼？今天已發 ${givenToday()} 顆</div><div class="amt"><button id="mi" type="button" aria-label="少一顆">－</button><b>${J} ${n}</b><button id="pl" type="button" aria-label="多一顆">＋</button></div><div class="chips">${[1,2,3,5,10].map(v=>`<button data-n="${v}" class="${v===n?'on':''}" type="button">${v}</button>`).join('')}</div><div class="sub" style="margin-top:10px">理由</div><div class="chips">${REASONS.map(([r])=>`<button data-r="${r}" class="${r===why?'on':''}" type="button">${r}</button>`).join('')}</div><input id="why" type="text" placeholder="或自己寫理由" value="${esc(REASONS.some(([r])=>r===why)?'':why)}" maxlength="20"><button class="go" id="ok" type="button" ${why.trim()?'':'disabled'}>發給 Winston　${J} ${n}</button><button class="go alt" id="fix" type="button">修正按錯（扣回多發的木星）</button>${GO?.open()?`<button class="cat" id="goFill" type="button">補滿今天的木星<small>出去玩用的，現在剩 ${GO.left()}</small></button>`:''}<button class="cat" id="playGo" type="button">遊玩模式<small>可以玩的地方一次蓋好，自己升級，不扣木星、不存檔</small></button><button class="cat" id="tmGo" type="button">測試模式<small>家長看每一棟、試蓋，不扣木星、不存檔</small></button>`,openStars);
       sheet.classList.add('tall'); fitSheet();   /* 家長 11-26 00:37：發木星一個畫面就能完成，不用往下滑 */
       $('mi').onclick=()=>{ n=Math.max(1,n-1); draw(); }; $('pl').onclick=()=>{ n=Math.min(50,n+1); draw(); };
       sheet.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ n=+b.dataset.n; draw(); });
@@ -506,6 +506,7 @@ export function initUI({ L, camera, BUILDINGS, renderCity, flyTo, lotIcon, ready
       };
       $('fix').onclick=fixForm;
       if($('goFill')) $('goFill').onclick=()=>{ GO.refill(); toast('今天的木星補滿了'); openStars(); };
+      if($('playGo')) $('playGo').onclick=()=>{ closeSheet(); window.__wcPlay?.(); };   /* 01-01 家長：遊玩模式（index.html 的 __wcPlay） */
       $('tmGo').onclick=()=>{ closeSheet(); const b=document.getElementById('tmB'); b.hidden=false; b.style.display=''; if(!TM.on) b.click(); };   /* 家長 11-13：測試模式收進要密碼的發木星畫面；進去後右上角才出現「離開測試」 */
     };
     draw();
