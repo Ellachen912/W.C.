@@ -110,14 +110,14 @@ function farmhouse(hx,hz){ const W=1.7, D=1.05, h=.95, Y=.09, fz=hz+D/2;
     const gm=new THREE.Mesh(new THREE.ShapeGeometry(sh),brickMat(.8,.4)); gm.position.set(0,.003,s*(RW/2-.15)); if(s<0) gm.rotation.y=Math.PI; g.add(gm); }
   for(const s of [-1,1]) for(const t of [-1,1]){ const b=rbox(.04,.05,Math.hypot(hw,RH)+.04,'#7a3a28',t*hw/2,RH/2-.02,s*(RW/2+.01),.006,g); b.rotation.order='YXZ'; b.rotation.y=Math.PI/2; b.rotation.x=t*sl; }
   // 斗笠、水缸、長板凳、煙囪
-  { const hat=cyl(.005,.15,.06,'#d9bf7a',hx-.82,Y+.66,fz+.03,16); hat.rotation.x=Math.PI/2-.2; }
+  { const hat=cyl(.005,.15,.06,'#d9bf7a',hx-W/2-.03,Y+.58,hz+.1,16); hat.rotation.z=Math.PI/2; /* 01-01 家長圈的：斗笠原本卡在柱子裡 → 掛到左邊牆上 */ }
   { const j=sphere(.15,mat('#6b3a22',{roughness:.35}),hx-.75,Y+.15,fz+.25); j.scale.set(1,.95,1); const rim=add(new THREE.Mesh(new THREE.TorusGeometry(.11,.025,6,16),mat('#5a2f1a'))); rim.rotation.x=Math.PI/2; rim.position.set(hx-.75,Y+.29,fz+.25); cyl(.1,.1,.01,'#4a8ac0',hx-.75,Y+.27,fz+.25,16); }
   { const bx=hx+.85, bz=fz+.22; rbox(.5,.04,.14,WOOD,bx,Y+.22,bz,.008); for(const s of [-1,1]) rbox(.04,.22,.12,WOODD,bx+s*.2,Y,bz,.006); }
   rbox(.18,.45,.18,'#9e3c28',hx+.55,ry+.15,hz-.2,.01); rbox(.22,.05,.22,'#e8dcc4',hx+.55,ry+.6,hz-.2,.01); }
 
 /* ---------- 小物：木梯、水果箱、手推車、竹籬笆、大橘子路標、石板步道 ---------- */
 function ladder(x,z,ry){ const g=grp(x,.09,z,ry); const p=grp(0,0,0,0,g); p.rotation.x=-.32;
-  for(const s of [-1,1]) rbox(.03,1.0,.03,'#c49a5a',s*.12,0,0,.004,p); for(let i=1;i<7;i++) rbox(.24,.022,.022,'#b88a4a',0,i*.14,0,.003,p); }
+  for(const s of [-1,1]) rbox(.03,1.0,.03,'#c49a5a',s*.12,0,0,.004,p); for(let i=1;i<12;i++) rbox(.24,.022,.022,'#b88a4a',0,i*.084,0,.003,p);   /* 01-01 橫木排密：市長腿短，原本一格太高踩不到 */ }
 function crate(x,y,z,ry=0,fruit=ORANGE){ const g=grp(x,y,z,ry); rbox(.34,.18,.24,'#c49a5a',0,0,0,.008,g);
   for(const yy of [.04,.1]) for(const s of [-1,1]) rbox(.35,.03,.005,'#9c7442',0,yy,s*.122,.002,g);
   for(let i=0;i<4;i++) for(let j=0;j<3;j++) FR.orange.push(fruit===ORANGE?[x+(i-1.5)*.075*Math.cos(ry),y+.19,z+(j-1)*.07]:[0,-9,0]);
@@ -162,7 +162,7 @@ function orchard(lv){ seed=11;
   // 01-01 家長：果園不用手推車，拿掉
   fence(); bigOrange(-.68,2.82);
   if(lv>=2){
-    banana(2.75,.58,.70); // 一棵較小的香蕉樹，放在東側空地。
+    // 01-01 家長：農舍前的香蕉樹擋住，拿掉
     kit('models/sk/fruitstand.glb',1.25,1.75,{h:1.3,rot:-Math.PI/2,y0:.09,then:o=>o.traverse(m=>{ if(!m.isMesh) return; if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); m.material=new THREE.MeshStandardMaterial({map:m.material.map,side:THREE.DoubleSide,roughness:.85}); })});   // 家長 00:00：原本太亮——模型是「不受光」材質，換成會吃燈光、有陰影的材質      // 水果攤（Sketchfab，CC-BY-4.0）
     kit('models/car3/tractor.glb',-1.95,2.0,{w:.75,rot:Math.PI/2,y0:.09});        // 小拖拉機
     { const g=grp(-1.3,.09,2.0,0); rbox(.55,.06,.42,WOODD,0,.12,0,.01,g); for(const s of [-1,1]){ const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.05,14),mat('#2b2b2b')),g); w.rotation.x=Math.PI/2; w.position.set(0,.09,s*.23); }
