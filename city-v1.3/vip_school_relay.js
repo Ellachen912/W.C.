@@ -1,16 +1,16 @@
 import {faceCam as followSweat} from './vip_face_cam.js?v=x1';
-import {createCelebration} from './relay_award_effect.js?v=mart0101c';
-import {residentHop} from './resident_hop.js?v=mart0101c';
+import {createCelebration} from './relay_award_effect.js?v=mart0101d';
+import {residentHop} from './resident_hop.js?v=mart0101d';
 import {icon} from './vip_emotion.js';
-import {ribbonMap} from './relay_celebration.js?v=mart0101c';
+import {ribbonMap} from './relay_celebration.js?v=mart0101d';
 import {kit,resident} from './relay_uniform.js';
 import {legTo,ANK} from './vip_pose.js?v=xm1223';
 /* School relay V5 — signed distances from the original S3 stripe. */
 import * as THREE from 'three';
 import { spawnDoll } from './people.js?v=nykid1';
 import { audioOut } from './ambient.js?v=sl1';
-import { tugSweatMap } from './dog_acts_a.js?v=mart0101c';
-import {actSwap} from './vip_xmas_acts.js?v=mart0101c';
+import { tugSweatMap } from './dog_acts_a.js?v=mart0101d';
+import {actSwap} from './vip_xmas_acts.js?v=mart0101d';
 import {swayOf,seatTilt,swayHead,SWAY_BODY} from './vip_meal.js';
 const {sin,cos,PI,min,max,hypot}=Math,L=1.1,Z=-1.95,X=.66;
 const E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b),mix=THREE.MathUtils.lerp,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);

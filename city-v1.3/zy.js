@@ -65,3 +65,6 @@ for(const [word,reading] of Object.entries({"這裡在做吃的東西，要保�
 for(const [word,reading] of Object.entries({"每天有一顆木星":"ㄇㄟˇ ㄊㄧㄢ ㄧㄡˇ ㄧˋ ㄎㄜ ㄇㄨˋ ㄒㄧㄥ","明天又有一顆木星！":"ㄇㄧㄥˊ ㄊㄧㄢ ㄧㄡˋ ㄧㄡˇ ㄧˋ ㄎㄜ ㄇㄨˋ ㄒㄧㄥ ","太晚了，":"ㄊㄞˋ ㄨㄢˇ ㄌㄜ˙ ","市長正在忙，":"ㄕˋ ㄓㄤˇ ㄓㄥˋ ㄗㄞˋ ㄇㄤˊ ","等一下再去":"ㄉㄥˇ ㄧˊ ㄒㄧㄚˋ ㄗㄞˋ ㄑㄩˋ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
 
 for(const [word,reading] of Object.entries({"下雨了，":"ㄒㄧㄚˋ ㄩˇ ㄌㄜ˙ ","雨停再出來玩":"ㄩˇ ㄊㄧㄥˊ ㄗㄞˋ ㄔㄨ ㄌㄞˊ ㄨㄢˊ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
+
+/* 01-01 文具店、百貨挑選商品 */
+for(const [word,reading] of Object.entries({"筆記本":"ㄅㄧˇ ㄐㄧˋ ㄅㄣˇ","鉛筆":"ㄑㄧㄢ ㄅㄧˇ","蠟筆":"ㄌㄚˋ ㄅㄧˇ","球鞋":"ㄑㄧㄡˊ ㄒㄧㄝˊ","照相機":"ㄓㄠˋ ㄒㄧㄤˋ ㄐㄧ","地球儀":"ㄉㄧˋ ㄑㄧㄡˊ ㄧˊ","機器人":"ㄐㄧ ㄑㄧˋ ㄖㄣˊ","棒球手套":"ㄅㄤˋ ㄑㄧㄡˊ ㄕㄡˇ ㄊㄠˋ","兔子玩偶":"ㄊㄨˋ ㄗ˙ ㄨㄢˊ ㄡˇ","草帽":"ㄘㄠˇ ㄇㄠˋ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;

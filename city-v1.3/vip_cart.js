@@ -6,7 +6,7 @@
    第幾袋＝globalThis.__cartN（0～2），放好才加一；推進倉庫後歸零。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { actSwap, actGo } from './vip_xmas_acts.js?v=mart0101c';
+import { actSwap, actGo } from './vip_xmas_acts.js?v=mart0101d';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), D2=PI/180, OUT={m:-1,a:1};
 const CX=-1.638, CZ=.62, SLOT=[.055,-.115,-.285], SX=CX+.082, FLOOR=.239, JOG=.42, FULL='carrot3 tomato'.split(' ');
 export const cartN=()=>min(2,globalThis.__cartN||0);

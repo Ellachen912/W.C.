@@ -73,4 +73,5 @@ const ITEM={
   glove(){ const g=new THREE.Group(), k=.00095; solid(g,M('#b9763f'),s=>{ s.m(52,120); s.c(44,92,50,52,62,52); s.c(72,52,74,70,76,80); s.c(76,58,78,36,90,36); s.c(101,36,102,56,102,76); s.c(104,54,108,38,120,42); s.c(131,46,128,64,126,84); s.c(132,68,142,58,150,66); s.c(158,75,146,110,142,138); s.c(136,170,116,182,94,180); s.c(70,178,58,150,52,120); },k,99,108,.022,0,.010); for(const [x,y0,y1] of [[76,84,110],[102,80,108],[126,88,110]]) tube(g,'#8f5529',[[(x-99)*k,(108-y0)*k,.0205],[(x-99)*k,(108-y1)*k,.0222]],.0026,4); const q=new THREE.Group(); q.position.set(0,(108-138)*k,.024); g.add(q); ball(q,'#fffaf0',0,0,0,.0235); for(const s of [-1,1]){ const L=[]; for(let i=-4;i<=4;i++){ const y=i*.0044, x=s*(.0085+.00035*i*i*.55); L.push([x,y,Math.sqrt(Math.max(1e-6,.0238**2-x*x-y*y))]); } tube(q,'#d9694f',L,.0012,12); } return {g,up:.062}; },
 };
 export const ITEMS=Object.keys(ITEM);
+export const artReady=async()=>{ artMat(); for(let i=0;i<80&&!ready;i++) await new Promise(r=>setTimeout(r,100)); };   // 挑選畫面要等圖片載好才畫縮圖
 export function makeItem(n){ const o=ITEM[n](); o.name=n; o.g.userData.item=n; return o; }

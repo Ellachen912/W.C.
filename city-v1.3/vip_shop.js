@@ -1,6 +1,6 @@
 import { reading } from "./vip_read.js?v=lib1229live";
-import {makeMartBag} from './mart-bag.js?v=mart0101c';
-import {names,grocery} from './convGoods.js?v=mart0101c'
+import {makeMartBag} from './mart-bag.js?v=mart0101d';
+import {names,grocery} from './convGoods.js?v=mart0101d'
 /* 12-25 購物組（家長 04:48 同意的分鏡）：書店 xShopBook、文具店 xShopStat、圖書館 xShopLib、市場 xShopMarket、百貨公司 xShopMall。
    一句話：兩人進去買東西，出來各自把戰利品正面秀給玩家看，再一起高舉購物袋。
    門口對看點頭 → 進去 → 帶著袋子出來 → Avery 秀 → 市長秀 → 放回袋子 → 一起舉購物袋 → 跳一下，袋子消失。
@@ -8,7 +8,7 @@ import {names,grocery} from './convGoods.js?v=mart0101c'
    引擎在 vip_xmas_acts.js（舞台 +z 朝玩家）；道具在 vip_shop_props.js；站位、路線在 visits/shop-acts.js（寫在 stageInfo）。
    座標：手 [x,y,z] 是自己身體的比例；k＝m 市長（畫面左）、a Avery（畫面右）；o＝外側（市長 -1、Avery +1）。 */
 import * as THREE from 'three';
-import { makeBag, makeItem } from './vip_shop_props.js?v=fd5';
+import { makeBag, makeItem } from './vip_shop_props.js?v=mart0101d';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 const {sin,cos,PI,min,max,hypot,abs}=Math, HH=()=>globalThis.__xshow().show, PP=()=>globalThis.__xshow().PP;
 const E=(a,b,t)=>{ const x=min(1,max(0,(t-a)/(b-a))); return x*x*(3-2*x); }, IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t);
@@ -25,7 +25,9 @@ const KIND={conv:{bag:{m:'martPlastic',a:'martPlastic'},item:{m:names,a:names}},
   mall:{bag:{m:'paper',a:'paper'},item:{m:['sneaker','camera','globe','robot','glove'],a:['bunny','hat']}},
 };
 /* 隨機拿：同一個人不會連續兩次一樣 */
-const lastPick={}; function choose(kind,k){ if(kind==="conv"&&window.__martChoice?.[k])return window.__martChoice[k]; const L=KIND[kind].item[k]; if(L.length===1) return L[0]; const force=new URLSearchParams(location.search).get('buy'), f=force&&L.find(x=>force.split(',').includes(x)); if(f) return f; const key=kind+k, M=L.filter(x=>x!==lastPick[key]), p=M[Math.floor(Math.random()*M.length)]; return lastPick[key]=p; }
+/* 01-01 家長：便利商店、文具店、百貨由小朋友挑（picker.js），第一件市長、第二件 Avery。每人一件；沒有挑（主角自己去）就照原本的 */
+const picked=kind=>{ const C=globalThis.__martChoice; return C&&(C.type||'conv')===({stat:'stationery'}[kind]||kind)?C:null; };
+const lastPick={}; function choose(kind,k){ const P=picked(kind); if(P?.[k]) return P[k]; const L=KIND[kind].item[k]; if(L.length===1) return L[0]; const force=new URLSearchParams(location.search).get('buy'), f=force&&L.find(x=>force.split(',').includes(x)); if(f) return f; const key=kind+k, M=L.filter(x=>x!==lastPick[key]), p=M[Math.floor(Math.random()*M.length)]; return lastPick[key]=p; }
 
 const len=L=>{ let s=0; for(let i=1;i<L.length;i++) s+=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); return s; }, SPD=.205, IN_SPD=.36, OUT_SPD=.21, secs=(L,v=SPD)=>len(L)/v/(1-.12), dir=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1]);
 const BS=1.3, IS=1.75, sizeOf=(k,n)=>k==='a'&&/Book$/.test(n)?1.2:IS;   // Avery 的書小一點（12-25 家長：太大、會擋住她）   // 袋子、戰利品大小（縮到手機大小也看得清楚）
@@ -40,7 +42,7 @@ export function shopAct(kind){
     /* 進去：市長先、Avery 跟在後面；出來：Avery 先、市長跟上。市場兩個人同時走去各自的攤位 */
     const go={m:1.0,a:market?1.0:1.85}, arr={m:go.m+secs(WI.m,IN_SPD),a:go.a+secs(WI.a,IN_SPD)}, TIN=max(arr.m,arr.a), HOPB=TIN+.75;
     const back=market?{m:HOPB+1.5,a:HOPB+1.35}:{a:TIN+.7,m:TIN+2.55}, home1={m:back.m+secs(W.m,OUT_SPD),a:back.a+secs(W.a,OUT_SPD)}, B=max(home1.m,home1.a);
-    const T0=B+0-6, Q=q=>q+T0+(q>=21.8?1.2:0), two=k=>KIND[kind].item[k].some(Array.isArray), OUTAT={m:market?HOPB+.65:back.m-.5,a:market?HOPB+.65:back.a-.5};
+    const T0=B+0-6, Q=q=>q+T0+(q>=21.8?1.2:0), two=k=>!picked(kind)&&KIND[kind].item[k].some(Array.isArray), OUTAT={m:market?HOPB+.65:back.m-.5,a:market?HOPB+.65:back.a-.5};
     const io={m:1,a:0}, ii={m:0,a:1};   // 外側、內側是哪一隻手
     const stall=info.face||{m:PI,a:PI};
     const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={}, twist={};

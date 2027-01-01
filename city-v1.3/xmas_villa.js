@@ -1,5 +1,5 @@
 import {growLemons, growYardLemons} from './lemon_mesh.js?v=harvest1323'
-import {makeYardDog} from './yard_dog.js?v=mart0101c';
+import {makeYardDog} from './yard_dog.js?v=mart0101d';
 import {DOG_BOWL, yardDogObstacles} from './dog-yield.js?v=dogWalk1220c';
 import { recessedEntryWall, visitorArchDoor } from './visit-doors.js?v=fd5';
 import { deerSites } from './xmas-layout.js?v=back1218';
