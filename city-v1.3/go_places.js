@@ -14,7 +14,7 @@ const box=P=>[Math.min(...P.map(p=>p[0])),Math.max(...P.map(p=>p[0])),Math.min(.
 const shop=(gns,P,y=.13,h=2.4)=>({gns:[].concat(gns),area:box(P),h,y,fr:[poly(P)]});            // 建築物底座
 const seat=(gns,area,h,...fr)=>({gns:[].concat(gns),area,h,y:.13,fr});                            // 椅子
 const disc=(gns,x,z,r,y,h=.9)=>({gns:[].concat(gns),area:[x-r,x+r,z-r,z+r],h,y,fr:[ring(x,z,r+.07,.09)]});   // 圓形底座（噴泉、圓頂、樹）
-const mat=(x,z,y)=>({gns:['go_picnic'],area:[x-.53,x+.53,z-.53,z+.53],h:.25,y,fr:[square(x-.53,x+.53,z-.53,z+.53)]});   // 野餐墊要鋪的地方
+const mat=(x,z,y,gns=['go_picnic'])=>({gns,area:[x-.53,x+.53,z-.53,z+.53],h:.25,y,fr:[square(x-.53,x+.53,z-.53,z+.53)]});   // 野餐墊要鋪的地方
 const at=(e,y)=>({...e,y});
 
 /* 市政廳：Lv1、Lv2 主樓＋前台階；Lv3 起中間後面凸出去 */
@@ -68,17 +68,18 @@ const P={
     3:{list:[shop('vipShop',RECT(-2.44,2.44,-2.13,.75))]}},
   /* 廣場：所有互動都框雕像底座 */
   plaza:{1:{spot:front(.25,2.75),list:[{gns:[...PLAY,'go_paintPlaza'],area:[-.6,.6,-.5,.7],h:3,y:.125,fr:[poly(TRI(.58),.10,.12)]}]}},
-  park:{1:{spot:front(.22,2.8,.1),list:[disc(PLAY,-1.70,.65,.77,.16),mat(1.225,2.3,.13)]},2:{spot:front(.22,2.8),list:[disc(PLAY,-.99,.30,.85,.16),mat(1.225,2.3,.13)]}},
+  /* 01-01 家長：泡泡、吹泡泡、餵鳥是草地上的互動 → 框草地；公園噴泉以後要做自己的動作，先不框 */
+  park:{1:{spot:front(.22,2.8,.1),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13)]},2:{spot:front(.22,2.8),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13)]}},
   hall:{1:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[1],.07)]},
     2:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[2],.07),at(seat('vipBenchSnack',[.85,1.56,1.75,2.12],.6,square(.90,1.51,1.84,2.05)),.05)]},
     3:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[3],.07),at(seat('vipBenchSnack',[.74,1.45,1.55,1.92],.6,square(.79,1.40,1.64,1.84)),.05)]},
     4:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[4],.07),disc(['v_wish','t_splash'],0,1.78,.43,.07)]},
     5:{spot:front(.25,3.05),list:[shop(['go_stationChat','vipOffice'],HALL[5],.07),disc('v_wish',0,1.72,.70,.07)]}},
-  mayor:{1:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny',...PLAY],HOME[1],.125),mat(-1.585,2.38,.095)]},
-    2:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[2],.125),disc(PLAY,0,1.67,.43,.12),mat(-1.585,2.38,.095)]},
-    3:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[3],.125),disc(PLAY,0,1.67,.55,.12),mat(-1.405,2.10,.095),SWING([2.50,1.13],[1.43,.55],[1.73,0],[2.80,.60]),disc('yardLemon',-2.83,.56,.16,.095,1.6)]},
-    4:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[4],.125),disc(PLAY,0,1.67,.62,.12),mat(-.895,2.56,.095),SWING([2.50,1.13],[1.43,.55],[1.73,0],[2.80,.60]),disc('yardLemon',-2.83,.56,.16,.095,1.6),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]},
-    5:{spot:front(.25,3.1),list:[shop(['go_home','go_blocks','go_bunny'],HOME[5],.125),disc(PLAY,0,1.67,.67,.12),mat(-1.235,2.79,.095),SWING([2.49,.79],[1.28,.71],[1.34,.06],[2.54,.16]),disc('yardLemon',-2.83,.56,.16,.095,1.6),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]}},
+  mayor:{1:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[1],.125),mat(1.45,2.25,.095,PLAY),mat(-1.585,2.38,.095)]},
+    2:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[2],.125),mat(1.45,2.25,.095,PLAY),mat(-1.585,2.38,.095)]},
+    3:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[3],.125),mat(1.45,2.25,.095,PLAY),mat(-1.405,2.10,.095),SWING([2.50,1.13],[1.43,.55],[1.73,0],[2.80,.60]),disc('yardLemon',-2.83,.56,.16,.095,1.6)]},
+    4:{spot:front(.25,3.05),list:[shop(['go_home','go_blocks','go_bunny'],HOME[4],.125),mat(1.45,2.25,.095,PLAY),mat(-.895,2.56,.095),SWING([2.50,1.13],[1.43,.55],[1.73,0],[2.80,.60]),disc('yardLemon',-2.83,.56,.16,.095,1.6),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]},
+    5:{spot:front(.25,3.1),list:[shop(['go_home','go_blocks','go_bunny'],HOME[5],.125),mat(1.45,2.25,.095,PLAY),mat(-1.235,2.79,.095),SWING([2.49,.79],[1.28,.71],[1.34,.06],[2.54,.16]),disc('yardLemon',-2.83,.56,.16,.095,1.6),seat('yardTea',[-2.45,-1.07,.70,2.0],.9,ring(-2.28,1.29,.19),ring(-1.24,1.29,.19))]}},
   art:{1:{spot:[[-1.38,2.98],[-.95,2.98]],list:[shop('go_paintPlanets',RECT(-1.05,2.37,-2.25,-.41),.11)]}},
   music:{1:{spot:front(),list:[shop('go_singAvery',RECT(-2.05,2.10,-1.50,.99),.11)]}},
   observatory:{1:{spot:front(.25,3.05,-4.1),list:[shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6),
@@ -97,12 +98,12 @@ export const FEST_RANDOM=new Set(['plaza','hall','mayor']);   // 01-01 家長：
 /* ---------- go_ 動作組：位置照《動作位置總表》12-31。C＝兩人中間（或主角）站的地方 ---------- */
 const G0={
   plaza:{1:{bubbleDuo:[-.325,2.15],paintPlaza:[-.325,2.15],bubbles:[.05,1.60],feedBird:[.05,1.60]}},
-  park:{1:{bubbleDuo:[-.775,2.3],bubbles:[-.55,2.3],feedBird:[-.55,2.3],picnic:[1.225,2.3]}},
+  park:{1:{bubbleDuo:[-1.45,2.35],bubbles:[-1.02,2.30],feedBird:[-1.24,2.35],picnic:[1.225,2.3]}},
   hall:{1:{stationChat:[-1.125,2.35]},2:{stationChat:[-1.175,2.6]},3:{stationChat:[-1.125,2.45]},4:{stationChat:[-1.395,1.65]},5:{stationChat:[-.725,2.98]}},
-  mayor:{1:{bubbleDuo:[1.585,2.38],bubbles:[1.7,2.38],feedBird:[1.7,2.38],blocks:[1.6,2.38],bunny:[1.6,2.38],picnic:[-1.585,2.38]},
-    3:{bubbleDuo:[-1.405,2.10],bubbles:[-1.2,2.4],feedBird:[-1.2,2.4],blocks:[-1.2,2.4],bunny:[-1.2,2.4],picnic:[-1.405,2.10]},
-    4:{bubbleDuo:[-.895,2.56],bubbles:[-.9,2.6],feedBird:[-.9,2.6],blocks:[-.9,2.6],bunny:[-.9,2.6],picnic:[-.895,2.56]},
-    5:{bubbleDuo:[-.835,2.80],bubbles:[-.8,2.82],feedBird:[-.8,2.82],blocks:[-.8,2.82],bunny:[-.8,2.82],picnic:[-1.235,2.79]}},
+  mayor:{1:{bubbleDuo:[1.45,2.25],bubbles:[1.88,2.20],feedBird:[1.66,2.25],blocks:[1.6,2.38],bunny:[1.6,2.38],picnic:[-1.585,2.38]},
+    3:{bubbleDuo:[1.45,2.25],bubbles:[1.88,2.20],feedBird:[1.66,2.25],blocks:[-1.2,2.4],bunny:[-1.2,2.4],picnic:[-1.405,2.10]},
+    4:{bubbleDuo:[1.45,2.25],bubbles:[1.88,2.20],feedBird:[1.66,2.25],blocks:[-.9,2.6],bunny:[-.9,2.6],picnic:[-.895,2.56]},
+    5:{bubbleDuo:[1.45,2.25],bubbles:[1.88,2.20],feedBird:[1.66,2.25],blocks:[-.8,2.82],bunny:[-.8,2.82],picnic:[-1.235,2.79]}},
   art:{1:{paintPlanets:[-1.175,2.5]}}, music:{1:{singAvery:[0,2.62]}}, observatory:{1:{jupiter:[-4.0,2.45]}}, pier:{1:{hula:[.12,-1.1]}},
   school:{1:{blocks:[.95,2.65]},2:{blocks:[1.25,2.65]}},
   gym:{1:{dribble:[-4.9,1.60],batSwing:[-4.6,1.85],pretendPitch:[-4.6,1.85]}},
