@@ -61,6 +61,22 @@ const ITEM={
     S('#fffaf0',.0008,s=>{ s.m(-11,20); s.l(-11,-4); s.q(-10,-22,0,-31); s.q(10,-22,11,-4); s.l(11,20); }); S('#e5604f',.0014,s=>{ s.m(-8.6,-16); s.q(-5,-26,0,-31); s.q(5,-26,8.6,-16); }); disc(K,'#7fc4dc',0,.0025,.0019,.0047,.0012);
     starShape(g,M('#f3cf4a'),.053,-.016,f-.001,.0098); for(const [x,y] of [[-.012,.011],[-.018,-.030],[.034,.004],[.030,-.031],[-.064,.008]]) disc(g,'#fffaf0',x,y,f+.0002,.0016,.001); return {g,up:.050,mid:.028}; },
   eraser(){ const g=new THREE.Group(), q=new THREE.Group(); g.add(q); q.rotation.z=.10; rr(q,'#fffaf0',.122,.066,.010,.032,0,.005); const sl=(x,y,w,h,c,d)=>box(q,c,x,y,0,w,h,d); sl(.017,0,.090,.0700,'#5b86c4',.0355); sl(.017,.0225,.0904,.0080,'#fffaf0',.0362); sl(.017,-.0225,.0904,.0080,'#fffaf0',.0362); starShape(q,M('#f3cf4a'),.017,0,.0165,.0150); return {g,up:.048,mid:.026}; },
+  /* 01-01 家長：百貨補一台綠色玩具垃圾車（車頭朝右，稍微轉一點看得到車頭） */
+  garbageTruck(){ const g=new THREE.Group(), q=new THREE.Group(); g.add(q); q.rotation.set(.06,-.42,0); const G1='#4fa96a', G2='#2f7f52', C='#fffaf0', D=.056, f=D/2;
+    rr(q,'#4a4f5c',.128,.012,.004,D-.010,0,.002).position.y=-.027;                                   // 底盤
+    rr(q,G1,.078,.062,.012,D,0,.004).position.set(-.016,.009,0);                                      // 車斗
+    solid(q,M(G2),s=>{ s.m(-56,-36); s.q(-70,-30,-71,-8); s.l(-71,22); s.l(-52,22); s.l(-52,-36); },.001,0,0,D-.006,0,.003);   // 後面的垃圾入口
+    box(q,'#f3cf4a',-.0745,-.019,0,.004,.007,D-.014);
+    for(const x of [-.041,.009]) box(q,G2,x,.009,0,.0035,.052,D+.0016);
+    solid(q,M(C),s=>{ s.m(26,24); s.l(26,-12); s.q(26,-18,32,-18); s.l(46,-18); s.q(52,-18,55,-10); s.l(61,4); s.q(63,8,63,12); s.l(63,24); },.001,0,0,D-.004,0,.004);   // 車頭
+    for(const e of [-1,1]) solid(q,M('#8fcde6',{roughness:.25}),s=>{ s.m(33,3); s.l(33,-11); s.l(46,-11); s.q(48,-11,49,-8); s.l(53,3); },.001,0,0,.0016,e*(f-.0014),0);
+    const w=box(q,M('#8fcde6',{roughness:.25}),.0605,.0035,0,.0016,.0165,D-.018); w.rotation.z=.40;   // 前擋風玻璃
+    for(const e of [-1,1]){ const l=ball(q,'#ffe08a',.0665,-.013,e*.017,.0025,.0048,.0048); l.castShadow=false; } box(q,'#c9ced6',.0665,-.0235,0,.005,.006,D-.006);
+    cyl(q,'#f2953b',.041,.0265,0,.0062,.0070,.009); ball(q,'#f2953b',.041,.031,0,.0062,.0045,.0062);   // 車頂警示燈
+    for(const [x,s] of [[-.043,1],[-.012,1],[.043,1]]) for(const e of [-1,1]){ const z=e*(f-.002); cyl(q,'#3b3f4c',x,-.032,z,.0135,.0135,.012,[PI/2,0,0],24); cyl(q,C,x,-.032,z+e*.0062,.0062,.0062,.0015,[PI/2,0,0],18); }
+    for(const e of [-1,1]){ const b=new THREE.Group(); b.position.set(-.016,.011,e*(f+.0006)); if(e<0) b.rotation.y=PI; q.add(b); disc(b,C,0,0,0,.0175,.0016);   // 三個小箭頭繞一圈＝資源回收
+      for(let i=0;i<3;i++){ const a=new THREE.Group(); a.rotation.z=i*PI*2/3; b.add(a); solid(a,M(G2),s=>{ s.m(-7,-8.6); s.l(1.5,-8.6); s.l(1.5,-11.6); s.l(8,-6.6); s.l(1.5,-1.6); s.l(1.5,-4.8); s.l(-4.8,-4.8); },.001,0,0,.0010,.0012,0); } }
+    return {g,up:.056}; },
   stickers(){ const g=new THREE.Group(); rr(g,'#8fd0c4',.104,.138,.010,.010); rr(g,'#fffaf0',.090,.124,.006,.004,.0048,.0008); const z=.0072, P=(c,cx,cy,x,y,fn)=>solid(g,M(c),fn,.00145,cx,cy,.0016,z,0).position.set(x,y,z);
     const R=.0185, J=new THREE.Group(); J.position.set(-.021,.031,z); g.add(J); disc(J,'#eeb679',0,0,0,R,.0016); for(const [y,h] of [[.0062,.0042],[-.0034,.0046]]) box(J,'#c97b4a',0,y,.0010,2*Math.sqrt(R*R-(Math.abs(y)+h/2)**2)-.0004,h,.0008); disc(J,'#d9694f',.0072,-.0100,.0011,.0030,.0008);
     starShape(g,M('#f3cf4a'),.022,.031,z-.0008,.0185);

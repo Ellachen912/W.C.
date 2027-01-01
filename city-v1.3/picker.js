@@ -1,4 +1,4 @@
-import {ZY} from './zy.js?v=mart0101f';
+import {ZY} from './zy.js?v=mart0101g';
 export function ruby(text){
     const z=ZY[text]; if(!z) return text;
     const zs=z.split(' '); let out='';
@@ -9,14 +9,14 @@ export function ruby(text){
   }
   
 import * as T from 'three';
-import {names,grocery,preload} from './convGoods.js?v=mart0101f';
-import {makeItem,artReady} from './vip_shop_props.js?v=mart0101f';
+import {names,grocery,preload} from './convGoods.js?v=mart0101g';
+import {makeItem,artReady} from './vip_shop_props.js?v=mart0101g';
 /* 01-01 家長：文具店、百貨比照便利商店，讓小朋友自己挑。每一種店：商品代號、名字（注音在 zy.js）、做出模型、橫的畫面一排幾個 */
 const loot=n=>({g:makeItem(n).g,yaw:.16});
 export const STORES={
  conv:{names,labels:['牛奶','柳橙汁','飯糰','三明治','熱狗','爆米花','烤地瓜','烤玉米','布丁','莓果優格'],make:grocery,ready:preload,cols:5,tall:2},
  stationery:{names:['notebook','pencil','crayons','watercolor','pencilCase','eraser','ruler','stickers'],labels:['筆記本','鉛筆','蠟筆','水彩','鉛筆盒','橡皮擦','尺','貼紙'],make:loot,ready:artReady,cols:4,tall:2},
- mall:{names:['sneaker','camera','globe','robot','glove','bunny','hat'],labels:['球鞋','照相機','地球儀','機器人','棒球手套','兔子玩偶','草帽'],make:loot,ready:artReady,cols:4,tall:2},
+ mall:{names:['sneaker','camera','globe','robot','glove','bunny','hat','garbageTruck'],labels:['球鞋','照相機','地球儀','機器人','棒球手套','兔子玩偶','草帽','垃圾車'],make:loot,ready:artReady,cols:4,tall:2},
 };
 const images={};
 function thumbs(type){

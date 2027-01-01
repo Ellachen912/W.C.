@@ -6,8 +6,8 @@
 import * as THREE from 'three';
 import { placeBody, legTo, ANK } from './vip_pose.js?v=x1';
 import { createSkirt } from './vip_skirt.js?v=m1224x';
-import { PLAY_A } from './dog_acts_a.js?v=mart0101f';
-import { PLAY_B } from './dog_acts_b.js?v=mart0101f';
+import { PLAY_A } from './dog_acts_a.js?v=mart0101g';
+import { PLAY_B } from './dog_acts_b.js?v=mart0101g';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>a+((((b-a+PI)%(2*PI))+2*PI)%(2*PI)-PI);
 export const DOG_PLAYS={...PLAY_A,...PLAY_B};
