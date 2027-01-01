@@ -19,7 +19,7 @@ const SAY={
   'hotpot:vipFood':'最喜歡吃火鍋了！',
   'conv:vipConv':'不知道有沒有推出新的產品？',
   'stationery:vipShop':'不知道有沒有推出新的文具？',
-  'mall:vipShop':'好期待買新禮物！',
+  'mall:vipShop':'來看看有什麼新的東西！',
   'clothing:vipShop':'好期待買新的衣服！',
   'shoe:vipShop':'好期待買新的鞋子！',
   'market:vipShop':'好期待買新鮮的水果！',
@@ -70,11 +70,14 @@ export const gardenSay=k=>GARDEN[k];
 export const ITEM={'breakfast:vipBreakfast':'湯包','japanese:vipJapanese':'鯛魚燒','japanese:vipJapaneseSit':'三色糰子'};
 const LINE={'breakfast:vipBreakfast':n=>`一起來吃熱騰騰的${n}！`,'japanese:vipJapanese':n=>`一起來吃熱呼呼的${n}！`,'japanese:vipJapaneseSit':n=>`一起來吃熱呼呼的${n}！`,
   'bakery:vipShop':n=>`今天吃剛出爐的${n}麵包！`};   // 麵包店還沒有遊玩動作，先記著
+/* 01-01 家長：有購買介面的店，挑完再跳一張「選之後」的卡片（兩樣用「和」接起來） */
+const PICKED={conv:n=>`買到${n}了，好開心！`,stationery:n=>`新的${n}，好喜歡！`,mall:n=>`拿到新的${n}囉！`};
+export const pickedSay=(type,list)=>PICKED[type]?.(list.join('和'));
 const sayOf=k=>LINE[k]?LINE[k](ITEM[k]??''):SAY[k];
 let tipBox=null, sayT=0, say=t=>t;
 /* 家長 01-01：先點 → 跳出那一個點的小卡片 → 過一下卡片收掉、動作才開始 */
 export function cancelSay(){ clearTimeout(sayT); tipHide(); }
-export function sayThen(hit,run,zt){ if(zt) say=zt; cancelSay(); if(!hit.say) return run(); tipShow([hit.say],say); const go=()=>{ cancelSay(); run(); }; tipBox.onclick=go; sayT=setTimeout(go,5000); }
+export function sayThen(hit,run,zt,ms=5000){ if(zt) say=zt; cancelSay(); if(!hit.say) return run(); tipShow([hit.say],say); const go=()=>{ cancelSay(); run(); }; tipBox.onclick=go; sayT=setTimeout(go,ms); }
 function tipShow(lines,zt){ tipHide(); if(!lines.length) return; const b=document.createElement('div'); b.id='goNext';
   b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);z-index:7;background:#fff;color:var(--ink);border:3px solid var(--accent);border-radius:20px;padding:8px 16px;font-family:var(--font);font-size:min(20px,5vw);font-weight:700;line-height:2;text-align:center;width:max-content;max-width:min(88vw,560px);box-sizing:border-box;box-shadow:0 6px 18px rgba(59,53,80,.18);cursor:pointer';
   b.innerHTML=lines.map(t=>`<div>${zt(t)}</div>`).join(''); document.body.append(b); tipBox=b; }
