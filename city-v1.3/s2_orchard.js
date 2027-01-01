@@ -115,20 +115,6 @@ function farmhouse(hx,hz){ const W=1.7, D=1.05, h=.95, Y=.09, fz=hz+D/2;
   { const bx=hx+.85, bz=fz+.22; rbox(.5,.04,.14,WOOD,bx,Y+.22,bz,.008); for(const s of [-1,1]) rbox(.04,.22,.12,WOODD,bx+s*.2,Y,bz,.006); }
   rbox(.18,.45,.18,'#9e3c28',hx+.55,ry+.15,hz-.2,.01); rbox(.22,.05,.22,'#e8dcc4',hx+.55,ry+.6,hz-.2,.01); }
 
-/* ---------- 果汁攤（Lv2，01-01 家長）：木櫃台＋條紋遮陽棚＋手搖榨汁機＋兩個杯子；果汁顏色由動作決定 ---------- */
-export const JUICE={orange:'#ff9a1f',apple:'#f48a9a',pear:'#d9e58a'};
-function juiceStand(x,z){ const g=grp(x,.09,z); g.name='果汁攤';
-  rbox(.6,.17,.24,'#c49a5a',0,0,0,.012,g); rbox(.66,.022,.3,WOODD,0,.17,0,.006,g);
-  for(const s of [-1,1]) cyl(.016,.016,.7,WOOD,s*.3,0,-.13,8,g);
-  for(let i=0;i<6;i++){ const r=rbox(.115,.018,.34,i%2?'#fff4dc':'#f28a3c',-.2875+i*.115,.69,-.04,.006,g); r.rotation.x=.22; }
-  const glass=mat('#dff4ff',{transparent:true,opacity:.45,roughness:.15});
-  rbox(.13,.035,.13,'#d9534a',-.15,.192,0,.01,g); cyl(.052,.046,.1,glass,-.15,.227,0,16,g);
-  cyl(.07,.04,.06,'#c9c4ba',-.15,.327,0,16,g); rbox(.02,.014,.06,'#c9c4ba',-.15,.235,.07,.003,g);
-  { const k=grp(-.08,.30,0,0,g); k.name='榨汁把手'; k.userData.moving=true; const a=cyl(.008,.008,.06,'#555',.02,0,0,6,k); a.rotation.z=Math.PI/2; rbox(.012,.07,.012,'#555',.05,-.01,0,.002,k); sphere(.018,'#d9534a',.05,-.015,0,{},k); }
-  for(const [i,cx] of [.08,.2].entries()){ const c=grp(cx,.192,.04,0,g); c.name='果汁杯'+i; c.userData.moving=true; cyl(.026,.021,.06,glass,0,0,0,14,c);
-    const j=cyl(.022,.019,.045,JUICE.orange,0,.004,0,14,c); j.name='果汁'; j.visible=false; }
-  return g; }
-
 /* ---------- 小物：木梯、水果箱、手推車、竹籬笆、大橘子路標、石板步道 ---------- */
 function ladder(x,z,ry){ const g=grp(x,.09,z,ry); const p=grp(0,0,0,0,g); p.rotation.x=-.32;
   for(const s of [-1,1]) rbox(.03,1.0,.03,'#c49a5a',s*.12,0,0,.004,p); for(let i=1;i<7;i++) rbox(.24,.022,.022,'#b88a4a',0,i*.14,0,.003,p); }
@@ -177,7 +163,6 @@ function orchard(lv){ seed=11;
   fence(); bigOrange(-.68,2.82);
   if(lv>=2){
     banana(2.75,.58,.70); // 一棵較小的香蕉樹，放在東側空地。
-    juiceStand(1.55,2.45);
     kit('models/sk/fruitstand.glb',1.25,1.75,{h:1.3,rot:-Math.PI/2,y0:.09,then:o=>o.traverse(m=>{ if(!m.isMesh) return; if(!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); m.material=new THREE.MeshStandardMaterial({map:m.material.map,side:THREE.DoubleSide,roughness:.85}); })});   // 家長 00:00：原本太亮——模型是「不受光」材質，換成會吃燈光、有陰影的材質      // 水果攤（Sketchfab，CC-BY-4.0）
     kit('models/car3/tractor.glb',-1.95,2.0,{w:.75,rot:Math.PI/2,y0:.09});        // 小拖拉機
     { const g=grp(-1.3,.09,2.0,0); rbox(.55,.06,.42,WOODD,0,.12,0,.01,g); for(const s of [-1,1]){ const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.05,14),mat('#2b2b2b')),g); w.rotation.x=Math.PI/2; w.position.set(0,.09,s*.23); }
