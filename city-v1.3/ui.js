@@ -1,5 +1,5 @@
 import {EXPLORE,complete} from './explore.js';
-import { createGoOut } from './go_out.js?v=tea0101c';   // 階段15 帶主角出去玩
+import { createGoOut } from './go_out.js?v=tea0101d';   // 階段15 帶主角出去玩
 /* Winston City 介面：點空地選建築、建造選單、建築卡片（加注音、可以改名）、木星頁、家長功能、升級慶祝、測試模式選單。
    3D 場景的東西（鏡頭、畫建築、拍照）由 index.html 透過 initUI 傳進來。 */
 import { S, SB, save, STAGES, TYPES, ZONES, PLOTS, REASONS, DAILY_MAX, todayKey, givenToday, exportSave, parseSave, applySave,

@@ -11,7 +11,7 @@ export const LIVE=[
   {k:'pumpkin2',label:'採南瓜・正常版',go:'vipPumpkin2',t:'garden',lv:[2],fest:['none'],view:[2.0,0,22]},
   {k:'carrot',label:'拔紅蘿蔔・用力版',go:'vipCarrot',t:'garden',lv:[1,2],fest:['none'],view:[2.0,0,22]},
   {k:'carrot2',label:'拔紅蘿蔔・正常版',go:'vipCarrot2',t:'garden',lv:[1,2],fest:['none'],view:[2.0,0,22]},
-  {k:'teapick',label:'採茶（點茶樹）',go:'vipTeaPick',t:'tea',lv:[1,2],fest:['none'],view:[2.1,0,22]},
+  {k:'teapick',jump:true,label:'採茶（點茶樹）',go:'vipTeaPick',t:'tea',lv:[1,2],fest:['none'],view:[2.1,0,22]},
   {k:'shoe',label:'鞋店・購物戰利品',go:'vipShop',t:'shoe',lv:[1],fest:['none']},
   {k:'clothing',label:'服飾店・購物戰利品',go:'vipShop',t:'clothing',lv:[1],fest:['none']},
   {k:'burger',label:'漢堡店・托盤漢堡餐',go:'vipBurger',t:'burger',lv:[1],fest:['none'],view:[2.55,0,25]},

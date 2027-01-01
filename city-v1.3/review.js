@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=harvest1262';
 import { actHolding, actGo, orchardTap, xmasShow } from './vip_xmas_acts.js?v=fd5';
-import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0101c';
-import { teaTap } from './vip_teapick.js?v=tea0101c';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0101c';
+import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0101d';
+import { teaTap } from './vip_teapick.js?v=tea0101d';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0101d';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -67,7 +67,7 @@ const say=x=>{ $('#rvW').style.display=x?'':'none'; if(x) $('#rvW').textContent=
 R.life=(life,dt,t,...rest)=>{
   const s=life.reviewState(); life.setNight?.(0);
   if(phase==='load'){ life.update(dt,t,...rest); if(window.__nlAll?.[A.t]&&s.m&&s.a&&++tries>20){ phase='start'; tries=0; } return; }
-  if(phase==='start'){ life.update(dt||.016,t,...rest); if(++tries%12!==1) return; const r=life.reviewStart(A.go); if(r){ const g=window.__wc.groupOf[r.pid]; front=(g?g.rotation.y:0); phase='walk'; tries=0; T0=0; skip=false; stuck=false; jumped=false; if(life.reviewState().mv?.G.stage) az=az0; snap=true; say(''); walkUI(); } else if(tries>500) say('這個動作現在開不起來，請告訴我是哪一個、哪一級'); return; }
+  if(phase==='start'){ life.update(dt||.016,t,...rest); if(++tries%12!==1) return; const r=life.reviewStart(A.go); if(r){ const g=window.__wc.groupOf[r.pid]; front=(g?g.rotation.y:0); phase='walk'; tries=0; T0=0; skip=!!A.jump; stuck=false; jumped=false; if(life.reviewState().mv?.G.stage) az=az0; snap=true; say(''); walkUI(); } else if(tries>500) say('這個動作現在開不起來，請告訴我是哪一個、哪一級'); return; }
   /* 12-31 家長：不要直接到點，從大門口用真正的速度走過去；按「跳過走路」才直接到點 */
   if(phase==='walk'){ if(!tries++) life.reviewGate(); if(skip){ skip=false; jumped=true; life.reviewSnap(); } life.update(dt,t,...rest); T0+=dt; $('#rvS').textContent='走過去 '+T0.toFixed(1)+' 秒'; const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; }
     if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; walkUI(); const g=window.__wc.groupOf[v.mv.pid], sg=v.mv.G.stage; if(sg){ const f=(g?g.rotation.y:0)+(sg[2]||0); az+=front-f; front=f; }   /* 走進去用平常的方向看；開始做動作才轉到看得到臉的那一面 */

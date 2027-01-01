@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 import { teaOutfit, teaLeaf } from './vip_tea_outfit.js?v=harvest1323';
-import { makeHint, hintAt } from './vip_cart.js?v=tea0101c';
-import { cam, camOff } from './vip_pumpkin.js?v=tea0101c';
+import { makeHint, hintAt } from './vip_cart.js?v=tea0101d';
+import { cam, camOff } from './vip_pumpkin.js?v=tea0101d';
 const TEA_ROW={1:{TG:[-1.4,-.75],z:-.295},2:{TG:[-1.45,-.35],z:1.30}};   // 他們採的那一排（s2_farm2.js 的梯田座標）
 let wait=false, last=null;
 /* 點發光的茶樹（index.html 叫） */
