@@ -1,8 +1,8 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=hint0102e';
+import { makeHint, hintAt } from './vip_cart.js?v=orch0102';
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { placeOf } from './go_places.js?v=mart0101j';
+import { placeOf } from './go_places.js?v=orch0102';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
 /* 01-01 家長：小卡片先說接下來要做什麼。鍵＝店的類型:動作組，或只有動作組 */
@@ -67,6 +67,14 @@ const GARDEN={
   'cart':'把菜放上車，準備出發！',
   'barn':'要把菜收進倉庫囉！'};
 export const gardenSay=k=>GARDEN[k];
+/* 01-02 果園：照菜園的句型 */
+const ORCHARD={
+  'orange':'準備採收橘子囉！',
+  'apple':'準備採收蘋果囉！',
+  'pear':'準備採收梨子囉！',
+  'barn':'要把水果收進農舍囉！',
+  'juice':'來榨新鮮的果汁囉！'};
+export const orchardSay=k=>ORCHARD[k];
 /* 01-01 家長：早餐店、日料、麵包店的品項之後會換 → 句子固定、品項名另外放。換品項只改 ITEM（新名字要在 zy.js 加注音） */
 export const ITEM={'breakfast:vipBreakfast':'湯包','japanese:vipJapanese':'鯛魚燒','japanese:vipJapaneseSit':'三色糰子'};
 const LINE={'breakfast:vipBreakfast':n=>`一起來吃熱騰騰的${n}！`,'japanese:vipJapanese':n=>`一起來吃熱呼呼的${n}！`,'japanese:vipJapaneseSit':n=>`一起來吃熱呼呼的${n}！`,

@@ -1,3 +1,4 @@
+import { xmasAct } from './xmas-acts.js?v=orch0102';
 /* s2_orchard.js: the central stone walk crosses the front fence gap.
    The fruit stand is present at Lv2. Lv1 has a fruit cart. */
 const door=[.05,3.42];
@@ -11,9 +12,11 @@ function orchard(work,front,guest){
     fruit:{who:'*',no:['農夫','市長','Avery'],max:1,door,in:front,out:front.slice().reverse(),stay:[guest]},
   }};
 }
+/* 01-01 市長和 Avery 的果園整趟（vip_orchard.js）：入口 → 點一種果樹 → 大籃 → 農舍／果汁攤 */
+const withPlay=(v,lv)=>{ v.groups.vipOrchard=xmasAct('xOrchard',[0,0,0],{door,go:[[.05,3.02,1]],info:{lv},extra:{pool:'special',actionOnly:true,leaveAt:true,jogIn:true}}); return v; };
 export default {t:'orchard',lv:{
-  1:orchard([[.05,3.02],[.15,1.90],[.57,1.04],[.59,.51]],
-    [[.05,3.02],[.15,1.90],[.65,1.20]],{at:[1.10,1.05],act:'look',face:[1.75,.75]}),
-  2:orchard([[.05,3.02],[.15,1.90],[.28,1.06],[.60,.51]],
-    [[.05,3.02],[.12,2.36]],{at:[.40,1.82],act:'look',face:[1.25,1.75]}),
+  1:withPlay(orchard([[.05,3.02],[.15,1.90],[.57,1.04],[.59,.51]],
+    [[.05,3.02],[.15,1.90],[.65,1.20]],{at:[1.10,1.05],act:'look',face:[1.75,.75]}),1),
+  2:withPlay(orchard([[.05,3.02],[.15,1.90],[.28,1.06],[.60,.51]],
+    [[.05,3.02],[.12,2.36]],{at:[.40,1.82],act:'look',face:[1.25,1.75]}),2),
 }};

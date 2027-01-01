@@ -53,6 +53,8 @@ const P={
   hotpot:{1:{list:[shop('vipFood',RECT(-1.61,1.61,-1.51,-.10))]}},
   /* 菜園自己有一整套點選（vip_cart.js）：一到就在入口搖晃等，點菜、水井、小麥、推車、倉庫、風車 */
   garden:{1:{direct:'vipGarden',list:[]}},
+  /* 01-02 果園也自己有一整套點選（vip_orchard.js）：一到就在入口搖晃等，點果樹 → 農舍或果汁攤（Lv2） */
+  orchard:{1:{direct:'vipOrchard',list:[]}},
   /* 購物 */
   conv:{1:{list:[shop('vipConv',RECT(-2.0,1.25,-1.5,-.22))]}},   // 01-01 便利商店：點了先挑兩樣商品（index.html 的 openMart）
   bookstore:{1:{list:[shop('vipShop',RECT(-1.56,1.54,-1.18,1.08))]}},
@@ -97,7 +99,7 @@ const P={
 const lvPick=(T,lv)=>{ let b=null; if(T) for(const k of Object.keys(T).map(Number).sort((x,y)=>x-y)) if(k<=lv) b=T[k]; return b; };
 export const placeOf=(t,lv)=>lvPick(P[t],lv);
 /* 01-01 家長：遊玩模式（家長頁進去測試用）：可以遊玩的建築一次全部蓋好，都從 Lv1 開始，自己點升級 */
-const PLAY_AT={hall:'026',mayor:'027',plaza:'025',park:'037-A+037-B',garden:'002',school:'017',library:'018',art:'019',music:'020',gym:'029+030',observatory:'009+010',pier:'051',bookstore:'022',mall:'023',market:'032',
+const PLAY_AT={hall:'026',mayor:'027',plaza:'025',park:'037-A+037-B',garden:'002',orchard:'004',school:'017',library:'018',art:'019',music:'020',gym:'029+030',observatory:'009+010',pier:'051',bookstore:'022',mall:'023',market:'032',
   clothing:'045-A',shoe:'045-B',stationery:'016-A',conv:'016-B',breakfast:'035-A',icecream:'036-B',donut:'036-A',japanese:'044-A',burger:'044-B',boba:'046-A',hotpot:'046-B'};
 export const playCity=()=>Object.fromEntries(Object.keys(P).map(t=>{ const [a,b]=PLAY_AT[t].split('+'); return ['HEX-'+a,{t,lv:1,...(b?{occ:['HEX-'+b]}:{})}]; }));
 export const FEST_RANDOM=new Set(['plaza','hall','mayor']);   // 01-01 家長：節慶期間這三個地方只用節慶動作，隨機挑一個
