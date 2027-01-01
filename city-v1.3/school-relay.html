@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex, nofollow">
-<title>Winston City｜學校大隊接力 V3 試看</title>
-<script>window.raceDirect=new URLSearchParams(location.search).has('raceDirect');history.replaceState(null,'',location.pathname+'?nl=all&nllv=2&dev=1&festival=none&types=school,hall,mayor')</script>
-<base href="https://cdn.jsdelivr.net/gh/Ellachen912/W.C.@1e8820dbd951c1846a11f624f712c66ad59f60f5/city-v1.3/">
+<title>Winston City｜學校大隊接力 V5.7 試看</title>
+<script>window.raceDirect=!new URLSearchParams(location.search).has('gate');history.replaceState(null,'',location.pathname+'?nl=all&nllv=2&dev=1&festival=none&types=school,hall,mayor')</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
 <style>
@@ -349,31 +349,43 @@ body>*:not(#c):not(#relayUI){display:none!important}
 #relayUI button,#relayUI span{pointer-events:auto;border:none;border-radius:22px;background:#fffffff2;padding:11px 13px;font:inherit;color:inherit;box-shadow:0 2px 8px #17383221}
 #relayUI #startRace{background:#166554;color:white}
 </style>
-<section id="relayUI"><div style="top:calc(10px + env(safe-area-inset-top))"><span id="rs">學校接力 V3 試看版 · 載入中</span><button id="ext">以其他瀏覽器開啟</button></div>
-<div style="bottom:calc(15px + env(safe-area-inset-bottom))"><button id="walkNext" hidden>下一動作 · 散步</button><button id="startRace">直接看接力</button><button id="gateRace">從校門重播</button><button id="pauseRace">暫停</button><button id="slowRace">慢動作</button></div></section>
+<section id="relayUI"><div style="top:calc(10px + env(safe-area-inset-top))"><span id="rs">學校接力 V5.7 試看版 · 載入中</span><button id="ext">以其他瀏覽器開啟</button></div>
+<div style="bottom:calc(15px + env(safe-area-inset-bottom))"><button id="walkNext" hidden>下一動作 · 散步</button><button id="startRace">直接看接力</button><button id="gateRace">從校門重播</button><button id="exitRace">看衝線與慶祝</button><button id="pauseRace">暫停</button><button id="slowRace">慢動作</button></div></section>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),status=$('rs');
 let mode='load',job=window.raceDirect?'race':'gate',slow=false,paused=false,elapsed=0,done=false;
+let seekExit=false;
+$('exitRace').onclick=()=>{
+ seekExit=true;paused=false;sync();
+ if(mode==='walk'||done)start('race');
+};
 const rv=window.__review={speed:1};
 function sync(){rv.speed=paused?0:slow?.35:1;$('pauseRace').textContent=paused?'繼續':'暫停';$('slowRace').textContent=slow?'正常速度':'慢動作'}
-function start(k){job=k;paused=false;sync()}
+function start(k){if(k==='gate')seekExit=false;job=k;paused=false;sync()}
 $('startRace').onclick=()=>start('race');$('gateRace').onclick=()=>start('gate');
 $('pauseRace').onclick=()=>{paused=!paused;sync()};$('slowRace').onclick=()=>{slow=!slow;sync()};
 $('ext').onclick=async()=>{try{if(navigator.share)return await navigator.share({url:location.href,title:document.title});await navigator.clipboard.writeText(location.href);$('ext').textContent='已複製，請貼到瀏覽器'}catch(e){if(e.name!=='AbortError')prompt('複製後貼到 Safari 或 Chrome',location.href)}};
 $('walkNext').onclick=()=>{
  const l=__life(),h=__xshow().show;
  if(!h||h.t<h.def.seconds||h.release)return;
- const {mv,av}=l.reviewState();h.release=h.t+.55;
- for(const v of [mv,av]){v.relayLeave=true;v.left=.55}
+ const {mv,av}=l.reviewState();h.leaveAt=h.t;h.release=h.t+2.25;
+ for(const v of [mv,av]){v.relayLeave=true;v.left=2.25}
  paused=false;slow=false;sync();mode='walk';$('walkNext').hidden=true;
 };
 rv.life=(l,dt,t,...args)=>{
  l.setNight(0);
  if(job&&l.eventReady()&&l.visits.files.school&&window.__nlAll?.school){
   const r=l.reviewStart('schoolRelay');
-  if(!r&&mode!=='load'){const direct=job==='race';job=null;status.textContent='重新載入接力…';location.replace(location.pathname+'?replay='+Date.now()+(direct?'&raceDirect=1':''));return}
+  if(!r&&mode!=='load'){const direct=job==='race';job=null;status.textContent='重新載入接力…';location.replace(location.pathname+'?replay='+Date.now()+(direct?'&raceDirect=1':'&gate=1'));return}
   if(r){const {m,a}=l.reviewState();if(job==='race')l.reviewSnap();else l.visits.skipWalk(m,a);mode=job;job=null;done=false;elapsed=0}
+ }
+ if(seekExit){
+  const state=window.__xshow?.(),h=state?.show;
+  if(h?.act==='xSchoolRelay'&&!h.release&&state.PP.m?.on===h.act&&state.PP.a?.on===h.act){
+   state.PP.m.el=state.PP.a.el=50.5;h.t=h.props.prev=50.5;
+   h.props.idle=false;seekExit=false;done=false;
+  }
  }
  if(dt>0&&!done)l.update(dt,t,...args);
  const h=window.__xshow?.().show;
@@ -381,7 +393,7 @@ rv.life=(l,dt,t,...args)=>{
  if(mode==='walk')status.textContent='沿校園散步';
  else if(h?.act==='xSchoolRelay'){mode='playing';elapsed=h.t;status.textContent=h.t>=h.def.seconds?'原地待機 · 等你選擇動作':'三隊接力 · '+Math.floor(h.t)+' 秒'}
  else if(mode==='playing'){done=true;status.textContent='接力結束 · 可重播'}
- else if(mode!=='load')status.textContent='學校接力 V3 試看 · 小跑步進場';
+ else if(mode!=='load')status.textContent='學校接力 V5.7 試看 · 小跑步進場';
 };
 rv.frame=()=>{
  if(mode==='load'||done)return;
