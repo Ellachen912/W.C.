@@ -4,6 +4,7 @@ export const FEST={none:'平常',xmas:'聖誕',cny:'春節',lantern:'元宵'};
 export const LIVE=[
   {k:'shoe',label:'鞋店・購物戰利品',go:'vipShop',t:'shoe',lv:[1],fest:['none']},
   {k:'clothing',label:'服飾店・購物戰利品',go:'vipShop',t:'clothing',lv:[1],fest:['none']},
+  {k:'conv',label:'便利商店・挑選商品',go:'vipConv',t:'conv',lv:[1],fest:['none'],view:[2.9,0,17]},
   {k:'boba',label:'珍珠奶茶店・一次喝完再跳舞',go:'vipFood',t:'boba',lv:[1],fest:['none'],view:[2.65,0,23]},
   {k:'hotpot',label:'火鍋店・二樓用餐與兔子丸子',go:'vipFood',t:'hotpot',lv:[1],fest:['none'],view:[3.75,0,33]},
   {k:'ice',label:'冰淇淋店・站著吃',go:'vipFood',t:'icecream',lv:[1],fest:['none']},
@@ -52,7 +53,7 @@ export const LIVE=[
   {k:'mail',label:'收賀卡',go:'vipMail',t:'hall',lv:[1,2,3,4,5],fest:['cny'],tag:'春節'},
   {k:'lantern',label:'放天燈',go:'festivalLantern',t:'plaza',lv:[1],fest:['lantern'],tag:'元宵'},
 ];
-export function reviewUrl(a,fest,lv){ return './review-index.html?'+new URLSearchParams({dev:'1',review:a.k,nl:'all',types:a.t,nllv:lv,festival:fest,dog:'1',_:Date.now()}); }
+export function reviewUrl(a,fest,lv){ return './review-index.html?'+new URLSearchParams({dev:'1',review:a.k,nl:'all',types:a.t,nllv:lv,festival:fest,dog:a.k==='conv'?'0':'1',...(a.k==='conv'?{pick:'1'}:{}),_:Date.now()}); }
 
 /* 每個動作是哪一類（表情符號推薦用：vip_symbols_new.js 的 tags 對得上，就會自動列在 symbols.html）。新動作在這裡加一行 */
 export const TAGS={
@@ -76,5 +77,6 @@ export const NOTE={
   scope:'第二版：跳著上下屋頂、星星繞一圈停在市長手心、變大散成金色煙火',bat:'重做後半：指著球看、甩棒轉兩圈、真的壘包跑一圈、兩腳跳回本壘',pitch:'手不再閃；結尾表情不再跳來跳去',
   feedBird:'沒有問號，15 秒不閃',bubbles:'沒有彩虹；小泡泡揮三排；大笑和笑臉同時',splash:'潑水時彩虹、第二艘船星光；最後跳一下',blocks:'6、20 秒不閃；手放在腿上，不穿進裙子',trike:'兩隻蝴蝶（藍、粉紅）；桿子不穿裙子；頭不會忽然甩',
 };
+
 
 
