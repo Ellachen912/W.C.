@@ -8,6 +8,7 @@ import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=m1224x';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
 
+import { installPlanet, isJupiter } from './planet.js?v=planet0102';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
@@ -186,9 +187,12 @@ const jup=new THREE.Group(); person.add(jup);
 const classicOrbit=createClassicOrbit(person,jup);
 const lantern=newYear?createJupiterLantern():null;
 if(lantern) jup.userData.ball.add(lantern);
+let lanternOn=!!lantern;
 function setJupiterStyle(style){
-  if(lantern)lantern.visible=style==='lantern';
+  lanternOn=style==='lantern';
+  if(lantern)lantern.visible=lanternOn&&isJupiter();
 }
+const planetTick=installPlanet(jup,jup.userData.ball,n=>{ if(lantern) lantern.visible=n==='jupiter'&&lanternOn; });
 let jupA=0, jupBoost=0, dogSpace=0;
 const JR=.44, JY=.39;
 const jupAt=(a,t)=>[Math.cos(a)*JR, JY+Math.sin(t*1.8)*.025+Math.sin(a*2)*.02, Math.sin(a)*(JR-.15*dogSpace)-.20*dogSpace];
@@ -198,6 +202,7 @@ function jupTick(dt,t,waving){
   jup.position.set(...jupAt(jupA,t));
   jup.userData.ball.rotation.y+=dt*2.2;
   classicOrbit.tick(jupA,t,jupAt);
+  planetTick(dt);
 }
 
 // 戴帽子時：帽簷下面露出一排短短的瀏海

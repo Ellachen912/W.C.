@@ -3,8 +3,9 @@
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
+import { planetOn, planetLine } from './planet.js?v=planet0102';
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { finalXmasProps } from './vip_xmas_acts.js?v=hint0102e';
+import { finalXmasProps } from './vip_xmas_acts.js?v=planet0102';
 import { shareVips, unshareVips } from './vip_share.js?v=m1224x';   // 12-24 歪頭、低頭：頭七成、身體三成
 import { softPeople } from './people_light.js?v=xm1223';   // 12-22 人物的地面反光改米白色
 import * as THREE from 'three';
@@ -667,11 +668,11 @@ export function initLife(ctx){
     else if(p.avery){ who='Avery'; pool=[...(PEOPLE_TALK.avery||[]),...AVERY_MORE]; }
     else pool=role&&role!=='無'&&PEOPLE_TALK[role]?PEOPLE_TALK[role]:rain&&Math.random()<.5?PEOPLE_TALK.rain:[...TALK.generic,...types.flatMap(t=>TALK[t])];
     const fl=festivalLines(p.mayor?'mayor':p.avery?'avery':'resident',role); if(fl) pool=fl;   /* 12-09 節慶期間約 70% 說節日的話 */
-    say(p,pickA(pool),who); tone(660,0,.15,'sine',.12); tone(880,.1,.2,'sine',.12); return p; }   /* 11-19：回傳這個人，鏡頭才能跟著他跑 */
+    if(p.mayor&&planetOn()) say(p,planetLine(),who,true); else say(p,pickA(pool),who); tone(660,0,.15,'sine',.12); tone(880,.1,.2,'sine',.12); return p; }   /* 11-19：回傳這個人，鏡頭才能跟著他跑 */
   /* 家長 11-20 23:12：字消失太快，小朋友讀不完 → 停留時間至少兩倍（4 秒→8 秒，字多的再加長） */
   /* 家長 12-22 23:27：還是讀不完 → 「還在讀」：一直留著；「讀完了」：馬上收起來。沒按就照原本的時間自己收 */
-  function say(p,text,who){ const sec=Math.max(8,String(text).length*.45), el=document.createElement('div'), zt=UI().zt; p.react?.('微笑',sec); if(bubble) bubble.el.remove();
-    el.className='talk'; el.innerHTML=(who?`<b>${who}</b>`:'')+`<div class="tx">${UI().ruby(text)}</div>`+`<div class="tl"><i style="animation-duration:${sec}s"></i></div><div class="tb"><button class="more" type="button">${zt('還在讀')}</button><button class="ok" type="button">${zt('讀完了')}</button></div>`;
+  function say(p,text,who,seg){ const sec=Math.max(8,String(text).length*.45), el=document.createElement('div'), zt=UI().zt; p.react?.('微笑',sec); if(bubble) bubble.el.remove();
+    el.className='talk'; el.innerHTML=(who?`<b>${who}</b>`:'')+`<div class="tx">${seg?zt(text):UI().ruby(text)}</div>`+`<div class="tl"><i style="animation-duration:${sec}s"></i></div><div class="tb"><button class="more" type="button">${zt('還在讀')}</button><button class="ok" type="button">${zt('讀完了')}</button></div>`;
     wrapClauses(el.querySelector('.tx')); tagsEl.appendChild(el); const b=bubble={el,p,until:clock+sec};
     el.querySelector('.more').onclick=()=>{ b.until=Infinity; el.classList.add('keep'); };
     el.querySelector('.ok').onclick=()=>{ el.remove(); if(bubble===b) bubble=null; }; }

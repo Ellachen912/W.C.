@@ -1,6 +1,7 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=hint0102e';
+import { makeHint, hintAt } from './vip_cart.js?v=planet0102';
+import { noJupiter, BLOCKED } from './planet.js?v=planet0102';
 import { wrapClauses } from './clause.js?v=hint0102e';
 import { placeOf } from './go_places.js?v=mart0101j';
 const flat=y=>(x,z)=>[x,y,z];
@@ -100,6 +101,8 @@ export function startWait(pid,type,lv,lot,waiting,has=()=>true,zt=t=>t){ cancelS
 export function waitTap(ray){ if(!cur||cur.hit) return null; cur.W.updateWorldMatrix(true,false); const inv=cur.W.matrixWorld.clone().invert(), r=ray.clone().applyMatrix4(inv); let hit=null, best=1e9;
   for(const S of cur.list){ const [a,b,c,d]=S.area, box=new THREE.Box3(new THREE.Vector3(a-.08,0,c-.08),new THREE.Vector3(b+.08,S.h,d+.08)), p=r.intersectBox(box,new THREE.Vector3()); if(!p) continue;
     const D=p.applyMatrix4(cur.W.matrixWorld).distanceTo(ray.origin); if(D<best){ best=D; hit=S; } }
-  if(!hit||!hit.gns.length) return null; cur.hit=hit; cur.hitT=performance.now();
+  if(!hit||!hit.gns.length) return null;
+  if(hit.gns.every(noJupiter)) return {say:BLOCKED,blocked:true};   // 不是木星：不做木星旅行，底座留著
+  cur.hit=hit; cur.hitT=performance.now();
   const key=cur.type+':'+hit.gns.join(), n=turn.get(key)||0; turn.set(key,n+1); const k=n%hit.gns.length;
   return {pid:cur.pid,say:sayOf(cur.type+':'+hit.gns[k])||SAY[hit.gns[k]],gns:[...hit.gns.slice(k),...hit.gns.slice(0,k)],via:cur.PL.via,spot:!!cur.PL.spot}; }

@@ -17,13 +17,14 @@ import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=hint0102e';
+import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=planet0102';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
 import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=mart0101g';   // 12-23 市長、Avery 和小狗一起玩
+import { noJupiter } from './planet.js?v=planet0102';
 import { withGo } from './go_places.js?v=mart0101j';   // 01-01 出去玩的動作組
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=g1';
@@ -386,7 +387,7 @@ export function createVisits(o){
     const PD=pathDist(mp), here=m.vis?.pid??m._lastPair??null;
     for(const p of Object.keys(B)){ if(!FILES[B[p].t]||!(night()<=.5||NIGHT_OK.includes(B[p].t))) continue;
       const h=hexOf(p); if(!h) continue; const dl=Math.hypot(h.x-mp.x,h.z-mp.z); if(dl>(wide?45:20)) continue; const di=p===here?-1:doorIdx(p), d=p===here?0:(di>=0&&PD[di]<1e9?PD[di]:dl*2);   // d＝實際走路長
-      for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly||skip(p,gn,G)) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
+      for(const [gn,G] of pairGroups(p,m,a,rain)){ if(G.actionOnly||skip(p,gn,G)||noJupiter(gn)) continue; if(G.gardenAction==='lantern'&&!lotGroup(p)?.userData.yard?.lanternAvailable?.()) continue; if(G.kidGift&&!freeKids(new THREE.Vector3(h.x,.07,h.z),12).length) continue; const pool=poolOf(B[p].t,gn,G,fest);
         /* 範圍也改用走路長（約直線的 1.6 倍） */ if(!wide&&d>RANGE[pool][fest?'festival':'normal']*1.6) continue; cands.push({p,gn,G,pool,d,type:B[p].t,key:B[p].t+':'+gn}); } }
     return cands; }
   function chainBlocked(m,p){ const c=m._chain; if(!c) return false;
@@ -446,7 +447,7 @@ export function createVisits(o){
        12-16 家長：小朋友一天只玩十分鐘，要讓他最快看到最特殊的 → 不再「先挑建築、再挑動作」，
        把附近所有（建築＋動作組）依 vip_plan.js 分成一般／特殊／節慶三區，先抽分區再抽組（看過的降權重、剛去過的降權重）。 */
     const fest=!!activeFestival(); let order;
-    if(pid){ order=pairGroups(pid,m,a,rain,!!only).filter(([gn,G])=>only?gn===only:action?G.gardenAction===action:!G.actionOnly).sort(()=>Math.random()-.5)
+    if(pid){ order=pairGroups(pid,m,a,rain,!!only).filter(([gn,G])=>only?gn===only:!noJupiter(gn)&&(action?G.gardenAction===action:!G.actionOnly)).sort(()=>Math.random()-.5)
         .map(([gn,G])=>({p:pid,gn,G,pool:poolOf(B[pid].t,gn,G,fest),key:B[pid].t+':'+gn}));
       if(!only&&!action) order=chooseOrder(order,{fest,lastKey:m._lastKey}); }   /* 12-17 23:00：剛開遊戲第一棟也照 節慶＞特殊＞一般 */
     else order=planOrder(m,a,rain,fest);
