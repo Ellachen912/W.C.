@@ -6,7 +6,7 @@
    第幾袋＝globalThis.__cartN（0～2），放好才加一；推進倉庫後歸零。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { actSwap, actGo } from './vip_xmas_acts.js?v=mart0101g';
+import { actSwap, actGo } from './vip_xmas_acts.js?v=hint0101f';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), D2=PI/180, OUT={m:-1,a:1};
 const CX=-1.638, CZ=.62, SLOT=[.055,-.115,-.285], SX=CX+.082, FLOOR=.239, JOG=.42, FULL='carrot3 tomato'.split(' ');
 export const cartN=()=>min(2,globalThis.__cartN||0);
@@ -49,12 +49,12 @@ let mode='';      // 現在在等點什麼：crops 菜園、cart 推車、barn �
 export const gardenMode=()=>mode;
 export function pickCrop(kind){ const C=CROPS[kind], H=HH(); if(kind==='water'){ if(mode!=='crops'||!atGate||!H||H.next) return false; mode=''; atGate=false; H.picked={kind,t:H.holdT||0}; actSwap('xWater',[0,0,0],.40); return true; } if(kind==='wheat'){ if(mode!=='crops'||!atGate||cartN()||!H||H.next) return false; mode=''; atGate=false; H.picked={kind,t:H.holdT||0}; actSwap('xWheat',[0,0,0],.40); return true; } if(mode!=='crops'||!C||!H||H.next) return false; const i=(times[kind]||0)%C.acts.length; times[kind]=i+1; mode=''; H.picked={kind,t:H.holdT||0}; actSwap(C.acts[i],C.stages?.[i]||C.stage,.40); return true; }
 /* 點一下畫面：ray 是世界座標的射線，lot 是菜園那塊地 */
-export function gardenTap(ray,lot){ if(!mode||!lot) return false; const box=n=>{ const o=lot.getObjectByName(n); return o&&ray.intersectsBox(new THREE.Box3().setFromObject(o).expandByScalar(.10)); };
-  if(mode==='mill'){ const b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(2.35,.75,0)),V(1.1,1.7,1.1)); if(!ray.intersectsBox(b)) return false; mode=''; actGo(); return true; }
-  if(atGate&&canWheat(lot)&&ray.intersectsBox(new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WHEAT.at)),V(...WHEAT.size)))) return pickCrop('wheat');
-  if(mode==='cart'){ if(!box('菜園推車')) return false; mode=''; actGo(); return true; } if(mode==='barn'){ const p=lot.localToWorld(V(-1.65,.5,-1.6)), b=new THREE.Box3().setFromCenterAndSize(p,V(1.7,1.4,1.8)); if(!ray.intersectsBox(b)&&!box('倉庫門')) return false; mode=''; actGo(); return true; }
-  if(atGate&&canWater(lot)){ const s=V(...WELL.size), b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WELL.at)),s); if(ray.intersectsBox(b)) return pickCrop('water'); }
-  const q=ray.intersectPlane(new THREE.Plane(V(0,1,0),-lot.localToWorld(V(0,.20,0)).y),V()); if(!q) return false; const p=lot.worldToLocal(q); let best=null, bd=.45; for(const [k,C] of crops(lot)){ const [a,b,c,d]=C.area, dx=max(a-p.x,0,p.x-b), dz=max(c-p.z,0,p.z-d), D=hypot(dx,dz); if(D<bd){ bd=D; best=k; } } return best?pickCrop(best):false; }
+export function gardenTap(ray,lot,say=(k,run)=>run()){ const start=k=>{ say(k,()=>{ mode=''; actGo(); }); return true; }, pick=k=>{ if(mode!=='crops'||((k==='water'||k==='wheat')&&!atGate)) return false; say(k,()=>pickCrop(k)); return true; };   /* say＝先跳小卡片再開始 */ if(!mode||!lot) return false; const box=n=>{ const o=lot.getObjectByName(n); return o&&ray.intersectsBox(new THREE.Box3().setFromObject(o).expandByScalar(.10)); };
+  if(mode==='mill'){ const b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(2.35,.75,0)),V(1.1,1.7,1.1)); if(!ray.intersectsBox(b)) return false; return start('mill'); }
+  if(atGate&&canWheat(lot)&&ray.intersectsBox(new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WHEAT.at)),V(...WHEAT.size)))) return pick('wheat');
+  if(mode==='cart'){ if(!box('菜園推車')) return false; return start('cart'); } if(mode==='barn'){ const p=lot.localToWorld(V(-1.65,.5,-1.6)), b=new THREE.Box3().setFromCenterAndSize(p,V(1.7,1.4,1.8)); if(!ray.intersectsBox(b)&&!box('倉庫門')) return false; return start('barn'); }
+  if(atGate&&canWater(lot)){ const s=V(...WELL.size), b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WELL.at)),s); if(ray.intersectsBox(b)) return pick('water'); }
+  const q=ray.intersectPlane(new THREE.Plane(V(0,1,0),-lot.localToWorld(V(0,.20,0)).y),V()); if(!q) return false; const p=lot.worldToLocal(q); let best=null, bd=.45; for(const [k,C] of crops(lot)){ const [a,b,c,d]=C.area, dx=max(a-p.x,0,p.x-b), dz=max(c-p.z,0,p.z-d), D=hypot(dx,dz); if(D<bd){ bd=D; best=k; } } return best?pick(best):false; }
 /* 南瓜和茄子種在同一塊土上：兩個框中間那一邊要放在土上面，才看得出是兩塊 */
 const soil=(x,z)=>[x,x>.62&&x<.88&&z>.955&&z<1.445?.172:.062,z];
 function cropHints(lot){ return crops(lot).map(([k,C])=>{ const h=makeHint({rect:C.rect,rad:.09,wide:.085,map:soil}); h.kind=k; lot.add(h.g); return h; }); }   // 一圈光框住整塊菜園

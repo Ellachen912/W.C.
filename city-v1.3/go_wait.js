@@ -1,22 +1,82 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=mart0101g';
+import { makeHint, hintAt } from './vip_cart.js?v=hint0101f';
 import { placeOf } from './go_places.js?v=mart0101i';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
-/* 01-01 家長：小卡片先說接下來要做什麼（示範版：只有吃喝的店）。鍵＝店的類型:動作組 */
-const SAY={'breakfast:vipBreakfast':'大家一起來吃湯包！',
-  'icecream:vipFood':'大家一起來吃冰甜筒！','icecream:vipFoodSit':'坐下來吃聖代囉！',
-  'donut:vipFood':'大家一起來吃甜甜圈！','donut:vipFoodSit':'一起坐下吃甜甜圈！',
-  'japanese:vipJapanese':'大家一起來吃鯛魚燒！','japanese:vipJapaneseSit':'大家一起來吃三色糰子！',
-  'burger:vipBurger':'大家一起來吃漢堡！','burger:vipPizza':'大家一起來吃披薩！',
-  'boba:vipFood':'大家一起來喝珍奶！','hotpot:vipFood':'大家一起來吃火鍋！'};
+/* 01-01 家長：小卡片先說接下來要做什麼。鍵＝店的類型:動作組，或只有動作組 */
+const SAY={
+  'breakfast:vipBreakfast':'一起來吃熱騰騰的湯包！',
+  'icecream:vipFood':'一起來吃冰淇淋！',
+  'icecream:vipFoodSit':'一起來吃聖代！',
+  'donut:vipFood':'甜甜圈好多種類，好難選！',
+  'donut:vipFoodSit':'甜甜圈好多種類，好難選！',
+  'japanese:vipJapanese':'一起來吃熱呼呼的鯛魚燒！',
+  'japanese:vipJapaneseSit':'一起來吃熱呼呼的三色糰子！',
+  'burger:vipBurger':'最喜歡吃漢堡了！',
+  'burger:vipPizza':'最喜歡吃披薩了！',
+  'boba:vipFood':'最喜歡喝珍珠奶茶了！',
+  'hotpot:vipFood':'最喜歡吃火鍋了！',
+  'conv:vipConv':'不知道有沒有推出新的產品？',
+  'stationery:vipShop':'不知道有沒有推出新的文具？',
+  'mall:vipShop':'好期待買新禮物！',
+  'clothing:vipShop':'好期待買新的衣服！',
+  'shoe:vipShop':'好期待買新的鞋子！',
+  'market:vipShop':'好期待買新鮮的水果！',
+  'bookstore:vipShop':'進書店找書去囉！',
+  'library:vipShop':'挑一本書，準備看故事囉！',
+  'vipDoor':'挑一本書，準備看故事囉！',
+  'vipShelf':'到書架前，抽一本來看吧！',
+  'go_bubbleDuo':'大家來吹泡泡！',
+  'go_bubbles':'大家來吹泡泡！',
+  'go_feedBird':'大家來餵小鳥！',
+  'go_paintPlaza':'大家來畫廣場！',
+  'go_trike':'大家來騎腳踏車！',
+  'go_picnic':'大家來野餐！',
+  'go_stationChat':'大家來聊聊天！',
+  'vipOffice':'大家來看市長辦公！',
+  'vipBenchSnack':'大家來坐著看書、吃點心！',
+  'go_bench':'大家來坐著看書、吃點心！',
+  'v_wish':'大家來許願！',
+  't_splash':'大家來放紙船！',
+  'go_home':'要開門回家囉！',
+  'go_blocks':'現在是 Avery 的遊戲時間！',
+  'go_bunny':'現在是 Avery 的遊戲時間！',
+  'yardSwing':'坐好抓緊，要盪起來囉！',
+  'yardLemon':'檸檬成熟了！',
+  'yardScope':'爬上屋頂，要找星星囉！',
+  'yardTea':'下午茶時間，休息一下！',
+  'go_paintPlanets':'來畫太陽系的八大行星囉！',
+  'go_singAvery':'噓，音樂會開始了！',
+  'go_jupiter':'快來找最大的行星，木星！',
+  'go_hula':'穿上草裙，準備扭一扭！',
+  'go_hop':'格子畫好了，準備跳囉！',
+  'schoolRelay':'接力賽快開始了！',
+  'go_dribble':'現在是市長的運動時間！',
+  'go_batSwing':'現在是市長的運動時間！',
+  'go_pretendPitch':'現在是市長的運動時間！'};
+const GARDEN={
+  'tomato':'準備採收番茄囉！',
+  'eggplant':'準備採收茄子囉！',
+  'pumpkin':'準備採收南瓜囉！',
+  'carrot':'準備採收紅蘿蔔囉！',
+  'wheat':'準備採收麥子囉！',
+  'water':'拿起水壺，幫植物喝水！',
+  'mill':'來磨麥子，變成麵粉！',
+  'cart':'把菜放上車，準備出發！',
+  'barn':'要把菜收進倉庫囉！'};
+export const gardenSay=k=>GARDEN[k];
+/* 01-01 家長：早餐店、日料、麵包店的品項之後會換 → 句子固定、品項名另外放。換品項只改 ITEM（新名字要在 zy.js 加注音） */
+export const ITEM={'breakfast:vipBreakfast':'湯包','japanese:vipJapanese':'鯛魚燒','japanese:vipJapaneseSit':'三色糰子'};
+const LINE={'breakfast:vipBreakfast':n=>`一起來吃熱騰騰的${n}！`,'japanese:vipJapanese':n=>`一起來吃熱呼呼的${n}！`,'japanese:vipJapaneseSit':n=>`一起來吃熱呼呼的${n}！`,
+  'bakery:vipShop':n=>`今天吃剛出爐的${n}麵包！`};   // 麵包店還沒有遊玩動作，先記著
+const sayOf=k=>LINE[k]?LINE[k](ITEM[k]??''):SAY[k];
 let tipBox=null, sayT=0, say=t=>t;
 /* 家長 01-01：先點 → 跳出那一個點的小卡片 → 過一下卡片收掉、動作才開始 */
 export function cancelSay(){ clearTimeout(sayT); tipHide(); }
-export function sayThen(hit,run){ cancelSay(); if(!hit.say) return run(); tipShow([hit.say],say); sayT=setTimeout(()=>{ tipHide(); run(); },2500); }
+export function sayThen(hit,run,zt){ if(zt) say=zt; cancelSay(); if(!hit.say) return run(); tipShow([hit.say],say); const go=()=>{ cancelSay(); run(); }; tipBox.onclick=go; sayT=setTimeout(go,5000); }
 function tipShow(lines,zt){ tipHide(); if(!lines.length) return; const b=document.createElement('div'); b.id='goNext';
-  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);z-index:7;background:#fff;color:var(--ink);border:3px solid var(--accent);border-radius:20px;padding:8px 16px;font-family:var(--font);font-size:min(20px,5vw);font-weight:700;line-height:2;text-align:center;white-space:nowrap;box-shadow:0 6px 18px rgba(59,53,80,.18);pointer-events:none';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);z-index:7;background:#fff;color:var(--ink);border:3px solid var(--accent);border-radius:20px;padding:8px 16px;font-family:var(--font);font-size:min(20px,5vw);font-weight:700;line-height:2;text-align:center;width:max-content;max-width:min(88vw,560px);box-sizing:border-box;box-shadow:0 6px 18px rgba(59,53,80,.18);cursor:pointer';
   b.innerHTML=lines.map(t=>`<div>${zt(t)}</div>`).join(''); document.body.append(b); tipBox=b; }
 function tipHide(){ tipBox?.remove(); tipBox=null; }
 function clear(){ if(!cur) return; for(const F of cur.L){ F.g.removeFromParent(); F.f.g.dispose(); F.glow.dispose(); F.line.dispose(); } cur=null; }
@@ -35,4 +95,4 @@ export function waitTap(ray){ if(!cur||cur.hit) return null; cur.W.updateWorldMa
     const D=p.applyMatrix4(cur.W.matrixWorld).distanceTo(ray.origin); if(D<best){ best=D; hit=S; } }
   if(!hit||!hit.gns.length) return null; cur.hit=hit; cur.hitT=performance.now();
   const key=cur.type+':'+hit.gns.join(), n=turn.get(key)||0; turn.set(key,n+1); const k=n%hit.gns.length;
-  return {pid:cur.pid,say:SAY[cur.type+':'+hit.gns[k]],gns:[...hit.gns.slice(k),...hit.gns.slice(0,k)],via:cur.PL.via,spot:!!cur.PL.spot}; }
+  return {pid:cur.pid,say:sayOf(cur.type+':'+hit.gns[k])||SAY[hit.gns[k]],gns:[...hit.gns.slice(k),...hit.gns.slice(0,k)],via:cur.PL.via,spot:!!cur.PL.spot}; }
