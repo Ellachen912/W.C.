@@ -1,4 +1,4 @@
-import { create2027Headband } from './vip_2027_headband.js?v=glow1';
+import { create2027Headband } from './vip_2027_headband.js?v=planet0102b';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
@@ -8,12 +8,12 @@ import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=m1224x';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
 
-import { installPlanet, isJupiter } from './planet.js?v=planet0102';
+import { installPlanet, isJupiter } from './planet.js?v=planet0102b';
 import { createMayorChristmasHeadwear } from './vip_mayor_headwear.js?v=3';
 
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 
-import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYearFabric, newYearLanternPrint } from './vip_mayor_new_year.js?v=nocollar6';
+import { createNewYearHeadband, createClassicOrbit, createJupiterLantern, newYearFabric, newYearLanternPrint } from './vip_mayor_new_year.js?v=planet0102b';
 
 const daily=MAYOR_DAILY_PALETTE;
 
@@ -192,7 +192,7 @@ function setJupiterStyle(style){
   lanternOn=style==='lantern';
   if(lantern)lantern.visible=lanternOn&&isJupiter();
 }
-const planetTick=installPlanet(jup,jup.userData.ball,n=>{ if(lantern) lantern.visible=n==='jupiter'&&lanternOn; });
+const planetTick=installPlanet(jup,jup.userData.ball,(n,tone)=>{ if(lantern) lantern.visible=n==='jupiter'&&lanternOn; classicOrbit.recolor(tone); });
 let jupA=0, jupBoost=0, dogSpace=0;
 const JR=.44, JY=.39;
 const jupAt=(a,t)=>[Math.cos(a)*JR, JY+Math.sin(t*1.8)*.025+Math.sin(a*2)*.02, Math.sin(a)*(JR-.15*dogSpace)-.20*dogSpace];

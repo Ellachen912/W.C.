@@ -1,4 +1,4 @@
-import {ZY} from './zy.js?v=planet0102';
+import {ZY} from './zy.js?v=planet0102b';
 export function ruby(text){
     const z=ZY[text]; if(!z) return text;
     const zs=z.split(' '); let out='';

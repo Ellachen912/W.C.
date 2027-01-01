@@ -1,4 +1,4 @@
-import { create2027Headband } from './vip_2027_headband.js?v=glow1';
+import { create2027Headband } from './vip_2027_headband.js?v=planet0102b';
 import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
@@ -10,7 +10,7 @@ import { createAveryGingerbreadBow } from './vip_avery_headwear.js?v=redBow1';
 import { averyChristmasClothes } from './vip_avery_xmas.js';
 import { addAveryDailyDress, addAveryDailySleeve, addAveryDailyShoes, createAveryRabbitBand } from './vip_avery_daily.js?v=v6a';
 
-import { createNewYearHeadband, createJupiterLantern } from './vip_mayor_new_year.js?v=clipClean4';
+import { createNewYearHeadband, createJupiterLantern } from './vip_mayor_new_year.js?v=planet0102b';
 import { averyNewYearClothes } from './vip_avery_new_year.js?v=matchedRed3';
 import { dailyHolidayHeadwear } from './vip_holiday_rotation.js';
 

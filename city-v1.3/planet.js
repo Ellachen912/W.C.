@@ -26,6 +26,8 @@ export const noJupiter=gn=>now!=='jupiter'&&/(^|_)jupiter$/.test(gn);
 export function onPlanet(f){ subs.add(f); f(now); }
 
 /* ---------- 外觀 ---------- */
+const TRAIL={ saturn:['#ffefbd','#c9a566'], uranus:['#d5f7f8','#4fc0ca'], earth:['#d2eaff','#3f86d6'], mercury:['#ebe8e3','#8f8b86'],
+  venus:['#fff0b8','#e0a23c'], mars:['#ffc9ad','#cf532c'], neptune:['#c3d6ff','#3a66d0']};   // 拖尾、光暈、小星光：[亮色,深色]；木星維持原本金色
 const R=.068;
 const LOOK={ // 底色、橫紋 [y,高,色]、斑塊 [x,y,rx,ry,色]
   saturn:['#ecd9a6',[[30,30,'#d9bd7f'],[96,22,'#f7ebc6'],[140,34,'#cfae70'],[200,30,'#e2c98e']]],
@@ -49,7 +51,7 @@ function makeRing(){ const g=new THREE.Group();
 export function installPlanet(jup,ball,extra){ const orig=ball.material; jup.userData.jupiterMat=orig;
   const ring=makeRing(), moon=new THREE.Mesh(new THREE.SphereGeometry(.017,18,12),new THREE.MeshStandardMaterial({color:'#dcd8cf',roughness:.8,emissive:'#77746c',emissiveIntensity:.25}));
   moon.castShadow=true; jup.add(ring,moon);
-  onPlanet(n=>{ ball.material=n==='jupiter'?orig:matOf(n); ring.visible=n==='saturn'; moon.visible=n==='earth'; extra?.(n); });
+  onPlanet(n=>{ ball.material=n==='jupiter'?orig:matOf(n); ring.visible=n==='saturn'; moon.visible=n==='earth'; extra?.(n,TRAIL[n]); });
   let a=0; return dt=>{ if(!moon.visible) return; a+=dt*2.4; moon.position.set(Math.cos(a)*.108,.022*Math.sin(a),Math.sin(a)*.108); }; }
 
 /* ---------- 提示卡（第一次夜宿後，只一次） ---------- */
