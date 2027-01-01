@@ -68,12 +68,31 @@ function build(S,H,K){
 
  return {runners,crowd,awards:awardSet(S,K,doll),prev:0}
 }
+// 三座獎盃共用柔光反射圖，僅在頒獎期間持有。
+function trophyReflection(){
+ const w=256,h=128,data=new Uint16Array(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const a=2*PI*x/w,e=PI*((y+.5)/h-.5);
+  const band=Math.pow(Math.max(0,cos(4*a+.52)),9);
+  const light=.075+.34*E(.06,.48,e)+.18*(1-E(-.64,-.19,e))
+   +3.5*band*Math.exp(-1.6*(e-.46)**2)+1.45*Math.exp(-110*(e+.36)**2);
+  const i=(y*w+x)*4;
+  data.fill(THREE.DataUtils.toHalfFloat(light),i,i+3);
+  data[i+3]=0x3c00;
+ }
+ const map=new THREE.DataTexture(data,w,h,THREE.RGBAFormat,THREE.HalfFloatType);
+ map.mapping=THREE.EquirectangularReflectionMapping;
+ map.minFilter=map.magFilter=THREE.LinearFilter;
+ map.needsUpdate=true;
+ return map
+}
 function awardSet(S,K,doll){
  const stage=K.group(S);stage.visible=false;
- const cups=[],colors=[0xffcc47,0xc2d7ec,0xe79a64],owned=[];
+ const cups=[],owned=[];
+ const envMap=trophyReflection();owned.push(envMap);
  const teacher=doll('叔叔');suit(teacher,K);teacher.obj.visible=false;
  for(let i=0;i<3;i++){
-  const x=centers[i],h=heights[i],color=colors[i];
+  const x=centers[i],h=heights[i];
   const block=new THREE.Mesh(new RoundedBoxGeometry(.644,h,.335,3,.022),K.M([0xe6ad32,0x93a7c1,0xc88151][i]));
   block.position.set(x,h/2,podiumZ);stage.add(block);
   const sign=document.createElement('canvas');sign.width=sign.height=128;
@@ -83,11 +102,15 @@ function awardSet(S,K,doll){
   num.rotation.y=PI;num.position.set(x,h/2,podiumZ-.171);stage.add(num);
   const cup=K.group(stage);
   K.cyl(cup,0x754831,0,-.045,0,.038,.022);
-  K.cyl(cup,color,0,-.02,0,.012,.046);
-  K.cyl(cup,color,0,.021,0,.049,.06,.019);
-  K.cyl(cup,0xffecac,0,.051,0,.051,.006);
+  const metal=new THREE.MeshStandardMaterial({color:[0xffc237,0xe2eaf5,0xd78450][i],
+   metalness:.94,roughness:.19,envMap,envMapIntensity:1.3});
+  owned.push(metal);
+  for(const [y,r,base,height] of [[-.02,.012,.012,.046],[.021,.049,.019,.06],[.051,.051,.051,.006]]){
+   const part=new THREE.Mesh(new THREE.CylinderGeometry(r,base,height,32),metal);
+   part.position.y=y;cup.add(part);owned.push(part.geometry)
+  }
   for(const side of [-1,1]){
-   const ring=new THREE.Mesh(new THREE.TorusGeometry(.023,.005,6,16),K.M(color));
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.023,.005,8,24),metal);
    ring.position.set(side*.046,.023,0);cup.add(ring);owned.push(ring.geometry)
   }
   cups.push(cup)
