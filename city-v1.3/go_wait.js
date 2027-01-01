@@ -79,7 +79,7 @@ let tipBox=null, sayT=0, say=t=>t;
 export function cancelSay(){ clearTimeout(sayT); tipHide(); }
 export function sayThen(hit,run,zt,ms=5000){ if(zt) say=zt; cancelSay(); if(!hit.say) return run(); tipShow([hit.say],say); const go=()=>{ cancelSay(); run(); }; tipBox.onclick=go; sayT=setTimeout(go,ms); }
 function tipShow(lines,zt){ tipHide(); if(!lines.length) return; const b=document.createElement('div'); b.id='goNext';
-  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);z-index:7;background:#fff;color:var(--ink);border:3px solid var(--accent);border-radius:20px;padding:8px 16px;font-family:var(--font);font-size:min(20px,5vw);font-weight:700;line-height:2;text-align:center;width:max-content;max-width:min(88vw,560px);box-sizing:border-box;box-shadow:0 6px 18px rgba(59,53,80,.18);cursor:pointer';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);z-index:7;background:#fff;color:var(--ink);border:3px solid var(--accent);border-radius:20px;padding:8px 16px;font-family:var(--font);font-size:min(20px,5vw);font-weight:700;line-height:2;text-align:center;width:max-content;max-width:min(92vw,760px);box-sizing:border-box;box-shadow:0 6px 18px rgba(59,53,80,.18);cursor:pointer';
   b.innerHTML=lines.map(t=>`<div>${zt(t)}</div>`).join(''); document.body.append(b); tipBox=b; }
 function tipHide(){ tipBox?.remove(); tipBox=null; }
 function clear(){ if(!cur) return; for(const F of cur.L){ F.g.removeFromParent(); F.f.g.dispose(); F.glow.dispose(); F.line.dispose(); } cur=null; }
