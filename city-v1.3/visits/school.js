@@ -1,4 +1,4 @@
-import {xmasAct} from './xmas-acts.js?v=fd5';
+import {xmasAct} from './xmas-acts.js?v=mart0101c';
 /* buildings.js S1–S3. At Lv2 and Lv3 the playground is behind the
    classrooms; the route uses the open east edge and returns to the front door. */
 function school({campus,steps,entrance,teachers=false}){
@@ -27,4 +27,7 @@ const route=[[1.26,3.13],[2.30,2.84],[2.76,2.35],[2.80,1.65],[2.54,.20],[2.43,-.
 const awards=xmasAct('xSchoolAwards',[0,0,0],{door:[0,3.42],go:route,extra:{pool:'special',actionOnly:true}});
 awards.stay.forEach(s=>{s.exitGo=[[1.57,-1.19],[2.04,-1.10],[2.43,-.53],[2.54,.20],[2.80,1.65],[2.76,2.35],[2.30,2.84],[1.26,3.13]]});
 file.lv[3].groups.schoolAwards=awards;
+const relay=xmasAct('xSchoolRelay',[0,0,0],{door:[0,3.42],go:route,extra:{pool:'special',actionOnly:true}});
+relay.stay.forEach((s,i)=>{s.go=route.map(([x,z])=>[x+(i?.10:-.10),z]);s.exitGo=[[1.57,-1.19],[2.04,-1.10],[2.43,-.53],[2.54,.20],[2.80,1.65],[2.76,2.35],[2.30,2.84],[1.26,3.13]];});
+file.lv[3].groups.schoolRelay=relay;
 export default file;

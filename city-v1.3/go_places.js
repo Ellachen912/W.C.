@@ -53,6 +53,7 @@ const P={
   /* 菜園自己有一整套點選（vip_cart.js）：一到就在入口搖晃等，點菜、水井、小麥、推車、倉庫、風車 */
   garden:{1:{direct:'vipGarden',list:[]}},
   /* 購物 */
+  conv:{1:{list:[shop('vipConv',RECT(-2.0,1.25,-1.5,-.22))]}},   // 01-01 便利商店：點了先挑兩樣商品（index.html 的 openMart）
   bookstore:{1:{list:[shop('vipShop',RECT(-1.56,1.54,-1.18,1.08))]}},
   stationery:{1:{list:[shop('vipShop',RECT(-1.48,1.09,-1.36,.14))]}},
   clothing:{1:{list:[shop('vipShop',[[1.81,.08],[1.54,.08],[1.54,.44],[-1.61,.44],[-1.61,.08],[-1.81,.08],[-1.81,-1.42],[1.81,-1.42]])]}},
@@ -87,8 +88,8 @@ const P={
     {gns:['go_bench'],area:[-3.35,-2.63,1.25,1.85],h:.55,y:.13,fr:[poly(TILT(-2.99,1.55,-.5,.32,.12),.05,.07)]}]}},
   pier:{1:{spot:front(.22,-.72,.12),list:[shop('go_hula',RECT(.72,2.50,-1.82,-.85),.36)]}},
   school:{1:{spot:front(),list:[shop('go_blocks',RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop('go_blocks',[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
-    /* 01-01 家長：操場另外框一個 → 接力賽（分支 school-relay，還在做；接上以前框先出現、點了沒反應） */
-    {gns:['schoolRelay'],always:true,area:[-2.19,2.19,-3.04,-.87],h:.3,y:.13,fr:[poly(TRACK(0,-1.955,2.19,1.085),.05,.12)]}]}},
+    /* 01-01 家長：操場另外框一個 → 接力賽＋頒獎（做完接力自動接） */
+    {gns:['schoolRelay'],always:true,area:[-2.31,2.31,-3.16,-.74],h:.3,y:.13,fr:[poly(TRACK(0,-1.95,2.31,1.21),.03,.12)]}]}},
   /* 運動中心：只框足球場。01-01 家長：泳池館、棒球場不用框；足球場點了輪流做運球、揮棒、投球 */
   gym:{1:{spot:front(.25,2.35,-4.4),list:[{gns:['go_dribble','go_batSwing','go_pretendPitch'],area:[-6.5,-2.3,.35,2.76],h:.3,y:.16,fr:[poly(RECT(-6.5,-2.3,.35,2.76),.04,.12)]}]}},
 };
@@ -96,7 +97,7 @@ const lvPick=(T,lv)=>{ let b=null; if(T) for(const k of Object.keys(T).map(Numbe
 export const placeOf=(t,lv)=>lvPick(P[t],lv);
 /* 01-01 家長：遊玩模式（家長頁進去測試用）：可以遊玩的建築一次全部蓋好，都從 Lv1 開始，自己點升級 */
 const PLAY_AT={hall:'026',mayor:'027',plaza:'025',park:'037-A+037-B',garden:'002',school:'017',library:'018',art:'019',music:'020',gym:'029+030',observatory:'009+010',pier:'051',bookstore:'022',mall:'023',market:'032',
-  clothing:'045-A',shoe:'045-B',stationery:'016-A',breakfast:'035-A',icecream:'036-B',donut:'036-A',japanese:'044-A',burger:'044-B',boba:'046-A',hotpot:'046-B'};
+  clothing:'045-A',shoe:'045-B',stationery:'016-A',conv:'016-B',breakfast:'035-A',icecream:'036-B',donut:'036-A',japanese:'044-A',burger:'044-B',boba:'046-A',hotpot:'046-B'};
 export const playCity=()=>Object.fromEntries(Object.keys(P).map(t=>{ const [a,b]=PLAY_AT[t].split('+'); return ['HEX-'+a,{t,lv:1,...(b?{occ:['HEX-'+b]}:{})}]; }));
 export const FEST_RANDOM=new Set(['plaza','hall','mayor']);   // 01-01 家長：節慶期間這三個地方只用節慶動作，隨機挑一個
 

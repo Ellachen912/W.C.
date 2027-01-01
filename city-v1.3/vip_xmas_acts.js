@@ -14,15 +14,16 @@ import { YARD } from './vip_xmas_yard.js?v=xm1223';
 import { NEWYEAR } from './vip_newyear.js?v=m1224x';
 import { SHOPS } from './vip_shop.js?v=fd5';
 import { FOODS } from './vip_food.js?v=fd5';
-import {schoolAwards} from './vip_school_awards.js?v=award0101';
-import { LEMON } from './vip_lemon.js?v=harvest1323';
-import { PUMPKIN } from './vip_pumpkin.js?v=go0101z';
-import { TEAPICK } from './vip_teapick.js?v=go0101z';
-import { PICKS } from './vip_pick.js?v=go0101z';
-import { PULL } from './vip_pull.js?v=go0101z';
-import { GARDEN } from './vip_cart.js?v=go0101z';
-import { WATER } from './vip_garden_water.js?v=go0101z';
-import { WHEAT } from './vip_wheat.js?v=go0101z';
+import {schoolAwards} from './vip_school_awards.js?v=mart0101c';
+import { LEMON } from './vip_lemon.js?v=mart0101c';
+import { PUMPKIN } from './vip_pumpkin.js?v=mart0101c';
+import { TEAPICK } from './vip_teapick.js?v=mart0101c';
+import { PICKS } from './vip_pick.js?v=mart0101c';
+import { PULL } from './vip_pull.js?v=mart0101c';
+import { GARDEN } from './vip_cart.js?v=mart0101c';
+import { WATER } from './vip_garden_water.js?v=mart0101c';
+import { WHEAT } from './vip_wheat.js?v=mart0101c';
+import { RELAYS } from './vip_school_relay.js?v=mart0101c';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -35,7 +36,7 @@ export const SQUATS={
   E:{drop:.176,z:-.030,foot:two(.058,-.012,-.050,.08,-.30,.0,1.45)} };       // 雙膝跪坐
 /* 野餐開頭、結尾那一跳（vip_pair.js 的 jump）：蹲一下 → 跳起來、手往兩旁張開 → 落地再蹲一下 */
 const hopOf=(d,t)=>{ let air=0,bend=0; for(const s of [d.pre?-d.pre:null,d.hopEnd,...(d.hops||[])]) if(s!=null){ const u=ease(s+.32,s+.99,t); air+=4*u*(1-u); bend+=ease(s,s+.24,t)-ease(s+.24,s+.36,t)+ease(s+.95,s+1.08,t)-ease(s+1.08,s+1.38,t); } return {air,bend}; };
-export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...PICKS,...PULL,...GARDEN,...WATER,...WHEAT,xSchoolAwards:schoolAwards};
+export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...PICKS,...PULL,...GARDEN,...WATER,...WHEAT,...RELAYS,xSchoolAwards:schoolAwards};
 /* slow:[[開始,結束,倍率]…]＝這幾段整體放慢（轉身太快的地方），道具、手、符號都一起慢，不會對不上；playSec＝真正的秒數 */
 export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1-(1-r)*(ease(a-.25,a+.05,t)-ease(b-.05,b+.25,t))); return (d.rate||1)*k; };
 /* 12-31 家長：小跑步和動作中間會停一下 → 一口氣跑到做動作的位置，動作直接從 t0 秒（跑到以後）開始演，不再多跑一次 */
@@ -142,7 +143,7 @@ export function installXmasActs(out,ctx){
       return; }
     if(show.next&&!avery){ show.pt=(show.pt||0)+dt; if((show.next.wait-=dt)<=0) swapNow(); }
     if((show.gen||0)!==(A.gen||0)){ A.gen=show.gen||0; from=null; A.was=undefined; A.snap=A.mix=null; }
-    const mate=PP[avery?'m':'a']; const pre=preOf(show.def); A.el=avery&&mate?.on===act?mate.el:min((show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); { const at=(show.def.holds||[show.def.hold])[show.goN||0]; if(at!=null&&A.el-pre>=at){ A.el=at+pre; if(!show.holding){ show.holding=true; show.hT=0; } if(!avery||mate?.on!==act){ show.holdT=(show.holdT||0)+dt; show.hT+=dt; } } } const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
+    const mate=PP[avery?'m':'a']; const pre=preOf(show.def); A.el=avery&&mate?.on===act?mate.el:min(show.def.endless?Infinity:(show.def.seconds||XMAS_SECONDS)+pre,A.el+dt*rateAt(show.def,A.el-pre)); { const at=(show.def.holds||[show.def.hold])[show.goN||0]; if(at!=null&&A.el-pre>=at){ A.el=at+pre; if(!show.holding){ show.holding=true; show.hT=0; } if(!avery||mate?.on!==act){ show.holdT=(show.holdT||0)+dt; show.hT+=dt; } } } const t=A.el-pre, HP=hopOf(show.def,t), H=show, d=H.def, S=H.S; H.t=t;   // seconds：動作自然比較重要，可以超過 40 秒；rate：整段從容一點（不趕）
     const faces=d.face[k], face=t<0?'smile':faceAt(faces,t), sit=!!d.sit, q=d.position?d.position(k,t):where(d.move[k],t), fwdK=q.v>1e-4?(q.vx*sin(q.yaw)+q.vz*cos(q.yaw))/q.v:1, seatMount=d.seatMount?.(k,t), going=seatMount==null&&!sit&&q.v>.012&&fwdK>.5&&win(d.squat?.[k],t)<.25;   // 往旁邊、往後走或蹲著走時用「踩地走」（下面 stepOf），不會飄著平移
     const run=going&&d.run?d.run(k,t,q):0, SL=avery?.52:.48;   /* run：小跑步（和家長確認過的小跑步同一套，步幅照實際前進的距離，腳不會打滑） */
     base(dt,{...st,...(seatMount!=null?{sit:seatMount>0,climb:true,hopSeat:true,deepSeat:true,seatMount}:{}),act:undefined,stage:undefined,walk:going||undefined,ph:run?q.len*2*PI/(SL*s):q.len*25/s,stopBlend:going?1-clamp((q.v-.012)/.07):undefined,face});

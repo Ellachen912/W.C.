@@ -1,3 +1,4 @@
+import {MART_GREEN,MART_MINT,MART_CREAM,MART_CORAL,martOrbit,drawMartPylon} from './mart-brand.js?v=mart0101c';
 /* Winston City 一之一 7 棟（2026-11-12 22:45 家長同意的各級規劃）：圖書館（3 級）、醫院（3）、市場（3）整格；早餐店（2）、診所（1）、便利商店（1）、社區公園（2）半格。
    一級比一級明顯長高、長寬，只加東西、不換顏色。整格全部縮在六角格裡面（家長：醫院突出來）；半格是「上下切」的梯形：橫寬、前後淺，建築靠後、門口朝前面的路。
    座標：建地中心為原點，正門朝 +z。整格放大 1.3 倍（裡面約 ±2.3）；半格放大 1.25 倍，可用範圍約 x ±2.0（後面可到 ±3）、z -0.6～1.7。
@@ -670,19 +671,6 @@ function drawJupLogo(g,cx,cy,r,text=true){ g.fillStyle='#7fcfb0'; g.beginPath();
   for(const [y,h,c] of [[-.48,.1,'#f2c38a'],[-.27,.14,'#e9a66a'],[0,.09,'#f2c38a'],[.19,.07,'#e9a66a']]){ g.fillStyle=c; g.fillRect(cx-r,cy-r*.16+y*r,2*r,h*r); }
   g.fillStyle='#d9603e'; g.beginPath(); g.ellipse(cx+r*.2,cy-r*.07,r*.13,r*.07,0,0,7); g.fill(); g.restore();
   if(text){ g.fillStyle='#ffffff'; g.textAlign='center'; g.textBaseline='middle'; g.font=`bold ${r*.28}px "Noto Sans CJK TC",sans-serif`; g.fillText('木星商店',cx,cy+r*.6); } }
-const MART_GREEN='#296c58', MART_MINT='#81bda4', MART_CREAM='#fff1d9', MART_CORAL='#e68c70';
-function martOrbit(g,x,y,r){
-  g.save();
-  g.translate(x,y);
-  g.rotate(-.35);
-  g.fillStyle=MART_CREAM;
-  g.beginPath(); g.arc(0,0,r*.73,0,Math.PI*2); g.fill();
-  g.strokeStyle=MART_CORAL; g.lineWidth=r*.20;
-  g.beginPath(); g.ellipse(0,0,r*1.08,r*.43,0,0,Math.PI*2); g.stroke();
-  g.fillStyle=MART_CREAM;
-  g.beginPath(); g.arc(r*1.13,-r*.52,r*.11,0,Math.PI*2); g.fill();
-  g.restore();
-}
 const martBand=rectTex(1024,128,(g,w,h)=>{
   g.fillStyle=MART_GREEN; g.fillRect(0,0,w,h);
   g.fillStyle=MART_CORAL; g.fillRect(0,h-12,w,12);
@@ -691,14 +679,7 @@ const martBand=rectTex(1024,128,(g,w,h)=>{
   g.textAlign='center'; g.textBaseline='middle'; g.font='bold 79px Arial,sans-serif';
   g.fillText('JUPITER MART',w*.57,h*.48,w*.65);
 });
-const martPylon=rectTex(256,256,(g,w,h)=>{
-  g.fillStyle=MART_GREEN; g.fillRect(0,0,w,h);
-  g.fillStyle=MART_CORAL; g.fillRect(0,h-17,w,17);
-  martOrbit(g,w/2,h*.32,54);
-  g.fillStyle=MART_CREAM; g.textAlign='center'; g.textBaseline='middle';
-  g.font='bold 34px Arial,sans-serif'; g.fillText('JUPITER',w/2,h*.66);
-  g.font='bold 28px Arial,sans-serif'; g.fillText('MART',w/2,h*.81);
-});
+const martPylon=rectTex(256,256,drawMartPylon);
 function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄荷綠色調、不用太多台灣特色——一層樓的現代店面
   const MINT=MART_MINT, MINT2=MART_GREEN;
   halfPad(paveMat('cvpave',squareTiles('#e6e2da','#c9c3b8')));   // 門口灰白方磚（11-19 15:05）
@@ -716,7 +697,7 @@ function conv(){   // 家長 10:06：要有現代感、用一開始診所的薄�
     });
   }
   // 整面玻璃（細框）＋中間自動門
-  rbox(W-.2,.82,.025,mat('#d6f0f2',{transparent:true,opacity:.3,roughness:.05}),cx,.14,fz-.02,.004);
+  const glass=mat('#d6f0f2',{transparent:true,opacity:.3,roughness:.05}); for(const side of [-1,1])rbox(.95,.82,.025,glass,cx+side*.725,.14,fz-.02,.004);shopEntrance(ROOT,rbox,{x:cx,y:.14,z:fz,width:.5,height:.81,style:'slide',glass,frame:MINT2});
   for(const x of [cx-1.05,cx-.55,cx+.55,cx+1.05]) rbox(.025,.82,.035,'#d5d8de',x,.14,fz-.01,.004);
   for(const x of [cx-.25,cx+.25]) rbox(.03,.82,.04,MINT2,x,.14,fz,.004); rbox(.5,.03,.04,MINT2,cx,.95,fz,.004);
   // 深綠店招、薄荷綠雨棚與沿側牆延伸的珊瑚橘細線。
@@ -855,3 +836,4 @@ function park(lv){
 const LV=(id,name,fn,n,half)=>Array.from({length:n},(_,i)=>[id+(i?i+1:''),name+' Lv'+(i+1),()=>fn(i+1),half?'half':'whole']);
 export const LIBRARY_LV=LV('library','圖書館',library,3), CLINIC_LV=LV('clinic','診所',clinic,1,1), HOSPITAL_LV=LV('hospital','醫院',hospital,3),
   BREAKFAST_LV=LV('breakfast','早餐店',breakfast,2,1), MARKET_LV=LV('market','市場',market,3), CONV_LV=LV('conv','便利商店',conv,1,1), PARK_LV=LV('park','社區公園',park,2);   // 一整格（家長 10:21）
+

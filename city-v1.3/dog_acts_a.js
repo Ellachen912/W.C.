@@ -128,6 +128,7 @@ const fxTex={}, fxDraw={ sweat(g){ const p=new Path2D('M0 -46 C20 -14 34 4 34 20
   dust(g){ const P=[[-26,10,20],[2,-4,26],[28,10,19],[2,16,20]]; g.fillStyle='#c9a877'; for(const [x,y,r] of P){ g.beginPath(); g.arc(x,y,r+6,0,7); g.fill(); } g.fillStyle='#fbeed3'; for(const [x,y,r] of P){ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } },
   force(g){ g.lineCap='round'; for(const [w,c] of [[15,'#ec8233'],[7,'#fbd64f']]) for(let i=0;i<8;i++){ if(i===0||i===4) continue; const a=i*PI/4, r0=30, r1=i%2?56:50; g.lineWidth=w; g.strokeStyle=c; g.beginPath(); g.moveTo(r0*cos(a),r0*sin(a)); g.lineTo(r1*cos(a),r1*sin(a)); g.stroke(); } } };
 const fxMap=k=>{ if(!fxTex[k]){ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.translate(64,64); fxDraw[k](g); const m=new THREE.CanvasTexture(c); m.colorSpace=THREE.SRGBColorSpace; fxTex[k]=m; } return fxTex[k]; };
+export const tugSweatMap=()=>fxMap('sweat');
 const TUGFX=['sweat','force'];   // 12-23 12:53 家長從三種裡選 1 汗珠＋3 用力線
 function tugFx(S){ const pool={}, put=(k,i,p,w,rot,op)=>{ const L=pool[k]??=[], o=L[i]??=(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:fxMap(k),transparent:true,depthWrite:false})); S.add(q); return q; })(); o.visible=op>.02; o.position.copy(p); o.scale.set(w,w,1); o.material.rotation=rot; o.material.opacity=op; };
   return (t,H,mid)=>{ const kinds=globalThis.__tugFx||TUGFX, on=W(19.4,19.9,27.9,28.2,t), hard=.6+.4*E(22,23,t); for(const L of Object.values(pool)) for(const o of L) o.visible=false; if(on<=.02) return;

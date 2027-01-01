@@ -283,12 +283,14 @@ export function bellCupola(x,y,z){
   tiledHip(.95,.95,.5,ROOF2,x,y+.8,z); sphere(.07,GOLDM(),x,y+1.36,z);
 }
 export function hoop(x,z,face){      // 籃球架：灰色立柱、白色籃板、橘色籃框、白色球網
-  cyl(.03,.03,1.0,'#6d6a7d',x,0,z,8);
-  const g=new THREE.Group(); g.position.set(x+face*.06,.95,z); g.rotation.y=face*Math.PI/2; ROOT.add(g);
+  const stand=new THREE.Group();stand.position.set(x,0,z);stand.userData.relayHoop=true;ROOT.add(stand);
+  cyl(.03,.03,1.0,'#6d6a7d',0,0,0,8,stand);
+  const g=new THREE.Group(); g.position.set(face*.06,.95,0); g.rotation.y=face*Math.PI/2; stand.add(g);
   rbox(.4,.28,.03,'#ffffff',0,0,0,.01,g);
   rbox(.16,.11,.032,'#e9825a',0,-.02,0,.005,g);
   const r=add(new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,20),mat('#ff7a3d')),g); r.rotation.x=Math.PI/2; r.position.set(0,.02,.1);
   const net=add(new THREE.Mesh(new THREE.CylinderGeometry(.088,.05,.12,10,1,true),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true})),g); net.position.set(0,-.04,.1);
+  stand.traverse(o=>{o.userData.noBake=true});
 }
 export function stadiumShape(L,R){ const s=new THREE.Shape(); s.moveTo(-L,-R); s.lineTo(L,-R); s.absarc(L,0,R,-Math.PI/2,Math.PI/2,false); s.lineTo(-L,R); s.absarc(-L,0,R,Math.PI/2,Math.PI*1.5,false); return s; }
 export function ringFlat(L,R1,R2,c,x,z,y=0,h=.03){
@@ -368,10 +370,10 @@ export function S3(){
   brickHall(0,1.0,2.6,1.3,1.5,{skip:.5});
   for(const s of [-1,1]){ brickHall(s*1.75,1.1,.7,1.15,1.15,{roofH:.55,over:.2,sideWins:false}); archWin(.24,.42,null,s*1.75,.55,1.68); }
   clockTower(0,1.85,.9,3.0);
-  track(0,SZ);
+  track(0,SZ,1.1,.79,1.21);
   courtOnGrass(0,SZ);
-  for(let i=0;i<3;i++){ rbox(2.2,.1+i*.1,.2,mat('#5b8fd0',{userData:{keep:true,noNightGlow:true}}),0,0,-.66+i*.2,.02); } rbox(2.3,.09,.7,'#e9e4d8',0,0,-.45,.02); for(const x of [-1.1,1.1]) rbox(.06,.4,.64,'#ffffff',x,0,-.45,.01);   // 看台
-  tree(-1.75,-2.75,.7); tree(1.75,-2.75,.7,'#6fc463'); tree(-2.3,2.0,.8); tree(2.3,2.0,.8,'#5aaf50');
+  for(let i=0;i<3;i++){ rbox(2.2,.1+i*.1,.2,mat('#5b8fd0',{userData:{keep:true,noNightGlow:true}}),0,0,-.40+i*.2,.02); } rbox(2.3,.09,.7,'#e9e4d8',0,0,-.19,.02); for(const x of [-1.1,1.1]) rbox(.06,.4,.64,'#ffffff',x,0,-.19,.01);   // 看台
+  tree(-2.39,-2.48,.7); tree(2.39,-2.48,.7,'#6fc463'); tree(-2.3,2.0,.8); tree(2.3,2.0,.8,'#5aaf50');
   flag(-1.95,2.45,2.0,'city');
 }
 

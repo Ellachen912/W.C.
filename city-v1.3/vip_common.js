@@ -1,3 +1,4 @@
+import {swayOf,seatTilt,swayHead,SWAY_BODY} from './vip_meal.js';
 import {swingPose,swingSnow,swingButterfly} from './vip_xmas_swing.js?v=m1224x';
 import {dialogue,reactions} from './vip_emotion.js';
 /* Winston City 市長、Avery。家長 11-26：換成市長 V2.2（眼睛用 F 圓眼微調）、Avery V2.9；表情、穿著、配件都隨機。舊說明：（家長 2026-11-18 定案）。從樣張 person_sample4_mayor.html、person_sample2_girl.html 搬過來。
@@ -7,8 +8,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6d';
-import { installDogPlay } from './dog_play.js?v=m1224x';
-import { installXmasActs } from './vip_xmas_acts.js?v=go0101z';
+import { installDogPlay } from './dog_play.js?v=mart0101c';
+import { installXmasActs } from './vip_xmas_acts.js?v=mart0101c';
 import { installShare } from './vip_share.js?v=m1224x';
 import { installPair } from './vip_pair.js?v=pair25';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
@@ -759,6 +760,12 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       animatePose(dt,{...st,act:undefined,face:kind==='startle'?'normal':kind==='joystar'?(age>0&&age<2.4?'laugh':'smile'):age>0&&(kind==='idea'?age>.44&&age<1.85:age<1.12)?'singOpen':'normal'});
       out.playReaction(kind,age);
     }else animatePose(dt,st);
+    if(st.relayWait>0&&!st.walk){
+      const w=swayOf(st.relayWait,0,st.relayWait+st.waitRemaining/(avery?.5:.45));
+      seatTilt({body,legs},0,SWAY_BODY*w);
+      head.rotation.z-=.7*SWAY_BODY*w;
+      swayHead({head},w);
+    }
     if(st.walk&&st.jog>0)jog(st.ph,Math.min(1,st.jog),st.strideLength||.44);
     if(st.walk&&st.stopBlend>0){
       const w=1-st.stopBlend;

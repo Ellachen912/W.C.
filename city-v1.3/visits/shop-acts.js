@@ -1,8 +1,9 @@
 /* 12-25 購物組放在哪裡（動作在 vip_shop.js）。五棟的組名都叫 vipShop，還沒排進平常的行程（OPEN 沒有這幾棟），由「去這裡玩」叫。
    at＝兩人秀戰利品的地方（中間那一點）；from＝一開始站的地方（門口旁邊）和走進去的路；way＝出來走到秀的地方的路，倒過來寫（最後一點在門裡面、看不到了；市場＝攤位前面）；face＝市場看攤位的方向；go＝從人行道走進來經過的點。都是建築自己的座標，實際量過（12-25）。 */
-import { xmasAct } from './xmas-acts.js?v=go0101z';
+import { xmasAct } from './xmas-acts.js?v=mart0101c';
 const PI=Math.PI, same=w=>({m:w,a:w});
 const SPOT={
+  conv:{act:'xShopConv',1:{door:[-.17,1.5],go:[],at:[-.375,1.3],fade:.19,deep:.06,from:{m:[[-.665,.98],[-.375,.45],[-.375,-.41]],a:[[-.085,1.09],[-.375,.48],[-.375,-.41]]},way:same([[-.375,.87],[-.375,.32],[-.375,-.41]])}},
   clothing:{act:'xShopClothing',1:{door:[0.96,1.66],go:[],at:[0.96,1.24],fade:.19,deep:.06,
     from:{m:[[.67,.99],[0.96,.64],[0.96,-.205]],a:[[1.25,1.13],[0.96,.71],[0.96,-.205]]},
     way:{m:[[0.73,.91],[0.96,.63],[0.96,-.205]],a:[[1.19,.91],[0.96,.63],[0.96,-.205]]}}},
@@ -31,3 +32,4 @@ const SIT={
 };
 export function sitVisit(type){ const p=SIT[type], [cx,cz]=p.at, L=w=>w.map(([x,z])=>[+(x-cx).toFixed(3),+(z-cz).toFixed(3)]);
   return {vipFoodSit:xmasAct(p.act,[cx,cz,0],{door:p.door,go:[],info:{type,lv:1,way:{m:L(p.way.m),a:L(p.way.a)},from:{m:L(p.from.m),a:L(p.from.a)},seat:p.seat,front:p.front,deep:p.deep,fade:p.fade},extra:{pool:'special',clears:['rightTable']}})}; }
+

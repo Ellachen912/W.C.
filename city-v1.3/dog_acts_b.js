@@ -2,7 +2,7 @@
    座標＝市長家庭院（x 右、z 往大門）；m 市長、a Avery、d 小狗。 */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { bark, happy, sym, blink, rub, T, jump, UPH } from './dog_acts_a.js?v=1';
+import { bark, happy, sym, blink, rub, T, jump, UPH } from './dog_acts_a.js?v=mart0101c';
 const {sin,cos,PI,min,max,abs,hypot}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), W=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t), bump=(a,l,t)=>t>a&&t<a+l?sin((t-a)/l*PI):0;
 const FH=()=>globalThis.__dogShow(), hash=(i,n)=>{ const x=sin(i*127.1+n*311.7)*43758.5453; return x-Math.floor(x); };

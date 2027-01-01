@@ -244,15 +244,15 @@ const face=[[0,'smile'],[27,'laugh'],[34,'smile']];
 const look=[[0,null],[9,[-.79,.42,podiumZ]],[15,t=>V(mix(-1,1,E(14.1,17.28,t)),.4,podiumZ-.2)],[17.3,[.79,.46,podiumZ]],[20.85,'mate'],[22.1,[.37,.44,podiumZ-.2]],[26.8,'mate'],[29.9,null],[38,'mate'],[40.7,null]];
 const fx=[[21,'star','only'],[25.55,'star','only'],[27.46,'laugh','only'],[30,'star','only']];
 export const schoolAwards={
- seconds:50,entryBlend:.05,soft:true,afterShare:true,hops,hop:(k,t)=>up(t)?heights[0]:0,absY:true,
+ seconds:50,get entryBlend(){return globalThis.__relayDone===false?1.1:.05},soft:true,afterShare:true,hops,hop:(k,t)=>up(t)?heights[0]:0,absY:true,
  move:{m:[[home(0,1),startZ,PI]],a:[[home(0,0),startZ,PI]]},position:(k,t)=>march(0,k==='m'?1:0,t),
  nod:{m:[[25.73,26,26.1,26.47,.16]]},face:{m:face,a:face},look:{m:look,a:look},fx:{m:fx,a:fx},hands:{m:arms('m'),a:arms('a')},
  gazeMate:()=>1,mateCam:PI,cam:PI,build,
  actor(k,t,A){if(!A.awardKit)A.awardKit=kit(A,k==='a')},
  actorEnd(k,A){A.awardKit?.();A.awardKit=null},
  props(t,H,K,P){
-  P.crowd.forEach(p=>{p.obj.position.y=.10-H.S.position.y+H.lot.position.y;p.obj.position.z=-.66;p.obj.rotation.y=PI});
-  ceremony(t,H,P,clamp(t-P.prev,0,.07));P.prev=t
+  P.crowd.forEach(p=>{p.obj.position.y=.10-H.S.position.y+H.lot.position.y;p.obj.position.z=-.40;p.obj.rotation.y=PI});
+  ceremony(t,H,P,clamp(t-P.prev,0,.07));P.prev=t;if(t>=49.9)globalThis.__relayDone=true;   // 接力那一趟到這裡才算做完（visit.js 的 relayHold）
  },
  end(H){H.props.awards.closed=true;H.props.awards.owned.forEach(m=>m.dispose());globalThis.__actClose=null}
 };
