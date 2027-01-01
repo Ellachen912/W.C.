@@ -8,7 +8,7 @@ import { LIVE, FEST, reviewUrl } from './review-list.js?v=onlyAwards1';
 const podiumOnly=new URLSearchParams(location.search).get('review')==='schoolAwards';
 if(podiumOnly){
  const mask=document.createElement('style');
- mask.textContent='html:not(.podiumReady) #c{visibility:hidden!important}';
+ mask.textContent='html:not(.podiumReady) #c{visibility:hidden!important}html.podiumReady #rvB{gap:4px}html.podiumReady #rvB button{padding:8px 9px;font-size:14px}';
  document.head.append(mask);
 }
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
