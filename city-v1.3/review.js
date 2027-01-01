@@ -5,6 +5,12 @@
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=ray1';
 import { LIVE, FEST, reviewUrl } from './review-list.js?v=onlyAwards1';
+const podiumOnly=new URLSearchParams(location.search).get('review')==='schoolAwards';
+if(podiumOnly){
+ const mask=document.createElement('style');
+ mask.textContent='html:not(.podiumReady) #c{visibility:hidden!important}';
+ document.head.append(mask);
+}
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv):not(#wcPhoto):not(#relayFlash){display:none!important}
@@ -57,8 +63,19 @@ const say=x=>{ $('#rvW').style.display=x?'':'none'; if(x) $('#rvW').textContent=
 R.life=(life,dt,t,...rest)=>{
   const s=life.reviewState(); life.setNight?.(0);
   if(phase==='load'){ life.update(dt,t,...rest); if(window.__nlAll?.[A.t]&&s.m&&s.a&&++tries>20){ phase='start'; tries=0; } return; }
-  if(phase==='start'){ life.update(dt||.016,t,...rest); if(++tries%12!==1) return; const r=life.reviewStart(A.go); if(r){ const g=window.__wc.groupOf[r.pid]; front=(g?g.rotation.y:0); { const G=life.reviewState().mv?.G; if(G?.stage) front+=G.stage[2]||0; } phase='walk'; tries=0; say('快轉到動作開始…'); } else if(tries>500) say('這個動作現在開不起來，請告訴我是哪一個、哪一級'); return; }
-  if(phase==='walk'){ if(tries===90&&!q.has('walk')) life.reviewSnap(); const fast=tries<2500; if(!fast) say('走過去中…'); for(let i=0;i<(fast?45:4);i++){ life.update(1/30,t,...rest); const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; } if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } snap=true; say(''); break; } if(++tries>9000){ say('走不到動作的位置，請告訴我是哪一個、哪一級'); phase='stuck'; break; } } return; }
+  if(phase==='start'){ life.update(dt||.016,t,...rest); if(++tries%12!==1) return; if(podiumOnly)document.documentElement.classList.remove('podiumReady');
+ const r=life.reviewStart(podiumOnly?'schoolAwards':A.go);
+ if(podiumOnly&&r)life.reviewSnap(); if(r){ const g=window.__wc.groupOf[r.pid]; front=(g?g.rotation.y:0); { const G=life.reviewState().mv?.G; if(G?.stage) front+=G.stage[2]||0; } phase='walk'; tries=0; say(podiumOnly?'準備頒獎中…':'快轉到動作開始…'); } else if(tries>500) say('這個動作現在開不起來，請告訴我是哪一個、哪一級'); return; }
+  if(phase==='walk'){ if(tries===90&&!q.has('walk')) life.reviewSnap(); const fast=tries<2500; if(!fast) say('走過去中…'); for(let i=0;i<(fast?45:4);i++){ life.update(1/30,t,...rest); const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; } if(v.mv.phase!=='go'&&v.av.phase!=='go'){ if(podiumOnly){
+ const sh=globalThis.__xshow?.()?.show;
+ if(sh?.act!=='xSchoolAwards'||!(sh.t>=4.2)){
+  if(++tries>900){phase='stuck';say('未能啟動冠軍頒獎，請重新整理');return}
+  continue;
+ }
+ document.documentElement.classList.add('podiumReady');
+ T0=sh.t;
+ }else T0=0;
+ phase='play'; if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } snap=true; say(''); break; } if(++tries>9000){ say('走不到動作的位置，請告訴我是哪一個、哪一級'); phase='stuck'; break; } } return; }
   life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=T0.toFixed(1)+' 秒';
   const v=life.reviewState(); const off=q=>!q||q.phase==='out'||q.phase==='go'; if(off(v.mv)&&off(v.av)){ doneT+=dt; if(doneT>1.2){ doneT=0; phase='start'; tries=0; } } else doneT=0; };
 window.__rv={get phase(){return phase},get T(){return T0},see(){return view.see},get cam(){return [az,el,zoom]},A,place,set(z,a,e){ zoom=z; az=a; el=e; place(); }};   // 自動檢查用
