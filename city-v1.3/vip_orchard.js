@@ -109,7 +109,7 @@ function orange(){ const s=from(), d=blank(s); d.label='搖橘子樹'; const B=B
   for(const i of [0,1]) d.hands.m[i].push([S1-.5,S1,t=>V((i?-.424:-.470)+.012*sin(t*13)*shaking(t),.215,i?-.940:-.980)],[END,END+.5,null]);
   seq(d,'lean','m',[S1-.4,S1,END,END+.4,.05]); seq(d,'lean','a',[S2+.3,S2+.8,S2+5,S2+5.6,.2]); seq(d,'squat','a',[S2+.3,S2+1,S2+2.2,S2+2.9,.8],[S2+4,S2+4.7,S2+5.6,S2+6.3,.8]);
   for(const i of [0,1]) d.hands.a[i].push([S2+.5,S2+1,()=>V(-.19+(i?-.03:.03),.09,-.66)],[S2+2.2,S2+2.7,null],[S2+4.1,S2+4.6,()=>V(B[0]+.1,.14,B[1]+(i?-.04:.04))],[S2+5.6,S2+6.1,null]);
-  both(k=>{ /* 家長 01-01 22:55：不要幾乎都是微笑眼睛 */ seq(d,'face',k,...(k==='m'?[[.5,'normal'],[T,'smile'],[S1-.3,'focus'],[S1+3.5,'squeeze'],[HIT,'oh'],[HIT+1.3,'laugh'],[S2-.4,'focus'],[S2+3.5,'squeeze'],[END,'normal'],[LOOK+.8,'laugh']]:[[.5,'normal'],[T,'smile'],[S1,'normal'],[S1+.9,'oh'],[S1+2.6,'smile'],[HIT,'oh'],[HIT+1.3,'laugh'],[S2+.3,'normal'],[LOOK+.8,'laugh']])); seq(d,'fx',k,...(k==='a'?[[S1+.9,'exclaim',[0,1]]]:[]),[HIT,'startle',[0,1]],[HIT+1.4,'laugh'],[LOOK+1.1,'star']); });
+  both(k=>{ /* 家長 01-01 22:55：不要幾乎都是微笑眼睛 */ seq(d,'face',k,...(k==='m'?[[.5,'normal'],[T,'smile'],[S1-.3,'focus'],[S1+3.5,'smile'],[HIT,'oh'],[HIT+1.3,'laugh'],[S2-.4,'focus'],[S2+3.5,'smile'],[END,'normal'],[LOOK+.8,'laugh']]:[[.5,'normal'],[T,'smile'],[S1,'normal'],[S1+.9,'oh'],[S1+2.6,'smile'],[HIT,'oh'],[HIT+1.3,'laugh'],[S2+.3,'normal'],[LOOK+.8,'laugh']])); seq(d,'fx',k,...(k==='a'?[[S1+.9,'exclaim',[0,1]]]:[]),[HIT,'startle',[0,1]],[HIT+1.4,'laugh'],[LOOK+1.1,'star']); });
   seq(d,'jump','m',[HIT,HIT+.2,HIT+.25,HIT+.5,.25]);
   const make=choose(d,'orange',H0);
   Object.assign(d,{
@@ -205,7 +205,7 @@ function pear(){ const s=from(), d=blank(s); d.label='勾梨子'; const B=BASKET
   seq(d,'jump','a',[LAND+.05,LAND+.2,LAND+.25,LAND+.45,.6]); seq(d,'squat','m',[LAND,LAND+.18,LAND+.8,LAND+1.2,.35]);
   both(k=>{ seq(d,'jump',k,[J,J+.25,J+.35,J+.6,1],[BYE,BYE+.25,BYE+.35,BYE+.6,.7]);
     seq(d,'look',k,[T,'mate'],[ID,()=>V(-.5,.95,.2)],[ID+1.4,'mate'],[C[0]-1.0,t=>tip(HH.h.t)],[BYE,'mate'],[WKE,()=>V(B[0],.14,B[1])],[WKE+.6,'mate']);
-    /* 家長 01-01 22:55：不要幾乎都是微笑眼睛 */ seq(d,'face',k,...(k==='m'?[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]-.3,'focus'],[D[0]-.6,'smile'],[C[1]-.3,'focus'],[LAND,'oh'],[H2+.5,'focus'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']]:[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]+.3,'normal'],[D[0]-.4,'smile'],[C[1],'normal'],[LAND-.3,'oh'],[LAND+1.6,'normal'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']])); seq(d,'fx',k,[ID+.7,'idea',[]],[C[0]+4.5,'star'],[LAND+.05,'startle',[]],[D[1]+.9,'laugh'],[WKE+.3,'star']); });
+    /* 家長 01-01 22:55：不要幾乎都是微笑眼睛 */ seq(d,'face',k,...(k==='m'?[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]-.3,'focus'],[D[0]-.6,'smile'],[C[1]-.3,'focus'],[LAND,'oh'],[LAND+.95,'squeeze'],[H2+.9,'focus'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']]:[[.5,'normal'],[T,'smile'],[ID,'normal'],[ID+1.0,'smile'],[C[0]+.3,'normal'],[D[0]-.4,'smile'],[C[1],'normal'],[LAND-.3,'oh'],[LAND+1.6,'normal'],[D[1]+.6,'laugh'],[WK+1,'smile'],[WKE+.2,'laugh']])); seq(d,'fx',k,[ID+.7,'idea',[]],[C[0]+4.5,'star'],[LAND+.05,'startle',[]],[D[1]+.9,'laugh'],[WKE+.3,'star']); });
   const tip=t=>grip(t).addScaledVector(dir(t),POLE);
   d.move.m.push({t0:WK,t1:WKE,curve:[M,[-.05,.26],M2],yaw:PI/2,steady:true});
   const make=choose(d,'pear',H0);
