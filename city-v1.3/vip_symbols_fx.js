@@ -5,7 +5,7 @@ import * as T from 'three';
 import { faceCam } from './vip_face_cam.js?v=x1';
 import { drawNew, isNew } from './vip_symbols_new.js?v=m1224x';
 import { isSay, drawSay, SAY_SYMBOLS, SAY_LEN, SAY_TIP } from './vip_symbols_say.js?v=m1224x';
-export const NEW_LEN={rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6,...Object.fromEntries(SAY_SYMBOLS.map(s=>[s.k,SAY_LEN]))};
+export const NEW_LEN={celebration:14,rainbow:3.0,ask:1.5,cheer:3.0,heart:2.8,sun:2.6,joystar:2.6,...Object.fromEntries(SAY_SYMBOLS.map(s=>[s.k,SAY_LEN]))};
 const PI=Math.PI, TAU=PI*2, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{ x=cl(x); return x*x*(3-2*x); }, back=x=>{ x=cl(x)-1; return 1+2.7*x*x*x+1.7*x*x; };
 const cache=new Map();
 function tex(key,w,h,draw){ if(cache.has(key)) return cache.get(key); const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; cache.set(key,t); return t; }
@@ -43,6 +43,30 @@ export const handHeart=n=>tex('hand'+n,256,256,g=>{ g.translate(128,132); g.scal
 /* x, y, 大小, 歪的角度, 第幾秒出來：頭上一顆最大，其他大大小小散在兩旁，都不在臉上 */
 const HEARTS=[[.05,.47,.235,.16,0],[-.27,.41,.150,.34,.12],[.40,.30,.185,-.30,.22],[-.37,.17,.105,-.18,.36],[.55,.08,.110,.24,.46],[-.13,.68,.095,-.22,.56],[.31,.60,.080,.30,.66],[.47,-.17,.085,.28,.76]];
 const plump=()=>tex('plump',256,256,g=>{ g.translate(128,134); const p=()=>{ g.beginPath(); for(let i=0;i<10;i++){ const a=i*PI/5, q=i%2?44:82; g.lineTo(q*Math.sin(a),-q*Math.cos(a)); } g.closePath(); }; g.lineJoin='round'; for(const [w,c] of [[54,'#e2923a'],[36,'#fbd25c']]){ p(); g.lineWidth=w; g.strokeStyle=c; g.stroke(); } p(); g.fillStyle='#fbd25c'; g.fill(); stroke(g,13,'#fff3b0',()=>g.arc(-4,-2,50,PI*1.12,PI*1.42)); });
+// 慶祝特效：表情與場景共用同一組小花。場景使用地面原點，表情使用頭部原點。
+export function createCelebration(parent,owned,{head=null,offsetY=0,offsetZ=0,size=1}={}){
+ const flowers=[],{sin,cos}=Math,E=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
+ const pulse=(t,a,b,r)=>E(a,a+r,t)*(1-E(b-r,b,t));
+ const tile=document.createElement('canvas');tile.width=tile.height=64;
+ const ctx=tile.getContext('2d');
+ for(let j=0;j<6;j++){ctx.fillStyle='white';ctx.beginPath();ctx.arc(32+17*cos(j*PI/3),32+17*sin(j*PI/3),13,0,2*PI);ctx.fill()}
+ ctx.fillStyle='#ffbb39';ctx.beginPath();ctx.arc(32,32,9,0,2*PI);ctx.fill();
+ const tex=new T.CanvasTexture(tile);owned.push(tex);
+ for(let i=0;i<40;i++){
+  const m=new T.SpriteMaterial({map:tex,color:[0xffa6ce,0xffed96,0xdec0ff,0xffb79a,0xffffff][i%5],depthWrite:false});
+  const o=new T.Sprite(m);o.visible=false;if(head)faceCam(o,head);parent.add(o);flowers.push(o);owned.push(m);
+ }
+ return t=>flowers.forEach((o,i)=>{
+  const u=t-i*.022,f=(u/3.05)%1,s=i%2?1:-1;
+  o.visible=u>=0&&t<14;
+  if(o.visible){
+   const x=s*(1.03-(.17+(i*17%39)/43)*f+.08*sin(i+6*f));
+   o.position.set(x*size,offsetY+size*(.17+(.48+.37*((i*19)%41)/40)*4*f*(1-f)),offsetZ+.21+i%4*.049);
+   o.scale.setScalar(size*(.061+.015*sin(i))*pulse(f,0,1,.13)*(1-E(13,14,t)));
+   o.material.rotation=i+u*1.7;
+  }
+ });
+}
 export function symbolFx(head,avery){
   let G=null, pool=[], n=0, conf=null; const z=avery?.95:1, side=avery?1:-1, M=new T.Matrix4(), Q=new T.Quaternion(), E=new T.Euler(), P=new T.Vector3(), S=new T.Vector3();
   const make=()=>{ G=new T.Group(); G.name='表情符號（新）'; head.add(G); };
@@ -51,7 +75,12 @@ export function symbolFx(head,avery){
   const sayT=k=>tex('say'+side+k,512,512,g=>{ g.scale(1.6,1.6); drawSay(k,g,side>0); });
   function say(k,u,L){ const e=L-u, s=.66*(e<.18?cl(e/.18):back(u/.30)), a=.045*Math.sin(u*3.1)+.10*Math.sin(u*22)*Math.exp(-u*7), y=-SAY_TIP[1]*s, tx=side*.165, ty=.215;
     const X=side*SAY_TIP[0]*s, c=Math.cos(a), q=Math.sin(a); if(s>.01) sp(sayT(k),tx+X*c-y*q,ty+X*q+y*c,.10,s,s,a); }
+  let flowers;
   const D={
+    celebration(u){
+      flowers??=createCelebration(G,[],{head,offsetY:-.35,offsetZ:-.53,size:.84*z});
+      flowers(u);
+    },
     rainbow(u,L){ const out=cl((L-u)*2.6), go=sm((u-.18)/.85), k=Math.min(ARC-1,Math.floor(go*ARC)), rise=.03*sm(u/L), w=1.13, h=w*280/512, y=.045+rise;
       if(u>.18) sp(arc(k),0,y+h/2,-.16,w,h,0,out*.97);
       const c0=back(u/.30), c1=back((u-.95)/.30); if(c0>0) sp(cloud(),-.433,y+.028,-.12,.24*c0,.16*c0,0,out); if(u>.95) sp(cloud(),.433,y+.028+.012*Math.sin(u*4),-.12,.24*c1,.16*c1,0,out);
@@ -82,5 +111,6 @@ export function symbolFx(head,avery){
   };
   return (k,u)=>{ const on=k&&(isNew(k)||k==='joystar')&&u>=0&&u<NEW_LEN[k]; if(!on){ if(G) G.visible=false; return; } if(!G) make(); G.visible=true; G.userData.kind=k; n=0;
     if(k==='cheer'&&!conf){ conf=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),NC); faceCam(conf,head); conf.userData.keep=conf.userData.noMerge=1; conf.raycast=()=>{}; const c=new T.Color(); for(let i=0;i<NC;i++) conf.setColorAt(i,c.set(CONF[i%CONF.length])); G.add(conf); } if(conf) conf.visible=false;
+    if(flowers&&k!=='celebration')flowers(-1);
     if(isSay(k)) say(k,u,SAY_LEN); else D[k](u,NEW_LEN[k]); for(let i=n;i<pool.length;i++) pool[i].visible=false; };
 }

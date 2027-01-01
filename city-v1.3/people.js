@@ -65,13 +65,13 @@ function hairMesh(HR,mat,{front=.32,side=-.62,faceW=1.25,puff=1.08,ear=0,ys=1.1,
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat); m.castShadow=true; return m; }
 
-function makeDoll(kind){
+function makeDoll(kind,sportShorts=false){
   const C={ '阿姨':{top:'#cb7670',bottom:'#3a4a7a',hair:'#2a2329',skin:'#f2c4a2'}, '叔叔':{top:'#6ba37b',bottom:'#6b5444',hair:'#2a2329',skin:'#f2c4a2'}, '小孩':{top:'#d2a366',bottom:'#3f86d6',hair:'#5b3a2a',skin:'#f2c4a2'},
     '小女孩':{top:'#eecfdb',bottom:'#e8619a',hair:'#2a2329',skin:'#f2c4a2'}, '奶奶':{top:'#ab8ba2',bottom:'#4d4a5c',hair:'#e9e7e2',skin:'#f2c4a2'}, '爺爺':{top:'#8f9dae',bottom:'#5d5a55',hair:'#e9e7e2',skin:'#f2c4a2'} }[kind];
   const mSkin=mm(C.skin), mHair=M(C.hair,{roughness:.5,side:THREE.DoubleSide}), mTop=mm(C.top), mBot=mm(C.bottom);
   const man=kind==='叔叔'||kind==='爺爺', kid=kind==='小孩'||kind==='小女孩', old=kind==='爺爺'||kind==='奶奶', W=man?1.12:1, H=man?1.1:1, B=W;   // B：身體寬度
   const root=new THREE.Group(); if(kid) root.scale.setScalar(.72);
-  const pants=man||kind==='小孩', HB=pants?.13:.085;   // 叔叔、小孩穿褲子：身體抬高、腿變長、兩腿分開
+  const pants=man||kind==='小孩'||(kid&&sportShorts), HB=pants?.13:.085;   // 叔叔、小孩穿褲子：身體抬高、腿變長、兩腿分開
   const hips=new THREE.Group(); hips.position.y=HB; root.add(hips);
   const body=new THREE.Group(); hips.add(body);
   if(man) add(body,lathe([[0,.1],[.112*B,.1],[.126*B,.11],[.13*B,.125],[.13*B,.16*H],[0,.16*H]]),mBot);   // 叔叔：直直的褲頭，不要圓墩
@@ -122,7 +122,7 @@ function makeDoll(kind){
   if(man) hh(hairMesh(HR,mHair,{front:.5,side:-.42,faceW:1.3,puff:1.06,ear:.45}));                       // 短髮：露出耳朵，後面到耳朵高度
   if(kid){ hh(hairMesh(HR,mHair,{front:.42,side:-.2,faceW:1.35,puff:1.07}));                    // 小孩：西瓜頭
     for(const s of [-1,1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mHair); b.position.set(s*.12,.12,-.03); head.add(b); BUNS.push(b); ORIG.push(b); } }   // 兩個小包包頭
-  if(kind==='小女孩'){ hh(hairMesh(HR,mHair,{front:.42,side:-.55,faceW:1.3,puff:1.07}));                  // 小女孩：到下巴的短髮＋粉紅髮夾
+  if(kind==='小女孩'&&!sportShorts){ hh(hairMesh(HR,mHair,{front:.42,side:-.55,faceW:1.3,puff:1.07}));                  // 小女孩：到下巴的短髮＋粉紅髮夾
     hh(add(head,new THREE.SphereGeometry(1,8,6),M('#f06292',{roughness:.4}),[HR*.62,HR*.62,HR*.48],[0,0,.5],[.03,.016,.012])); }
   if(kind==='奶奶'){ hh(hairMesh(HR,mHair,{front:.5,side:-.3,faceW:1.3,puff:1.05,ear:.4}));               // 奶奶：白髮，頭頂後面一顆髮髻
     const b=add(head,new THREE.SphereGeometry(HR*.44,9,7),mHair,[0,HR*.9,-HR*.6]); BUNS.push(b); ORIG.push(b); }
@@ -553,7 +553,7 @@ export function bake(root){ const objs=[]; root.traverse(o=>objs.push(o));
 export const KINDS=['阿姨','叔叔','小孩','小女孩','奶奶','爺爺'];
 export const HAIRS=['短髮','長髮','鮑伯頭','側分','捲髮','丸子頭','馬尾','三顆丸子','平頭'];
 export const PSCALE=.62;   // 小人偶在城市裡的大小
-export function spawnDoll({kind,acc='無',hair='原本',glasses=null,skinColor=null,hairColor=null}){ const d=makeDoll(kind); addAcc(d);
+export function spawnDoll({kind,acc='無',hair='原本',glasses=null,skinColor=null,hairColor=null,sportShorts=false}){ const d=makeDoll(kind,sportShorts); addAcc(d);
   d.mats.mSkin.color.set(skinColor??pick(PAL.skin)); if(!d.old) d.mats.mHair.color.set(hairColor??pick(PAL.hair)); d.mats.mTop.color.set(pick(PAL.top)); d.mats.mBot.color.set(pick(PAL.bottom));
   wear(d,acc); setHair(d,hair); d.glasses.visible=acc==='老師'||(glasses==null?d.old:glasses); glassCol(d); d.umb.userData.keep=1;
   for(const e of d.eyes) e.userData.noMerge=1;
