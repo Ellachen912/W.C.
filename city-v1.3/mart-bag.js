@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {drawMartPylon} from './mart-brand.js?v=mart0101d';
+import {drawMartPylon} from './mart-brand.js?v=mart0101e';
 
 // White grocery T-shirt carrier: open top, gusset, wide integral handles.
 // The face uses the exact same artwork function as the store's roadside sign.
