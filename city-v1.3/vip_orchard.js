@@ -36,7 +36,7 @@ const camOff=()=>{ cam=null; const c=globalThis.__actClose; if(c){ c.k=0; c.cine
 
 /* ---------- 道具 ---------- */
 const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});
-function fruit(kind,r=.027){ const g=new THREE.Group(), m=mat(COL[kind]), b=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m); g.add(b);
+function fruit(kind,r=.027){ const g=new THREE.Group(), m=mat(COL[kind],{flatShading:true}), b=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),m); g.add(b);
   if(kind==='pear'){ const top=new THREE.Mesh(new THREE.SphereGeometry(r*.65,10,8),m); top.position.y=r*.9; g.add(top); }
   const s=new THREE.Mesh(new THREE.CylinderGeometry(r*.09,r*.09,r*.6,5),mat('#6b4a2e')); s.position.y=r*(kind==='pear'?1.6:1.05); g.add(s); b.castShadow=true; return g; }
 function basket(kind){ const g=new THREE.Group(), wall=mat('#c49a5a',{side:THREE.DoubleSide}), dark=mat('#9c7442');
@@ -103,7 +103,7 @@ function orange(){ const s=from(), d=blank(s); d.label='搖橘子樹'; const B=B
   seq(d,'look','a',[S1,()=>V(-.40,.75,-1.0)],[HIT+.1,'mate'],[S2+.4,()=>V(B[0],.12,B[1])],[S2+3,()=>V(-.40,.7,-1.0)],[LOOK,()=>V(B[0],.14,B[1])],[LOOK+1,'mate']);
   /* 市長兩手扶樹幹搖 */
   const shaking=t=>IN(S1,S1+.3,HIT-.3,HIT,t)+IN(S2,S2+.3,END-.4,END,t);
-  for(const i of [0,1]) d.hands.m[i].push([S1-.5,S1,t=>V((i?-.470:-.424)+.012*sin(t*13)*shaking(t),.215,i?-.980:-.940)],[END,END+.5,null]);
+  for(const i of [0,1]) d.hands.m[i].push([S1-.5,S1,t=>V((i?-.424:-.470)+.012*sin(t*13)*shaking(t),.215,i?-.940:-.980)],[END,END+.5,null]);
   seq(d,'lean','m',[S1-.4,S1,END,END+.4,.05]); seq(d,'lean','a',[S2+.3,S2+.8,S2+5,S2+5.6,.2]); seq(d,'squat','a',[S2+.3,S2+1,S2+2.2,S2+2.9,.8],[S2+4,S2+4.7,S2+5.6,S2+6.3,.8]);
   for(const i of [0,1]) d.hands.a[i].push([S2+.5,S2+1,()=>V(-.19+(i?-.03:.03),.09,-.66)],[S2+2.2,S2+2.7,null],[S2+4.1,S2+4.6,()=>V(B[0]+.1,.14,B[1]+(i?-.04:.04))],[S2+5.6,S2+6.1,null]);
   both(k=>{ seq(d,'face',k,[S1,'focus'],[HIT,'smile'],[HIT+.9,'laugh'],[S2,'smile'],[LOOK+.8,'laugh']); seq(d,'fx',k,[HIT,'startle',[0,1]],[HIT+1.4,'laugh'],[LOOK+1.1,'star']); });
@@ -154,13 +154,13 @@ function apple(){ const s=from(), d=blank(s); d.label='採蘋果'; const B=BASKE
   seq(d,'look','a',[T,'mate'],[UP,()=>HH.h.front('m',0,.6,0)],[DNE-1.2,()=>V(B[0],.16,B[1])],[M2T-.3,'mate'],[PUT,()=>V(B[0],.16,B[1])],[PUT+1.1,'mate']);
   seq(d,'nod','a',[T+.8,T+1.0,T+1.05,T+1.35,.12]);
   /* Avery 從頭到尾兩手扶著梯子 */
-  for(const i of [0,1]) d.hands.a[i].push([T+1.3,T+1.9,t=>mv(V(-.52-.331*(i?.13:.20),i?.13:.20,LZ-.125),t)],[DNE-1.5,DNE-1.1,null]);
+  for(const i of [0,1]) d.hands.a[i].push([T+1.3,T+1.9,t=>mv(V(-.52-.331*(i?.20:.13),i?.20:.13,LZ-.125),t)],[DNE-1.5,DNE-1.1,null]);
   seq(d,'lean','a',[T+1.3,T+1.9,DNE-1.6,DNE-1.1,.16],[TUG,TUG+.3,TUG+2.2,TUG+2.8,.10]); seq(d,'lean','m',[UP-.3,UP+.2,DNE-.3,DNE+.1,.20]);
   /* 市長：左手一直抓著梯子；右手慢慢往上摘 → 放低 → 丟進籃子，一顆大約 2.7 秒 */
-  const PK=[0,1,2].map(j=>V(-.772,.845-.012*j,LZ+.065+.045*j)), PICK=V(-.785,.85,LZ-.02), LOW=V(-.60,.655,LZ+.15);
+  const PK=[V(-.822,.792,LZ+.165),V(-.800,.880,LZ+.088),V(-.828,.806,LZ+.018)], PICK=V(-.800,.872,LZ-.022), HOLD=V(.026,-.008,.006), LOW=V(-.60,.655,LZ+.15);
   for(const i of [0,1]) d.hands.m[i].push([UP-.5,UP-.05,t=>rung(t,i)]);
-  for(const [j,p] of picks.entries()) d.hands.m[0].push([p,p+.85,t=>hang(PK[j],t)],[p+1.15,p+1.95,()=>LOW]);
-  d.hands.m[0].push([BIG,BIG+.85,t=>hang(PICK,t)],[PL+.3,PL+1.1,t=>HH.h.front('m',.17,.37,.13,t)],[PUT,PUT+.7,()=>V(B[0]-.045,.215,B[1]+.02)],[PUT+1.0,PUT+1.5,null]);
+  for(const [j,p] of picks.entries()) d.hands.m[0].push([p,p+.85,t=>hang(PK[j],t).add(HOLD)],[p+1.15,p+1.95,()=>LOW]);
+  d.hands.m[0].push([BIG,BIG+.85,t=>hang(PICK,t).add(HOLD)],[PL+.3,PL+1.1,t=>HH.h.front('m',.17,.37,.13,t)],[PUT,PUT+.7,()=>V(B[0]-.045,.215,B[1]+.02)],[PUT+1.0,PUT+1.5,null]);
   d.hands.m[1].push([DNE-.1,DNE+.4,null]);
   both(k=>{ seq(d,'face',k,[UP,'smile'],[TUG,'focus'],[PL+.5,'laugh'],[DN,'smile'],[PUT+1.0,'laugh']); seq(d,'fx',k,[TUG+.3,'startle',[]],[PUT+1.1,'star']); });
   const make=choose(d,'apple',H0);
@@ -268,11 +268,11 @@ function barn(){ const s=from(), d=blank(s); d.label='收進農舍'; const kind=
    01-01 16:34 家長指定果汁機款式：放水果 → 蓋蓋子按著打 → 提壺倒兩杯 → 碰杯、用吸管喝 */
 const COUNTER=.306, STEPUP=.11;
 function juice(){ const s=from(), d=blank(s); d.label='榨果汁'; const kind=globalThis.__orchard?.fruit||'orange', B=BASKET[kind], {grab,go}=pickUp(d,kind);
-  const DEST=[.45,1.42], C=carry(d,kind,go,[B,...(kind==='orange'?[[-.02,.1],[.20,.85]]:kind==='apple'?[[.0,1.48]]:[]),DEST],()=>0,.19), T1=C.T1;
+  const DEST=[.70,1.62]   /* 01-01 17:51 家長圈的位置：木桶後面、攤子旁邊 */, C=carry(d,kind,go,[B,...(kind==='orange'?[[-.02,.1],[.20,.85]]:kind==='apple'?[[.0,1.48]]:[]),[.42,1.45],DEST],()=>0,.19), T1=C.T1;
   const lift=t=>.075*(E(grab,grab+.7,t)-E(T1+.2,T1+.9,t)), M=[1.17,1.60], M2=[1.255,1.60], M3=[1.13,1.60], A=[1.60,1.59], YM=.42, YA=-.38;
   for(const k of ['m','a']) for(const i of [0,1]) d.hands[k][i].push([grab-.5,grab-.05,t=>handle(k,i,C.at(t),lift(t))],[T1+.95,T1+1.35,null]);
   both(k=>seq(d,'squat',k,[T1+.2,T1+.7,T1+1,T1+1.6,.55]));
-  const UP=T1+1.7, a1=d.go('a',UP,[[DEST[0]+HALF,DEST[1]],[1.0,1.32],[1.50,1.34],A],YA,.26,0), m1=d.go('m',UP+.4,[[DEST[0]-HALF,DEST[1]],[.34,1.17],[.80,1.17],[1.13,1.34],M],YM,.26,0);
+  const UP=T1+1.7, a1=d.go('a',UP,[[DEST[0]+HALF,DEST[1]],[.92,1.38],[1.10,1.28],[1.50,1.32],A],YA,.26,0), m1=d.go('m',UP+.4,[[DEST[0]-HALF,DEST[1]],[.47,1.36],[.72,1.20],[1.02,1.24],M],YM,.26,0);
   d.hop=(k,t)=>{ const q=HH.h?.pos(k,t); return q&&q.x>.93?STEPUP*E(1.36,1.50,q.z):0; };   // 檯子後面的木踏台
   const F0=max(a1,m1)+.3, LID=F0+4.1, RUN=LID+1.5, REND=RUN+3.6, P1=REND+1.3, P2=P1+2.5, DOWN=P2+1.9, GIVE=DOWN+1.0, CLINK=GIVE+1.5, DRINK=CLINK+1.9, DONE=DRINK+4.2, JOY=DONE+.3;
   const J=V(1.31,COUNTER,1.745), top=V(J.x,COUNTER+BASE_H+JUG_H,J.z), BOWL=V(1.035,COUNTER,1.735), LREST=V(1.135,COUNTER,1.785), CUP={m:V(1.40,COUNTER,1.755),a:V(1.495,COUNTER,1.755)};
@@ -296,14 +296,14 @@ function juice(){ const s=from(), d=blank(s); d.label='榨果汁'; const kind=gl
   for(const q of [0,1,2]) seq(d,'jump','a',[RUN+.5+q*.9,RUN+.7+q*.9,RUN+.75+q*.9,RUN+.95+q*.9,.28]);
   /* 杯子：拿起來 → 碰杯 → 吸管對到嘴 → 放回檯面 */
   const sip=t=>IN(DRINK,DRINK+.8,DRINK+2.9,DRINK+3.5,t), yaw=(k,t)=>HH.h.pos(k,t).yaw;
-  const lipCup=(k,t)=>{ const q=globalThis.__xshow().PP[k], l=HH.h.S.worldToLocal(q.head.localToWorld(V(0,k==='m'?-.098:-.092,.226))), y=yaw(k,t), z=TIP[2]-.002; return l.sub(V(sin(y)*z,TIP[1],cos(y)*z)); };
+  const lipCup=(k,t)=>{ const q=globalThis.__xshow().PP[k], l=HH.h.S.worldToLocal(q.out.sipPoint()), y=yaw(k,t), z=TIP[2]+.001; return l.sub(V(sin(y)*z,TIP[1],cos(y)*z)); };
   const cupAt=(k,t)=>{ const rest=CUP[k].clone(), hold=HH.h.front(k,0,k==='m'?.345:.355,.215,t), mid=V(k==='m'?1.398:1.464,.385,1.705);
     return rest.lerp(hold,E(GIVE+.3,GIVE+1.1,t)).lerp(mid,IN(CLINK,CLINK+.4,CLINK+.7,CLINK+1.1,t)).lerp(t>DRINK-.1&&t<DRINK+3.6?lipCup(k,t):hold,sip(t)).lerp(k==='m'?V(1.20,COUNTER,1.755):CUP.a,E(DONE-.7,DONE-.1,t)); };
   for(const k of ['m','a']) for(const i of [0,1]) d.hands[k][i].push([k==='m'?GIVE-.15:GIVE,GIVE+.3,t=>{ const y=yaw(k,t), g=i?-.031:.031; return cupAt(k,t).add(V(cos(y)*g,.030,-sin(y)*g)); }],[DONE,DONE+.4,null]);
   const see=()=>V(J.x,COUNTER+.10,J.z+.01);
-  both(k=>{ seq(d,'look',k,[F0,see],[RUN+1.2,'mate'],[RUN+2.2,see],[P1,()=>V(CUP.m.x,COUNTER+.03,1.76)],[DOWN+.3,'mate'],[DRINK+.3,'cam'],[DRINK+3.3,'mate'],[JOY+.6,'cam']); seq(d,'nod',k,[DRINK+3.5,DRINK+3.7,DRINK+3.75,DRINK+4.0,.12]);
-    seq(d,'face',k,[grab,'focus'],[go+1,'smile'],[RUN,'laugh'],[REND,'smile'],[JOY,'laugh'],[JOY+2.5,'smile']); seq(d,'fx',k,[CLINK+.5,'star'],[DRINK+2.9,'yummy'],[JOY,'joystar',[0,1]]); });
-  const ba=d.go('a',JOY+2.8,[A,[1.50,1.34],[.95,1.28],[.55,1.75],[ENTRY.a[0],ENTRY.a[1]]],0,.34), bm=d.go('m',JOY+2.3,[M3,[1.10,1.34],[.80,1.22],[.20,1.72],[ENTRY.m[0],ENTRY.m[1]]],0,.34);
+  both(k=>{ seq(d,'look',k,[F0,see],[RUN+1.2,'mate'],[RUN+2.2,see],[P1,()=>V(CUP.m.x,COUNTER+.03,1.76)],[DOWN+.3,'mate'],[DRINK+.3,'cam'],[DRINK+3.3,'mate'],[JOY+.6,'cam']); seq(d,'nod',k,[DRINK+.4,DRINK+.8,DRINK+2.7,DRINK+3.0,.10],[DRINK+3.5,DRINK+3.7,DRINK+3.75,DRINK+4.0,.12]);
+    seq(d,'face',k,[grab,'focus'],[go+1,'smile'],[RUN,'laugh'],[REND,'smile'],[DRINK+.35,'sipSmile'],[DRINK+2.95,'laugh'],[DRINK+4,'smile'],[JOY,'laugh'],[JOY+2.5,'smile']); seq(d,'fx',k,[CLINK+.5,'star'],[DRINK+2.9,'yummy'],[JOY,'joystar',[0,1]]); });
+  const ba=d.go('a',JOY+2.8,[A,[1.50,1.32],[.95,1.26],[.45,1.50],[ENTRY.a[0],ENTRY.a[1]]],0,.34), bm=d.go('m',JOY+2.3,[M3,[1.08,1.30],[.78,1.20],[.22,1.62],[ENTRY.m[0],ENTRY.m[1]]],0,.34);
   d.seconds=max(ba,bm)+.4; d.hold=1e9;
   Object.assign(d,{
     build(S,H){ const fixed=H.lot?.getObjectByName('果汁機'); if(fixed) fixed.visible=false;
