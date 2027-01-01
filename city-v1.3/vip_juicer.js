@@ -34,12 +34,11 @@ export function makeGlass(color,straw){ const g=new THREE.Group(); const gl=add(
   const j=add(g,new THREE.CylinderGeometry(.0262,.0210,.048,20),mat(color,{roughness:.25}),0,.005); j.geometry.translate(0,.024,0); j.renderOrder=1;
   const C=new THREE.CatmullRomCurve3([[0,.008,-.006],[0,.050,.008],[0,.084,.018],[0,.099,.012],TIP].map(v=>new THREE.Vector3(...v))), s=add(g,new THREE.TubeGeometry(C,24,.0030,8),mat(straw));
   g.userData={level:u=>{ j.visible=u>.02; j.scale.y=Math.max(.02,u); },straw:s}; return g; }
-/* 盤子、蓋子平常放在檯面上的位置（果園建地座標，y 從兩人腳踩的高度算） */
-export const JUICER_AT=[1.17,.306,1.795], PLATE_AT=[1.28,.306,1.785], LID_AT=[1.062,.306,1.785], CUPS_AT=[[1.385,.306,1.790],[1.520,.306,1.790]];
-export function makePlate(){ const g=new THREE.Group(), m=mat('#7cc6b4',{side:THREE.DoubleSide}), pr=[[.001,.004],[.030,.004],[.040,.010],[.052,.022],[.054,.021]].map(v=>new THREE.Vector2(...v)); add(g,new THREE.LatheGeometry(pr,28),m); return g; }
-/* 平常擺著的一整組：果汁機、盤子、兩個空杯子（動作開始時藏起來，換成會動的那一組，位置一樣，所以看不出來） */
+/* 蓋子、杯子平常放在檯面上的位置（果園建地座標，y 從兩人腳踩的高度算） */
+export const JUICER_AT=[1.17,.306,1.795], LID_AT=[1.062,.306,1.785], CUPS_AT=[[1.385,.306,1.790],[1.520,.306,1.790]];
+/* 平常擺著的一整組：果汁機、兩個空杯子（動作開始時藏起來，換成會動的那一組，位置一樣，所以看不出來） */
 export function makeJuiceSet(color,base=JUICER_AT){ const g=new THREE.Group(), K=makeBlender(color), at=(o,p)=>{ o.position.set(p[0]-base[0],p[1]-base[1],p[2]-base[2]); g.add(o); return o; };
-  for(const o of [K.base,K.jug,K.lid]) o.scale.setScalar(BL); K.jug.position.y=BASE_H*BL; g.add(K.base,K.jug); at(K.lid,LID_AT); at(makePlate(),PLATE_AT); CUPS_AT.forEach((p,i)=>{ const c=at(makeGlass(color,i?'#f27fa5':'#4f9ad6'),p); c.userData.level(0); }); return g; }
+  for(const o of [K.base,K.jug,K.lid]) o.scale.setScalar(BL); K.jug.position.y=BASE_H*BL; g.add(K.base,K.jug); at(K.lid,LID_AT); CUPS_AT.forEach((p,i)=>{ const c=at(makeGlass(color,i?'#f27fa5':'#4f9ad6'),p); c.userData.level(0); }); return g; }
 /* ---------- 原本水果攤的改法（家長 16:26、16:33：上層拆掉變檯面；頂棚留著但不要那麼斜、不要遮臉） ----------
    o＝載好的模型，掛在 g 裡（g 原點＝水果攤中心、y=0 是地面）。一塊一塊分開後：下層、木桶、柱子、彩旗不動；頂棚壓平抬高；吊秤跟著上移；上層拿掉。 */
 export function restand(o){ const g=o.parent.parent; g.updateWorldMatrix(true,true); const inv=g.matrixWorld.clone().invert(), v=new THREE.Vector3();
