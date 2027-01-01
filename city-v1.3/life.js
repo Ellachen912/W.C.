@@ -794,7 +794,7 @@ export function initLife(ctx){
     if(only){ const pid=VIS.findGroup(mayor,avery,only); if(!pid){ if(++startFail>600) startState=2; return; }   // 12-23：載入慢也等，不改做別的
      
       const h=hexOf(pid), nd=VIS.doorNode(pid)||(h.walk&&WALK.nodes[h.walk[4]]); mayor.place(nd?nd.x:h.x,nd?nd.z:h.z); avery.place(nd?nd.x:h.x,nd?nd.z:h.z); joinMayor();
-      if(startTrip(pid,null,only)){ startState=1; if(new URLSearchParams(location.search).get('clean')==='1') VIS.skipWalk(mayor,avery); return; } if(++startFail>600) startState=2; return; }
+      if(startTrip(pid,null,only)){ startState=1; pairHidden=false; mayor.P.obj.visible=avery.P.obj.visible=true;   /* 01-01：測試網址兩個人原本會一直隱形 */ if(new URLSearchParams(location.search).get('clean')==='1') VIS.skipWalk(mayor,avery); return; } if(++startFail>600) startState=2; return; }
     const sp=VIS.spots(mayor,avery);
     if(!sp.length){ if(++startFail<4) return;   /* 剛開始只有一兩棟、還沒有特殊動作：不要讓他們太晚出現，就在市長的家（或市政廳）旁邊 */
       const pid=pidOf('mayor')||pidOf('hall'); if(placePair(pid)){ tripT=1e9; startState=3; startPid=pid; startWait=0; } else if(startFail>15) startState=2; return; }
