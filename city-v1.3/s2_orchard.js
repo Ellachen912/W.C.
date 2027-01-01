@@ -7,7 +7,7 @@
    家長 23:48：不要溫室（留給農產加工）、不要採果體驗。
    座標：格子中心為原點、正門朝 +z；平頂六角形，|x| ≤ 3.78 − |z|/√3。 */
 import * as THREE from 'three';
-import { makeBlender, restand, BASE_H, JUG_H } from './vip_juicer.js?v=orch0104';
+import { makeJuiceSet, restand } from './vip_juicer.js?v=orch0106';
 import { addFruitInstances } from './ipad_assets.js?v=n1210';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, hexPad } from './lib.js';
 import { kit, FOOD } from './s1_kit.js';
@@ -171,7 +171,7 @@ function orchard(lv){ seed=11;
     for(let k=0;k<3;k++) rbox(.80,.022,.136,['#b98a4c','#c2935a','#b58446'][k],1.375,.399,1.742+k*.139,.005); rbox(.84,.03,.02,WOODD,1.375,.385,2.095,.004);
     for(const x of [1.0,1.75]) for(const z of [1.70,2.07]) rbox(.03,.31,.03,WOODD,x,.09,z,.004);
     rbox(.80,.022,.30,WOOD,1.375,.203,1.535,.005); for(const x of [1.01,1.74]) for(const z of [1.41,1.66]) rbox(.03,.115,.03,WOODD,x,.09,z,.004);
-    { const J=grp(1.31,.421,1.745); J.name='果汁機'; J.userData.moving=true; const K=makeBlender(ORANGE); K.jug.position.y=BASE_H; K.lid.position.y=BASE_H+JUG_H; J.add(K.base,K.jug,K.lid); J.traverse(o=>{ o.userData.moving=true; }); }
+    { const J=grp(1.31,.421,1.745); J.name='果汁機'; J.userData.moving=true; J.add(makeJuiceSet(ORANGE,[1.31,.306,1.745])); J.traverse(o=>{ o.userData.moving=true; }); }
     kit('models/car3/tractor.glb',-1.95,2.0,{w:.75,rot:Math.PI/2,y0:.09});        // 小拖拉機
     { const g=grp(-1.3,.09,2.0,0); rbox(.55,.06,.42,WOODD,0,.12,0,.01,g); for(const s of [-1,1]){ const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.05,14),mat('#2b2b2b')),g); w.rotation.x=Math.PI/2; w.position.set(0,.09,s*.23); }
       for(const [dx,dz,y] of [[-.13,-.1,.18],[.13,-.1,.18],[0,.1,.18],[0,-.02,.36]]) crate(-1.3+dx,.09+y,2.0+dz,0); }
