@@ -69,7 +69,7 @@ const note=H=>{ HH.h=H; HH.holdT=H.holdT||0; };
 
 /* ================= 入口：點一種水果 ================= */
 const CHOICE=[{id:'orange',rect:[-.74,-.06,-1.34,-.66],h:1.5},{id:'apple',rect:[-1.44,-.76,.86,1.54],h:1.45},{id:'pear',rect:[-.94,-.26,-.24,.44],h:1.45}];
-function entry(){ const d=blank({m:[...ENTRY.m,0],a:[...ENTRY.a,0]}), H0=.6; idle(d,0,null);
+function entry(){ const d=blank({m:[...ENTRY.m,0],a:[...ENTRY.a,0]}), H0=.6; idle(d,0,null); d.label='入口';
   Object.assign(d,{hold:H0,seconds:H0+1,
     build(S,H){ return {L:hints(S,CHOICE.map(c=>({...c,go:()=>{ actSwap('xOrchard_'+c.id,[0,0,0],.4); }})))}; },
     props(t,H,K,P){ note(H); runHints(H,P.L); shot(H,[-.25,.35,.7],8,30,3.6,2.6); },
@@ -83,7 +83,7 @@ function choose(d,kind,H0){ const at=BASKET[kind]; idle(d,H0,()=>V(at[0],.16,at[
 function finish(H){ mode=null; camOff(); }
 
 /* ================= 橘子：搖樹 ================= */
-function orange(){ const s=from(), d=blank(s), B=BASKET.orange, TRUNK=[-.40,-1.0], M=[-.575,-.985], A=[-.13,-.74];
+function orange(){ const s=from(), d=blank(s); d.label='搖橘子樹'; const B=BASKET.orange, TRUNK=[-.40,-1.0], M=[-.575,-.985], A=[-.13,-.74];
   const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.22,1.7],[.22,.6],[.02,-.35],A],-1.2), m1=d.go('m',.9,[[s.m[0],s.m[1]],[.05,1.8],[-.08,.7],[-.18,-.15],[-.52,-.55],M],PI/2);
   const T=max(a1,m1)+.2, J=T+1.0, S1=T+2.2, HIT=T+8.4, S2=T+11.6, END=T+19.6, LOOK=END+.2, H0=END+2.4;
   both(k=>{ seq(d,'look',k,[T,'mate']); seq(d,'nod',k,[T+.2,T+.4,T+.45,T+.75,.12]); seq(d,'jump',k,[J,J+.25,J+.35,J+.6,1]); });
@@ -113,7 +113,7 @@ function orange(){ const s=from(), d=blank(s), B=BASKET.orange, TRUNK=[-.40,-1.0
   return d; }
 
 /* ================= 蘋果：爬木梯（木梯腳在 (-.52,1.2)，往 -x 斜） ================= */
-function apple(){ const s=from(), d=blank(s), B=BASKET.apple, TOP=.34, RX=h=>-.44-h*.33, A=[-.20,.95];
+function apple(){ const s=from(), d=blank(s); d.label='採蘋果'; const B=BASKET.apple, TOP=.34, RX=h=>-.44-h*.33, A=[-.20,.95];
   const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.14,1.8],[-.06,1.42],A],-1.3), m1=d.go('m',.9,[[s.m[0],s.m[1]],[-.08,1.9],[-.22,1.5],[RX(0),1.2]],-PI/2);
   const T=max(a1,m1)+.2, UP=T+3.0, UPE=T+7.0, P0=T+7.4, WOB=T+16.4, DN=T+19.6, DNE=T+22.4, PUT=T+23.4, H0=T+25.6;
   const height=t=>TOP*(E(UP,UPE,t)-E(DN,DNE,t)), step=t=>height(t)+.012*sin(height(t)*PI/.07)**2;
@@ -151,7 +151,7 @@ function apple(){ const s=from(), d=blank(s), B=BASKET.apple, TOP=.34, RX=h=>-.4
   return d; }
 
 /* ================= 梨子：長桿網子（梨樹 (-.6,.1)） ================= */
-function pear(){ const s=from(), d=blank(s), B=BASKET.pear, M=[-.30,.38], A=[.04,.46];
+function pear(){ const s=from(), d=blank(s); d.label='勾梨子'; const B=BASKET.pear, M=[-.30,.38], A=[.04,.46];
   const a1=d.go('a',.2,[[s.a[0],s.a[1]],[.22,1.5],[.14,.85],A],-PI/2-.25), m1=d.go('m',.9,[[s.m[0],s.m[1]],[-.05,1.75],[-.22,1.0],M],-2.2);
   const T=max(a1,m1)+.2, J=T+.6, ID=T+2.0, R1=T+5.0, HEAVY=T+12.8, D=T+15.6, H0=T+19.8;
   /* 網子在哪裡：舉高 → 勾 → 放低到籃子上方 */
@@ -200,7 +200,7 @@ function pickUp(d,kind){ const B=BASKET[kind], s=from(), R={m:[B[0]-HALF,B[1],PI
   return {grab:t+.6,go:t+1.5}; }
 
 /* ---------- Lv1／Lv2：抬進農舍（一前一後，市長倒退先進） ---------- */
-function barn(){ const s=from(), d=blank(s), kind=globalThis.__orchard?.fruit||'orange', B=BASKET[kind], {grab,go}=pickUp(d,kind);
+function barn(){ const s=from(), d=blank(s); d.label='收進農舍'; const kind=globalThis.__orchard?.fruit||'orange', B=BASKET[kind], {grab,go}=pickUp(d,kind);
   const way=[B,...(kind==='orange'?[[.10,-.38]]:[[.25,.15]]),[1.15,-.22],[1.75,-.42],[1.75,-1.27]];
   const total=len(way), door=1-len(way.slice(-2))/total-.18, C=carry(d,kind,go,way,u=>PI/2*E(door-.25,door,u),.17), T1=C.T1, DOWN=T1+.2, UP=DOWN+1.3;
   const lift=t=>.075*(E(grab,grab+.7,t)-E(DOWN,DOWN+.7,t));
@@ -224,7 +224,7 @@ function barn(){ const s=from(), d=blank(s), kind=globalThis.__orchard?.fruit||'
   return d; }
 
 /* ---------- Lv2：抬到水果攤榨果汁（榨汁機放在木桶上） ---------- */
-function juice(){ const s=from(), d=blank(s), kind=globalThis.__orchard?.fruit||'orange', B=BASKET[kind], {grab,go}=pickUp(d,kind);
+function juice(){ const s=from(), d=blank(s); d.label='榨果汁'; const kind=globalThis.__orchard?.fruit||'orange', B=BASKET[kind], {grab,go}=pickUp(d,kind);
   const DEST=[.40,2.30], BAR=[.79,.27,1.98], C=carry(d,kind,go,[B,...(kind==='orange'?[[-.02,.1],[.22,1.0]]:[[.15,1.2]]),[.28,1.9],DEST],()=>0,.20), T1=C.T1;
   const lift=t=>.075*(E(grab,grab+.7,t)-E(T1+.2,T1+.9,t)), M=[.56,1.98], A=[.80,2.28];
   for(const k of ['m','a']) for(const i of [0,1]) d.hands[k][i].push([grab-.5,grab-.05,t=>handle(k,i,C.at(t),lift(t))],[T1+.95,T1+1.35,null]);
