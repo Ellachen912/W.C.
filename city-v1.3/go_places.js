@@ -68,7 +68,7 @@ const P={
     2:{list:[shop('vipShop',[[2.28,.11],[2.05,.11],[2.05,1.28],[1.02,1.28],[1.02,.11],[-1.04,.11],[-1.04,1.28],[-2.13,1.28],[-2.13,.11],[-2.27,.11],[-2.27,-2.05],[2.28,-2.05]])]},
     3:{list:[shop('vipShop',RECT(-2.44,2.44,-2.13,.75))]}},
   /* 廣場：所有互動都框雕像底座 */
-  plaza:{1:{spot:front(.25,2.75),list:[{gns:[...PLAY,'go_paintPlaza'],area:[-.6,.6,-.5,.7],h:3,y:.125,fr:[poly(TRI(.58),.10,.12)]}]}},
+  plaza:{1:{spot:front(.25,2.75),list:[{gns:[...PLAY,'go_paintPlaza','go_trike'],area:[-.6,.6,-.5,.7],h:3,y:.125,fr:[poly(TRI(.58),.10,.12)]}]}},
   /* 01-01 家長：泡泡、吹泡泡、餵鳥是草地上的互動 → 框草地；公園噴泉以後要做自己的動作，先不框 */
   park:{1:{spot:front(.22,2.8,.1),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13)]},2:{spot:front(.22,2.8),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13)]}},
   hall:{1:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[1],.07)]},
@@ -103,7 +103,7 @@ export const FEST_RANDOM=new Set(['plaza','hall','mayor']);   // 01-01 家長：
 
 /* ---------- go_ 動作組：位置照《動作位置總表》12-31。C＝兩人中間（或主角）站的地方 ---------- */
 const G0={
-  plaza:{1:{bubbleDuo:[-.325,2.15],paintPlaza:[-.325,2.15],bubbles:[.05,1.60],feedBird:[.05,1.60]}},
+  plaza:{1:{bubbleDuo:[-.325,2.15],paintPlaza:[-.325,2.15],bubbles:[.05,1.60],feedBird:[.05,1.60],trike:[.05,1.78]}},   /* 01-01 19:02 家長：三輪車放廣場（市長在旁邊看） */
   park:{1:{bubbleDuo:[-1.45,2.35],bubbles:[-1.02,2.30],feedBird:[-1.24,2.35],picnic:[1.225,2.3]}},
   hall:{1:{stationChat:[-1.125,2.35]},2:{stationChat:[-1.175,2.6]},3:{stationChat:[-1.125,2.45]},4:{stationChat:[-1.395,1.65]},5:{stationChat:[-.725,2.98]}},
   mayor:{1:{bubbleDuo:[-1.585,2.38],bubbles:[-1.135,2.38],feedBird:[-1.375,2.38],blocks:[1.6,2.38],bunny:[1.6,2.38]},
@@ -117,10 +117,11 @@ const R=v=>+v.toFixed(3), same=n=>[n,n];
 const SOLO={ // [市長做什麼, Avery 做什麼, 市長相對主角的位置, Avery 相對主角的位置, 秒數]；看的人跟著主角演（vip_support.js）
   feedBird:()=>['look','feedBird',[-.42,0],[0,0],40+ixHold('feedBird')], bubbles:()=>['look','bubbles',[-.91,.11],[0,0],PAIR_DUR.bubbles+ixHold('bubbles')],
   blocks:()=>['look','blocks',[-.57,.09],[0,0],hopSeconds('blocks')+ixHold('blocks')], bunny:()=>['look','bunny',[-.57,.09],[0,0],hopSeconds('bunny')+ixHold('bunny')],
+  trike:()=>['look','trike',[.47,0],[0,0],hopSeconds('trike')+ixHold('trike')],
   dribble:()=>['dribble','look',[0,0],[1.10,0],40+ixHold('dribble')], batSwing:()=>['batSwing','look',[0,0],[.90,-.85],realSeconds('batSwing',BAT_SECONDS)+ixHold('batSwing')],
   pretendPitch:()=>['pretendPitch','look',[0,0],[.90,-.85],realSeconds('pretendPitch',hopSeconds('pretendPitch'))+ixHold('pretendPitch')] };
 function goGroup(act,C,door){ const base={who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,pool:'special',door,in:[],out:[]};
-  if(SOLO[act]){ const [ma,aa,mo,ao,s]=SOLO[act](), M=[R(C[0]+mo[0]),R(C[1]+mo[1])], A=[R(C[0]+ao[0]),R(C[1]+ao[1])], sec=same(s), one=(at,a,other)=>({at,act:a,face:a==='look'&&act!=='feedBird'&&act!=='bubbles'?other:[at[0],at[1]+1],go:[],sec,...(a==='look'&&act!=='bubbles'?{support:act}:{}),...(a==='batSwing'?{field:[.44,180]}:{})});
+  if(SOLO[act]){ const [ma,aa,mo,ao,s]=SOLO[act](), M=[R(C[0]+mo[0]),R(C[1]+mo[1])], A=[R(C[0]+ao[0]),R(C[1]+ao[1])], sec=same(s), one=(at,a,other)=>({at,act:a,face:a==='look'&&act!=='feedBird'&&act!=='bubbles'&&act!=='trike'?other:[at[0],at[1]+1],go:[],sec,...(a==='look'&&act!=='bubbles'?{support:act}:{}),...(a==='batSwing'?{field:[.44,180]}:{})});
     return {...base,sec,stay:[one(M,ma,A),one(A,aa,M)]}; }
   const s=same(act==='stationChat'?CHAT_SECONDS:act==='hula'?38:PAIR_DUR[act]), q=act==='stationChat'?{m:[.225,0,-Math.PI/2],a:[-.225,0,Math.PI/2]}:act==='hula'?{m:[-.225,0,0],a:[.225,0,0]}:pairStart(act);
   return {...base,sec:s,stay:[q.m,q.a].map(p=>{ const at=[R(C[0]+p[0]),R(C[1]+p[1])]; return {at,act,face:[at[0]+Math.sin(p[2]),at[1]+Math.cos(p[2])],...(act==='paintPlaza'?{center:[0,0],rim:[1,0]}:{}),go:[],sec:s}; })}; }
