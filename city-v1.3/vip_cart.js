@@ -6,7 +6,7 @@
    第幾袋＝globalThis.__cartN（0～2），放好才加一；推進倉庫後歸零。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { actSwap, actGo } from './vip_xmas_acts.js?v=fd5';
+import { actSwap, actGo } from './vip_xmas_acts.js?v=orch0102';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), D2=PI/180, OUT={m:-1,a:1};
 const CX=-1.638, CZ=.62, SLOT=[.055,-.115,-.285], SX=CX+.082, FLOOR=.239, JOG=.42, FULL='carrot3 tomato'.split(' ');
 export const cartN=()=>min(2,globalThis.__cartN||0);
@@ -15,11 +15,14 @@ const len=L=>L.slice(1).reduce((s,p,i)=>s+hypot(p[0]-L[i][0],p[1]-L[i][1]),0);
 /* ---------- 提示特效（12-31 13:02 家長）：一圈淡淡的暖黃光「框住」可以點的東西，慢慢呼吸；不要小木星、不要懸空的東西，也不要星光（13:13） ---------- */
 let flowT=null; const flowerTex=()=>{ if(flowT) return flowT; const c=document.createElement('canvas'); c.width=c.height=96; const g=c.getContext('2d'); g.translate(48,48); for(let i=0;i<5;i++){ g.save(); g.rotate(i*PI*.4); g.beginPath(); g.ellipse(0,-23,14,19,0,0,7); g.fillStyle='#f7a3bd'; g.fill(); g.lineWidth=2.5; g.strokeStyle='#ec7fa2'; g.stroke(); g.restore(); } g.beginPath(); g.arc(0,0,11,0,7); g.fillStyle='#ffd766'; g.fill(); flowT=new THREE.CanvasTexture(c); flowT.colorSpace=THREE.SRGBColorSpace; return flowT; };
 /* 光框：rect=[左,右,上,下] 圓角長方形，中間最亮、往兩邊淡掉。map 把平面上的點換成立體位置 */
-function frameGeo(rect,rad,wide,map){ const [a,b,c,d]=rect, pts=[], n=7; for(const [x,z,q] of [[b-rad,d-rad,0],[a+rad,d-rad,1],[a+rad,c+rad,2],[b-rad,c+rad,3]]) for(let i=0;i<=n;i++){ const t=(q+i/n)*PI/2; pts.push([x,z,cos(t),sin(t)]); }
+/* 任意形狀的底座（家長 01-01：框要照底座的形狀）：poly＝轉角點 [[x,z],…]，順序是「前右→前左→後左→後右」那個方向；光在外面 rad 遠，凸角圓、凹角直接轉 */
+function polyPts(P){ const out=[], N=P.length; for(let i=0;i<N;i++){ const A=P[(i+N-1)%N], B=P[i], C=P[(i+1)%N], nm=(p,q)=>{ const x=q[0]-p[0], z=q[1]-p[1], l=hypot(x,z); return [z/l,-x/l]; }, u=nm(A,B), v=nm(B,C), cr=u[0]*v[1]-u[1]*v[0], dt=u[0]*v[0]+u[1]*v[1];
+  if(cr<0){ const k=1/(1+dt); out.push([B[0],B[1],(u[0]+v[0])*k,(u[1]+v[1])*k]); } else { const t0=Math.atan2(u[1],u[0]), w=Math.atan2(cr,dt), n=max(1,Math.ceil(w/.22)); for(let j=0;j<=n;j++) out.push([B[0],B[1],cos(t0+w*j/n),sin(t0+w*j/n)]); } } return out; }
+function frameGeo(rect,rad,wide,map,poly){ const [a,b,c,d]=rect, pts=poly?polyPts(poly):[], n=7; if(!poly) for(const [x,z,q] of [[b-rad,d-rad,0],[a+rad,d-rad,1],[a+rad,c+rad,2],[b-rad,c+rad,3]]) for(let i=0;i<=n;i++){ const t=(q+i/n)*PI/2; pts.push([x,z,cos(t),sin(t)]); }
   const off=[-.75,-.20,.12,.42,1], al=[0,.85,1,.45,0], P=[], C=[], I=[], N=pts.length, M=off.length; for(let i=0;i<=N;i++){ const [x,z,u,v]=pts[i%N]; for(let k=0;k<M;k++){ const R=rad+off[k]*wide; P.push(...map(x+u*R,z+v*R)); C.push(1,.86,.52,al[k]); } }
   for(let i=0;i<N;i++) for(let k=0;k<M-1;k++){ const p=i*M+k; I.push(p,p+M,p+1,p+1,p+M,p+M+1); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(C,4)); g.setIndex(I); return {g,at:u=>{ const L=pts.map(([x,z,p,q])=>[x+p*rad,z+q*rad]); L.push(L[0]); let d=u*len(L); for(let i=1;i<L.length;i++){ const D=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]); if(d<=D){ const w=d/(D||1); return V(...map(L[i-1][0]+(L[i][0]-L[i-1][0])*w,L[i-1][1]+(L[i][1]-L[i-1][1])*w)); } d-=D; } return V(...map(...L[0])); }}; }
 export const flat=y=>(x,z)=>[x,y,z], up=z=>(x,y)=>[x,y,z];
-export function makeHint(o){ const g=new THREE.Group(), f=frameGeo(o.rect,o.rad,o.wide,o.map), glow=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}), m=new THREE.Mesh(f.g,glow); m.renderOrder=3; g.add(m);
+export function makeHint(o){ const g=new THREE.Group(), f=frameGeo(o.rect,o.rad,o.wide,o.map,o.poly), glow=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}), m=new THREE.Mesh(f.g,glow); m.renderOrder=3; g.add(m);
   const line=new THREE.MeshBasicMaterial({color:'#ffdf94',side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false}), shell=new THREE.Group(); for(const q of o.hull||[]){ const c=q.clone(true); c.traverse(n=>{ if(n.isMesh){ n.material=line; n.castShadow=n.receiveShadow=false; } }); shell.add(c); } g.add(shell);
   g.visible=false; return {...o,g,f,glow,line,shell}; }
 export function hintAt(F,w,s,burst){ const b=.5-.5*cos(s*2*PI/2.8), hit=burst>0&&burst<1?1-burst:0, a=max(w,hit); F.g.visible=a>.01; if(!F.g.visible) return;
@@ -46,12 +49,12 @@ let mode='';      // 現在在等點什麼：crops 菜園、cart 推車、barn �
 export const gardenMode=()=>mode;
 export function pickCrop(kind){ const C=CROPS[kind], H=HH(); if(kind==='water'){ if(mode!=='crops'||!atGate||!H||H.next) return false; mode=''; atGate=false; H.picked={kind,t:H.holdT||0}; actSwap('xWater',[0,0,0],.40); return true; } if(kind==='wheat'){ if(mode!=='crops'||!atGate||cartN()||!H||H.next) return false; mode=''; atGate=false; H.picked={kind,t:H.holdT||0}; actSwap('xWheat',[0,0,0],.40); return true; } if(mode!=='crops'||!C||!H||H.next) return false; const i=(times[kind]||0)%C.acts.length; times[kind]=i+1; mode=''; H.picked={kind,t:H.holdT||0}; actSwap(C.acts[i],C.stages?.[i]||C.stage,.40); return true; }
 /* 點一下畫面：ray 是世界座標的射線，lot 是菜園那塊地 */
-export function gardenTap(ray,lot){ if(!mode||!lot) return false; const box=n=>{ const o=lot.getObjectByName(n); return o&&ray.intersectsBox(new THREE.Box3().setFromObject(o).expandByScalar(.10)); };
-  if(mode==='mill'){ const b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(2.35,.75,0)),V(1.1,1.7,1.1)); if(!ray.intersectsBox(b)) return false; mode=''; actGo(); return true; }
-  if(atGate&&canWheat(lot)&&ray.intersectsBox(new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WHEAT.at)),V(...WHEAT.size)))) return pickCrop('wheat');
-  if(mode==='cart'){ if(!box('菜園推車')) return false; mode=''; actGo(); return true; } if(mode==='barn'){ const p=lot.localToWorld(V(-1.65,.5,-1.6)), b=new THREE.Box3().setFromCenterAndSize(p,V(1.7,1.4,1.8)); if(!ray.intersectsBox(b)&&!box('倉庫門')) return false; mode=''; actGo(); return true; }
-  if(atGate&&canWater(lot)){ const s=V(...WELL.size), b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WELL.at)),s); if(ray.intersectsBox(b)) return pickCrop('water'); }
-  const q=ray.intersectPlane(new THREE.Plane(V(0,1,0),-lot.localToWorld(V(0,.20,0)).y),V()); if(!q) return false; const p=lot.worldToLocal(q); let best=null, bd=.45; for(const [k,C] of crops(lot)){ const [a,b,c,d]=C.area, dx=max(a-p.x,0,p.x-b), dz=max(c-p.z,0,p.z-d), D=hypot(dx,dz); if(D<bd){ bd=D; best=k; } } return best?pickCrop(best):false; }
+export function gardenTap(ray,lot,say=(k,run)=>run()){ const start=k=>{ say(k,()=>{ mode=''; actGo(); }); return true; }, pick=k=>{ if(mode!=='crops'||((k==='water'||k==='wheat')&&!atGate)) return false; say(k,()=>pickCrop(k)); return true; };   /* say＝先跳小卡片再開始 */ if(!mode||!lot) return false; const box=n=>{ const o=lot.getObjectByName(n); return o&&ray.intersectsBox(new THREE.Box3().setFromObject(o).expandByScalar(.10)); };
+  if(mode==='mill'){ const b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(2.35,.75,0)),V(1.1,1.7,1.1)); if(!ray.intersectsBox(b)) return false; return start('mill'); }
+  if(atGate&&canWheat(lot)&&ray.intersectsBox(new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WHEAT.at)),V(...WHEAT.size)))) return pick('wheat');
+  if(mode==='cart'){ if(!box('菜園推車')) return false; return start('cart'); } if(mode==='barn'){ const p=lot.localToWorld(V(-1.65,.5,-1.6)), b=new THREE.Box3().setFromCenterAndSize(p,V(1.7,1.4,1.8)); if(!ray.intersectsBox(b)&&!box('倉庫門')) return false; return start('barn'); }
+  if(atGate&&canWater(lot)){ const s=V(...WELL.size), b=new THREE.Box3().setFromCenterAndSize(lot.localToWorld(V(...WELL.at)),s); if(ray.intersectsBox(b)) return pick('water'); }
+  const q=ray.intersectPlane(new THREE.Plane(V(0,1,0),-lot.localToWorld(V(0,.20,0)).y),V()); if(!q) return false; const p=lot.worldToLocal(q); let best=null, bd=.45; for(const [k,C] of crops(lot)){ const [a,b,c,d]=C.area, dx=max(a-p.x,0,p.x-b), dz=max(c-p.z,0,p.z-d), D=hypot(dx,dz); if(D<bd){ bd=D; best=k; } } return best?pick(best):false; }
 /* 南瓜和茄子種在同一塊土上：兩個框中間那一邊要放在土上面，才看得出是兩塊 */
 const soil=(x,z)=>[x,x>.62&&x<.88&&z>.955&&z<1.445?.172:.062,z];
 function cropHints(lot){ return crops(lot).map(([k,C])=>{ const h=makeHint({rect:C.rect,rad:.09,wide:.085,map:soil}); h.kind=k; lot.add(h.g); return h; }); }   // 一圈光框住整塊菜園
@@ -128,7 +131,7 @@ function deliver(d,C){
     p.K.fin=flour?[2,1,0].flatMap(j=>U.fill(j,'flour')):U.fill(n,C.kind); G.updateWorldMatrix(true,true);
     if(C.mode==='one'){ const I=new THREE.Group(), c0=p.K.fin.reduce((v,o)=>v.add(o.position),V()).multiplyScalar(1/p.K.fin.length); p.K.fin.forEach(o=>{ const q=o.clone(true); q.visible=true; q.position.sub(c0); I.add(q); }); I.visible=false; S.add(I); p.K.I=I; p.K.c0=c0; }
     const bag=U.slots[n]; const hull=[U.cart,...U.sacks.filter(q=>!flour||!U.slots.some(s=>s===q||s.bag===q.bag)).map(q=>{ const o=q.bag.clone(true); o.position.add(q.g.position); return o; })]; p.K.h1=makeHint({rect:[-.27,.27,-.45,.45],rad:.08,wide:.075,map:flat(.022),hull,center:V(0,.18,-.05)}); G.add(p.K.h1.g);   /* 推車：整台外圍描一圈＋地上一圈 */
-    if(last&&door){ p.K.h2=makeHint({rect:[-1.50,1.50,-.30,2.50],rad:.22,wide:.34,map:up(3.16)}); door.add(p.K.h2.g); } /* 倉庫：框住大門 */ p.K.h3=[]; if(last){ p.K.fl=[...Array(12)].map(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:flowerTex(),transparent:true,opacity:0,depthWrite:false,depthTest:false})); q.renderOrder=6; q.visible=false; G.add(q); return q; }); }
+    if(last&&door){ p.K.h2=makeHint({rect:[-3.35,3.25,-3.40,3.45],rad:.40,wide:.38,map:flat(.33)}); door.add(p.K.h2.g); } /* 倉庫：框建築物的底座（01-01 家長），原本框大門 */ p.K.h3=[]; if(last){ p.K.fl=[...Array(12)].map(()=>{ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:flowerTex(),transparent:true,opacity:0,depthWrite:false,depthTest:false})); q.renderOrder=6; q.visible=false; G.add(q); return q; }); }
     return p; };
   const inS=o=>HH().S.worldToLocal(o.getWorldPosition(V()));
   d.props=(t,h,K0,p)=>{ if(!p.K.ended) props(min(t,H0),h,K0,p); const K=p.K, G=K.G; if(!G||!PP().m?.on||!PP().a?.on) return; const U=K.U, hs=h.S;

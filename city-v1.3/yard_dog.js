@@ -181,6 +181,7 @@ if (xmas && rig.head) dogXmasHat(rig.head);   // 12-23 家長：聖誕圍巾取�
       for (const w of [...st.greeted]) if (!near || near.w !== w) st.greeted.delete(w);   // 離開了，下次再來還會迎接
       { let mine = false; for (let o = root; o; o = o.parent) if (o.userData && o.userData.pid) { mine = o; break; }
         st.napWanted = vips().some(w => w.vis && w.vis.G && w.vis.G.inside && w.vis.phase === 'inside' && (!mine || w.vis.g === mine));
+        if (vips().some(w => /^go_(bubble|feed|blocks|bunny)/.test(w.vis?.gname || '') && (!mine || w.vis.g === mine))) st.napWanted = true;   // 01-01 家長：他們在草地玩泡泡、餵鳥時，小狗回狗屋，不會撞到人
         const V=vips(), dark=(globalThis.__wcNight||0)>.5; st.asleepNow = V.some(w => w.vis?.asleep); if (dark && !V.some(w => w.vis?.G?.family === 'dog')) st.napWanted = true; }   // 12-22 家長：晚上小狗一定在狗屋睡覺，不用等市長和 Avery 走到家   // 12-19 22:28：市長、Avery 在這棟屋子裡休息 → 小狗回狗屋睡
       if(near && near.w.vis?.gname==='yardTea' && !yuan && near.w.vis.phase==='stay')st.teaVisit=near.w.vis;else st.teaVisit=null;
       if (near && ['patrol', 'watch'].includes(st.mode)) {

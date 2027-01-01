@@ -7,6 +7,7 @@ const dot=(g,x,y,r,c)=>{ g.fillStyle=c; g.beginPath(); g.arc(x,y,r,0,TAU); g.fil
 const line=(g,w,c,f)=>{ g.lineWidth=w; g.strokeStyle=c; g.lineCap='round'; g.lineJoin='round'; g.beginPath(); f(); g.stroke(); };
 const smile=(g,y=0,s=1,c='#51352B')=>{ dot(g,-13*s,y-4*s,4.6*s,c); dot(g,13*s,y-4*s,4.6*s,c); line(g,4.6*s,c,()=>g.arc(0,y+4*s,9*s,.3,Math.PI-.3)); g.fillStyle='rgba(255,120,120,.55)'; for(const x of [-24,24]){ g.beginPath(); g.ellipse(x*s,y+6*s,6*s,4*s,0,0,TAU); g.fill(); } };
 const DRAW={
+  celebration(g){ for(let i=0;i<6;i++)dot(g,30*Math.cos(i*TAU/6),30*Math.sin(i*TAU/6),23,'#ffa6ce'); dot(g,0,0,16,'#ffbb39'); },
   joyjup(g){ dot(g,0,0,54,'#a65f35'); g.save(); g.beginPath(); g.arc(0,0,48,0,TAU); g.clip(); g.fillStyle='#ffdfad'; g.fillRect(-50,-50,100,100); for(const [y,h,c] of [[-40,11,'#e0a06a'],[-22,8,'#f3c48c'],[22,10,'#e0a06a'],[38,8,'#c98352']]){ g.fillStyle=c; g.fillRect(-50,y,100,h); } g.fillStyle='#c4573d'; g.beginPath(); g.ellipse(27,27,10,6,0,0,TAU); g.fill(); g.restore(); smile(g,2,1.12); },
   heart(g){ const p=()=>{ g.moveTo(0,46); g.bezierCurveTo(-62,4,-48,-46,-20,-42); g.bezierCurveTo(-6,-40,0,-28,0,-22); g.bezierCurveTo(0,-28,6,-40,20,-42); g.bezierCurveTo(48,-46,62,4,0,46); }; line(g,14,'#e0476f',p); g.fillStyle='#ff7fa3'; g.beginPath(); p(); g.fill(); g.fillStyle='#ffd3df'; g.beginPath(); g.ellipse(-22,-20,9,6,-.6,0,TAU); g.fill(); },
   note(g){ const p=()=>{ g.moveTo(-20,34); g.lineTo(-20,-36); g.lineTo(32,-46); g.lineTo(32,24); }; line(g,20,'#e08a12',p); line(g,20,'#e08a12',()=>{ g.moveTo(-20,-22); g.lineTo(32,-32); }); for(const [x,y] of [[-33,36],[19,26]]){ g.save(); g.translate(x,y); g.rotate(-.35); g.fillStyle='#e08a12'; g.beginPath(); g.ellipse(0,0,22,17,0,0,TAU); g.fill(); g.fillStyle='#ffd23f'; g.beginPath(); g.ellipse(0,0,15.5,10.5,0,0,TAU); g.fill(); g.restore(); } line(g,9,'#ffd23f',p); line(g,9,'#ffd23f',()=>{ g.moveTo(-20,-22); g.lineTo(32,-32); }); },
@@ -19,6 +20,7 @@ const DRAW={
   cheer(g){ for(const [a,c] of [[-1.1,'#ff82ad'],[-.55,'#ffda24'],[0,'#6fc7f0'],[.55,'#7fd18b'],[1.1,'#ff902b']]){ g.save(); g.translate(0,34); g.rotate(a); line(g,17,'#fff6e2',()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); line(g,11,c,()=>{ g.moveTo(0,-40); g.lineTo(0,-70); }); dot(g,0,-86,7.5,c); g.restore(); } g.fillStyle='#c8691a'; g.beginPath(); g.moveTo(-29,20); g.lineTo(29,20); g.lineTo(6,60); g.lineTo(-6,60); g.closePath(); g.fill(); g.fillStyle='#ffb347'; g.beginPath(); g.moveTo(-20,26); g.lineTo(20,26); g.lineTo(2,54); g.lineTo(-2,54); g.closePath(); g.fill(); },
 };
 export const NEW_SYMBOLS=[
+  {k:'celebration',label:'慶祝特效',why:'頒獎的 40 朵五色小花，從兩側旋轉飄落，持續 14 秒',tags:['頒獎','運動','慶祝']},
   /* 12-23 10:12 家長：愛心＝狗狗專用，其他動作不能用 */
   {k:'heart',label:'愛心（狗狗專用）',why:'只給有小狗的動作用。手畫的愛心，西瓜紅、沒有白邊，一顆大的在頭上跳兩下，其他大大小小、歪歪的散在旁邊',tags:['小狗']},
   {k:'rainbow',label:'彩虹',why:'一道大彩虹從左邊畫到右邊，兩頭有雲',tags:['泡泡','水','許願']},

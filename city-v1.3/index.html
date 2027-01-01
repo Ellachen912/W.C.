@@ -182,11 +182,12 @@ body:has(.sheet.on) .pan,body:has(.lvup) .pan{display:none}
 .toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:#3b3550;color:#fff;border-radius:16px;padding:10px 18px;font-size:17px;display:none;max-width:90vw;text-align:center}
 #tmB{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 116px);font:inherit;font-size:14px;min-height:34px;padding:0 12px;border:0;border-radius:12px;background:rgba(255,255,255,.88);color:var(--ink);box-shadow:0 4px 12px rgba(59,53,80,.18);cursor:pointer;z-index:6}
 #tmB.on{background:#3b3550;color:#fff}
+body.playT #tmB{right:auto;left:12px;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 84px)}body.playT #tmW{right:auto;left:12px;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 126px);width:150px;justify-content:flex-start}body.playT :is(#tmRt,#tmGoB,#tmFace,#tmChat,#tmAll){display:none}body.playT:has(.sheet.on) :is(#tmB,#tmW){display:none!important}
 #tmW{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 156px);display:none;flex-wrap:wrap;gap:4px;width:150px;justify-content:flex-end;z-index:6}
 #tmW.on{display:flex}#tmW button{font:inherit;font-size:13px;min-height:32px;min-width:44px;border:0;border-radius:10px;background:rgba(255,255,255,.9);color:var(--ink);box-shadow:0 2px 6px rgba(59,53,80,.18)}
 .mtag{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.93);color:#3b3550;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;box-shadow:0 2px 7px rgba(59,53,80,.2);pointer-events:none;white-space:nowrap}   /* 家長 11-20 00:05：市長標示不要紅底 */
 .mtag.tapme{pointer-events:auto;cursor:pointer;padding:5px 13px;font-size:13px}   /* 12-05 家長：市長名牌可以點 */
-.talk{position:absolute;transform:translate(-50%,-100%);width:max-content;background:#fff;border-radius:18px;padding:12px 18px;font-size:21px;color:var(--ink);box-shadow:0 6px 16px rgba(59,53,80,.28);max-width:min(78vw,380px);white-space:normal;pointer-events:auto;line-height:2.05}   /* 家長 11-20 23:12：點小人說話的窗口放大（字 15→21） */
+.talk{position:absolute;transform:translate(-50%,-100%);width:max-content;background:#fff;border-radius:18px;padding:12px 18px;font-size:21px;color:var(--ink);box-shadow:0 6px 16px rgba(59,53,80,.28);width:min(86vw,460px);box-sizing:border-box;white-space:normal;pointer-events:auto;line-height:2.05}   /* 家長 11-20 23:12：點小人說話的窗口放大（字 15→21） */
 .talk b{display:block;font-size:15px;color:#7a6fa8;line-height:1.4;margin-bottom:2px}
 /* 家長 12-22 23:27：小朋友讀不完 → 下面兩顆：「還在讀」就一直留著，「讀完了」馬上收起來；橘色的線是剩下的時間 */
 .talk .tb{display:flex;gap:8px;margin-top:6px}.talk .tb button{flex:1;font:inherit;font-size:17px;font-weight:700;min-height:44px;padding:0 10px;border:0;border-radius:14px;white-space:nowrap;cursor:pointer;background:#ffe9cf;color:var(--ink)}.talk .tb .ok{background:var(--accent);color:#fff}
@@ -246,23 +247,27 @@ body:has(.tree) .pan{display:none}
 <script type="importmap">
 {
   "imports": {
+    "./relay_uniform.js": "./relay_uniform.js?v=award0101",
+    "./visits/school.js?v=clip1": "./visits/school.js?v=orch0102",
+    "./vip_symbols_new.js?v=m1224x": "./vip_symbols_new.js?v=award0101",
+    "./vip_symbols_fx.js?v=m1224x": "./vip_symbols_fx.js?v=award0101",
     "./mayor.js?v=dogLie1223": "./mayor.js?v=harvest1323",
-    "./xmas_villa.js?v=fd5": "./xmas_villa.js?v=harvest1323",
-    "./spring/mayor.js?v=fd5": "./spring/mayor.js?v=harvest1323",
-    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=harvest1323",
+    "./xmas_villa.js?v=fd5": "./xmas_villa.js?v=mart0101g",
+    "./spring/mayor.js?v=fd5": "./spring/mayor.js?v=mart0101g",
+    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=mart0101g",
     "./plaza_brick_beds.js?v=1222": "./plaza_brick_beds.js?v=bed1225",
     "./vip_xmas_plaza.js?v=m1224x": "./vip_xmas_plaza.js?v=hide1",
     "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=food1230live",
     "./stage1.js": "./stage1.js?v=1222h",
-    "./texts.js?v=plz1": "./texts.js?v=fashion1228",
+    "./texts.js?v=plz1": "./texts.js?v=park0102b",
     "./card_text.js?v=short1": "./card_text.js?v=fashion1228",
-    "./data.js?v=m1211": "./data.js?v=fashion1228",
-    "./data.js?v=hallReq1222": "./data.js?v=fashion1228",
-    "./life.js?v=chat1220": "./life.js?v=orch0104",
-    "./visit.js?v=roadYield1220": "./visit.js?v=garden0101",
+    "./data.js?v=m1211": "./data.js?v=mart0101g",
+    "./data.js?v=hallReq1222": "./data.js?v=mart0101g",
+    "./life.js?v=chat1220": "./life.js?v=orch0102",
+    "./visit.js?v=roadYield1220": "./visit.js?v=orch0102",
     "./visits/index.js?v=g1": "./visits/index.js?v=fashion1228",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=jp1231f",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=jp1231f",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=mart0101g",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=mart0101g",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=fd5",
     "./christmas_lights.js?v=19": "./christmas_lights.js?v=20",
     "./poinsettia.js?v=1222": "./poinsettia.js?v=inst1",
@@ -271,49 +276,49 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./ambient.js?v=sl1": "./ambient.js?v=bgm3",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=orch0104",
-    "./vip_xmas_acts.js?v=garden0101": "./vip_xmas_acts.js?v=orch0117",
-    "./visits/orchard.js?v=clip1": "./visits/orchard.js?v=orch0104",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=garden0101",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=garden0101",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=orch0102",
+    "./visits/orchard.js?v=clip1": "./visits/orchard.js?v=orch0102",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=orch0102",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=orch0102",
     "./vip_expressions.js": "./vip_expressions.js?v=food1230live",
     "./vip_emotion.js": "./vip_emotion.js?v=fd5",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=garden0101",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=garden0101",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=harvest1323",
-    "./vip_common.js?v=run1": "./vip_common.js?v=garden0101",
-    "./people.js?v=nykid1": "./people.js?v=share1",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=orch0117",
-    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=orch0117",
-    "./vip_food.js?v=fd5": "./vip_food.js?v=jp1231f",
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=orch0102",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=orch0102",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=mart0101g",
+    "./vip_common.js?v=run1": "./vip_common.js?v=orch0102",
+    "./people.js?v=nykid1": "./people.js?v=award0101",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=orch0102",
+    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=orch0102",
+    "./vip_food.js?v=fd5": "./vip_food.js?v=mart0101g",
     "./act_view.js?v=ray1": "./act_view.js?v=harvest1323",
     "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=shoecloth1229live",
-    "./visits/library.js?v=fd5": "./visits/library.js?v=garden0101",
-    "./s1_more.js?v=fd5": "./s1_more.js?v=food1230live",
-    "./vip_shop.js?v=fd5": "./vip_shop.js?v=lib1229live",
+    "./visits/library.js?v=fd5": "./visits/library.js?v=orch0102",
+    "./s1_more.js?v=fd5": "./s1_more.js?v=park0102b",
+    "./visits/park.js?v=birdsGen2": "./visits/park.js?v=park0102b",
+    "./vip_shop.js?v=fd5": "./vip_shop.js?v=mart0101g",
     "./vip_fashion_loot.js?v=shop29": "./vip_fashion_loot.js?v=shoecloth1229live",
-    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=garden0101",
-    "./visits/shop-acts.js?v=shop29": "./visits/shop-acts.js?v=garden0101",
-    "./visits/shoe.js?v=clip1": "./visits/shoe.js?v=garden0101",
-    "./visits/clothing.js?v=clip1": "./visits/clothing.js?v=garden0101",
+    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=orch0102",
+    "./visits/shop-acts.js?v=shop29": "./visits/shop-acts.js?v=orch0102",
+    "./visits/shoe.js?v=clip1": "./visits/shoe.js?v=orch0102",
+    "./visits/clothing.js?v=clip1": "./visits/clothing.js?v=orch0102",
     "./breakfast-layout.js?v=bf4": "./breakfast-layout.js?v=food1230live",
     "./fastfood-layout.js": "./fastfood-layout.js?v=food1230live",
     "./s2_fastfood.js?v=n1210": "./s2_fastfood.js?v=food1230live",
     "./s2_fastfood.js?v=shoprear1": "./s2_fastfood.js?v=food1230live",
-    "./vip_breakfast.js?v=bf1227r7": "./vip_breakfast.js?v=food1230live",
-    "./vip_fastfood.js": "./vip_fastfood.js?v=food1230live",
+    "./vip_breakfast.js?v=bf1227r7": "./vip_breakfast.js?v=mart0101g",
+    "./vip_fastfood.js": "./vip_fastfood.js?v=mart0101g",
     "./vip_fastfood_props.js": "./vip_fastfood_props.js?v=food1230live",
-    "./vip_food_extra.js?v=bh1229r10tilt": "./vip_food_extra.js?v=food1230live",
+    "./vip_food_extra.js?v=bh1229r10tilt": "./vip_food_extra.js?v=mart0101g",
     "./vip_food_extra_props.js?v=bh1228": "./vip_food_extra_props.js?v=food1230live",
     "./vip_meal.js": "./vip_meal.js?v=food1230live",
     "./visit-doors.js?v=fd5": "./visit-doors.js?v=food1230live",
-    "./visits/breakfast.js?v=eat1230": "./visits/breakfast.js?v=garden0101",
-    "./visits/garden.js?v=clip1": "./visits/garden.js?v=garden0101",
-    "./visits/tea.js?v=clip1": "./visits/tea.js?v=garden0101",
-    "./visits/mayor.js?v=m1224x": "./visits/mayor.js?v=garden0101",
-    "./visits/burger.js?v=eat1230": "./visits/burger.js?v=garden0101"
+    "./visits/breakfast.js?v=eat1230": "./visits/breakfast.js?v=orch0102",
+    "./visits/garden.js?v=clip1": "./visits/garden.js?v=orch0102",
+    "./visits/tea.js?v=clip1": "./visits/tea.js?v=orch0102",
+    "./visits/mayor.js?v=m1224x": "./visits/mayor.js?v=orch0102",
+    "./visits/burger.js?v=eat1230": "./visits/burger.js?v=orch0102"
   }
 }
 </script>
@@ -341,7 +346,7 @@ body:has(.tree) .pan{display:none}
   <button class="big" id="bMove" type="button">搬家</button>
   <button class="big" id="bHome" type="button">看全城</button>
 </nav>
-<div class="hint">一指拖曳旋轉・兩指縮放・按住不動再拖可平移・點建築看詳細・按「建造」蓋房子</div><div id="rotRing">✥</div>
+<div id="rotRing">✥</div>
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
 import * as THREE from 'three';
@@ -355,22 +360,26 @@ import { guardTouches } from './touch_guard.js?v=1226';
 import * as L from './lib.js';
 import { orchardTap } from './vip_xmas_acts.js?v=fd5';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
-import { BUILDINGS } from './buildings.js?v=harvest1323';
+import { BUILDINGS } from './buildings.js?v=mart0101g';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=harvest1323';
+import { initUI } from './ui.js?v=orch0102';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
 import { SEWAGE_LV, sewBlink } from './s1_sewage.js?v=1222g';
 import { TRASH_LV, trashBlink } from './s1_trash.js?v=clip1';
-import { HOME_LV } from './s1_home.js?v=fd5';
+import { HOME_LV } from './s1_home.js?v=mart0101g';
 import { GARDEN_LV, RANCH_LV } from './s1_farm.js?v=garden0101';
 import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
 import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=ray1';
-import { initNewYear } from './newyear_event.js?v=garden0101';
+import { startWait, waitTap, sayThen, cancelSay, gardenSay, orchardSay, pickedSay } from './go_wait.js?v=orch0102';
+import { placeOf, playCity, FEST_RANDOM } from './go_places.js?v=orch0102';
+import { actHolding } from './vip_xmas_acts.js?v=xm1223';
+import { gardenTap } from './vip_cart.js?v=orch0102';
+import { initNewYear } from './newyear_event.js?v=orch0102';
 import { WALK_ADD } from './road-net.js?v=road1';   /* 12-22 單行道、人行道加寬 */
 import { compactBakedVertices } from './exact-batches.js';
 import { bakeLot, countMeshes } from './perf.js?v=batch1';
@@ -398,9 +407,9 @@ import { DONUT_LV, DONUT_TOP } from './s2_donut.js?v=fd5';
 import { ICECREAM_LV, ICECREAM_TOP } from './s2_icecream.js?v=fd5';
 import { BAKERY_LV, BAKERY_TOP } from './s2_bakery.js?v=jp1231f';
 import { SHOE_LV, SHOE_TOP, CLOTH_LV, CLOTH_TOP } from './s2_fashion.js?v=fashion1228';
-import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=shoprear1';
+import { FASTFOOD_LV, FASTFOOD_TOP } from './s2_fastfood.js?v=n1210';
 import { TEA_LV, TEA_TOP } from './s2_farm2.js?v=farm1230';
-import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=orch0109';
+import { ORCHARD_LV, ORCHARD_TOP } from './s2_orchard.js?v=orch0102';
 import { BANK_LV, BANK_TOP } from './s2_civic.js?v=water1';
 import { PLAZA_LV, PLAZA_TOP } from './s2_plaza.js?v=bed1225b';
 import './festival_xmas.js?v=xm1223';
@@ -411,7 +420,7 @@ import { registerLot, markLot, tickNightGlow } from './night_glow.js?v=fashion12
 import { activeFestival, forceFestival, festivalForced, FESTIVALS } from './festival.js?v=1ef';
 import { ART_LV, ART_TOP } from './s2_art.js?v=jets3';   // 11-19 美術館改成現代風格
 import { GYM_LV, GYM_TOP } from './s3_gym.js?v=1222i';   // 11-27 運動中心（2 格）
-import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=fd5';
+import { POLICE_LV, POLICE_TOP, TEMPLE_LV, TEMPLE_TOP, STATIONERY_LV, STATIONERY_TOP } from './s2_other.js?v=mart0101g';
 import { LIBRARY_LV, CLINIC_LV, HOSPITAL_LV, BREAKFAST_LV, MARKET_LV, CONV_LV, PARK_LV } from './s1_more.js?v=fd5';
 
 /* 11-25：車子等模型的貼圖檔放在 textures/（小寫），模型裡寫的是 Textures/（大寫）。電腦上沒差，網站伺服器分大小寫會找不到 → 統一改成小寫 */
@@ -811,7 +820,7 @@ function renderCity(){
         let advance;
         L.anims.push((t,dt)=>advance?.(t,dt));
         const dog=!!window.__wcMayorDog;
-        g.userData.springReady=import('./spring/mayor.js?v=fd5').then(({default:create})=>
+        g.userData.springReady=import('./spring/mayor.js?v=dogLie1223').then(({default:create})=>
           g.parent&&create({map:true,day:true,level:rec.lv,dog,root:island,yard,update:fn=>{advance=fn;}})
         ).catch(err=>{
           console.error('日常庭院',err);
@@ -982,7 +991,7 @@ UI=initUI({L,camera,BUILDINGS,renderCity,flyTo,lotIcon,readyLotIcon,bounce,plotP
 /* ---------- 測試模式（家長 19:48）：一進去 10 棟全部擺好、Lv1；點建築，名牌右邊出現 −／＋ 升降級；點空地可以試蓋別的 ---------- */
 const tmc=document.getElementById('tmc'); let tmSel=null;
 function tmPick(pid){ tmSel=pid; const r=TM.b[pid]; if(!r){ tmc.classList.remove('on'); return; } document.getElementById('tmL').textContent='Lv'+r.lv; document.getElementById('tmD').disabled=r.lv<=1; document.getElementById('tmU').disabled=r.lv>=TYPES[r.t].maxLv; tmc.classList.add('on'); }
-function tmStep(d){ if(!tmSel||!TM.b[tmSel]) return; const r=TM.b[tmSel]; r.lv=Math.max(1,Math.min(TYPES[r.t].maxLv,r.lv+d)); renderCity(); bounce(tmSel); tmPick(tmSel); }
+function tmStep(d){ if(!tmSel||!TM.b[tmSel]) return; const r=TM.b[tmSel]; r.lv=Math.max(1,Math.min(TYPES[r.t].maxLv,r.lv+d)); renderCity(); bounce(tmSel); tmPick(tmSel); if(TM.play&&document.querySelector('.sheet.on')) UI.openCard(tmSel); }
 document.getElementById('tmD').onclick=()=>tmStep(-1); document.getElementById('tmU').onclick=()=>tmStep(1);
 document.getElementById('tmX').onclick=()=>{ if(!tmSel) return; delete TM.b[tmSel]; tmSel=null; tmc.classList.remove('on'); renderCity(); };
 function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].occ=occ; setHi([]); renderCity(); bounce(pid); tmPick(pid); }
@@ -1003,13 +1012,17 @@ function tmPlace(pid,t,occ){ TM.b[pid]={t,lv:1}; if(occ&&occ.length) TM.b[pid].o
     document.getElementById('tmFace').onclick=()=>V()&&V().faceTest();
     document.getElementById('tmChat').onclick=e=>{ const n=V()?V().chatTest():0; flash(e.target,n?n+' 組聊天':'附近沒有人'); }; }
   document.querySelectorAll('#tmW [data-n]').forEach(b=>b.onclick=()=>LIFE&&LIFE.setNight(+b.dataset.n)); document.querySelectorAll('#tmW [data-w]').forEach(b=>b.onclick=()=>LIFE&&LIFE.setWeather(b.dataset.w));
-  tmB.onclick=()=>{ TM.on=!TM.on; document.getElementById('tmW').classList.toggle('on',TM.on); if(!TM.on&&LIFE) LIFE.setNight(null); tmB.classList.toggle('on',TM.on); tmB.textContent=TM.on?'離開測試':'測試模式'; if(!TM.on){ tmB.hidden=true; tmB.style.display='none'; } tmSel=null; tmc.classList.remove('on'); setHi([]);
+  tmB.onclick=()=>{ TM.on=!TM.on; document.getElementById('tmW').classList.toggle('on',TM.on); if(!TM.on&&LIFE) LIFE.setNight(null); tmB.classList.toggle('on',TM.on); tmB.textContent=TM.on?(TM.play?'離開遊玩模式':'離開測試'):'測試模式'; document.body.classList.toggle('playT',TM.on&&!!TM.play); if(!TM.on){ tmB.hidden=true; tmB.style.display='none'; } tmSel=null; tmc.classList.remove('on'); setHi([]);
     if(TM.on){ /* 12-05 家長：測試模式直接用正式的建造清單／卡片／移動；暫時換一份測試的城市，木星不限、不管條件、不存檔，離開就換回來 */
       TM.bak=JSON.parse(JSON.stringify(S)); SB.on=true; for(const k of Object.keys(S.b)) delete S.b[k];
-      for(const t in TEST_LAYOUT){ const pid=TEST_LAYOUT[t]; S.b[pid]={t,lv:1}; if(PLOTS[pid]&&PLOTS[pid].half&&TYPES[t].size!=='half') S.b[pid].occ=[pid.slice(0,-1)+(pid.endsWith('A')?'B':'A')]; }   /* 12-07 家長：文具店地板閃爍＝測試排版把整格的公園放在半格上沒佔另一半，全部蓋好又把文具店蓋在另一半，兩塊地面疊在一起 */ S.b['HEX-026']={t:'hall',lv:5}; S.stars=9999; TM.b=S.b; UI.closeSheet(); UI.refreshTop(); }
-    else if(TM.bak){ SB.on=false; for(const k of Object.keys(S)) delete S[k]; Object.assign(S,TM.bak); TM.bak=null; TM.b={}; UI.cancelMove&&UI.cancelMove(); UI.refreshTop(); }
+      if(TM.play) Object.assign(S.b,playCity()); else for(const t in TEST_LAYOUT){ const pid=TEST_LAYOUT[t]; S.b[pid]={t,lv:1}; if(PLOTS[pid]&&PLOTS[pid].half&&TYPES[t].size!=='half') S.b[pid].occ=[pid.slice(0,-1)+(pid.endsWith('A')?'B':'A')]; }   /* 12-07 家長：文具店地板閃爍＝測試排版把整格的公園放在半格上沒佔另一半，全部蓋好又把文具店蓋在另一半，兩塊地面疊在一起 */ if(!TM.play) S.b['HEX-026']={t:'hall',lv:5}; SB.play=!!TM.play; if(TM.play){ forceFestival(null); document.getElementById('tmFest').textContent='節慶：不布置'; LIFE?.setNight?.(0); LIFE?.setWeather?.('sun'); } S.stars=9999; TM.b=S.b; UI.closeSheet(); UI.refreshTop(); }
+    else if(TM.bak){ SB.on=false; if(TM.play){ TM.play=SB.play=false; forceFestival(undefined); document.getElementById('tmFest').textContent='節慶：自動'; } for(const k of Object.keys(S)) delete S[k]; Object.assign(S,TM.bak); TM.bak=null; TM.b={}; UI.cancelMove&&UI.cancelMove(); UI.refreshTop(); }
     renderCity(); flyTo(null); };
 }
+/* 01-01 家長：遊玩模式＝可以遊玩的建築一次蓋好（go_places.js 的 playCity），從 Lv1 開始手動升級；木星不限、不存檔，離開就換回原本的城市。
+   從家長頁進去；測試網址 ?play=1 直接進去 */
+window.__wcPlay=()=>{ if(TM.on) return; const b=document.getElementById('tmB'); TM.play=true; b.hidden=false; b.style.display=''; b.click(); };
+if(new URLSearchParams(location.search).has('play')) queueMicrotask(()=>window.__wcPlay());
 UI.setTestPlace(tmPlace);
 /* 點畫面：先看有沒有點到建築，沒有就看點到哪一塊地 */
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let pd=null;
@@ -1038,9 +1051,14 @@ canvas.addEventListener('pointerup',e=>{
   if(window.__review){ pd=null; return; }   /* 驗收模式：點建築、點人都不說話、不開卡片 */
   if(followPinch||multiGesture){pd=null;return;} if(!pd) return; const moved=Math.hypot(e.clientX-pd.x,e.clientY-pd.y), dt=e.timeStamp-pd.t, wasRot=pd.rot; pd=null; if(wasRot||moved>6||dt>500) return;
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
-  if(orchardTap(ray)) return;   /* 01-01 果園：待機時點果樹、農舍、果汁攤 */
   /* 家長 12-22 23:27：跟隨時按上面的「離開」才離開；點別的地方不離開（點到人照樣換人跟） */
   if(CLEAN) return;
+  /* 出去玩：在店門口等的時候，點發光的店面或桌子 */
+  if(LIFE){ const hit=waitTap(ray.ray); if(hit&&MART.has(curB()[hit.pid]?.t)){ sayThen(hit,()=>openMart(hit),UI.zt); return; } if(hit){ sayThen(hit,()=>{ if(LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); },UI.zt); return; } }
+  /* 出去玩：果園待機時，點果樹、農舍、果汁攤 */
+  if(LIFE&&actHolding()&&orchardTap(ray,(k,run)=>sayThen({say:orchardSay(k)},run,UI.zt))) return;
+  /* 出去玩：動作停著等的時候，點菜園、推車、倉庫 */
+  if(LIFE&&actHolding()){ const st=LIFE.reviewState(), g=groupOf[(st.mv||st.av)?.pid]; if(g&&gardenTap(ray.ray,g,(k,run)=>sayThen({say:gardenSay(k)},run,UI.zt))) return; }
   if(follow){
     const per=LIFE&&LIFE.pick(ray); if(per&&per!==follow.p) followPerson(per); return; }
   { const per=LIFE&&LIFE.pick(ray); if(per){ followPerson(per); return; } }   // 點到路上的人：說一句話，鏡頭拉近跟著他走（家長 11-19 17:18）
@@ -1157,6 +1175,20 @@ function followPerson(p){ if(document.querySelector('.sheet.on,.tree')) UI.close
   if(UI&&UI.toast) UI.toast('用手指滑可以轉鏡頭');
   leaveB.hidden=false; vipNowT=0;
 }
+const MART=new Set(['conv','stationery','mall']);
+/* 01-01 便利商店、文具店、百貨：點了店面 → 挑兩樣商品（第一件市長、第二件 Avery）→ 進店裡買（picker.js、convGoods.js） */
+async function openMart(hit){ const type=curB()[hit.pid].t; const box=document.createElement('div'); box.id='rv'; box.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;font:700 16px/1.2 var(--font);color:#23423a'; document.body.append(box);
+  let STORE=null; const out=()=>{ if(LIFE&&LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); };
+  const go=()=>{ box.remove(); { const C=globalThis.__martChoice; setTimeout(()=>{ if(globalThis.__martChoice===C) globalThis.__martChoice=null; },60000);   /* 下次主角自己去就照原本的 */
+    const line=C&&STORE&&pickedSay(type,[C.m,C.a].map(n=>STORE.labels[STORE.names.indexOf(n)])); sayThen({say:line},out,UI.zt,3000); } };
+  try{ const {menu,STORES}=await import('./picker.js?v=orch0102'); STORE=STORES[type]; await STORE.ready(); menu(box,go,type); }catch(e){ console.warn('mart',e); go(); } }
+/* 01-01 去這裡玩：平常站在平台上等小朋友點；節慶期間廣場、市政廳、市長的家直接隨機做一個節慶動作。回傳 true＝出發、'rain'＝下雨、false＝做不了 */
+UI.setGoHook(pid=>{ cancelSay(); const r=curB()[pid], P=r&&placeOf(r.t,r.lv); if(new URLSearchParams(location.search).has('goout')){ LIFE?.setNight?.(0); if(LIFE?.raining?.()) LIFE.setWeather('sun'); } if(!P||!LIFE) return false; if(LIFE.raining()) return 'rain';
+  const go=()=>{ if(LIFE.mayorP) followPerson(LIFE.mayorP); return true; };
+  if(FEST_RANDOM.has(r.t)&&['xmas','cny','lantern'].includes(activeFestival())) return LIFE.goFest(pid,P.spot)&&go();
+  if(P.direct) return LIFE.goWait(pid,P.direct,null)&&!!LIFE.goOut(pid,[P.direct])&&go();   // 菜園
+  const has=gn=>LIFE.goHas(pid,gn), gn=P.list.flatMap(S=>S.gns).find(has); if(!gn||!LIFE.goWait(pid,gn,P.spot)) return false;
+  return startWait(pid,r.t,r.lv,groupOf[pid],LIFE.waiting,has,UI.zt)&&go(); });
 const leaveB=document.getElementById('leaveB'); leaveB.innerHTML=UI.zt('離開');
 function stopFollow(){ if(follow){ cine.clear(); controls.enabled=true; follow=null; followDrag=null; controls.minDistance=1.2; controls.maxPolarAngle=1.25; leaveB.hidden=true; vipNowT=0; } }
 /* 按「離開」：鏡頭留在原地，太低或太近的時候慢慢抬高、退後一點（不然一動手指畫面會跳一下） */
@@ -1200,7 +1232,7 @@ function followTick(dt){
   const vv=LIFE&&LIFE.visitOf&&LIFE.visitOf(follow.p), inYard=!!vv&&(vv.phase!=='go'||vv.i>=vv.bi), vg=vv&&groupOf[vv.pid]||CLEAN&&Object.values(window.__nlAll||{}).map(p=>groupOf[p]).find(Boolean);   // 測試畫面：走路時也站在房子外側看，不會鑽進房子
   /* 12-24 家長：市長、Avery 做動作時，鏡頭在建築正前方，自動挑沒有東西擋住、看得到臉的角度（原本從 42 度高的地方看，只看到頭頂） */
   const acting=vv&&vv.phase==='stay'&&!CLEAN&&!vv.G.inside&&(follow.p.mayor||follow.p.avery)&&groupOf[vv.pid];
-  const fashionAct=!!acting&&vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t);
+  const fashionAct=!!acting&&(['schoolAwards','schoolRelay','vipConv'].includes(vv.gname)||vv.gname==='vipShop'&&['shoe','clothing'].includes(curB()[vv.pid]?.t));
   if(acting){ const S=LIFE.reviewState(), ppl=[S.m,S.a].filter(w=>w?.vis&&w.vis.pid===vv.pid&&w.vis.phase==='stay'&&w.P.obj.visible&&w.P.obj.position.distanceTo(o.position)<1.7).map(w=>({obj:w.P.obj,body:w.P.actBody,mayor:!!w.P.mayor}));
     if(ppl.length){ followTarget.set(0,0,0); for(const q of ppl) followTarget.add(whereIs(q,cleanMid)); followTarget.divideScalar(ppl.length); followTarget.y+=.36; }
     const cu=closeUp(), dist=follow.distance*(1-(cu?cu.k*(1-CLOSE):0)); if(cu&&cu.at.distanceTo(followTarget)<1.5) followTarget.lerp(cu.at,cu.k*.85);

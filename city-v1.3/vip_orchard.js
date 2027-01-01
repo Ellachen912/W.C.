@@ -2,9 +2,9 @@
    → Lv1 點農舍；Lv2 點果汁攤或農舍 → 兩人合抬大籃過去 → 超開心 → 走回入口。一直沒點就一直等。
    舞台原點＝這塊地的中心、不轉向，所以座標就是 s2_orchard.js 的座標；y=0 是兩人腳踩的高度。 */
 import * as THREE from 'three';
-import { makeHint, hintAt, flat, up } from './vip_cart.js?v=go0101';
+import { makeHint, hintAt, flat, up } from './vip_cart.js?v=orch0102';
 import { legTo, ANK } from './vip_pose.js?v=xm1223';
-import { LID_AT, CUPS_AT, JUICER_AT, BL, makeBlender, makeGlass, BASE_H, JUG_H, SPOUT, TIP } from './vip_juicer.js?v=orch0109';
+import { LID_AT, CUPS_AT, JUICER_AT, BL, makeBlender, makeGlass, BASE_H, JUG_H, SPOUT, TIP } from './vip_juicer.js?v=orch0102';
 import { actSwap, actGo } from './vip_xmas_acts.js?v=fd5';
 const {sin,cos,PI,max,min,hypot,atan2}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), IN=(a,b,c,d,t)=>E(a,b,t)-E(c,d,t), OUT={m:-1,a:1};
@@ -64,10 +64,10 @@ let mode=null;   // {S, list:[{box, hint, go}]}
 export const orchardMode=()=>mode?mode.list.map(c=>c.id):null;
 /* 檢查用：某個光框中間的世界座標 */
 export const orchardPoint=id=>{ const c=mode?.list.find(q=>q.id===id); return c?mode.S.localToWorld(c.box.getCenter(V())):null; };
-export function orchardTap(ray){ if(!mode) return false; mode.S.updateMatrixWorld(true); const r=ray.ray.clone().applyMatrix4(mode.S.matrixWorld.clone().invert());
+export function orchardTap(ray,say=(k,run)=>run()){ if(!mode) return false; mode.S.updateMatrixWorld(true); const r=ray.ray.clone().applyMatrix4(mode.S.matrixWorld.clone().invert());
   /* 前面的框會擋到後面的：點到好幾個時，挑「中心離手指最近」的那個 */
   let best=null, bd=1e9; for(const c of mode.list){ if(!r.intersectsBox(c.box)) continue; const D=r.distanceSqToPoint(c.box.getCenter(V())); if(D<bd){ bd=D; best=c; } }
-  if(!best) return false; mode=null; best.go(); return true; }
+  if(!best) return false; say(best.id,()=>{ mode=null; best.go(); }); return true; }   // say＝先跳小卡片再開始
 /* 建光框：choices＝[{id, rect:[左,右,後,前], h 高, go}] */
 const hints=(S,choices)=>choices.map(c=>{ const h=makeHint(c.door?{rect:c.door,rad:.07,wide:.10,map:up(-.735)}:{rect:c.rect,rad:.08,wide:.07,map:flat(.015)}); S.add(h.g); const [a,b,e,f]=c.rect; return {...c,h,box:new THREE.Box3(V(a,0,e),V(b,c.h,f))}; });
 function runHints(H,L){ const on=H.holding&&!H.next, s=H.hT||0; for(const c of L) hintAt(c.h,on?E(.2,1.2,s):0,s,0); if(on) mode={S:H.S,list:L}; else if(mode?.S===H.S) mode=null; }

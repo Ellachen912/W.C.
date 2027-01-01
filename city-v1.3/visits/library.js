@@ -1,4 +1,4 @@
-import {xmasAct} from './xmas-acts.js?v=garden0101';
+import {xmasAct} from './xmas-acts.js?v=orch0102';
 /* s1_more.js: all three floors retain the front door and portico.
    Source coordinates multiplied by the model's 1.3 scale. Lv3 stays left of the bookmobile. */
 import { shopVisit } from './shop-acts.js?v=fd5';   // 12-25 購物組
@@ -10,7 +10,7 @@ function level(approach,lv=1){
   // The upgraded building contains both stations. Keep level one out of automatic visits.
   const vip=lv===1?shopVisit('library',lv):{vipShop:read(lv)};
   if(lv===1) vip.vipShop.actionOnly=true;
-  if(lv===3) vip.vipShelf=read(2);
+  if(lv===3){ vip.vipShelf=read(2); vip.vipDoor={...shopVisit('library',1).vipShop,actionOnly:true}; }   // vipDoor：出去玩點圖書館建築＝從大門進去借書（門廊和 Lv1 一樣）
   return {groups:{...vip,
     readers:{who:['小黃帽＋書包','老師','背包','奶奶','爺爺'],max:2,
       inside:true,stairs:true,door,in:inPath,out:inPath.slice(0,-1).reverse()},
