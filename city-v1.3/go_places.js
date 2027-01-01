@@ -41,13 +41,14 @@ const PLAY=['go_bubbleDuo','go_bubbles','go_feedBird'], front=(x=.25,z=3.0,c=0)=
 
 /* ★ 地方表：type → 等級 → {spot,list}。沒寫的等級用比較低的那一級 */
 const P={
-  breakfast:{1:{list:[seat('vipBreakfast',[-1.95,-.68,.95,1.42],.7,square(-1.89,-1.59,1.06,1.32),square(-1.04,-.74,1.06,1.32))]}},
-  icecream:{1:{list:[shop('vipFood',RECT(-1.73,1.43,-1.59,-.10)),seat('vipFoodSit',[-.36,.66,.86,1.34],.7,ring(-.14,1.10,.18),ring(.44,1.10,.18))]}},
-  donut:{1:{list:[shop('vipFood',RECT(-1.51,1.31,-1.56,-.10)),seat('vipFoodSit',[-.05,.95,.82,1.28],.7,ring(.15,1.05,.19),ring(.75,1.05,.19))]}},
-  japanese:{1:{list:[shop('vipJapanese',[[1.52,.24],[.46,.24],[.46,.44],[-.36,.44],[-.36,.24],[-1.82,.24],[-1.82,-1.18],[1.52,-1.18]]),seat('vipJapaneseSit',[.50,1.44,.95,1.35],1.1,square(.57,1.37,1.00,1.30))]}},
-  /* 漢堡和披薩在左右兩邊，所以站中間；via＝點了以後從桌子前面繞過去 */
+  /* 01-01 23:22 家長：吃的店一律框店的底座，不框桌椅；站著吃、坐著吃點店面輪流 */
+  breakfast:{1:{list:[shop('vipBreakfast',RECT(-1.91,1.91,-1.56,-.31))]}},
+  icecream:{1:{list:[shop(['vipFood','vipFoodSit'],RECT(-1.73,1.43,-1.59,-.10))]}},
+  donut:{1:{list:[shop(['vipFood','vipFoodSit'],RECT(-1.51,1.31,-1.56,-.10))]}},
+  japanese:{1:{list:[shop(['vipJapanese','vipJapaneseSit'],[[1.52,.24],[.46,.24],[.46,.44],[-.36,.44],[-.36,.24],[-1.82,.24],[-1.82,-1.18],[1.52,-1.18]])]}},
+  /* 漢堡和披薩在左右兩邊，所以站中間；右邊的店＝漢堡、左邊的店＝披薩；via＝點了以後從桌子前面繞過去 */
   burger:{1:{spot:[[-.2,1.52],[.2,1.52]],via:{vipBurger:[[1.6,1.55]],vipPizza:[[-1.6,1.55]]},
-    list:[seat('vipBurger',[.40,1.47,.85,1.39],1.2,ring(.634,1.12,.15),ring(1.234,1.12,.15)),seat('vipPizza',[-1.47,-.40,.85,1.39],1.2,ring(-.634,1.12,.15),ring(-1.234,1.12,.15))]}},
+    list:[shop('vipBurger',RECT(.35,2.33,-1.40,0)),shop('vipPizza',RECT(-1.91,-.43,-1.39,-.16))]}},
   boba:{1:{list:[shop('vipFood',RECT(-1.85,1.85,-1.45,.29),.12)]}},
   hotpot:{1:{list:[shop('vipFood',RECT(-1.61,1.61,-1.51,-.10))]}},
   /* 菜園自己有一整套點選（vip_cart.js）：一到就在入口搖晃等，點菜、水井、小麥、推車、倉庫、風車 */
