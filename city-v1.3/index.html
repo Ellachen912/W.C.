@@ -276,7 +276,7 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./ambient.js?v=sl1": "./ambient.js?v=bgm3",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=mart0101g",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=hint0101",
     "./vip_common.js?v=pair25": "./vip_common.js?v=mart0101g",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=mart0101g",
     "./vip_expressions.js": "./vip_expressions.js?v=food1230live",
@@ -360,7 +360,7 @@ import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=mart0101g';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
 import { backHedge } from './half-lot-hedge.js';
-import { initUI } from './ui.js?v=mart0101i';
+import { initUI } from './ui.js?v=hint0101';
 import * as AMB from './ambient.js?v=sl1';
 import { rotors, POWER_LV } from './s1_power_all.js?v=1222g';
 import { WATER_LV, blinkers } from './s1_water.js?v=1222g';
@@ -372,7 +372,7 @@ import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
 import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=ray1';
-import { startWait, waitTap } from './go_wait.js?v=mart0101i';
+import { startWait, waitTap } from './go_wait.js?v=hint0101';
 import { placeOf, playCity, FEST_RANDOM } from './go_places.js?v=mart0101i';
 import { actHolding } from './vip_xmas_acts.js?v=xm1223';
 import { gardenTap } from './vip_cart.js?v=mart0101g';
@@ -1174,14 +1174,14 @@ const MART=new Set(['conv','stationery','mall']);
 /* 01-01 便利商店、文具店、百貨：點了店面 → 挑兩樣商品（第一件市長、第二件 Avery）→ 進店裡買（picker.js、convGoods.js） */
 async function openMart(hit){ const type=curB()[hit.pid].t; const box=document.createElement('div'); box.id='rv'; box.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;font:700 16px/1.2 var(--font);color:#23423a'; document.body.append(box);
   const go=()=>{ box.remove(); { const C=globalThis.__martChoice; setTimeout(()=>{ if(globalThis.__martChoice===C) globalThis.__martChoice=null; },60000); }   /* 下次主角自己去就照原本的 */ if(LIFE&&LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); };
-  try{ const {menu,STORES}=await import('./picker.js?v=mart0101g'); await STORES[type].ready(); menu(box,go,type); }catch(e){ console.warn('mart',e); go(); } }
+  try{ const {menu,STORES}=await import('./picker.js?v=hint0101'); await STORES[type].ready(); menu(box,go,type); }catch(e){ console.warn('mart',e); go(); } }
 /* 01-01 去這裡玩：平常站在平台上等小朋友點；節慶期間廣場、市政廳、市長的家直接隨機做一個節慶動作。回傳 true＝出發、'rain'＝下雨、false＝做不了 */
 UI.setGoHook(pid=>{ const r=curB()[pid], P=r&&placeOf(r.t,r.lv); if(new URLSearchParams(location.search).has('goout')){ LIFE?.setNight?.(0); if(LIFE?.raining?.()) LIFE.setWeather('sun'); } if(!P||!LIFE) return false; if(LIFE.raining()) return 'rain';
   const go=()=>{ if(LIFE.mayorP) followPerson(LIFE.mayorP); return true; };
   if(FEST_RANDOM.has(r.t)&&['xmas','cny','lantern'].includes(activeFestival())) return LIFE.goFest(pid,P.spot)&&go();
   if(P.direct) return LIFE.goWait(pid,P.direct,null)&&!!LIFE.goOut(pid,[P.direct])&&go();   // 菜園
   const has=gn=>LIFE.goHas(pid,gn), gn=P.list.flatMap(S=>S.gns).find(has); if(!gn||!LIFE.goWait(pid,gn,P.spot)) return false;
-  return startWait(pid,r.t,r.lv,groupOf[pid],LIFE.waiting,has)&&go(); });
+  return startWait(pid,r.t,r.lv,groupOf[pid],LIFE.waiting,has,UI.zt)&&go(); });
 const leaveB=document.getElementById('leaveB'); leaveB.innerHTML=UI.zt('離開');
 function stopFollow(){ if(follow){ cine.clear(); controls.enabled=true; follow=null; followDrag=null; controls.minDistance=1.2; controls.maxPolarAngle=1.25; leaveB.hidden=true; vipNowT=0; } }
 /* 按「離開」：鏡頭留在原地，太低或太近的時候慢慢抬高、退後一點（不然一動手指畫面會跳一下） */
