@@ -232,7 +232,20 @@ const cap=new THREE.Group(); face.add(cap); cap.position.set(0,.022,-.008); cap.
       p.setY(i,p.getY(i)-.2*d-1.2*x*x*Math.min(1,d/.1));
       uv.setXY(i,x*.68+.5,z*1.02);
     }
-    g.computeVertexNormals(); const br=new THREE.Mesh(g,visor); br.position.y=ey+.004; br.castShadow=true; cap.add(br); }
+    g.computeVertexNormals();
+// 只平滑帽簷上下表面的光照，保留原本的厚度、輪廓和包邊。
+{
+ const {position:p,normal:n}=g.attributes;
+ const slope=(x,z)=>{const d=Math.max(0,Math.hypot(x,z)-er*.97);return .2*d+1.2*x*x*Math.min(1,d/.1)};
+ for(const group of g.groups)if(group.materialIndex===0)
+ for(let i=group.start;i<group.start+group.count;i++){
+   const x=p.getX(i),z=p.getZ(i),e=.001;
+   const a=(slope(x+e,z)-slope(x-e,z))/(2*e),b=(slope(x,z+e)-slope(x,z-e))/(2*e);
+   const t=Math.sign(n.getY(i))/Math.hypot(a,1,b);
+   n.setXYZ(i,a*t,t,b*t);
+ }
+}
+ const br=new THREE.Mesh(g,visor); br.position.y=ey+.004; br.castShadow=true; cap.add(br); }
   // 後面的調整帶：橫過開口的下緣
   { const pts=[]; for(let k=0;k<=10;k++) pts.push(PC(Math.PI-.42+.84*k/10,Math.PI/2-TH+.045,CR*1.0)); add(cap,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.011,6,false),mD); }
   // 正面的白色 W

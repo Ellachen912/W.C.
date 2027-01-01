@@ -81,7 +81,7 @@ export function createSkirt(dress){
     floor=body.position.y-ground-.004;   // 世界高度＝body.y －（點・往下）
     caps.length=0; const K=[],HP=[],A=[];
     legs.forEach((l,i)=>{ const h=l.position.clone(), k=new THREE.Vector3(0,-THIGH,0).applyQuaternion(l.quaternion).add(h), a=new THREE.Vector3(0,-SHIN,0).applyQuaternion(l.quaternion.clone().multiply(knees[i].quaternion)).add(k);
-      HP.push(h); K.push(k); A.push(a); cap(h,k,.051); cap(k,a,.054); });
+      HP.push(h); K.push(k); A.push(a); const pad=body.userData.iceLap||0; cap(h,k,.051+pad); cap(k,a,.054+pad); });
     posts=things.map(({p,r,h})=>{ const v=p.clone().sub(body.position).applyQuaternion(inv); return [v.x,v.y,v.z,r,h]; });   // 旁邊的東西（直立的柱子：中心、半徑、半高）
     /* 兩腿中間的布會被兩邊撐住，只微微下凹 */
     const mh=HP[0].clone().add(HP[1]).multiplyScalar(.5).addScaledVector(g,.010*sit), mk=K[0].clone().add(K[1]).multiplyScalar(.5).addScaledVector(g,.020*sit); if(sit>0) cap(mh,mk,.049*sit); flat();

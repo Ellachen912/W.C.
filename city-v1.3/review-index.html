@@ -335,7 +335,7 @@ try{
   window.__review.key=window.__martChoice.type==='iceBoat'?'iceSit':'ice';
   params.set('review',window.__review.key);history.replaceState(null,'','?'+params);
  }
- await import('./review-app.js?v=ice0102');
+ await import('./review-app.js?v=ice0102fix1');
 }catch(error){window.__choosingIce=false;console.error(error);document.querySelector('#rv')?.remove();const msg=document.createElement('button');msg.id='rvBoot';msg.textContent='載入失敗，點此重試';msg.onclick=()=>location.reload();document.body.append(msg)}
 </script>
 </body>
