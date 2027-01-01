@@ -3,9 +3,9 @@
    一個人在做的時候，另一個人左右搖晃等（必讀「七」）。位置都寫菜園座標，再換成舞台座標；舞台 +z 朝鏡頭。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { withCart } from './vip_cart.js?v=hint0101f';
+import { withCart } from './vip_cart.js?v=hint0102e';
 import { basket } from './vip_lemon.js?v=mart0101g';
-import { camOff, idleLook } from './vip_pumpkin.js?v=hint0101f';
+import { camOff, idleLook } from './vip_pumpkin.js?v=hint0102e';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), D=PI/180, SC={m:.56,a:.448}, BS=1.25;
 /* o 舞台原點、r 鏡頭方向；m、a 站位；yp 摘的時候、yd 放籃子、ye 最後的面向（菜園座標的角度） */
 export const SPOT={
