@@ -3,6 +3,7 @@
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
+import { wrapClauses } from './clause.js?v=hint0102d';
 import { finalXmasProps } from './vip_xmas_acts.js?v=hint0101f';
 import { shareVips, unshareVips } from './vip_share.js?v=m1224x';   // 12-24 歪頭、低頭：頭七成、身體三成
 import { softPeople } from './people_light.js?v=xm1223';   // 12-22 人物的地面反光改米白色
@@ -670,8 +671,8 @@ export function initLife(ctx){
   /* 家長 11-20 23:12：字消失太快，小朋友讀不完 → 停留時間至少兩倍（4 秒→8 秒，字多的再加長） */
   /* 家長 12-22 23:27：還是讀不完 → 「還在讀」：一直留著；「讀完了」：馬上收起來。沒按就照原本的時間自己收 */
   function say(p,text,who){ const sec=Math.max(8,String(text).length*.45), el=document.createElement('div'), zt=UI().zt; p.react?.('微笑',sec); if(bubble) bubble.el.remove();
-    el.className='talk'; el.innerHTML=(who?`<b>${who}</b>`:'')+UI().ruby(text)+`<div class="tl"><i style="animation-duration:${sec}s"></i></div><div class="tb"><button class="more" type="button">${zt('還在讀')}</button><button class="ok" type="button">${zt('讀完了')}</button></div>`;
-    tagsEl.appendChild(el); const b=bubble={el,p,until:clock+sec};
+    el.className='talk'; el.innerHTML=(who?`<b>${who}</b>`:'')+`<div class="tx">${UI().ruby(text)}</div>`+`<div class="tl"><i style="animation-duration:${sec}s"></i></div><div class="tb"><button class="more" type="button">${zt('還在讀')}</button><button class="ok" type="button">${zt('讀完了')}</button></div>`;
+    wrapClauses(el.querySelector('.tx')); tagsEl.appendChild(el); const b=bubble={el,p,until:clock+sec};
     el.querySelector('.more').onclick=()=>{ b.until=Infinity; el.classList.add('keep'); };
     el.querySelector('.ok').onclick=()=>{ el.remove(); if(bubble===b) bubble=null; }; }
 
