@@ -72,9 +72,9 @@ export function orchardTap(ray){ if(!mode) return false; mode.S.updateMatrixWorl
 const hints=(S,choices)=>choices.map(c=>{ const h=makeHint(c.door?{rect:c.door,rad:.07,wide:.10,map:up(-.735)}:{rect:c.rect,rad:.08,wide:.07,map:flat(.015)}); S.add(h.g); const [a,b,e,f]=c.rect; return {...c,h,box:new THREE.Box3(V(a,0,e),V(b,c.h,f))}; });
 function runHints(H,L){ const on=H.holding&&!H.next, s=H.hT||0; for(const c of L) hintAt(c.h,on?E(.2,1.2,s):0,s,0); if(on) mode={S:H.S,list:L}; else if(mode?.S===H.S) mode=null; }
 /* 待機：身體輕輕搖、輪流看對方和鏡頭 */
-const SWAY7=7/4;   /* 家長 01-02 01:09：果園待機用搖晃 7 度（引擎的 1 是 4 度） */
+const SWAYW=1;   /* 家長 01-02 01:30：待機搖晃 4 度就好（引擎的 1 是 4 度） */
 /* 家長 01-02 01:19：腳要微開才能搖 → 轉身站定時腳就分開，開好了才開始搖；點了以後從搖到一半的地方慢慢停，不會跳一下 */
-const waits=(d,w,phase,st)=>{ const ph=d.ph0; d.sway=(k,t)=>{ const q=w(k,t); return q>.001?[SWAY7*q,phase(t)]:ph!=null&&t<.7?[SWAY7*(1-E(0,.7,t)),ph+t]:null; }; d.stance=(k,t)=>max(st(k,t),ph!=null?1-E(.05,.45,t):0); };
+const waits=(d,w,phase,st)=>{ const ph=d.ph0; d.sway=(k,t)=>{ const q=w(k,t); return q>.001?[SWAYW*q,phase(t)]:ph!=null&&t<.7?[SWAYW*(1-E(0,.7,t)),ph+t]:null; }; d.stance=(k,t)=>max(st(k,t),ph!=null?1-E(.05,.45,t):0); };
 const idle=(d,t0,item)=>{ waits(d,(k,t)=>E(t0,t0+.5,t),t=>{ const p=(HH.holdT||0)+t-t0; if(d.hold!=null&&t>=d.hold-.01) HH.live=p; return p; },(k,t)=>E(max(0,t0-.70),t0-.05,t));
   both(k=>seq(d,'look',k,[t0+.1,()=>{ const H=HH.h, u=((H.holdT||0)+(k==='m'?0:2.6))%7.8; return u<2.6?H.front(k==='m'?'a':'m',0,.61,.05):u<5.4||!item?H.front(k,0,.64,1.5):item(); }])); };
 const HH={h:null,holdT:0,live:null};
