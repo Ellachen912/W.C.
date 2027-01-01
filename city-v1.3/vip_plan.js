@@ -31,7 +31,7 @@ export const ACT_POOL={
   xSchoolAwards:'special',
   xSchoolRelay:'special',
   xFoodBoba:'special', xFoodHotpot:'special',
-  xShopShoe:'special', xShopClothing:'special', xLemon:'special', xPickTomato:'special', xPickEggplant:'special', xGarden:'special', xPickPumpkin2:'special', xPickCarrot:'special', xPickCarrot2:'special', xPickPumpkin:'special', xPickTea:'special',
+  xShopShoe:'special', xShopClothing:'special', xLemon:'special', xPickTomato:'special', xPickEggplant:'special', xGarden:'special', xTea:'special', xPickPumpkin2:'special', xPickCarrot:'special', xPickCarrot2:'special', xPickPumpkin:'special', xPickTea:'special',
   xFoodBreakfast:'special', xFoodBurger:'special', xFoodPizza:'special',
   xFoodJapanese:'special',xFoodJapaneseSit:'special',
   feedBird:'special', feedHelp:'special', bubbles:'special', stationChat:'special', bubbleDuo:'special',   // feedHelp：餵鳥時市長拿飼料袋（12-18）
@@ -47,7 +47,7 @@ export const ACT_WHO={
   xSchoolAwards:'pair',
   xSchoolRelay:'pair',
   xFoodBoba:'pair', xFoodHotpot:'pair',
-  xShopShoe:'pair', xShopClothing:'pair', xLemon:'pair', xPickTomato:'pair', xPickEggplant:'pair', xGarden:'pair', xPickPumpkin2:'pair', xPickCarrot:'pair', xPickCarrot2:'pair', xPickPumpkin:'pair', xPickTea:'pair',
+  xShopShoe:'pair', xShopClothing:'pair', xLemon:'pair', xPickTomato:'pair', xPickEggplant:'pair', xGarden:'pair', xTea:'pair', xPickPumpkin2:'pair', xPickCarrot:'pair', xPickCarrot2:'pair', xPickPumpkin:'pair', xPickTea:'pair',
   xFoodBreakfast:'pair', xFoodBurger:'pair', xFoodPizza:'pair',
   xFoodJapanese:'pair',xFoodJapaneseSit:'pair',
   pretendPitch:'mayor',

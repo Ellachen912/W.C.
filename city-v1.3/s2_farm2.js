@@ -77,6 +77,7 @@ function teaRing(g,x,y,z,r,thick,color,vertical=false){
 function rack(x,z,ry=0){ const g=grp(x,0,z,ry); for(const sx of [-1,1]) for(const sz of [-1,1]) cyl(.025,.025,1.25,'#c9a36a',sx*.42,.32,sz*.32,6,g);   // 茶架：竹架三層，每層兩個圓竹盤曬茶葉
   for(let i=0;i<3;i++){ const y=.55+i*.32; for(const sz of [-1,1]) rbox(.9,.02,.03,'#b8925a',0,y,sz*.32,.004,g);
     for(const sx of [-1,1]){ const x=sx*.2;
+      for(const b of [-.09,.09]) rbox(.026,.02,.67,'#b8925a',x+b,y,0,.004,g);   /* 01-02 家長：竹盤懸空 → 兩根橫桿托住，兩頭架在前後竹竿上 */
       cyl(.174,.165,.025,'#d8b282',x,y+.02,0,18,g);
       cyl(.150,.151,.012,'#879a4c',x,y+.044,0,14,g);
       teaRing(g,x,y+.058,0,.174,.013,'#b8925a');
@@ -87,6 +88,7 @@ function rack(x,z,ry=0){ const g=grp(x,0,z,ry); for(const sx of [-1,1]) for(cons
       } } }
   return g; }
 function teaTable(x,z){ const g=grp(x,0,z); rbox(.9,.06,.45,'#8a5a32',0,.5,0,.01,g); for(const sx of [-1,1]) for(const sz of [-1,1]) rbox(.05,.18,.05,'#6e4627',sx*.38,.32,sz*.17,.005,g);   // 茶席
+  const ware=grp(0,0,0,0,g); ware.name='茶具'; { const g=ware;
   const pot=sphere(.07,'#7a3a22',-.18,.62,0,{},g); pot.scale.y=.8; const sp=cyl(.012,.016,.07,'#7a3a22',-.1,.6,0,6,g); sp.rotation.z=-1; cyl(.02,.02,.02,'#7a3a22',-.18,.67,0,6,g);
   teaRing(g,-.23,.629,0,.039,.008,'#7a3a22',true);
   rbox(.34,.016,.19,'#c9a36a',.19,.561,0,.004,g);
@@ -96,6 +98,7 @@ function teaTable(x,z){ const g=grp(x,0,z); rbox(.9,.06,.45,'#8a5a32',0,.5,0,.01
     cyl(.020,.020,.004,'#a86b36',x,.614,z,10,g);
     teaRing(g,x,.616,z,.025,.004,'#eee6d6');
   }
+  ware.userData.moving=true; }   // 喝茶時要收起來，不和桌子合併
   for(const sz of [-1,1]) cyl(.1,.1,.22,'#8a5a32',0,.32,sz*.42,10,g);
   puff(x-.18,.72+.32,z,{r:.035,rise:.4,drift:.03,n:3,op:.5,speed:.3}); return g; }
 function roaster(x,z,ry=0){ const g=grp(x,0,z,ry);   // 烘茶機：火爐台座＋橫躺的滾筒＋前面的漏斗＋煙囪（會冒煙）

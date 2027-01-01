@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { spawnDoll } from './people.js?v=nykid1';
 import { audioOut } from './ambient.js?v=sl1';
 import { tugSweatMap } from './dog_acts_a.js?v=mart0101g';
-import {actSwap} from './vip_xmas_acts.js?v=tea0102';
+import {actSwap} from './vip_xmas_acts.js?v=tea0102c';
 import {swayOf,seatTilt,swayHead,SWAY_BODY} from './vip_meal.js';
 const {sin,cos,PI,min,max,hypot}=Math,L=1.1,Z=-1.95,X=.66;
 const E=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b),mix=THREE.MathUtils.lerp,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);

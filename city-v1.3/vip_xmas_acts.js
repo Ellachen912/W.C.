@@ -16,14 +16,15 @@ import { SHOPS } from './vip_shop.js?v=fd5';
 import { FOODS } from './vip_food.js?v=fd5';
 import {schoolAwards} from './vip_school_awards.js?v=mart0101g';
 import { LEMON } from './vip_lemon.js?v=mart0101g';
-import { PUMPKIN } from './vip_pumpkin.js?v=tea0102';
-import { TEAPICK } from './vip_teapick.js?v=tea0102';
-import { PICKS } from './vip_pick.js?v=tea0102';
-import { PULL } from './vip_pull.js?v=tea0102';
-import { GARDEN } from './vip_cart.js?v=tea0102';
-import { WATER } from './vip_garden_water.js?v=tea0102';
-import { WHEAT } from './vip_wheat.js?v=tea0102';
-import { RELAYS } from './vip_school_relay.js?v=tea0102';
+import { PUMPKIN } from './vip_pumpkin.js?v=tea0102c';
+import { TEA } from './vip_tea.js?v=tea0102c';
+import { TEAPICK } from './vip_teapick.js?v=tea0102c';
+import { PICKS } from './vip_pick.js?v=tea0102c';
+import { PULL } from './vip_pull.js?v=tea0102c';
+import { GARDEN } from './vip_cart.js?v=tea0102c';
+import { WATER } from './vip_garden_water.js?v=tea0102c';
+import { WHEAT } from './vip_wheat.js?v=tea0102c';
+import { RELAYS } from './vip_school_relay.js?v=tea0102c';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -36,7 +37,7 @@ export const SQUATS={
   E:{drop:.176,z:-.030,foot:two(.058,-.012,-.050,.08,-.30,.0,1.45)} };       // 雙膝跪坐
 /* 野餐開頭、結尾那一跳（vip_pair.js 的 jump）：蹲一下 → 跳起來、手往兩旁張開 → 落地再蹲一下 */
 const hopOf=(d,t)=>{ let air=0,bend=0; for(const s of [d.pre?-d.pre:null,d.hopEnd,...(d.hops||[])]) if(s!=null){ const u=ease(s+.32,s+.99,t); air+=4*u*(1-u); bend+=ease(s,s+.24,t)-ease(s+.24,s+.36,t)+ease(s+.95,s+1.08,t)-ease(s+1.08,s+1.38,t); } return {air,bend}; };
-export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...PICKS,...PULL,...GARDEN,...WATER,...WHEAT,...RELAYS,xSchoolAwards:schoolAwards};
+export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...TEA,...PICKS,...PULL,...GARDEN,...WATER,...WHEAT,...RELAYS,xSchoolAwards:schoolAwards};
 /* slow:[[開始,結束,倍率]…]＝這幾段整體放慢（轉身太快的地方），道具、手、符號都一起慢，不會對不上；playSec＝真正的秒數 */
 export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1-(1-r)*(ease(a-.25,a+.05,t)-ease(b-.05,b+.25,t))); return (d.rate||1)*k; };
 /* 12-31 家長：小跑步和動作中間會停一下 → 一口氣跑到做動作的位置，動作直接從 t0 秒（跑到以後）開始演，不再多跑一次 */

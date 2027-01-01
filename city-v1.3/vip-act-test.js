@@ -1,4 +1,4 @@
-import {jogDemo,JOG_DEMO_SECONDS} from './vip_common.js?v=tea0102';
+import {jogDemo,JOG_DEMO_SECONDS} from './vip_common.js?v=tea0102c';
 import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* 市長與 Avery 動作測試頁（12-19 家長：動作只留一份，就是遊戲裡的動作程式；這一頁直接播遊戲的程式給家長驗收）。
    ★ 新增動作時：動作寫進遊戲的動作程式（vip_pair.js 等）以後，只要在下面 ACTS 加一行，這一頁就能播。不要另外做獨立的測試頁或另一份動作程式。
