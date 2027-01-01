@@ -258,7 +258,7 @@ body:has(.tree) .pan{display:none}
     "./card_text.js?v=short1": "./card_text.js?v=fashion1228",
     "./data.js?v=m1211": "./data.js?v=fashion1228",
     "./data.js?v=hallReq1222": "./data.js?v=fashion1228",
-    "./life.js?v=chat1220": "./life.js?v=garden0101",
+    "./life.js?v=chat1220": "./life.js?v=orch0101",
     "./visit.js?v=roadYield1220": "./visit.js?v=garden0101",
     "./visits/index.js?v=g1": "./visits/index.js?v=fashion1228",
     "./visits/stations.js?v=st32": "./visits/stations.js?v=jp1231f",
@@ -271,7 +271,9 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./ambient.js?v=sl1": "./ambient.js?v=bgm3",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=harvest1323",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=orch0101",
+    "./vip_xmas_acts.js?v=garden0101": "./vip_xmas_acts.js?v=orch0101",
+    "./visits/orchard.js?v=clip1": "./visits/orchard.js?v=orch0101",
     "./vip_common.js?v=pair25": "./vip_common.js?v=garden0101",
     "./vip_avery.js?v=pair25": "./vip_avery.js?v=garden0101",
     "./vip_expressions.js": "./vip_expressions.js?v=food1230live",
@@ -283,8 +285,8 @@ body:has(.tree) .pan{display:none}
     "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=harvest1323",
     "./vip_common.js?v=run1": "./vip_common.js?v=garden0101",
     "./people.js?v=nykid1": "./people.js?v=share1",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=garden0101",
-    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=garden0101",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=orch0101",
+    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=orch0101",
     "./vip_food.js?v=fd5": "./vip_food.js?v=jp1231f",
     "./act_view.js?v=ray1": "./act_view.js?v=harvest1323",
     "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=shoecloth1229live",
@@ -351,6 +353,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createPrewarm } from './prewarm.js?v=1226';
 import { guardTouches } from './touch_guard.js?v=1226';
 import * as L from './lib.js';
+import { orchardTap } from './vip_xmas_acts.js?v=fd5';
 import { AGRI_LV, AGRI_TOP } from './s2_agri.js?v=cityReview1';
 import { BUILDINGS } from './buildings.js?v=harvest1323';
 import { S, ZONES, GRID, SPLIT, PLOTS, TILE, TYPES, TEST_LAYOUT, EXTRA_TILES, SB, canPlace, occupied, shownName, legacyTempleHalf, artLv } from './data.js?v=m1211';
@@ -1035,6 +1038,7 @@ canvas.addEventListener('pointerup',e=>{
   if(window.__review){ pd=null; return; }   /* 驗收模式：點建築、點人都不說話、不開卡片 */
   if(followPinch||multiGesture){pd=null;return;} if(!pd) return; const moved=Math.hypot(e.clientX-pd.x,e.clientY-pd.y), dt=e.timeStamp-pd.t, wasRot=pd.rot; pd=null; if(wasRot||moved>6||dt>500) return;
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
+  if(orchardTap(ray)) return;   /* 01-01 果園：待機時點果樹、農舍、果汁攤 */
   /* 家長 12-22 23:27：跟隨時按上面的「離開」才離開；點別的地方不離開（點到人照樣換人跟） */
   if(CLEAN) return;
   if(follow){

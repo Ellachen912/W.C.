@@ -57,3 +57,6 @@ for(const [word,reading] of Object.entries({"鞋店":"ㄒㄧㄝˊ ㄉㄧㄢˋ","
 
 // 12-29：鞋服採買狀態，保留原來的建造與介紹注音。
 for(const [word,reading] of Object.entries({"買鞋":"ㄇㄞˇ ㄒㄧㄝˊ","買衣服":"ㄇㄞˇ ㄧ ˙ㄈㄨ","走去買鞋":"ㄗㄡˇ ㄑㄩˋ ㄇㄞˇ ㄒㄧㄝˊ","走去買衣服":"ㄗㄡˇ ㄑㄩˋ ㄇㄞˇ ㄧ ˙ㄈㄨ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
+
+// 01-01：果園整趟的狀態。
+for(const [word,reading] of Object.entries({"逛果園":"ㄍㄨㄤˋ ㄍㄨㄛˇ ㄩㄢˊ","搖橘子樹":"ㄧㄠˊ ㄐㄩˊ ˙ㄗ ㄕㄨˋ","採蘋果":"ㄘㄞˇ ㄆㄧㄥˊ ㄍㄨㄛˇ","勾梨子":"ㄍㄡ ㄌㄧˊ ˙ㄗ","收進農舍":"ㄕㄡ ㄐㄧㄣˋ ㄋㄨㄥˊ ㄕㄜˋ","榨果汁":"ㄓㄚˋ ㄍㄨㄛˇ ㄓ"})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
