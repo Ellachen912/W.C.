@@ -36,10 +36,10 @@ const sprig=(B,b)=>{ const L=[paint(new THREE.CylinderGeometry(.0018,.0018,.06,6
 /* ---------- 甜甜圈：立起來拿，洞朝正面 ---------- */
 function donut(ic,top){ const g=new THREE.Group(), R=.049, r=.0265, cy=.072, a0=PI*.5+.35;   // 缺口在上面偏旁邊
   const make=gap=>{ const B=gap>0, arc=B?2*PI-2*gap:2*PI, s=B?a0+gap:0, L=[paint(new THREE.TorusGeometry(R,r,16,56,arc),'#e2ac6c',at(0,cy,0,0,0,s))];
-    const gl=paint(new THREE.TorusGeometry(R,r*1.06,16,96,arc),ic), P=gl.attributes.position, p=V(), keep=[]; for(let i=0;i<P.count;i++){ p.fromBufferAttribute(P,i); const a=Math.atan2(p.y,p.x)+s, w=.0035*sin(a*7+1)+.002*sin(a*4); if(p.z<.003+w) p.z=.003+w-.0035; P.setXYZ(i,p.x,p.y,p.z); }
+    const gl=paint(new THREE.TorusGeometry(R,r*1.06,ic==='#ffd995'?40:16,ic==='#ffd995'?144:96,arc),ic), P=gl.attributes.position, p=V(), keep=[]; for(let i=0;i<P.count;i++){ p.fromBufferAttribute(P,i); const a=Math.atan2(p.y,p.x)+s, w=.0035*sin(a*7+1)+.002*sin(a*4); if(p.z<.003+w) p.z=.003+w-.0035; P.setXYZ(i,p.x,p.y,p.z); }
     gl.applyMatrix4(at(0,cy,0,0,0,s)); gl.computeVertexNormals(); L.push(gl);
     if(B) for(const e of [a0+gap,a0-gap]){ const x=R*cos(e), y=R*sin(e); L.push(paint(new THREE.SphereGeometry(r*.985,18,14),'#f7dfae',at(x,cy+y,0,0,0,e,[1,.36,1]))); for(let j=0;j<3;j++) L.push(paint(new THREE.SphereGeometry(r*.34,10,8),'#fbeac6',at(x+(j-1)*r*.55*cos(e),cy+y+(j-1)*r*.55*sin(e),(j%2?.4:-.3)*r,0,0,e,[1,.75,1]))); }
-    const off=a=>B&&Math.abs(((a-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI)<gap+.12; L.push(...top(R,r,cy,off)); return mesh(g,L); };
+    const off=a=>B&&Math.abs(((a-a0+PI)%(2*PI)+2*PI)%(2*PI)-PI)<gap+.12; L.push(...top(R,r,cy,off,gl)); return mesh(g,L); };
   return {g,stages:[make(0),make(.62),make(1.45),make(2.30)],edge:[.122,.108,.078,.040],eat:cy+R,up:.004,hole:cy}; }
 /* ---------- 坐著吃的（12-25 16:14 家長：和前面拿的不一樣、可以插脆迪酥、草莓、香蕉片；不可以有巧克力和巧克力色） ---------- */
 const put=(L,m)=>L.map(g=>(g.applyMatrix4(m),g));
@@ -107,7 +107,65 @@ const onRing=(R,r,cy,a,u=0)=>{ const q=R+r*sin(u), z=r*1.07*cos(u); return [q*co
 const starGeo=(r)=>{ const s=new THREE.Shape(); for(let i=0;i<10;i++){ const a=PI/2+i*PI/5, q=i%2?r*.50:r; s[i?'lineTo':'moveTo'](q*cos(a),q*sin(a)); } s.closePath(); return new THREE.ExtrudeGeometry(s,{depth:.0032,bevelEnabled:true,bevelThickness:.0014,bevelSize:.0014,bevelSegments:2}); };
 
 function mangoFruit(y){return [[-.009,0,.004],[.009,0,.005],[0,.013,0]].map(([x,h,z],i)=>paint(new THREE.BoxGeometry(.016,.015,.016),['#ffb414','#ff9714','#ffca29'][i],at(x,y+h,z,.22,.32,i*.2-.18)))}
+function specialRing(kind){
+ const planet=kind==='jupiter', bear=kind==='bear';
+ const tint=planet?'#ffd995':bear?'#dfa265':kind==='cat'?'#fff3de':'#86ba50';
+ return donut(tint,(R,r,cy,off,gl)=>{
+   const L=[];
+   function dot(x,y,z,w,h,d,color,angle=0){
+     if(!off(Math.atan2(y,x))) L.push(paint(new THREE.SphereGeometry(1,16,10),color,at(x,cy+y,z,0,0,angle,[w,h,d])));
+   }
+   if(planet){
+     const p=gl.attributes.position, colors=gl.attributes.color;
+     const bands=['#cb7542','#ffe4af','#ffb15e','#fff6d7','#e98842','#ffc272','#fff2cc','#d98651','#ffe2a0','#fff6d7','#ea9045','#ffda91'].map(c=>new THREE.Color(c));
+     for(let i=0;i<p.count;i++){
+       const x=p.getX(i),y=p.getY(i)-cy;
+       const t=(y+.079+.16*x+.003*sin(100*x+40*y)+.001*sin(240*x+50*y))*73;
+       const j=Math.max(0,Math.min(11,Math.floor(t))),c=bands[j].clone().lerp(bands[Math.min(j+1,11)],THREE.MathUtils.smoothstep(t-j,.53,1));
+       colors.setXYZ(i,c.r,c.g,c.b);
+     }
+     dot(.039,-.032,.026,.021,.012,.005,'#fff0bd',-.18);
+     dot(.039,-.032,.030,.016,.008,.004,'#ea5035',-.18);
+     dot(.041,-.032,.033,.009,.004,.002,'#bc3830',-.18);
+     for(const a of [.55,2.42,3.7,4.53])if(!off(a)) L.push(paint(starGeo(.009),'#ffce26',at(R*cos(a),cy+R*sin(a),.027,0,0,a)));
+   }else if(kind==='matcha'){
+     for(let j=0;j<14;j++){
+       const a=j*PI/7,points=[];
+       for(let k=0;k<=16;k++){
+         const u=-1.35+k*2.7/16,b=a+.17*sin(u);
+         if(!off(b))points.push(V(...onRing(R,r*1.012,cy,b,u)));
+       }
+       if(points.length>2)L.push(paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),16,.0029,6),'#fff7d9'));
+     }
+   }else{
+     for(const s of [-1,1]){
+       if(bear){
+         dot(s*.048,.052,.006,.021,.021,.012,tint);
+         dot(s*.048,.052,.017,.013,.013,.005,'#ffbdab');
+       }else if(!off(Math.atan2(.052,s*.048))){
+         for(const [w,h,z,c] of [[.022,.039,.006,tint],[.013,.025,.017,'#ffa5ac']]){
+           const tri=new THREE.Shape();tri.moveTo(-w,0);tri.lineTo(w,0);tri.lineTo(0,h);tri.closePath();
+           L.push(paint(new THREE.ExtrudeGeometry(tri,{depth:.005,bevelSegments:3,bevelThickness:.002,bevelSize:.003}),c,at(s*.047,cy+.043,z,0,0,-s*.24)));
+         }
+       }
+       dot(s*.036,-.023,.028,.006,.008,.004,'#55302f');
+       dot(s*.035,-.020,.032,.002,.002,.001,'#ffffff');
+       dot(s*.046,-.034,.026,.008,.004,.003,'#ff998f');
+       if(!bear)for(const j of [-1,1])dot(s*.051,-.021+j*.005,.028,.010,.0013,.0014,'#865446',s*j*.22);
+       dot(s*.007,-.049,.029,.011,.009,.004,bear?'#ffedc9':'#ffe6d5');
+       dot(s*.004,-.050,.034,.005,.0013,.0013,'#673638',s*.45);
+     }
+     dot(0,-.042,.033,.006,.004,.003,bear?'#583229':'#f3738b');
+   }
+   return L;
+ });
+}
 const FOOD={
+  jupiterDonut:()=>specialRing('jupiter'),
+  matchaDonut:()=>specialRing('matcha'),
+  bearDonut:()=>specialRing('bear'),
+  catDonut:()=>specialRing('cat'),
+
   berryBoat:()=>variant('berry'),mangoBoat:()=>variant('mango'),blueBoat:()=>variant('blue'),
   mangoCone:()=>iceCream({cols:['#ffab28','#ffd252'],inner:'#fff0b0',dots:true,extra:(B,b,r)=>B?[]:mangoFruit(b.y+r+.003)}),
   teaCone:()=>iceCream({cols:['#85ad53','#b1d473'],inner:'#d8e9ac',dots:true,extra:(B,b,r)=>B?[]:[-1,1].map(j=>paint(new THREE.SphereGeometry(1,12,8),'#458938',at(j*.012,b.y+r+.007,0,0,0,j*.63,[.019,.008,.006])))}),

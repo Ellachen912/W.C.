@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
 import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231f';
-import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=ice0102fruit';
+import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=donut0102';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
 import { BREAKFAST_ACT } from './vip_breakfast.js?v=bf1227r7';
@@ -65,7 +65,7 @@ function foodAct(kind){
       ...(ice?{spin:(k,t)=>-OUT[k]*2*PI*E(SPIN-.25,JEND+.05,t)}:{}),
       T:{S0,UP,DOWN,BITE,BT,FIN,ATE,COLD,JIG,SPIN,LAUGH,PEEK,SEE,HOPE,ZA:jp?[1e6,1e6+1,1e6+2,1e6+3]:[Q(.6),Q(1.2),Q(3.6),Q(4.3)],ZM:jp?[1e6,1e6+1,1e6+2,1e6+3]:[Q(5.8),Q(6.4),Q(8.8),Q(9.5)],W:jp?1.04:ice?1.14:1.44,H:.94,ZB:jp?[Q(.6),Q(1.2),HOPE-.5,HOPE+.3]:[Q(10.9),Q(11.7),HOPE-.5,HOPE+.3],B,TIN,back,arr},
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
-      build(S,H){ const P={}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const f=jp?taiyaki():makeFood(ice&&globalThis.__martChoice?.type==='iceCone'?globalThis.__martChoice[k]:KIND[kind][k]);   /* 12-31 家長：站著吃兩人都是鯛魚燒，坐著吃兩人都是三色丸子 */ S.add(f.g); P[k]={f,flakes:ice?makeFlakes(S):null}; } P.door=visitDoorFor(H.lot); return P; },
+      build(S,H){ const P={}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); for(const k of ['m','a']){ const f=jp?taiyaki():makeFood(kind==="donut"&&globalThis.__martChoice?.type==="donut"?globalThis.__martChoice[k]:ice&&globalThis.__martChoice?.type==='iceCone'?globalThis.__martChoice[k]:KIND[kind][k]);   /* 12-31 家長：站著吃兩人都是鯛魚燒，坐著吃兩人都是三色丸子 */ S.add(f.g); P[k]={f,flakes:ice?makeFlakes(S):null}; } P.door=visitDoorFor(H.lot); return P; },
       actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
         if(P.door&&(t>go[k]&&t<arr[k]+.3||t>back[k]-.4&&t<home1[k])) approachVisitDoor(P.door,A.out.obj.position); P[k].a=jp?1:a; fade(A,P[k].a);
         /* 大大歪身體（腳留在地上）；跳的時候抬另一隻腳 */
@@ -154,7 +154,7 @@ function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kin
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
       build(S,H){ const P={lift:{},yf:{}}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); const y0=S.getWorldPosition(new THREE.Vector3()).y, sy=H.lot.localToWorld(V(0,seat.y,0)).y-y0, ty=H.lot.localToWorld(V(0,seat.table,0)).y-y0;
         const F=heights(S,{...H,pos:k=>({x:OUT[k]*X,z:info.front})},W,{m:[0,.1],a:[0,.1]},0);
-        for(const k of ['m','a']){ const f=jp?dango():makeFood(ice&&globalThis.__martChoice?.type==='iceBoat'?globalThis.__martChoice[k]:K0[k]); S.add(f.g); P[k]={f}; if(f.spoon) P[k].sp=makeSpoon(S); P.lift[k]=sy-seat.sink[k];   /* 大腿底貼著椅面（家長 16:29：椅子不可以穿過大腿） */ P.yf[k]=F(k,0); P[k].tab=V(OUT[k]*.085,ty,.075); } P.door=visitDoorFor(H.lot); return P; },
+        for(const k of ['m','a']){ const f=jp?dango():makeFood(kind==="donut"&&globalThis.__martChoice?.type==="donut"?globalThis.__martChoice[k]:ice&&globalThis.__martChoice?.type==='iceBoat'?globalThis.__martChoice[k]:K0[k]); S.add(f.g); P[k]={f}; if(f.spoon) P[k].sp=makeSpoon(S); P.lift[k]=sy-seat.sink[k];   /* 大腿底貼著椅面（家長 16:29：椅子不可以穿過大腿） */ P.yf[k]=F(k,0); P[k].tab=V(OUT[k]*.085,ty,.075); } P.door=visitDoorFor(H.lot); return P; },
       actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
         if(P.door&&(t>go[k]&&t<arr[k]+.3||t>back[k]-.4&&t<home1[k])) approachVisitDoor(P.door,A.out.obj.position); P[k].a=a; fade(A,a);
         if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(LAUGH+1.4,LAUGH+2.7,t))); },

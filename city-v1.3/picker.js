@@ -1,5 +1,5 @@
 import {ZY} from './zy.js?v=orch0102';
-for(const [word,reading] of Object.entries({'冰淇淋':'ㄅㄧㄥ ㄑㄧˊ ㄌㄧㄣˊ','聖代':'ㄕㄥˋ ㄉㄞˋ','草莓':'ㄘㄠˇ ㄇㄟˊ','薰衣草':'ㄒㄩㄣ ㄧ ㄘㄠˇ','芒果':'ㄇㄤˊ ㄍㄨㄛˇ','抹茶':'ㄇㄛˇ ㄔㄚˊ','香蕉':'ㄒㄧㄤ ㄐㄧㄠ','藍莓':'ㄌㄢˊ ㄇㄟˊ','返回':'ㄈㄢˇ ㄏㄨㄟˊ'})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
+for(const [word,reading] of Object.entries({'棉花糖':'ㄇㄧㄢˊ ㄏㄨㄚ ㄊㄤˊ','星星':'ㄒㄧㄥ ㄒㄧㄥ','兔子':'ㄊㄨˋ ㄗ˙','木星':'ㄇㄨˋ ㄒㄧㄥ','小熊':'ㄒㄧㄠˇ ㄒㄩㄥˊ','貓咪':'ㄇㄠ ㄇㄧ','冰淇淋':'ㄅㄧㄥ ㄑㄧˊ ㄌㄧㄣˊ','聖代':'ㄕㄥˋ ㄉㄞˋ','草莓':'ㄘㄠˇ ㄇㄟˊ','薰衣草':'ㄒㄩㄣ ㄧ ㄘㄠˇ','芒果':'ㄇㄤˊ ㄍㄨㄛˇ','抹茶':'ㄇㄛˇ ㄔㄚˊ','香蕉':'ㄒㄧㄤ ㄐㄧㄠ','藍莓':'ㄌㄢˊ ㄇㄟˊ','返回':'ㄈㄢˇ ㄏㄨㄟˊ'})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
 export function ruby(text){
     const z=ZY[text]; if(!z) return text;
     const zs=z.split(' '); let out='';
@@ -14,9 +14,10 @@ import {names,grocery,preload} from './convGoods.js?v=mart0101g';
 import {makeItem,artReady} from './vip_shop_props.js?v=mart0101g';
 /* 01-01 家長：文具店、百貨比照便利商店，讓小朋友自己挑。每一種店：商品代號、名字（注音在 zy.js）、做出模型、橫的畫面一排幾個 */
 const loot=n=>({g:makeItem(n).g,yaw:.16});
-import {makeFood} from './vip_food_props.js?v=ice0102fruit';
+import {makeFood} from './vip_food_props.js?v=donut0102';
 const iceStore=(names,labels)=>({names,labels,make:n=>({g:makeFood(n).g,yaw:.16}),ready:async()=>{},cols:names.length,tall:2});
 export const STORES={
+ donut:{...iceStore(['berryDonut','marshDonut','starDonut','bunnyDonut','jupiterDonut','matchaDonut','bearDonut','catDonut'],['草莓','棉花糖','星星','兔子','木星','抹茶','小熊','貓咪']),cols:4},
  icecream:iceStore(['berryCone','boat'],['冰淇淋','聖代']),
  iceCone:iceStore(['berryCone','lavCone','mangoCone','teaCone'],['草莓','薰衣草','芒果','抹茶']),
  iceBoat:iceStore(['berryBoat','boat','mangoBoat','blueBoat'],['草莓','香蕉','芒果','藍莓']),

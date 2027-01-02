@@ -244,6 +244,17 @@ body:has(.tree) .pan{display:none}
 #musicControls button{font:inherit;border:1px solid #a0b3ad;border-radius:7px;background:#f6fbf8;color:inherit;min-height:38px;padding:3px 7px}
 #musicControls a{color:inherit;font-size:.78rem}
 </style>
+<script>/* 驗收模式：網址有 review=動作 才會開（review.html 會帶過來）；正式遊戲不受影響 */
+if(new URLSearchParams(location.search).get('review')){ window.__review={key:new URLSearchParams(location.search).get('review'),speed:1}; document.documentElement.classList.add('review');
+/* 12-24 20:40 手機第一次開新版要抓兩百多個檔案，少一個就整頁卡住、沒有提示 → 顯示進度；有檔案沒抓到，或 45 秒還沒好，就自己重新打開（最多 3 次，越等越久，免得被當成抓太多） */
+{ const st=document.createElement('style'); st.textContent='html.review body>*:not(#c):not(#rv):not(#rvBoot){display:none!important}#rvBoot{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9998;padding:18px 24px;border-radius:18px;background:#fffdf6;color:#23423a;font:700 17px/1.5 system-ui,"PingFang TC",sans-serif;text-align:center}#rvBoot button{font:inherit;border:0;border-radius:99px;padding:9px 18px;margin-top:10px;background:#2f6b57;color:#fff}'; document.head.append(st);
+  let n=0; try{ n=+sessionStorage.getItem('rvTry')||0; }catch(e){} let box=null, gone=false; let T0=Date.now();const files=()=>performance.getEntriesByType('resource').length;
+  const again=auto=>{ if(gone) return; gone=true; try{ sessionStorage.setItem('rvTry',auto?n+1:0); }catch(e){} location.reload(); };
+  const fail=()=>{ if(gone||window.__rv) return; if(n<3){ gone=true; const w=[3,20,45][n]; if(box) box.textContent='有檔案沒抓到，等 '+w+' 秒再試…'; setTimeout(()=>{ gone=false; again(true); },w*1000); } else if(box){ clearInterval(tm); box.innerHTML='下載的網站暫時擋住了，過幾分鐘再按<br><button>再試一次</button>'; box.querySelector('button').onclick=()=>again(false); } };
+  addEventListener('error',e=>{ if(e.target&&e.target.tagName==='SCRIPT') fail(); },true);
+  let lastF=-1; const tm=setInterval(()=>{ if(window.__choosingIce){T0=Date.now();box?.remove();box=null;return}if(!box&&document.body){ box=document.createElement('div'); box.id='rvBoot'; document.body.append(box); } if(window.__rv){ clearInterval(tm); box?.remove(); try{ sessionStorage.removeItem('rvTry'); }catch(e){} return; }
+    if(!gone&&box&&n<=3) box.textContent='下載中… '+files()+' 個檔案'+(n?'（第 '+(n+1)+' 次）':''); if(Date.now()-T0>45000){ const f=files(); if(f===lastF) fail(); lastF=f; } },1000); } }</script>
+
 <script type="importmap">
 {
   "imports": {
@@ -291,7 +302,7 @@ body:has(.tree) .pan{display:none}
     "./people.js?v=nykid1": "./people.js?v=award0101",
     "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=orch0102",
     "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=orch0102",
-    "./vip_food.js?v=fd5": "./vip_food.js?v=ice0102fruit",
+    "./vip_food.js?v=fd5": "./vip_food.js?v=donut0102",
     "./act_view.js?v=ray1": "./act_view.js?v=harvest1323",
     "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=shoecloth1229live",
     "./visits/library.js?v=fd5": "./visits/library.js?v=orch0102",
@@ -349,6 +360,19 @@ body:has(.tree) .pan{display:none}
 <div id="rotRing">✥</div>
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
+if(window.__review){
+ const key=window.__review.key, type=({jp:'jpStand',jpSit:'jpSeat',ice:'iceCone',iceSit:'iceBoat'})[key]||new URLSearchParams(location.search).get('types');
+ const {menu,STORES}=await import('./picker.js?v=donut0102');
+ const box=document.createElement('div'); box.id='rv'; box.style.cssText='position:fixed;inset:0;z-index:10000;pointer-events:none;font:700 16px/1.2 var(--font);color:#23423a';document.body.append(box);
+ window.__choosingIce=true;
+ await STORES[type].ready();
+ await new Promise(done=>menu(box,done,type));
+ box.remove();window.__choosingIce=false;
+ const dest=({iceBoat:'iceSit',iceCone:'ice',jpStand:'jp',jpSeat:'jpSit'})[window.__martChoice.type];
+ if(dest) window.__review.key=dest;
+ await import('./review.js');
+}
+
 import * as THREE from 'three';
 import './light_cull.js?v=1';   /* 12-24 優化：投射燈照不到的地方不算 */
 import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airport.js?v=campull1';
@@ -1175,11 +1199,12 @@ function followPerson(p){ if(document.querySelector('.sheet.on,.tree')) UI.close
   if(UI&&UI.toast) UI.toast('用手指滑可以轉鏡頭');
   leaveB.hidden=false; vipNowT=0;
 }
-const MART=new Set(['conv','stationery','mall','icecream']);
+const MART=new Set(['conv','stationery','mall','icecream','donut']);
 /* 01-01 便利商店、文具店、百貨：點了店面 → 挑兩樣商品（第一件市長、第二件 Avery）→ 進店裡買（picker.js、convGoods.js） */
 async function openMart(hit){ const type=curB()[hit.pid].t; const box=document.createElement('div'); box.id='rv'; box.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;font:700 16px/1.2 var(--font);color:#23423a'; document.body.append(box);
   let STORE=null; const out=()=>{ if(LIFE&&LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); };
   const go=()=>{ box.remove(); { const C=globalThis.__martChoice; setTimeout(()=>{ if(globalThis.__martChoice===C) globalThis.__martChoice=null; },60000);   /* 下次主角自己去就照原本的 */
+    if(type==='donut'){out();return}
     if(type==='icecream'){
       if(C?.type==='iceCone'||C?.type==='iceBoat'){
         const seated=C.type==='iceBoat';
@@ -1189,7 +1214,7 @@ async function openMart(hit){ const type=curB()[hit.pid].t; const box=document.c
       return;
     }
     const line=C&&STORE&&pickedSay(type,[C.m,C.a].map(n=>STORE.labels[STORE.names.indexOf(n)])); sayThen({say:line},out,UI.zt,3000); } };
-  try{ const {menu,STORES}=await import('./picker.js?v=ice0102fruit'); STORE=STORES[type]; await STORE.ready(); menu(box,go,type); }catch(e){ console.warn('mart',e); go(); } }
+  try{ const {menu,STORES}=await import('./picker.js?v=donut0102'); STORE=STORES[type]; await STORE.ready(); menu(box,go,type); }catch(e){ console.warn('mart',e); go(); } }
 /* 01-01 去這裡玩：平常站在平台上等小朋友點；節慶期間廣場、市政廳、市長的家直接隨機做一個節慶動作。回傳 true＝出發、'rain'＝下雨、false＝做不了 */
 UI.setGoHook(pid=>{ cancelSay(); const r=curB()[pid], P=r&&placeOf(r.t,r.lv); if(new URLSearchParams(location.search).has('goout')){ LIFE?.setNight?.(0); if(LIFE?.raining?.()) LIFE.setWeather('sun'); } if(!P||!LIFE) return false; if(LIFE.raining()) return 'rain';
   const go=()=>{ if(LIFE.mayorP) followPerson(LIFE.mayorP); return true; };
