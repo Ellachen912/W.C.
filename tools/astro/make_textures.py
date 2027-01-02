@@ -82,8 +82,8 @@ while len(pts)<74:
     px,py=r.rand()*WW,WH*(.10+.52*r.rand()); k=1/max(.35,np.sin(np.pi*.5*min(1,(py/WH)/.66)))
     if all(np.hypot((px-a+WW/2)%WW-WW/2,(py-b)*1.1)>74 for a,b,_ in pts): pts.append((px,py,k))
 c=np.asarray(im)/255.
-for i,(px,py,k) in enumerate(pts):
-    R=(4.4 if i<7 else 3.1 if i<26 else 2.1); amp=(.95 if i<7 else .78 if i<26 else .58); dx=(X-px+WW/2)%WW-WW/2; m=(np.abs(dx)<44*k)&(np.abs(Y-py)<44); dd=np.hypot(dx[m]/k,(Y-py)[m]); g=amp*(np.exp(-(dd/R)**2)+(.16 if i<26 else .06)*np.exp(-dd/(R*3.2))); col=hx('#fff1d2') if i%3 else hx('#e9ecf4'); c[m]=c[m]+(col-c[m])*np.clip(g,0,1)[:,None]
+# 星星改成圓頂上的光點（vip_planetarium.js 的 DOME_STARS）：畫在貼圖上，鏡頭靠近圓頂時會被拉成一條
+print('DOME_STARS',[[round(px/WW,3),round(py/WH,3)] for px,py,_ in pts])
 save('wall',c,88)
 S=1024; r=rs(31); X,Y=np.meshgrid(np.arange(S)-S/2,np.arange(S)-S/2); R=np.hypot(X,Y)/(S/2); f=.045*nz(gaussian_filter(r.randn(S,S),.8))+.018*nz(gaussian_filter(r.randn(S,S),3))+.03*nz(gaussian_filter(r.randn(S,S),24)); c=ramp(R,[(0,'#3a3431'),(.55,'#322d2b'),(.82,'#282422'),(1,'#1d1a19')])
 for rr,ww,k in [(.60,.0045,.30),(.618,.002,.22)]: c=mix(c,hx('#a98f63'),np.exp(-((R-rr)/ww)**2)*k)

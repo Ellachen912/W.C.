@@ -1,4 +1,4 @@
-import {jogDemo,JOG_DEMO_SECONDS} from './vip_common.js?v=astro0102v';
+import {jogDemo,JOG_DEMO_SECONDS} from './vip_common.js?v=astro0102w';
 import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* 市長與 Avery 動作測試頁（12-19 家長：動作只留一份，就是遊戲裡的動作程式；這一頁直接播遊戲的程式給家長驗收）。
    ★ 新增動作時：動作寫進遊戲的動作程式（vip_pair.js 等）以後，只要在下面 ACTS 加一行，這一頁就能播。不要另外做獨立的測試頁或另一份動作程式。
@@ -10,15 +10,15 @@ import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 import { forceFestival as forceFestival2 } from './festival.js?v=1ef';
 forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種網址都有人用，兩個都要設；不然聖誕期間長椅會變成聖誕樹）
-import { BUILDINGS } from './buildings.js?v=astro0102v';
+import { BUILDINGS } from './buildings.js?v=astro0102w';
 import { MAYOR } from './mayor.js?v=harvest1323';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
-import { splashStart } from './vip_splash.js?v=astro0102v';
+import { splashStart } from './vip_splash.js?v=astro0102w';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, realSeconds, DRIBBLE_SECONDS, BLOCKS_SECONDS, SOLO_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';   // 長椅坐法（和 visit.js 同一份）
 
-import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, DOG_HAT_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=m1224x';
+import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, DOG_HAT_SEC, AT as DOG_AT, BESIDE } from './dog-demo.js?v=astro0102w';
 
 /* ===== 動作清單：一個動作一行 =====
    label：名字　kind：分類（一般／特殊／節慶／接續）　who：誰做（雙人／市長單人／Avery 單人）
@@ -27,7 +27,7 @@ import { demoDog, DOG_DEMO_SEC, DOG_SLEEP_SEC, DOG_HAT_SEC, AT as DOG_AT, BESIDE
          two('市長的動作','Avery 的動作',秒數)＝兩人並排各做各的（單人動作另一人寫 'look' 觀看、或 null 站著） */
 import { NEW_SYMBOLS } from './vip_symbols_new.js?v=m1224x';
 import { NEW_LEN } from './vip_symbols_fx.js?v=m1224x';
-import { SAY_SYMBOLS } from './vip_symbols_say.js?v=m1224x';
+import { SAY_SYMBOLS } from './vip_symbols_say.js?v=astro0102w';
 const G=[0,0];   // 草地中心
 const pair=(act,dur=PAIR_DUR[act])=>{ const s=pairStart(act), pt=q=>[G[0]+q[0],G[1]+q[1]], f=q=>[pt(q)[0]+Math.sin(q[2]),pt(q)[1]+Math.cos(q[2])];
   return {place:'grass',m:{at:pt(s.m),act,face:f(s.m)},a:{at:pt(s.a),act,face:f(s.a)},dur}; };
