@@ -356,6 +356,6 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
   addEventListener('error',e=>{ if(e.target&&e.target.tagName==='SCRIPT') fail(); },true);
   let lastF=-1; const tm=setInterval(()=>{ if(!box&&document.body){ box=document.createElement('div'); box.id='rvBoot'; document.body.append(box); } if(window.__rv){ clearInterval(tm); box?.remove(); try{ sessionStorage.removeItem('rvTry'); }catch(e){} return; }
     if(!gone&&box&&n<=3) box.textContent='下載中… '+files()+' 個檔案'+(n?'（第 '+(n+1)+' 次）':''); if(Date.now()-T0>45000){ const f=files(); if(f===lastF) fail(); lastF=f; } },1000); } }</script>
-<script type="module" src="./review-app.js?v=202701011657"></script>
+<script type="module" src="./review-app.js?v=202701020633"></script>
 </body>
 </html>
