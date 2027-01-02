@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { bakeLot } from './perf.js?v=batch1';
 import { kit, IND } from './s1_kit.js';
-import { shopEntrance } from './visit-doors.js?v=astro0102w';
+import { shopEntrance } from './visit-doors.js?v=astro0102y';
 import { ROOT, add, rbox, cyl, sphere, mat, prism, tree, bush, lamp, bench, hexPad, anims, GOLD, glassMat, jupiterTex, tiledGable, ionicCol, texMat, brickTex, stoneTex, canvasTex } from './lib.js';
 
 const WALL='#ece8f3', DOME='#efedf6', LAV='#667f79', LAVD='#47615e', SLIT='#3b3550', STONE='#d9d5c8', CAB='#efe3cf';

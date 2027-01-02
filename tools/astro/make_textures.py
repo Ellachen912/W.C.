@@ -75,8 +75,9 @@ t=fbm(warp(D*np.array([1.6,6,1.6])[:,None,None],.6,170),171,6); c=ramp(.5+.28*np
 # --- 牆：吸光的絨布吸音板＋上面一整片霧面圓頂（暖灰黑，不偏藍） ---
 WW,WH=2048,1024; X,Y=np.meshgrid(np.arange(WW),np.arange(WH)); r=rs(12); f1=gaussian_filter(r.randn(WH,WW),(.7,.7),mode='wrap'); f2=gaussian_filter(r.randn(WH,WW),(7,1.1),mode='wrap'); f3=gaussian_filter(r.randn(WH,WW),26,mode='wrap'); nz=lambda q:q/q.std(); fib=.030*nz(f1)+.030*nz(f2)+.045*nz(f3)
 v=Y/WH; base=ramp(v,[(0,'#0d0c0f'),(.4,'#141216'),(.66,'#1b191e'),(1,'#211e23')]); K=np.ones((WH,WW)); ph=WW/24; x=(X%ph)/ph; top=.665*WH; P=Y>top; yy=(Y-top)/(WH-top)
-edge=np.minimum(np.minimum(x,1-x)*ph,np.minimum(yy,np.maximum(0,1-yy)+.05)*(WH-top)); puff=.66+.42*(1-np.exp(-np.maximum(0,edge)/9)); K=np.where(P,puff*(1.10-.10*np.abs(x-.42)*2),K); base=np.where(P[...,None],base*hx('#fbf1ea')*1.12,base)
-c=base*K[...,None]*(1+fib*1.9)[...,None]; c=c+np.exp(-np.abs(yy-1.0)/.16)[...,None]*np.where(P,1,0)[...,None]*hx('#54402e')*.13
+# 01-02 家長：牆不要分兩節 → 直條紋從地面往上慢慢變淡，一路接到圓頂，中間沒有橫線
+fade=ss(.36,.84,v); puff=.66+.42*(1-np.exp(-np.minimum(x,1-x)*ph/9)); fold=puff*(1.10-.10*np.abs(x-.42)*2); K=1+(fold-1)*fade; base=base*(1+(hx('#fbf1ea')*1.12-1)*fade[...,None])
+c=base*K[...,None]*(1+fib*1.9)[...,None]
 im=Image.fromarray((np.clip(c,0,1)*255).astype('uint8')); big=np.zeros((WH,WW)); r=rs(77); pts=[]
 while len(pts)<74:
     px,py=r.rand()*WW,WH*(.10+.52*r.rand()); k=1/max(.35,np.sin(np.pi*.5*min(1,(py/WH)/.66)))
