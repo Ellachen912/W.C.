@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=harvest1262';
 import { actHolding, actGo, xmasShow } from './vip_xmas_acts.js?v=fd5';
-import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0102e';
-import { teaTap } from './vip_tea.js?v=tea0102e';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0102e';
+import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0102f';
+import { teaTap } from './vip_tea.js?v=tea0102f';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0102f';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -17,11 +17,15 @@ html.review body>*:not(#c):not(#rv){display:none!important}
 #rvT{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));padding:9px 14px;border-radius:14px;background:rgba(255,253,246,.93);box-shadow:0 1px 5px rgba(0,0,0,.18)}#rvT small{display:block;font-weight:500;font-size:13px;color:#5d6f69;margin-top:3px}
 #rvM{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top))}
 #rvB{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 8px}
+/* 01-02 家長：時間軸，拉到哪裡就看哪裡 */
+#tlK{box-sizing:border-box;width:100%;max-width:820px;pointer-events:auto;background:rgba(255,253,246,.93);border-radius:18px;padding:8px 12px 6px;box-shadow:0 1px 5px rgba(0,0,0,.18);display:none}
+#tlC{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}#tlC button{flex:none;padding:7px 11px;font-size:14px;background:#eee8dc;box-shadow:none}
+#tlN{display:flex;align-items:center;gap:10px}#tlN button{flex:none;padding:9px 12px;font-size:14px;background:#eee8dc;box-shadow:none}#tlG{flex:1;min-width:0;height:40px;margin:0;accent-color:#2f6b57;touch-action:none}#tlE{flex:none;min-width:86px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
 #rvW{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:16px 22px;border-radius:18px;background:rgba(255,253,246,.96);text-align:center}
 #rvL{position:absolute;inset:0;background:rgba(255,253,246,.97);pointer-events:auto;overflow:auto;padding:16px 14px 40px;display:none}#rvL h3{margin:18px 4px 8px;font-size:15px;color:#5d6f69}#rvL .r{display:flex;flex-wrap:wrap;gap:8px}#rvL button{background:#eee8dc;box-shadow:none}`;
 document.head.append(css);
 const ui=document.createElement('div'); ui.id='rv'; ui.innerHTML=`<div id="rvT">${A.label}<small>${FEST[fest]}・Lv${lv}・<span id="rvS"></span></small></div><button id="rvM">換動作</button><div id="rvW">城市準備中…</div>
-<div id="rvB"><button data-z="near">近</button><button data-z="mid">中</button><button data-z="far">遠</button><button data-f="m">看市長</button><button data-f="a">看 Avery</button><button data-f="b">兩人</button><button id="rvTurn">轉一邊</button><button id="rvP">暫停</button><button id="rvSl">慢動作</button><button id="rvR">重播</button>${A.t==='garden'?'<button data-f="barn">看倉庫</button><button id="rvD">開／關倉庫門</button><button id="rvF">先裝滿兩袋</button>':''}<button id="rvG" class="on" style="display:none">點推車</button><button id="rvK">跳過走路</button></div><div id="rvL"></div>`;
+<div id="rvB"><div id="tlK"><div id="tlC"></div><div id="tlN"><button data-j="-5">−5 秒</button><input id="tlG" type="range" min="0" max="100" step="0.1" value="0" aria-label="時間軸"><button data-j="5">+5 秒</button><span id="tlE"></span></div></div><button id="rvTurn">轉一邊</button><button id="rvP">暫停</button><button id="rvSl">慢動作</button><button id="rvR">重播</button>${A.t==='garden'?'<button data-f="barn">看倉庫</button><button data-f="b">看兩人</button><button id="rvD">開／關倉庫門</button><button id="rvF">先裝滿兩袋</button>':''}<button id="rvG" class="on" style="display:none">點推車</button><button id="rvK">跳過走路</button></div><div id="rvL"></div>`;
 document.body.append(ui); const $=s=>ui.querySelector(s);
 /* 換動作、換等級、換節慶 */
 const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div class="r">${items}</div>`, b=(h,x,on)=>`<button data-u="${h}" class="${on?'on':''}">${x}</button>`;
@@ -44,6 +48,17 @@ ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; if
 ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
 /* 手指拖曳才算自己轉鏡頭；只是點一下＝點東西（待機時點推車） */
 { const cv=document.querySelector('#c'); let p=null; cv.addEventListener('pointerdown',e=>{ p=[e.clientX,e.clientY]; }); cv.addEventListener('pointermove',e=>{ if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>10){ touched=true; p=null; } }); cv.addEventListener('pointerup',e=>{ if(!p) return; p=null; if(!actHolding()) return; const s=window.__life().reviewState(), g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(!g) return; const r=cv.getBoundingClientRect(), C=window.__wc.camera;  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C); gardenTap(ray.ray,g); teaTap(ray.ray); }); } $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
+/* ---------- 時間軸（01-02 家長）：拖到哪裡就直接到那一秒，可以往回拉；也可以點段落。
+   分鏡動作（vip_xmas_acts.js 那一套）每一秒的樣子都由秒數決定，所以直接改秒數；段落寫在動作檔的 sections:[[秒,名稱],…] ---------- */
+const X=()=>{ const x=window.__xshow?.(), h=x?.show; return h?.def&&!h.def.endless&&h.def.seconds&&(x.PP.m?.on||x.PP.a?.on)?{h,PP:x.PP,sec:h.def.seconds,pre:x.PP.m.el-h.t}:null; };
+let drag=false, want_=null, shown=null ; const G_=$('#tlG');
+function seek(s){ const x=X(); if(!x) return; want_=Math.max(0,Math.min(x.sec-.3,s)); snap=true; }
+function track(dt){ const x=phase==='play'||phase==='start'?X():null; $('#tlK').style.display=x?'block':'none'; if(!x) return; const H=x.h, hs=H.def.holds||(H.def.hold!=null?[H.def.hold]:[]);
+  if(want_!=null){ for(const k of ['m','a']) x.PP[k].el=Math.max(0,want_+x.pre); H.goN=hs.filter(v=>want_>=v).length; H.holding=false; H.hT=0; T0=want_; want_=null; }
+  const key=H.def; if(shown!==key){ shown=key; G_.max=x.sec; $('#tlC').innerHTML=(H.def.sections||[]).map(([s,n])=>`<button data-s="${s}">${n}</button>`).join(''); $('#tlC').style.display=H.def.sections?'flex':'none'; $('#tlC').querySelectorAll('button').forEach(b=>b.onclick=()=>{ touched=false; seek(+b.dataset.s+.05); }); }
+  const t=Math.max(0,H.t); if(!drag) G_.value=t; $('#tlE').textContent=(drag?+G_.value:t).toFixed(1)+' / '+Math.round(x.sec); const B=[...$('#tlC').children]; let on=-1; B.forEach((b,i)=>{ if(t>=+b.dataset.s) on=i; }); B.forEach((b,i)=>{ const c=i===on; if(c!==b.classList.contains('on')){ b.classList.toggle('on',c); if(c) b.parentNode.scrollTo({left:b.offsetLeft-60,behavior:'smooth'}); } }); }
+G_.addEventListener('pointerdown',()=>{ drag=true; touched=false; }); G_.addEventListener('input',()=>{ drag=true; seek(+G_.value); }); for(const e of ['pointerup','pointercancel','change']) G_.addEventListener(e,()=>{ drag=false; });
+ui.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{ const x=X(); if(x) seek(Math.max(0,x.h.t)+ +b.dataset.j); });
 /* 鏡頭：跟著人移動；手指拖曳、兩指縮放照樣可以用 */
 const at=new THREE.Vector3(), want=new THREE.Vector3(), last=new THREE.Vector3();
 function mid(out){ const s=window.__life?.()?.reviewState?.(); if(!s?.m||!s.a) return null; if(focus==='barn'){ const g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(g) return g.localToWorld(out.set(-1.64,.35,-.30)); } const m=whereIs({obj:s.m.P.obj,body:s.m.P.actBody},new THREE.Vector3()),a=whereIs({obj:s.a.P.obj,body:s.a.P.actBody},new THREE.Vector3()); if(focus==='m') out.copy(m).y+=.33; else if(focus==='a') out.copy(a).y+=.27; else out.copy(m).lerp(a,.5).y+=.27; return out; }
@@ -72,7 +87,7 @@ R.life=(life,dt,t,...rest)=>{
   if(phase==='walk'){ if(!tries++) life.reviewGate(); if(skip){ skip=false; jumped=true; life.reviewSnap(); } life.update(dt,t,...rest); T0+=dt; $('#rvS').textContent='走過去 '+T0.toFixed(1)+' 秒'; const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; }
     if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; walkUI(); const g=window.__wc.groupOf[v.mv.pid], sg=v.mv.G.stage; if(sg){ const f=(g?g.rotation.y:0)+(sg[2]||0); az+=front-f; front=f; }   /* 走進去用平常的方向看；開始做動作才轉到看得到臉的那一面 */
       if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } if(jumped&&sg) az=az0; if(jumped||!sg) snap=true; } else if(T0>150&&!stuck){ stuck=true; say('走太久了，可能卡住了，請告訴我是哪一個、哪一級'); } return; }
-  life.update(dt,t,...rest); if(phase!=='play') return; T0+=dt; { const gm=gardenMode(), h=gm==='cart'||gm==='barn'||gm==='mill'?'':'none', b=$('#rvG'); if(h==='') b.textContent=gm==='mill'?'點風車':gm==='cart'?'點推車':'點倉庫'; if(b.style.display!==h) b.style.display=h; } if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } { const X=xmasShow(), seg=X?.def?.label; /* 01-01 果園：每一段各自從 0 秒算，和分鏡一樣 */ $('#rvS').textContent=seg?(actHolding()?seg+'：待機中，請點光框':seg+' '+Math.max(0,X.t).toFixed(1)+' 秒'):actHolding()?'待機中，等小朋友點'+({crops:'菜園',cart:'推車',barn:'倉庫'}[gardenMode()]||''):T0.toFixed(1)+' 秒'; }
+  track(dt); life.update(drag?0:dt,t,...rest); if(phase!=='play') return; T0+=drag?0:dt; { const gm=gardenMode(), h=gm==='cart'||gm==='barn'||gm==='mill'?'':'none', b=$('#rvG'); if(h==='') b.textContent=gm==='mill'?'點風車':gm==='cart'?'點推車':'點倉庫'; if(b.style.display!==h) b.style.display=h; } if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } { const X=xmasShow(), seg=X?.def?.label; /* 01-01 果園：每一段各自從 0 秒算，和分鏡一樣 */ $('#rvS').textContent=seg?(actHolding()?seg+'：待機中，請點光框':seg+' '+Math.max(0,X.t).toFixed(1)+' 秒'):actHolding()?'待機中，等小朋友點'+({crops:'菜園',cart:'推車',barn:'倉庫'}[gardenMode()]||''):T0.toFixed(1)+' 秒'; }
   const v=life.reviewState(); const off=q=>!q||q.phase==='out'||q.phase==='go'; if(off(v.mv)&&off(v.av)){ doneT+=dt; if(doneT===dt){ skip=false; walkUI(); } $('#rvS').textContent='走出去 '+doneT.toFixed(1)+' 秒'; const next=v.mv?.phase==='go'||v.av?.phase==='go'; if(skip||(next?doneT>4:doneT>90||life.reviewLeft())){ skip=false; doneT=0; phase='start'; tries=0; say('準備重播…'); } } else doneT=0; };
 window.__rv={pick:pickCrop,mode:gardenMode,get phase(){return phase},get T(){return T0},see(){return view.see},get cam(){return [az,el,zoom]},A,place,set(z,a,e){ zoom=z; az=a; el=e; place(); }};   // 自動檢查用
 

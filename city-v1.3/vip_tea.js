@@ -4,10 +4,10 @@
    舞台＝茶園座標（不轉向）。高度：每一段 build 時把舞台 y 放到 ref，人走路的高度直接量地面（scan），不會陷進石板。 */
 import * as THREE from 'three';
 import { firstDown } from './down_ray.js?v=1';
-import { REST, TEA_TABLE, STOOL, KET_Y, put, ring, mkPot, mkKettle, cupOf, canister, cakes } from './tea_set.js?v=tea0102e';
+import { REST, TEA_TABLE, STOOL, KET_Y, put, ring, mkPot, mkKettle, cupOf, canister, cakes } from './tea_set.js?v=tea0102f';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=tea0102e';
-import { actSwap, where } from './vip_xmas_acts.js?v=tea0102e';
+import { makeHint, hintAt } from './vip_cart.js?v=tea0102f';
+import { actSwap, where } from './vip_xmas_acts.js?v=tea0102f';
 const {E,IN,PP}=SHOPKIT, {sin,cos,PI,max,min,hypot,atan2,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'];
 const C5=cos(.5), S5=sin(.5), ENTRY={m:[-.27,2.44],a:[.08,2.44]};
 /* 梯田：中心、排數、排距、採哪一排、進去和出來的路（座標＝s2_farm2.js tea()） */
@@ -62,7 +62,7 @@ const nods=(d,k,t)=>seq(d,'nod',k,[t,t+.22,t+.26,t+.55,.13]);
 function home(d,lv,t0,first){ const ends=KS.map(k=>{ const p=d.move[k].at(-1), at=p.curve?p.curve.at(-1):p.length>4?[p[2],p[3]]:p; return d.go(k,t0+(k===first?0:1.30),[[at[0],at[1]],...(at[0]>1.9?[[1.85,-.40]]:[]),...HOME,ENTRY[k]],0); }); both(k=>seq(d,'look',k,[t0,null])); const T=max(...ends); d.homeT=T; d.jup=t=>E(T-.2,T+.3,t); d.seconds=T+.5; return T; }
 
 /* ---------- 1 入口：點整片梯田 ---------- */
-function entry(info){ const lv=of(info), f=F[lv], d=blank(lv,from(),.10); d.label='入口'; d.hop=()=>0; d.hold=.6; d.seconds=1.6; d.jup=t=>1-E(0,.5,t); idle(d,0);
+function entry(info){ const lv=of(info), f=F[lv], d=blank(lv,from(),.10); d.label='入口'; d.endless=true; d.hop=()=>0; d.hold=.6; d.seconds=1.6; d.jup=t=>1-E(0,.5,t); idle(d,0);
   const y=z=>.13+max(0,min(f.n+.3,f.n-(z+1.45)/f.D))*.1;
   return Object.assign(d,{ build:(S,H)=>(note(H),{p:spot(H,{at:f.TG,rot:.5,rect:f.rect,poly:f.poly,rad:.13,wide:.17,y,top:.95,go:()=>actSwap('xTeaGo',[0,0,0],.4)})}),
     props(t,H,K,P){ note(H); runSpot(H,P.p); shot(H,[-.55,.1,1.05],6,38,4.7,5.0); }, end(H){ mode=null; H.props?.p?.h.g.removeFromParent(); camOff(); } }); }
@@ -81,7 +81,7 @@ const NEXT={ dry:lv=>({spot:lv>1?{at:[1.30,-1.56],rot:PI/2,rect:[-.46,.46,-.36,.
 const canVis=(H,v)=>{ const c=H.lot?.getObjectByName('茶罐'); if(c) c.visible=v; };
 /* 提著竹籃：兩手扶籃口兩側，籃子跟著手 */
 const HOLD=i=>[(i?-1:1)*.112,.345,.185];
-function wait(info){ const lv=of(info), what=globalThis.__teaNext||'dry', N=NEXT[what](lv), s=from(), d=blank(lv,s,.10), carry=what==='roll'; d.label='待機'; d.hold=1.3; d.seconds=2.3; d.ref=what==='dry'?.10:.39; both(k=>d.move[k].push([.05,.9,s[k][0],s[k][1],k==='m'?-.10:.10,1])); idle(d,.5); d.waist=()=>what==='dry';
+function wait(info){ const lv=of(info), what=globalThis.__teaNext||'dry', N=NEXT[what](lv), s=from(), d=blank(lv,s,.10), carry=what==='roll'; d.label='待機'; d.endless=true; d.hold=1.3; d.seconds=2.3; d.ref=what==='dry'?.10:.39; both(k=>d.move[k].push([.05,.9,s[k][0],s[k][1],k==='m'?-.10:.10,1])); idle(d,.5); d.waist=()=>what==='dry';
   d.hop=(k,t)=>(H0?.lot?d.y0??={m:groundAt(H0.lot,s.m[0],s.m[1]),a:groundAt(H0.lot,s.a[0],s.a[1])}:{m:.1,a:.1})[k]-d.ref;
   if(carry) for(const i of [0,1]) d.hands.m[i].push([-1,-.5,HOLD(i)]);
   return Object.assign(d,{ build(S,H){ H0=H; setY(H,d.ref); const P={p:spot(H,{...N.spot,y:.43,go:()=>actSwap(N.act,[0,0,0],.4)})}; if(what==='roast'||carry){ P.b=basketOf(S); P.b.level(1); P.b.tint(carry?2:1); if(!carry) P.b.g.position.set(BK(lv)[0],0,BK(lv)[1]); } return P; },
@@ -146,6 +146,7 @@ function dry(info){ const lv=of(info), two=lv>1, s=from(), d=blank(lv,s,.39), T=
     seq(d,'look',k,[t0,()=>H0.front(k,0,.30,.35)],[t0+1.0,()=>H0.front(k,0,.50,.45)],[OPEN,()=>H0.front(k,0,1.5,1.1)],[WAKE-.1,TP],[DOWN,'mate'],[LV-.1,TP],[SH+1.4,'mate'],[P2-.3,()=>V(B[0],.10,B[1])],[LOW+.1,'mate'],[STAR+.5,'cam'],[HP3-.4,'mate'],[JOY+.9,'cam']);
     seq(d,'face',k,[t0,'smile'],[NOSE-.1,'calm'],[WAKE,'smile'],[LV,'normal'],[SH+1.3,'laugh'],[P2-.3,m?'focus':'oh'],[LOW-.1,'smile'],[STAR,'laugh'],[HP3-.5,'smile'],[JOY,'laugh'],[JOY+2.5,'smile']);
     seq(d,'fx',k,[OPEN+.1,'flower',null,3],[STAR,'star'],[JOY,'joystar',[0,1]]); });
+  d.sections=[[0,'走過去'],[GR,'倒茶葉'],[SP,'曬太陽'],[t0,'聞茶香'],[LV-.5,'篩茶'],[P2,'裝竹籃'],[JOY,'超開心']];
   d.T={GR,PO,SP,SE,NOSE,OPEN,SH,P2,STAR,JOY,DONE};
   d.sway=(k,t)=>t>SH&&t<P2?[.6*shake(t),t-SH]:null; d.hops=[HOP,HP2,HP3];
   d.waist=t=>t<HP2+.62; const lift=t=>IN(GR+.5,PO,BKH,BKH+.45,t), tip=t=>IN(PO-.05,PO+.5,PO+1.5,BKH,t);
@@ -180,6 +181,7 @@ function roast(info){ const lv=of(info), s=from(), d=blank(lv,s,.39), B=BK(lv), 
   both(k=>{ const m=k==='m'; seq(d,'look',k,[0,'mate'],[.8,m?()=>V(B[0],.08,B[1]):()=>H0.palms('m')],[GO,null],[A-.1,'mate'],[TO-.5,()=>HOPP],[FR,()=>FIRE],[FR+2.5,'mate'],[OUTT-.1,()=>OUTP],[OUTT+1.2,()=>H0.palms('m')],[SM-.2,()=>H0.front(k,0,.42,.4)],[SM+.9,()=>H0.front(k,0,1.5,1.1)],[WAKE-.1,'mate'],[STAR+.6,'cam']);
     seq(d,'face',k,[0,'smile'],[GR-.6,m?'focus':'smile'],[GO,'smile'],[TO-.6,m?'squeeze':'normal'],[TO+.1,'oh'],[FR,'normal'],[FR+2.4,'laugh'],[OUTT-.1,'oh'],[OUTT+1.4,'laugh'],[SM-.1,'smile'],[SM+.5,'calm'],[WAKE,'smile'],[STAR,'laugh'],[STAR+2.1,'smile']);
     seq(d,'lean',k,[SM+.5,SM+1.3,WAKE-.3,WAKE+.3,-.14]); if(!m) seq(d,'fx',k,[FR+1.0,'ask',[0,1]]); seq(d,'fx',k,[OUTT,'exclaim',m?[]:[0,1]],[SM+.8,'flower',null,3],[STAR,'star']); });
+  d.sections=[[0,'提竹籃'],[TO-.9,'倒進去'],[FR,'看火'],[OUTT,'烘好了'],[SM,'聞茶香']];
   d.T={GR,GO,TO,FR,OUTT,SM,STAR};
   d.sway=(k,t)=>t>FR+.6&&t<OUTT?[IN(FR+.6,FR+1.0,OUTT-.5,OUTT-.1,t),t-FR-.6]:null; d.seconds=DONE+1;
   return Object.assign(d,{
@@ -198,6 +200,7 @@ function roll(info){ const lv=of(info), s=from(), d=blank(lv,s,.39), Z=RL[1]-.26
   const at=d.go('a',.5,[s.a.slice(0,2),[1.72,-.47],[1.35,-.45],[X.a,Z]],.12,.27), mt=d.go('m',1.3,[s.m.slice(0,2),[2.15,-.50],[1.80,-.47],[1.52,-.42],[X.m,Z]],-.45,.27), A=max(at,mt)+.1;
   const PO=A+.9, H1=PO+2.0, KN=H1+1.6, KE=KN+6.0, H2=KE+.5, P1=H2+2.1, P2=P1+2.4, LID=P2+2.0, STAR=LID+.9, H3=STAR+2.7, JOY=H3+1.2, DONE=JOY+3.0, M2=[RL[0]+.185,Z], A2=[RL[0]-.200,Z];
   const ang=t=>(t-KN)*2*PI/1.5, wk=t=>IN(KN,KN+.5,KE-.6,KE-.05,t), orb=t=>{ const w=.024*wk(t); return [w*sin(ang(t)),w*(cos(ang(t)))-.0*w]; }, bar=(x,t)=>{ const o=orb(t); return V(RL[0]+x+o[0],.226,RL[1]-.110+o[1]); };
+  d.sections=[[0,'走過去'],[PO-.5,'倒茶葉'],[KN-.5,'撚茶'],[P1-.7,'裝茶罐'],[JOY,'超開心']];
   d.T={PO,KN,KE,P1,P2,LID,STAR,JOY};
   for(const i of [0,1]){ const g=i?-1:1; SEG(d,'m',i,[PO-.55,PO-.05,[g*.112,.400,.215]],[PO+1.2,PO+1.7,HOLD(i)],[H1+.1,H1+.4,null],[KN-.6,KN-.05,t=>bar(i?.085:.185,t)],[KE,KE+.4,null]);
     SEG(d,'a',i,[KN-.6,KN-.05,t=>bar(i?-.185:-.085,t)],[KE,KE+.4,null],[H2+.55,H2+.95,[g*.086,.325,.215]],[STAR-.4,STAR+.1,[g*.086,.415,.215]],[H3-.3,H3+.1,[g*.086,.325,.215]],[H3+.62,H3+.9,null]);
@@ -225,6 +228,7 @@ const SINK={m:.116,a:.095};
 function drink(info){ const lv=of(info), s=from(), d=blank(lv,s,.39), TT=.17; d.label='喝茶'; const W0=(p,y=0)=>V(TB[0]+p[0],TT+y,TB[1]+p[1]), Z=TB[1]+STOOL.dz, M={m:[TB[0]+STOOL.dx,Z],a:[TB[0]-STOOL.dx,Z]}, ZB=Z-.18, yaw={m:-.08,a:.08};
   const mt=d.go('m',.3,[s.m.slice(0,2),[1.55,-.42],[1.95,-.46],[M.m[0],ZB]],yaw.m,.27), at=d.go('a',1.0,[s.a.slice(0,2),[1.45,-.44],[1.80,-.44],[M.a[0],ZB]],yaw.a,.27), A=max(mt,at)+.2;
   const UPJ={m:A+.3,a:A+.55}, LF=A+2.2, W=LF+4.0, LIDT=W+2.8, P1=LIDT+1.6, P2=P1+2.5, DN=P2+1.9, TAKE=DN+1.1, BL=TAKE+1.3, SIP=BL+2.5, SET=SIP+4.2, PK=SET+1.6, B1=PK+1.5, B2=B1+1.5, TA2=B2+2.2, SIP2=TA2+1.3, SET2=SIP2+3.6, JD=SET2+1.5, JOY=JD+1.2, DONE=JOY+3.0;
+  d.sections=[[0,'走過去'],[A,'坐下'],[LF-.5,'放茶葉'],[W-1.4,'倒熱水'],[P1-1.3,'倒茶'],[TAKE,'喝茶'],[PK-.5,'吃茶點'],[TA2,'再喝一口'],[JD,'超開心']];
   d.T={A,LF,W,P1,P2,BL,SIP,PK,B1,B2,SIP2,JD,JOY,DONE};
   const POT=W0(REST.pot), KET=W0(REST.ket,KET_Y), CANS=W0(REST.can), CUP={m:W0(REST.cup.m),a:W0(REST.cup.a)}, CK={m:W0(REST.cake.m),a:W0(REST.cake.a)}, LREST=V(POT.x+.005,TT+.003,POT.z+.10), hI={m:0,a:1};
   both(k=>d.move[k].push([UPJ[k]+.12,UPJ[k]+.56,...M[k],yaw[k],1],[JD+.10,JD+.62,M[k][0],ZB,yaw[k],1]));
