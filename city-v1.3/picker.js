@@ -1,4 +1,4 @@
-import {ZY} from './zy.js?v=astro0102u';
+import {ZY} from './zy.js?v=astro0102v';
 for(const [word,reading] of Object.entries({'冰淇淋':'ㄅㄧㄥ ㄑㄧˊ ㄌㄧㄣˊ','聖代':'ㄕㄥˋ ㄉㄞˋ','草莓':'ㄘㄠˇ ㄇㄟˊ','薰衣草':'ㄒㄩㄣ ㄧ ㄘㄠˇ','芒果':'ㄇㄤˊ ㄍㄨㄛˇ','抹茶':'ㄇㄛˇ ㄔㄚˊ','香蕉':'ㄒㄧㄤ ㄐㄧㄠ','藍莓':'ㄌㄢˊ ㄇㄟˊ','返回':'ㄈㄢˇ ㄏㄨㄟˊ'})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
 export function ruby(text){
     const z=ZY[text]; if(!z) return text;

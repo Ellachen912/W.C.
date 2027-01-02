@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { placeBody, legTo, keep, ANK } from './vip_pose.js?v=x1';
 import { hopShape } from './vip_hop.js?v=m1224x';
-import { makeBoat } from './vip_splash.js?v=astro0102u';
-import { installBike } from './vip_bike.js?v=astro0102u';
+import { makeBoat } from './vip_splash.js?v=astro0102v';
+import { installBike } from './vip_bike.js?v=astro0102v';
 const {sin,cos,PI,max,min,abs}=Math, V=(...p)=>new THREE.Vector3(...p), clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp, ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b);
 
 export function installSupportProps(ctx){

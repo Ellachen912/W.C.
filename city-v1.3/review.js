@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=ray1';
 import { actHolding } from './vip_xmas_acts.js?v=fd5';
-import { gardenTap } from './vip_cart.js?v=astro0102u';
-import { nightTap } from './vip_planetarium.js?v=astro0102u';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=astro0102u';
+import { gardenTap } from './vip_cart.js?v=astro0102v';
+import { nightTap } from './vip_planetarium.js?v=astro0102v';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=astro0102v';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -27,7 +27,7 @@ html.review body>*:not(#c):not(#rv){display:none!important}
 #rvW{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:16px 22px;border-radius:18px;background:rgba(255,253,246,.96);text-align:center}
 #rvL{position:absolute;inset:0;background:rgba(255,253,246,.97);pointer-events:auto;overflow:auto;padding:16px 14px 40px;display:none}#rvL h3{margin:18px 4px 8px;font-size:15px;color:#5d6f69}#rvL .r{display:flex;flex-wrap:wrap;gap:8px}#rvL button{background:#eee8dc;box-shadow:none}`;
 document.head.append(css);
-const ui=document.createElement('div'); ui.id='rv'; ui.innerHTML=`<div id="rvT">${A.label}<small>${FEST[fest]}・Lv${lv}・<span id="rvS"></span></small></div><button id="rvM">換動作</button><div id="rvW">城市準備中…</div>
+const ui=document.createElement('div'); ui.id='rv'; ui.innerHTML=`<div id="rvT">${A.label}<small>${FEST[fest]}・Lv${lv}・<span id="rvS"></span><br>版本 ${window.__rvVer||'—'}</small></div><button id="rvM">換動作</button><div id="rvW">城市準備中…</div>
 <div id="rvB"><div id="rvK"><div id="rvC"></div><div id="rvN"><button data-j="-5">−5 秒</button><input id="rvG" type="range" min="0" max="100" step="0.1" value="0" aria-label="時間軸"><button data-j="5">+5 秒</button><span id="rvE"></span></div></div><button id="rvTurn">轉一邊</button><button id="rvP">暫停</button><button id="rvSl">慢動作</button><button id="rvR">重播</button></div><button id="rvHide">收起按鈕</button><div id="rvL"></div>`;
 document.body.append(ui); const $=s=>ui.querySelector(s);
 /* 換動作、換等級、換節慶 */

@@ -11,7 +11,7 @@ const main=[...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]; if
 const code=main[0][1].replace(/import\('\.\/spring\/'\+n\+'\.js\?v='\+\(([^;]*?)\)\)\)\)\.then/,(m,e)=>{ used++; const v=new Function('n','return '+e); return `({${['plaza','hall','mayor','visit'].map(n=>`${n}:()=>import('./spring/${n}.js?v=${v(n)}')`).join(',')}})[n]())).then`; }); if(used!==1) throw Error('春節那行沒對上');
 /* 01-02：實景驗收系統只接在打包版（review.js 有在才接），正式的 index.html 完全不用改 */
 const RVJ=fs.existsSync(path.join(CITY,'review.js')), hook='window.__ready=true;', n0=code.split(hook).length-1; if(RVJ&&n0!==1) throw Error('找不到接驗收程式的地方：'+n0);
-const code2=RVJ?code.replace(hook,()=>hook+" if(window.__review) import('./review.js?v=track0102');"):code, boot=RVJ?fs.readFileSync(path.join(ROOT,'tools/review-boot.html'),'utf8'):'';
+const code2=RVJ?code.replace(hook,()=>hook+" window.__rvVer='"+new Date(Date.now()+288e5).toISOString().slice(5,16).replace('-','/').replace('T',' ')+"'; if(window.__review) import('./review.js?v=track0102');"):code, boot=RVJ?fs.readFileSync(path.join(ROOT,'tools/review-boot.html'),'utf8'):'';
 const plugin={name:'wc',setup(b){
   b.onResolve({filter:/^three(\/|$)/},a=>({path:a.path,external:true}));
   b.onResolve({filter:/^\.\.?\//},a=>{ let f=path.join(a.resolveDir,a.path); f=table.get(f)||f; const [p,q='']=f.split('?'); return {path:p,suffix:q?'?'+q:''}; });

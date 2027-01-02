@@ -1,4 +1,4 @@
-import { xmasAct } from './xmas-acts.js?v=astro0102u';
+import { xmasAct } from './xmas-acts.js?v=astro0102v';
 /* s2_orchard.js: the central stone walk crosses the front fence gap.
    The fruit stand is present at Lv2. Lv1 has a fruit cart. */
 const door=[.05,3.42];

@@ -5,15 +5,15 @@
    舞台座標：原點＝星象館（右格大圓頂）的中心，+z 是正門。只有天文台 Lv2 起。模型在 s2_astro.js 的 planetarium()，這裡在演出時把它切成前後兩半來開合，演完還原。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=astro0102u';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0102v';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
-import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102u';
+import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102v';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs,sqrt,exp}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'], D2=PI/180;
 export const ASTRO_AT=[4.29,-.9];          // 星象館中心在天文台圖紙上的位置（CB-.15,-.9）
 const R=1.75, RI=1.70, FLOOR=.245, WALK=.25, JOG=.42, LIFT=1.80;
 
 /* ---------- 平面圖（家長 01-02 確認）：[名字, x, z, 離地多高（球底）, 半徑, 顏色] ---------- */
-const PLAN=[['水星',-1.10,.55,.32,.08,'#bdb7bb'],['金星',-1.15,-.70,1.15,.15,'#ffd278'],['地球',-.75,-.30,.55,.17,'#479dfb'],['火星',-.35,-1.25,1.25,.12,'#f77746'],
+const PLAN=[['水星',-1.10,.55,.46,.08,'#bdb7bb'],['金星',-1.15,-.70,1.15,.15,'#ffd278'],['地球',-.75,-.30,.55,.17,'#479dfb'],['火星',-.35,-1.25,1.25,.12,'#f77746'],
   ['木星',.20,-.80,.95,.36,'#ffcb91'],['土星',.95,-.05,.78,.22,'#ffe29b'],['天王星',1.28,.70,.36,.18,'#7ae6e8'],['海王星',1.05,-.90,1.28,.18,'#4266ff']];
 const P0=Object.fromEntries(PLAN.map(([n,x,z,h,r])=>[n,{x,y:h+r,z,r}]));
 const ROLL={m:[-1.385,-.125],a:[-1.385,.185]}, RACK=.070, LAMP0=[-1.28,-.44], LAMP1=[.02,.40], BX={m:-.19,a:.19}, HIPZ=-.02, HEADZ=-.42, FOOTZ=.30, JY=.40, HG={m:[-.325,-.91],a:[-.235,-.50]};   // JY：木星降下來時球心離地多高；HG：兩人推木星站的地方（都在左邊）
@@ -70,7 +70,7 @@ function planet([n,x,z,h,r]){ const g=new THREE.Group(), [file,tilt,air,k]=MAKE[
   if(n==='地球'){ o.cloud=ball(r*1.018,orb(pic('earth-clouds.webp'),{amb:.24,clear:true})); o.cloud.renderOrder=1; }
   if(n==='土星'){ const G=new THREE.RingGeometry(r*1.24,r*2.02,128,1), P=G.attributes.position, U=G.attributes.uv; for(let i=0;i<P.count;i++) U.setXY(i,(hypot(P.getX(i),P.getY(i))/r-1.24)/.78,.5); const q=o.ring=new THREE.Mesh(G,ringMat(pic('saturn-ring.webp'),r)); q.rotation.x=-PI/2+.16; q.renderOrder=1; ax.add(q); }
   /* 地球的月亮、木星的四顆大衛星：小小的繞著走，也讓木星看起來更大 */
-  for(const [R1,d,s,a] of n==='地球'?[[.040,.255,.20,2.2]]:n==='木星'?[[.021,.425,.42,.4],[.018,.465,.33,2.1],[.029,.515,.24,3.9],[.026,.565,.17,5.4]]:[]){ const m=ball(R1,orb(pic('mercury.jpg'),{amb:.24}),g); if(n==='木星') m.material.uniforms.air.value.set('#e8c48a'), m.material.uniforms.k.value=.25; o.moons.push([m,d,s,a]); }
+  for(const [R1,d,s,a] of n==='地球'?[[.040,.255,.20,2.2]]:[]){ const m=ball(R1,orb(pic('mercury.jpg'),{amb:.24}),g); o.moons.push([m,d,s,a]); }
   /* 掛鉤 */
   const br=mk('#b0905a',{roughness:.75,metalness:.25}), cp=put(g,new THREE.CylinderGeometry(r*.10,r*.17,r*.07,20),br,0,r*1.005,0), hk=put(g,new THREE.TorusGeometry(max(.008,r*.06),max(.0018,r*.014),8,18),br,0,r*1.09,0); cp.castShadow=hk.castShadow=false; return o; }
 
@@ -140,7 +140,7 @@ function make(){
   const waitLook=k=>{ const h=HH().holdT||0, u=(h+(k==='m'?0:1.6))%6.4; return u<2.6?V(-1.38,fl()+.06,.03):u<4.6?HH().front(k==='m'?'a':'m',0,.6,.05):HH().front(k,0,.62,1.2); };
   both(nod,[4.6,4.85,4.87,5.15,.13],[M1+3.5,M1+3.75,M1+3.77,M1+4.05,.12],[NOD+.1,NOD+.35,NOD+.37,NOD+.65,.13],[LIT+1.1,LIT+1.35,LIT+1.37,LIT+1.65,.10]);
   both(nod,[1.5,2.0,3.8,4.3,-.12],[ARR,ARR+.5,WOW+1.9,WOW+2.4,-.16],[J1,J1+.5,J1+1.4,J1+2.2,-.18]); nod.m.push([E1+1.0,E1+1.2,E1+1.22,E1+1.45,.10]); nod.a.push([E1+3.3,E1+3.5,E1+3.52,E1+3.75,.10],[S1-.4,S1,S1+.3,S1+.7,-.14]);
-  both(lean,[WOW,WOW+.35,WOW+1.3,WOW+1.9,-.13],[M1+.3,M1+1.0,M1+2.7,M1+3.3,.16]); both(squat,[M1,M1+.8,M1+4.1,M1+4.8,.72],[GR,GR+.7,GR+1.0,GR+1.7,.85]);
+  both(lean,[WOW,WOW+.35,WOW+1.3,WOW+1.9,-.13],[M1+.3,M1+1.0,M1+2.7,M1+3.3,.16]); both(squat,[M1,M1+.8,M1+4.1,M1+4.8,.38],[GR,GR+.7,GR+1.0,GR+1.7,.85]);
   squat.m.push([LAY+.1,LAY+.8,SIDE-.1,SIDE+.5,.85],[SIDE+2.5,SIDE+3.2,UP,UP+.7,.85]); lean.m.push([U1,U1+.7,U1+1.1,U1+1.7,.30],[U2,U2+.7,U2+1.1,U2+1.7,.30]); squat.a.push([Q,Q+.7,LIT+.2,LIT+.9,.85]);
   both(lean,[J1+.8,J1+1.2,J1+1.9,J1+2.5,-.12],[P1,P1+.4,P1+2.0,P1+2.4,.24],[P2,P2+.35,RL+.05,RL+.45,.30],[RL+.5,RL+.9,JB+.7,JB+1.3,-.10]); both(squat,[P1,P1+.4,P1+2.0,P1+2.4,.20],[P2,P2+.35,RL-.05,RL+.3,.30]);
   both(nod,[P1+2.9,P1+3.12,P1+3.14,P1+3.4,.14]);
@@ -199,7 +199,7 @@ function make(){
   const open=t=>E(OPEN,OPEN+2.6,t)*(1-E(CLOSE,CLOSE+3.0,t));
   const ground=(k,t)=>{ const z=HH().pos(k,t).z; return fl()*(1-E(2.80,3.12,z)); };
   /* 鏡頭：[秒, 看哪裡 [x,y,z], 左右轉, 高度角, 至少看到多寬, 多高]，中間平順移動 */
-  const WIDE=[[0,.80,1.7],0,20,4.7,3.5], DOOR=[[0,.50,3.1],0,16,2.2,1.5], ROOM=[[0,.78,-.05],0,24,3.7,2.35], N=(x,y,z,el=18,w=1.5,h=1.25,yaw=0)=>[[x,y,z],yaw,el,w,h], BED=N(0,.20,-.10,38,1.30,.95), PUSH=N(-.05,.45,-.75,22,1.75,1.15,-15), PUSH2=N(-.12,.47,-.72,15,2.2,1.25,0), LAMPV=N(0,.10,.34,30,1.55,1.35), SHADE=N(.12,.62,-.45,12,2.5,1.50), CHAT=N(0,.31,-.20,33,1.35,1.02), SHOT=[[0,...DOOR],[1.6,...DOOR],[3.6,...WIDE],[OPEN+1.0,...WIDE],[ARR+.3,...ROOM],[W1+.2,...ROOM],[M1,...N(-.86,.42,.35,16,1.15,.95)],[W2+.6,...N(-.86,.42,.35,16,1.15,.95)],[E1,...N(-.75,.52,-.22,15,1.35,1.15)],[W3+.5,...N(-.75,.52,-.22,15,1.35,1.15)],[J1+.2,...N(-.05,.80,-.65,11,1.9,1.65)],[J1+1.0,...N(-.05,.80,-.65,11,1.9,1.65)],[J1+3.6,...PUSH],[P1+2.3,...PUSH],[P2-.2,...N(-.06,.42,-.75,24,1.55,1.05,-17)],[RL,...N(-.06,.42,-.75,24,1.55,1.05,-17)],[RL+1.0,...PUSH2],[JL,...PUSH2],[W4+1.4,...N(.40,.70,-.35,13,2.0,1.45)],[S1+.6,...N(.72,.66,.25,15,2.0,1.45)],[HIT-.6,...N(.80,.58,.40,14,1.7,1.25)],[HIT+1.6,...N(.82,.44,.50,12,1.35,1.0)],[W5,...N(.78,.44,.50,12,1.45,1.0)],[H0-.6,...N(-.52,.45,.25,22,2.5,1.45)],[W6,...N(-.52,.45,.25,22,2.5,1.45)],[GR-.2,...N(-1.10,.28,-.18,24,1.35,1.0,34)],[W7+.3,...N(-1.10,.28,-.18,24,1.35,1.0,34)],[LAY+.3,...N(.06,.35,-.20,30,1.75,1.15)],[Q-.3,...N(.06,.38,-.20,30,1.75,1.25)],[LIT,...N(.06,.32,.02,26,1.5,1.15)],[SIT+.2,...LAMPV],[HL+.1,...LAMPV],[C+2.3,...SHADE],[LG-.1,...SHADE],[LG+1.6,...N(0,.25,.05,22,1.15,.95)],[YA+6.2,...N(0,.25,.05,22,1.15,.95)],[LIE+2.2,...CHAT],[CN-.6,...CHAT],...ORDER.map((n,q)=>[CT[q]-(q?.25:.5),...N(P0[n].x*.42,.74,-.05,20,2.25,1.95)]),[CE-.6,...N(P0['海王星'].x*.42,.74,-.05,20,2.25,1.95)],[SL+1.6,...BED],[CLOSE-1.2,...BED],[CLOSE+1.6,...WIDE],[EXIT+.4,...WIDE],[EXIT+2.4,...DOOR],[END-.9,...DOOR]];
+  const WIDE=[[0,.80,1.7],0,20,4.7,3.5], DOOR=[[0,.50,3.1],0,16,2.2,1.5], ROOM=[[0,.78,-.05],0,24,3.7,2.35], N=(x,y,z,el=18,w=1.5,h=1.25,yaw=0)=>[[x,y,z],yaw,el,w,h], BED=N(0,.20,-.10,38,1.30,.95), PUSH=N(-.05,.45,-.75,22,1.75,1.15,-15), PUSH2=N(-.12,.47,-.72,15,2.2,1.25,0), LAMPV=N(0,.10,.34,30,1.55,1.35), SHADE=N(.12,.62,-.45,12,2.5,1.50), CHAT=N(0,.31,-.20,33,1.35,1.02), SHOT=[[0,...DOOR],[1.6,...DOOR],[3.6,...WIDE],[OPEN+1.0,...WIDE],[ARR+.3,...ROOM],[W1+.2,...ROOM],[M1,...N(-.86,.48,.35,16,1.15,1.0)],[W2+.6,...N(-.86,.48,.35,16,1.15,1.0)],[E1,...N(-.75,.52,-.22,15,1.35,1.15)],[W3+.5,...N(-.75,.52,-.22,15,1.35,1.15)],[J1+.2,...N(-.05,.80,-.65,11,1.9,1.65)],[J1+1.0,...N(-.05,.80,-.65,11,1.9,1.65)],[J1+3.6,...PUSH],[P1+2.3,...PUSH],[P2-.2,...N(-.06,.42,-.75,24,1.55,1.05,-17)],[RL,...N(-.06,.42,-.75,24,1.55,1.05,-17)],[RL+1.0,...PUSH2],[JL,...PUSH2],[W4+1.4,...N(.40,.70,-.35,13,2.0,1.45)],[S1+.6,...N(.72,.66,.25,15,2.0,1.45)],[HIT-.6,...N(.80,.58,.40,14,1.7,1.25)],[HIT+1.6,...N(.82,.44,.50,12,1.35,1.0)],[W5,...N(.78,.44,.50,12,1.45,1.0)],[H0-.6,...N(-.52,.45,.25,22,2.5,1.45)],[W6,...N(-.52,.45,.25,22,2.5,1.45)],[GR-.2,...N(-1.10,.28,-.18,24,1.35,1.0,34)],[W7+.3,...N(-1.10,.28,-.18,24,1.35,1.0,34)],[LAY+.3,...N(.06,.35,-.20,30,1.75,1.15)],[Q-.3,...N(.06,.38,-.20,30,1.75,1.25)],[LIT,...N(.06,.32,.02,26,1.5,1.15)],[SIT+.2,...LAMPV],[HL+.1,...LAMPV],[C+2.3,...SHADE],[LG-.1,...SHADE],[LG+1.6,...N(0,.25,.05,22,1.15,.95)],[YA+6.2,...N(0,.25,.05,22,1.15,.95)],[LIE+2.2,...CHAT],[CN-.6,...CHAT],...ORDER.map((n,q)=>[CT[q]-(q?.25:.5),...N(P0[n].x*.42,.74,-.05,20,2.25,1.95)]),[CE-.6,...N(P0['海王星'].x*.42,.74,-.05,20,2.25,1.95)],[SL+1.6,...BED],[CLOSE-1.2,...BED],[CLOSE+1.6,...WIDE],[EXIT+.4,...WIDE],[EXIT+2.4,...DOOR],[END-.9,...DOOR]];
   /* 睡著後：鏡頭一口氣慢慢繞過八顆行星，再回到兩個人（不在每顆前面停下來） */
   const TOUR=[[0,.20,-.10,38,1.30,.95],...['水星','地球','金星','火星','木星','海王星','土星','天王星'].map(n=>{ const p=P0[n], w=n==='土星'?1.25:n==='木星'?1.35:max(.58,p.r*4.6); return [p.x,p.y+.10,p.z,8,w,w*.8]; }),[0,.20,-.10,38,1.30,.95]];
   const tour=t=>{ const x=(TOUR.length-1)*ramp2((t-PT)/(PE-PT)), i=min(TOUR.length-2,Math.floor(x)), u=x-i, G=j=>TOUR[max(0,min(TOUR.length-1,j))], q=TOUR[0].map((_,c)=>{ const a=G(i-1)[c], b=G(i)[c], d=G(i+1)[c], e=G(i+2)[c]; return .5*(2*b+(d-a)*u+(2*a-5*b+4*d-e)*u*u+(3*b-a-3*d+e)*u*u*u); }); return {at:V(q[0],q[1],q[2]),yaw:0,el:max(4,q[3]),w:max(.5,q[4]),h:max(.4,q[5])}; }, ramp2=q=>{ q=max(0,min(1,q)); const r=.10, v=1/(1-r); return q<r?v*q*q/(2*r):q>1-r?1-v*(1-q)*(1-q)/(2*r):v*(q-r/2); };
@@ -259,7 +259,9 @@ function make(){
       const dn_=-LIFT*E(.0,.72,o); P.front.position.y=dn_; if(P.entry){ P.y0??=P.entry.position.y; P.entry.position.y=P.y0+dn_; P.entry.visible=dn_>-LIFT+.02; } P.front.visible=dn_>-LIFT+.02; const a=E(.18,1,o)*PI/2, s=1+.045*E(.18,.35,o); P.left.rotation.y=-a; P.right.rotation.y=a; P.left.scale.set(s,1+.02*(s>1),s); P.right.scale.copy(P.left.scale); P.left.visible=P.right.visible=o<.998;
       /* 行星：慢慢自轉；靠近時輕輕晃 */
       for(const n in P.planets){ const q=P.planets[n]; q.b.rotation.y=T*(n==='木星'?.16:.11)+(n==='木星'?2.2:n==='地球'?2.9:n==='火星'?2.4:n==='海王星'?2.2:0); if(q.cloud) q.cloud.rotation.y=T*.16; for(const [m,d,s,a] of q.moons){ const c=T*s+a; if(n==='地球') m.scale.setScalar(max(.001,1-IN(J1+1,J1+2,JL+.5,JL+1.5,t))); m.position.set(cos(c)*d,sin(c)*d*.10,sin(c)*d); } q.hang.rotation.set(.012*sin(T*.8+q.hang.position.x*3),0,.016*sin(T*.9+q.hang.position.z*3)); }
-      P.planets['水星'].hang.rotation.z+=.012*sin((t-M1)*3.2)*IN(M1+.8,M1+1.3,M1+3.2,M1+4.2,t); const ur=P.planets['天王星'].hang, sw=bump(t); ur.rotation.z+=sw*.45; ur.rotation.x-=sw*.85;
+      /* 水星的線（01-02 家長：看起來還是歪）：不晃，而且讓線在畫面上永遠是直的（鏡頭往下看時，旁邊的直線會被透視拉斜） */
+      { const q=P.planets['水星'], C=globalThis.__cam; q.hang.rotation.set(0,0,0); if(C){ const b=V(0,-1,0).multiplyScalar(-q.str.geometry.attributes.position.getY(1)), B=q.hang.localToWorld(b.clone()), up=V(0,1,0).applyQuaternion(C.quaternion), ray=B.clone().sub(C.position), n=up.cross(ray).normalize(), d=V(0,1,0); d.addScaledVector(n,-d.dot(n)).normalize(); const d0=V(0,1,0); if(d.dot(d0)>.97){ q.str.quaternion.setFromUnitVectors(d0,q.hang.worldToLocal(B.clone().add(d)).sub(b).normalize()); q.str.position.copy(b).sub(b.clone().applyQuaternion(q.str.quaternion)); } } }
+      const ur=P.planets['天王星'].hang, sw=bump(t); ur.rotation.z+=sw*.45; ur.rotation.x-=sw*.85;
       P.planets['土星'].ring.material.uniforms.glow.value=.55*IN(S1+.3,S1+1.2,HIT,HIT+1,t)*(.75+.25*sin(t*4));
       /* 睡袋：捲著 → 抱起來 → 放下、往前滾開 */
       const lit=E(LIT-.15,LIT+.25,t)*(1-E(CLOSE+3,CLOSE+3.2,t)), dim=1-.45*E(LIE,LIE+2,t)-.33*E(SL,SL+3.5,t);
