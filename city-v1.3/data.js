@@ -68,7 +68,7 @@ export const artLv=(t,lv)=>ART_LV[t]?ART_LV[t][Math.min(lv,2)-1]:lv;
 export const TYPES={
   /* 家長 12-22：市政廳每一級要先解決市民的一個需要，不能存夠木星就一路衝到 Lv5。
      Lv2 有電有水；Lv3 有人住、能上學、買得到菜；Lv4 安全、買賣熱鬧；Lv5 金融商業、對外連通（不卡消防總局、警察總部、好玩的地方）。
-     注意：hallLv:4 的建築不能放進 Lv4 以前的條件、hallLv:5 的（百貨飯店、機場、音樂廳）不能當任何一級的條件，會互相卡死 */
+     注意：hallLv:4 的建築不能放進 Lv4 以前的條件、hallLv:5 的（百貨飯店、機場、音樂廳、恐龍博物館、動物園）不能當任何一級的條件，會互相卡死 */
   hall:  T('市政廳','civic',{maxLv:5,cost:[0,0,5,5,5,5],fixed:1,req:{
     2:[['power',1],['water',1]],
     3:[['home',1],['sewage',1],['school',1],['market',1]],
@@ -107,7 +107,7 @@ export const TYPES={
   music:T('音樂廳','culture',{maxLv:1,cost:[0,7],req:[['art',1]],hallLv:5}), aquarium:T('海生館','culture',{maxLv:1,cost:[0,7],req:[['pier',1],['market',1]],stage:2,hallLv:4}),
   gym:T('運動中心','culture',{size:2,maxLv:2,cost:[0,5,4],req:[['school',1]],cap:'hall',stage:2,hallLv:4}),   /* 家長 11-27 12:17：改成 2 格（Lv1 運動公園：專業跳水游泳池＋網球場；Lv2 加木星棒球場） */
   /* 自然科學（家長 11-28 01:20：只放恐龍博物館、動物園，各佔 2 格；植物園、兒童遊戲公園拿掉。08:16：恐龍博物館要市政廳 Lv4） */
-  dino:T('恐龍博物館','nature',{size:2,maxLv:1,cost:[0,7],req:[['art',1]],hallLv:4}), zoo:T('動物園','nature',{size:2,maxLv:1,cost:[0,7],req:[['ranch',2]],hallLv:4})   /* 12-01 家長：動物園也要市政廳 Lv4 才開放 */,
+  dino:T('恐龍博物館','nature',{size:2,maxLv:1,cost:[0,7],req:[['art',1]],hallLv:5}), zoo:T('動物園','nature',{size:2,maxLv:1,cost:[0,7],req:[['ranch',2]],hallLv:5})   /* 01-02 家長：恐龍博物館、動物園改成市政廳 Lv5 才開放 */,
   observatory:T('天文台','astro',{size:2,maxLv:2,cost:[0,5,4],req:{1:[['library',1]],2:[['hall',4]]},stage:2,hallLv:4}),   /* 家長 11-28 08:16：市政廳 Lv4 才開放 */
   // 醫療與安全（家長 11-20 23:16：醫院改成市政廳 Lv3 就開放）
   hospital:T('醫院','med',{cost:C(5,3),req:[['hall',3]],cap:'hall'}), firedept:T('消防總局','med',{req:[['water',1],['firestation',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}), police:T('警察總部','med',{req:[['home',1],['policebox',1]],maxLv:1,cost:[0,7],stage:2,hallLv:4}),   /* 家長 11-28 08:20：改名消防總局、警察總部，市政廳 Lv4 才開放 */
