@@ -159,7 +159,7 @@ for(const s of [-1,1]){add(clip,new THREE.SphereGeometry(1,14,10),mFur,[s*.017,.
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
     for(const [i,e] of eyes.entries()){e.scale.y=closed?.004:.034;e.children.forEach((m,j)=>m.position.y=pupilRest[i][j]-.10*proudWeight);}
-    proudPose(proudWeight,closed||expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||SQUEEZE.has(expr)); if(expr==='專注表情')focusBrows(); };
+    proudPose(proudWeight,closed||expr==='微笑'||expr==='開心大笑'||expr==='閉眼'||SQUEEZE.has(expr)); if(expr==='專注表情'||expr==='專注微笑')focusBrows(); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:true,expressions,face,headwear,radius:HR,dress});
   return OUT; }

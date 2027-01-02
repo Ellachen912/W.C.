@@ -59,11 +59,12 @@ const lipPitch=Math.asin(THREE.MathUtils.clamp(lipBox.getCenter(vertex).y/(HR*1.
 const lipPoints=Array.from({length:9},(_,i)=>P((i-4)*.031,lipPitch,HR*1.005));
 const focusMouth=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lipPoints),12,.0038,8,false),new THREE.MeshBasicMaterial({color:0x56362c}));
 focusMouth.name='專注表情 mouth';focusMouth.visible=false;face.add(focusMouth);mouths['專注表情']=focusMouth;
+mouths['專注微笑']=mouths['微笑'];   /* 01-02 家長：泡茶時眼神專注、嘴巴微笑 */
 return {mouths,smileEyes,calmEyes,squeezeEyes};
 }
 export const SQUEEZE=new Set(['用力閉眼','好冰']);
 
-const faces={focus:'專注表情',singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',sipSmile:'sipSmile',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼',cold:'好冰'};
+const faces={focus:'專注表情',focusSmile:'專注微笑',singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',sipSmile:'sipSmile',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼',cold:'好冰'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);

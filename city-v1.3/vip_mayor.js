@@ -292,7 +292,7 @@ const shades=new THREE.Group(); face.add(shades);
     const happy=expr==='微笑'||expr==='開心大笑'||expr==='sipSmile'||expr==='閉眼'||SQUEEZE.has(expr); for(const {eye,lid,gaze} of eyeVariants){
       const down=Math.max(st.planetGaze||0,proudWeight);
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
-      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); if(expr==='專注表情')focusBrows(); };
+      eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); if(expr==='專注表情'||expr==='專注微笑')focusBrows(); };
   installVipActions(OUT,{body,head,arms:[armL,armR],legs:[legL,legR],skin:mSkin,
     avery:false,expressions,face,headwear,radius:HR});
   const animate=OUT.anim;

@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=harvest1262';
 import { actHolding, actGo, xmasShow } from './vip_xmas_acts.js?v=fd5';
-import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0102k';
-import { teaTap } from './vip_tea.js?v=tea0102k';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0102k';
+import { gardenTap, gardenMode, pickCrop } from './vip_cart.js?v=tea0102l';
+import { teaTap } from './vip_tea.js?v=tea0102l';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=tea0102l';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -46,14 +46,17 @@ let size='mid', zoom=A.view?.[0]||1.9, az=(A.view?.[1]??-18)*Math.PI/180, el=(A.
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); $('#rvSl').textContent=slow?'慢動作中（按一下恢復）':'慢動作'; R.speed=paused?0:slow?.35:1; }; mark();
 ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; if(focus==='barn'){ touched=true; az=-front+(window.__wc.groupOf[window.__life().reviewState().mv?.pid]?.rotation.y||0)+.35; el=.5; zoom=3.2; } fit(); place(true); mark(); });
 ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
+/* 01-02 19:50 家長：滑動、縮放後畫面會跳掉 → 手指一碰就把「現在看到的畫面」交給手動鏡頭，從這裡接著轉；沒拖就照舊 */
+let held=0; function takeOver(){ const a=globalThis.__actClose, C=window.__wc; if(touched||!C||!a?.cine||a.k<.02||phase!=='play') return; cine.clear(); C.controls.target.copy(a.at); held=1; }
+let defNow=null; function newPart(){ const d=window.__xshow?.()?.show?.def||null; if(d!==defNow){ defNow=d; if(touched&&d){ touched=false; } held=0; } }   /* 換下一段：鏡頭自己轉回正面 */
 /* 手指拖曳才算自己轉鏡頭；只是點一下＝點東西（待機時點推車） */
-{ const cv=document.querySelector('#c'); let p=null; cv.addEventListener('pointerdown',e=>{ p=[e.clientX,e.clientY]; }); cv.addEventListener('pointermove',e=>{ if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>10){ touched=true; p=null; } }); cv.addEventListener('pointerup',e=>{ if(!p) return; p=null; if(!actHolding()) return; const s=window.__life().reviewState(), g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(!g) return; const r=cv.getBoundingClientRect(), C=window.__wc.camera;  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C); gardenTap(ray.ray,g); teaTap(ray.ray); }); } $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
+{ const cv=document.querySelector('#c'); let p=null; cv.addEventListener('pointerdown',e=>{ p=[e.clientX,e.clientY]; takeOver(); },true); cv.addEventListener('wheel',()=>{ takeOver(); touched=true; },{capture:true,passive:true}); cv.addEventListener('pointermove',e=>{ if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>10){ touched=true; p=null; } }); cv.addEventListener('pointerup',e=>{ if(!p) return; p=null; if(!actHolding()) return; const s=window.__life().reviewState(), g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(!g) return; const r=cv.getBoundingClientRect(), C=window.__wc.camera;  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C); gardenTap(ray.ray,g); teaTap(ray.ray); }); } $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
 /* ---------- 時間軸（01-02 家長）：拖到哪裡就直接到那一秒，可以往回拉；也可以點段落。
    分鏡動作（vip_xmas_acts.js 那一套）每一秒的樣子都由秒數決定，所以直接改秒數；段落寫在動作檔的 sections:[[秒,名稱],…] ---------- */
 const X=()=>{ const x=window.__xshow?.(), h=x?.show; return h?.def&&!h.def.endless&&h.def.seconds&&(x.PP.m?.on||x.PP.a?.on)?{h,PP:x.PP,sec:h.def.seconds,pre:x.PP.m.el-h.t}:null; };
 let drag=false, want_=null, shown=null ; const G_=$('#tlG');
 function seek(s){ const x=X(); if(!x) return; want_=Math.max(0,Math.min(x.sec-.3,s)); snap=true; }
-function track(dt){ const x=phase==='play'||phase==='start'?X():null; $('#tlK').style.display=x?'block':'none'; if(!x) return; const H=x.h, hs=H.def.holds||(H.def.hold!=null?[H.def.hold]:[]);
+function track(dt){ newPart(); const x=phase==='play'||phase==='start'?X():null; $('#tlK').style.display=x?'block':'none'; if(!x) return; const H=x.h, hs=H.def.holds||(H.def.hold!=null?[H.def.hold]:[]);
   if(want_!=null){ for(const k of ['m','a']) x.PP[k].el=Math.max(0,want_+x.pre); H.goN=hs.filter(v=>want_>=v).length; H.holding=false; H.hT=0; T0=want_; want_=null; }
   const key=H.def; if(shown!==key){ shown=key; G_.max=x.sec; $('#tlC').innerHTML=(H.def.sections||[]).map(([s,n])=>`<button data-s="${s}">${n}</button>`).join(''); $('#tlC').style.display=H.def.sections?'flex':'none'; $('#tlC').querySelectorAll('button').forEach(b=>b.onclick=()=>{ touched=false; seek(+b.dataset.s+.05); }); }
   const t=Math.max(0,H.t); if(!drag) G_.value=t; $('#tlE').textContent=(drag?+G_.value:t).toFixed(1)+' / '+Math.round(x.sec); const B=[...$('#tlC').children]; let on=-1; B.forEach((b,i)=>{ if(t>=+b.dataset.s) on=i; }); B.forEach((b,i)=>{ const c=i===on; if(c!==b.classList.contains('on')){ b.classList.toggle('on',c); if(c) b.parentNode.scrollTo({left:b.offsetLeft-60,behavior:'smooth'}); } }); }

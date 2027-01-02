@@ -1,4 +1,4 @@
-import {jogDemo,JOG_DEMO_SECONDS} from './vip_common.js?v=tea0102k';
+import {jogDemo,JOG_DEMO_SECONDS} from './vip_common.js?v=tea0102l';
 import {CHAT_SECONDS,chatState,chatSide} from './vip_emotion.js';
 /* 市長與 Avery 動作測試頁（12-19 家長：動作只留一份，就是遊戲裡的動作程式；這一頁直接播遊戲的程式給家長驗收）。
    ★ 新增動作時：動作寫進遊戲的動作程式（vip_pair.js 等）以後，只要在下面 ACTS 加一行，這一頁就能播。不要另外做獨立的測試頁或另一份動作程式。
@@ -13,7 +13,7 @@ forceFestival(null); forceFestival2(null);   // 平常時間（遊戲裡兩種�
 import { BUILDINGS } from './buildings.js?v=mart0101g';
 import { MAYOR } from './mayor.js?v=harvest1323';
 import { makeMayor, makeAvery } from './people_vip.js?v=pair25';
-import { splashStart } from './vip_splash.js?v=fd5';
+import { splashStart } from './vip_splash.js?v=tea0102l';
 import { PAIR_DUR, BENCH_SNACK_SEC, READ_SEC, pairStart, resetPairStage } from './vip_pair.js?v=pair25';
 import { HULA_SECONDS, BAT_SECONDS, FEED_SECONDS, PITCH_SECONDS, realSeconds, DRIBBLE_SECONDS, BLOCKS_SECONDS, SOLO_SECONDS } from './vip_v6.js?v=v6d';
 import { SEAT_SIT, SEAT_FRONT, seatPoint, hopSeat } from './vip_seat.js?v=x1';   // 長椅坐法（和 visit.js 同一份）

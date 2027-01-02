@@ -4,10 +4,10 @@
    舞台＝茶園座標（不轉向）。高度：每一段 build 時把舞台 y 放到 ref，人走路的高度直接量地面（scan），不會陷進石板。 */
 import * as THREE from 'three';
 import { firstDown } from './down_ray.js?v=1';
-import { REST, TEA_TABLE, STOOL, KET_Y, MAT, POT_S, KSP, put, ring, mkPot, mkKettle, cupOf, canister, cakes } from './tea_set.js?v=tea0102k';
+import { REST, TEA_TABLE, STOOL, KET_Y, MAT, POT_S, KSP, put, ring, mkPot, mkKettle, cupOf, canister, cakes, jarOf } from './tea_set.js?v=tea0102l';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=tea0102k';
-import { actSwap, where } from './vip_xmas_acts.js?v=tea0102k';
+import { makeHint, hintAt } from './vip_cart.js?v=tea0102l';
+import { actSwap, where } from './vip_xmas_acts.js?v=tea0102l';
 const {E,IN,PP}=SHOPKIT, {sin,cos,PI,max,min,hypot,atan2,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'];
 const C5=cos(.5), S5=sin(.5), ENTRY={m:[-.27,2.44],a:[.08,2.44]};
 /* 梯田：中心、排數、排距、採哪一排、進去和出來的路（座標＝s2_farm2.js tea()） */
@@ -35,7 +35,7 @@ export function shot(H,at,yawDeg,el,w,h){ const S=H.S, c=globalThis.__actClose??
   const u=1-Math.exp(-(now-cam.t)/450); cam.t=now; cam.at.lerp(to.at,u); cam.yaw+=atan2(sin(to.yaw-cam.yaw),cos(to.yaw-cam.yaw))*u; for(const n of ['el','w','h']) cam[n]+=(to[n]-cam[n])*u; cam.k=min(1,cam.k+u);
   c.cine=1; c.front=1; c.k=cam.k; c.at=cam.at.clone(); c.yaw=cam.yaw; c.el=cam.el; c.w=cam.w; c.h=cam.h; }
 const camOff=()=>{ cam=null; const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } };
-globalThis.__tea=(i=0)=>modes[Math.min(i,modes.length-1)];   // 檢查用
+globalThis.__teaSwap=a=>actSwap(a,[0,0,0],0); globalThis.__tea=(i=0)=>modes[Math.min(i,modes.length-1)];   // 檢查用
 /* 點光框裡的東西（index.html、review.js 叫） */
 export function teaTap(ray){ let hit=null, D=1e9; for(const q of modes){ const r=ray.clone().applyMatrix4(q.lot.matrixWorld.clone().multiply(q.M).invert()), p=r.intersectBox(q.box,V()); if(p){ const k=p.distanceTo(r.origin); if(k<D){ D=k; hit=q; } } } if(!hit) return false; modes.length=0; hit.go(); return true; }
 /* 光框：at＝中心 [x,z]、rot、rect、y 高度（數字或 f(z)）、top 點得到多高 */
@@ -81,7 +81,7 @@ const NEXT={ dry:lv=>({spot:lv>1?{at:[1.30,-1.56],rot:PI/2,rect:[-.46,.46,-.36,.
 /* 捧茶罐：罐子跟著兩手中間 */
 const CANH=i=>[(i?-1:1)*.086,.325,.215], canIn=(H,k)=>{ const y=H.pos(k,H.t).yaw; return H.palms(k).add(V(sin(y)*.006,-.036,cos(y)*.006)); };
 /* 提著竹籃：兩手扶籃口兩側，籃子跟著手 */
-const HOLD=i=>[(i?-1:1)*.112,.345,.185];
+const HOLD=i=>[(i?-1:1)*.144,.345,.180];
 function wait(info){ const lv=of(info), what=globalThis.__teaNext||'dry', N=NEXT[what](lv), s=from(), d=blank(lv,s,.10), carry=what==='roll'; d.label='待機'; d.endless=true; d.hold=1.3; d.seconds=2.3; d.ref=what==='dry'?.10:.39; both(k=>d.move[k].push([.05,.9,s[k][0],s[k][1],k==='m'?-.10:.10,1])); idle(d,.5); d.waist=()=>what==='dry';
   d.hop=(k,t)=>(H0?.lot?d.y0??={m:groundAt(H0.lot,s.m[0],s.m[1]),a:groundAt(H0.lot,s.a[0],s.a[1])}:{m:.1,a:.1})[k]-d.ref;
   const tin=what==='drink'; for(const i of [0,1]){ if(carry) d.hands.m[i].push([-1,-.5,HOLD(i)]); if(tin) d.hands.a[i].push([-1,-.5,CANH(i)]); }
@@ -111,7 +111,7 @@ function stand(){ const g=new THREE.Group(), b=mat('#a8783f'); ring(g,.165,.007,
 /* 小竹籃：level 裝多滿、tint 茶葉顏色、hold 跟著手 */
 function basketOf(S){ const g=new THREE.Group(), w=new THREE.MeshStandardMaterial({map:weave().clone(),roughness:.85,side:THREE.DoubleSide}), b=mat('#a27438'); w.map.repeat.set(3,1); S.add(g); put(g,new THREE.LatheGeometry([[.002,.002],[.046,.002],[.056,.030],[.060,.062],[.061,.082]].map(a=>new THREE.Vector2(...a)),28),w); ring(g,.061,.005,b,.083); ring(g,.047,.004,b,.005); ring(g,.057,.0028,b,.040); const L=leaves(g,46); let lv0=-1;
   return {g,L,level(v){ if(abs(v-lv0)<.004) return; lv0=v; const y=.010+.064*v; L.set(i=>{ if(v<.02) return null; const q=disc(i,46,.030+.024*min(1,v*1.4),y+.010*(1-i/46)); q.push(.95,.25); return q; }); }, tint(v){ tint(L.m,v); },
-    hold(H,k,tilt=0){ const y=H.pos(k,H.t).yaw; g.position.copy(H.palms(k)).add(V(sin(y)*.016,-.062,cos(y)*.016)); g.rotation.set(tilt,y,0,'YXZ'); }, mouth(){ return g.localToWorld(V(0,.085,0)); }}; }
+    hold(H,k,tilt=0){ const y=H.pos(k,H.t).yaw; g.rotation.set(tilt,y,0,'YXZ'); g.position.copy(H.palms(k)).sub(V(0,.060,-.012).applyEuler(g.rotation)); }, mouth(){ return g.localToWorld(V(0,.085,0)); }}; }
 /* 小太陽 */
 function sun(){ const g=new THREE.Group(), y=new THREE.MeshBasicMaterial({color:'#ffc21f',toneMapped:false}), o=new THREE.MeshBasicMaterial({color:'#ff9416',toneMapped:false}), core=put(g,new THREE.SphereGeometry(.062,24,16),y), rays=new THREE.Group(); g.add(rays);
   const hl=new THREE.MeshBasicMaterial({color:'#ffe79a',transparent:true,opacity:.45,depthWrite:false,toneMapped:false}), halo=put(g,new THREE.SphereGeometry(.088,24,16),hl); halo.castShadow=core.castShadow=false;
@@ -125,14 +125,14 @@ const puffs=(L,at,w,t,s=1)=>L.forEach((o,i)=>{ const u=(t*.45+i/L.length)%1; o.v
 /* 捧在手心的一把 */
 const handful=(S,m)=>{ const L=leaves(S,16,m); return (H,k,w)=>{ if(w<.02){ L.o.visible=false; return; } L.o.visible=true; const p=H.palms(k); L.o.position.copy(p).add(V(0,.008,0)); L.o.rotation.y=H.pos(k,H.t).yaw; L.set(i=>{ const q=disc(i,16,.026,.012*(1-i/16)); q.push(w*.9,.15); return q; }); }; };
 /* 彎腰拿起地上的竹籃（B 籃子、yaw 面向籃子、t0 拿到的時間）；站的地方＝籃子往後 .135 */
-const byB=(B,yaw,q=.135)=>[B[0]-q*sin(yaw),B[1]-q*cos(yaw)], grab=(d,B,yaw,t0)=>{ for(const i of [0,1]){ const g=i?-1:1; SEG(d,'m',i,[t0-.7,t0-.1,()=>V(B[0]+g*.062*cos(yaw),.080,B[1]-g*.062*sin(yaw))],[t0+.1,t0+.75,HOLD(i)]); } d.lean.m.push([t0-.7,t0-.1,t0+.1,t0+.6,.36]); d.squat.m.push([t0-.7,t0-.1,t0+.1,t0+.6,.34]); };
+const byB=(B,yaw,q=.135)=>[B[0]-q*sin(yaw),B[1]-q*cos(yaw)], grab=(d,B,yaw,t0)=>{ for(const i of [0,1]){ const g=i?-1:1; SEG(d,'m',i,[t0-.7,t0-.1,()=>V(B[0]+g*.081*cos(yaw),.062,B[1]-g*.081*sin(yaw))],[t0+.1,t0+.75,HOLD(i)]); } d.lean.m.push([t0-.7,t0-.1,t0+.1,t0+.6,.36]); d.squat.m.push([t0-.7,t0-.1,t0+.1,t0+.6,.34]); };
 const fromFloor=(b,B,u)=>{ if(u<1){ b.g.position.lerp(V(B[0],0,B[1]),1-u); b.g.rotation.y*=u; } };
 const SEG=(d,k,i,...r)=>d.hands[k][i].push(...r);
 
 /* ---------- 4 曬茶 ---------- */
 function dry(info){ const lv=of(info), two=lv>1, s=from(), d=blank(lv,s,.39), T=DRY(lv), B=BK(lv), X={m:T[0]+.165,a:T[0]-.165}, Z=T[1]-.275, Z0=T[1]-.355, yaw={m:-.14,a:.14}, sg={m:1,a:-1}; d.label='曬茶';   /* 倒竹簍時站後面一點（Z0），竹簍不碰到竹篩；拿掉竹簍那一跳往前跳到篩子旁（Z） */
   const m1=d.go('m',.2,[s.m.slice(0,2),...F[lv].up,[T[0]+.22,T[1]-.02],[X.m,Z0]],yaw.m), a1=d.go('a',1.25,[s.a.slice(0,2),...F[lv].up,[T[0]+.10,T[1]+.02],[X.a,Z0]],yaw.a), A=max(m1,a1)+.1;
-  const HOP=A+.6, GR=HOP+1.5, PO=GR+1.2, BKH=PO+1.9, HP2=BKH+.7, SP=HP2+1.5, SE=SP+4.4, t0=SE+.3, NOSE=t0+1.55, OPEN=NOSE+1.5, WAKE=OPEN+3.0, DOWN=WAKE+.8, LV=DOWN+1.1, SH=LV+.7, P2=SH+2.9, LOW=P2+2.3, GR2=LOW+2.0, W1=GR2+.9, G1=[2.40,-.56], BB=[[2.60,-.42],[2.46,-.80]], yB=.60, g0=byB(B,yB);
+  const HOP=A+.6, GR=HOP+1.5, PO=GR+1.2, BKH=PO+1.9, HP2=BKH+.7, SP=HP2+1.5, SE=SP+4.4, t0=SE+.3, NOSE=t0+1.55, OPEN=NOSE+1.5, WAKE=OPEN+3.0, DOWN=WAKE+.8, LV=DOWN+1.1, SH=LV+.7, P2=SH+2.9, LOW=P2+2.3, GR2=LOW+2.0, W1=GR2+.9, G1=[2.43,-.56], BB=[[2.60,-.42],[2.46,-.80]], yB=.60, g0=byB(B,yB);
   /* Lv1：提起竹籃，走到右邊兩個大竹簍，一個倒一半 */
   let Q1=1e9, Q2=1e9; both(k=>d.move[k].push([HP2+.32,HP2+.78,X[k],Z,yaw[k],1]));
   if(!two){ d.move.m.push([LOW+.6,LOW+1.3,...g0,yB,1]); const a=d.go('m',W1,[g0,[2.05,-.58],G1],2.90,.27), b=d.go('a',W1+.6,[[X.a,Z],[1.62,-.93],[1.86,-.74],[2.10,-.60]],1.2,.27); Q1=max(a,b)+.6; Q2=Q1+2.7; d.move.m.push([Q1+1.7,Q2-.45,...G1,.96,1],[Q2+1.7,Q2+2.4,...G1,-.15,1]); d.move.a.push([Q2+1.7,Q2+2.4,2.10,-.60,.15,1]); }
@@ -156,7 +156,7 @@ function dry(info){ const lv=of(info), two=lv>1, s=from(), d=blank(lv,s,.39), T=
     seq(d,'fx',k,[OPEN+.1,'flower',null,3],[STAR,'star'],[JOY,'joystar',[0,1]]); });
   d.sections=[[0,'走過去'],[GR,'倒茶葉'],[SP,'曬太陽'],[t0,'聞茶香'],[LV-.5,'篩茶'],[P2,'裝竹籃'],[JOY,'超開心']];
   d.T={GR,PO,SP,SE,NOSE,OPEN,SH,P2,GR2,Q1,Q2,STAR,JOY,DONE};
-  if(!two){ grab(d,B,yB,GR2); for(const i of [0,1]){ const g=i?-1:1; for(const q of [Q1,Q2]) SEG(d,'m',i,[q-.55,q-.05,[g*.112,.420,.235]],[q+1.35,q+1.8,HOLD(i)]); SEG(d,'m',i,[HP3+.50,HP3+.85,null]); } seq(d,'lean','m',[Q1-.5,Q1,Q1+1.2,Q1+1.7,.16],[Q2-.5,Q2,Q2+1.2,Q2+1.7,.16]); d.sections.splice(6,0,[LOW+.6,'倒進大竹簍']); both(k=>seq(d,'face',k,[Q1-.3,k==='m'?'focus':'smile'],[Q1+1.6,'smile'],[Q2+1.5,'laugh'])); }
+  if(!two){ grab(d,B,yB,GR2); for(const i of [0,1]){ const g=i?-1:1; for(const q of [Q1,Q2]) SEG(d,'m',i,[q-.55,q-.05,[g*.144,.420,.235]],[q+1.35,q+1.8,HOLD(i)]); SEG(d,'m',i,[HP3+.50,HP3+.85,null]); } seq(d,'lean','m',[Q1-.5,Q1,Q1+1.2,Q1+1.7,.16],[Q2-.5,Q2,Q2+1.2,Q2+1.7,.16]); d.sections.splice(6,0,[LOW+.6,'倒進大竹簍']); both(k=>seq(d,'face',k,[Q1-.3,k==='m'?'focus':'smile'],[Q1+1.6,'smile'],[Q2+1.5,'laugh'])); }
   for(const k of KS){ d.face[k].sort((a,b)=>a[0]-b[0]); d.look[k].sort((a,b)=>a[0]-b[0]); }
   d.sway=(k,t)=>t>SH&&t<P2?[.6*shake(t),t-SH]:null; d.hops=[HOP,HP2,HP3];
   d.waist=t=>t<HP2+.62; const lift=t=>IN(GR+.5,PO,BKH,BKH+.45,t), tip=t=>IN(PO-.05,PO+.5,PO+1.5,BKH,t);
@@ -183,23 +183,23 @@ function dry(info){ const lv=of(info), two=lv>1, s=from(), d=blank(lv,s,.39), T=
 
 /* ---------- 5 烘茶（Lv2）：斜槽倒進去 → 空籃交給 Avery 放到出茶口 → 市長轉把手 → Avery 拉小門、茶葉滑進竹籃 → 聞香 ---------- */
 function roast(info){ const lv=of(info), s=from(), d=blank(lv,s,.39), B=BK(lv), yB=.60, g0=byB(B,yB), OB=[RO[0]-.215,RO[1]+.355], FIRE=V(RO[0]-.01,.055,RO[1]+.215), W=p=>V(RO[0]+p[0],p[1],RO[1]+p[2]); d.label='烘茶';
-  const PM=[RO[0]+.690,RO[1]], HM=[2.175,-.55], HA=[1.835,-.55], MC=[RO[0]+.445,RO[1]+.375], AO=[1.610,-.690], MP=byB(OB,-2.55,.140), END={m:[2.00,-.58],a:[1.63,-.61]};
+  const PM=[RO[0]+.650,RO[1]], HM=[2.175,-.55], HA=[1.835,-.55], MC=[RO[0]+.445,RO[1]+.375], AO=[1.610,-.690], MP=byB(OB,-2.55,.140), END={m:[2.00,-.58],a:[1.63,-.61]};
   const GR=2.2, GO=GR+.9; nods(d,'m',.1); nods(d,'a',.1); d.move.m.push([.5,1.4,...g0,yB]); grab(d,B,yB,GR);
-  const m1=d.go('m',GO,[g0,[1.90,-.44],[2.28,-.46],[2.56,-.62],[2.66,-.80],PM],-PI/2,.29), a1=d.go('a',GO+.5,[s.a.slice(0,2),[1.38,-.62],AO],1.35,.27), A=max(m1,a1)+.1;
+  const m1=d.go('m',GO,[g0,[1.90,-.44],[2.28,-.46],[2.56,-.62],[2.64,-.80],PM],-PI/2,.29), a1=d.go('a',GO+.5,[s.a.slice(0,2),[1.38,-.62],AO],1.35,.27), A=max(m1,a1)+.1;
   const PO=A+.8, M2=PO+2.1, m2=d.go('m',M2,[PM,[2.62,-.82],[2.46,-.60],HM],-PI/2,.27), a2=d.go('a',M2+.6,[AO,[1.68,-.58],HA],PI/2,.25), HX=max(m2,a2)+.8, PL=HX+1.9;
   d.move.a.push([HX+.6,HX+1.3,...HA,-2.70,1]); const a3=d.go('a',PL+.8,[HA,[1.68,-.57],AO],1.20,.25), m3=d.go('m',HX+.7,[HM,[2.32,-.58],MC],-2.36,.25), TN=max(a3,m3)+.6, TE=TN+5.0, OP=TE+.9, m4=d.go('m',TE+.5,[MC,[2.20,-.52],MP],-2.55,.27), FULL=OP+2.6, PK=max(FULL,m4)+1.0;
-  d.move.m.push([PK+.9,PK+1.9,...END.m,-.18,1]); d.move.a.push([PK-1.5,PK-.7,1.490,-.790,1.20,1]); d.move.a.push([PK+.4,PK+1.4,...END.a,.18,1]); const SM=PK+2.1, WAKE=SM+3.4, STAR=WAKE+.6, DONE=STAR+2.5;
+  d.move.m.push([PK+.9,PK+1.9,...END.m,-.18,1]); d.move.a.push([PK-1.5,PK-.7,1.435,-.790,1.20,1]); d.move.a.push([PK+.4,PK+1.4,...END.a,.18,1]); const SM=PK+2.1, WAKE=SM+3.4, STAR=WAKE+.6, DONE=STAR+2.5;
   const mid=V((HM[0]+HA[0])/2,.125,HM[1]+.01), ang=t=>{ const u=max(0,min(TE,t)-TN), a=min(u,.8); return -(a*a/1.6+(u-a))*3.6; }, crank=(t,i)=>{ const a=ang(t); return V(RO[0]+.310+.052*cos(a),.215+.052*sin(a)+(i?.004:0),RO[1]+.222+(i?.060:.034)); }, lever=t=>V(RO[0]-.267,.240+.050*gate(t),RO[1]+.250), gate=t=>E(OP,OP+.5,t);
-  for(const i of [0,1]){ const g=i?-1:1; SEG(d,'m',i,[PO-.7,PO-.10,[g*.112,.560,.200]],[PO+1.35,PO+1.9,HOLD(i)],[HX-.75,HX-.15,()=>mid.clone().add(V(.050,.062,g*.058))],[HX+.35,HX+.75,null],[TN-.65,TN-.10,t=>crank(t,i)],[TE+.05,TE+.45,null]);
+  for(const i of [0,1]){ const g=i?-1:1; SEG(d,'m',i,[PO-.7,PO-.10,[g*.144,.560,.200]],[PO+1.35,PO+1.9,HOLD(i)],[HX-.75,HX-.15,()=>mid.clone().add(V(.052,.062,g*.062))],[HX+.35,HX+.75,null],[TN-.65,TN-.10,t=>crank(t,i)],[TE+.05,TE+.45,null]);
     /* Avery：接過竹籃、放到出茶口下面、拉小門 */
-    SEG(d,'a',i,[HX-.70,HX-.05,()=>mid.clone().add(V(-.050,.062,-g*.058))],[HX+.35,HX+.9,[g*.136,.400,.215]],[PL-.55,PL,()=>V(OB[0]-g*.060,.085,OB[1]+.030)],[PL+.3,PL+.75,null]);
-    SEG(d,'m',i,[PK-.7,PK-.1,()=>V(OB[0]+g*.062*cos(2.55),.085,OB[1]+g*.062*sin(2.55))],[PK+.1,PK+.75,HOLD(i)],[SM,SM+.7,[g*.112,.400,.180]],[WAKE,WAKE+.5,HOLD(i)]); }
+    SEG(d,'a',i,[HX-.70,HX-.05,()=>mid.clone().add(V(-.052,.062,-g*.062))],[HX+.35,HX+.9,[g*.180,.400,.215]],[PL-.55,PL,()=>V(OB[0]-g*.073,.066,OB[1]+.034)],[PL+.3,PL+.75,null]);
+    SEG(d,'m',i,[PK-.7,PK-.1,()=>V(OB[0]+g*.081*cos(2.55),.064,OB[1]+g*.081*sin(2.55))],[PK+.1,PK+.75,HOLD(i)],[SM,SM+.7,[g*.144,.400,.180]],[WAKE,WAKE+.5,HOLD(i)]); }
   SEG(d,'a',0,[OP-.8,OP-.15,lever],[OP+1.0,OP+1.5,null]); for(const i of [0,1]) SEG(d,'a',i,[SM,SM+.6,[(i?-1:1)*.045,.400,.180]],[WAKE,WAKE+.5,null]);
   seq(d,'lean','m',[PO-.6,PO-.1,PO+1.2,PO+1.8,.14],[HX-.7,HX-.1,HX+.2,HX+.7,.05],[TN-.5,TN,TE,TE+.5,.14],[PK-.7,PK-.1,PK+.1,PK+.6,.36]); seq(d,'squat','m',[PK-.7,PK-.1,PK+.1,PK+.6,.34]); seq(d,'lean','a',[HX-.7,HX-.1,HX+.2,HX+.7,.05],[PL-.6,PL-.05,PL+.15,PL+.7,.36],[OP-.7,OP-.1,OP+.6,OP+1.2,.12]); seq(d,'squat','a',[PL-.6,PL-.05,PL+.15,PL+.7,.34]);
   const MO=W([.43,.27,0]), OUTP=W([-.215,.130,.30]);
-  both(k=>{ const m=k==='m'; seq(d,'look',k,[0,'mate'],[.8,m?()=>V(B[0],.08,B[1]):()=>H0.palms('m')],[GO,null],[A-.1,'mate'],[PO-.5,()=>MO],[M2,null],[HX-.9,'mate'],[HX-.3,()=>mid],[HX+.4,'mate'],[PL-.9,m?null:()=>V(OB[0],.05,OB[1])],[PL+.9,null],[TN-.4,m?()=>W([.31,.215,.26]):()=>FIRE],[TN+2.2,'mate'],[TN+3.4,m?()=>W([0,.27,.16]):()=>FIRE],[TE+.2,'mate'],[OP-.5,()=>OUTP],[PK-.9,m?()=>V(OB[0]+.05,.02,OB[1]-.05):'mate'],[PK+1.0,'mate'],[SM-.1,()=>H0.front(k,0,.42,.4)],[SM+.9,()=>H0.front(k,0,1.5,1.1)],[WAKE-.1,'mate'],[STAR+.6,'cam']);
-    seq(d,'face',k,[0,'smile'],[GR-.6,m?'focus':'smile'],[GO,'smile'],[PO-.5,m?'focus':'oh'],[PO+1.6,'smile'],[HX,'laugh'],[HX+.9,'smile'],[TN-.2,m?'focus':'normal'],[TN+2.2,m?'squeeze':'laugh'],[TN+3.6,m?'focus':'normal'],[TE,'smile'],[OP-.3,m?'smile':'focus'],[OP+.5,'oh'],[OP+1.5,'laugh'],[PK-.6,'smile'],[SM+.5,'calm'],[WAKE,'smile'],[STAR,'laugh'],[STAR+2.1,'smile']);
-    seq(d,'lean',k,[SM+.5,SM+1.3,WAKE-.3,WAKE+.3,-.14]); if(!m) seq(d,'fx',k,[TN+.9,'ask',[0,1]]); seq(d,'fx',k,[SM+.8,'flower',null,3],[STAR,'star']); });
+  both(k=>{ const m=k==='m'; seq(d,'look',k,[0,'mate'],[.8,m?()=>V(B[0],.08,B[1]):()=>H0.palms('m')],[GO,null],[A-.1,'mate'],[PO-.5,()=>MO],[M2,null],[HX-.9,'mate'],[HX-.3,()=>mid],[HX+.4,'mate'],[PL-.9,m?null:()=>V(OB[0],.05,OB[1])],[PL+.9,null],[TN-.4,m?()=>W([.31,.215,.26]):()=>FIRE],[TN+2.2,'mate'],[TN+3.4,m?()=>W([0,.27,.16]):()=>FIRE],[TE+.2,'mate'],[OP-.5,()=>OUTP],[PK-.9,m?()=>V(OB[0]+.05,.02,OB[1]-.05):'mate'],[PK+(m?1.75:1.0),'mate'],[SM-.1,()=>H0.front(k,0,.42,.4)],[SM+.9,()=>H0.front(k,0,1.5,1.1)],[WAKE-.1,'mate'],[STAR+.6,'cam']);
+    seq(d,'face',k,[0,'smile'],[GR-.6,m?'focus':'smile'],[GO,'smile'],[PO-.5,m?'focus':'oh'],[PO+1.6,'smile'],[HX,'laugh'],[HX+.9,'smile'],[TN-.2,m?'focus':'normal'],...(m?[]:[[TN+.35,'oh'],[TN+1.6,'smile']]),[TN+2.2,m?'squeeze':'laugh'],[TN+3.6,m?'focus':'normal'],[TE,'smile'],[OP-.3,m?'smile':'focus'],[OP+.5,'oh'],[OP+1.5,'laugh'],[PK-.6,'smile'],[SM+.5,'calm'],[WAKE,'smile'],[STAR,'laugh'],[STAR+2.1,'smile']);
+    seq(d,'lean',k,[SM+.5,SM+1.3,WAKE-.3,WAKE+.3,-.14]); if(!m) seq(d,'fx',k,[TN+.35,'startle',[0,1]]); seq(d,'fx',k,[SM+.8,'flower',null,3],[STAR,'star']); });
   d.sway=(k,t)=>k==='a'&&t>TN+.4&&t<TE?[IN(TN+.4,TN+.9,TE-.5,TE-.05,t),t-TN-.4]:null; d.seconds=DONE+1; d.sections=[[0,'提竹籃'],[PO-.7,'倒進去'],[HX-.8,'放竹籃'],[TN-.5,'轉把手'],[OP-.7,'滑進竹籃'],[SM-.2,'聞茶香'],[STAR,'完成']]; d.T={GR,PO,HX,PL,TN,OP,PK,SM,STAR};
   return Object.assign(d,{
     build(S,H){ setY(H,.39); const P={}; P.b=basketOf(S); P.fl=leaves(S,46); P.st=steam(S,7); P.sb=steam(S,6); P.drum=H.lot.getObjectByName('烘茶滾筒'); P.crank=H.lot.getObjectByName('烘茶轉把'); P.gate=H.lot.getObjectByName('烘茶小門'); P.gy=.142; P.fire=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:0,depthWrite:false})); P.fire.scale.set(.105,.036,.030); P.fire.position.copy(FIRE); S.add(P.fire); return P; },
@@ -223,7 +223,7 @@ function roll(info){ const lv=of(info), s=from(), d=blank(lv,s,.39), Z=RL[1]-.26
   const ang=t=>(t-KN)*2*PI/1.5, wk=t=>IN(KN,KN+.5,KE-.6,KE-.05,t), orb=t=>{ const w=.024*wk(t); return [w*sin(ang(t)),w*(cos(ang(t)))-.0*w]; }, bar=(x,t)=>{ const o=orb(t); return V(RL[0]+x+o[0],.226,RL[1]-.110+o[1]); };
   d.sections=[[0,'走過去'],[PO-.5,'倒茶葉'],[KN-.5,'撚茶'],[P1-.7,'裝茶罐'],[JOY,'超開心']];
   d.T={PO,KN,KE,P1,P2,LID,STAR,JOY};
-  for(const i of [0,1]){ const g=i?-1:1; SEG(d,'m',i,[PO-.55,PO-.05,[g*.112,.400,.215]],[PO+1.2,PO+1.7,HOLD(i)],[H1+.1,H1+.4,null],[KN-.6,KN-.05,t=>bar(i?.085:.185,t)],[KE,KE+.4,null]);
+  for(const i of [0,1]){ const g=i?-1:1; SEG(d,'m',i,[PO-.55,PO-.05,[g*.144,.400,.215]],[PO+1.2,PO+1.7,HOLD(i)],[H1+.1,H1+.4,null],[KN-.6,KN-.05,t=>bar(i?.085:.185,t)],[KE,KE+.4,null]);
     SEG(d,'a',i,[KN-.6,KN-.05,t=>bar(i?-.185:-.085,t)],[KE,KE+.4,null],[H2+.55,H2+.95,[g*.086,.325,.215]],[STAR-.4,STAR+.1,[g*.086,.415,.215]],[JOY+2.2,JOY+2.7,CANH(i)]);
     for(const p of [P1,P2]) SEG(d,'m',i,[p-.7,p-.15,()=>V(RL[0]+.045+g*.030,PY+.022,RL[1]-.105)],[p+.1,p+.65,[g*.046,.430,.215]],[p+1.35,p+1.7,[g*.07,.36,.17]]); SEG(d,'m',i,[LID-.1,LID+.35,null]); }
   d.move.m.push([H1-.5,H1,X.m,Z,-.10,1],[H2+1.35-.9,H2+1.2,...M2,-.35,1],[P1+.05,P1+.6,...M2,-.95,1],[P2-.85,P2-.35,...M2,-.35,1],[P2+.05,P2+.6,...M2,-.95,1],[LID+.1,LID+.8,...M2,-.20,1]); d.move.a.push([H2+.45,H2+1.2,...A2,.80,1],[LID+.1,LID+.8,...A2,.20,1]);
@@ -250,29 +250,43 @@ const SINK={m:.116,a:.095};
 function drink(info,Q=false){ const lv=of(info), s=from(), d=blank(lv,s,.39), TT=.17; d.label='喝茶'; const W0=(p,y=MAT)=>V(TB[0]+p[0],TT+y,TB[1]+p[1]), Z=TB[1]+STOOL.dz, M={m:[TB[0]+STOOL.dx.m,Z],a:[TB[0]+STOOL.dx.a,Z]}, ZB=Z-.18, yaw={m:-.10,a:.08};
   if(!Q) for(const i of [0,1]) SEG(d,'a',i,[-1,-.5,CANH(i)]); const IN0=[[-.06,2.10],[.20,1.90],[.25,1.35],[.24,.95],...UP,[1.95,-.43]];
   const mt=Q?d.go('m',.5,[s.m.slice(0,2),...IN0,[M.m[0],ZB]],yaw.m):d.go('m',.3,[s.m.slice(0,2),[1.60,-.43],[2.05,-.47],[M.m[0],ZB]],yaw.m,.27), at=Q?d.go('a',2.2,[s.a.slice(0,2),...IN0.slice(1,-1),[1.80,-.40],[M.a[0],ZB]],yaw.a):d.go('a',1.2,[s.a.slice(0,2),[1.45,-.44],[1.80,-.44],[M.a[0],ZB]],yaw.a,.27), A=max(mt,at)+.2;
-  const UPJ={m:A+.3,a:A+.55}, HX=A+2.9, LF=Q?A+2.8:HX+2.3, W=LF+(Q?2.5:5.2), LIDT=W+2.8, PN=Q?3.1:1.25, P1=LIDT+2.0, P2=P1+PN+1.25, DN=P2+PN+.65, J0=Q?DN+.5:1e9, TAKE=Q?J0+6.0:DN+1.1, CL=Q?TAKE+2.0:1e9, BL=Q?CL+1.3:TAKE+1.3, SIP=BL+2.5, SET=SIP+4.2, PK=SET+1.6, B1=PK+1.5, B2=B1+1.5, TA2=B2+2.2, SIP2=TA2+1.3, SET2=SIP2+3.6, JD=SET2+1.5, JOY=JD+1.2, DONE=JOY+3.0;
-  d.T={A,HX,J0,CL,LF,W,P1,P2,BL,SIP,PK,B1,B2,SIP2,JD,JOY,DONE}; d.sections=[[0,'走過去'],[A,'坐下'],...(Q?[]:[[HX-.8,'遞茶罐'],[LF-.5,'放茶葉']]),[W-1.4,'倒熱水'],[P1-1.4,Q?'拉高倒茶':'倒茶'],...(Q?[[J0,'熱氣小木星'],[CL-.8,'碰杯']]:[]),[Q?BL-.2:TAKE,'喝茶'],[PK-.5,'吃茶點'],[TA2,'再喝一口'],[JD,'超開心']];
-  const POT=W0(REST.pot), KET=W0(REST.ket,KET_Y), CANS=W0(REST.can,0), CUP={m:W0(REST.cup.m),a:W0(REST.cup.a)}, CK={m:W0(REST.cake.m),a:W0(REST.cake.a)}, LREST=V(POT.x-.005,TT+.007,POT.z+.066), hI={m:0,a:1}, ps=POT_S;
-  both(k=>d.move[k].push([UPJ[k]+.12,UPJ[k]+.56,...M[k],yaw[k],1],[JD+.10,JD+.62,M[k][0],ZB,yaw[k],1])); const turn=(k,a,b,y)=>d.move[k].push([a,b,...M[k],y,1]);
-  if(!Q){ turn('m',HX-1.2,HX-.6,-.85); turn('a',HX-1.2,HX-.6,.95); turn('m',HX+.7,HX+1.3,yaw.m); turn('a',HX+.6,HX+1.2,yaw.a); } else { turn('m',CL-.9,CL-.3,-.70); turn('a',CL-.9,CL-.3,.80); turn('m',CL+.5,CL+1.1,yaw.m); turn('a',CL+.5,CL+1.1,yaw.a); } turn('m',P1-1.0,P1-.3,-.50); turn('m',DN-.5,DN+.3,yaw.m); for(const k of KS){ const [h,...L]=d.move[k]; d.move[k]=[h,...L.sort((a,b)=>(a.t0??a[0])-(b.t0??b[0]))]; }
+  /* 時間：CD 紅茶罐放旁邊、S0 舀茶葉到小罐、HX 遞小罐、PU 拉茶壺過來、LO 開壺蓋、PJ 茶葉倒進壺、W 倒熱水、P1/P2 倒茶、PB 茶壺推回去 */
+  const UPJ={m:A+.3,a:A+.55}, CD=A+2.0, S0=CD+2.4, HX=Q?A+3.4:S0+6.9, JP=HX+1.35, PU=HX+2.0, LO=PU+1.2, PJ=LO+1.9, W=PJ+4.7, LIDT=W+3.9, PN=Q?3.1:1.35, P1=LIDT+2.6, P2=P1+PN+1.85, DN=P2+PN+.55, PB=DN+1.35, J0=Q?PB+.2:1e9, TAKE=Q?J0+6.0:PB+.6, CL=Q?TAKE+2.0:1e9, BL=Q?CL+1.3:TAKE+1.3, SIP=BL+2.5, SET=SIP+4.2, PK=SET+1.6, B1=PK+1.5, B2=B1+1.5, TA2=B2+2.2, SIP2=TA2+1.3, SET2=SIP2+3.6, JD=SET2+1.5, JOY=JD+1.2, DONE=JOY+3.0;
+  d.T={A,CD,S0,HX,PU,LO,PJ,J0,CL,W,LIDT,P1,P2,DN,PB,TAKE,BL,SIP,PK,B1,B2,SIP2,JD,JOY,DONE}; d.sections=[[0,'走過去'],[A,'坐下'],...(Q?[]:[[S0-.3,'裝小罐子']]),[HX-1.2,'遞小罐子'],[PU-.5,'拉茶壺'],[PJ-.3,'放茶葉'],[W-1.9,'倒熱水'],[P1-1.5,Q?'拉高倒茶':'倒茶'],...(Q?[[J0,'熱氣小木星'],[CL-.8,'碰杯']]:[]),[Q?BL-.2:TAKE,'喝茶'],[PK-.5,'吃茶點'],[TA2,'再喝一口'],[JD,'超開心']];
+  const PARK=W0(REST.pot), WP=W0(REST.wp), KET=W0(REST.ket,KET_Y), CANS=W0(REST.can,0), CLID=W0(REST.lid,0), JA=W0(REST.jar), JR=W0(REST.jr), CUP={m:W0(REST.cup.m),a:W0(REST.cup.a)}, CK={m:W0(REST.cake.m),a:W0(REST.cake.a)}, LREST=V(PARK.x,TT+.0075,PARK.z-.012), hI={m:0,a:1}, ps=POT_S;
+  both(k=>d.move[k].push([UPJ[k]+.12,UPJ[k]+.56,...M[k],yaw[k],1],[JD+.10,JD+.62,M[k][0],ZB,yaw[k],1])); const turn=(k,a,b,y,dx=0)=>d.move[k].push([a,b,M[k][0]+dx,M[k][1],y,1]);
+  turn('m',HX-1.0,HX-.4,-.62,0); turn('a',HX-1.0,HX-.4,.66,0); turn('m',HX+.5,HX+1.1,-.25); turn('a',HX+.6,HX+1.2,yaw.a); turn('m',PJ-.6,PJ-.1,-.15); turn('m',W-1.7,W-1.1,.10); turn('m',P1-1.1,P1-.4,-.74,-.050); turn('m',P1+PN+.5,P2-.1,-.45); turn('m',DN,DN+.7,yaw.m);
+  if(Q){ turn('m',CL-.9,CL-.3,-.70); turn('a',CL-.9,CL-.3,.80); turn('m',CL+.5,CL+1.1,yaw.m); turn('a',CL+.5,CL+1.1,yaw.a); } for(const k of KS){ const [h,...L]=d.move[k]; d.move[k]=[h,...L.sort((a,b)=>(a.t0??a[0])-(b.t0??b[0]))]; }
   const arcH=(a,b,t)=>{ const u=(t-a)/(b-a); return u>0&&u<1?4*u*(1-u):0; }, seat=STOOL.y; d.sitK=(k,t)=>E(UPJ[k]+.12,UPJ[k]+.55,t)*(1-E(JD+.08,JD+.45,t)); d.sitSink=SINK;
   d.hop=(k,t)=>{ const g=d.ground(k,t<A+.1?t:t>JD+.7?t:A), h=seat-SINK[k], u=E(UPJ[k]+.10,UPJ[k]+.56,t)*(1-E(JD+.10,JD+.64,t)); return g+(h-g)*u+.085*arcH(UPJ[k]+.06,UPJ[k]+.62,t)+.10*arcH(JD+.06,JD+.68,t); };
   const e=new THREE.Quaternion(); d.pose=(k,t,Ac,{legs,knees,ankles})=>{ const q=d.sitK(k,t); if(q<.001) return; const w=IN(TAKE,TAKE+.6,JD-.8,JD-.3,t); for(const i of [0,1]){ const g=i?-1:1, sw=(k==='m'?1:0)*w*max(0,sin((t-TAKE)*2*PI/1.5+(i?PI:0))); legs[i].quaternion.slerp(e.setFromEuler(new THREE.Euler(-1.55,g*.10,0,'YXZ')),q); knees[i].quaternion.slerp(e.setFromEuler(new THREE.Euler(1.45-.45*sw,0,0)),q); ankles[i].quaternion.slerp(e.setFromEuler(new THREE.Euler(.10,0,0)),q); } };
-  /* 遞茶罐：兩人中間 → 市長接過來 → 放在自己前面 */
-  const MID=V(TB[0]+.030,TT+.030,TB[1]-.245), canAt=(t,H)=>{ const a=canIn(H,'a').lerp(MID,E(HX-.55,HX,t)); return a.lerp(CANS,E(HX+.45,HX+1.35,t)); };
-  const side=(c,y,g,w,h)=>c.clone().add(V(cos(y)*g*w,h,-sin(y)*g*w));
+  const MID=V(TB[0]-.016,TT+.050,TB[1]-.235), side=(c,y,g,w,h)=>c.clone().add(V(cos(y)*g*w,h,-sin(y)*g*w));
+  /* 搬東西（01-02 20:02 家長：不要平移，要先抬高）：先往上抬 → 在高處移過去 → 再放下。h＝抬多高 */
+  const mv=(t,a,b,t0,t1,h=.035)=>{ const u=max(0,min(1,(t-t0)/(t1-t0))), e=E(.20,.82,u), y=b.y>a.y?E(0,.42,u):E(.60,1,u), p=a.clone().lerp(b,e); p.y=a.y+(b.y-a.y)*y+h*E(0,.30,u)*(1-E(.74,1,u)); return p; };
   /* 壺：a 傾斜角；茶壺嘴口、熱水壺嘴口的位置 */
-  const spP=a=>V((-.072*cos(a)-.060*sin(a))*ps,(-.072*sin(a)+.060*cos(a))*ps,0), spK=a=>V(KSP[0]*cos(a)-KSP[1]*sin(a),KSP[0]*sin(a)+KSP[1]*cos(a),0), pour=(t,p,L=1.25)=>IN(p,p+.45,p+L,p+L+.4,t), rise=t=>Q?.088*max(...[P1,P2].map(p=>IN(p+.45,p+1.7,p+PN-1.0,p+PN-.1,t))):0;
-  const pose=(t,rest,sp0,list,up,down,mx,L=1.25,dy=0)=>{ const a=mx*list.reduce((q,[p])=>q+pour(t,p,L),0); let to=list[0][1]; for(let i=1;i<list.length;i++) to=to.clone().lerp(list[i][1],E(list[i-1][0]+L+.3,list[i][0]-.05,t)); const sp=sp0(a), w=IN(up,list[0][0]-.05,down-.9,down,t); return {p:rest.clone().lerp(V(to.x-sp.x+.004,to.y-sp.y+dy,to.z),w),a}; };
-  const kp=t=>pose(t,KET,spK,[[W,POT.clone().add(V(0,.108,0))]],W-.9,W+2.6,.62), pp=t=>pose(t,POT,spP,[[P1,CUP.a.clone().add(V(0,.066,0))],[P2,CUP.m.clone().add(V(0,.066,0))]],P1-.95,DN+.8,.80,PN,rise(t));
+  const spP=a=>V((-.072*cos(a)-.060*sin(a))*ps,(-.072*sin(a)+.060*cos(a))*ps,0), spK=a=>V(KSP[0]*cos(a)-KSP[1]*sin(a),KSP[0]*sin(a)+KSP[1]*cos(a),0), pour=(t,p,L=1.25)=>IN(p,p+.45,p+L,p+L+.4,t), rise=(t,p)=>Q?.088*IN(p+.45,p+1.7,p+PN-1.0,p+PN-.1,t):0;
+  const tipA=CUP.a.clone().add(V(0,.064,0)), tipM=CUP.m.clone().add(V(0,.064,0)), BA=tipA.clone().sub(spP(0)), BM=tipM.clone().sub(spP(0)), tipK=WP.clone().add(V(.004,.084,0)), BK0=tipK.clone().sub(spK(0));
+  /* 茶壺：拉過來 → 抬起、移到 Avery 杯子上方、停好、傾斜 → 扶正、抬高、移到自己杯子 → 推回前面的木托 */
+  const pp=t=>{ const at=(c,p)=>{ const a=.80*pour(t,p,PN); return {p:c.clone().add(V(0,rise(t,p),0)).sub(spP(a)),a}; };
+    if(t<P1-1.45) return {p:mv(t,PARK,WP,PU,PU+.9,.014),a:0}; if(t<P1) return {p:mv(t,WP,BA,P1-1.4,P1-.12,.030),a:0}; if(t<P1+PN+.45) return at(tipA,P1); if(t<P2) return {p:mv(t,BA,BM,P1+PN+.5,P2-.12,.030),a:0}; if(t<P2+PN+.45) return at(tipM,P2); return {p:mv(t,BM,PARK,DN,PB,.030),a:0}; };
+  const kp=t=>{ if(t<W) return {p:mv(t,KET,BK0,W-1.35,W-.12,.026),a:0}; if(t<W+1.75){ const a=.62*pour(t,W); return {p:tipK.clone().sub(spK(a)),a}; } return {p:mv(t,BK0,KET,W+1.8,W+3.0,.026),a:0}; };
   const onP=(q,x,y,z)=>{ const c=cos(q.a), n=sin(q.a); return V(q.p.x+x*c-y*n,q.p.y+x*n+y*c,q.p.z+z); };
-  const potG=(t,i)=>i?onP(pp(t),.004,.082*ps,-.012):onP(pp(t),.074*ps,.042*ps,-.004), ketG=(t,i)=>i?onP(kp(t),-.022,.121,-.006):onP(kp(t),.024,.121,-.006);   /* 茶壺：左手握把手、右手扶壺蓋；熱水壺：兩手提上面的提把 */
-  /* 市長：靠茶罐那隻手拿茶匙舀兩次 */
-  const SP=[LF+.6,LF+2.2], dip=t=>{ let w=0; for(const p of SP) w=max(w,IN(p+.55,p+1.0,p+1.35,p+1.7,t)); return w; }, spoonAt=t=>{ const w=dip(t); return CANS.clone().add(V(-.004,.106-.018*(1-w),-.002)).lerp(POT.clone().add(V(.018,.100,0)),w).add(V(0,.03*sin(PI*w),0)); };
-  for(const i of [0,1]){ const g=i?-1:1; if(!Q) SEG(d,'a',i,[HX-.75,HX-.10,t=>side(MID,where(d.move.a,t).yaw,g,.038,.030)],[HX+.35,HX+.8,null]);
-    if(!Q) SEG(d,'m',i,[HX-.70,HX-.05,t=>side(MID,where(d.move.m,t).yaw,g,.038,.044)],[HX+.35,HX+.40,t=>side(canAt(t,H0),where(d.move.m,t).yaw,g,.038,.044)],[HX+1.5,HX+1.9,null]);
-    if(Q){ if(i) SEG(d,'m',i,[LF-.75,LF-.35,()=>POT.clone().add(V(0,.078*ps,-.010))],[LF-.1,LF+.15,()=>LREST.clone().add(V(0,.028,-.010))],[LF+.35,LF+.75,null]); } else SEG(d,'m',i,i?[LF,LF+.5,()=>POT.clone().add(V(-.052,.040,-.020))]:[LF,LF+.5,t=>spoonAt(t).add(V(.012,.014,-.012))],[LF+4.0,LF+4.4,null]);
-    SEG(d,'m',i,[W-1.35,W-.92,t=>ketG(t,i)],[W+2.65,W+3.0,null],[P1-1.45,P1-1.0,t=>potG(t,i)],[DN+.82,DN+1.05,null]); }
+  const potH=t=>onP(pp(t),.078*ps,.042*ps,-.004), ketG=(t,i)=>i?onP(kp(t),-.020,.116,-.006):onP(kp(t),.022,.116,-.006);   /* 茶壺：左手握把手、右手扶壺蓋；熱水壺：兩手提上面的提把 */
+  const lidOn=t=>{ const q=pp(t); return onP(q,0,.070*ps,0); }, lidAt=t=>t<LIDT?mv(t,lidOn(t),LREST,LO,LO+.75,.030):mv(t,LREST,lidOn(t),LIDT,LIDT+.75,.030), lidG=t=>lidAt(t).add(V(-.002,.022,-.010));
+  /* 小罐子：Avery 裝茶葉 → 兩人中間 → 市長放下 → 提到壺口上方、往茶壺倒 → 放旁邊 */
+  const JO=V(WP.x-.050,TT+.092,WP.z), jt=t=>1.40*IN(PJ+.62,PJ+1.10,PJ+1.80,PJ+2.15,t), jarAt=t=>{ if(t<HX+.3) return mv(t,JA,MID,HX-1.05,HX-.10,.020); if(t<PJ-.3) return mv(t,MID,JR,HX+.35,JP,.018); if(t<PJ+2.05) return mv(t,JR,JO,PJ-.25,PJ+.58,.022); return mv(t,JO,JR,PJ+2.12,PJ+2.85,.022); };
+  /* 紅茶罐：Avery 捧過來，放在自己旁邊就不再動 */
+  const CS=()=>H0.front('a',0,.325,.215,CD).add(V(0,-.036,0)), canAt=(t,H)=>t<CD?canIn(H,'a'):mv(t,CS(),CANS,CD,CD+.95,.010), CO=CANS.clone().add(V(0,.070,0)), clAt=(t,H)=>t<CD+1.45?canAt(t,H).add(V(0,.070,0)):t<S0+4.5?mv(t,CO,CLID,CD+1.5,CD+2.15,.020):mv(t,CLID,CO,S0+4.6,S0+5.25,.020);
+  const SP=[S0+.35,S0+1.95], dip=t=>{ let w=0; for(const p of SP) w=max(w,IN(p+.55,p+1.0,p+1.35,p+1.7,t)); return w; }, spoonAt=t=>{ const w=dip(t); return CANS.clone().add(V(.004,.106-.018*(1-w),-.002)).lerp(JA.clone().add(V(-.006,.062,0)),w).add(V(0,.022*sin(PI*w),0)); };
+  for(const i of [0,1]){ const g=i?-1:1, ya=t=>where(d.move.a,t).yaw, ym=t=>where(d.move.m,t).yaw;
+    if(!Q){ SEG(d,'a',i,[CD-.02,CD,t=>side(canAt(t,H0),ya(t),g,.040,.036)],[CD+1.0,CD+1.25,null]);
+      if(i) SEG(d,'a',1,[CD+1.25,CD+1.48,t=>clAt(t,H0).add(V(0,.030,-.006))],[CD+2.2,CD+2.4,null],[S0,S0+.35,t=>spoonAt(t).add(V(-.012,.014,-.012))],[S0+3.75,S0+4.0,null],[S0+4.2,S0+4.55,t=>clAt(t,H0).add(V(0,.030,-.006))],[S0+5.3,S0+5.5,null]); else SEG(d,'a',0,[S0,S0+.4,()=>JA.clone().add(V(.034,.020,-.012))],[S0+3.75,S0+4.1,null]); }
+    SEG(d,'a',i,[HX-1.55,HX-1.10,t=>side(jarAt(t),ya(t),g,.034,.012).lerp(jarAt(t).add(i?V(-.058,.004,-.014):V(-.022,.010,-.026)),E(HX-.9,HX-.2,t))],[HX+.15,HX+.55,null]);
+    SEG(d,'m',i,[HX-.65,HX-.05,t=>jarAt(t).add(i?V(.020,.018,-.027):V(.058,.006,-.016))],[JP+.05,JP+.35,null]);
+    if(!i) SEG(d,'m',0,[PU-.50,PU-.04,potH]); else SEG(d,'m',1,[LO-.45,LO-.03,lidG]);
+    if(i) SEG(d,'m',1,[LO+.80,LO+1.05,()=>JR.clone().add(V(-.036,.060,-.020))],[PJ-.60,PJ-.30,t=>jarAt(t).add(V(-.033,.018,-.008))],[PJ+2.90,PJ+3.15,null]); else SEG(d,'m',0,[PJ+2.45,PJ+2.80,null]);
+    if(!i) SEG(d,'m',0,[W-1.90,W-1.42,t=>onP(kp(t),.008,.118,-.006)],[W+3.05,W+3.35,null]);
+    if(i) SEG(d,'m',1,[LIDT-.45,LIDT-.05,lidG],[DN+.05,DN+.45,null]); else SEG(d,'m',0,[P1-1.90,P1-1.45,potH],[PB+.05,PB+.35,null]); }
   const lip=(k,t,dy=-.036,dz=.022)=>{ const q=PP()[k], l=H0.S.worldToLocal(q.out.sipPoint()), y=where(d.move[k],t).yaw; return l.add(V(sin(y)*dz,dy,cos(y)*dz)); };
   const held=(t,a,b)=>IN(a+.3,a+1.0,b-.1,b+.6,t), cupAt=(k,t)=>{ const H=H0.front(k,0,k==='m'?.345:.375,.235,t), b=IN(BL,BL+.5,BL+1.7,BL+2.2,t), sp=max(IN(SIP,SIP+.8,SIP+2.6,SIP+3.3,t),IN(SIP2,SIP2+.8,SIP2+2.2,SIP2+2.9,t)); H.y+=.022*b; const p=CUP[k].clone().lerp(H,max(held(t,TAKE,SET),held(t,TA2,SET2))); if(Q){ const c=IN(CL-.55,CL,CL+.12,CL+.70,t); p.lerp(V(TB[0]+.030+(k==='m'?.0285:-.0285),TT+.060,TB[1]-.225),c); } return sp>0?p.lerp(lip(k,t),sp):p; };
   /* Avery 看市長拉高倒茶，開心拍手 */
@@ -281,31 +295,32 @@ function drink(info,Q=false){ const lv=of(info), s=from(), d=blank(lv,s,.39), TT
   hI.m=1; both(k=>{ const m=k==='m'; for(const i of [0,1]){ const hold=t=>side(cupAt(k,t),where(d.move[k],t).yaw,i?-1:1,.030,.018); SEG(d,k,i,[TAKE-.2,TAKE+.25,hold],[SET+.65,SET+1.0,null]);
       if(i===hI[k]) SEG(d,k,i,[PK-.55,PK,()=>cakeAt(k).add(V(0,.006,-.012))],[PK+.35,B1-.1,t=>lip(k,t,-.014,.030)],[B1+.35,B1+.75,[(i?-1:1)*.05,.40,.20]],[B2-.55,B2-.08,t=>lip(k,t,-.014,.030)],[B2+.35,B2+.75,null]); else SEG(d,k,i,[PK+.35,PK+.9,[(i?-1:1)*.045,.34,.18]],[B2+.35,B2+.75,null]);
       SEG(d,k,i,[TA2-.2,TA2+.25,hold],[SET2+.65,SET2+1.0,null]); }
-    nods(d,k,A-.05); nods(d,k,Q?A+1.9:HX+.55); nods(d,k,SIP+3.4); nods(d,k,SIP2+3.0);
-    seq(d,'look',k,[0,null],[A-.4,'mate'],...(Q?[]:[[HX-.5,()=>MID],[HX+.3,'mate']]),[LF-.3,()=>POT.clone().add(V(0,.05,m?.25:0))],[LIDT,'mate'],...(Q&&!m?[[P1-.6,()=>CUP.a.clone().add(V(0,.03,.20))],[P1+.7,()=>pp(H0.t).p.clone().add(V(0,.05,.06))],[P1+PN,'mate'],[P2+.3,()=>pp(H0.t).p.clone().add(V(0,.05,.06))]]:[[P1-.6,()=>CUP.a.clone().add(V(0,.03,m?.10:.20))],[P2-.3,()=>CUP.m.clone().add(V(0,.03,m?.10:.20))]]),[DN+.3,'mate'],...(Q?[[J0+.5,()=>CUP[k].clone().add(V(0,.05,.10))],[J0+1.4,()=>JC],[J0+5.0,'mate']]:[]),[TAKE,()=>H0.front(k,0,.36,.6)],...(Q?[[CL-.8,'mate'],[BL-.3,()=>H0.front(k,0,.36,.6)]]:[]),[SIP-.2,'cam'],[SIP+3.2,'mate'],[SET,()=>CUP[k].clone().add(V(0,0,.35))],[PK-.7,()=>CK[k].clone().add(V(0,0,.25))],[B1-.3,'cam'],[B1+.5,'mate'],[B2-.3,'cam'],[B2+.8,'mate'],[TA2,()=>H0.front(k,0,.36,.6)],[SIP2-.2,'cam'],[SIP2+2.8,'mate'],[SET2,()=>CUP[k].clone().add(V(0,0,.35))],[JD-.3,'mate'],[JOY+.9,'cam']);
-    seq(d,'face',k,[A,'smile'],...(Q?[]:[[HX,'laugh'],[HX+1.2,'smile'],[LF,m?'focus':'smile'],[LF+4.0,'smile']]),[W-.4,m?'focus':'oh'],[LIDT,'smile'],[P1-.3,m?'focus':'smile'],...(Q&&!m?[[P1+.8,'oh'],[P1+PN,'laugh'],[P2+.2,'smile'],[P2+.9,'laugh']]:[]),...(Q&&m?[[P2+PN,'proudSmile']]:[]),[DN+.2,'smile'],...(Q?[[J0+1.3,'oh'],[J0+2.9,'laugh'],[J0+5.3,'smile'],[CL-.2,'laugh'],[CL+.8,'smile']]:[]),[BL,'blow'],[BL+1.9,'smile'],[SIP+.45,'sipSmile'],[SIP+2.6,'calm'],[SIP+4.2,'smile'],[PK-.6,'normal'],[B1-.45,'singOpen'],[B1+.06,'smile'],[B2-.45,'singOpen'],[B2+.06,'laugh'],[TA2,'smile'],[SIP2+.45,'sipSmile'],[SIP2+2.3,'calm'],[SIP2+3.5,'smile'],[JOY,'laugh'],[JOY+2.5,'smile']);   /* 01-02 16:39 家長：不要美味圖示，只用表情 */
-    seq(d,'fx',k,[JOY,'joystar',[0,1]]); if(Q) seq(d,'lean',k,[J0+.3,J0+.8,J0+1.2,J0+1.9,.08]); seq(d,'lean',k,[BL+.2,BL+.6,BL+1.4,BL+1.9,.08],[SIP+2.5,SIP+3.0,SIP+3.6,SIP+4.1,-.09],[TAKE-.3,TAKE+.2,TAKE+.5,TAKE+1.0,.16],[SET-.1,SET+.4,SET+.65,SET+1.0,.16],[PK-.6,PK-.05,PK+.15,PK+.6,.18],[TA2-.3,TA2+.2,TA2+.5,TA2+1.0,.16],[SET2-.1,SET2+.4,SET2+.65,SET2+1.0,.16]); });
-  if(!Q) seq(d,'lean','m',[HX+.7,HX+1.2,HX+1.5,HX+1.9,.16],[LF,LF+.5,LF+3.9,LF+4.3,.16]); d.lean.a.forEach(q=>{ q[4]=min(q[4],.06); });   /* Avery 坐著不要彎太多，膝蓋才不會從裙子跑出來 */
-  seq(d,'lean','m',[W-1.3,W-.8,W+2.5,W+2.9,.17],[P1-1.2,P1-.8,DN+.6,DN+1.0,.17]); home(d,lv,DONE,'a');
+    nods(d,k,A-.05); nods(d,k,HX+.05); nods(d,k,SIP+3.4); nods(d,k,SIP2+3.0);
+    seq(d,'look',k,[0,null],[A-.4,'mate'],...(Q?[]:[[CD,m?'mate':()=>CANS.clone().add(V(0,.05,.10))],[S0-.1,()=>JA.clone().add(V(0,.02,m?.05:.12))],[S0+4.1,'mate']]),[HX-1.3,()=>MID],[HX-.1,'mate'],[HX+.6,m?()=>JR:'mate'],[PU-.5,()=>WP.clone().add(V(0,.05,m?.20:0))],[PJ+2.9,'mate'],[W-1.6,()=>WP.clone().add(V(0,.07,m?.20:0))],[LIDT+.9,'mate'],...(Q&&!m?[[P1-.6,()=>CUP.a.clone().add(V(0,.03,.20))],[P1+.7,()=>pp(H0.t).p.clone().add(V(0,.05,.06))],[P1+PN,'mate'],[P2+.3,()=>pp(H0.t).p.clone().add(V(0,.05,.06))]]:[[P1-.6,()=>CUP.a.clone().add(V(0,.03,m?.10:.20))],[P2-.3,()=>CUP.m.clone().add(V(0,.03,m?.10:.20))]]),[DN+.3,'mate'],...(Q?[[J0+.5,()=>CUP[k].clone().add(V(0,.05,.10))],[J0+1.4,()=>JC],[J0+5.0,'mate']]:[]),[TAKE,()=>H0.front(k,0,.36,.6)],...(Q?[[CL-.8,'mate'],[BL-.3,()=>H0.front(k,0,.36,.6)]]:[]),[SIP-.2,'cam'],[SIP+3.2,'mate'],[SET,()=>CUP[k].clone().add(V(0,0,.35))],[PK-.7,()=>CK[k].clone().add(V(0,0,.25))],[B1-.3,'cam'],[B1+.5,'mate'],[B2-.3,'cam'],[B2+.8,'mate'],[TA2,()=>H0.front(k,0,.36,.6)],[SIP2-.2,'cam'],[SIP2+2.8,'mate'],[SET2,()=>CUP[k].clone().add(V(0,0,.35))],[JD-.3,'mate'],[JOY+.9,'cam']);
+    seq(d,'face',k,[A,'smile'],...(Q?[]:[[S0-.1,m?'smile':'focusSmile'],[S0+4.0,'smile']]),[HX-.2,'laugh'],[HX+.9,'smile'],[PU-.4,m?'focusSmile':'smile'],[W-.3,m?'focusSmile':'oh'],[W+1.5,m?'focusSmile':'smile'],...(Q&&!m?[[P1+.8,'oh'],[P1+PN,'laugh'],[P2+.2,'smile'],[P2+.9,'laugh']]:[]),...(Q&&m?[[P2+PN,'proudSmile']]:[]),[DN+.2,'smile'],...(Q?[[J0+1.3,'oh'],[J0+2.9,'laugh'],[J0+5.3,'smile'],[CL-.2,'laugh'],[CL+.8,'smile']]:[]),[BL,'blow'],[BL+1.9,'smile'],[SIP+.45,'sipSmile'],[SIP+2.6,'calm'],[SIP+4.2,'smile'],[PK-.6,'normal'],[B1-.45,'singOpen'],[B1+.06,'smile'],[B2-.45,'singOpen'],[B2+.06,'laugh'],[TA2,'smile'],[SIP2+.45,'sipSmile'],[SIP2+2.3,'calm'],[SIP2+3.5,'smile'],[JOY,'laugh'],[JOY+2.5,'smile']);   /* 01-02 16:39 家長：不要美味圖示，只用表情 */
+    seq(d,'fx',k,[JOY,'joystar',[0,1]]); if(Q) seq(d,'lean',k,[J0+.3,J0+.8,J0+1.2,J0+1.9,.08]); seq(d,'lean',k,[BL+.2,BL+.6,BL+1.4,BL+1.9,.08],[SIP+2.5,SIP+3.0,SIP+3.6,SIP+4.1,-.09],[TAKE-.3,TAKE+.2,TAKE+.5,TAKE+1.0,.18],[SET-.1,SET+.4,SET+.65,SET+1.0,.16],[PK-.6,PK-.05,PK+.15,PK+.6,.18],[TA2-.3,TA2+.2,TA2+.5,TA2+1.0,.16],[SET2-.1,SET2+.4,SET2+.65,SET2+1.0,.16]); });
+  d.lean.a.forEach(q=>{ q[4]=min(q[4],.06); });   /* Avery 坐著不要彎太多，膝蓋才不會從裙子跑出來 */
+  seq(d,'lean','m',[HX-.9,HX-.1,HX+.5,HX+.9,.26],[JP-.5,JP-.1,JP+.1,JP+.5,.30],[PU-.55,PU-.05,PU+.25,PU+.9,.44],[LO+.1,LO+.6,LO+.85,LO+1.2,.38],[PJ-.9,PJ-.3,PJ+2.9,PJ+3.3,.34],[W-1.9,W-1.4,W+2.9,W+3.4,.20],[LIDT-.5,LIDT-.05,LIDT+.75,LIDT+1.1,.38],[P1-1.5,P1-1.0,DN,DN+.5,.20],[DN+.4,PB-.2,PB+.1,PB+.6,.44]); seq(d,'lean','a',[HX-.9,HX-.15,HX+.3,HX+.8,.18]); home(d,lv,DONE,'a');
   return Object.assign(d,{
-    build(S,H){ setY(H,.39); const P={}, g=P.g=new THREE.Group(); S.add(g); P.set=H.lot.getObjectByName('茶具'); P.pot=mkPot(); P.ket=mkKettle(); P.can=canister(); g.add(P.pot.g,P.pot.lid,P.ket.g,P.can.g,P.can.lid);
+    build(S,H){ setY(H,.39); const P={}, g=P.g=new THREE.Group(); S.add(g); P.set=H.lot.getObjectByName('茶具'); P.pot=mkPot(); P.ket=mkKettle(); P.can=canister(); P.jar=jarOf(); P.jar.rotation.order='ZYX'; P.jl=leaves(P.jar,16); tint(P.jl.m,3); g.add(P.jar,P.pot.g,P.pot.lid,P.ket.g,P.can.g,P.can.lid);
       P.cup={m:cupOf(),a:cupOf()}; P.ck={m:cakes('m'),a:cakes('a')}; for(const k of KS){ P.ck[k].g.position.copy(CK[k]); g.add(P.cup[k].g,P.ck[k].g); P.ck[k].home=P.ck[k].cake.position.clone(); }
-      P.spoon=new THREE.Group(); P.spoon.rotation.y=PI; const wd=mat('#b98b52'); put(P.spoon,new THREE.CylinderGeometry(.003,.003,.055,8),wd,-.014,.022).rotation.z=.55; const bl=put(P.spoon,new THREE.SphereGeometry(.010,12,8),wd); bl.scale.y=.5; g.add(P.spoon); P.fl=leaves(S,14); tint(P.fl.m,3); P.sl=leaves(P.spoon,6,P.fl.m); P.sl.set(i=>{ const q=disc(i,6,.007,.001); q.push(.32,.4); return q; });
+      P.spoon=new THREE.Group(); const wd=mat('#b98b52'); put(P.spoon,new THREE.CylinderGeometry(.003,.003,.055,8),wd,-.014,.022).rotation.z=.55; const bl=put(P.spoon,new THREE.SphereGeometry(.010,12,8),wd); bl.scale.y=.5; g.add(P.spoon); P.fl=leaves(S,14); tint(P.fl.m,3); P.sl=leaves(P.spoon,6,P.fl.m); P.sl.set(i=>{ const q=disc(i,6,.007,.001); q.push(.32,.4); return q; });
       P.water=put(S,new THREE.CylinderGeometry(.0042,.0034,1,8),mat('#bfe3f2',{transparent:true,opacity:.85,roughness:.2})); P.stream=put(S,new THREE.CylinderGeometry(.0034,.0028,1,8),mat('#c98a3a',{roughness:.2})); P.sm=steam(S,6); P.sa=steam(S,6); P.sp=steam(S,5); if(Q){ P.can.g.visible=P.can.lid.visible=false; P.jn=steam(S,18);
         /* 小木星：用市長身邊那顆的樣子 */ const src=PP().m?.out.jupiter?.jup; if(src){ const j=src.clone(true); j.scale.setScalar(1); j.position.set(0,0,0); j.rotation.set(0,0,0); j.visible=true; j.traverse(o=>{ o.visible=true; if(o.isMesh){ o.geometry=o.geometry.clone(); o.material=(Array.isArray(o.material)?o.material[0]:o.material).clone(); o.material.transparent=true; o.castShadow=false; } }); const w=new THREE.Group(), b=new THREE.Box3().setFromObject(j), c=b.getCenter(V()), z=b.getSize(V()); j.position.sub(c); w.add(j); P.jr=max(z.x,z.y,z.z)/2; P.jw=w; P.jm=[]; w.traverse(o=>{ if(o.isMesh) P.jm.push(o.material); }); S.add(w); } } return P; },
     props(t,H,K,P){ note(H); if(P.set) P.set.visible=false; const q=pp(t), kq=kp(t); P.pot.g.position.copy(q.p); P.pot.g.rotation.z=q.a; P.ket.g.position.copy(kq.p); P.ket.g.rotation.z=kq.a;
-      const open=E(LF-.4,LF+.1,t)*(1-E(LIDT,LIDT+.5,t)), lh=.070*ps; P.pot.lid.position.copy(q.p).add(V(-lh*sin(q.a),lh*cos(q.a),0)).lerp(LREST,open); P.pot.lid.position.y+=.05*sin(PI*open); P.pot.lid.rotation.z=q.a;
-      const cp=canAt(t,H), cy=H.pos('a',t).yaw*(1-E(HX-.5,HX+.9,t)); P.can.g.position.copy(cp); P.can.g.rotation.y=cy; const co=E(LF-.5,LF,t)*(1-E(LF+4.1,LF+4.6,t)); P.can.lid.position.copy(cp).add(V(0,.070,0)).lerp(CANS.clone().add(V(.002,0,.078)),co); P.can.lid.position.y+=.05*sin(PI*co);
-      P.spoon.visible=!Q&&t>LF+.35&&t<LF+4.1; P.spoon.position.copy(spoonAt(t)); P.sl.o.visible=SP.some(p=>t>p+.35&&t<p+1.12); P.fl.set(i=>{ if(!Q) for(const p of SP){ const f=fly(around(POT,.008,i).add(V(.012,.096,0)),around(POT,.006,i,2).add(V(0,.05,0)),(t-p-1.05-rnd(i)*.15)/.25,0,i,.4); if(f) return f; } return null; });
+      P.pot.lid.position.copy(lidAt(t)); P.pot.lid.rotation.z=t>LIDT+.7||t<LO?q.a:0; if(!Q){ P.can.g.position.copy(canAt(t,H)); P.can.g.rotation.y=H.pos('a',min(t,CD)).yaw*(1-E(CD,CD+.9,t)); P.can.lid.position.copy(clAt(t,H)); }
+      const jz=jt(t), jl=Q?1:.5*E(SP[0]+1.15,SP[0]+1.4,t)+.5*E(SP[1]+1.15,SP[1]+1.4,t), lv1=jl*(1-E(PJ+.85,PJ+1.75,t)); P.jar.position.copy(jarAt(t)); P.jar.rotation.z=-jz; P.jl.set(i=>{ if(rnd(i+3)>lv1+.001||lv1<.02) return null; const a=disc(i,16,.016,.014+.006*(1-i/16)); a.push(.36,.4); return a; });
+      P.spoon.visible=!Q&&t>S0+.25&&t<S0+3.85; P.spoon.position.copy(spoonAt(t)); P.sl.o.visible=SP.some(p=>t>p+.35&&t<p+1.12);
+      const jm=P.jar.position.clone().add(V(.034*sin(jz)+.012,.034*cos(jz),0)); P.fl.set(i=>{ if(!Q) for(const p of SP){ const f=fly(JA.clone().add(V(.004,.058,0)),around(JA,.006,i,2).add(V(0,.020,0)),(t-p-1.02-rnd(i)*.15)/.20,0,i,.36); if(f) return f; } return fly(around(jm,.006,i),around(WP,.006,i,2).add(V(0,.046,0)),(t-PJ-.95-rnd(i)*.75)/.22,.004,i,.36); });
       const flow=(o,w,p,dest,Lp=1.25)=>{ const s0=t>p+.40&&t<p+Lp+.02; o.visible=s0; if(!s0) return; const L=max(.004,w.y-dest); o.position.set(w.x-.003,dest+L/2,w.z); o.scale.set(1,L,1); };
-      flow(P.water,kq.p.clone().add(spK(kq.a)),W,TT+.05); flow(P.stream,q.p.clone().add(spP(q.a)),t<P2-.2?P1:P2,TT+.024,PN); puffs(P.sp,POT.clone().add(V(0,.07,0)),IN(W+.8,W+1.4,LIDT,LIDT+.6,t),t,1.2);
+      flow(P.water,kq.p.clone().add(spK(kq.a)),W,TT+.045); flow(P.stream,q.p.clone().add(spP(q.a)),t<P2-.2?P1:P2,TT+.024,PN); puffs(P.sp,WP.clone().add(V(0,.07,0)),IN(W+.8,W+1.4,LIDT,LIDT+.6,t),t,1.2);
       both(k=>{ const c=P.cup[k], p0=k==='a'?P1:P2, lvv=E(p0+.45,p0+PN,t)*(1-.45*E(SIP+.9,SIP+2.6,t)-.45*E(SIP2+.9,SIP2+2.2,t)); c.g.position.copy(cupAt(k,t)); const sp=max(IN(SIP+.5,SIP+1.0,SIP+2.4,SIP+2.9,t),IN(SIP2+.5,SIP2+1.0,SIP2+2.0,SIP2+2.5,t)); c.g.rotation.set(-.35*sp,where(d.move[k],t).yaw,0,'YXZ'); c.tea.visible=lvv>.02; c.tea.position.y=.011+.018*lvv; c.tea.scale.setScalar(.70+.30*lvv);
         puffs(k==='m'?P.sm:P.sa,c.g.position.clone().add(V(0,.036,0)),E(p0+PN-.25,p0+PN+.35,t)*(1-E(SIP-.3,SIP,t))*(1-IN(J0+.3,J0+1.0,J0+5,J0+5.6,t))*(1+.5*IN(BL,BL+.4,BL+1.6,BL+2,t)),t);
         const ck=P.ck[k], u=E(PK-.02,PK+.25,t), z=(1-.45*E(B1-.02,B1+.06,t))*(1-E(B2-.02,B2+.06,t)); ck.cake.visible=z>.02; ck.cake.scale.setScalar(max(.001,z)); const hp=H.palm(k,hI[k]).add(V(0,.004,.012)).sub(CK[k]); ck.cake.position.copy(ck.home).lerp(hp,u); });
       if(Q){ /* 兩杯的熱氣往中間飄 → 合成小木星、轉一圈 → 散開 */
         const on=t>J0&&t<J0+6, g1=E(J0+1.5,J0+2.7,t), g2=E(J0+4.5,J0+5.5,t); P.jn.forEach((o,i)=>{ const u=(t-J0-.1-(i%9)*.16)/1.9; o.visible=on&&u>0&&(u<1||g2>0)&&g2<1; if(!o.visible) return; const c=CUP[i<9?'m':'a']; if(g2<=0){ const e=u*u*(3-2*u), a=u*7+i; o.position.set(c.x+(JC.x-c.x)*e+.030*sin(a)*(1-e),c.y+.04+(JC.y-c.y-.04)*(1-(1-u)*(1-u)),c.z+(JC.z-c.z)*e+.020*cos(a)*(1-e)); o.scale.setScalar(.010+.020*u); o.material.opacity=.60*sin(PI*min(1,u*1.02)); } else { const a=i*2.4, q=.045+.075*g2; o.position.set(JC.x+cos(a)*q,JC.y+sin(a)*q*.8+.05*g2,JC.z+.02*sin(i*1.7)); o.scale.setScalar(.014+.016*g2); o.material.opacity=.55*sin(PI*g2); } });
         if(P.jw){ const w=g1*(1-g2); P.jw.visible=w>.01; P.jw.position.copy(JC).add(V(0,.008*sin(t*2.4)+.03*g2,0)); P.jw.scale.setScalar(.084/P.jr*(.55+.45*g1+.25*g2)); P.jw.rotation.set(.10,E(J0+1.9,J0+4.7,t)*2*PI,.12,'ZXY'); for(const m of P.jm) m.opacity=w; } }
-      if(Q&&t<A-1.6) follow(H,lv,t,2.5); else if(t<A-1.0) shot(H,[1.85,.2,-.25],0,26,1.8,1.45); else if(t>DONE+.8) follow(H,lv,t,2.6); else if(Q&&t>J0&&t<J0+5.6) shot(H,[TB[0]+.02,.27,TB[1]-.20],-2,14,1.00,.86); else shot(H,[TB[0]+.02,.24,TB[1]-.22],-4,t>A+2&&t<DN+.5?20:17,1.12,.92); },
+      if(Q&&t<A-1.6) follow(H,lv,t,2.5); else if(t<A-1.0) shot(H,[1.85,.2,-.25],0,26,1.8,1.45); else if(t>DONE+.8) follow(H,lv,t,2.6); else if(Q&&t>J0&&t<J0+5.6) shot(H,[TB[0]+.02,.27,TB[1]-.20],-2,14,1.00,.86); else shot(H,[TB[0]+.02,.24,TB[1]-.22],-4,t>A+1.6&&t<PB?24:17,1.12,.92); },
     end(H){ const P=H.props; if(P?.set) P.set.visible=true; camOff(); } }); }
 entry.soft=true;
 /* 引擎會直接改到 look、hands 回傳的座標 → 一律給一份複製的，不然共用的點（遞東西的位置…）會越飄越遠 */
