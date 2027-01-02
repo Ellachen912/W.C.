@@ -1,4 +1,4 @@
-import { xmasAct } from './xmas-acts.js?v=astro0102y';
+import { xmasAct } from './xmas-acts.js?v=astro0103a';
 /* s1_farm.js: keep on the unplanted strips around the raised beds. */
 function level(door,fieldPath,field,frontPath,look){
   // A farmer carries a basket; keep a standing stop for the current canDo rules.

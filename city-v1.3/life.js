@@ -4,7 +4,7 @@
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { finalXmasProps } from './vip_xmas_acts.js?v=astro0102y';
+import { finalXmasProps } from './vip_xmas_acts.js?v=astro0103a';
 import { shareVips, unshareVips } from './vip_share.js?v=m1224x';   // 12-24 歪頭、低頭：頭七成、身體三成
 import { softPeople } from './people_light.js?v=xm1223';   // 12-22 人物的地面反光改米白色
 import * as THREE from 'three';

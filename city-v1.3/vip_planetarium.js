@@ -5,9 +5,9 @@
    舞台座標：原點＝星象館（右格大圓頂）的中心，+z 是正門。只有天文台 Lv2 起。模型在 s2_astro.js 的 planetarium()，這裡在演出時把它切成前後兩半來開合，演完還原。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=astro0102y';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0103a';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
-import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102y';
+import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0103a';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs,sqrt,exp}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'], D2=PI/180;
 export const ASTRO_AT=[4.29,-.9];          // 星象館中心在天文台圖紙上的位置（CB-.15,-.9）
 const R=1.75, RI=1.70, FLOOR=.245, WALK=.25, JOG=.42, LIFT=1.80;
@@ -23,7 +23,7 @@ const ORDER=['水星','金星','地球','火星','木星','土星','天王星','
 const canvas=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
 const seeded=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 /* 行星、絨布牆、地毯的貼圖（01-02 家長：行星要精緻、牆面要有質感會吸光、只散布一些星星）：tools/astro/make_textures.py 產生 */
-const PIC={}, pic=n=>PIC[n]??=(()=>{ const t=new THREE.TextureLoader().load('./models/astro/'+n+'?v=4'); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; })();
+const PIC={}, pic=n=>PIC[n]??=(()=>{ const t=new THREE.TextureLoader().load('./models/astro/'+n+'?v=5'); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; })();
 /* 圓頂上的星星：[左右 0～1, 上下 0～1]；前 7 顆最亮（make_textures.py 印出來的） */
 const DOME_STARS=[[0.919,0.434],[0.754,0.172],[0.087,0.51],[0.326,0.381],[0.24,0.384],[0.401,0.472],[0.837,0.406],[0.296,0.246],[0.706,0.32],[0.452,0.191],[0.049,0.252],[0.064,0.325],[0.364,0.179],[0.547,0.331],[0.036,0.528],[0.273,0.188],[0.644,0.156],[0.353,0.301],[0.446,0.608],[0.729,0.262],[0.895,0.507],[0.129,0.32],[0.94,0.291],[0.71,0.126],[0.589,0.27],[0.145,0.234],[0.999,0.266],[0.639,0.273],[0.542,0.158],[0.817,0.215],[0.515,0.374],[0.277,0.57],[0.786,0.35],[0.012,0.131],[0.826,0.31],[0.894,0.205],[0.1,0.398],[0.745,0.412],[0.909,0.588],[0.562,0.563],[0.312,0.501],[0.214,0.25],[0.014,0.417],[0.867,0.322],[0.16,0.129],[0.477,0.464],[0.392,0.287],[0.921,0.114],[0.235,0.141],[0.498,0.258],[0.065,0.177],[0.97,0.345],[0.643,0.574],[0.995,0.489],[0.653,0.402],[0.407,0.179],[0.537,0.499],[0.56,0.393],[0.879,0.385],[0.464,0.542],[0.105,0.601],[0.173,0.59],[0.825,0.518],[0.106,0.246],[0.174,0.371],[0.357,0.487],[0.683,0.234],[0.216,0.317],[0.143,0.504],[0.896,0.272],[0.117,0.142],[0.463,0.279],[0.772,0.474],[0.604,0.607]];
 function domeStars(){ const P=[],A=[]; DOME_STARS.forEach(([u,v],i)=>{ const e=max(0,min(1,(1-v-.335)/.665))*PI/2, a=(.5-u)*PI, r=(RI-.02)*cos(e); P.push(sin(a)*r,1.08+.82*(RI-.02)*sin(e),-cos(a)*r); A.push(i<7?1:i<26?.72:.48); }); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('s',new THREE.Float32BufferAttribute(A,1)); const U={D:{value:800},b:{value:1}}, o=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:U,vertexShader:'attribute float s; uniform float D; varying float vS; void main(){ vS=s; vec4 m=modelViewMatrix*vec4(position,1.); gl_PointSize=max(1.6,D*.050*s/max(.1,-m.z)); gl_Position=projectionMatrix*m; }',fragmentShader:'uniform float b; varying float vS; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(1.,.95,.84,b*(.35+.6*vS)*(exp(-r*r*9.)+.10*max(0.,1.-r)));\n#include <colorspace_fragment>\n}'})); o.frustumCulled=false; return {o,U}; }
