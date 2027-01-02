@@ -1,4 +1,4 @@
-import { xmasAct } from './xmas-acts.js?v=orch0102';
+import { xmasAct } from './xmas-acts.js?v=astro0102i';
 /* s2_farm2.js: the three stone treads lead to a terrace; the front
    cylindrical tea seat is .32 + .22 high. */
 const door=[-.94,3.36];

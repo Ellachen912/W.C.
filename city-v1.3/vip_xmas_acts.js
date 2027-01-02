@@ -15,17 +15,18 @@ import { NEWYEAR } from './vip_newyear.js?v=m1224x';
 import { SHOPS } from './vip_shop.js?v=fd5';
 import { FOODS } from './vip_food.js?v=fd5';
 import {schoolAwards} from './vip_school_awards.js?v=mart0101g';
-import { LEMON } from './vip_lemon.js?v=mart0101g';
-import { PUMPKIN } from './vip_pumpkin.js?v=orch0102';
-import { TEAPICK } from './vip_teapick.js?v=orch0102';
-import { PICKS } from './vip_pick.js?v=orch0102';
-import { PULL } from './vip_pull.js?v=orch0102';
-import { GARDEN } from './vip_cart.js?v=orch0102';
-import { WATER } from './vip_garden_water.js?v=orch0102';
-import { WHEAT } from './vip_wheat.js?v=orch0102';
-import { RELAYS } from './vip_school_relay.js?v=orch0102';
-import { ORCHARD } from './vip_orchard.js?v=orch0102';
-export { orchardTap } from './vip_orchard.js?v=orch0102';
+import { LEMON } from './vip_lemon.js?v=astro0102i';
+import { PUMPKIN } from './vip_pumpkin.js?v=astro0102i';
+import { TEAPICK } from './vip_teapick.js?v=astro0102i';
+import { PICKS } from './vip_pick.js?v=astro0102i';
+import { PULL } from './vip_pull.js?v=astro0102i';
+import { GARDEN } from './vip_cart.js?v=astro0102i';
+import { WATER } from './vip_garden_water.js?v=astro0102i';
+import { WHEAT } from './vip_wheat.js?v=astro0102i';
+import { RELAYS } from './vip_school_relay.js?v=astro0102i';
+import { ORCHARD } from './vip_orchard.js?v=astro0102i';
+import { PLANETNIGHT } from './vip_planetarium.js?v=astro0102i';
+export { orchardTap } from './vip_orchard.js?v=astro0102i';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -38,7 +39,7 @@ export const SQUATS={
   E:{drop:.176,z:-.030,foot:two(.058,-.012,-.050,.08,-.30,.0,1.45)} };       // 雙膝跪坐
 /* 野餐開頭、結尾那一跳（vip_pair.js 的 jump）：蹲一下 → 跳起來、手往兩旁張開 → 落地再蹲一下 */
 const hopOf=(d,t)=>{ let air=0,bend=0; for(const s of [d.pre?-d.pre:null,d.hopEnd,...(d.hops||[])]) if(s!=null){ const u=ease(s+.32,s+.99,t); air+=4*u*(1-u); bend+=ease(s,s+.24,t)-ease(s+.24,s+.36,t)+ease(s+.95,s+1.08,t)-ease(s+1.08,s+1.38,t); } return {air,bend}; };
-export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...PICKS,...PULL,...GARDEN,...WATER,...WHEAT,...RELAYS,...ORCHARD,xSchoolAwards:schoolAwards};
+export const XDEF={...PLAZA,...HALL,...YARD,...NEWYEAR,...SHOPS,...FOODS,...LEMON,...PUMPKIN,...TEAPICK,...PICKS,...PULL,...GARDEN,...WATER,...WHEAT,...RELAYS,...ORCHARD,...PLANETNIGHT,xSchoolAwards:schoolAwards};
 /* slow:[[開始,結束,倍率]…]＝這幾段整體放慢（轉身太快的地方），道具、手、符號都一起慢，不會對不上；playSec＝真正的秒數 */
 export const rateAt=(d,t)=>{ let k=1; for(const [a,b,r] of d.slow||[]) k=min(k,1-(1-r)*(ease(a-.25,a+.05,t)-ease(b-.05,b+.25,t))); return (d.rate||1)*k; };
 /* 12-31 家長：小跑步和動作中間會停一下 → 一口氣跑到做動作的位置，動作直接從 t0 秒（跑到以後）開始演，不再多跑一次 */
@@ -56,14 +57,14 @@ const SC={m:.56,a:.448}, DEEP=.172;   // DEEP：蹲下時身體往下多少（�
 /* 走位：[從幾秒, 到幾秒, x, z, 面向]。走遠一點時先轉向要走的方向，到了再轉回來 */
 const CV=new WeakMap(); function curveOf(o){ let c=CV.get(o); if(!c){ c=new THREE.CatmullRomCurve3(o.curve.map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=120; c.L=c.getLength(); CV.set(o,c); } return c; }
 /* steady：慢慢起步、中間一樣快、慢慢停（12-25 進出商店） */
-const steady=q=>{ q=clamp(q); const r=.12, v=1/(1-r); return q<r?v*q*q/(2*r):q>1-r?1-v*(1-q)*(1-q)/(2*r):v*(q-r/2); };
+const steady=(q,r=.12)=>{ q=clamp(q); const v=1/(1-r); return q<r?v*q*q/(2*r):q>1-r?1-v*(1-q)*(1-q)/(2*r):v*(q-r/2); };
 /* 走曲線：{t0,t1,curve:[[x,z]…],yaw}（第一點＝現在的位置），面向跟著路轉，最後轉到 yaw */
 export function where(list,t){ let [x,z,yaw]=list[0], len=0, v=0, vx=0, vz=0;
   for(let i=1;i<list.length;i++){ if(list[i].fn){ const o=list[i]; if(t<=o.t0) break;   /* 01-01 抬籃子：fn(u)→[x,z,面向]，可以面對面側著走 */
       if(!o.tab){ o.tab=[0]; let a=o.fn(0); for(let j=1;j<=60;j++){ const b=o.fn(j/60); o.tab.push(o.tab[j-1]+hypot(b[0]-a[0],b[1]-a[1])); a=b; } }
       const T=o.t1-o.t0, u=clamp((t-o.t0)/T), p=o.fn(u), j=min(59,u*60|0), L=o.tab[j]+(o.tab[j+1]-o.tab[j])*(u*60-j); len+=L; x=p[0]; z=p[1]; yaw=near(yaw,p[2]);
       if(u<1){ const q=o.fn(min(1,u+.005)), du=(min(1,u+.005)-u)*T; vx=(q[0]-p[0])/du; vz=(q[1]-p[1])/du; v=hypot(vx,vz); break; } v=vx=vz=0; continue; }
-    if(list[i].curve){ const o=list[i]; if(t<=o.t0) break; const C=curveOf(o), u=clamp((t-o.t0)/(o.t1-o.t0)), F=o.steady?steady:q=>{ q=clamp(q); return .6*ease(0,1,q)+.4*q*q*(3-2*q)*(1)+0; }, e=F(u), p=C.getPointAt(clamp(e)), T=C.getTangentAt(clamp(e,.001,.999)), go=near(yaw,Math.atan2(T.x,T.z)), Yb=near(go,o.yaw);
+    if(list[i].curve){ const o=list[i]; if(t<=o.t0) break; const C=curveOf(o), u=clamp((t-o.t0)/(o.t1-o.t0)), F=o.steady?q=>steady(q,o.steady===true?.12:o.steady):q=>{ q=clamp(q); return .6*ease(0,1,q)+.4*q*q*(3-2*q)*(1)+0; }, e=F(u), p=C.getPointAt(clamp(e)), T=C.getTangentAt(clamp(e,.001,.999)), go=near(yaw,Math.atan2(T.x,T.z)), Yb=near(go,o.yaw);
       const y=u<.5?yaw+(go-yaw)*ease(0,.16,u):go+(Yb-go)*ease(.84,1,u); len+=C.L*e; if(u<1){ v=C.L*abs(F(u+.01)-e)/(.01*(o.t1-o.t0)); vx=T.x*v; vz=T.z*v; } x=p.x; z=p.z; yaw=u<1?y:o.yaw; if(u<1) break; v=vx=vz=0; continue; }
     const [t0,t1,X,Z,Y0]=list[i]; if(t<=t0) break; vx=vz=0; const Y=near(yaw,Y0), u=clamp((t-t0)/(t1-t0)), D=hypot(X-x,Z-z), far=D>.16&&!list[i][5], e=far?ease(.14,.90,u):ease(0,1,u);
     let y=yaw+(Y-yaw)*e; if(far){ const go=near(yaw,Math.atan2(X-x,Z-z)), Yb=near(go,Y); y=u<.5?yaw+(go-yaw)*ease(0,.42,u):go+(Yb-go)*ease(.52,1,u); }
@@ -188,7 +189,7 @@ export function installXmasActs(out,ctx){
     d.actor?.(k,t,A,H,K);
     /* 12-22 家長：頭不可以太低，要平視、互相對看（和測試頁一樣）。身體往前彎時頭要抬起來補回去；低頭最多 12 度，只有鞠躬例外 */
     { const bl=body.rotation.x, max0=d.bow?.(t)?1:(raw==='laugh'?.06:.21), wp=clamp(head.rotation.x+bl,-.42,max0); head.rotation.x=max(-1.05,wp-bl); }
-    playFx(out,d.fx[k],t);
+    playFx(out,d.fx[k],t); d.late?.(k,t,A,{head,body});   /* late：躺下、坐進睡袋時頭的方向（vip_planetarium.js） */
     o.updateMatrixWorld(true); if(!d.afterShare)d.props?.(t,H,K,H.props);
     if(!avery&&out.jupiter&&!d.jupKeep){ const z=max(1-ease(0,.5,A.el),d.jupBack?ease(d.jupBack,d.jupBack+.6,t):0); out.jupiter.jup.scale.setScalar(max(.001,z)); out.jupiter.orbit.root.visible=z>.5; }   // 演出時胸前繞圈的小木星先收起來，不會擋住手上的東西、也不會穿過 Avery；演完再出現
     A.moving=going;

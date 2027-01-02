@@ -40,6 +40,8 @@ const TILT=(x,z,ry,a,b)=>{ const c=Math.cos(ry), n=Math.sin(ry); return [[a,b],[
 const PLAY=['go_bubbleDuo','go_bubbles','go_feedBird'], front=(x=.25,z=3.0,c=0)=>[[c-x,z],[c+x,z]];
 
 /* ★ 地方表：type → 等級 → {spot,list}。沒寫的等級用比較低的那一級 */
+/* 星象館的底座：圓形＋前面凸出去的入口大廳（圓心 4.29,-.9、半徑 1.91；大廳左右各 1.12、到 z 1.63） */
+const PLANETARIUM=(()=>{ const r=1.91, a0=Math.asin(1.12/r), L=[[1.12,2.53],[-1.12,2.53]], n=20; for(let i=0;i<=n;i++){ const a=-a0-(2*Math.PI-2*a0)*i/n; L.push([Math.sin(a)*r,Math.cos(a)*r]); } return L.map(([x,z])=>[+(4.29+x).toFixed(3),+(z-.9).toFixed(3)]); })();
 const P={
   /* 01-01 23:22 家長：吃的店一律框店的底座，不框桌椅；站著吃、坐著吃點店面輪流 */
   breakfast:{1:{list:[shop('vipBreakfast',RECT(-1.91,1.91,-1.56,-.31))]}},
@@ -88,7 +90,11 @@ const P={
   art:{1:{spot:[[-1.38,2.98],[-.95,2.98]],list:[shop('go_paintPlanets',RECT(-1.05,2.37,-2.25,-.41),.11)]}},
   music:{1:{spot:front(),list:[shop('go_singAvery',RECT(-2.05,2.10,-1.50,.99),.11)]}},
   observatory:{1:{spot:front(.25,3.05,-4.1),list:[shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6),
-    {gns:['go_bench'],area:[-3.35,-2.63,1.25,1.85],h:.55,y:.13,fr:[poly(TILT(-2.99,1.55,-.5,.32,.12),.05,.07)]}]}},
+    {gns:['go_bench'],area:[-3.35,-2.63,1.25,1.85],h:.55,y:.13,fr:[poly(TILT(-2.99,1.55,-.5,.32,.12),.05,.07)]}]},
+    /* 01-02 家長：Lv2 起右邊的星象館可以夜宿。兩人先站在星象館門口；點左邊的圓頂、長椅時直接換到那邊（at） */
+    2:{spot:[[4.09,2.45],[4.49,2.45]],list:[{...shop('vipPlanetNight',PLANETARIUM,.13,2.7)},
+      {...shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6),at:front(.25,3.05,-4.1)},
+      {gns:['go_bench'],at:front(.25,3.05,-4.1),area:[-3.35,-2.63,1.25,1.85],h:.55,y:.13,fr:[poly(TILT(-2.99,1.55,-.5,.32,.12),.05,.07)]}]}},
   pier:{1:{spot:front(.22,-.72,.12),list:[shop('go_hula',RECT(.72,2.50,-1.82,-.85),.36)]}},
   school:{1:{spot:front(),list:[shop(['go_blocks','go_hop'],RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop(['go_blocks','go_hop'],[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
     /* 01-01 家長：操場另外框一個 → 接力賽＋頒獎（做完接力自動接） */
