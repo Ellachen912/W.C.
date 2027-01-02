@@ -91,7 +91,7 @@ function rack(x,z,ry=0){ const g=grp(x,0,z,ry); for(const sx of [-1,1]) for(cons
 function teaTable(x,z){ const g=grp(x,0,z); rbox(.96,.032,.37,'#8a5a32',0,.528,-.045,.008,g); rbox(.88,.030,.20,'#75482a',0,.500,-.010,.005,g); for(const sx of [-1,1]) for(const sz of [-1,1]) rbox(.045,.12,.045,'#6e4627',sx*.42,.385,sz*.13-.045,.006,g);   // 茶席（01-02 家長：重新佈置，椅子重做，只留兩個杯子）
   const own=o=>o.traverse(q=>{ if(q.isMesh&&q.material.isMeshPhysicalMaterial) q.userData.noMerge=1; });
   const d=dressing(); d.position.y=.56; g.add(d); const w=wareSet(); w.name='茶具'; w.position.y=.56; w.userData.moving=true; own(w); g.add(w);
-  for(const sx of ['m','a']){ const q=stool(); q.position.set(STOOL.dx[sx],.39,STOOL.dz); g.add(q); }
+  for(const sx of ['m','a']){ const q=stool(); q.position.set(STOOL.dx[sx],.39,STOOL.dz); q.name='茶凳'+sx; q.userData.moving=true; g.add(q); }
   puff(x+.31,.70,z-.165,{r:.03,rise:.3,drift:.03,n:3,op:.45,speed:.3}); return g; }
 /* 烘茶機（01-02 15:42 家長：倒茶要有地方接、烘完要有出口）：右邊斜槽漏斗（胸前高、開口）→ 會轉的滾筒 → 左前小門、斜滑道 → 竹籃接。
    名字給動作用：'烘茶滾筒'（繞 x 轉）、'烘茶轉把'（繞 z 轉）、'烘茶小門'（往上拉） */

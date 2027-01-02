@@ -8,7 +8,7 @@ const lathe=(L,n=30)=>new THREE.LatheGeometry(L.map(a=>new THREE.Vector2(...a)),
 const china=()=>new THREE.MeshPhysicalMaterial({color:'#fbfaf5',roughness:.16,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide,emissive:'#fff6ea',emissiveIntensity:.05});
 /* 01-02 20:00～20:04 家長：茶壺平常放前面，要用才拉過來（WP＝泡茶的位置），用完推回去；茶葉先裝到圓圓的小罐子（茶荷 jar）再遞給市長（JR＝市長用完放的地方）；
    爐子做高，熱水壺本來就在高處；兩個茶點排在同一條線；紅茶罐（can）由 Avery 捧過來，一直放在她那邊 */
-export const MAT=.0045, REST={pot:[.200,-.080],ket:[.388,-.178],jar:[-.225,-.185],lid:[-.300,-.170],jr:[.016,-.085],wp:[.170,-.168],cup:{m:[.030,-.158],a:[-.075,-.158]},cake:{m:[.094,-.100],a:[-.155,-.100]}};
+export const MAT=.0045, REST={pot:[.200,-.080],ket:[.388,-.178],jar:[-.225,-.185],lid:[-.300,-.170],jr:[.054,-.042],wp:[.170,-.150],cup:{m:[.030,-.158],a:[-.075,-.158]},cake:{m:[.096,-.118],a:[-.155,-.118]}};
 export const TEA_TABLE=[2.20,.15], STOOL={dx:{m:.170,a:-.220},dz:-.315,y:.13}, KET_Y=.072, POT_S=.84;
 export function pot(c,big){ const g=new THREE.Group(), m=mat(c,{roughness:.42}); const b=put(g,new THREE.SphereGeometry(.044,26,18),m,0,.036); b.scale.set(1,.84,1); ring(g,.026,.004,m,.003); const s=put(g,new THREE.CylinderGeometry(.006,.011,.046,12),m,-.054,.046); s.rotation.z=.95; const h=put(g,new THREE.TorusGeometry(.023,.0055,8,20),m,.050,.040); h.scale.y=1.1;
   const lid=new THREE.Group(), l=put(lid,new THREE.SphereGeometry(.024,18,8,0,PI*2,0,PI/2),m); l.scale.y=.45; put(lid,new THREE.SphereGeometry(.007,10,8),m,0,.014); if(big){ const H=put(g,new THREE.TorusGeometry(.040,.005,8,22,PI),mat('#6b4a2e'),0,.066); H.scale.y=.9; } return {g,lid}; }
