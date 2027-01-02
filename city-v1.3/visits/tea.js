@@ -1,4 +1,4 @@
-import { xmasAct } from './xmas-acts.js?v=tea0102i';
+import { xmasAct } from './xmas-acts.js?v=tea0102k';
 /* s2_farm2.js: the three stone treads lead to a terrace; the front
    cylindrical tea seat is .32 + .22 high. */
 const door=[-.94,3.36];
@@ -12,7 +12,7 @@ function tea(farm,hedge,platform){
     farmer:{...workRoute,stay:[{...fieldStop,act:'stand'}]},
     farmerCrouch:{...workRoute,stay:[{...fieldStop,act:'crouch'}]},
     teaSeat:{who:'*',no:['農夫','市長','Avery'],max:1,door,stairs:true,
-      in:platform,out:platform.slice().reverse(),stay:[{at:[2.03,-.20],act:'sit',face:[2.03,.15],
+      in:platform,out:platform.slice().reverse(),stay:[{at:[2.03,-.165],act:'sit',face:[2.03,.15],
         seat:.52,stand:[2.03,-.38],sec:[12,23]}]},
   }};
 }
