@@ -98,14 +98,14 @@ function teaTable(x,z){ const g=grp(x,0,z); rbox(.96,.032,.37,'#8a5a32',0,.528,-
 function roaster(x,z){ const g=grp(x,.39,z), iron='#4a5555', steel='#8d979a', dark='#22262b', move=(n,a,b,c)=>{ const q=grp(a,b,c,0,g); q.name=n; q.userData.moving=true; return q; };
   rbox(.68,.10,.38,'#6b6f78',0,0,0,.016,g); rbox(.21,.062,.022,iron,-.01,.018,.186,.006,g); rbox(.18,.046,.018,'#ff8a3a',-.01,.026,.194,.005,g).material=mat('#ff8a3a',{emissive:new THREE.Color('#ff6a1a'),emissiveIntensity:.6}); for(let k=0;k<3;k++) rbox(.012,.046,.006,iron,-.06+k*.05,.026,.205,.002,g);
   const disc=(r,h,c,a,b,d,p)=>{ const q=cyl(r,r,h,c,0,0,0,26,p); q.rotation.z=Math.PI/2; q.position.set(a,b,d); return q; };
-  for(const s of [-.295,.275]){ disc(.186,.030,'#69746f',s,.27,0,g); rbox(.030,.10,.24,iron,s,.085,0,.004,g); }
+  for(const s of [-.295,.275]){ disc(.186,.030,'#69746f',s,.27,0,g); rbox(s<0?.046:.038,.10,.24,iron,s,.085,0,.004,g); }   /* 比圓盤厚一點，兩個面不可以貼在同一個平面（會閃，01-02 家長） */
   const d=move('烘茶滾筒',0,.27,0); disc(.163,.545,'#8f9792',-.01,0,0,d); for(const s of [-.18,.16]){ const q=add(new THREE.Mesh(new THREE.TorusGeometry(.166,.011,8,30),mat('#3b3f48')),d); q.rotation.y=Math.PI/2; q.position.x=s; }
   for(let k=0;k<8;k++){ const a=k*Math.PI/4, q=rbox(.30,.008,.018,k%2?'#a9b1ab':'#737c78',0,0,0,.002,d); q.position.set(-.01,Math.cos(a)*.165,Math.sin(a)*.165); q.rotation.x=a; }
   cyl(.034,.034,.40,'#3b3f48',-.295,.445,0,14,g); cyl(.050,.036,.035,'#3b3f48',-.295,.845,0,14,g);
   { const t=grp(.376,.209,0,0,g); t.rotation.z=.278; rbox(.21,.010,.135,steel,0,-.010,0,.003,t); for(const s of [-1,1]){ const q=rbox(.21,.052,.010,steel,0,-.006,s*.074,.003,t); q.rotation.x=s*.16; } rbox(.012,.016,.158,iron,.104,-.014,0,.003,t); rbox(.15,.05,.17,'#a8743f',.685,-.39+.39,0,.008,g); rbox(.15,.006,.17,'#8a5a32',.685,.047,0,.002,g); }   // 斜槽：外高內低，茶葉自己滑進滾筒
-  rbox(.008,.085,.120,dark,.292,.150,0,.002,g); for(const s of [-1,1]) rbox(.018,.222,.018,iron,.450,0,s*.055,.003,g);
+  rbox(.008,.085,.120,dark,.297,.150,0,.002,g); for(const s of [-1,1]) rbox(.018,.222,.018,iron,.450,0,s*.055,.003,g);
   rbox(.050,.150,.045,iron,.310,.090,.190,.006,g); { const c=move('烘茶轉把',.310,.215,.222); const a=cyl(.016,.016,.022,steel,0,0,0,14,c); a.rotation.x=Math.PI/2; a.position.set(0,0,0); rbox(.062,.014,.010,steel,.026,-.007,.012,.003,c); const h=cyl(.0095,.0095,.052,'#a06a3a',0,0,0,12,c); h.rotation.x=Math.PI/2; h.position.set(.052,0,.040); }
-  rbox(.125,.110,.040,iron,-.215,.125,.158,.006,g); rbox(.088,.072,.006,dark,-.215,.142,.177,.001,g);
+  rbox(.125,.110,.040,iron,-.215,.125,.158,.006,g); rbox(.088,.072,.006,dark,-.215,.142,.1785,.001,g);
   { const t=grp(-.215,.128,.245,0,g); t.rotation.x=.30; rbox(.092,.008,.150,steel,0,-.006,0,.002,t); for(const s of [-1,1]) rbox(.008,.034,.150,steel,s*.048,-.004,0,.002,t); }   // 出茶滑道
   { const q=move('烘茶小門',-.215,.142,.186); rbox(.084,.070,.008,'#c2c8bd',0,0,0,.002,q); const l=cyl(.006,.006,.085,iron,0,0,0,10,q); l.rotation.set(.85,0,.62); l.position.set(-.026,.072,.032); sphere(.013,'#a06a3a',-.052,.098,.062,{},q); }
   const ga=cyl(.030,.030,.014,'#e6e1cd',0,0,0,18,g); ga.rotation.x=Math.PI/2; ga.position.set(.175,.050,.196); teaRing(g,.175,.050,.204,.029,.004,iron,true); const nd=rbox(.020,.004,.004,'#9e4b3b',.176,.050,.206,.001,g); nd.rotation.z=.69;

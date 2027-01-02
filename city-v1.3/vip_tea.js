@@ -292,9 +292,9 @@ function drink(info,Q=false){ const lv=of(info), s=from(), d=blank(lv,s,.39), TT
   const mv=(t,a,b,t0,t1,h=.035)=>{ const u=max(0,min(1,(t-t0)/(t1-t0))), e=E(.20,.82,u), y=b.y>a.y?E(0,.42,u):E(.60,1,u), p=a.clone().lerp(b,e); p.y=a.y+(b.y-a.y)*y+h*E(0,.30,u)*(1-E(.74,1,u)); return p; };
   /* 壺：a 傾斜角；茶壺嘴口、熱水壺嘴口的位置 */
   const spP=a=>V((-.072*cos(a)-.060*sin(a))*ps,(-.072*sin(a)+.060*cos(a))*ps,0), spK=a=>V(KSP[0]*cos(a)-KSP[1]*sin(a),KSP[0]*sin(a)+KSP[1]*cos(a),0), pour=(t,p,L=1.25)=>IN(p,p+.45,p+L,p+L+.4,t), rise=(t,p)=>Q?.068*IN(p+.55,p+2.1,p+PN-.9,p+PN-.05,t):0;
-  const tipA=CUP.a.clone().add(V(0,Q?.056:.064,0)), tipM=CUP.m.clone().add(V(0,Q?.056:.064,0)), BA=tipA.clone().sub(spP(0)), BM=tipM.clone().sub(spP(0)), tipK=WP.clone().add(V(.004,.084,0)), BK0=tipK.clone().sub(spK(0));
+  const tipA=CUP.a.clone().add(V(0,Q?.056:.064,0)), tipM=CUP.m.clone().add(V(0,Q?.056:.064,0)), UPR=Q?.064:.056, BA=tipA.clone().add(V(0,UPR,0)).sub(spP(0)), BM=tipM.clone().add(V(0,UPR,0)).sub(spP(0)), tipK=WP.clone().add(V(.004,.084,0)), BK0=tipK.clone().sub(spK(0));
   /* 茶壺：拉過來 → 抬起、移到 Avery 杯子上方、停好、傾斜 → 扶正、抬高、移到自己杯子 → 推回前面的木托 */
-  const pp=t=>{ const at=(c,p)=>{ const a=.80*pour(t,p,PN); return {p:c.clone().add(V(0,rise(t,p),0)).sub(spP(a)),a}; };
+  const pp=t=>{ const at=(c,p)=>{ const k=pour(t,p,PN), a=.80*k; return {p:c.clone().add(V(0,rise(t,p)+UPR*(1-k),0)).sub(spP(a)),a}; };   /* UPR：壺擺正時整個抬高，壺底才不會壓到杯子（01-02 23:02 家長） */
     if(t<P1-1.45) return {p:mv(t,PARK,WP,PU,PU+.9,.014),a:0}; if(t<P1) return {p:mv(t,WP,BA,P1-1.4,P1-.12,.030),a:0}; if(t<P1+PN+.45) return at(tipA,P1); if(t<P2) return {p:mv(t,BA,BM,P1+PN+.5,P2-.12,.030),a:0}; if(t<P2+PN+.45) return at(tipM,P2); return {p:mv(t,BM,PARK,DN,PB,.030),a:0}; };
   const kp=t=>{ if(t<W) return {p:mv(t,KET,BK0,W-1.35,W-.12,.026),a:0}; if(t<W+1.75){ const a=.62*pour(t,W); return {p:tipK.clone().sub(spK(a)),a}; } return {p:mv(t,BK0,KET,W+1.8,W+3.0,.026),a:0}; };
   const onP=(q,x,y,z)=>{ const c=cos(q.a), n=sin(q.a); return V(q.p.x+x*c-y*n,q.p.y+x*n+y*c,q.p.z+z); };
