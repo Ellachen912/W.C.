@@ -12,7 +12,7 @@ import { ZY } from './zy.js?v=mayorNow1220b';
 
 /* 建造選單的分類（同一類可能在好幾區） */
 const THUMB_V='city1223';   /* 建築小圖換新時改這個，iPad 才會重新下載 */
-const thumbVersion=t=>t==='hotpot'?'hotpot2':['shoe','clothing'].includes(t)?'fashion1228':THUMB_V;
+const thumbVersion=t=>t==='hotpot'?'hotpot2':['shoe','clothing','garden','orchard','park'].includes(t)?'thumb0102':THUMB_V;
 const MENU=[['市政中心',['hall','mayor']],['教育',['school','library']],['住宅',['home','plaza']],['基礎建設',['power','water','sewage','trash']],
   ['農業畜牧',['garden','ranch','orchard','tea','agri']],['美食',['breakfast','bakery','icecream','burger','japanese','donut','boba','hotpot']],
   ['商業與生活',['market','mall','bank','temple','bookstore','shoe','clothing']],['醫療與安全',['hospital','firedept','police']],['其他區',['clinic','conv','park','firestation','policebox','stationery']],
