@@ -332,7 +332,8 @@ function seaLion(x,y,z,ry,parent,ph=Math.random()*6){
     for(let i=0;i<3;i++) stick([.139,.11+i*.008,side*.035],[.185,.099+i*.017,side*.067],.0029,'#c0ae92',hg);
   }
   anims.push(t=>{
-    const lift=Math.max(0,Math.sin(t*.9+ph)-.3);
+    const lift=g.userData.feed??Math.max(0,Math.sin(t*.9+ph)-.3);
+    g.userData.nose=hg;
     hg.rotation.z=lift*.77;
     hg.rotation.y=Math.sin(t*.5+ph)*.23;
     tl.rotation.z=Math.sin(t*8.2)*Math.max(0,Math.sin(t*1.55+ph)-.35)*.25;
@@ -395,6 +396,7 @@ export function sailPose(curve,mode,e,ry0,dx,dz){   // e＝出發後幾秒；回
 }
 function setupSail(boat,L,dx,dz,ry0,funnel,mode){
   const curve=sailCurve(mode,dx,dz), total=curve.getLength();
+  ROOT.userData.pierBoat=boat;
   const sail={active:false,started:0,heading:ry0}; sails.set(ROOT,sail);
   boat.userData.moving=1; boat.userData.rigid=1;   // 告訴 perf.js 這艘船會動，不要把船身零件烤進靜態合併網格（不然船開走了零件還留在原地；Lv1 小漁船原本就因此只剩藍色船殼）
   const wake=new THREE.Group(); boat.add(wake); const fm=[];   // 白浪：船尾拖一串慢慢散開的泡沫
@@ -406,7 +408,7 @@ function setupSail(boat,L,dx,dz,ry0,funnel,mode){
        實際看到的方向會變成 π−heading（左右顛倒）→ 往左開時船尾在前。每一格都把 x、z 擺正，只留 bob 的小小搖晃。 */
     if(Math.abs(boat.rotation.x)>1){ const eu=new THREE.Euler().setFromQuaternion(boat.quaternion,'YXZ'); boat.rotation.set(0,eu.y,0); }
     if(!sail.active){ for(const m of fm) m.material.opacity=0; for(const m of pm) m.material.opacity=0; return; }
-    const e=(performance.now()-sail.started)/1000;
+    const e=boat.userData.ride??(performance.now()-sail.started)/1000;
     if(e>=SAIL_T){ sail.active=false; boat.position.set(dx,WY,dz); boat.rotation.set(0,ry0,0); return; }
     const q=sailPose(curve,mode,e,ry0,dx,dz);
     boat.position.set(q.x,THREE.MathUtils.lerp(WY,OPEN_WATER,sm01((q.z-1.9)/3.5))+.008*Math.sin(t*1.15),q.z);
@@ -417,15 +419,18 @@ function setupSail(boat,L,dx,dz,ry0,funnel,mode){
     fm.forEach((m,i)=>{ const ph=(t*.9+i/8)%1, side=i%2?1:-1; m.position.set(-L/2-ph*L*.9,.024,side*(.05+ph*.28)); m.scale.setScalar(1+ph*2.4); m.material.opacity=(1-ph)*.6*w; });
     pm.forEach((m,i)=>{ const ph=(t*.7+i/5)%1; m.position.set(funnel[0]-ph*.5,funnel[1]+ph*.6,funnel[2]); m.scale.setScalar(.7+ph*1.8); m.material.opacity=(1-ph)*.45*w; });
   });
+  boat.userData.depart=()=>{sail.active=true;sail.started=performance.now();sailSound(SAIL_T)};
+  boat.userData.stop=()=>{sail.active=false;delete boat.userData.ride;boat.position.set(dx,WY,dz);boat.rotation.set(0,ry0,0)};
   return sail; }
 function animateSwim(lion,edge){
   const home=lion.position.clone(), yaw=lion.rotation.y;
+  ROOT.userData.pierLion=lion;
   const swim={started:-Infinity};
   swims.set(ROOT,swim);
   lion.userData.moving=1;
   const waterZ=edge+.42, waterY=-.24, radius=.36;
   anims.push(t=>{
-    const elapsed=(performance.now()-swim.started)/1000;
+    const elapsed=lion.userData.dive??(performance.now()-swim.started)/1000;
     if(elapsed>=4.7){
       lion.position.copy(home);
       lion.rotation.set(0,yaw,0);

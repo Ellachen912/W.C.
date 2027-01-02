@@ -349,6 +349,7 @@ body:has(.tree) .pan{display:none}
 <div id="rotRing">✥</div>
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
+if(new URLSearchParams(location.search).get('review')){window.__review={key:new URLSearchParams(location.search).get('review'),speed:1};document.documentElement.classList.add('review');await import('./review.js');}
 import * as THREE from 'three';
 import './light_cull.js?v=1';   /* 12-24 優化：投射燈照不到的地方不算 */
 import { AIRPORT_LV, AIRPORT_TOP, airportTap, airportCamPull } from './s2_airport.js?v=campull1';
@@ -375,6 +376,7 @@ import { binLids, animBinLids } from './s1_trash.js?v=clip1';
 import { addVisitBalloonStand } from './visit-balloon.js?v=cityReview1';
 import { initLife } from './life.js?v=chat1220';
 import { createActView, whereIs, closeUp, CLOSE, createCine } from './act_view.js?v=ray1';
+import {pierTapNext} from './vip_pier.js';
 import { startWait, waitTap, sayThen, cancelSay, gardenSay, orchardSay, pickedSay } from './go_wait.js?v=orch0102';
 import { placeOf, playCity, FEST_RANDOM } from './go_places.js?v=orch0102';
 import { actHolding } from './vip_xmas_acts.js?v=xm1223';
@@ -917,7 +919,7 @@ function setHi(pids,dim){ hiPids=pids||[]; hiDim=!!dim; for(const m of hiMeshes)
 function tapBuilding(pid){ if(UI.moveTap&&UI.moveTap(pid)) return; selPid=pid; setHi([]); const B=curB(); if(B[pid].t==='airport'){ if(!window.__planeFlew) AMB.tap('airport'); window.__planeFlew=false; } else if(B[pid].t!=='firedept') AMB.tap(B[pid].t); if(B[pid].t==='observatory') astroTap(B[pid].lv);   /* 12-23：點天文台，圓頂轉 45 度 */
   if(!reduce){
     if(B[pid].t==='firedept'){ heliTap(groupOf[pid]); AMB.duck(20); AMB.playOnce('heli',.6); }
-    if(B[pid].t==='pier'){ pierTap(groupOf[pid]); AMB.duck(36); }
+    if(B[pid].t==='pier'&&!LIFE?.reviewState()?.mv?.pier){ pierTap(groupOf[pid]); AMB.duck(36); }
   }
   if(LIFE) LIFE.react(B[pid].t,groupOf[pid]); flyTo(plotPos(pid,B[pid]),B[pid].t,pid); if(TM.on) tmPick(pid); UI.openCard(pid); }
 function tapPlot(pid){ if(UI.moveTapPlot&&UI.moveTapPlot(pid)) return; if(PLOTS[pid]&&PLOTS[pid].zone==='none'&&!TM.on){ setHi([]); UI.toast&&UI.toast('這塊地還沒決定要蓋什麼喔'); return; }   /* 待定的地（家長 11-20 23:37） */
@@ -1054,6 +1056,7 @@ canvas.addEventListener('pointerup',e=>{
   /* 家長 12-22 23:27：跟隨時按上面的「離開」才離開；點別的地方不離開（點到人照樣換人跟） */
   if(CLEAN) return;
   /* 出去玩：在店門口等的時候，點發光的店面或桌子 */
+  if(LIFE&&pierTapNext(LIFE.reviewState().m,ray.ray,run=>sayThen({say:'一起來釣魚吧！'},run,UI.zt)))return;
   if(LIFE){ const hit=waitTap(ray.ray); if(hit&&MART.has(curB()[hit.pid]?.t)){ if(curB()[hit.pid].t==='icecream') openMart(hit); else sayThen(hit,()=>openMart(hit),UI.zt); return; } if(hit){ sayThen(hit,()=>{ if(LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); },UI.zt); return; } }
   /* 出去玩：果園待機時，點果樹、農舍、果汁攤 */
   if(LIFE&&actHolding()&&orchardTap(ray,(k,run)=>sayThen({say:orchardSay(k)},run,UI.zt))) return;

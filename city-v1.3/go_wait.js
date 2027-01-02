@@ -6,7 +6,7 @@ import { placeOf } from './go_places.js?v=orch0102';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
 /* 01-01 家長：小卡片先說接下來要做什麼。鍵＝店的類型:動作組，或只有動作組 */
-const SAY={
+const SAY={go_fish:'一起來釣魚吧！',go_sail:'準備搭船出海囉！',go_seal:'一起來餵可愛的海獅！',
   'breakfast:vipBreakfast':'一起來吃熱騰騰的湯包！',
   'icecream:vipFood':'一起來吃冰淇淋！',
   'icecream:vipFoodSit':'一起來吃聖代！',
@@ -106,7 +106,7 @@ export function startWait(pid,type,lv,lot,waiting,has=()=>true,zt=t=>t){ cancelS
     requestAnimationFrame(tick); }; requestAnimationFrame(tick); return true; }
 /* 點一下畫面：點到底座或上面的東西（h 高）就回傳 {pid,gns,via}；重疊時拿離鏡頭近的。gns 已經排好順序：同一個底座有好幾個動作就輪流 */
 export function waitTap(ray){ if(!cur||cur.hit) return null; cur.W.updateWorldMatrix(true,false); const inv=cur.W.matrixWorld.clone().invert(), r=ray.clone().applyMatrix4(inv); let hit=null, best=1e9;
-  for(const S of cur.list){ const [a,b,c,d]=S.area, box=new THREE.Box3(new THREE.Vector3(a-.08,0,c-.08),new THREE.Vector3(b+.08,S.h,d+.08)), p=r.intersectBox(box,new THREE.Vector3()); if(!p) continue;
+  for(const S of cur.list){ const [a,b,c,d]=S.area, box=new THREE.Box3(new THREE.Vector3(a-.08,Math.min(0,S.y),c-.08),new THREE.Vector3(b+.08,S.h,d+.08)), p=r.intersectBox(box,new THREE.Vector3()); if(!p) continue;
     const D=p.applyMatrix4(cur.W.matrixWorld).distanceTo(ray.origin); if(D<best){ best=D; hit=S; } }
   if(!hit||!hit.gns.length) return null; cur.hit=hit; cur.hitT=performance.now();
   const key=cur.type+':'+hit.gns.join(), n=turn.get(key)||0; turn.set(key,n+1); const k=n%hit.gns.length;

@@ -1,3 +1,4 @@
+import {pierStep,pierCleanup} from './vip_pier.js';
 import {XMAS_SWING_SECONDS} from './vip_xmas_swing.js?v=m1224x';
 import {CHAT_SECONDS,chatState,chatSide,reactions} from './vip_emotion.js';
 /* Winston City 人物進建築（A-0 核心，2026-11-27）。規則見專案《Winston City 人物進建築（分工與覆核）》。
@@ -456,6 +457,7 @@ export function createVisits(o){
       applyPair(m,a,c,vm,va); return gn; }
     return false; }
   function applyPair(m,a,c,vm,va){ const {p}=c;
+      if(c.G.pierAct) vm.pier=va.pier={t:0,n:0};
       if(c.G.xmasSwing) vm.xmasSwingClock=va.xmasSwingClock={t:0,mountWait:0};
       if(vm.gname==='v_stationChat') vm.dialog=va.dialog={funny:Math.random()<.5};
       a.vis=va; const sec=c.G.fixed?rnd(...vm.sec):rnd(...vm.sec)*STAY_SCALE[c.pool]*(longOnce&&c.pool!=='general'?(longOnce=false,1.8):1);   /* fixed：固定長度的演出（發紅包、舞獅、天燈），演完就走，不再加長 */ vm.sec=va.sec=[sec,sec]; va.t=-.6; vm.pool=va.pool=c.pool;   /* 一樣久；Avery 跟在市長後面 */
@@ -567,6 +569,9 @@ export function createVisits(o){
       return; }
     if(v.phase==='inside'){ v.stayT=(v.stayT||0)+dt; if(v.bedtime){if(night()>.5&&!v.waking)return; goOut(w); return;} if(!waitMate) v.left-=dt; if(v.left<=0) goOut(w); return; }
     if(v.phase==='stay') v.stayT=(v.stayT||0)+dt;
+    if(v.phase==='stay'&&v.pier&&!waitMate){
+      if(pierStep(w,dt)){v.pool=null;goOut(w)}return;
+    }
     if(v.phase==='stay'&&v.G.script&&!waitMate){   /* 12-17：照新春場景原樣演的段落（新春茶座、望遠鏡）：位置和動作交給那棟建築的 script */
       const fn=v.g.userData.yard?.script?.[v.G.script];
       if(fn){ const r=fn(w,dt); if(r==='end'){ if(v.scriptHome&&!v.scriptKeep) o3.position.copy(v.scriptHome); P.obj.visible=true; goOut(w); } else if(!v.scriptHome) v.scriptHome=v.pts[v.pts.length-1].clone(); return; } }
@@ -1000,7 +1005,7 @@ export function createVisits(o){
       const best=pools.includes('festival')?'festival':pools.includes('special')?'special':null; if(best) out.push({p,pool:best,x:h.x,z:h.z}); }
     return out; }
   /* 驗收模式（review.js）：把正在做的動作停掉，馬上從頭再做 */
-  const reviewStop=w=>{ if(w.vis){ clearCrossing(w); setFade(w.P,1); w.vis=null; } };
+  const reviewStop=w=>{pierCleanup(w); if(w.vis){ clearCrossing(w); setFade(w.P,1); w.vis=null; } };
   const reviewSnap=w=>{ const v=w.vis; if(!v||v.phase!=='go'||v.i>=v.pts.length) return; v.delay=0; w.P.obj.position.copy(v.pts[v.pts.length-1]); v.i=v.pts.length; if(v.faceW) w.P.obj.rotation.y=Math.atan2(v.faceW.x-w.P.obj.position.x,v.faceW.z-w.P.obj.position.z); };   // 驗收：不用走，直接到定位
   /* 12-31 家長：驗收要從大門口慢慢走到動作的點。Avery 在前面，市長在後面一點 */
   const reviewGate=(w,back=0)=>{ const v=w.vis; if(!v||v.phase!=='go'||v.i>v.gate) return false; const g=v.pts[v.gate], b=v.pts[v.gate-1]||g, n=v.pts[v.gate+1]||g; if(!g) return false; const p=g.clone(); if(back){ const d=b.clone().sub(g).setY(0); if(d.lengthSq()>1e-4) p.add(d.normalize().multiplyScalar(back)); } v.delay=0; w.P.obj.position.copy(p); v.i=back?v.gate:Math.min(v.gate+1,v.pts.length); w.P.obj.rotation.y=Math.atan2(n.x-p.x,n.z-p.z); return true; };

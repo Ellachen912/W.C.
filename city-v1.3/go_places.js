@@ -89,7 +89,12 @@ const P={
   music:{1:{spot:front(),list:[shop('go_singAvery',RECT(-2.05,2.10,-1.50,.99),.11)]}},
   observatory:{1:{spot:front(.25,3.05,-4.1),list:[shop('go_jupiter',DOME(-4.08,-.57,1.09,.30,.74),.13,2.6),
     {gns:['go_bench'],area:[-3.35,-2.63,1.25,1.85],h:.55,y:.13,fr:[poly(TILT(-2.99,1.55,-.5,.32,.12),.05,.07)]}]}},
-  pier:{1:{spot:front(.22,-.72,.12),list:[shop('go_hula',RECT(.72,2.50,-1.82,-.85),.36)]}},
+  pier:Object.fromEntries([1,2].map(l=>[l,{spot:front(.22,-.72,.12),list:[
+    shop('go_hula',RECT(.72,2.50,-1.82,-.85),.36),
+    shop('go_sail',[[1.62,1.72],[-.1,1.78],[-.78,1.4],[-.1,1.02],[1.62,1.08]],-.245,1),
+    shop('go_seal',RECT(-6.3,-4.6,1.72,2.68),-.26,.48),
+    ...(l===2?[shop('go_fish',RECT(-1.85,-1.35,-.15,.8),.335,.58)]:[])
+  ]}])),
   school:{1:{spot:front(),list:[shop(['go_blocks','go_hop'],RECT(-1.46,1.50,.05,1.86),.10)]},2:{spot:front(),list:[shop(['go_blocks','go_hop'],[[2.12,1.67],[.45,1.67],[.45,2.32],[-.45,2.32],[-.45,1.67],[-2.12,1.67],[-2.12,.24],[2.12,.24]],.10),
     /* 01-01 家長：操場另外框一個 → 接力賽＋頒獎（做完接力自動接） */
     {gns:['schoolRelay'],always:true,area:[-2.31,2.31,-3.16,-.74],h:.3,y:.13,fr:[poly(TRACK(0,-1.95,2.31,1.21),.03,.12)]}]}},
@@ -135,5 +140,8 @@ function benchGo(x,z,yaw,seat,door){ const fx=Math.sin(yaw), fz=Math.cos(yaw), s
 /* 包一層：多出 go_ 動作組（actionOnly，只有「去這裡玩」會叫） */
 export function withGo(file,type){ if(!G0[type]||!file) return file; const lv={};
   for(const k of Object.keys(file.lv)){ const L=file.lv[k], W=Object.create(L), D=lvPick(G0[type],+k)||{};
-    Object.defineProperty(W,'groups',{get(){ const g=L.groups, door=Object.values(g).find(G=>G.door)?.door||[0,3.4], out={...g}; for(const a in D) out['go_'+a]=goGroup(a,D[a],door); if(type==='observatory') out.go_bench=benchGo(-2.99,1.55,-.5,.30,door); if(g.vipHome) out.go_home={...g.vipHome,max:2,actionOnly:true}; return out;   /* go_home：兩人一起進屋休息 */  },enumerable:true,configurable:true}); lv[k]=W; }
+    Object.defineProperty(W,'groups',{get(){ const g=L.groups, door=Object.values(g).find(G=>G.door)?.door||[0,3.4], out={...g}; for(const a in D) out['go_'+a]=goGroup(a,D[a],door); if(type==='pier')for(const [name,d,x,z] of [['sail',54,.62,-.69],['seal',48,-2.93,-.36],['fish',40,-1.6,-.36]]){
+ if(name==='fish'&&+k<3)continue;
+ out['go_'+name]={pierAct:name,who:['市長','Avery'],max:2,byRole:true,sync:true,fixed:true,actionOnly:true,door,in:[],out:[],sec:same(d),stay:[0,1].map(i=>({act:'look',at:name==='fish'?[i?-1.24:-1.85,-.46]:name==='seal'?[i?-2.68:-3.15,-.47]:[x+(i?.19:-.19),z],face:[x,z+1],go:[],sec:same(d)}))};
+} if(type==='observatory') out.go_bench=benchGo(-2.99,1.55,-.5,.30,door); if(g.vipHome) out.go_home={...g.vipHome,max:2,actionOnly:true}; return out;   /* go_home：兩人一起進屋休息 */  },enumerable:true,configurable:true}); lv[k]=W; }
   return {...file,lv}; }

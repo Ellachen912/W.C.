@@ -794,6 +794,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   };
   installDogPlay(out,{avery,body,head,legs,knees,ankles,rigs,dress,poseHand:poseHandV6});   // 12-23 和小狗一起玩（dog_play.js），包在最外面
   { const last=out.anim; out.anim=(dt,st)=>{ last(dt,st); rigs.forEach(bendArm); }; }   // 全部擺好以後再彎一次（有些動作最後會再微調手）
+  out.pierRig={body,head,rigs,poseHandV6,bendArm};
   installShare(out,{avery,body,head,legs,rigs,dress,poseHand:poseHandV6,bendArm});   // 12-24 歪頭、低頭：頭七成、身體三成（vip_share.js）
 }
 
