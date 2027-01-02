@@ -44,6 +44,8 @@ for(const [name,w,h] of [['sayA',.031,.016],['sayB',.038,.026],['sayC',.041,.035
  mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005);
  if(name.startsWith('say'))mouths[name].add(faceFill(0,mouthPitch,pts.map(([x,y])=>[x*.87,-.044+(y+.042)*.77]),'#e97260',.006));
 }
+/* 打哈欠（01-02 家長同意的新表情）：眼睛瞇緊、嘴巴張得圓圓大大，看得到舌頭；小、大兩格接起來 */
+for(const [name,w,h,cy] of [['哈欠小',.026,.040,-.049],['哈欠大',.043,.086,-.060]]){ const pts=Array.from({length:36},(_,i)=>{ const a=i*Math.PI/18, y=Math.sin(a); return [w*Math.cos(a)*(1-.10*y),cy+h/2*y]; }); mouths[name]=faceFill(0,mouthPitch,pts,'#63322a',.005); mouths[name].add(faceFill(0,mouthPitch,Array.from({length:24},(_,i)=>{ const a=i*Math.PI/12; return [w*.66*Math.cos(a),cy-h*.27+h*.17*Math.sin(a)]; }),'#e97260',.006)); }
 mouths.sipSmile=mouths.blow;   // 12-30 家長：吸珍珠＝嘟嘴＋微笑眼睛
 /* 好冰（12-25 家長選 臉1）：眼睛瞇緊 ＞＜、抿嘴偷笑、臉頰粉紅 */
 { const g=new THREE.Group(); face.add(g); g.visible=false;
@@ -61,9 +63,10 @@ const focusMouth=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve
 focusMouth.name='專注表情 mouth';focusMouth.visible=false;face.add(focusMouth);mouths['專注表情']=focusMouth;
 return {mouths,smileEyes,calmEyes,squeezeEyes};
 }
+export const CALM=new Set(['閉眼','哈欠小','哈欠大']);
 export const SQUEEZE=new Set(['用力閉眼','好冰']);
 
-const faces={focus:'專注表情',singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',sipSmile:'sipSmile',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼',cold:'好冰'};
+const faces={focus:'專注表情',singOpen:'singOpen',singSoft:'singSoft',sayA:'sayA',sayB:'sayB',sayC:'sayC',blow:'blow',sipSmile:'sipSmile',oh:'oh',proudSmile:'proudSmile',normal:'原版',smile:'微笑',laugh:'開心大笑',calm:'閉眼',squeeze:'用力閉眼',cold:'好冰',yawnS:'哈欠小',yawnL:'哈欠大'};
 export function expressionController(setExpr){
   let current='原版',requested='原版',hold=0;
   setExpr(current);

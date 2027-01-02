@@ -3,7 +3,7 @@ import { countdownHeadwear } from './vip_countdown.js?v=cd2';
 import * as THREE from 'three';
 import { M, add } from './people.js';
 import { wrapUp, preserveVipJoints, installVipActions } from './vip_common.js?v=pair25';
-import { buildExpressions, expressionController, makeProudPose, makeFocusBrows, makeStartleFace , SQUEEZE} from './vip_expressions.js';
+import { buildExpressions, expressionController, makeProudPose, makeFocusBrows, makeStartleFace , CALM, SQUEEZE} from './vip_expressions.js';
 import { activeFestival } from './festival.js?v=1ef';
 import { mayorKnitMaterial, mayorTreePrint, mayorDenimMaterial, addMayorWinterLeg } from './vip_mayor_xmas.js?v=m1224x';
 import { MAYOR_DAILY_PALETTE, mayorDailyJupiterPrint, mayorDailyCotton, mayorCapTwill } from './vip_mayor_daily.js?v=v6a';
@@ -280,7 +280,7 @@ const shades=new THREE.Group(); face.add(shades);
   const pressed=mouths['專注表情'];
   const live=[...new Set(Object.values(mouths)),...smileEyes,...calmEyes,...squeezeEyes,...normalBrows,...eyeVariants.flatMap(v=>[v.eye,v.lid])];
   for(const o of live){ o.userData.keep=1; o.traverse(x=>{ x.userData.noMerge=1; x.userData.keep=1; }); }
-  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=e==='閉眼'; for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'||e==='sipSmile'; };
+  let expr='原版'; const setExpr=e=>{ expr=e; for(const m of calmEyes) m.visible=CALM.has(e); for(const m of squeezeEyes) m.visible=SQUEEZE.has(e); for(const m of new Set(Object.values(mouths))) m.visible=m===mouths[e]; for(const m of smileEyes) m.visible=e==='微笑'||e==='開心大笑'||e==='sipSmile'; };
   const expressions=expressionController(setExpr);
   const proudPose=makeProudPose(face,eyeVariants.map(v=>v.eye),normalBrows),focusBrows=makeFocusBrows(normalBrows); let proudWeight=0,baseballOverlay=false;
   let T=0, blinkT=2;
@@ -302,7 +302,7 @@ const shades=new THREE.Group(); face.add(shades);
     head.rotation.z=wave?Math.sin(T*4.5)*.05:walk?-Math.sin(st.ph)*.012:Math.sin(T*.8)*.009; head.rotation.y=walk||wave?0:Math.sin(T*.6)*.12;
     blinkT-=dt; const closed=blinkT<0; if(blinkT<-.12) blinkT=2.5+Math.random()*2.5;
     proudWeight=st.proudWeight??THREE.MathUtils.damp(proudWeight,expr==='proudSmile'?1:0,12,dt);
-    const happy=expr==='微笑'||expr==='開心大笑'||expr==='sipSmile'||expr==='閉眼'||SQUEEZE.has(expr); for(const {eye,lid,gaze} of eyeVariants){
+    const happy=expr==='微笑'||expr==='開心大笑'||expr==='sipSmile'||CALM.has(expr)||SQUEEZE.has(expr); for(const {eye,lid,gaze} of eyeVariants){
       const down=Math.max(st.planetGaze||0,proudWeight);
       for(let j=0;j<gaze.length;j++)gaze[j].rotation.x=down*(j===0?.004:.008)/HR;
       eye.visible=!happy&&!closed; lid.visible=!happy&&closed; } proudPose(proudWeight,closed||happy); if(expr==='專注表情')focusBrows(); };
