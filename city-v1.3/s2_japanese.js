@@ -45,9 +45,51 @@ function shachi(x,y,z,s){ const g=grp(x,y,z,0); const b=sphere(.07,mat('#3d4249'
   const t=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.12,4),mat('#3d4249')),g); t.position.set(s*.03,.2,0); t.rotation.z=-s*.5;
   sphere(.012,mat('#e9b949'),-s*.03,.1,.04,{},g); sphere(.012,mat('#e9b949'),-s*.03,.1,-.04,{},g); }
 /* 紅燈籠（提燈）：上下黑框＋紅色發光 */
-const chochinM=mat('#c8322a',{emissive:new THREE.Color('#ff4a2a'),emissiveIntensity:.45,roughness:.6});
-function chochin(x,y,z){ const l=sphere(.09,chochinM,x,y,z); l.scale.set(1,1.35,1); cyl(.055,.055,.03,'#1f1f22',x,y+.1,z,10); cyl(.055,.055,.03,'#1f1f22',x,y-.13,z,10); cyl(.008,.008,.12,'#1f1f22',x,y+.13,z,4);
-  for(let i=0;i<5;i++){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.085-Math.abs(i-2)*.012,.003,4,16),mat('#7a1a14'))); r.rotation.x=Math.PI/2; r.position.set(x,y-.06+i*.04,z); } }
+const papers={};
+function washi(shade){
+ if(papers[shade])return papers[shade];
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
+ const c=canvas.getContext('2d');let seed=573;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ c.fillStyle='#dc382f';c.fillRect(0,0,512,256);
+ for(let i=0;i<11000;i++){
+   const x=rand()*512,y=rand()*256;
+   c.strokeStyle=rand()<.5?'#ffdbc729':'#71190f27';c.lineWidth=.35+rand();
+   c.beginPath();c.moveTo(x,y);c.lineTo(x+rand()*9-4,y+rand()*6-3);c.stroke();
+ }
+ for(let i=0;i<(shade?32:16);i++){
+   const a=i*16;
+   c.fillStyle='#741a15a0';c.fillRect(shade?a:0,shade?0:a,shade?2:512,shade?256:2);
+   c.fillStyle='#ffce9860';c.fillRect(shade?a+2:0,shade?0:a+2,shade?1:512,shade?256:1);
+ }
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ return papers[shade]=new THREE.MeshStandardMaterial({map:tex,roughness:.97,side:THREE.DoubleSide,emissive:shade?0:0xff4524,emissiveMap:tex,emissiveIntensity:shade?0:.38});
+}
+function chochin(x,y,z){
+ const profile=[];
+ for(let i=0;i<=64;i++){
+   const t=i/64,r=.09*Math.sqrt(1-.68*(2*t-1)**2)-.0023*Math.cos(t*32*Math.PI);
+   profile.push(new THREE.Vector2(r,.2*t-.1));
+ }
+ const paper=add(new THREE.Mesh(new THREE.LatheGeometry(profile,24),washi(false)));
+ paper.position.set(x,y,z);
+ for(const dy of [.097,-.127])cyl(.055,.055,.03,'#1f1f22',x,y+dy,z,10);
+ cyl(.008,.008,.12,'#1f1f22',x,y+.13,z,4);
+}
+function parasol(x,z){
+ cyl(.012,.012,1.08,'#8a5a3a',x,.09,z,8);
+ const top=add(new THREE.Mesh(new THREE.ConeGeometry(.42,.16,32,1,true),washi(true)));
+ top.position.set(x,1.1,z);
+ const bones=[];
+ for(let i=0;i<32;i++){
+   const a=i*Math.PI/16,pt=(r,y)=>new THREE.Vector3(r*Math.sin(a),y,r*Math.cos(a));
+   bones.push(pt(0,.072),pt(.418,-.087));
+   if(i%2===0)bones.push(pt(0,-.19),pt(.237,-.019));
+ }
+ const ribs=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(bones),new THREE.LineBasicMaterial({color:0xd49a53}));
+ top.add(ribs);
+ cyl(.023,.024,.036,'#704328',x,1.158,z,12);
+}
 /* 竹筒流水（鹿威し）：竹筒會慢慢往下點頭、倒水再彈回來 */
 function shishiOdoshi(x,z){ const g=grp(x,.09,z,-.5); rbox(.34,.08,.22,STONE2,0,0,0,.03,g); rbox(.26,.02,.16,mat('#4b6f86',{roughness:.1}),0,.08,0,.003,g);
   for(const s of [-1,1]) cyl(.015,.015,.28,'#9a8a4a',.0,0,s*.09,6,g);
@@ -158,6 +200,6 @@ function japanese(){ halfPad();
   kit('models/sk/jp_vend.glb',cx+1.96,fz-.05,{h:.74,y0:.09,rot:0,then:o=>{ unmetal(o); o.traverse(m=>{ if(m.isMesh) m.material.color.multiplyScalar(.85); }); }});
   sakeBarrel(cx+1.05,fz+.3); sakeBarrel(cx+1.28,fz+.26);
   { const bx=cx+1.13, bz=fz+.95; rbox(.8,.04,.18,'#c8322a',bx,.33,bz,.004); rbox(.82,.03,.2,WOOD,bx,.3,bz,.004); for(const s of [-1,1]) rbox(.04,.22,.16,WOODD,bx+s*.35,.09,bz,.004);   // 12-31 家長：長板凳加長
-    const um=cyl(.012,.012,.95,'#8a5a3a',bx+.45,.09,bz-.05,6); const top=add(new THREE.Mesh(new THREE.ConeGeometry(.42,.16,16,1,true),mat('#c8322a',{side:THREE.DoubleSide,roughness:.8}))); top.position.set(bx+.45,1.1,bz-.05); }   // 紅布長板凳＋野點傘
+    parasol(bx+.45,bz-.05); } // 紅布長板凳＋野點傘
 }
 export const JAPANESE_LV=[['japanese','日式料理店',japanese,'half']], JAPANESE_TOP=[0,3.32];
