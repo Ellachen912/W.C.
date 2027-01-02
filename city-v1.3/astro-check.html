@@ -358,7 +358,7 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
 </nav>
 <div id="rotRing">✥</div>
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
-<script type="module" src="./review-app.js?v=202701020629"></script>
+<script type="module" src="./review-app.js?v=202701020633"></script>
 <div id="asT" style="position:fixed;right:12px;bottom:14px;z-index:60;background:rgba(40,36,60,.82);color:#fff;border-radius:12px;padding:6px 12px;font:700 18px system-ui;pointer-events:none">0.0 秒</div>
 <script>(()=>{ let n=0, done=false; const id=setInterval(()=>{ const g=window.__game, L=window.__life&&window.__life(); if(!g||!L||++n<6) return; const B=g.curB()['HEX-009']; if(!B) return; if(!done){ done=true; if(B.lv<2){ B.lv=2; g.renderCity(); } setTimeout(()=>g.flyTo(g.plotPos('HEX-009',B)),2500); }
   const h=window.__xshow&&window.__xshow().show; document.getElementById('asT').textContent=h&&h.act==='xPlanetNight'?h.t.toFixed(1)+' 秒'+(h.holding?'（等你點睡袋）':''):'點天文台 → 去這裡玩'; },100); })();</script></body>
