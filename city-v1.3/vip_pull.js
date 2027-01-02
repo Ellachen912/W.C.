@@ -2,8 +2,8 @@
    小跑步到了 → 互看點頭 → 一起蹲下（2 號蹲姿）→ 一人一個同時摘／拔 → 站起來 → 拿給對方看 → 超開心（手上有東西，只有星星）→ 待機搖晃，等小朋友點推車。各拿各的，不交給對方。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { withCart } from './vip_cart.js?v=astro0102m';
-import { camOff, idleLook } from './vip_pumpkin.js?v=astro0102m';
+import { withCart } from './vip_cart.js?v=astro0102n';
+import { camOff, idleLook } from './vip_pumpkin.js?v=astro0102n';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1}, SC={m:.56,a:.448};
 const make=kind=>()=>{ const C=kind==='carrot', AT=C?{m:[-.200,.074],a:[.200,.080]}:{m:[-.172,.072],a:[.172,.078]};
   const ARR=1, NOD=ARR+1.0, SQ=ARR+1.9, GRAB=SQ+.95, PICK=GRAB+1.0, STAND=PICK+.45;

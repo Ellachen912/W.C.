@@ -5,9 +5,9 @@
    舞台座標：原點＝星象館（右格大圓頂）的中心，+z 是正門。只有天文台 Lv2 起。模型在 s2_astro.js 的 planetarium()，這裡在演出時把它切成前後兩半來開合，演完還原。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=astro0102m';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0102n';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
-import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102m';
+import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102n';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs,sqrt,exp}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'], D2=PI/180;
 export const ASTRO_AT=[4.29,-.9];          // 星象館中心在天文台圖紙上的位置（CB-.15,-.9）
 const R=1.75, RI=1.70, FLOOR=.245, WALK=.25, JOG=.42, LIFT=1.80;
@@ -135,7 +135,7 @@ function make(){
   const talk=(k,L)=>L.map(([a,b])=>[[a,'talk'],[b,'smile']]).flat();
   const jf=[[J1+.8,'oh'],[J1+3.8,'smile'],[JH+.8,'focus'],[JH+2.9,'squeeze'],[JP+.2,'oh'],[JL,'laugh'],[JL+2.4,'smile']];
   face.m=[[0,'smile'],[ARR,'oh'],[WOW+1.9,'smile'],...talk('m',[[W2+2.0,E1+1.0],[E1+2.9,E1+3.3]]),...jf,[HIT,'oh'],[BACK,'squeeze'],[BACK+.7,'oh'],[FIX+.4,'focus'],[FIX+1.9,'smile'],[LAUGH,'laugh'],[LAUGH+2.3,'smile'],[LAY+.3,'focus'],[UP,'smile'],
-    [C+2.2,'oh'],[C+4.6,'laugh'],[C+8.4,'smile'],[WING,'focus'],[WING+1.6,'smile'],[LG,'laugh'],[LG+2.4,'smile'],[STAR+.7,'oh'],[WISH,'calm'],[WISH+2.5,'normal'],[WISH+4.0,'calm'],[WISH+5.8,'smile'],[YS+.3,'calm'],[YS+2.8,'smile'],[YW+1.4,'oh'],[YW+2.9,'smile'],[LIE+1.9,'normal'],[PL1+1.6,'smile'],[PL2-.4,'normal'],[PL2+1.3,'calm'],[PL2+1.9,'normal'],[PL2+3.3,'calm'],[CLOSE+3.3,'smile']];
+    [C+1.2,'smile'],[C+4.6,'laugh'],[C+8.4,'smile'],[LG,'laugh'],[LG+2.4,'smile'],[STAR+.7,'oh'],[WISH,'calm'],[WISH+2.5,'normal'],[WISH+4.0,'calm'],[WISH+5.8,'smile'],[YS+.3,'calm'],[YS+2.8,'smile'],[YW+1.4,'oh'],[YW+2.9,'smile'],[LIE+1.9,'normal'],[PL1+1.6,'smile'],[PL2-.4,'normal'],[PL2+1.3,'calm'],[PL2+1.9,'normal'],[PL2+3.3,'calm'],[CLOSE+3.3,'smile']];
   face.a=[[0,'smile'],[ARR,'oh'],[WOW+1.9,'smile'],...talk('a',[[E1+1.2,E1+2.6]]),...jf,[S1+.4,'laugh'],[HIT+.3,'oh'],[HIT+2.2,'smile'],[LAUGH,'laugh'],[LAUGH+2.3,'smile'],[LIT,'oh'],[LIT+.7,'smile'],
     [C+.3,'oh'],[C+1.6,'focus'],[C+3.0,'smile'],[WING+1.6,'oh'],[LG,'laugh'],[LG+2.4,'smile'],[STAR,'oh'],[WISH,'calm'],[WISH+5.6,'smile'],[YS+.9,'calm'],[YS+3.3,'smile'],[YW,'oh'],[YW+1.5,'smile'],[LIE+1.9,'normal'],[PL1+.2,'oh'],[PL1+1.4,'smile'],[PL3,'normal'],[PL3+2.6,'smile'],[BYE+.2,'smile'],[BYE+3.6,'calm'],[CLOSE+3.3,'smile']];
   fx.m=[[WOW+.1,'startle',[]],[J1+.9,'startle',[]],[JL+.1,'laugh','only'],[HIT+.1,'startle',[]],[LAUGH+.1,'laugh','only'],[NOD,'star','only'],[LG+.1,'laugh','only']];
@@ -211,7 +211,7 @@ function make(){
       for(const o of IN_.children) o.castShadow=false; SPOT_L.value.set(-.5,.72,.62).normalize().applyQuaternion(G.getWorldQuaternion(new THREE.Quaternion()));
       const rail=put(IN_,new THREE.TorusGeometry(1.38,.009,8,96),mk('#8a6f45',{roughness:.8,metalness:.2}),0,1.90,0); rail.rotation.x=PI/2; rail.castShadow=false;
       const line=new THREE.LineBasicMaterial({color:'#a99a80',transparent:true,opacity:.5}); P.planets={};
-      for(const q of PLAN){ const o=planet(q), [n,x,z]=q, r=hypot(x,z), hang=new THREE.Group(), top=r>1.2||z>.3?[x*1.38/r,1.90,z*1.38/r]:[x,1.08+.82*sqrt(max(.01,RI*RI-r*r)),z]; hang.position.set(...top); IN_.add(hang); o.g.position.set(x-top[0],FLOOR+P0[n].y-top[1],z-top[2]); hang.add(o.g); o.str=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),o.g.position.clone().add(V(0,q[4]*1.12,0))]),line); hang.add(o.str); o.hang=hang; P.planets[n]=o; }
+      for(const q of PLAN){ const o=planet(q), [n,x,z]=q, r=hypot(x,z), hang=new THREE.Group(), rail=r>1.2||z>.3, top=rail?[x,1.90,z]:[x,1.08+.82*sqrt(max(.01,RI*RI-r*r)),z]; hang.position.set(...top); IN_.add(hang); if(rail&&abs(r-1.38)>.02){ const e=V(x*1.38/r,1.90,z*1.38/r), d=V(...top).sub(e), arm=put(IN_,new THREE.CylinderGeometry(.007,.007,d.length()+.01,10),mk('#b0905a',{roughness:.75,metalness:.25}),...e.clone().addScaledVector(d,.5).toArray()); arm.quaternion.setFromUnitVectors(V(0,1,0),d.normalize()); arm.castShadow=false; }   /* 線要垂直（01-02 家長：水星的線歪了）：從軌道伸一小截橫桿出來，線直直往下 */ o.g.position.set(x-top[0],FLOOR+P0[n].y-top[1],z-top[2]); hang.add(o.g); o.str=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),o.g.position.clone().add(V(0,q[4]*1.12,0))]),line); hang.add(o.str); o.hang=hang; P.planets[n]=o; }
       /* 外殼切成：後半（留著）、正面（沉下去）、圓頂左右兩片（轉到後面） */
       const skip=o=>{ if(o) o.userData.__skipCarve=1; }; skip(P.dome); skip(P.entry); skip(IN_);
       const base=carve(G,G,(c,n)=>c.y<.262?'floor':(abs(n.y)>.9&&hypot(c.x,c.z)<R-.15&&c.z<1.3&&c.y<1.3)?null:c.z>0?'front':'rear'); [P.dome,P.entry,IN_].forEach(o=>{ if(o) delete o.userData.__skipCarve; });
@@ -242,7 +242,7 @@ function make(){
       const dn_=-LIFT*E(.0,.72,o); P.front.position.y=dn_; if(P.entry){ P.y0??=P.entry.position.y; P.entry.position.y=P.y0+dn_; P.entry.visible=dn_>-LIFT+.02; } P.front.visible=dn_>-LIFT+.02; const a=E(.18,1,o)*PI/2, s=1+.045*E(.18,.35,o); P.left.rotation.y=-a; P.right.rotation.y=a; P.left.scale.set(s,1+.02*(s>1),s); P.right.scale.copy(P.left.scale); P.left.visible=P.right.visible=o<.998;
       /* 行星：慢慢自轉；靠近時輕輕晃 */
       for(const n in P.planets){ const q=P.planets[n]; q.b.rotation.y=T*(n==='木星'?.16:.11)+(n==='木星'?2.2:n==='地球'?2.9:n==='火星'?2.4:n==='海王星'?2.2:0); if(q.cloud) q.cloud.rotation.y=T*.16; for(const [m,d,s,a] of q.moons){ const c=T*s+a; m.position.set(cos(c)*d,sin(c)*d*.10,sin(c)*d); } q.hang.rotation.set(.012*sin(T*.8+q.hang.position.x*3),0,.016*sin(T*.9+q.hang.position.z*3)); }
-      P.planets['水星'].hang.rotation.z+=.07*sin((t-M1)*3.2)*IN(M1+.8,M1+1.3,M1+3.2,M1+4.2,t); const ur=P.planets['天王星'].hang, sw=bump(t); ur.rotation.z+=sw*.45; ur.rotation.x-=sw*.85;
+      P.planets['水星'].hang.rotation.z+=.012*sin((t-M1)*3.2)*IN(M1+.8,M1+1.3,M1+3.2,M1+4.2,t); const ur=P.planets['天王星'].hang, sw=bump(t); ur.rotation.z+=sw*.45; ur.rotation.x-=sw*.85;
       P.planets['土星'].ring.material.uniforms.glow.value=.55*IN(S1+.3,S1+1.2,HIT,HIT+1,t)*(.75+.25*sin(t*4));
       /* 睡袋：捲著 → 抱起來 → 放下、往前滾開 */
       const lit=E(LIT-.15,LIT+.25,t)*(1-E(CLOSE+3,CLOSE+3.2,t)), dim=1-.45*E(LIE,LIE+2,t)-.35*E(BYE+2.5,BYE+5.5,t);

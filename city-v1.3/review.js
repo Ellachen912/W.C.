@@ -4,7 +4,10 @@
    只有網址有 review=… 才會載入，正式遊戲完全不受影響。 */
 import * as THREE from 'three';
 import { createActView, createCine, whereIs, closeUp, CLOSE } from './act_view.js?v=ray1';
-import { LIVE, FEST, reviewUrl } from './review-list.js?v=astro0102m';
+import { actHolding } from './vip_xmas_acts.js?v=fd5';
+import { gardenTap } from './vip_cart.js?v=astro0102n';
+import { nightTap } from './vip_planetarium.js?v=astro0102n';
+import { LIVE, FEST, reviewUrl } from './review-list.js?v=astro0102n';
 const R=window.__review, q=new URLSearchParams(location.search), A=LIVE.find(x=>x.k===R.key)||LIVE[0], lv=+q.get('nllv')||A.lv.at(-1), fest=q.get('festival')||'none';
 const css=document.createElement('style'); css.textContent=`
 html.review body>*:not(#c):not(#rv){display:none!important}
@@ -25,7 +28,7 @@ html.review body>*:not(#c):not(#rv){display:none!important}
 #rvL{position:absolute;inset:0;background:rgba(255,253,246,.97);pointer-events:auto;overflow:auto;padding:16px 14px 40px;display:none}#rvL h3{margin:18px 4px 8px;font-size:15px;color:#5d6f69}#rvL .r{display:flex;flex-wrap:wrap;gap:8px}#rvL button{background:#eee8dc;box-shadow:none}`;
 document.head.append(css);
 const ui=document.createElement('div'); ui.id='rv'; ui.innerHTML=`<div id="rvT">${A.label}<small>${FEST[fest]}・Lv${lv}・<span id="rvS"></span></small></div><button id="rvM">換動作</button><div id="rvW">城市準備中…</div>
-<div id="rvB"><div id="rvK"><div id="rvC"></div><div id="rvN"><button data-j="-5">−5 秒</button><input id="rvG" type="range" min="0" max="100" step="0.1" value="0" aria-label="時間軸"><button data-j="5">+5 秒</button><span id="rvE"></span></div></div><button data-z="near">近</button><button data-z="mid">中</button><button data-z="far">遠</button><button data-f="m">看市長</button><button data-f="a">看 Avery</button><button data-f="b">兩人</button><button id="rvTurn">轉一邊</button><button id="rvP">暫停</button><button id="rvSl">慢動作</button><button id="rvR">重播</button></div><button id="rvHide">收起按鈕</button><div id="rvL"></div>`;
+<div id="rvB"><div id="rvK"><div id="rvC"></div><div id="rvN"><button data-j="-5">−5 秒</button><input id="rvG" type="range" min="0" max="100" step="0.1" value="0" aria-label="時間軸"><button data-j="5">+5 秒</button><span id="rvE"></span></div></div><button id="rvTurn">轉一邊</button><button id="rvP">暫停</button><button id="rvSl">慢動作</button><button id="rvR">重播</button></div><button id="rvHide">收起按鈕</button><div id="rvL"></div>`;
 document.body.append(ui); const $=s=>ui.querySelector(s);
 /* 換動作、換等級、換節慶 */
 const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div class="r">${items}</div>`, b=(h,x,on)=>`<button data-u="${h}" class="${on?'on':''}">${x}</button>`;
@@ -41,16 +44,15 @@ let size='mid', zoom=A.view?.[0]||1.9, az=(A.view?.[1]??-18)*Math.PI/180, el=(A.
 const mark=()=>{ ui.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===focus)); ui.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===size)); $('#rvP').textContent=paused?'繼續':'暫停'; $('#rvSl').classList.toggle('on',slow); $('#rvSl').textContent=slow?'慢動作中（按一下恢復）':'慢動作'; R.speed=paused?0:slow?.35:1; }; mark();
 ui.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ focus=b.dataset.f; fit(); place(true); mark(); });
 ui.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ size=b.dataset.z; fit(); place(true); mark(); });
-document.querySelector('#c').addEventListener('pointerdown',()=>{ touched=true; }); $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
+/* 手指拖曳才算自己轉鏡頭；只是點一下＝點東西（和正式遊戲一樣，要點了才繼續） */
+{ const cv=document.querySelector('#c'); let p=null; cv.addEventListener('pointerdown',e=>{ p=[e.clientX,e.clientY]; }); cv.addEventListener('pointermove',e=>{ if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>10){ touched=true; p=null; } }); cv.addEventListener('pointerup',e=>{ if(!p) return; p=null; if(!actHolding()) return; const s=window.__life().reviewState(), g=window.__wc.groupOf[(s.mv||s.av)?.pid]; if(!g) return; const b=cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),window.__wc.camera); if(!nightTap(ray.ray,g)) gardenTap(ray.ray,g); }); } $('#rvTurn').onclick=()=>{ touched=true; az+=Math.PI/4; place(true); }; $('#rvP').onclick=()=>{ paused=!paused; mark(); }; $('#rvSl').onclick=()=>{ slow=!slow; mark(); }; $('#rvR').onclick=()=>{ if(fashion){ cine.pre(window.__wc.camera,window.__wc.controls); cine.clear(); touched=false; picked=false; } phase='start'; tries=0; paused=false; mark(); };
 /* ---------- 時間軸（01-02 家長）：拖到哪裡就直接到那一秒，可以往回拉；也可以點段落。
    分鏡動作（vip_xmas_acts.js 那一套）每一秒的樣子都由秒數決定，所以直接改秒數；段落寫在動作檔的 sections:[[秒,名稱],…] ---------- */
 const X=()=>{ const x=window.__xshow?.(), h=x?.show; return h?.def&&!h.def.endless&&h.def.seconds&&(x.PP.m?.on||x.PP.a?.on)?{h,PP:x.PP,sec:h.def.seconds,pre:Math.max(0,x.PP.m.el-h.t)}:null; };
-let drag=false, want_=null, shown=null, holdT=0; const G_=$('#rvG');
+let drag=false, want_=null, shown=null ; const G_=$('#rvG');
 function seek(s){ const x=X(); if(!x) return; want_=Math.max(0,Math.min(x.sec-.3,s)); snap=true; }
 function track(dt){ const x=phase==='play'||phase==='start'?X():null; $('#rvK').style.display=x?'block':'none'; if(!x) return; const H=x.h, hs=H.def.holds||(H.def.hold!=null?[H.def.hold]:[]);
-  if(want_!=null){ for(const k of ['m','a']) x.PP[k].el=want_+x.pre; H.goN=hs.filter(v=>want_>=v).length; H.holding=false; H.hT=0; T0=want_; want_=null; holdT=0; }
-  /* 停著等小朋友點的地方：驗收時 3 秒後自己繼續 */
-  if(H.holding&&!paused&&!drag){ holdT+=dt; if(holdT>3){ holdT=0; H.goN=(H.goN||0)+1; H.holding=false; } } else if(!H.holding) holdT=0;
+  if(want_!=null){ for(const k of ['m','a']) x.PP[k].el=want_+x.pre; H.goN=hs.filter(v=>want_>=v).length; H.holding=false; H.hT=0; T0=want_; want_=null; }
   const key=H.act; if(shown!==key){ shown=key; G_.max=x.sec; $('#rvC').innerHTML=(H.def.sections||[]).map(([s,n])=>`<button data-s="${s}">${n}</button>`).join(''); $('#rvC').style.display=H.def.sections?'flex':'none'; $('#rvC').querySelectorAll('button').forEach(b=>b.onclick=()=>{ touched=false; seek(+b.dataset.s+.05); }); }
   const t=Math.max(0,H.t); if(!drag) G_.value=t; $('#rvE').textContent=(drag?+G_.value:t).toFixed(1)+' / '+Math.round(x.sec); const B=[...$('#rvC').children]; let on=-1; B.forEach((b,i)=>{ if(t>=+b.dataset.s) on=i; }); B.forEach((b,i)=>{ const c=i===on; if(c!==b.classList.contains('on')){ b.classList.toggle('on',c); if(c) b.parentNode.scrollTo({left:b.offsetLeft-60,behavior:'smooth'}); } }); }
 G_.addEventListener('pointerdown',()=>{ drag=true; touched=false; }); G_.addEventListener('input',()=>{ drag=true; seek(+G_.value); }); for(const e of ['pointerup','pointercancel','change']) G_.addEventListener(e,()=>{ drag=false; });
@@ -80,7 +82,7 @@ R.life=(life,dt,t,...rest)=>{
   if(phase==='load'){ life.update(dt,t,...rest); if(window.__nlAll?.[A.t]&&s.m&&s.a&&++tries>20){ phase='start'; tries=0; } return; }
   if(phase==='start'){ life.update(dt||.016,t,...rest); if(++tries%12!==1) return; const r=life.reviewStart(A.go); if(r){ const g=window.__wc.groupOf[r.pid]; front=(g?g.rotation.y:0); { const G=life.reviewState().mv?.G; if(G?.stage) front+=G.stage[2]||0; } phase='walk'; tries=0; say('快轉到動作開始…'); } else if(tries>500) say('這個動作現在開不起來，請告訴我是哪一個、哪一級'); return; }
   if(phase==='walk'){ if(tries===90&&!q.has('walk')) life.reviewSnap(); const fast=tries<2500; if(!fast) say('走過去中…'); for(let i=0;i<(fast?45:4);i++){ life.update(1/30,t,...rest); const v=life.reviewState(); if(!v.mv||!v.av){ phase='start'; tries=0; return; } if(v.mv.phase!=='go'&&v.av.phase!=='go'){ phase='play'; T0=0; if(!A.view&&!picked){ try{ best(); picked=true; }catch(e){ console.warn(e); } } snap=true; say(''); break; } if(++tries>9000){ say('走不到動作的位置，請告訴我是哪一個、哪一級'); phase='stuck'; break; } } return; }
-  track(dt); life.update(drag?0:dt,t,...rest); if(phase!=='play') return; T0+=drag?0:dt; if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=(X()?Math.max(0,X().h.t):T0).toFixed(1)+' 秒';
+  track(dt); life.update(drag?0:dt,t,...rest); if(phase!=='play') return; T0+=drag?0:dt; if(T0>1.6&&T0-dt<=1.6&&!A.view&&!touched&&!life.reviewState().mv?.G.stage){ const s=life.reviewState(), C=window.__wc.camera.position, bad=[s.m,s.a].some(w=>{ const p=w.P.obj; return Math.cos(Math.atan2(C.x-p.position.x,C.z-p.position.z)-p.rotation.y)<.1; }); if(bad){ try{ best(); snap=true; }catch(e){} } } $('#rvS').textContent=actHolding()?'停住了，請點發光的地方':(X()?Math.max(0,X().h.t):T0).toFixed(1)+' 秒';
   const v=life.reviewState(); const off=q=>!q||q.phase==='out'||q.phase==='go'; if(off(v.mv)&&off(v.av)){ doneT+=dt; if(doneT>1.2){ doneT=0; phase='start'; tries=0; } } else doneT=0; };
 window.__rv={get phase(){return phase},get T(){return T0},see(){return view.see},get cam(){return [az,el,zoom]},A,place,set(z,a,e){ zoom=z; az=a; el=e; place(); }};   // 自動檢查用
 
