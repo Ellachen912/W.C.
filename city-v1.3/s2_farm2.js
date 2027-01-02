@@ -1,4 +1,5 @@
 import {teaField} from './tea_hedge.js?v=farm1230'
+import {wareSet,dressing,stool,STOOL,TEA_TABLE} from './tea_set.js?v=tea0102e'
 /* Winston City 第二階段：果園、茶園（農業區，整格，各 2 級；家長 2026-11-18 14:19 定 2 級、16:03「繼續做」）
    果園 Lv1 小果園：三排橘子樹（樹上掛橘子）、木頭水果攤（一箱箱橘子＝Food Pack Orange）、靠在樹上的木梯、竹籃、小工具棚
    果園 Lv2 觀光果園：加一排蘋果樹、一排香蕉樹（香蕉串＝Food Pack Banana）、採果小路、木頭拱門招牌「木星果園」、果汁攤（遮陽傘）、
@@ -87,21 +88,12 @@ function rack(x,z,ry=0){ const g=grp(x,0,z,ry); for(const sx of [-1,1]) for(cons
         leaf.rotation.y=a;
       } } }
   return g; }
-function teaTable(x,z){ const g=grp(x,0,z); rbox(.9,.06,.45,'#8a5a32',0,.5,0,.01,g); for(const sx of [-1,1]) for(const sz of [-1,1]) rbox(.05,.18,.05,'#6e4627',sx*.38,.32,sz*.17,.005,g);   // 茶席
-  const ware=grp(0,0,0,0,g); ware.name='茶具'; { const g=ware;
-  const pot=sphere(.07,'#7a3a22',-.18,.62,0,{},g); pot.scale.y=.8; const sp=cyl(.012,.016,.07,'#7a3a22',-.1,.6,0,6,g); sp.rotation.z=-1; cyl(.02,.02,.02,'#7a3a22',-.18,.67,0,6,g);
-  teaRing(g,-.23,.629,0,.039,.008,'#7a3a22',true);
-  rbox(.34,.016,.19,'#c9a36a',.19,.561,0,.004,g);
-  for(let i=0;i<4;i++){
-    const x=.065+i*.082,z=i%2?.049:-.049;
-    cyl(.027,.021,.037,'#eee6d6',x,.577,z,10,g);
-    cyl(.020,.020,.004,'#a86b36',x,.614,z,10,g);
-    teaRing(g,x,.616,z,.025,.004,'#eee6d6');
-  }
-  ware.userData.moving=true; }   // 喝茶時要收起來，不和桌子合併
-  for(const sz of [-1,1]) cyl(.1,.1,.22,'#8a5a32',0,.32,sz*.42,10,g);
-  puff(x-.18,.72+.32,z,{r:.035,rise:.4,drift:.03,n:3,op:.5,speed:.3}); return g; }
-function roaster(x,z,ry=0){ const g=grp(x,0,z,ry);   // 烘茶機：火爐台座＋橫躺的滾筒＋前面的漏斗＋煙囪（會冒煙）
+function teaTable(x,z){ const g=grp(x,0,z); rbox(.92,.032,.46,'#8a5a32',0,.528,0,.008,g); rbox(.84,.030,.38,'#75482a',0,.500,0,.005,g); for(const sx of [-1,1]) for(const sz of [-1,1]) rbox(.045,.12,.045,'#6e4627',sx*.40,.385,sz*.17,.006,g);   // 茶席（01-02 家長：重新佈置，椅子重做，只留兩個杯子）
+  const own=o=>o.traverse(q=>{ if(q.isMesh&&q.material.isMeshPhysicalMaterial) q.userData.noMerge=1; });
+  const d=dressing(); d.position.y=.56; g.add(d); const w=wareSet(); w.name='茶具'; w.position.y=.56; w.userData.moving=true; own(w); g.add(w);
+  for(const [sx,c] of [[1,'#7fa6c9'],[-1,'#eaa3b4']]){ const q=stool(c); q.position.set(sx*STOOL.dx,.39,STOOL.dz); g.add(q); }
+  puff(x+.285,.70,z-.165,{r:.03,rise:.3,drift:.03,n:3,op:.45,speed:.3}); return g; }
+function roaster(x,z,ry=0,k=1){ const g=grp(x,.37*(1-k),z,ry); g.scale.setScalar(k);   // 烘茶機：火爐台座＋橫躺的滾筒＋前面的漏斗＋煙囪（會冒煙）
   rbox(1.0,.35,.55,'#6b6f78',0,.32,0,.02,g); rbox(.3,.16,.04,'#ff8a3a',-.2,.38,.28,.01,g).material=mat('#ff8a3a',{emissive:new THREE.Color('#ff6a1a'),emissiveIntensity:.6});
   const d=cyl(.26,.26,.85,'#767873',0,0,0,20,g); d.rotation.z=Math.PI/2; d.position.set(0,.88,0); for(const s of [-1,1]){ const r=add(new THREE.Mesh(new THREE.TorusGeometry(.27,.03,6,20),mat('#3b3f48')),g); r.rotation.y=Math.PI/2; r.position.set(s*.3,.88,0); }
   const hp=add(new THREE.Mesh(new THREE.ConeGeometry(.16,.22,4),mat('#8d939e')),g); hp.rotation.x=Math.PI; hp.position.set(.5,1.08,0);
@@ -118,37 +110,13 @@ function roaster(x,z,ry=0){ const g=grp(x,0,z,ry);   // 烘茶機：火爐台座
   teaRing(g,.13,.695,.233,.051,.0065,'#5b655e',true);
   const needle=rbox(.035,.007,.005,'#9e4b3b',.132,.698,.243,.001,g); needle.rotation.z=.69;
   const cap=cyl(.21,.21,.031,'#69746f',-.446,0,0,18,g); cap.rotation.z=Math.PI/2; cap.position.set(-.446,.88,0);
-  puff(x-.35*Math.cos(ry)-(-.15)*Math.sin(ry),1.7,z+.35*Math.sin(ry)-.15*Math.cos(ry),{color:'#e8e8e8',r:.07,rise:.7,drift:.08,n:4,op:.55,speed:.3}); return g; }
-function roller(x,z){
-  const g=grp(x,0,z);
-  const iron='#4d655f', timber='#916e49', metal='#a7ae9f';
-  rbox(.60,.058,.57,timber,0,.615,0,.018,g);
-  for(const side of [-1,1]){
-    rbox(.047,.308,.049,timber,side*.246,.333,.197,.006,g);
-    rbox(.047,.308,.049,timber,side*.246,.333,-.197,.006,g);
-    rbox(.06,.041,.45,timber,side*.246,.458,0,.006,g);
-    rbox(.045,.54,.049,iron,side*.273,.663,0,.007,g);
-  }
-  cyl(.24,.19,.093,metal,0,.669,0,20,g);
-  cyl(.196,.196,.015,'#779450',0,.757,0,18,g);
-  teaRing(g,0,.782,0,.225,.019,metal);
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4;
-    const ribs=rbox(.049,.009,.015,i%2?'#91a365':'#638144',Math.cos(a)*.178,.777,Math.sin(a)*.178,.002,g);
-    ribs.rotation.y=-a;
-  }
-  cyl(.124,.145,.223,'#85948a',0,.795,0,18,g);
-  teaRing(g,0,1.012,0,.119,.014,iron);
-  rbox(.593,.042,.068,iron,0,1.166,0,.007,g);
-  cyl(.023,.023,.269,'#9ea29b',0,1.017,0,10,g);
-  teaRing(g,0,1.278,0,.124,.013,'#687b6d');
-  for(const a of [0,Math.PI/2]){
-    const spoke=rbox(.228,.012,.015,iron,0,1.272,0,.002,g);
-    spoke.rotation.y=a;
-  }
-  cyl(.021,.024,.065,timber,.105,1.281,.035,8,g);
-  return g;
-}
+  puff(x-k*(.35*Math.cos(ry)+.15*Math.sin(ry)),.37+(1.33*k),z+k*(.35*Math.sin(ry)-.15*Math.cos(ry)),{color:'#e8e8e8',r:.07,rise:.7,drift:.08,n:4,op:.55,speed:.3}); return g; }
+/* 揉茶台（01-02 家長：撚茶要自己一段）：做矮，兩個人站在後面、手握橫桿就能推著轉。'揉茶把' 是會動的部分（vip_tea.js 推） */
+function roller(x,z){ const g=grp(x,0,z), iron='#4d655f', timber='#916e49', metal='#b3b9aa';
+  rbox(.44,.030,.38,timber,0,.495,0,.008,g); for(const a of [-1,1]) for(const b of [-1,1]) rbox(.040,.11,.040,'#76573a',a*.18,.386,b*.15,.005,g); rbox(.36,.02,.03,'#76573a',0,.43,.15,.004,g);
+  cyl(.155,.140,.012,metal,0,.524,0,28,g); teaRing(g,0,.540,0,.155,.009,metal); for(let i=0;i<10;i++){ const a=i*Math.PI/5, q=rbox(.050,.004,.007,'#98a08f',Math.cos(a)*.108,.5355,Math.sin(a)*.108,.001,g); q.rotation.y=-a; }
+  const p=grp(0,0,0,0,g); p.name='揉茶把'; p.userData.moving=true; cyl(.060,.068,.045,'#85948a',0,.541,0,22,p); teaRing(p,0,.586,0,.056,.006,iron); cyl(.012,.012,.026,iron,0,.586,0,10,p); rbox(.022,.012,.115,iron,0,.606,-.050,.004,p); const h=cyl(.0085,.0085,.46,timber,0,0,0,12,p); h.rotation.z=Math.PI/2; h.position.set(0,.612,-.105); for(const a of [-1,1]) sphere(.013,iron,a*.23,.612,-.105,{},p);
+  return g; }
 function teaSign(x,z,ry=0){
   const g=grp(x,0,z,ry), stone='#ded5c3';
   rbox(1.19,.076,.39,'#b7a994',0,.113,0,.024,g);
@@ -190,24 +158,23 @@ function tea(lv){ hexPad(TEA_SOIL2,.42,.09,0); const Y=.1;
   const rows=lv>=2?7:4, TG=grp(lv>=2?-1.45:-1.4,Y,lv>=2?-.35:-.75,.5);   // 家長 18:13：茶區往左移
   const teaPts=[];
   for(let i=0;i<rows;i++){ const z=-1.45+i*.55*(lv>=2?1:1.05), h=(rows-i)*.1, len=lv>=2?3.05-Math.abs(i-3)*.18:2.7;   /* 12-06：茶樹排短一點，不要伸到人行道 */
-    rbox(len,h,.538,i%2?TEA_SOIL:'#c09a70',0,0,z,.02,TG); rbox(len,.02,.18,'#c7a77e',0,h,z+.2,.005,TG);
-    const pts=[]; for(let k=0;k<Math.floor(len/.2);k++) pts.push([-len/2+.12+k*.2+(i%2?.06:0),h,z-.06]); pts.forEach((p,k)=>teaPts.push([...p,k,1])); }
+    const x0=-len/2, x1=Math.min(len/2,lv>=2?({5:1.0,6:.5}[i]??9):9), W=x1-x0, cx=(x0+x1)/2;   /* 01-02 家長：台階衝突 → 靠石階的兩排縮短 */
+    rbox(W,h,.538,i%2?TEA_SOIL:'#c09a70',cx,0,z,.02,TG); rbox(W,.02,.18,'#c7a77e',cx,h,z+.2,.005,TG);
+    const pts=[]; for(let k=0;k<Math.floor(len/.2);k++){ const px=x0+.12+k*.2+(i%2?.06:0); if(px<x1-.10) pts.push([px,h,z-.06]); } pts.forEach((p,k)=>teaPts.push([...p,k,1])); }
   if(lv<2) for(let i=0;i<3;i++){
     const z=.85+i*.5;
-    rbox(2.6,.044,.32,'#b9926b',0,0,z,.01,TG);
-    for(let k=0;k<11;k++)teaPts.push([-1.15+k*.21,.044,z,k,.49]);
+    const x1=[1.3,.90,.42][i]; rbox(x1+1.3,.044,.32,'#b9926b',(x1-1.3)/2,0,z,.01,TG);
+    for(let k=0;k<11;k++) if(-1.15+k*.21<x1-.10) teaPts.push([-1.15+k*.21,.044,z,k,.49]);
   }   // Lv1：前面三排剛種下的小茶苗（Lv2 會長成茶樹）
-  if(lv>=2){ // 前面一塊圓弧形的低矮茶區
-    const pts=[]; for(let r=0;r<3;r++){ const rr=.45+r*.3; for(let a=.35;a<Math.PI-.05;a+=.2/rr) pts.push([-1.45+Math.cos(a)*rr*1.3,Y,1.9-Math.sin(a)*rr*.6]); } TG.updateMatrix()
-    const inv=TG.matrix.clone().invert()
-    pts.forEach((p,k)=>teaPts.push([...new THREE.Vector3(...p).applyMatrix4(inv).toArray(),k,1]))
-  }
+  /* 01-02 家長：Lv2 前面多出來的弧形茶區拿掉，和 Lv1 一樣整齊 */
   teaField(teaPts,TG)
   // 石板步道：左前方入口 → 平台的石階
   flagPath([[-.9,2.95],[-.45,2.7],[-.05,2.35],[.2,1.9],[.25,1.35],[.22,.75]],Y); for(let i=0;i<3;i++) stair(.58,Y,.45,i);   // 步道接到石階、石階接上平台西邊
   // 平台上：茶架、茶席、竹簍
-  rack(1.45,-1.45,.2); teaTable(2.1,.25); for(const [x,z] of [[2.55,-.35],[2.5,-.75]]) teaBasket(x,z);
-  if(lv>=2){ roaster(2.15,-1.3,.15); roller(1.3,.35); rack(1.3,-.4,-.2); for(const [x,z] of [[1.25,-1.95],[1.6,-1.95]]) teaBasket(x,z); }
+/* 01-02 家長：曬、烘、撚、喝分開排，不互相卡到：左後曬茶架、右後烘茶機、左前揉茶台、右前茶席 */
+  teaTable(...TEA_TABLE);
+  if(lv>=2){ rack(1.30,-1.56,Math.PI/2); roaster(2.13,-1.15,0,.86); roller(1.24,-.02); teaBasket(2.70,-.32); }
+  else { rack(1.45,-1.50); for(const [x,z] of [[2.60,-.42],[2.46,-.80]]) teaBasket(x,z); }
   teaSign(1.55,1.85,.26);
   for(const [x,z,k,c] of [[2.75,1.2,.5,'#58b06a']]) tree(x,z,k,c); bush(2.26,1.60,.38,'#ffd166');
 }

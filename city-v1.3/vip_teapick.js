@@ -4,8 +4,8 @@
    舞台原點＝茶樹後面的小路，+z 朝茶樹和鏡頭。服裝在 vip_tea_outfit.js，站位在 visits/tea.js。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { teaOutfit, teaLeaf } from './vip_tea_outfit.js?v=harvest1323';
-import { shot, setY, rowY, teaWait } from './vip_tea.js?v=tea0102c';
+import { teaOutfit, teaLeaf } from './vip_tea_outfit.js?v=tea0102e';
+import { shot, setY, rowY, teaWait } from './vip_tea.js?v=tea0102e';
 const {E,IN,secs,IN_SPD,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1}, SC={m:.56,a:.448};
 const START={m:[-.93,.0],a:[-.60,.0]}, AT={m:[-.225,.0],a:[.225,.025]}, RUN={m:.45,a:.12};
 const ARR=RUN.m+secs([START.m,AT.m],IN_SPD), HOPA=ARR+.75, DRESS=HOPA+.62, SEE=HOPA+1.55, DEMO=SEE+1.9, PLUCK=DEMO+.75, HIGH=PLUCK+.75, DOWN=HIGH+.75, PUT=DOWN+.75, GO=PUT+.75;
@@ -14,7 +14,7 @@ const PER=.98, N=8, DONE=GO+PER*N+.9, SCOOP=DONE+.75, NOSE=SCOOP+.95, BACK=NOSE+
 const PICKS={m:[],a:[]}; for(let c=0;c<N;c++) for(const k of ['m','a']) PICKS[k].push({t:GO+c*PER+(k==='a'?.12:0),i:(c+(k==='m'?1:0))%2,x:((c*5)%4-1.5)*.022,c});
 const plantAt=(k,i,x)=>V(AT[k][0]+(i?-1:1)*(k==='m'?.062:.050)+x,k==='m'?.176:.170,k==='m'?.160:.155);
 /* 竹簍：平常在腰前；最後兩手捧到胸前給鏡頭看 */
-const lift=t=>E(WAKE+.55,SHOW,t);
+const lift=t=>E(WAKE+.55,SHOW,t)*(1-E(HOPE-1.45,HOPE-.80,t));
 const bask=(k,t)=>{ const O=PP()[k]?.teaOutfit; const h=O?.home||(k==='m'?V(0,.224,.19):V(0,.264,.172)); return h.clone().lerp(V(0,.330+.012*sin((t-STAR)*4.2)*IN(STAR,STAR+.4,HOPE-1.4,HOPE-1,t),.205),lift(t)); };
 const rim=(k,t,x,y=0)=>{ const b=bask(k,t); return [b.x+x,b.y+.088+y,b.z+.004]; };
 
@@ -34,7 +34,7 @@ const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={
     if(m){ reach(DEMO,0); H[0].push([DEMO+.05,PLUCK-.05,()=>plantAt('m',0,0)],[PLUCK+.05,HIGH,[.070,.490,.230]],[DOWN,PUT-.05,rim('m',0,.030,.030)],[PUT+.05,PUT+.6,null]); }
     for(const p of PICKS[k]){ reach(p.t,p.i); swing(p.i,p.t,p.c>=5,plantAt(k,p.i,p.x)); }
     for(const i of [0,1]){ const g=i?-1:1; H[i].push([DONE,SCOOP-.05,rim(k,0,g*.030,.004)],[SCOOP+.1,NOSE,[g*.052,.555,.205]],[BACK,RET-.1,rim(k,0,g*.030,.010)],[RET+.05,OPEN,[g*.285,.375,-.035]],
-        [WAKE+.05,WAKE+.65,t=>{ const b=bask(k,t); return PP()[k].body.localToWorld(V(b.x+g*(m?.090:.084),b.y+.050,b.z-.018)).applyMatrix4(HH().S.matrixWorld.clone().invert()); }],[HOPE+.35,HOPE+.8,null]); }
+        [WAKE+.05,WAKE+.65,t=>{ const b=bask(k,t); return PP()[k].body.localToWorld(V(b.x+g*(m?.090:.084),b.y+.050,b.z-.018)).applyMatrix4(HH().S.matrixWorld.clone().invert()); }],[HOPE-.75,HOPE-.30,null]); }
     hands[k]=H; }
   return { label:'採茶', hold:1e9, livePos:true, absY:true,
     jupKeep:true, cam:1.3, mateCam:1.2, camF:1.6, leanMax:.46, t0:ARR, seconds:SEC+1, hops:[HOPA], hopEnd:HOPE, move, look, face, fx, hands, nod, lean, squat, tilt, twist,
@@ -44,7 +44,7 @@ const def=()=>{ const move={}, look={}, face={}, fx={}, hands={}, nod={}, lean={
       for(const k of ['m','a']){ P.sprig[k]=[0,1].map(()=>{ const g=new THREE.Group(); leaf(g,0,.020,0,0,0,1); leaf(g,.012,.012,0,.4,-.75,1); leaf(g,-.012,.012,0,-.4,.75,1); g.visible=false; S.add(g); return g; });
         const b=new THREE.Group(); for(let i=0;i<15;i++){ const a=i*2.4, r=.024*Math.sqrt(i/15); leaf(b,cos(a)*r,.010+.010*(1-i/15),sin(a)*r,a,-cos(a)*.9,1.05); } b.visible=false; S.add(b); P.bunch[k]=b; }
       for(let i=0;i<12;i++){ const g=new THREE.Group(); leaf(g,0,0,0,0,0,.8); g.visible=false; S.add(g); P.hop.push(g); } return P; },
-    actor(k,t,A){ const O=teaOutfit(A,k), on=t>=DRESS&&t<HOPE+.62; O.show(on); if(on){ const n=PICKS[k].filter(p=>t>p.t+1.58).length; O.fill(min(1,(n+(k==='m'&&t>PUT?1:0))/N)*(1-.12*IN(SCOOP,SCOOP+.2,RET-.2,RET,t))); O.basket.position.copy(bask(k,t)); }
+    actor(k,t,A){ const O=teaOutfit(A,k), on=t>=DRESS; if(t>=HOPE+.62) O.waist(); else O.show(on); if(on){ const n=PICKS[k].filter(p=>t>p.t+1.58).length; O.fill(min(1,(n+(k==='m'&&t>PUT?1:0))/N)*(1-.12*IN(SCOOP,SCOOP+.2,RET-.2,RET,t))); O.basket.position.copy(bask(k,t)); }
       if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(HOPE+.3,HOPE+1.5,t))); },
     actorEnd(k,A){ A.teaOutfit?.show(false); },
     props(t,H,K,P){

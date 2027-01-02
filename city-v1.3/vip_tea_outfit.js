@@ -67,7 +67,9 @@ function make(P,k,avery,o){
  q.position.copy(home)
  made.forEach(g=>{g.visible=false;g.traverse(x=>{x.userData.noMerge=1;x.userData.keep=1;x.userData.noRay=true;if(x.isMesh)x.castShadow=true})});headwear.visible=was
  return {on:false,basket:q,home,R,H,
-  show(v){if(v===this.on)return;this.on=v;if(v)this.hw=headwear.visible;made.forEach(g=>{g.visible=v});headwear.visible=v?false:(this.hw??true);if(!v)q.position.copy(home)},
+  /* 01-02 家長：採完茶，腰間的竹簍留著 */
+  waist(){if(this.on==='w')return;if(!this.on)this.hw=headwear.visible;this.on='w';made.forEach(g=>{g.visible=g===A||g===q});headwear.visible=this.hw??true;q.position.copy(home);q.rotation.set(0,0,0)},
+  show(v){if(v===this.on)return;if(v&&this.on!=='w')this.hw=headwear.visible;this.on=v;q.rotation.set(0,0,0);made.forEach(g=>{g.visible=v});headwear.visible=v?false:(this.hw??true);if(!v)q.position.copy(home)},
   fill(v){tea.visible=v>.01;tea.position.y=H*(.12+.74*v);const w=.78+.18*v;tea.scale.set(w,1,w)}}
 }
 const LOOK={m:()=>({hat:'cone',tie:'#c9534f',cell:.17,scarf:flowers('#c9534f','#f7dcd6','#f0c25a','#7fae7a')}),a:()=>({hat:'cone',tie:'#d9707f',cell:.17,scarf:flowers('#f3cdd2','#d9707f','#f6dd8a','#8fb98a')})}
