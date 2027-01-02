@@ -133,25 +133,25 @@ function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kin
       const itemAt=j=>()=>HH().props?.[j]?.itemP?.clone()||HH().front(j,0,.40,.18), cam=()=>{ const q=HH().pos(k); return V(q.x,.86*SC[k],q.z+1.5); };
       look[k]=[[0,'mate'],[go[k]-.6,null],[home1[k]-.4,null],[UPJ[k]+.65,'mate'],
         [E0+.35,itemAt(k)],[BT[0]+.35,'mate'],[BT[1]-.55,itemAt(k)],[BT[1]+.35,'mate'],[BT[2]-.55,itemAt(k)],[BT[2]+.35,'mate'],[BT[3]-.55,itemAt(k)],[ATE,ice?itemAt(k):'mate'],[JD-.25,cam]];
-      const plate=jp&&orders[k]!=='dango', bites=plate?[BT[1],BT[3]]:BT;
+      const plate=jp&&orders[k]!=='dango', bites=plate&&orders[k]!=='sushi'?[BT[1],BT[3]]:BT;
       nod[k]=[[.25,.48,.52,.8,.13],...(ice?[]:bites.map(b=>[b-.28+d,b+d,b+.06+d,b+.34+d,.13]))]; lean[k]=[...bites.map(b=>[b-.30+d,b+d,b+.06+d,b+.36+d,.06]),...(ice?[[PUTD,PUTD+.35,PUTD+.5,PUTD+.85,.10]]:[])]; squat[k]=[];
       face[k]=[[0,'smile'],[Q(-.25),'laugh'],[Q(.55),'smile'],...bites.flatMap(b=>[[b-.36+d,'singOpen'],[b+.08+d,'smile']]),[BT[1]+.5,'laugh'],[BT[2]-.6,'smile'],[JD,'laugh'],[LAUGH+2.2,'smile']].sort((p,q)=>p[0]-q[0]);
-      fx[k]=[...eatFx(bites[0],plate?BT[3]:BT[2]),[LAUGH,'joystar',[]]];   // 家長 16:29：坐著吃不展示、不推近，只留最後的星星
+      fx[k]=[...eatFx(bites[0],plate?BT[3]:BT[2]),[plate?LAUGH+.53:LAUGH,'joystar',[]]];   // 家長 16:29：坐著吃不展示、不推近，只留最後的星星
       /* 外側的手拿食物；內側的手托著、拿湯匙 */
       const out=[], inn=[], carry=[o*.120,.325,.165], lap=ice?[o*.070,.372,.200]:[o*.085,.375,.185], P=()=>HH().props?.[k], mouth=()=>P()?.grip?.clone()||HH().front(k,o*.055,.45,.18), sp=()=>P()?.spoonGrip?.clone()||HH().front(k,-o*.09,.42,.17), tab=()=>P()?.tab?.clone()||HH().front(k,0,.42,.2);
       out.push([back[k]-.6,back[k]-.1,carry],[UPJ[k]+.55,UPJ[k]+1.0,lap]);
       if(plate){
-        out.push([ATE,ATE+.42,[o*.085,.322,.165]]);
-        inn.push([E0-.12,E0+.38,()=>P()?.finger?.clone()||HH().front(k,-o*.06,.43,.20)],[ATE,ATE+.42,null]);
+        out.push([ATE,ATE+.42,[o*.074,.35,.19]]);
+        inn.push([E0-.12,E0+.38,()=>P()?.finger?.clone()||HH().front(k,-o*.06,.43,.20)],[ATE,ATE+.42,[-o*.074,.35,.19]]);
       }else if(ice){ out.push([PUTD,PUTD+.42,tab],[PUTD+.60,PUTD+.95,null]); inn.push([E0-.1,E0+.4,sp],[ATE+.05,ATE+.45,null]); }
       else { out.push([BT[0]-.85+d,BT[0]-.2+d,mouth],[ATE+.0+d,ATE+.4+d,null]); }
-      out.push([JD+.05,JD+.45,[o*.235,.630,.060]],[LAUGH+1.7,LAUGH+2.3,null]); inn.push([JD+.05,JD+.45,[-o*.235,.630,.060]],[LAUGH+1.7,LAUGH+2.3,null]);
+      const cheer=plate?LAUGH+.53:JD+.05; out.push([cheer,cheer+.40,[o*.235,.630,.060]],[LAUGH+1.7,LAUGH+2.3,null]); inn.push([cheer,cheer+.40,[-o*.235,.630,.060]],[LAUGH+1.7,LAUGH+2.3,null]);
       hands[k]=[]; hands[k][k==='m'?1:0]=out; hands[k][k==='m'?0:1]=inn; }
     const arc=(a,b,t)=>{ const u=(t-a)/(b-a); return u>0&&u<1?4*u*(1-u):0; };
     return { jupKeep:true, absY:true, cam:1.3, mateCam:1.05, camF:1.5, leanMax:.12, seconds:END, hopEnd:null, hops:[], move, look, face, fx, hands, nod, lean, squat, sitK, sitSink:seat.sink,
       run:(k,t)=>t>go[k]&&t<arr[k]?IN(go[k]+.05,go[k]+.4,99,100,t):0,
       /* 高度：走路照地面；跳上椅子、跳下來 */
-      hop(k,t){ const P=HH()?.props, g=P?.y?P.y(k,min(t,home1[k])):0, gf=P?.yf?.[k]??g, h=P?.lift?.[k]??.1, up=E(UPJ[k]+.10,UPJ[k]+.56,t), dn=E(JD+.10,JD+.64,t); return (g+(h-g)*up)*(1-dn)+gf*dn+.085*arc(UPJ[k]+.06,UPJ[k]+.62,t)+.10*arc(JD+.06,JD+.68,t)+.035*arc(LAUGH+.35,LAUGH+.75,t)+.035*arc(LAUGH+.85,LAUGH+1.25,t); },
+      hop(k,t){ const P=HH()?.props, g=P?.y?P.y(k,min(t,home1[k])):0, gf=P?.yf?.[k]??g, h=P?.lift?.[k]??.1, up=E(UPJ[k]+.10,UPJ[k]+.56,t), dn=E(JD+.10,JD+.64,t); return (g+(h-g)*up)*(1-dn)+gf*dn+.085*arc(UPJ[k]+.06,UPJ[k]+.62,t)+.10*arc(JD+.06,JD+.68,t)+(jp&&orders[k]!=="dango"?.103*arc(LAUGH+.26,LAUGH+.80,t):.035*arc(LAUGH+.35,LAUGH+.75,t)+.035*arc(LAUGH+.85,LAUGH+1.25,t)); },
       /* 坐姿：大腿往前、小腿垂下；吃的時候輪流踢腳、身體跟著左右搖 */
       pose(k,t,A,{body,legs,knees,ankles}){ const sk=sitK(k,t); if(ice&&k==="a")body.userData.iceLap=.006*sk; if(sk<.001) return; const w=IN(E0,E0+.8,ATE-.2,ATE+.5,t), e=new THREE.Quaternion(); for(const i of [0,1]){ const g=i?-1:1, sw=sin((t-E0)*2*PI/1.3+(i?PI:0)); legs[i].quaternion.slerp(e.setFromEuler(new THREE.Euler(-1.60-.07*w*max(0,sw),g*.10,0,'YXZ')),sk); knees[i].quaternion.slerp(e.setFromEuler(new THREE.Euler(1.45-.85*w*max(0,sw),0,0)),sk); ankles[i].quaternion.slerp(e.setFromEuler(new THREE.Euler(.10,0,0)),sk); legs[i].position.lerp(new THREE.Vector3(g*.064,.26,.012),sk*.0); }
         body.position.multiplyScalar(1-sk); const r=.17*sway(t)*sk; if(abs(r)>1e-4){ const z=new THREE.Quaternion().setFromAxisAngle(V(0,0,1),r); body.quaternion.multiply(z); z.invert(); legs.forEach(l=>l.quaternion.premultiply(z)); } },
@@ -174,40 +174,48 @@ function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kin
   /* 甜甜圈：一口一口咬 */
   function eatPlate(k,t,H,P,T){
     const {A,p,s,o,f,z,on,S,palm}=base(k,t,H,P,T,0);
-    f.g.visible=on>.02&&(p.a??1)>.35&&t<T.ATE+.42;
+    const d=k==='a'?.12:0, sushi=f.pieces.length===8, grill=f.pieces.length===2;
+    const times=(sushi?T.BT:[T.BT[1],T.BT[3]]).map(x=>x+d);
+    const finger=H.palm(k,hand(k,false)), root=f.g.children[0];
+    const mouth=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.10:-.094,.235)));
+    f.g.visible=on>.02&&(p.a??1)>.35&&t<T.LAUGH+.53;
+    if(!f.g.visible)return;
     f.g.quaternion.copy(bq);
     f.g.position.copy(palm).add(V(-o*.036,.032,.015).multiplyScalar(z).applyQuaternion(bq));
-    f.g.scale.multiplyScalar(1-E(T.ATE+.15,T.ATE+.42,t));
-    const d=k==='a'?.12:0, times=[T.BT[1]+d,T.BT[3]+d];
-    p.steam?.(t+k.charCodeAt(0)*.33,E(T.back[k]-.1,T.back[k]+.48,t)*(1-E(times[1]-1,times[1]-.35,t)));
-    const finger=H.palm(k,hand(k,false)), mouth=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.10:-.094,.232)));
-    const root=f.g.children[0], offset=V(0,.035,.001).multiplyScalar(s).applyQuaternion(bq);
-    const half=f.pieces.length/2;
+    const together=E(T.ATE,T.ATE+.42,t);
+    f.g.position.lerp(palm.clone().lerp(finger,.5).add(V(0,.028*z,0)),together);
+    f.g.quaternion.slerp(new THREE.Quaternion(),together);
+    p.steam?.(t+k.charCodeAt(0)*.33,E(T.back[k]-.1,T.back[k]+.48,t)*(1-E(times.at(-1)-1,times.at(-1)-.35,t)));
+    const count=grill?1:2, offset=V(0,.021*s,0);
+    f.originalScales??=f.pieces.map(obj=>obj.scale.x);
     for(let j=0;j<f.pieces.length;j++){
-      f.pieces[j].visible=t<times[Math.floor(j/half)]+.06;
-      f.pieces[j].position.copy(f.rests[j]);
-      if(j%half)f.pieces[j].scale.setScalar((f.originalScales??=f.pieces.map(o=>o.scale.x))[j]*(1-E(times[Math.floor(j/half)]-.94,times[Math.floor(j/half)]-.62,t)));
+      const obj=f.pieces[j], b=times[Math.floor(j/count)];
+      obj.position.copy(f.rests[j]);obj.visible=t<b+.06;
+      if(grill)obj.rotation.set(0,(k==='m'?PI:0)-.076,0);
+      if(j%count)obj.scale.setScalar(f.originalScales[j]*(1-E(b-.12,b+.06,t)));
     }
-    for(let i=0;i<2;i++){
-      const piece=f.pieces[i*half], b=times[i];
-      piece.position.copy(f.rests[i*half]);piece.visible=t<b+.06;
-      if(!piece.visible){
-        if(i===1)p.finger=mouth.clone().lerp(f.g.position,E(b+.06,b+.52,t)).sub(offset);
-        continue;
-      }
-      const at=S.worldToLocal(root.localToWorld(f.rests[i*half].clone()));
-      const u=i===1&&t<times[0]+.95?1-E(times[0]+.06,times[0]+.95,t):E(b-1.02,b-.10,t);
-      const contact=at.clone().add(V(0,.014*z,0));
-      const target=contact.clone().lerp(mouth,u).add(V(0,.043*s*sin(PI*u),.036*s*sin(PI*u)));
-      p.finger=target.clone().sub(offset);
-      if(t>b-1.08){
-        const pick=E(b-1.08,b-.89,t);
-        const pos=at.clone().lerp(finger.clone().add(offset).sub(V(0,.014*z,0)),pick);
-        piece.position.copy(root.worldToLocal(S.localToWorld(pos)));
-      }
-      p.itemP=target;
-      break;
+    const i=times.findIndex(b=>t<b+.06);
+    if(i<0){p.finger=mouth.clone().lerp(palm,E(times.at(-1)+.06,T.ATE+.35,t));return}
+    const b=times[i],piece=f.pieces[i*count];
+    const world=v=>S.worldToLocal(root.localToWorld(v));
+    const local=v=>root.worldToLocal(S.localToWorld(v));
+    const grip=grill?V(-62,0,0):V(0,14,0);
+    const rest=world(piece.position.clone().add(grip.clone().applyQuaternion(piece.quaternion)));
+    const lift=E(b-.69,b-.08,t), take=E(b-.79,b-.66,t);
+    const axis=V(o*.48,.78,-.41).normalize().applyQuaternion(bq);
+    const goal=mouth.clone().sub(grill?axis.clone().multiplyScalar(.112*z):offset);
+    if(grill){
+      const dir=axis.clone().applyQuaternion(bq.clone().invert());
+      piece.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(1,0,0),dir),lift);
     }
+    const target=rest.clone().sub(grill?V():offset).lerp(goal,lift);
+    if(grill)target.y+=.011*s*(1-lift);
+    target.y+=.032*s*sin(PI*lift);
+    if(i>0)target.lerp(goal,1-E(times[i-1]+.07,b-.8,t));
+    p.finger=target;
+    const held=finger.clone().add(grill?V():offset);
+    piece.position.lerp(local(held).sub(grip.applyQuaternion(piece.quaternion)),take);
+    p.itemP=target.clone();
   }
   function biteUp(k,t,H,P,T){ const d=k==='a'?.12:0, eat=E(T.BT[0]-.85+d,T.BT[0]-.2+d,t), {A,p,s,o,f,z,on,S,q}=base(k,t,H,P,T,eat), n=T.BT.filter(b=>t>b+.06+d).length; f.bite(n); f.g.visible=on>.02&&(p.a??1)>.35&&n<f.stages.length&&(!jp||t<T.ATE+d);
     const c=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.094:-.067,jp?.265:.238))), bite=max(...T.BT.map(b=>IN(b-.34+d,b-.03+d,b+.10+d,b+.40+d,t))); let g=f.edge[0]; T.BT.forEach((b,i)=>{ if(i+1<f.edge.length) g+=(f.edge[i+1]-f.edge[i])*E(b+.06+d,b+.42+d,t); });
