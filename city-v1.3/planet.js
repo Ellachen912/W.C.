@@ -27,7 +27,7 @@ export function onPlanet(f){ subs.add(f); f(now); }
 
 /* ---------- 外觀 ---------- */
 const TRAIL={ saturn:['#ffefbd','#c9a566'], uranus:['#d5f7f8','#4fc0ca'], earth:['#d2eaff','#3f86d6'], mercury:['#ebe8e3','#8f8b86'],
-  venus:['#fff0b8','#e0a23c'], mars:['#ffc9ad','#cf532c'], neptune:['#c3d6ff','#3a66d0']};   // 拖尾、光暈、小星光：[亮色,深色]；木星維持原本金色
+  venus:['#fff0b8','#e0a23c'], mars:['#ffc9ad','#cf532c'], neptune:['#c3d6ff','#3a66d0']};   // 只有拖尾換色：[亮色,深色]；木星維持原本金色
 const R=.068;
 const LOOK={ // 底色、橫紋 [y,高,色]、斑塊 [x,y,rx,ry,色]
   saturn:['#ecd9a6',[[30,30,'#d9bd7f'],[96,22,'#f7ebc6'],[140,34,'#cfae70'],[200,30,'#e2c98e']]],

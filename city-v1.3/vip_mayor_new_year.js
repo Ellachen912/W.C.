@@ -210,25 +210,24 @@ export function createNewYearHeadband(){
   return group;
 }
 
-function lightTexture(type,tone){   // tone=[亮色,深色]：換班的行星用自己的顏色（沒給＝木星的金色）
+function lightTexture(type){
   const result=texture(96,(g,n)=>{
     const c=n/2;
     if(type==='halo'){
       const gradient=g.createRadialGradient(c,c,8,c,c,c);
-      const rgba=(hex,a)=>`rgba(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')},${a})`;
-      gradient.addColorStop(0,tone?rgba(tone[1],.53):'rgba(255,201,111,.53)');
-      gradient.addColorStop(.42,tone?rgba(tone[1],.29):'rgba(255,177,80,.29)');
-      gradient.addColorStop(1,tone?rgba(tone[1],0):'rgba(255,151,47,0)');
+      gradient.addColorStop(0,'rgba(255,201,111,.53)');
+      gradient.addColorStop(.42,'rgba(255,177,80,.29)');
+      gradient.addColorStop(1,'rgba(255,151,47,0)');
       g.fillStyle=gradient;g.fillRect(0,0,n,n);
       return;
     }
-    g.fillStyle=tone?tone[0]:'#ffe5a0';
+    g.fillStyle='#ffe5a0';
     if(type==='plum'){
       for(let i=0;i<5;i++){
         const a=i*Math.PI*2/5-Math.PI/2;
         g.beginPath();g.ellipse(c+17*Math.cos(a),c+17*Math.sin(a),17,12,a,0,Math.PI*2);g.fill();
       }
-      g.fillStyle=tone?tone[1]:'#cb7236';g.beginPath();g.arc(c,c,8,0,Math.PI*2);g.fill();
+      g.fillStyle='#cb7236';g.beginPath();g.arc(c,c,8,0,Math.PI*2);g.fill();
     }else{
       g.beginPath();
       for(let i=0;i<8;i++){
@@ -287,9 +286,7 @@ export function createClassicOrbit(root,jupiter){
   const flickers=[makeSprite(star),makeSprite(star),makeSprite(star)];
   const plum=makeSprite(lightTexture('plum'));
   const petals=Array.from({length:5},()=>makeSprite(star));
-  const glows=[[halo,'halo'],[plum,'plum'],...[...flickers,...petals].map(s=>[s,'star'])].map(([s,type])=>({s,type,gold:s.material.map})), toned={};
-  const recolor=tone=>{ ribbons.forEach((r,i)=>r.tint.set(tone?tone[i]:r.gold));
-    for(const {s,type,gold} of glows) s.material.map=tone?(toned[type+tone[1]]??=lightTexture(type,tone)):gold; };
+  const recolor=tone=>ribbons.forEach((r,i)=>r.tint.set(tone?tone[i]:r.gold));   // 換班的行星只換拖尾顏色；光暈、小星光維持原本
   return {root:holder,halo,recolor,tick(angle,time,point){
     for(const {attribute,offset,width} of ribbons){
       for(let i=0;i<=N;i++){

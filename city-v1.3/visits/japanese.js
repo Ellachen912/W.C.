@@ -1,5 +1,5 @@
 /* s2_japanese.js：從三塊踏腳石到門檻，紅布長板凳座面為 .37。 */
-import { xmasAct } from './xmas-acts.js?v=planet0102b';
+import { xmasAct } from './xmas-acts.js?v=planet0102c';
 const entrance = {
   inside:true, stairs:true, door:[.10,1.52],
   in:[[.10,1.35],[0,1.0],[.06,.65],[.06,.34],[.06,-.26]],
