@@ -11,21 +11,21 @@ import {CHAT_SECONDS,chatState,chatSide,reactions} from './vip_emotion.js';
 import * as THREE from 'three';
 import { findYardPath } from './yard-path.js?v=m1224x';   // 12-22 庭院被對方擋住時找路繞過去
 import { deerSites, sleighDepthOffset } from './xmas-layout.js?v=back1218';
-import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, turnBy, angle } from './hand-walk.js?v=hand2';   // 12-22 走路牽手
+import { handStep, handSpot, innerSide, outer, turnPace, waitPace, swapping, turnBy, angle } from './hand-walk.js?v=planet0102d';   // 12-22 走路牽手
 import { yardDecision } from './vip-yard-avoid.js?v=vipYard1220';
 import { yardDogObstacles } from './dog-yield.js?v=dogWalk1220c';
 import { SEAT_FRONT, SEAT_SIT, seatPoint, climbXZ, climbY, seatHands, hopSeat } from './vip_seat.js?v=xm1223';
 import { approachVisitDoor, updateVisitDoors, visitDoorFor } from './visit-doors.js?v=fd5';
 import { artLv, PLOTS } from './data.js?v=m1211';
-import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=planet0102c';
+import { XMAS_ACTS, xmasShow, actBusy } from './vip_xmas_acts.js?v=planet0102d';
 import { activeFestival } from './festival.js?v=1ef';
 import { poolOf, chooseOrder, chooseNear, noteSeen, RANGE, STAY_SCALE, FEST_TYPES, BLOCKS, BLOCK_OF, needsBridge, CLAPPED } from './vip_plan.js?v=plan60';
 import { firstDown } from './down_ray.js?v=1';
 import { flowerBed, PAIR_DUR } from './vip_pair.js?v=pair25';   // 12-18 接續動作的長度
 import { makeRedEnvelope } from './vip_common.js?v=pair25';
 import { dogStart, DOG_PLAY_ACTS } from './dog_play.js?v=mart0101g';   // 12-23 市長、Avery 和小狗一起玩
-import { noJupiter } from './planet.js?v=planet0102c';
-import { withGo } from './go_places.js?v=planet0102c';   // 01-01 出去玩的動作組
+import { noJupiter } from './planet.js?v=planet0102d';
+import { withGo } from './go_places.js?v=planet0102d';   // 01-01 出去玩的動作組
 import { flowerSpot, withStations } from './visits/stations.js?v=st32';   // 12-17 22:37 一般動作站點（只有市長、Avery 會去的區塊，每棟 A、B 兩個站點）
 import { LIST } from './visits/index.js?v=g1';
 

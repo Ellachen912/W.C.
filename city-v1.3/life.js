@@ -3,9 +3,9 @@
    汽車：KayKit City Builder Bits（CC0）一般車；Kenney Car Kit（CC0）工作車。路＝六角形的邊線。
    家長 11-20 23:12（11-25 做）：說話時間拉長兩倍、說話窗口放大並標出是誰說的；市長的話只有市長會說，
    市長會提醒「哪種建築蓋在哪一區」「先蓋好什麼才能蓋什麼」；Avery 離市場遠一點、跟市長散步時距離拉開、話變多。 */
-import { planetOn, planetLine } from './planet.js?v=planet0102c';
+import { planetOn, planetLine } from './planet.js?v=planet0102d';
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { finalXmasProps } from './vip_xmas_acts.js?v=planet0102c';
+import { finalXmasProps } from './vip_xmas_acts.js?v=planet0102d';
 import { shareVips, unshareVips } from './vip_share.js?v=m1224x';   // 12-24 歪頭、低頭：頭七成、身體三成
 import { softPeople } from './people_light.js?v=xm1223';   // 12-22 人物的地面反光改米白色
 import * as THREE from 'three';
@@ -22,7 +22,7 @@ import { activeFestival } from './festival.js?v=1ef';
 import { seenKeys } from './vip_plan.js?v=plan60';
 import { createVisits } from './visit.js?v=roadYield1220';
 import { WALK_ADD, orient, stepsTo } from './road-net.js?v=road1';   /* 12-22 單行道 */
-import { OUT, handStep, handSpot, innerSide, handTick, turnPace, waitPace, swapping, angle } from './hand-walk.js?v=hand2';   /* 12-22 走路牽手 */
+import { OUT, handStep, handSpot, innerSide, handTick, turnPace, waitPace, swapping, angle } from './hand-walk.js?v=planet0102d';   /* 12-22 走路牽手 */
 import { residentRadius, yieldDecision } from './road-yield.js?v=roadYield1220';   /* 11-27 A-0：人物進建築 */
 import { TYPES, ZONES, reqList, reqState, reqText, whyNoUp } from './data.js?v=m1211';
 

@@ -42,7 +42,7 @@ export function handTick(h,M,A,dt,{near,side,ph,moving,target}){
   h.swing=(h.swing||0)+((moving?1:0)-(h.swing||0))*Math.min(1,dt*5);
   const w=h.w*h.w*(3-2*h.w),m=M.obj.position,a=A.obj.position,y=M.obj.rotation.y,f=.016*Math.sin(ph)*h.swing;
   target.set((m.x+a.x)/2+Math.sin(y)*f,m.y+HAND_Y,(m.z+a.z)/2+Math.cos(y)*f);
-  M.holdHand(h.side,target,w);A.holdHand(-h.side,target,w);
+  M.holdHand(h.side,target,w,true);A.holdHand(-h.side,target,w);
   const u=clamp(h.look/.35,0,1)*clamp((1.5-h.look)/.35,0,1),k=u*u*(3-2*u);
   if(k>0){M.glance?.(.5*h.side*k,.10*k);A.glance?.(-.5*h.side*k,-.12*k);}
   return w;

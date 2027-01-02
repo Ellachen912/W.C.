@@ -9,7 +9,7 @@ import { makeDeerHeadband, makeHeldVisitBalloon } from './visit-balloon.js';
 import { M, add, prune, bake } from './people.js';
 import { installV6 } from './vip_v6.js?v=v6d';
 import { installDogPlay } from './dog_play.js?v=mart0101g';
-import { installXmasActs } from './vip_xmas_acts.js?v=planet0102c';
+import { installXmasActs } from './vip_xmas_acts.js?v=planet0102d';
 import { installShare } from './vip_share.js?v=m1224x';
 import { installPair } from './vip_pair.js?v=pair25';   // 12-17 花園小劇場：吹泡泡、長椅點心、噴泉許願、撿花、跳格子＋五個接續動作   // 12-17 午後花園 V6：餵鳥、草裙舞、揮棒
 export const VSCALE=.56;
@@ -241,7 +241,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   let mount=0, tipK=0, mountW=0, sit=0, action, elapsed=0, amount=0, consumed, cover=0, talking=0;
   let aim=0;
 
-  function poseHand(rig,target,weight,fixedReach=false) {
+  function poseHand(rig,target,weight,fixedReach=false,elbowPole=null) {
     const {arm,palm,handY,upper,restY,forearm,side}=rig;
     palm.position.set(0,handY,0);
     palm.quaternion.identity();
@@ -260,7 +260,7 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
       const distance=clamp(reach.length(),.025,upperLength+lowerLength-.004);
       const axis=reach.normalize();
       wrist.copy(arm.position).addScaledVector(axis,distance);
-      const outward=point(side*.65,-1,.05);
+      const outward=elbowPole?elbowPole.clone():point(side*.65,-1,.05);
       outward.addScaledVector(axis,-outward.dot(axis)).normalize();
       const along=(upperLength**2-lowerLength**2+distance**2)/(2*distance);
       const bend=Math.sqrt(Math.max(0,upperLength**2-along**2));
@@ -335,7 +335,8 @@ export function installVipActions(out, {body,head,arms,legs,skin,avery,expressio
   }
 
   out.canHoldHand=side=>side>0||!(souvenirLeft>0&&souvenir!==antlers);
-  out.holdHand=(side,target,weight)=>{ poseHand(rigs[side>0?0:1],body.worldToLocal(target.clone()),weight,true); };
+  /* elbowBack：手肘朝後面彎（01-02 家長：走路牽手時市長的手像反折） */
+  out.holdHand=(side,target,weight,elbowBack=false)=>{ const rig=rigs[side>0?0:1]; poseHand(rig,body.worldToLocal(target.clone()),weight,true,elbowBack?point(rig.side*.35,-.2,-1):null); };
 
   out.glance=(yaw,pitch=0)=>{ head.rotation.y+=yaw; head.rotation.x+=pitch; };   // 12-22 走路牽手：剛牽到時互看一下（每一格重算，不會累加）
 
