@@ -49,7 +49,7 @@ export function taiyaki(){
  return {g,stages,edge:[.073,.074,.069,.065,.06],biteX:cuts,peek:.065,eat:.09,up:.005,bite:n=>stages.forEach((v,i)=>v.visible=i===n)};
 }
 export function dango(){
- const g=new THREE.Group(), stages=[], colors=[M('#a7c581'),M('#fff3df'),M('#f1a6b8')];
+ const g=new THREE.Group(), stages=[], colors=[M('#a7c581'),M('#ffe385'),M('#f1a6b8')];
  for(let n=0;n<=4;n++){
   const p=new THREE.Group();g.add(p);stages.push(p);
   const top=[.143,.120,.096,.046,.018][n], bottom=-.029;
@@ -69,46 +69,43 @@ function tone(c){if(!palette.has(c)){const m=M(c);if(['#ed3434','#ff9164','#ad54
 function ball(g,c,x,y,z,a,b=a,d=a){const o=add(g,new THREE.SphereGeometry(1,16,12),tone(c),x,y,z);o.scale.set(a,b,d);return o}
 function box(g,c,x,y,z,a,b,d,r=3){return add(g,new RoundedBoxGeometry(a,b,d,2,r),tone(c),x,y,z)}
 function cyl(g,c,x,y,z,a,b,h){return add(g,new THREE.CylinderGeometry(a,b,h,28),tone(c),x,y,z)}
-function dish(g){
- box(g,'#164d67',0,4,0,156,8,95,4);
- box(g,'#f6fbff',0,8,0,166,8,104,4);
- for(const s of [-1,1]){
-  box(g,'#287594',0,12,s*49,160,3,3,1);
-  box(g,'#287594',s*79,12,0,3,3,99,1);
-  for(let j=-2;j<=2;j++)ball(g,'#68b6c3',s*72,12,j*16,2,1,3)
- }
-}
+import {kitchen} from './kitchen.js';
+const baked=new Map();
 function serving(k){
- const g=new THREE.Group();
- if(k==='maki'){
-  cyl(g,'#183a32',0,13,0,20,20,26);
-  cyl(g,'#fffbeb',0,14,0,18,18,26);
-  for(const [c,x,z] of [['#ff9366',-6,-5],['#82ba49',5,-5],['#ffcd33',-6,6],['#f68ea4',5,6]])box(g,c,x,26,z,10,4,9,2);
- }else if(k==='salmon'){
-  box(g,'#fff9e7',0,11,0,59,22,29,10);
-  box(g,'#ff9164',0,24,0,68,11,34,5);
-  for(let i=-2;i<=2;i++)line(g,[[i*11-4,22,17],[i*11-4,28,15],[i*11,29.5,2],[i*11+6,29.5,-13],[i*11+6,25,-17]],tone('#ffe4c4'),1.25);
- }else{
-  ball(g,'#ffe1a6',0,12,0,32,14,15);
-  ball(g,'#ca702d',0,12,9,28,10,7);
-  for(let i=-3;i<=3;i++){
-   const y=22-i*i*.95;
-   ball(g,'#fff0cc',i*7,y,-4,5,9,6).rotation.z=-.45-i*.15;
-   ball(g,'#f6a644',i*6,12+(i%2)*3,15-i*i*.36,3,2,1.5);
-  }
+ if(!baked.has(k)){
+  const [pos,idx,colors]=kitchen[k],geo=new THREE.BufferGeometry(),c=new THREE.Color(),rgb=[];
+  for(const v of colors){c.set('#'+v);rgb.push(c.r,c.g,c.b)}
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geo.setIndex(idx);geo.computeVertexNormals();
+  baked.set(k,new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:k==='grill'?.25:.52})));
  }
- return g;
+ return baked.get(k).clone()
+}
+function dish(g){
+ box(g,'#153d53',0,4,0,161,9,100,4);
+ box(g,'#248689',0,8,0,174,10,115,5);
+ box(g,'#fff7df',0,10,0,169,9,110,4);
+ for(const s of [-1,1]){
+  box(g,'#d69a46',0,14,s*52,162,1.7,1.6,.7);
+  box(g,'#d69a46',s*81,14,0,1.6,1.7,103,.7);
+ }
 }
 export function meal(name){
- if(name==='taiyaki'||name==='dango'){const f=name==='dango'?dango():taiyaki();f.bite(0);return f}
+ if(name==='taiyaki'||name==='dango'){const f=name==='dango'?dango():taiyaki();f.upright=name==='dango';f.bite(0);return f}
  const g=new THREE.Group(),root=new THREE.Group();g.add(root);root.scale.setScalar(.001);
- const plated=['salmon','maki','gyoza'].includes(name), pieces=[];
+ const plated=['sushi','grill','gyoza'].includes(name), pieces=[];
  if(plated){
   dish(root);
-  for(let i=0;i<2;i++){
-   const p=serving(name);root.add(p);pieces.push(p);
-   p.position.set((i%2?1:-1)*(name==='maki'?25:36),12,0);
-   if(name==='maki'){p.rotation.x=.40;p.position.y+=6}
+  if(name==='grill'){
+   for(const side of [-1,1]){
+    const sk=serving('grill');root.add(sk);sk.position.set(1,29,side*23);
+    sk.rotation.y=-.076;pieces.push(sk);
+   }
+  }else for(let i=0;i<(name==='sushi'?8:4);i++){
+   const k=name==='gyoza'?name:i<4?'maki':'salmon';
+   const p=serving(k);root.add(p);pieces.push(p);
+   p.position.set((i%4-1.5)*38,15,k==='gyoza'?0:i<4?26:-16);
+   if(k==='maki'){p.rotation.x=.24;p.position.y+=4;p.scale.setScalar(.91)}
+   else {p.rotation.y=k==="gyoza"?-1.17:1.40;p.scale.setScalar(k==="gyoza"?1.12:.83)}
   }
  }else if(name==='apple'){
   cyl(root,'#d9af70',0,32,0,3,3,108);
@@ -140,7 +137,7 @@ export function meal(name){
  }
  if(plated){
   const rests=pieces.map(o=>o.position.clone());
-  return {g,pieces,plated,rests,up:.033,eat:.06};
+  return {g,pieces,plated,rests,hot:name!=='sushi',up:.033,eat:.06};
  }
  const edge=name==='yakitori'?[.156,.124,.092,.060,.032]:name==='apple'?[.154,.133,.111,.090,.063]:[.163,.126,.098,.066,.030];
  const start=root.children.map(o=>[o,o.position.y,o.scale.y]);
@@ -160,4 +157,32 @@ export function meal(name){
    }
  }};
 
+}
+
+// Transparent wisps, generated once for all plates. No shadow or depth writes.
+let vapour;
+export function hotSteam(f){
+ if(!f.hot)return ()=>{};
+ if(!vapour){
+  const canvas=document.createElement('canvas');canvas.width=96;canvas.height=192;
+  const c=canvas.getContext('2d');
+  for(let j=0;j<80;j++){
+   const u=j/80,x=48+Math.sin(u*7)*11,y=178-u*144,r=9+u*23;
+   const grad=c.createRadialGradient(x,y,0,x,y,r);
+   grad.addColorStop(0,'rgba(255,254,245,'+(.19*Math.sin(Math.PI*u))+')');grad.addColorStop(1,'rgba(255,255,255,0)');
+   c.fillStyle=grad;c.fillRect(x-r,y-r,2*r,2*r);
+  }
+  vapour=new THREE.CanvasTexture(canvas);
+ }
+ const wisps=Array.from({length:6},()=>{
+  const w=new THREE.Sprite(new THREE.SpriteMaterial({map:vapour,transparent:true,depthWrite:false,opacity:0}));
+  w.renderOrder=4;f.g.add(w);return w
+ });
+ return (t,amount=1)=>wisps.forEach((w,i)=>{
+  const a=t*.5+i*.5+Math.floor(i/2)*.29,u=a-Math.floor(a),x=Math.floor(i/2)-1;
+  w.position.set(x*.043+.010*Math.sin(6*u+i),.057+.081*u,.008*Math.cos(5*u+i));
+  w.scale.set(.034+.026*u,.063+.039*u,1);
+  w.material.rotation=Math.sin(u*5+i)*.22;
+  w.material.opacity=amount*.62*Math.sin(Math.PI*u);w.visible=w.material.opacity>.005;
+ });
 }

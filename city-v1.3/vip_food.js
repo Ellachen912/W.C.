@@ -5,7 +5,7 @@
    引擎 vip_xmas_acts.js；走路、鏡頭、腳的高度和購物組共用 vip_shop.js；食物 vip_food_props.js；站位 visits/shop-acts.js。 */
 import * as THREE from 'three';
 import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
-import { meal } from './vip_japanese_props.js?v=jp1231f';
+import { meal, hotSteam } from './vip_japanese_props.js?v=steam1';
 import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=donut0102';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
@@ -159,7 +159,7 @@ function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kin
       end(){ const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } },
       build(S,H){ const P={lift:{},yf:{}}; P.y=heights(S,H,W,{m:[go.m,home1.m],a:[go.a,home1.a]},info.deep||0); const y0=S.getWorldPosition(new THREE.Vector3()).y, sy=H.lot.localToWorld(V(0,seat.y,0)).y-y0, ty=H.lot.localToWorld(V(0,seat.table,0)).y-y0;
         const F=heights(S,{...H,pos:k=>({x:OUT[k]*X,z:info.front})},W,{m:[0,.1],a:[0,.1]},0);
-        for(const k of ['m','a']){ const f=jp?meal(orders[k]):makeFood(kind==="donut"&&globalThis.__martChoice?.type==="donut"?globalThis.__martChoice[k]:ice&&globalThis.__martChoice?.type==='iceBoat'?globalThis.__martChoice[k]:K0[k]); S.add(f.g); P[k]={f}; if(f.spoon) P[k].sp=makeSpoon(S); P.lift[k]=sy-seat.sink[k];   /* 大腿底貼著椅面（家長 16:29：椅子不可以穿過大腿） */ P.yf[k]=F(k,0); P[k].tab=V(OUT[k]*.085,ty,.075); } P.door=visitDoorFor(H.lot); return P; },
+        for(const k of ['m','a']){ const f=jp?meal(orders[k]):makeFood(kind==="donut"&&globalThis.__martChoice?.type==="donut"?globalThis.__martChoice[k]:ice&&globalThis.__martChoice?.type==='iceBoat'?globalThis.__martChoice[k]:K0[k]); S.add(f.g); P[k]={f,steam:f.hot?hotSteam(f):null}; if(f.spoon) P[k].sp=makeSpoon(S); P.lift[k]=sy-seat.sink[k];   /* 大腿底貼著椅面（家長 16:29：椅子不可以穿過大腿） */ P.yf[k]=F(k,0); P[k].tab=V(OUT[k]*.085,ty,.075); } P.door=visitDoorFor(H.lot); return P; },
       actor(k,t,A,H){ const P=H.props; if(!P?.m) return; const q=H.pos(k), e=W[k].at(-1), d=hypot(q.x-e[0],q.z-e[1]), a=t>go[k]&&t<home1[k]?(t>=arr[k]-.02&&t<back[k]+.02?0:min(1,d/(info.fade??.16))):1;
         if(P.door&&(t>go[k]&&t<arr[k]+.3||t>back[k]-.4&&t<home1[k])) approachVisitDoor(P.door,A.out.obj.position); P[k].a=a; fade(A,a);
         if(k==='m'&&A.out.jupiter) aside(A.out,E(0,.9,t)*(1-E(LAUGH+1.4,LAUGH+2.7,t))); },
@@ -179,16 +179,23 @@ function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kin
     f.g.position.copy(palm).add(V(-o*.036,.032,.015).multiplyScalar(z).applyQuaternion(bq));
     f.g.scale.multiplyScalar(1-E(T.ATE+.15,T.ATE+.42,t));
     const d=k==='a'?.12:0, times=[T.BT[1]+d,T.BT[3]+d];
+    p.steam?.(t+k.charCodeAt(0)*.33,E(T.back[k]-.1,T.back[k]+.48,t)*(1-E(times[1]-1,times[1]-.35,t)));
     const finger=H.palm(k,hand(k,false)), mouth=S.worldToLocal(A.head.localToWorld(V(0,k==='m'?-.10:-.094,.232)));
     const root=f.g.children[0], offset=V(0,.035,.001).multiplyScalar(s).applyQuaternion(bq);
+    const half=f.pieces.length/2;
+    for(let j=0;j<f.pieces.length;j++){
+      f.pieces[j].visible=t<times[Math.floor(j/half)]+.06;
+      f.pieces[j].position.copy(f.rests[j]);
+      if(j%half)f.pieces[j].scale.setScalar((f.originalScales??=f.pieces.map(o=>o.scale.x))[j]*(1-E(times[Math.floor(j/half)]-.94,times[Math.floor(j/half)]-.62,t)));
+    }
     for(let i=0;i<2;i++){
-      const piece=f.pieces[i], b=times[i];
-      piece.position.copy(f.rests[i]);piece.visible=t<b+.06;
+      const piece=f.pieces[i*half], b=times[i];
+      piece.position.copy(f.rests[i*half]);piece.visible=t<b+.06;
       if(!piece.visible){
         if(i===1)p.finger=mouth.clone().lerp(f.g.position,E(b+.06,b+.52,t)).sub(offset);
         continue;
       }
-      const at=S.worldToLocal(root.localToWorld(f.rests[i].clone()));
+      const at=S.worldToLocal(root.localToWorld(f.rests[i*half].clone()));
       const u=i===1&&t<times[0]+.95?1-E(times[0]+.06,times[0]+.95,t):E(b-1.02,b-.10,t);
       const contact=at.clone().add(V(0,.014*z,0));
       const target=contact.clone().lerp(mouth,u).add(V(0,.043*s*sin(PI*u),.036*s*sin(PI*u)));

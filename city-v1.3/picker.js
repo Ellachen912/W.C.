@@ -18,14 +18,12 @@ import {makeFood} from './vip_food_props.js?v=donut0102';
 const iceStore=(names,labels)=>({names,labels,make:n=>({g:makeFood(n).g,yaw:.16}),ready:async()=>{},cols:names.length,tall:2});
 import {meal} from './vip_japanese_props.js?v=meal0102';
 const jpStore=(names,labels)=>({names,labels,make:n=>{
- const f=meal(n);if(f.plated)f.g.rotation.x=.67;
+ const f=meal(n);if(f.plated)f.g.rotation.x=.78;
  return {g:f.g,yaw:.12};
 },ready:async()=>{},cols:names.length,tall:2});
-Object.assign(ZY,{'站著吃':'ㄓㄢˋ ㄓㄜ˙ ㄔ','坐著吃':'ㄗㄨㄛˋ ㄓㄜ˙ ㄔ','鯛魚燒':'ㄉㄧㄠ ㄩˊ ㄕㄠ','蘋果糖':'ㄆㄧㄥˊ ㄍㄨㄛˇ ㄊㄤˊ','可麗餅':'ㄎㄜˇ ㄌㄧˋ ㄅㄧㄥˇ','烤肉串':'ㄎㄠˇ ㄖㄡˋ ㄔㄨㄢˋ','三色糰子':'ㄙㄢ ㄙㄜˋ ㄊㄨㄢˊ ㄗ˙','花卷壽司':'ㄏㄨㄚ ㄐㄩㄢˇ ㄕㄡˋ ㄙ','鮭魚握壽司':'ㄍㄨㄟ ㄩˊ ㄨㄛˋ ㄕㄡˋ ㄙ','日式煎餃':'ㄖˋ ㄕˋ ㄐㄧㄢ ㄐㄧㄠˇ'});
+Object.assign(ZY,{'下午的點心要吃什麼呢':'ㄒㄧㄚˋ ㄨˇ ㄉㄜ˙ ㄉㄧㄢˇ ㄒㄧㄣ ㄧㄠˋ ㄔ ㄕㄣˊ ㄇㄜ˙ ㄋㄜ˙','日式烤肉串':'ㄖˋ ㄕˋ ㄎㄠˇ ㄖㄡˋ ㄔㄨㄢˋ','綜合壽司':'ㄗㄨㄥˋ ㄏㄜˊ ㄕㄡˋ ㄙ','站著吃':'ㄓㄢˋ ㄓㄜ˙ ㄔ','坐著吃':'ㄗㄨㄛˋ ㄓㄜ˙ ㄔ','鯛魚燒':'ㄉㄧㄠ ㄩˊ ㄕㄠ','蘋果糖':'ㄆㄧㄥˊ ㄍㄨㄛˇ ㄊㄤˊ','可麗餅':'ㄎㄜˇ ㄌㄧˋ ㄅㄧㄥˇ','烤肉串':'ㄎㄠˇ ㄖㄡˋ ㄔㄨㄢˋ','三色糰子':'ㄙㄢ ㄙㄜˋ ㄊㄨㄢˊ ㄗ˙','花卷壽司':'ㄏㄨㄚ ㄐㄩㄢˇ ㄕㄡˋ ㄙ','鮭魚握壽司':'ㄍㄨㄟ ㄩˊ ㄨㄛˋ ㄕㄡˋ ㄙ','日式煎餃':'ㄖˋ ㄕˋ ㄐㄧㄢ ㄐㄧㄠˇ'});
 export const STORES={
- japanese:jpStore(['taiyaki','salmon'],['站著吃','坐著吃']),
- jpStand:jpStore(['taiyaki','apple','crepe','yakitori'],['鯛魚燒','蘋果糖','可麗餅','烤肉串']),
- jpSeat:jpStore(['dango','maki','salmon','gyoza'],['三色糰子','花卷壽司','鮭魚握壽司','日式煎餃']),
+ japanese:{...jpStore(['taiyaki','apple','dango','gyoza','grill','sushi'],['鯛魚燒','蘋果糖','三色糰子','日式煎餃','日式烤肉串','綜合壽司']),cols:3},
  donut:{...iceStore(['berryDonut','marshDonut','starDonut','bunnyDonut','jupiterDonut','matchaDonut','bearDonut','catDonut'],['草莓','棉花糖','星星','兔子','木星','抹茶','小熊','貓咪']),cols:4},
  icecream:iceStore(['berryCone','boat'],['冰淇淋','聖代']),
  iceCone:iceStore(['berryCone','lavCone','mangoCone','teaCone'],['草莓','薰衣草','芒果','抹茶']),
@@ -37,9 +35,9 @@ export const STORES={
 const images={};
 function thumbs(type){
  if(images[type])return images[type];
- const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(240,240);const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.001,5);
+ const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(540,540);const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.001,5);
  const light=new T.DirectionalLight(0xfff5e5,2.2);light.position.set(-2,4,3);scene.add(light,new T.HemisphereLight(0xffffff,0xffe6d6,2));
- const S=STORES[type];images[type]=S.names.map(n=>{const it=S.make(n),g=it.g;g.rotation.y=it.yaw;scene.add(g);cam.zoom=1;cam.position.set(.11,.25,1);cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();const obj=type==='conv'?g.children[0]:g;g.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(obj).applyMatrix4(cam.matrixWorldInverse);const d=box.getSize(new T.Vector3()),c=box.getCenter(new T.Vector3());if(type!=='conv'){const k=c.setZ(0).applyQuaternion(cam.quaternion);cam.position.add(k);cam.updateMatrixWorld();}cam.zoom=1.76/Math.max(d.x,d.y);cam.updateProjectionMatrix();r.render(scene,cam);scene.remove(g);return r.domElement.toDataURL()});r.dispose();r.forceContextLoss();return images[type];
+ const S=STORES[type];images[type]=S.names.map(n=>{const it=S.make(n),g=it.g;g.rotation.y=it.yaw;scene.add(g);cam.zoom=1;cam.position.set(.11,.25,1);cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();const obj=type==='conv'?g.children[0]:g;g.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(obj).applyMatrix4(cam.matrixWorldInverse);const d=box.getSize(new T.Vector3()),c=box.getCenter(new T.Vector3());if(type!=='conv'){const k=c.setZ(0).applyQuaternion(cam.quaternion);cam.position.add(k);cam.updateMatrixWorld();}cam.zoom=(type==='japanese'&&['gyoza','grill','sushi'].includes(n)?2.27:1.76)/Math.max(d.x,d.y);cam.updateProjectionMatrix();r.render(scene,cam);scene.remove(g);return r.domElement.toDataURL()});r.dispose();r.forceContextLoss();return images[type];
 }
 export function menu(ui,done,type='conv'){
  const {names,labels,cols,tall}=STORES[type];
@@ -77,13 +75,34 @@ export function menu(ui,done,type='conv'){
 #martPick .assigned{font-size:clamp(16px,1.8vw,24px);padding:5px 10px}
 }
 @media(max-height:480px) and (orientation:landscape){#martPick img{height:clamp(28px,calc(45dvh - 95px),95px)}}
-</style><section role="dialog" aria-label="挑選商品"><header>${ruby('挑選商品')}<output aria-live="polite">0 / 2</output></header><main></main><footer><button disabled>${ruby('確定')}</button></footer></section>`;
- const chosen=[],grid=shade.querySelector('main'),ok=shade.querySelector('footer button');if(type==='icecream'||type==='japanese'){
+</style><section role="dialog" aria-label="挑選商品"><header>${ruby('挑選商品')}<output aria-live="polite">0 / ${type==='japanese'?1:2}</output></header><main></main><footer><button disabled>${ruby('確定')}</button></footer></section>`;
+ const chosen=[],grid=shade.querySelector('main'),ok=shade.querySelector('footer button');if(type==='icecream'){
    shade.querySelector('output').remove();ok.remove();
  }else if(['iceCone','iceBoat','jpSeat','jpStand'].includes(type)){
    const back=document.createElement('button');back.innerHTML=ruby('返回');
    back.onclick=()=>{shade.remove();menu(ui,done,type.startsWith('jp')?'japanese':'icecream')};
    shade.querySelector('header').prepend(back);
  }
- thumbs(type).forEach((src,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',labels[i]);b.setAttribute('aria-pressed','false');b.innerHTML='<img draggable="false" alt="" src="'+src+'">';b.insertAdjacentHTML('beforeend',ruby(labels[i]));grid.append(b);b.onclick=()=>{if(type==='icecream'||type==='japanese'){shade.remove();menu(ui,done,type==='japanese'?(i?'jpSeat':'jpStand'):(i?'iceBoat':'iceCone'));return}const j=chosen.indexOf(i);if(j>=0)chosen.splice(j,1);else if(chosen.length<2)chosen.push(i);else return;[...grid.children].forEach((el,k)=>{const ix=chosen.indexOf(k);el.setAttribute('aria-pressed',String(ix>=0));el.querySelector('.assigned')?.remove();if(ix>=0){const tag=document.createElement('b');tag.className='assigned';tag.innerHTML=ix?'Avery':ruby('市長');el.append(tag)}});ok.disabled=chosen.length!==2;shade.querySelector('output').textContent=chosen.length+' / 2'}});ok.onclick=()=>{window.__martChoice={type,m:names[chosen[0]],a:names[chosen[1]]};shade.remove();done()};ui.append(shade);
+ thumbs(type).forEach((src,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',labels[i]);b.setAttribute('aria-pressed','false');b.innerHTML='<img draggable="false" alt="" src="'+src+'">';b.insertAdjacentHTML('beforeend',ruby(labels[i]));if(labels[i].length===5)b.querySelector('.zy').style.fontSize='min(3.55vw,20px)';grid.append(b);b.onclick=()=>{if(type==='icecream'){shade.remove();menu(ui,done,type==='japanese'?(i?'jpSeat':'jpStand'):(i?'iceBoat':'iceCone'));return}const j=chosen.indexOf(i);if(j>=0)chosen.splice(j,1);else if(type==='japanese')chosen.splice(0,1,i);else if(chosen.length<2)chosen.push(i);else return;[...grid.children].forEach((el,k)=>{const ix=chosen.indexOf(k);el.setAttribute('aria-pressed',String(ix>=0));el.querySelector('.assigned')?.remove();if(ix>=0&&type!=='japanese'){const tag=document.createElement('b');tag.className='assigned';tag.innerHTML=ix?'Avery':ruby('市長');el.append(tag)}});ok.disabled=chosen.length!==(type==='japanese'?1:2);shade.querySelector('output').textContent=chosen.length+(type==='japanese'?' / 1':' / 2')}});ok.onclick=()=>{window.__martChoice={type:type==='japanese'?(chosen[0]<3?'jpStand':'jpSeat'):type,m:names[chosen[0]],a:names[type==='japanese'?chosen[0]:chosen[1]]};if(type==='japanese'){
+    tipHide();shade.remove();
+    const label=labels[chosen[0]];
+    ZY['一起來吃熱呼呼的']??='ㄧˋ ㄑㄧˇ ㄌㄞˊ ㄔ ㄖㄜˋ ㄏㄨ ㄏㄨ ㄉㄜ˙';
+    tipShow([label],()=>ruby('一起來吃熱呼呼的')+ruby(label)+'！');
+    ui.append(tipBox);tipBox.style.pointerEvents='auto';
+    const finish=()=>{clearTimeout(timer);tipHide();done()};
+    const timer=setTimeout(finish,3000);tipBox.onclick=finish;return;
+  }shade.remove();done()};ui.append(shade);
+ if(type==='japanese'){
+   tipShow(['下午的點心要吃什麼呢？'],()=>ruby('下午的點心要吃什麼呢')+'？');
+   shade.append(tipBox);tipBox.style.bottom='max(14px,5dvh)';tipBox.style.pointerEvents='none';
+   shade.style.paddingBottom='min(16dvh,125px)';
+ }
 }
+
+import {wrapClauses} from './clause.js';let tipBox;export function tipShow(lines,zt){ tipHide(); if(!lines.length) return; const b=document.createElement('div'); b.id='goNext';
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);z-index:7;background:#fff;color:var(--ink);border:3px solid var(--accent);border-radius:20px;padding:8px 16px;font-family:var(--font);font-size:min(20px,5vw);font-weight:700;line-height:2;text-align:center;width:min(92vw,620px);box-sizing:border-box;box-shadow:0 6px 18px rgba(59,53,80,.18);cursor:pointer';
+  /* 家長 01-02：框跟著句子長短；只在逗號後面換行，太長先縮字（最小 16px），再不行才平均分行，不留單獨一個字或標點 */
+  b.innerHTML=lines.map(t=>`<div>${zt(t)}</div>`).join(''); for(const d of b.children) wrapClauses(d); document.body.append(b); tipBox=b; fit(b); }
+function fit(b){ const C=[...b.querySelectorAll('.cl')], over=()=>C.some(c=>{ c.style.whiteSpace='nowrap'; const o=c.scrollWidth>b.clientWidth-32+1; c.style.whiteSpace=''; return o; }); let f=parseFloat(getComputedStyle(b).fontSize);
+  while(f>16&&over()) b.style.fontSize=(f-=1)+'px'; }   /* 小螢幕：先縮一點字（最小 16px） */
+function tipHide(){tipBox?.remove()}

@@ -22,7 +22,7 @@ const ui=document.createElement('div'); ui.id='rv'; ui.innerHTML=`<div id="rvT">
 document.body.append(ui); const $=s=>ui.querySelector(s);
 /* 換動作、換等級、換節慶 */
 const L=$('#rvL'); function list(){ const row=(t,items)=>`<h3>${t}</h3><div class="r">${items}</div>`, b=(h,x,on)=>`<button data-u="${h}" class="${on?'on':''}">${x}</button>`;
-  L.innerHTML=row('等級',A.lv.map(n=>b(reviewUrl(A,fest,n),'Lv'+n,n===lv)).join(''))+(A.fest.length>1?row('節慶',A.fest.map(f=>b(reviewUrl(A,f,lv),FEST[f],f===fest)).join('')):'')+row('動作',LIVE.map(a=>b(reviewUrl(a,a.fest.includes(fest)?fest:a.fest[0],a.lv.includes(lv)?lv:a.lv.at(-1)),a.label+(a.tag?'（'+a.tag+'）':''),a===A)).join(''))+'<h3></h3><button id="rvX">關閉</button>';
+  L.innerHTML=row('等級',A.lv.map(n=>b(reviewUrl(A,fest,n),'Lv'+n,n===lv)).join(''))+(A.fest.length>1?row('節慶',A.fest.map(f=>b(reviewUrl(A,f,lv),FEST[f],f===fest)).join('')):'')+row('動作',LIVE.filter(x=>x.k!=='jpSit').map(a=>b(reviewUrl(a,a.fest.includes(fest)?fest:a.fest[0],a.lv.includes(lv)?lv:a.lv.at(-1)),a.label+(a.tag?'（'+a.tag+'）':''),a===A)).join(''))+'<h3></h3><button id="rvX">關閉</button>';
   L.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>location.href=x.dataset.u); L.querySelector('#rvX').onclick=()=>L.style.display='none'; }
 $('#rvM').onclick=()=>{ list(); L.style.display='block'; };
 /* 狀態 */
