@@ -4,8 +4,8 @@
    舞台原點＝茶樹後面的小路，+z 朝茶樹和鏡頭。服裝在 vip_tea_outfit.js，站位在 visits/tea.js。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { teaOutfit, teaLeaf } from './vip_tea_outfit.js?v=tea0102f';
-import { shot, setY, rowY, teaWait } from './vip_tea.js?v=tea0102f';
+import { teaOutfit, teaLeaf } from './vip_tea_outfit.js?v=tea0102i';
+import { shot, setY, rowY, teaWait } from './vip_tea.js?v=tea0102i';
 const {E,IN,secs,IN_SPD,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), OUT={m:-1,a:1}, SC={m:.56,a:.448};
 const START={m:[-.93,.0],a:[-.60,.0]}, AT={m:[-.225,.0],a:[.225,.025]}, RUN={m:.45,a:.12};
 const ARR=RUN.m+secs([START.m,AT.m],IN_SPD), HOPA=ARR+.75, DRESS=HOPA+.62, SEE=HOPA+1.55, DEMO=SEE+1.9, PLUCK=DEMO+.75, HIGH=PLUCK+.75, DOWN=HIGH+.75, PUT=DOWN+.75, GO=PUT+.75;

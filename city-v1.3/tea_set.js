@@ -6,28 +6,33 @@ export const put=(p,g,m,x=0,y=0,z=0)=>{ const o=new THREE.Mesh(g,m); o.position.
 export const ring=(p,r,w,m,y)=>{ const o=put(p,new THREE.TorusGeometry(r,w,6,30),m,0,y); o.rotation.x=PI/2; return o; };
 const lathe=(L,n=30)=>new THREE.LatheGeometry(L.map(a=>new THREE.Vector2(...a)),n);
 const china=()=>new THREE.MeshPhysicalMaterial({color:'#fbfaf5',roughness:.16,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide,emissive:'#fff6ea',emissiveIntensity:.05});
-export const REST={pot:[.005,-.18],ket:[.335,-.165],can:[-.335,-.17],cup:{m:[.135,-.17],a:[-.125,-.165]},cake:{m:[.220,-.115],a:[-.220,-.115]}};
-export const TEA_TABLE=[2.20,.15], STOOL={dx:.19,dz:-.35,y:.13}, KET_Y=.040;
+/* 01-02 15:39～16:39 家長：茶壺靠近倒茶的市長、熱水壺在最旁邊；兩個杯子放一起；一人一個茶點；桌上原本沒有茶罐（Avery 捧過來，CAN＝泡完放的位置） */
+export const MAT=.0045, REST={pot:[.205,-.185],ket:[.400,-.165],can:[.302,-.190],cup:{m:[.065,-.190],a:[-.055,-.190]},cake:{m:[.103,-.118],a:[-.185,-.150]}};
+export const TEA_TABLE=[2.20,.15], STOOL={dx:{m:.225,a:-.17},dz:-.35,y:.13}, KET_Y=.042, POT_S=.84;
 export function pot(c,big){ const g=new THREE.Group(), m=mat(c,{roughness:.42}); const b=put(g,new THREE.SphereGeometry(.044,26,18),m,0,.036); b.scale.set(1,.84,1); ring(g,.026,.004,m,.003); const s=put(g,new THREE.CylinderGeometry(.006,.011,.046,12),m,-.054,.046); s.rotation.z=.95; const h=put(g,new THREE.TorusGeometry(.023,.0055,8,20),m,.050,.040); h.scale.y=1.1;
   const lid=new THREE.Group(), l=put(lid,new THREE.SphereGeometry(.024,18,8,0,PI*2,0,PI/2),m); l.scale.y=.45; put(lid,new THREE.SphereGeometry(.007,10,8),m,0,.014); if(big){ const H=put(g,new THREE.TorusGeometry(.040,.005,8,22,PI),mat('#6b4a2e'),0,.066); H.scale.y=.9; } return {g,lid}; }
-export const mkPot=()=>pot('#8a4630'), mkKettle=()=>pot('#4b4038',true);
+export const mkPot=()=>{ const p=pot('#9a4a30'); p.g.scale.setScalar(POT_S); p.lid.scale.setScalar(POT_S); return p; };
+/* 大熱水壺：黑鐵壺，肚子大、有顆粒、提把在上面（和小茶壺一看就不一樣）。壺嘴口在 KSP */
+export const KSP=[-.094,.074];
+export function mkKettle(){ const g=new THREE.Group(), m=mat('#33353a',{roughness:.55,metalness:.25}), b=mat('#8a6a42'); put(g,lathe([[.002,0],[.034,0],[.052,.012],[.062,.030],[.060,.048],[.046,.062],[.026,.068],[.002,.068]],34),m);
+  for(let k=0;k<2;k++) for(let i=0;i<18;i++){ const a=(i+k*.5)*PI/9, o=put(g,new THREE.SphereGeometry(.0028,6,5),m,sin(a)*(k?.0575:.0615),k?.050:.036,cos(a)*(k?.0575:.0615)); o.castShadow=false; }
+  const s=put(g,new THREE.CylinderGeometry(.0075,.014,.056,12),m,-.074,.056); s.rotation.z=.86; const h=put(g,new THREE.TorusGeometry(.050,.0055,8,26,PI),b,0,.062); h.scale.y=1.15; for(const x of [-.050,.050]) put(g,new THREE.SphereGeometry(.008,8,6),m,x,.062);
+  const lid=new THREE.Group(); put(lid,new THREE.CylinderGeometry(.025,.027,.007,22),m,0,.002); put(lid,new THREE.SphereGeometry(.0075,10,8),b,0,.011); lid.position.y=.068; g.add(lid); return {g,lid}; }
 /* 白瓷杯：有圈足、薄杯口、亮亮的釉 */
 export function cupOf(){ const g=new THREE.Group(); put(g,lathe([[.002,.005],[.013,.005],[.0135,0],[.0165,0],[.0165,.005],[.022,.011],[.0265,.022],[.0275,.034],[.0262,.0345],[.0245,.023],[.019,.013],[.002,.009]],36),china()); const tea=put(g,new THREE.CircleGeometry(.0235,24),mat('#c98a3a',{roughness:.12}),0,.026); tea.rotation.x=-PI/2; tea.visible=false; return {g,tea}; }
 export function canister(){ const g=new THREE.Group(), red=mat('#b8483a',{roughness:.5}), gold=mat('#e6bd62',{metalness:.3,roughness:.4}); put(g,new THREE.CylinderGeometry(.034,.034,.070,24),red,0,.035); ring(g,.034,.003,gold,.068); ring(g,.034,.003,gold,.004);
   const l=put(g,new THREE.CylinderGeometry(.0345,.0345,.030,22,1,true,-.75,1.5),mat('#fff3d6'),0,.035); l.scale.set(1.012,1,1.012); const lf=put(g,new THREE.SphereGeometry(1,10,8),mat('#5f9448'),0,.035,.0355); lf.rotation.z=.5; lf.scale.set(.005,.011,.002);
   const lid=new THREE.Group(); put(lid,new THREE.CylinderGeometry(.036,.036,.018,24),red,0,.009); put(lid,new THREE.SphereGeometry(.008,10,8),gold,0,.022); return {g,lid}; }
-/* 茶點：白瓷小碟、粉紅花糕（動作會吃掉）、綠豆糕 */
-export function cakes(){ const g=new THREE.Group(); put(g,lathe([[.002,.004],[.024,.004],[.038,.010],[.039,.0085],[.026,0],[.002,0]],32),china());
-  const gr=put(g,new THREE.BoxGeometry(.021,.014,.021),mat('#b9cf7c'),-.014,.012,.012); gr.rotation.y=.4; const dot=put(g,new THREE.SphereGeometry(.0035,8,6),mat('#e9b94e'),-.014,.020,.012); dot.scale.y=.6;
-  const c=new THREE.Group(), pk=mat('#f3a9b8'); for(let i=0;i<5;i++){ const a=i*PI*.4, o=put(c,new THREE.SphereGeometry(.0088,14,10),pk,sin(a)*.0092,.008,cos(a)*.0092); o.scale.y=.85; } put(c,new THREE.SphereGeometry(.0052,10,8),mat('#f7d774'),0,.0145); c.position.set(.011,.005,-.006); g.add(c); return {g,cake:c}; }
-/* 桌上可以拿起來的：壺、熱水壺、茶罐、杯子、茶點。動作時整組收起來，換成動作用的同一套 */
-export function wareSet(){ const g=new THREE.Group(), at=(o,[x,z],y=0)=>{ o.position.set(x,y,z); g.add(o); return o; }, p=mkPot(), k=mkKettle(), c=canister(); k.g.scale.setScalar(1.1); k.lid.position.y=.066; k.g.add(k.lid); p.lid.position.y=.070; p.g.add(p.lid); c.lid.position.y=.070; c.g.add(c.lid); c.g.name='茶罐';
-  at(p.g,REST.pot); at(k.g,REST.ket,KET_Y); at(c.g,REST.can); for(const w of ['m','a']){ at(cupOf().g,REST.cup[w]); at(cakes().g,REST.cake[w]); } return g; }
+/* 茶點：一人一個白瓷小碟，碟上一個花糕（Avery 粉紅、市長淡綠） */
+export function cakes(k){ const g=new THREE.Group(); put(g,lathe([[.002,.004],[.022,.004],[.034,.010],[.035,.0085],[.024,0],[.002,0]],32),china());
+  const c=new THREE.Group(), pk=mat(k==='m'?'#b9cf7c':'#f3a9b8'); for(let i=0;i<5;i++){ const a=i*PI*.4, o=put(c,new THREE.SphereGeometry(.0108,14,10),pk,sin(a)*.0112,.010,cos(a)*.0112); o.scale.y=.85; } put(c,new THREE.SphereGeometry(.0062,10,8),mat('#f7d774'),0,.018); c.position.set(0,.005,0); g.add(c); return {g,cake:c}; }
+/* 桌上可以拿起來的：茶壺、熱水壺、杯子、茶點。動作時整組收起來，換成動作用的同一套 */
+export function wareSet(){ const g=new THREE.Group(), at=(o,[x,z],y=MAT)=>{ o.position.set(x,y,z); g.add(o); return o; }, p=mkPot(), k=mkKettle(); at(p.g,REST.pot); at(p.lid,REST.pot,MAT+.070*POT_S); at(k.g,REST.ket,KET_Y); for(const w of ['m','a']){ at(cupOf().g,REST.cup[w]); at(cakes(w).g,REST.cake[w]); } return g; }
 /* 不會動的佈置：茶巾、壺托、爐子、花瓶和花枝 */
-export function dressing(){ const g=new THREE.Group(), clay=mat('#3d332d',{roughness:.6}), wood=mat('#6a4128'); put(g,new THREE.BoxGeometry(.90,.004,.16),mat('#dccdaa'),0,.002,.075); for(const s of [-1,1]) put(g,new THREE.BoxGeometry(.90,.0045,.007),mat('#b88f62'),0,.0024,.075+s*.066);
-  put(g,new THREE.BoxGeometry(.150,.003,.105),wood,.005,.0016,-.165);
-  const [kx,kz]=REST.ket, br=new THREE.Group(); br.position.set(kx,0,kz); g.add(br); put(br,lathe([[.002,0],[.034,0],[.034,.005],[.030,.008],[.046,.022],[.050,.036],[.045,.040],[.040,.030],[.002,.020]],28),clay); const gl=put(br,new THREE.CylinderGeometry(.0485,.045,.010,14,1,true,-.5,1),new THREE.MeshBasicMaterial({color:'#ff9a45'}),0,.025); gl.castShadow=false;
-  const v=new THREE.Group(); v.position.set(-.385,0,.085); g.add(v); put(v,lathe([[.002,0],[.018,0],[.027,.022],[.027,.045],[.012,.074],[.011,.086],[.015,.092],[.012,.092],[.009,.084]],24),mat('#4a3c33',{roughness:.5}));
+export function dressing(){ const g=new THREE.Group(), clay=mat('#3d332d',{roughness:.6}), wood=mat('#6a4128'); put(g,new THREE.BoxGeometry(.545,.0036,.175),mat('#e6dcc2'),.0,.0018,-.140); for(const z of [-.2215,-.0585]) put(g,new THREE.BoxGeometry(.545,.0040,.006),mat('#b88f62'),0,.0021,z); for(const x of [-.262,.262]) put(g,new THREE.BoxGeometry(.006,.0040,.175),mat('#b88f62'),x,.0021,-.140);
+  put(g,new THREE.BoxGeometry(.104,.0035,.080),wood,.205,.0040,-.185);
+  const [kx,kz]=REST.ket, br=new THREE.Group(); br.position.set(kx,0,kz); g.add(br); put(br,lathe([[.002,0],[.036,0],[.036,.005],[.032,.008],[.046,.020],[.050,.036],[.045,.040],[.040,.030],[.002,.020]],28),clay); const gl=put(br,new THREE.CylinderGeometry(.0485,.045,.010,14,1,true,-.5,1),new THREE.MeshBasicMaterial({color:'#ff9a45'}),0,.025); gl.castShadow=false;
+  const v=new THREE.Group(); v.position.set(-.375,0,-.045); g.add(v); put(v,lathe([[.002,0],[.018,0],[.027,.022],[.027,.045],[.012,.074],[.011,.086],[.015,.092],[.012,.092],[.009,.084]],24),mat('#4a3c33',{roughness:.5}));
   const br1=[[0,.085,0],[-.012,.14,.004],[.006,.19,0],[-.010,.255,.006]], br2=[[-.003,.155,.002],[-.040,.19,.010],[-.055,.235,.012]], br3=[[.004,.185,0],[.036,.215,.004],[.048,.245,0]], bark=mat('#5b4331'), T=(L,r)=>put(v,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.map(a=>new THREE.Vector3(...a))),14,r,6),bark); T(br1,.0035); T(br2,.0024); T(br3,.0024);
   const pet=mat('#fff4f1'), yc=mat('#f2c14e'); for(const [x,y,z,s] of [[-.010,.255,.006,1],[-.055,.235,.012,1],[.048,.245,0,1],[-.036,.187,.014,.9],[.008,.196,.006,.8],[.030,.210,.008,.75],[-.010,.150,.008,.75]]){ const f=new THREE.Group(); f.position.set(x,y,z); f.rotation.set(.9,x*20,0); f.scale.setScalar(s); v.add(f); for(let i=0;i<5;i++){ const a=i*PI*.4, o=put(f,new THREE.SphereGeometry(.0062,8,6),pet,sin(a)*.0066,0,cos(a)*.0066); o.scale.y=.45; } put(f,new THREE.SphereGeometry(.0034,8,6),yc,0,.002); } return g; }
 /* 圓鼓椅：木頭鼓身＋軟墊；高 STOOL.y */
