@@ -1,4 +1,4 @@
-import { xmasAct } from './xmas-acts.js?v=tea0102l';
+import { xmasAct } from './xmas-acts.js?v=tea0102m';
 /* s2_farm2.js: the three stone treads lead to a terrace; the front
    cylindrical tea seat is .32 + .22 high. */
 const door=[-.94,3.36];
@@ -12,8 +12,8 @@ function tea(farm,hedge,platform){
     farmer:{...workRoute,stay:[{...fieldStop,act:'stand'}]},
     farmerCrouch:{...workRoute,stay:[{...fieldStop,act:'crouch'}]},
     teaSeat:{who:'*',no:['農夫','市長','Avery'],max:1,door,stairs:true,
-      in:platform,out:platform.slice().reverse(),stay:[{at:[2.01,-.165],act:'sit',face:[2.01,.15],
-        seat:.52,stand:[2.01,-.38],sec:[12,23]}]},
+      in:platform,out:platform.slice().reverse(),stay:[{at:[1.98,-.165],act:'sit',face:[1.98,.15],
+        seat:.52,stand:[1.98,-.38],sec:[12,23]}]},
   }};
 }
 /* 01-02 家長：茶園整趟（vip_tea.js）。先在入口等，點梯田才走過去採茶；後面走路、站位都寫在動作檔 */

@@ -1,4 +1,4 @@
-import {shopVisit} from './shop-acts.js?v=tea0102l';
+import {shopVisit} from './shop-acts.js?v=tea0102m';
 /* 商品模型等小朋友點了便利商店才載入（index.html 的 openMart），不拖慢開遊戲 */
 /* s1_more.js：店面以 1.25 倍繪製。從停車擋間沿自動門右半進去，避開伸到門前的展示架。 */
 const entrance = {
