@@ -61,3 +61,82 @@ export function dango(){
  }
  return {g,stages,edge:[.153,.129,.104,.055,.014],peek:.085,eat:.13,up:.004,bite:n=>stages.forEach((v,i)=>v.visible=i===n)};
 }
+
+// 尺寸單位 mm，與鯛魚燒同一手持比例
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const palette=new Map();
+function tone(c){if(!palette.has(c)){const m=M(c);if(['#ed3434','#ff9164','#ad5420','#f6fbff'].includes(c))m.roughness=.24;palette.set(c,m)}return palette.get(c)}
+function ball(g,c,x,y,z,a,b=a,d=a){const o=add(g,new THREE.SphereGeometry(1,16,12),tone(c),x,y,z);o.scale.set(a,b,d);return o}
+function box(g,c,x,y,z,a,b,d,r=3){return add(g,new RoundedBoxGeometry(a,b,d,2,r),tone(c),x,y,z)}
+function cyl(g,c,x,y,z,a,b,h){return add(g,new THREE.CylinderGeometry(a,b,h,28),tone(c),x,y,z)}
+function dish(g){
+ box(g,'#164d67',0,4,0,156,8,95,4);
+ box(g,'#f6fbff',0,8,0,166,8,104,4);
+ for(const s of [-1,1]){
+  box(g,'#287594',0,12,s*49,160,3,3,1);
+  box(g,'#287594',s*79,12,0,3,3,99,1);
+  for(let j=-2;j<=2;j++)ball(g,'#68b6c3',s*72,12,j*16,2,1,3)
+ }
+}
+function serving(k){
+ const g=new THREE.Group();
+ if(k==='maki'){
+  cyl(g,'#183a32',0,13,0,20,20,26);
+  cyl(g,'#fffbeb',0,14,0,18,18,26);
+  for(const [c,x,z] of [['#ff9366',-6,-5],['#82ba49',5,-5],['#ffcd33',-6,6],['#f68ea4',5,6]])box(g,c,x,26,z,10,4,9,2);
+ }else if(k==='salmon'){
+  box(g,'#fff9e7',0,11,0,59,22,29,10);
+  box(g,'#ff9164',0,24,0,68,11,34,5);
+  for(let i=-2;i<=2;i++)line(g,[[i*11-4,22,17],[i*11-4,28,15],[i*11,29.5,2],[i*11+6,29.5,-13],[i*11+6,25,-17]],tone('#ffe4c4'),1.25);
+ }else{
+  ball(g,'#ffe1a6',0,12,0,32,14,15);
+  ball(g,'#ca702d',0,12,9,28,10,7);
+  for(let i=-3;i<=3;i++){
+   const y=22-i*i*.95;
+   ball(g,'#fff0cc',i*7,y,-4,5,9,6).rotation.z=-.45-i*.15;
+   ball(g,'#f6a644',i*6,12+(i%2)*3,15-i*i*.36,3,2,1.5);
+  }
+ }
+ return g;
+}
+export function meal(name){
+ if(name==='taiyaki'||name==='dango'){const f=name==='dango'?dango():taiyaki();f.bite(0);return f}
+ const g=new THREE.Group(),root=new THREE.Group();g.add(root);root.scale.setScalar(.001);
+ const plated=['salmon','maki','gyoza'].includes(name), pieces=[];
+ if(plated){
+  dish(root);
+  for(let i=0;i<4;i++){
+   const p=serving(name);root.add(p);pieces.push(p);
+   p.position.set((i%2?1:-1)*(name==='maki'?25:36),12,i<2?21:-21);
+   if(name==='maki'){p.rotation.x=.40;p.position.y+=6}
+  }
+ }else if(name==='apple'){
+  cyl(root,'#d9af70',0,32,0,3,3,108);
+  const a=new THREE.Group();root.add(a);pieces.push(a);
+  ball(a,'#ed3434',0,107,0,48,47,47);
+  ball(a,'#a71d30',0,149,0,14,6,14);
+  ball(a,'#fff7ea',-19,128,34,6,11,3).rotation.z=-.5;
+  ball(a,'#ffbfa6',-28,115,37,3);
+ }else if(name==='yakitori'){
+  cyl(root,'#d9af70',0,60,0,3,3,161);
+  for(let i=0;i<4;i++){
+   const b=new THREE.Group();pieces.push(b);root.add(b);b.position.y=143-32*i;b.rotation.y=i*.64;
+   box(b,'#ad5420',0,0,0,44,26,37,8);
+   for(const s of [-1,1])box(b,'#733919',s*9,0,18,3,20,2,1).rotation.z=.23;
+   ball(b,'#ef9c43',-4,6,17,7,3,2);
+   if(i<3)cyl(b,'#92bd52',0,-16,0,14,14,8).rotation.z=.08;
+  }
+ }else if(name==='crepe'){
+  cyl(root,'#ec8697',0,22,0,27,8,81);
+  cyl(root,'#fff6dd',0,52,0,26,23,10);
+  cyl(root,'#efb25d',0,84,0,57,23,69);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,x=39*Math.cos(a),z=39*Math.sin(a);
+   ball(root,'#fff7e1',x,119,z,16,18,16);
+   if(i%2){ball(root,'#f04953',x,140,z,13,17,13);for(let j=-1;j<=1;j++)ball(root,'#ffde93',x+j*6,141-j*3,z+12,1.6)}
+   else cyl(root,'#ffe489',x,135,z,13,13,8).rotation.x=.6;
+  }
+  ball(root,'#fff5e6',0,137,0,27);
+ }
+ return {g,pieces,plated};
+}

@@ -16,7 +16,16 @@ import {makeItem,artReady} from './vip_shop_props.js?v=mart0101g';
 const loot=n=>({g:makeItem(n).g,yaw:.16});
 import {makeFood} from './vip_food_props.js?v=donut0102';
 const iceStore=(names,labels)=>({names,labels,make:n=>({g:makeFood(n).g,yaw:.16}),ready:async()=>{},cols:names.length,tall:2});
+import {meal} from './vip_japanese_props.js?v=meal0102';
+const jpStore=(names,labels)=>({names,labels,make:n=>{
+ const f=meal(n);if(f.plated)f.g.rotation.x=.67;
+ return {g:f.g,yaw:.12};
+},ready:async()=>{},cols:names.length,tall:2});
+Object.assign(ZY,{'站著吃':'ㄓㄢˋ ㄓㄜ˙ ㄔ','坐著吃':'ㄗㄨㄛˋ ㄓㄜ˙ ㄔ','鯛魚燒':'ㄉㄧㄠ ㄩˊ ㄕㄠ','蘋果糖':'ㄆㄧㄥˊ ㄍㄨㄛˇ ㄊㄤˊ','可麗餅':'ㄎㄜˇ ㄌㄧˋ ㄅㄧㄥˇ','烤肉串':'ㄎㄠˇ ㄖㄡˋ ㄔㄨㄢˋ','三色糰子':'ㄙㄢ ㄙㄜˋ ㄊㄨㄢˊ ㄗ˙','花卷壽司':'ㄏㄨㄚ ㄐㄩㄢˇ ㄕㄡˋ ㄙ','鮭魚握壽司':'ㄍㄨㄟ ㄩˊ ㄨㄛˋ ㄕㄡˋ ㄙ','日式煎餃':'ㄖˋ ㄕˋ ㄐㄧㄢ ㄐㄧㄠˇ'});
 export const STORES={
+ japanese:jpStore(['taiyaki','salmon'],['站著吃','坐著吃']),
+ jpStand:jpStore(['taiyaki','apple','crepe','yakitori'],['鯛魚燒','蘋果糖','可麗餅','烤肉串']),
+ jpSeat:jpStore(['dango','maki','salmon','gyoza'],['三色糰子','花卷壽司','鮭魚握壽司','日式煎餃']),
  donut:{...iceStore(['berryDonut','marshDonut','starDonut','bunnyDonut','jupiterDonut','matchaDonut','bearDonut','catDonut'],['草莓','棉花糖','星星','兔子','木星','抹茶','小熊','貓咪']),cols:4},
  icecream:iceStore(['berryCone','boat'],['冰淇淋','聖代']),
  iceCone:iceStore(['berryCone','lavCone','mangoCone','teaCone'],['草莓','薰衣草','芒果','抹茶']),
@@ -69,12 +78,12 @@ export function menu(ui,done,type='conv'){
 }
 @media(max-height:480px) and (orientation:landscape){#martPick img{height:clamp(28px,calc(45dvh - 95px),95px)}}
 </style><section role="dialog" aria-label="挑選商品"><header>${ruby('挑選商品')}<output aria-live="polite">0 / 2</output></header><main></main><footer><button disabled>${ruby('確定')}</button></footer></section>`;
- const chosen=[],grid=shade.querySelector('main'),ok=shade.querySelector('footer button');if(type==='icecream'){
+ const chosen=[],grid=shade.querySelector('main'),ok=shade.querySelector('footer button');if(type==='icecream'||type==='japanese'){
    shade.querySelector('output').remove();ok.remove();
- }else if(type==='iceCone'||type==='iceBoat'){
+ }else if(['iceCone','iceBoat','jpSeat','jpStand'].includes(type)){
    const back=document.createElement('button');back.innerHTML=ruby('返回');
-   back.onclick=()=>{shade.remove();menu(ui,done,'icecream')};
+   back.onclick=()=>{shade.remove();menu(ui,done,type.startsWith('jp')?'japanese':'icecream')};
    shade.querySelector('header').prepend(back);
  }
- thumbs(type).forEach((src,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',labels[i]);b.setAttribute('aria-pressed','false');b.innerHTML='<img draggable="false" alt="" src="'+src+'">';b.insertAdjacentHTML('beforeend',ruby(labels[i]));grid.append(b);b.onclick=()=>{if(type==='icecream'){shade.remove();menu(ui,done,i?'iceBoat':'iceCone');return}const j=chosen.indexOf(i);if(j>=0)chosen.splice(j,1);else if(chosen.length<2)chosen.push(i);else return;[...grid.children].forEach((el,k)=>{const ix=chosen.indexOf(k);el.setAttribute('aria-pressed',String(ix>=0));el.querySelector('.assigned')?.remove();if(ix>=0){const tag=document.createElement('b');tag.className='assigned';tag.innerHTML=ix?'Avery':ruby('市長');el.append(tag)}});ok.disabled=chosen.length!==2;shade.querySelector('output').textContent=chosen.length+' / 2'}});ok.onclick=()=>{window.__martChoice={type,m:names[chosen[0]],a:names[chosen[1]]};shade.remove();done()};ui.append(shade);
+ thumbs(type).forEach((src,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',labels[i]);b.setAttribute('aria-pressed','false');b.innerHTML='<img draggable="false" alt="" src="'+src+'">';b.insertAdjacentHTML('beforeend',ruby(labels[i]));grid.append(b);b.onclick=()=>{if(type==='icecream'||type==='japanese'){shade.remove();menu(ui,done,type==='japanese'?(i?'jpSeat':'jpStand'):(i?'iceBoat':'iceCone'));return}const j=chosen.indexOf(i);if(j>=0)chosen.splice(j,1);else if(chosen.length<2)chosen.push(i);else return;[...grid.children].forEach((el,k)=>{const ix=chosen.indexOf(k);el.setAttribute('aria-pressed',String(ix>=0));el.querySelector('.assigned')?.remove();if(ix>=0){const tag=document.createElement('b');tag.className='assigned';tag.innerHTML=ix?'Avery':ruby('市長');el.append(tag)}});ok.disabled=chosen.length!==2;shade.querySelector('output').textContent=chosen.length+' / 2'}});ok.onclick=()=>{window.__martChoice={type,m:names[chosen[0]],a:names[chosen[1]]};shade.remove();done()};ui.append(shade);
 }
