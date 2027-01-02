@@ -1,13 +1,14 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=orch0102';
+import { makeHint, hintAt } from './vip_cart.js?v=bakery0102b';
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { placeOf } from './go_places.js?v=orch0102';
+import { placeOf } from './go_places.js?v=bakery0102b';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
 /* 01-01 家長：小卡片先說接下來要做什麼。鍵＝店的類型:動作組，或只有動作組 */
 const SAY={
   'breakfast:vipBreakfast':'一起來吃熱騰騰的湯包！',
+  'bakery:vipBakery':'不知道今天出爐什麼麵包？',
   'icecream:vipFood':'一起來吃冰淇淋！',
   'icecream:vipFoodSit':'一起來吃聖代！',
   'donut:vipFood':'甜甜圈好多種類，好難選！',
@@ -77,16 +78,17 @@ const ORCHARD={
 export const orchardSay=k=>ORCHARD[k];
 /* 01-01 家長：早餐店、日料、麵包店的品項之後會換 → 句子固定、品項名另外放。換品項只改 ITEM（新名字要在 zy.js 加注音） */
 export const ITEM={'breakfast:vipBreakfast':'湯包','japanese:vipJapanese':'鯛魚燒','japanese:vipJapaneseSit':'三色糰子'};
-const LINE={'breakfast:vipBreakfast':n=>`一起來吃熱騰騰的${n}！`,'japanese:vipJapanese':n=>`一起來吃熱呼呼的${n}！`,'japanese:vipJapaneseSit':n=>`一起來吃熱呼呼的${n}！`,
-  'bakery:vipShop':n=>`今天吃剛出爐的${n}麵包！`};   // 麵包店還沒有遊玩動作，先記著
+const LINE={'breakfast:vipBreakfast':n=>`一起來吃熱騰騰的${n}！`,'japanese:vipJapanese':n=>`一起來吃熱呼呼的${n}！`,'japanese:vipJapaneseSit':n=>`一起來吃熱呼呼的${n}！`};
 /* 01-01 家長：有購買介面的店，挑完再跳一張「選之後」的卡片（兩樣用「和」接起來） */
-const PICKED={conv:n=>`買到${n}了，好開心！`,stationery:n=>`新的${n}，好喜歡！`,mall:n=>`拿到新的${n}囉！`};
+const PICKED={conv:n=>`買到${n}了，好開心！`,stationery:n=>`新的${n}，好喜歡！`,mall:n=>`拿到新的${n}囉！`,bakery:n=>`今天吃剛出爐的${n}！`};
 export const pickedSay=(type,list)=>PICKED[type]?.(list.join('和'));
 const sayOf=k=>LINE[k]?LINE[k](ITEM[k]??''):SAY[k];
 let tipBox=null, sayT=0, say=t=>t;
 /* 家長 01-01：先點 → 跳出那一個點的小卡片 → 過一下卡片收掉、動作才開始 */
 export function cancelSay(){ clearTimeout(sayT); tipHide(); }
 export function sayThen(hit,run,zt,ms=5000){ if(zt) say=zt; cancelSay(); if(!hit.say) return run(); tipShow([hit.say],say); const go=()=>{ cancelSay(); run(); }; tipBox.onclick=go; sayT=setTimeout(go,ms); }
+/* 01-02 挑選介面和「選之前」的卡片同時出現，留到選完（麵包店先用） */
+export function sayHold(text,zt){ if(zt) say=zt; cancelSay(); tipShow([text],say); Object.assign(tipBox.style,{zIndex:61,bottom:'max(10px,env(safe-area-inset-bottom))',pointerEvents:'none'}); return tipBox.offsetHeight; }
 function tipShow(lines,zt){ tipHide(); if(!lines.length) return; const b=document.createElement('div'); b.id='goNext';
   b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);z-index:7;background:#fff;color:var(--ink);border:3px solid var(--accent);border-radius:20px;padding:8px 16px;font-family:var(--font);font-size:min(20px,5vw);font-weight:700;line-height:2;text-align:center;width:min(92vw,620px);box-sizing:border-box;box-shadow:0 6px 18px rgba(59,53,80,.18);cursor:pointer';
   /* 家長 01-02：框跟著句子長短；只在逗號後面換行，太長先縮字（最小 16px），再不行才平均分行，不留單獨一個字或標點 */

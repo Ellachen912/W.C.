@@ -10,6 +10,7 @@ import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=ice0102fr
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
 import { BREAKFAST_ACT } from './vip_breakfast.js?v=bf1227r7';
+import { BAKERY } from './vip_bakery.js?v=bakery0102b';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 const {sin,cos,PI,min,max,hypot,abs}=Math, {E,IN,SC,OUT,GAP,HH,PP,secs,dir,near,IN_SPD,OUT_SPD,heights,fade,aside,closeCam}=SHOPKIT, V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const KIND={ ice:{m:'lavCone',a:'berryCone',size:1.55}, donut:{m:'marshDonut',a:'berryDonut',size:1.55} };
@@ -177,4 +178,4 @@ function sitAct(kind){ const ice=kind==='ice', jp=kind==='japanese', K0=SITK[kin
     const cup=f.g.position.clone().add(V(-o*.006,f.cup[min(n,4)]*z,.016*s).applyQuaternion(q)), tip=cup.lerp(mo,u).add(V(0,.05*s*sin(PI*u),.035*s*sin(PI*u))), L=.092*z, g=tip.clone().add(V(-o*.084,.050-.120*u,.050).normalize().multiplyScalar(L*.92).applyQuaternion(bq)); p.spoonGrip=g;
     const palm=H.palm(k,hand(k,false)), dirv=tip.clone().sub(palm); dirv.normalize(); m.g.position.copy(tip); m.g.quaternion.setFromUnitVectors(V(0,1,0),dirv); m.g.scale.setScalar(z*w+1e-4); m.b.visible=!!load; if(w>0&&t<T.PUTD) p.itemP=f.g.position.clone().add(V(0,.09*z,0)); if(t>=T.PUTD) p.itemP=p.tab.clone(); }
   return def; }
-export const FOODS={...EXTRA_FOODS,...FASTFOOD_ACTS,xFoodBreakfast:BREAKFAST_ACT,xFoodJapanese:foodAct('japanese'),xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodJapaneseSit:sitAct('japanese'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut')};
+export const FOODS={...EXTRA_FOODS,...BAKERY,...FASTFOOD_ACTS,xFoodBreakfast:BREAKFAST_ACT,xFoodJapanese:foodAct('japanese'),xFoodIce:foodAct('ice'),xFoodDonut:foodAct('donut'),xFoodJapaneseSit:sitAct('japanese'),xFoodIceSit:sitAct('ice'),xFoodDonutSit:sitAct('donut')};

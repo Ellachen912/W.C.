@@ -1,4 +1,4 @@
-import {ZY} from './zy.js?v=orch0102';
+import {ZY} from './zy.js?v=bakery0102b';
 for(const [word,reading] of Object.entries({'冰淇淋':'ㄅㄧㄥ ㄑㄧˊ ㄌㄧㄣˊ','聖代':'ㄕㄥˋ ㄉㄞˋ','草莓':'ㄘㄠˇ ㄇㄟˊ','薰衣草':'ㄒㄩㄣ ㄧ ㄘㄠˇ','芒果':'ㄇㄤˊ ㄍㄨㄛˇ','抹茶':'ㄇㄛˇ ㄔㄚˊ','香蕉':'ㄒㄧㄤ ㄐㄧㄠ','藍莓':'ㄌㄢˊ ㄇㄟˊ','返回':'ㄈㄢˇ ㄏㄨㄟˊ'})) if(!Object.hasOwn(ZY,word)) ZY[word]=reading;
 export function ruby(text){
     const z=ZY[text]; if(!z) return text;
@@ -14,12 +14,14 @@ import {names,grocery,preload} from './convGoods.js?v=mart0101g';
 import {makeItem,artReady} from './vip_shop_props.js?v=mart0101g';
 /* 01-01 家長：文具店、百貨比照便利商店，讓小朋友自己挑。每一種店：商品代號、名字（注音在 zy.js）、做出模型、橫的畫面一排幾個 */
 const loot=n=>({g:makeItem(n).g,yaw:.16});
+import {breadThumb,BREADS,BREAD_NAMES} from './vip_bread_props.js?v=bakery0102b';
 import {makeFood} from './vip_food_props.js?v=ice0102fruit';
 const iceStore=(names,labels)=>({names,labels,make:n=>({g:makeFood(n).g,yaw:.16}),ready:async()=>{},cols:names.length,tall:2});
 export const STORES={
  icecream:iceStore(['berryCone','boat'],['冰淇淋','聖代']),
  iceCone:iceStore(['berryCone','lavCone','mangoCone','teaCone'],['草莓','薰衣草','芒果','抹茶']),
  iceBoat:iceStore(['berryBoat','boat','mangoBoat','blueBoat'],['草莓','香蕉','芒果','藍莓']),
+ bakery:{names:BREADS,labels:BREAD_NAMES,make:n=>({g:breadThumb(n),yaw:.18}),ready:async()=>{},cols:3,tall:2},
  conv:{names,labels:['牛奶','柳橙汁','飯糰','三明治','熱狗','爆米花','烤地瓜','烤玉米','布丁','莓果優格'],make:grocery,ready:preload,cols:5,tall:2},
  stationery:{names:['notebook','pencil','crayons','watercolor','pencilCase','eraser','ruler','stickers'],labels:['筆記本','鉛筆','蠟筆','水彩','鉛筆盒','橡皮擦','尺','貼紙'],make:loot,ready:artReady,cols:4,tall:2},
  mall:{names:['sneaker','camera','globe','robot','glove','bunny','hat','garbageTruck'],labels:['球鞋','照相機','地球儀','機器人','棒球手套','兔子玩偶','草帽','垃圾車'],make:loot,ready:artReady,cols:4,tall:2},

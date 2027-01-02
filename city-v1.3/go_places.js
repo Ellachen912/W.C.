@@ -43,6 +43,8 @@ const PLAY=['go_bubbleDuo','go_bubbles','go_feedBird'], front=(x=.25,z=3.0,c=0)=
 const P={
   /* 01-01 23:22 家長：吃的店一律框店的底座，不框桌椅；站著吃、坐著吃點店面輪流 */
   breakfast:{1:{list:[shop('vipBreakfast',RECT(-1.91,1.91,-1.56,-.31))]}},
+  /* 01-02 麵包店：點了先挑兩個麵包（index.html 的 openMart），不進店、站在門口吃 */
+  bakery:{1:{list:[shop('vipBakery',RECT(-1.93,2.05,-1.72,-.10))]}},
   icecream:{1:{list:[shop(['vipFood','vipFoodSit'],RECT(-1.73,1.43,-1.59,-.10))]}},
   donut:{1:{list:[shop(['vipFood','vipFoodSit'],RECT(-1.51,1.31,-1.56,-.10))]}},
   japanese:{1:{list:[shop(['vipJapanese','vipJapaneseSit'],[[1.52,.24],[.46,.24],[.46,.44],[-.36,.44],[-.36,.24],[-1.82,.24],[-1.82,-1.18],[1.52,-1.18]])]}},
@@ -100,7 +102,7 @@ const lvPick=(T,lv)=>{ let b=null; if(T) for(const k of Object.keys(T).map(Numbe
 export const placeOf=(t,lv)=>lvPick(P[t],lv);
 /* 01-01 家長：遊玩模式（家長頁進去測試用）：可以遊玩的建築一次全部蓋好，都從 Lv1 開始，自己點升級 */
 const PLAY_AT={hall:'026',mayor:'027',plaza:'025',park:'037-A+037-B',garden:'002',orchard:'004',school:'017',library:'018',art:'019',music:'020',gym:'029+030',observatory:'009+010',pier:'051',bookstore:'022',mall:'023',market:'032',
-  clothing:'045-A',shoe:'045-B',stationery:'016-A',conv:'016-B',breakfast:'035-A',icecream:'036-B',donut:'036-A',japanese:'044-A',burger:'044-B',boba:'046-A',hotpot:'046-B'};
+  clothing:'045-A',shoe:'045-B',stationery:'016-A',conv:'016-B',breakfast:'035-A',bakery:'035-B',icecream:'036-B',donut:'036-A',japanese:'044-A',burger:'044-B',boba:'046-A',hotpot:'046-B'};
 export const playCity=()=>Object.fromEntries(Object.keys(P).map(t=>{ const [a,b]=PLAY_AT[t].split('+'); return ['HEX-'+a,{t,lv:1,...(b?{occ:['HEX-'+b]}:{})}]; }));
 export const FEST_RANDOM=new Set(['plaza','hall','mayor']);   // 01-01 家長：節慶期間這三個地方只用節慶動作，隨機挑一個
 
