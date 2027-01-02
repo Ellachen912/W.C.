@@ -360,9 +360,7 @@ if(new URLSearchParams(location.search).get('review')){ window.__review={key:new
 <div id="rotRing">✥</div>
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
 <script type="module">
-if(window.__review && ['jp','jpSit'].includes(window.__review.key)){
- await import('./review.js');
-}else if(window.__review){
+if(window.__review){
  const key=window.__review.key, type=({jp:'jpStand',jpSit:'jpSeat',ice:'iceCone',iceSit:'iceBoat'})[key]||new URLSearchParams(location.search).get('types');
  const {menu,STORES}=await import('./picker.js?v=donut0102');
  const box=document.createElement('div'); box.id='rv'; box.style.cssText='position:fixed;inset:0;z-index:10000;pointer-events:none;font:700 16px/1.2 var(--font);color:#23423a';document.body.append(box);
@@ -1080,7 +1078,7 @@ canvas.addEventListener('pointerup',e=>{
   /* 家長 12-22 23:27：跟隨時按上面的「離開」才離開；點別的地方不離開（點到人照樣換人跟） */
   if(CLEAN) return;
   /* 出去玩：在店門口等的時候，點發光的店面或桌子 */
-  if(LIFE){ const hit=waitTap(ray.ray); if(hit&&MART.has(curB()[hit.pid]?.t)){ if(curB()[hit.pid].t==='icecream') openMart(hit); else sayThen(hit,()=>openMart(hit),UI.zt); return; } if(hit){ sayThen(hit,()=>{ if(LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); },UI.zt); return; } }
+  if(LIFE){ const hit=waitTap(ray.ray); if(hit&&MART.has(curB()[hit.pid]?.t)){ if(['icecream','japanese'].includes(curB()[hit.pid].t)) openMart(hit); else sayThen(hit,()=>openMart(hit),UI.zt); return; } if(hit){ sayThen(hit,()=>{ if(LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); },UI.zt); return; } }
   /* 出去玩：果園待機時，點果樹、農舍、果汁攤 */
   if(LIFE&&actHolding()&&orchardTap(ray,(k,run)=>sayThen({say:orchardSay(k)},run,UI.zt))) return;
   /* 出去玩：動作停著等的時候，點菜園、推車、倉庫 */
@@ -1201,11 +1199,15 @@ function followPerson(p){ if(document.querySelector('.sheet.on,.tree')) UI.close
   if(UI&&UI.toast) UI.toast('用手指滑可以轉鏡頭');
   leaveB.hidden=false; vipNowT=0;
 }
-const MART=new Set(['conv','stationery','mall','icecream','donut']);
+const MART=new Set(['conv','stationery','mall','icecream','donut','japanese']);
 /* 01-01 便利商店、文具店、百貨：點了店面 → 挑兩樣商品（第一件市長、第二件 Avery）→ 進店裡買（picker.js、convGoods.js） */
 async function openMart(hit){ const type=curB()[hit.pid].t; const box=document.createElement('div'); box.id='rv'; box.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;font:700 16px/1.2 var(--font);color:#23423a'; document.body.append(box);
   let STORE=null; const out=()=>{ if(LIFE&&LIFE.goOut(hit.pid,hit.gns,hit.via,hit.spot)&&LIFE.mayorP) followPerson(LIFE.mayorP); };
   const go=()=>{ box.remove(); { const C=globalThis.__martChoice; setTimeout(()=>{ if(globalThis.__martChoice===C) globalThis.__martChoice=null; },60000);   /* 下次主角自己去就照原本的 */
+    if(type==='japanese'){
+      if(C?.type==='jpSeat'||C?.type==='jpStand')hit={...hit,gns:[C.type==='jpSeat'?'vipJapaneseSit':'vipJapanese']};
+      out();return;
+    }
     if(type==='donut'){out();return}
     if(type==='icecream'){
       if(C?.type==='iceCone'||C?.type==='iceBoat'){

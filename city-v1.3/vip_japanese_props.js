@@ -105,9 +105,9 @@ export function meal(name){
  const plated=['salmon','maki','gyoza'].includes(name), pieces=[];
  if(plated){
   dish(root);
-  for(let i=0;i<4;i++){
+  for(let i=0;i<2;i++){
    const p=serving(name);root.add(p);pieces.push(p);
-   p.position.set((i%2?1:-1)*(name==='maki'?25:36),12,i<2?21:-21);
+   p.position.set((i%2?1:-1)*(name==='maki'?25:36),12,0);
    if(name==='maki'){p.rotation.x=.40;p.position.y+=6}
   }
  }else if(name==='apple'){
@@ -138,5 +138,26 @@ export function meal(name){
   }
   ball(root,'#fff5e6',0,137,0,27);
  }
- return {g,pieces,plated};
+ if(plated){
+  const rests=pieces.map(o=>o.position.clone());
+  return {g,pieces,plated,rests,up:.033,eat:.06};
+ }
+ const edge=name==='yakitori'?[.156,.124,.092,.060,.032]:name==='apple'?[.154,.133,.111,.090,.063]:[.163,.126,.098,.066,.030];
+ const start=root.children.map(o=>[o,o.position.y,o.scale.y]);
+ return {g,edge,up:0,stages:Array(5),peek:.09,eat:edge[0],upright:true,bite(n){
+   if(name==='yakitori'){
+     pieces.forEach((o,i)=>o.visible=i>=n);
+     const rod=root.children[0];rod.scale.y=(161-32*n)/161;rod.position.y=60-16*n;
+   }else if(name==='apple'){
+     const fruit=pieces[0];fruit.visible=n<4;fruit.scale.setScalar(1-.18*n);fruit.position.y=-12*n;
+     root.children[0].scale.y=1-.06*n;root.children[0].position.y=32-3*n;
+   }else{
+     for(const [o,y,h] of start){
+       o.visible=n<4&&(n===0||y<115)&&(n<3||y<80);
+       const ratio=n<2?1:n===2?.75:.54;
+       o.position.y=(y+18)*ratio-18;o.scale.y=h*ratio;
+     }
+   }
+ }};
+
 }
