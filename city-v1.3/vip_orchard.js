@@ -2,7 +2,7 @@
    → Lv1 點農舍；Lv2 點果汁攤或農舍 → 兩人合抬大籃過去 → 超開心 → 走回入口。一直沒點就一直等。
    舞台原點＝這塊地的中心、不轉向，所以座標就是 s2_orchard.js 的座標；y=0 是兩人腳踩的高度。 */
 import * as THREE from 'three';
-import { makeHint, hintAt, flat, up } from './vip_cart.js?v=bakery0102b';
+import { makeHint, hintAt, flat, up } from './vip_cart.js?v=bakery0102c';
 import { legTo, ANK } from './vip_pose.js?v=xm1223';
 import { LID_AT, CUPS_AT, JUICER_AT, BL, makeBlender, makeGlass, BASE_H, JUG_H, SPOUT, TIP } from './vip_juicer.js?v=orch0102';
 import { actSwap, actGo } from './vip_xmas_acts.js?v=fd5';

@@ -3,7 +3,7 @@
    麵包店只有一級，畫的是 lv2()：左主屋正門在 x=-.3、牆面 z=-.15；右側翼是展示櫥窗（沒有門）；
    兩組圓桌在 (-.75,.8)、(1.25,.8)，椅子在桌子左右 .3；黑板立牌在 (.35,.35)；盆栽在 (-1.9,.15)、(2.18,.15)。
    高度不用寫：程式從門口開始一點一點往下量地板。 */
-import { xmasAct } from './xmas-acts.js?v=bakery0102b';
+import { xmasAct } from './xmas-acts.js?v=bakery0102c';
 /* 01-02 「去這裡玩」：站在兩張圓桌中間吃麵包（vip_bakery.js）。一開始站在門口前面，點了店面、挑好麵包才小跑步過來。這時候別人先不走這條路 */
 const C=[.25,.90], L=w=>w.map(([x,z])=>[+(x-C[0]).toFixed(3),+(z-C[1]).toFixed(3)]);
 const play=xmasAct('xBakery',[...C,0],{door:[-.1,1.45],info:{type:'bakery',lv:1,from:{m:L([[-.28,.28],[-.13,.60],[-.02,.90]]),a:L([[.04,.32],[.10,.66],[.52,.90]])}},extra:{pool:'special',clears:['work','guest','window']}});

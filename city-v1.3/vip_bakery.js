@@ -3,7 +3,7 @@
    → 輪流遞給對方咬一口 → 大笑 → 吃光、摸肚子 → 超開心。
    麵包由小朋友挑（picker.js，第一個市長、第二個 Avery）；沒挑就用 BASE。引擎 vip_xmas_acts.js，站位 visits/bakery.js。 */
 import * as THREE from 'three';
-import { makeBread } from './vip_bread_props.js?v=bakery0102b';
+import { makeBread } from './vip_bread_props.js?v=bakery0102c';
 import { makeSteam } from './vip_meal.js';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
 const {sin,cos,PI,min,max}=Math, {E,IN,SC,OUT,HH,PP,secs,dir,near,IN_SPD,aside}=SHOPKIT, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
