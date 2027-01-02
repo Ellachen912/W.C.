@@ -1,8 +1,8 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=astro0102r';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0102u';
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { placeOf } from './go_places.js?v=astro0102r';
+import { placeOf } from './go_places.js?v=astro0102u';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
 /* 01-01 家長：小卡片先說接下來要做什麼。鍵＝店的類型:動作組，或只有動作組 */
@@ -58,9 +58,8 @@ const SAY={
   'go_batSwing':'現在是市長的運動時間！',
   'go_pretendPitch':'現在是市長的運動時間！'};
 const GARDEN={
-  'sleep':'大家來打地鋪睡覺囉！',
-  'jupiter':'一起來推木星囉！',
-  'lamp':'來玩手影遊戲囉！',
+  'sleep':'夜深了，我們來鋪睡袋吧。',
+  'lamp':'燈光暖暖的，來比手影吧。',
   'tomato':'準備採收番茄囉！',
   'eggplant':'準備採收茄子囉！',
   'pumpkin':'準備採收南瓜囉！',

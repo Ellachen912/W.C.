@@ -6,9 +6,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as L from './lib.js';
 import { forceFestival } from './festival.js';
 forceFestival(null);
-import { BUILDINGS } from './buildings.js?v=astro0102r';
-import { makeMayor, makeAvery } from './people_vip.js?v=astro0102r';
-import { PAIR_DUR, BENCH_SNACK_SEC, pairStart, resetPairStage } from './vip_pair.js?v=astro0102r';
+import { BUILDINGS } from './buildings.js?v=astro0102u';
+import { makeMayor, makeAvery } from './people_vip.js?v=astro0102u';
+import { PAIR_DUR, BENCH_SNACK_SEC, pairStart, resetPairStage } from './vip_pair.js?v=astro0102u';
 import { SEAT_SIT, seatPoint, climbXZ, climbY, seatHands } from './vip_seat.js';
 
 const $=s=>document.querySelector(s), main=$('main');

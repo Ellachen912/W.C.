@@ -1,13 +1,13 @@
 /* 01-02 階段15-6 天文館夜宿（家長同意的分鏡、室內平面圖）：
-   門口看著天色縮時變黑 → 門打開、小跑步進館，圓頂和正面打開 → 水星蹲著看 → 地球邊走邊聊 → 木星降下來（點木星）→ 兩人一起推，盪出去又盪回來 → 土星學光環轉圈，市長撞到天王星
+   門口看著天色縮時變黑 → 門打開、小跑步進館，圓頂和正面打開 → 水星蹲著看 → 地球邊走邊聊 → 木星降下來→ 兩人一起推，盪出去又盪回來 → 土星學光環轉圈，市長撞到天王星
    → 搖晃等小朋友點摺好的睡袋 → 市長抱睡袋、Avery 提露營燈 → 鋪好、點燈、坐進睡袋 →（點露營燈）手影：兔子、大鳥、兔子騎大鳥 → 打哈欠、躺下
    → 躺著聊天 → 數八大行星 → 一起睡著、鏡頭帶過行星 → 圓頂關上、天亮、走出來。
    舞台座標：原點＝星象館（右格大圓頂）的中心，+z 是正門。只有天文台 Lv2 起。模型在 s2_astro.js 的 planetarium()，這裡在演出時把它切成前後兩半來開合，演完還原。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=astro0102r';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0102u';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
-import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102r';
+import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102u';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs,sqrt,exp}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'], D2=PI/180;
 export const ASTRO_AT=[4.29,-.9];          // 星象館中心在天文台圖紙上的位置（CB-.15,-.9）
 const R=1.75, RI=1.70, FLOOR=.245, WALK=.25, JOG=.42, LIFT=1.80;
@@ -108,7 +108,7 @@ function make(){
   const W1=WOW+3.1, M1=max(go('m',W1,[[-.52,.35],[-.80,.16]],-.55),go('a',W1+.3,[[-.10,.80],[-.62,.58]],-1.35))+.1;
   const W2=M1+5.0, E1=max(go('m',W2,[[-1.02,-.02],[-1.07,-.28]],.95),go('a',W2+.2,[[-.45,.22],[-.43,-.24]],-.95));
   const W3=E1+4.4, J1=max(go('m',W3+.3,[[-.95,-.66],[-.46,-.93]],1.15),go('a',W3,[[-.43,-.40],[-.40,-.50]],1.05))+.1;
-  /* 木星降到身邊 → 等小朋友點木星 → 兩人站同一側推：第一次推不動，點頭再推，盪出去又盪回來，兩人往後跳開 */
+  /* 木星降到身邊 → 兩人站同一側推：第一次推不動，點頭再推，盪出去又盪回來，兩人往後跳開 */
   const step=(k,t0,t1,x,z,yaw)=>{ move[k].push([t0,t1,x,z,yaw,1]); at[k]=[x,z]; };
   const HJ=J1+4.4, PX=HJ+.6; step('m',PX,PX+1.1,...HG.m,1.57); step('a',PX+.1,PX+1.2,...HG.a,1.57);
   const P1=PX+1.5, P2=P1+3.9, RL=P2+.9, JB=RL+.95, JL=RL+7.0; step('m',JB,JB+.75,-.60,-.98,1.1); step('a',JB-.05,JB+.70,-.88,-.55,1.05);
@@ -206,7 +206,7 @@ function make(){
   const cam=t=>{ if(t>PT&&t<PE) return tour(t); let i=0; while(i<SHOT.length-1&&t>=SHOT[i+1][0]) i++; const A=SHOT[i], Z=SHOT[min(i+1,SHOT.length-1)], u=Z===A?0:E(A[0],Z[0],t), L=(a,b)=>a+(b-a)*u; return {at:V(...A[1].map((v,j)=>L(v,Z[1][j]))),yaw:L(A[2],Z[2]),el:L(A[3],Z[3]),w:L(A[4],Z[4]),h:L(A[5],Z[5])}; };
   const bump=t=>{ const u=t-HIT; if(u<0) return 0; return .21*exp(-u*.55)*(u<1.25?sin(PI*u/1.25):abs(sin(PI*u/1.25))); };   // 天王星被撞開，盪回來敲一下
 
-  return { livePos:true, hold:HJ, holds:[HJ,H0,HL], t0:0, seconds:END, entryBlend:.4, cam:1.25, mateCam:1.3, camF:1.45, leanMax:.34, jupKeep:true, soft:true, squatStyle:'B', stanceFeet:true, marks:{IN0,OPEN,ARR,M1,E1,J1,HJ,P1,P2,RL,JB,JL,S1,mS,HIT,LAUGH,H0,GR,LAY,U1,U2,Q,LIT,SIT,HL,SH:C,WING,TG,LG,YA,YM,LIE,CH,CN,CE,SL,PT,PE,CLOSE,DAWN,EXIT,END},
+  return { livePos:true, hold:H0, holds:[H0,HL], t0:0, seconds:END, entryBlend:.4, cam:1.25, mateCam:1.3, camF:1.45, leanMax:.34, jupKeep:true, soft:true, squatStyle:'B', stanceFeet:true, marks:{IN0,OPEN,ARR,M1,E1,J1,HJ,P1,P2,RL,JB,JL,S1,mS,HIT,LAUGH,H0,GR,LAY,U1,U2,Q,LIT,SIT,HL,SH:C,WING,TG,LG,YA,YM,LIE,CH,CN,CE,SL,PT,PE,CLOSE,DAWN,EXIT,END},
     sections:[[0,'門口天黑'],[IN0,'進館'],[W1,'水星'],[W2,'地球聊天'],[J1-.3,'木星降下來'],[PX,'推木星'],[W4,'土星、撞天王星'],[W5,'等點睡袋'],[B+.1,'拿睡袋'],[W7,'鋪睡袋'],[LIT-2,'點燈、坐好'],[C,'手影'],[TG-.2,'兔子騎大鳥'],[YA-.3,'打哈欠'],[CH-.5,'躺下聊天'],[CN,'數行星'],[SL-.2,'一起睡'],[PT,'帶過行星'],[CLOSE-.3,'天亮出來']],   // 驗收頁時間軸的段落（review.js）
     move, look, face, fx, hands, nod, lean, squat, twist, tilt, sway, spin,
     run:(k,t)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.30,b-.45,b-.05,t); return 0; },
@@ -235,7 +235,7 @@ function make(){
       /* 睡袋、枕頭、露營燈、木星抱枕：放在舞台上 */
       P.tex={m:quilt('#5f7299','#e9d9ae'),a:quilt('#c98d9c','#fbeed2')}; P.roll={m:fold(P.tex.m,'#d9c08a'),a:fold(P.tex.a,'#efd9c0')}; P.rack=rack(); P.rack.position.set(-1.385,P.fl,.03); S.add(P.rack); P.bed={m:bed(P.tex.m),a:bed(P.tex.a)}; P.lamp=lantern(); S.add(P.roll.m,P.roll.a,P.bed.m.g,P.bed.a.g,P.lamp.g); for(const k of KS) P.bed[k].g.position.set(BX[k],P.fl,0);
       P.shade=shadows(); IN_.add(P.shade.m); P.shade.m.visible=false; P.cnt=ORDER.map((n,i)=>counter(n,i)); P.cnt.forEach(c=>IN_.add(c.g)); P.say={m:bubble('木星'),a:bubble('土星')}; S.add(P.say.m.g,P.say.a.g);
-      P.hint=makeHint({rect:[-1.53,-1.24,-.31,.37],rad:.05,wide:.10,map:(x,z)=>[x,P.fl+.012,z]}); S.add(P.hint.g); P.hintJ=makeHint({rect:[-.06,.46,-1.06,-.54],rad:.06,wide:.10,map:(x,z)=>[x,P.fl+.012,z],hull:[new THREE.Mesh(new THREE.SphereGeometry(.36,40,28))].map(o=>{ o.position.set(.20,P.fl+JY,-.80); return o; }),center:V(.20,P.fl+JY,-.80)}); P.hintL=makeHint({rect:[-.035,.075,.345,.455],rad:.045,wide:.07,map:(x,z)=>[x,P.fl+.012,z]}); S.add(P.hintJ.g,P.hintL.g); P.hintJ.g.children[0].visible=P.hintL.g.children[0].visible=false;   /* 木星、燈用圓光圈，不用地上的方框 */ P.ringJ=sprite(ringTex(),{blending:THREE.AdditiveBlending}); P.ringJ.position.set(.20,P.fl+JY,-.80); P.ringJ.scale.setScalar(1.20); P.ringL=sprite(P.ringJ.material.map,{blending:THREE.AdditiveBlending}); P.ringL.position.set(LAMP1[0],P.fl+.055,LAMP1[1]); P.ringL.scale.setScalar(.36); P.ringJ.renderOrder=P.ringL.renderOrder=4; S.add(P.ringJ,P.ringL); globalThis.__astroOpen=lot.uuid; return P; },
+      P.hint=makeHint({rect:[-1.53,-1.24,-.31,.37],rad:.05,wide:.10,map:(x,z)=>[x,P.fl+.012,z]}); S.add(P.hint.g); P.hintL=makeHint({rect:[-.035,.075,.345,.455],rad:.045,wide:.07,map:(x,z)=>[x,P.fl+.012,z]}); S.add(P.hintL.g); P.hintL.g.children[0].visible=false;   /* 燈用圓光圈，不用地上的方框 */ P.ringL=sprite(ringTex(),{blending:THREE.AdditiveBlending}); P.ringL.position.set(LAMP1[0],P.fl+.055,LAMP1[1]); P.ringL.scale.setScalar(.36); P.ringL.renderOrder=4; S.add(P.ringL); globalThis.__astroOpen=lot.uuid; return P; },
     /* 坐進睡袋、躺下：屁股留在原地，上半身往後倒，腿往前伸平 */
     pose(k,t,A,{body,legs,knees,ankles}){ const sp=spinning(k,t); if(sp>.01){ const c=(t-S1)*2*PI*1.25; for(const i of [0,1]){ const u=max(0,sin(c+(i?PI:0)))*sp; legs[i].rotation.x-=.38*u; knees[i].rotation.x+=.72*u; } body.position.y+=.008*abs(sin(c))*sp; }
       const b=bagIn(t); if(b<=.001) return; const th=-.06-1.20*lieOf(k,t), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(th,yawOf(k,t),0,'YXZ')); q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0,1,0),rollOf(k,t)*lieOf(k,t)));
@@ -287,7 +287,7 @@ function make(){
           P.shade.draw({glow:v*(1+.05*sin(t*7)),hare:{k:E(C+1.3,C+2.0,t),a:(-25+36*run)+(seat[0]-ra)*j,y:ry+(seat[1]-ry)*j+.16*sin(PI*j)*(ride?0:1),up:ride?.12*sin(t*4):up*.6*on+.5*IN(RIDE-.65,RIDE-.4,RIDE-.2,RIDE,t),ear:.10*sin(t*6)+(ride?.35:0),dir:ride?dir:1,s:1-.34*j},
             bird:{k:duo?E(0,.5,g):E(WING+.3,WING+1.0,t)*(1-E(TG-.6,TG-.1,t)),a:ba,y:by+.03*sin(t*4.3)*(duo?0:1),dir,flap:duo?-.16+.44*cos((t-TG-.72)*2*PI/1.45):.12+.72*cos((t-WING-.72)*2*PI/1.45)}}); } }
       /* 捲起來的睡袋：等小朋友點 */
-      { const G_=H.goN||0; [[P.hintJ,HJ],[P.hint,H0],[P.hintL,HL]].forEach(([F,T0],n)=>{ const w=H.holding&&G_===n?E(.1,1.2,H.hT||0):G_>n&&t>=T0?1-E(T0,T0+.35,t):0; hintAt(F,w,H.hT||0,G_>n&&t>=T0?(t-T0)/.55:0); const R_=n===0?P.ringJ:n===2?P.ringL:null; if(R_){ R_.visible=w>.01; R_.material.opacity=w*(.62+.30*sin((H.hT||0)*2.2)); } }); }
+      { const G_=H.goN||0; [[P.hint,H0],[P.hintL,HL]].forEach(([F,T0],n)=>{ const w=H.holding&&G_===n?E(.1,1.2,H.hT||0):G_>n&&t>=T0?1-E(T0,T0+.35,t):0; hintAt(F,w,H.hT||0,G_>n&&t>=T0?(t-T0)/.55:0); const R_=n===1?P.ringL:null; if(R_){ R_.visible=w>.01; R_.material.opacity=w*(.62+.30*sin((H.hT||0)*2.2)); } }); }
       const c=globalThis.__actClose??={k:0,at:V()}, q=cam(t), f=H.S.localToWorld(V(0,0,1)).sub(H.S.localToWorld(V())); c.cine=1; c.front=1; c.k=E(0,1.2,t)*(1-E(END-.9,END-.05,t)); c.at=H.S.localToWorld(q.at); c.yaw=Math.atan2(f.x,f.z)+q.yaw*D2; c.el=q.el*D2; c.w=q.w; c.h=q.h; },
     end(H){ const P=H.props; if(P?.shade){ P.shade.m.material.map.dispose(); } if(P?.slept) globalThis.__wcAfterStayover?.();   /* 第一次夜宿結束 → 行星換班提示卡（planet.js） */ globalThis.__astroOpen=null; const c=globalThis.__actClose; if(c){ c.k=0; c.cine=0; c.front=0; } if(!P?.G) return; P.solid.forEach((q,i)=>q.visible=P.vis[i]); P.kids.forEach(q=>q.visible=true); if(P.tube){ P.tube.scale.setScalar(1); P.tube.visible=true; } if(P.entry){ P.entry.position.y=P.y0??P.entry.position.y; P.entry.visible=true; }
       for(const g of [P.room,P.shell]){ g.removeFromParent(); g.traverse(o=>{ o.geometry?.dispose(); }); } P.mats.forEach(m=>m.dispose()); P.room.traverse(o=>{ const m=o.material; m?.dispose?.();   /* 行星、牆的貼圖留著，下次不用重抓 */ }); } };
@@ -295,6 +295,6 @@ function make(){
 /* 市長頭上的帽子（整組歪一下再扶正） */
 function hatOf(A){ if(A._hat!==undefined) return A._hat; let h=A.headwear?.isObject3D?A.headwear:null; A.head.traverse(o=>{ if(!h&&/帽|hat|headwear/i.test(o.name||'')) h=o; }); if(h){ h.userData.z0=h.rotation.z; h.userData.x0=h.rotation.x; } return A._hat=h; }
 /* 等小朋友點睡袋 */
-const TAPS=[['jupiter',()=>[.20,JY,-.80],[.80,.80,.80]],['sleep',()=>[-1.38,.12,.03],[.66,.50,.90]],['lamp',()=>[LAMP1[0],.08,LAMP1[1]],[.42,.34,.42]]];
+const TAPS=[['sleep',()=>[-1.38,.12,.03],[.66,.50,.90]],['lamp',()=>[LAMP1[0],.08,LAMP1[1]],[.42,.34,.42]]];
 export function nightTap(ray,lot,say=(run)=>run()){ const h=xmasShow(), q=TAPS[h?.goN||0]; if(h?.act!=='xPlanetNight'||!h.holding||!h.S||!q) return false; const box=new THREE.Box3(), [x,y,z]=q[1](); box.setFromCenterAndSize(h.S.localToWorld(V(x,(h.props.fl||.1)+y,z)),V(...q[2])); if(!ray.intersectsBox(box)) return false; say(()=>actGo(),q[0]); return true; }
 export const PLANETNIGHT={xPlanetNight:make};
