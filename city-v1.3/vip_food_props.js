@@ -64,7 +64,39 @@ function boat(){ const g=new THREE.Group(), dish=new THREE.Group(); g.add(dish);
   const ban=(z,x0=-1,x1=1)=>{ const P=[]; for(let i=0;i<=10;i++){ const u=x0+(x1-x0)*i/10; P.push(V(u*.082,.030+.020*u*u,z)); } return [paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),24,.0135,10),'#fbe184'),...[P[0],P.at(-1)].map(p=>paint(new THREE.SphereGeometry(.0134,12,9),'#f3cf63',at(p.x,p.y,p.z)))]; };
   const S=[V(-.046,.050,0),V(0,.054,0),V(.046,.050,0)], col=['#ffc963','#a9dfc0','#f7a9bb'], sc=(i,b)=>scoop(S[i],.0285,col[i],i*2+1,b,'#fff7ea'), cream=(x,y)=>[[0,.014],[.009,.0105],[.0165,.006]].map(([h,r])=>paint(new THREE.SphereGeometry(r,14,10),'#fffaf0',at(x,y+h,0,0,0,0,[1,.72,1])));
   const kiwi=()=>[paint(new THREE.CylinderGeometry(.0165,.0165,.005,22),'#a6d46a'),paint(new THREE.CylinderGeometry(.006,.006,.0056,14),'#f3f7d2'),...[...Array(9)].map((_,i)=>paint(new THREE.SphereGeometry(.0011,5,4),'#4f6b3a',at(.0095*cos(i*.698),.0027,.0095*sin(i*.698))))];
-  const top=()=>[...cream(0,.082),...put(berry(1.05),at(0,.112,0)),...put(banana(),at(-.047,.074,.021,1.0,0,.1)),...put(kiwi(),at(.048,.074,.021,1.0,0,-.1)),blue(-.024,.072,.026),blue(.024,.073,.026)], roll=x=>put(wafer(.080),at(x,.098,-.016,-.16,0,x<0?.34:-.34));
+  const top=()=>[...cream(0,.082),...Array.from({length:13},(_,i)=>{
+ const u=(i-6)*.157,t=.53+.24*sin(i*2.4);
+ return paint(new THREE.SphereGeometry(.0018,8,6),['#f54f75','#24bca1','#9562df'][(i*2)%3],at(.082*u,.030+.020*u*u+.0135*cos(t),.032+.0135*sin(t),t,i*2.39,0,[1.58,.63,.85]))
+ }),...[
+ [-.057,.083,.004],[-.035,.086,.009],[0,.103,.003],[.035,.086,.009],[.057,.083,.004],
+ [-.063,.065,.026],[-.039,.067,.030],[-.013,.072,.030],[.013,.072,.030],[.039,.067,.030],[.063,.065,.026]
+ ].flatMap(([x,y,z],i)=>put([...banana(),...Array.from({length:4},(_,j)=>{
+ const a=j*PI/2+i*2.39+.12*sin(i+j),d=.009+.0013*cos(4*i+j),r=.00162+.00032*sin(j*3.7+i)**2;
+ return paint(new THREE.SphereGeometry(r,8,6),['#f54f75','#24bca1','#9562df','#ff7296'][(i+j)%4],at(d*cos(a),.003,d*sin(a),0,a*2.45+i,0,[1.52,.65,.84]))
+})],at(x,y,z,i<5?.76:1.02,0,x*6)))], roll=x=>put(wafer(.080),at(x,.098,-.016,-.16,0,x<0?.34:-.34));
+  const stages=kids(g,[()=>[...ban(.032),...ban(-.032),...sc(0),...sc(1),...sc(2),...top(),...roll(-.026),...roll(.026)],
+    ()=>[...ban(.032),...ban(-.032),...sc(0),...sc(1,{c:V(.004,.088,.010),r:.020}),...sc(2),...put(banana(),at(-.047,.074,.021,1.0,0,.1)),...roll(-.026)],
+    ()=>[...ban(.032),...ban(-.032),...sc(0),...sc(1,{c:V(.010,.084,.006),r:.028})], ()=>[...ban(.030,-1,.25),...scoop(V(-.030,.044,-.006),.022,col[0],1,null,'')], ()=>[paint(new THREE.SphereGeometry(1,16,8),'#ffe7ae',at(-.012,.004,.004,0,0,0,[.020,.0025,.010]))]]);
+  return {g,stages,edge:[.10],eat:.10,up:.014,cup:[.090,.082,.074,.056,.04],foot:-.008,spoon:true}; }
+function variant(flavor='banana'){ const g=new THREE.Group(), dish=new THREE.Group(); g.add(dish); mesh(dish,[paint(new THREE.SphereGeometry(1,36,12,0,2*PI,PI/2,PI/2),'#bfe0ee',at(0,.030,0,0,0,0,[.092,.034,.048])),paint(new THREE.TorusGeometry(1,.045,8,44),'#eaf6fb',at(0,.030,0,PI/2,0,0,[.092,.048,.070])),paint(new THREE.CylinderGeometry(.022,.028,.008,20),'#a9d3e4',at(0,-.004,0))]); dish.children[0].material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,side:THREE.DoubleSide});
+  const ban=(z,x0=-1,x1=1)=>{ const P=[]; for(let i=0;i<=10;i++){ const u=x0+(x1-x0)*i/10; P.push(V(u*.082,.030+.020*u*u,z)); } return [paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),24,.0135,10),'#fbe184'),...[P[0],P.at(-1)].map(p=>paint(new THREE.SphereGeometry(.0134,12,9),'#f3cf63',at(p.x,p.y,p.z)))]; };
+  const S=[V(-.046,.050,0),V(0,.054,0),V(.046,.050,0)], col=({berry:['#f59db2','#fff2d4','#ed718e'],mango:['#ffba36','#fff1af','#ffa42d'],blue:['#9a95df','#efe6ff','#827acb']})[flavor]||['#ffc963','#a9dfc0','#f7a9bb'], sc=(i,b)=>scoop(S[i],.0285,col[i],i*2+1,b,'#fff7ea'), cream=(x,y)=>[[0,.014],[.009,.0105],[.0165,.006]].map(([h,r])=>paint(new THREE.SphereGeometry(r,14,10),'#fffaf0',at(x,y+h,0,0,0,0,[1,.72,1])));
+  const kiwi=()=>[paint(new THREE.CylinderGeometry(.0165,.0165,.005,22),'#a6d46a'),paint(new THREE.CylinderGeometry(.006,.006,.0056,14),'#f3f7d2'),...[...Array(9)].map((_,i)=>paint(new THREE.SphereGeometry(.0011,5,4),'#4f6b3a',at(.0095*cos(i*.698),.0027,.0095*sin(i*.698))))];
+  function sauce(c,i){
+ const geo=new THREE.SphereGeometry(.0296,40,12,0,2*PI,0,1),p=geo.attributes.position;
+ for(let j=0;j<p.count;j++){
+ const a=2*PI*(j%41)/40, u=Math.floor(j/41)/12;
+ const t=u*(.99+.14*cos(3*a+i)+.68*Math.pow((1+sin(7*a+i))*.5,6)),r=.0298+.0008*u**6;
+ p.setXYZ(j,c.x-r*cos(a)*sin(t),c.y+r*cos(t),c.z+r*sin(a)*sin(t));
+ }geo.computeVertexNormals();return paint(geo,'#ff8a05')
+}
+const scatter=()=>S.flatMap((c,i)=>[[-.015,.012],[.014,.013],[0,.026],...(i===1?[]:[[0,-.006]])].flatMap(([x,z],j)=>{
+const y=Math.sqrt(.035**2-x*x-z*z),X=c.x+x,Y=c.y+y;
+return [paint(new THREE.SphereGeometry(.0087,14,10),['#494690','#6365b8','#4957aa','#384083'][j],at(X,Y,z)),paint(new THREE.SphereGeometry(.003,8,6),'#302d67',at(X,Y+.005,z+.006,.68,0,0,[1,.45,1]))]}));
+const crown=()=>flavor==='blue'?[...scatter(),blue(0,.108,0)]:flavor==='mango'?[...S.map(sauce),...mangoFruit(.109),...put(mangoFruit(.087),at(-.045,0,0)),...put(mangoFruit(.087),at(.045,0,0))]:put(berry(1.05),at(0,.112,0));
+  const top=()=>flavor==='berry'?[...cream(0,.082),...crown(),...[
+ [-.049,.088,0],[.049,.088,0],[-.025,.08,.022],[.025,.08,.022],[-.061,.063,.025],[0,.065,.031],[.061,.063,.025]
+ ].flatMap(([x,y,z],i)=>put(berry(i<2?.96:.83),at(x,y,z,.16,i,-x*7)))]:[...cream(0,.082),...crown(),...(flavor==='blue'?[]:[...put(banana(),at(-.047,.074,.021,1.0,0,.1)),...put(kiwi(),at(.048,.074,.021,1.0,0,-.1)),blue(-.024,.072,.026),blue(.024,.073,.026)])], roll=x=>put(wafer(.080),at(x,.098,-.016,-.16,0,x<0?.34:-.34));
   const stages=kids(g,[()=>[...ban(.032),...ban(-.032),...sc(0),...sc(1),...sc(2),...top(),...roll(-.026),...roll(.026)],
     ()=>[...ban(.032),...ban(-.032),...sc(0),...sc(1,{c:V(.004,.088,.010),r:.020}),...sc(2),...put(banana(),at(-.047,.074,.021,1.0,0,.1)),...roll(-.026)],
     ()=>[...ban(.032),...ban(-.032),...sc(0),...sc(1,{c:V(.010,.084,.006),r:.028})], ()=>[...ban(.030,-1,.25),...scoop(V(-.030,.044,-.006),.022,col[0],1,null,'')], ()=>[paint(new THREE.SphereGeometry(1,16,8),'#ffe7ae',at(-.012,.004,.004,0,0,0,[.020,.0025,.010]))]]);
@@ -74,7 +106,11 @@ export function makeSpoon(parent){ const g=new THREE.Group(); parent.add(g); con
 const onRing=(R,r,cy,a,u=0)=>{ const q=R+r*sin(u), z=r*1.07*cos(u); return [q*cos(a),cy+q*sin(a),z]; };
 const starGeo=(r)=>{ const s=new THREE.Shape(); for(let i=0;i<10;i++){ const a=PI/2+i*PI/5, q=i%2?r*.50:r; s[i?'lineTo':'moveTo'](q*cos(a),q*sin(a)); } s.closePath(); return new THREE.ExtrudeGeometry(s,{depth:.0032,bevelEnabled:true,bevelThickness:.0014,bevelSize:.0014,bevelSegments:2}); };
 
+function mangoFruit(y){return [[-.009,0,.004],[.009,0,.005],[0,.013,0]].map(([x,h,z],i)=>paint(new THREE.BoxGeometry(.016,.015,.016),['#ffb414','#ff9714','#ffca29'][i],at(x,y+h,z,.22,.32,i*.2-.18)))}
 const FOOD={
+  berryBoat:()=>variant('berry'),mangoBoat:()=>variant('mango'),blueBoat:()=>variant('blue'),
+  mangoCone:()=>iceCream({cols:['#ffab28','#ffd252'],inner:'#fff0b0',dots:true,extra:(B,b,r)=>B?[]:mangoFruit(b.y+r+.003)}),
+  teaCone:()=>iceCream({cols:['#85ad53','#b1d473'],inner:'#d8e9ac',dots:true,extra:(B,b,r)=>B?[]:[-1,1].map(j=>paint(new THREE.SphereGeometry(1,12,8),'#458938',at(j*.012,b.y+r+.007,0,0,0,j*.63,[.019,.008,.006])))}),
   sundae, boat,
   bunnyDonut:()=>donut('#fff1f4',(R,r,cy,off)=>{ const L=[]; for(const s of [-1,1]){ const a=PI/2+s*.42; if(!off(a)){ L.push(paint(new THREE.SphereGeometry(1,18,14),'#fff1f4',at((R+r+.018)*cos(a),cy+(R+r+.020)*sin(a),.004,0,0,-s*-.22,[.0135,.036,.0095])),paint(new THREE.SphereGeometry(1,16,12),'#f79fb6',at((R+r+.018)*cos(a),cy+(R+r+.020)*sin(a),.0105,0,0,-s*-.22,[.0070,.025,.0042]))); }
       const e=PI/2-s*1.28; if(!off(e)){ const [x,y,z]=onRing(R,r,cy,e); L.push(paint(new THREE.SphereGeometry(.0080,14,12),'#4d4352',at(x,y,z)),paint(new THREE.SphereGeometry(.0026,8,6),'#ffffff',at(x-.0020,y+.0028,z+.0070))); }
