@@ -1,8 +1,8 @@
 /* 出去玩：兩人站在建築物的平台上，等小朋友點發光的底座（家長 01-01）。框哪裡、做什麼在 go_places.js */
 import * as THREE from 'three';
-import { makeHint, hintAt } from './vip_cart.js?v=orch0102';
+import { makeHint, hintAt } from './vip_cart.js?v=park0103';
 import { wrapClauses } from './clause.js?v=hint0102e';
-import { placeOf } from './go_places.js?v=orch0102';
+import { placeOf } from './go_places.js?v=park0103';
 const flat=y=>(x,z)=>[x,y,z];
 let cur=null; const turn=new Map();
 /* 01-01 家長：小卡片先說接下來要做什麼。鍵＝店的類型:動作組，或只有動作組 */
@@ -34,6 +34,9 @@ const SAY={
   'go_paintPlaza':'大家來畫廣場！',
   'go_trike':'大家來騎腳踏車！',
   'go_picnic':'大家來野餐！',
+  'parkSand':'大家來堆沙堡！',
+  'parkRide':'坐穩囉，要搖起來囉！',
+  'parkSlide':'爬上去，準備溜下來囉！',
   'go_stationChat':'大家來聊聊天！',
   'vipOffice':'大家來看市長辦公！',
   'vipBenchSnack':'大家來坐著看書、吃點心！',

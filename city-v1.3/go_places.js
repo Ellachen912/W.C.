@@ -7,6 +7,7 @@ import { pairStart, PAIR_DUR, BENCH_SNACK_SEC } from './vip_pair.js?v=pair25';
 import { CHAT_SECONDS } from './vip_emotion.js';
 import { hopSeconds } from './vip_hop.js?v=m1224x';
 import { ixHold } from './vip_ix.js?v=s1';
+import { sandLine, matLine } from './park-layout.js?v=park0103';
 import { realSeconds, BAT_SECONDS } from './vip_v6.js?v=v6d';
 const RECT=(a,b,c,d)=>[[b,d],[a,d],[a,c],[b,c]];
 const poly=(P,gap=.10,wide=.12)=>({poly:P,rad:gap,wide}), ring=(x,z,r,wide=.07)=>({rect:[x-r,x+r,z-r,z+r],rad:r,wide}), square=(a,b,c,d)=>poly(RECT(a,b,c,d),.05,.07);
@@ -16,6 +17,7 @@ const seat=(gns,area,h,...fr)=>({gns:[].concat(gns),area,h,y:.13,fr});          
 const disc=(gns,x,z,r,y,h=.9)=>({gns:[].concat(gns),area:[x-r,x+r,z-r,z+r],h,y,fr:[ring(x,z,r+.07,.09)]});   // 圓形底座（噴泉、圓頂、樹）
 const mat=(x,z,y,gns=['go_picnic'])=>({gns,area:[x-.53,x+.53,z-.53,z+.53],h:.25,y,fr:[square(x-.53,x+.53,z-.53,z+.53)]});   // 野餐墊要鋪的地方
 const at=(e,y)=>({...e,y});
+const field=(gn,P,h,gap)=>({gns:[gn],area:box(P),h,y:.13,fr:[poly(P,gap,.10)]});   // 沙坑、遊戲地墊
 
 /* 市政廳：Lv1、Lv2 主樓＋前台階；Lv3 起中間後面凸出去 */
 const HALL={1:[[1.18,.35],[.75,.35],[.75,1.10],[-.76,1.10],[-.76,.35],[-1.20,.35],[-1.20,-1.26],[1.18,-1.26]],
@@ -73,7 +75,9 @@ const P={
   /* 廣場：所有互動都框雕像底座 */
   plaza:{1:{spot:front(.25,2.75),list:[{gns:[...PLAY,'go_paintPlaza','go_trike'],area:[-.6,.6,-.5,.7],h:3,y:.125,fr:[poly(TRI(.58),.10,.12)]}]}},
   /* 01-01 家長：泡泡、吹泡泡、餵鳥是草地上的互動 → 框草地；公園噴泉以後要做自己的動作，先不框 */
-  park:{1:{spot:front(.22,2.8,.1),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13)]},2:{spot:front(.22,2.8),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13)]}},
+  /* 01-02 沙坑、搖搖樂（Lv1）、溜滑梯（Lv2）：照沙坑、地墊真正的形狀框 */
+  park:{1:{spot:front(.22,2.8,.1),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13),field('parkSand',sandLine(1).reverse(),.35,.13),field('parkRide',matLine(1),.75,.09)]},
+    2:{spot:front(.22,2.8),list:[mat(-1.45,2.35,.13,PLAY),mat(1.225,2.3,.13),field('parkSand',sandLine(2).reverse(),.35,.13),field('parkSlide',matLine(2),1.35,.09)]}},
   hall:{1:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[1],.07)]},
     2:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[2],.07),at(seat('vipBenchSnack',[.85,1.56,1.75,2.12],.6,square(.90,1.51,1.84,2.05)),.05)]},
     3:{spot:front(),list:[shop(['go_stationChat','vipOffice'],HALL[3],.07),at(seat('vipBenchSnack',[.74,1.45,1.55,1.92],.6,square(.79,1.40,1.64,1.84)),.05)]},

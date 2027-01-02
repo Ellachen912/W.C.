@@ -7,7 +7,7 @@ import {MART_GREEN,MART_MINT,MART_CREAM,MART_CORAL,martOrbit,drawMartPylon} from
 import { shopSign } from './logos.js';
 import * as THREE from 'three';
 import { addFruitInstances } from './ipad_assets.js?v=n1210';
-import { parkLayout } from './park-layout.js';
+import { parkLayout, SAND, RIDE } from './park-layout.js?v=park0103';
 import { ROOT, setRoot, add, M, rbox, cyl, sphere, mat, hip, prism, column, bunting, archWin, glassMat, tree, bush, lamp, bench, flag, stoneTex, texMat, wallMat, GOLDM, canvasTex, grassTex, hexPad, animals, anims, puff, butterfly } from './lib.js';
 import { block, win, door, awning, openBook, cross, ambulance, friedEgg, stripedRoof, lawnPad, disc, beam, fence, LIB, HOSP, BFAST, MARKET, CLINIC, CONV } from './stage1.js';
 import { kit, FT, FUR, COM, SUB, MKT } from './s1_kit.js';
@@ -754,19 +754,27 @@ function hedgeRing(Rh,gate){ // 圓頂矮樹籬，角落用圓柱接起來，前
     for(const [P,Q] of segs){ const m=rbox(Math.hypot(Q[0]-P[0],Q[1]-P[1]),.3,.28,'#56a85a',(P[0]+Q[0])/2,0,(P[1]+Q[1])/2,.12); m.rotation.y=-Math.atan2(Q[1]-P[1],Q[0]-P[0]); } }
   for(const sx of [-1,1]){ cyl(.08,.09,.42,'#d9d2c2',sx*gate,0,Rh*Math.sin(Math.PI/3),12); sphere(.09,'#d9d2c2',sx*gate,.45,Rh*Math.sin(Math.PI/3)); } }
 /* 搖搖樂：鴨子或小馬，坐在彈簧上（家長 10:39 參考圖） */
-function springRider(x,z,rot,kind,c1,c2,k=1){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; g.scale.setScalar(k); ROOT.add(g);
-  cyl(.12,.13,.03,'#6f7680',0,0,0,16,g);
-  for(let i=0;i<5;i++){ const t=add(new THREE.Mesh(new THREE.TorusGeometry(.05,.014,6,14),mat('#c7ccd4',{metalness:.4,roughness:.4})),g); t.rotation.x=Math.PI/2; t.position.y=.05+i*.032; }
-  const body=sphere(.15,c1,0,.33,0,{},g); body.scale.set(1.45,.75,.95);
-  rbox(.16,.04,.16,c2,-.04,.42,0,.02,g);                                                           // 椅墊
-  for(const sz of [-1,1]){ rbox(.07,.03,.04,'#3b3550',.02,.24,sz*.15,.015,g); }                    // 踏腳
-  if(kind==='duck'){ sphere(.1,c1,.17,.5,0,{},g); const bk=add(new THREE.Mesh(new THREE.ConeGeometry(.04,.1,10),mat('#f39a2b')),g); bk.rotation.z=-Math.PI/2; bk.position.set(.29,.49,0);
-    const tail=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.12,10),M(c1)),g); tail.rotation.z=Math.PI/2.6; tail.position.set(-.23,.4,0); }
-  else { const n=rbox(.1,.16,.1,c1,.15,.36,0,.04,g); n.rotation.z=-.35; rbox(.18,.1,.1,c1,.23,.48,0,.045,g); rbox(.06,.06,.08,'#f4f2ee',.31,.47,0,.02,g);
-    for(const sz of [-1,1]){ const e=add(new THREE.Mesh(new THREE.ConeGeometry(.022,.06,6),M(c1)),g); e.position.set(.18,.58,sz*.03); }
-    rbox(.05,.12,.03,c2,.12,.47,0,.02,g); const tl=rbox(.04,.12,.04,c2,-.22,.3,0,.02,g); tl.rotation.z=.6; }
-  for(const sz of [-1,1]){ sphere(.016,'#222',kind==='duck'?.24:.27,kind==='duck'?.53:.51,sz*.06,{},g); }
-  stick([.1,.5,-.1],[.1,.5,.1],.012,'#3b3550',g); for(const sz of [-1,1]) sphere(.022,c2,.1,.5,sz*.11,{},g); }   // 把手
+function springRider(x,z,rot,kind,c1,c2,k=1,live=false){ const base=new THREE.Group(); base.position.set(x,0,z); base.rotation.y=rot; base.scale.setScalar(k); ROOT.add(base);
+  cyl(.12,.13,.03,'#6f7680',0,0,0,16,base);
+  /* 01-02 公園搖搖樂可以搖（vip_park.js）：繞著彈簧底往前往後倒；live＝會動的那一級，不合併 */
+  const g=new THREE.Group(); g.position.y=.04; base.add(g); g.name='搖搖樂-'+kind; const coils=[];
+  const at=(o,y)=>{ o.position.y-=.04; return o; };
+  for(let i=0;i<5;i++){ const t=add(new THREE.Mesh(new THREE.TorusGeometry(.05,.014,6,14),mat('#c7ccd4',{metalness:.4,roughness:.4})),base); t.rotation.x=Math.PI/2; t.position.y=.05+i*.032; coils.push(t); }
+  const body=at(sphere(.15,c1,0,.33,0,{},g)); body.scale.set(1.45,.75,live?.70:.95);
+  at(rbox(.16,.04,.16,c2,-.04,.42,0,.02,g));                                                       // 椅墊
+  for(const sz of [-1,1]){ at(rbox(.07,.03,.04,'#3b3550',.02,.24,sz*.15,.015,g)); }                // 踏腳
+  if(kind==='duck'){ at(sphere(.1,c1,.17,.5,0,{},g)); const bk=add(new THREE.Mesh(new THREE.ConeGeometry(.04,.1,10),mat('#f39a2b')),g); bk.rotation.z=-Math.PI/2; bk.position.set(.29,.45,0);
+    const tail=add(new THREE.Mesh(new THREE.ConeGeometry(.06,.12,10),M(c1)),g); tail.rotation.z=Math.PI/2.6; tail.position.set(-.23,.36,0); }
+  else { const n=at(rbox(.1,.16,.1,c1,.15,.36,0,.04,g)); n.rotation.z=-.35; at(rbox(.18,.1,.1,c1,.23,.48,0,.045,g)); at(rbox(.06,.06,.08,'#f4f2ee',.31,.47,0,.02,g));
+    for(const sz of [-1,1]){ const e=add(new THREE.Mesh(new THREE.ConeGeometry(.022,.06,6),M(c1)),g); e.position.set(.18,.54,sz*.03); }
+    at(rbox(.05,.12,.03,c2,.12,.47,0,.02,g)); const tl=at(rbox(.04,.12,.04,c2,-.22,.3,0,.02,g)); tl.rotation.z=.6; }
+  for(const sz of [-1,1]){ at(sphere(.016,'#222',kind==='duck'?.24:.27,kind==='duck'?.53:.51,sz*.06,{},g)); }
+  const hy=live?.535:.46; stick([.1,hy,-.1],[.1,hy,.1],.012,'#3b3550',g); for(const sz of [-1,1]) sphere(.022,c2,.1,hy,sz*.11,{},g);   // 把手（會動的那一級高一點，小朋友的手才握得到）
+  if(live){ stick([.1,.38,0],[.1,hy,0],.012,'#3b3550',g); g.userData.moving=true; for(const t of coils) t.userData.moving=true;
+    /* a＝往前倒幾弧度、dip＝往下壓多少；彈簧一圈一圈跟著歪 */
+    g.userData.rock=(a,dip=0)=>{ g.rotation.z=-a; g.position.y=.04-dip; coils.forEach((t,i)=>{ const u=(i+.5)/5, h=.010+i*.032*(1-dip*3); t.position.set(Math.sin(a*u)*h,.04+Math.cos(a*u)*h,0); t.rotation.y=-a*u; }); };
+  }
+}
 // Cubic curves from plan B. Convert lot x,z to Shape x,-y before laying flat.
 function parkSurface(points,transform,color,height,lip){
   const shape=new THREE.Shape();
@@ -800,8 +808,12 @@ function sandbox(big){
   const x=(big?-1.70:-1.50)/1.3,z=(big?-.28:.12)/1.3;
   const dune=sphere(.16,'#ead09a',x-.30,.085,z-.56); dune.scale.set(1.2,.35,.83);
   const cx=x+.065, cz=z-.58; rbox(.22,.08,.18,'#e6c88d',cx,.1,cz,.01); for(const [dx,dz] of [[-.1,-.08],[.1,-.08],[-.1,.08],[.1,.08]]){ cyl(.035,.035,.13,'#e6c88d',cx+dx,.1,cz+dz,10); const c=add(new THREE.Mesh(new THREE.ConeGeometry(.045,.07,10),mat('#e5484d'))); c.position.set(cx+dx,.27,cz+dz); }
-  const bx=x-.23, bz=z+.64; cyl(.055,.04,.09,'#4a8fd8',bx,.1,bz,14); const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.05,.006,4,14,Math.PI),mat('#2d5f9c'))); hd.position.set(bx,.19,bz);
-  const sh=new THREE.Group(); sh.position.set(x+.05,.12,z+.65); sh.rotation.y=.7; ROOT.add(sh); rbox(.17,.015,.02,'#f2c230',-.07,0,0,.006,sh); rbox(.08,.012,.07,'#f2c230',.06,0,0,.006,sh);
+  /* 01-02 堆沙堡（vip_park.js）：水桶、鏟子可以拿起來，水桶是空心的。位置寫在 park-layout.js 的 SAND */
+  const {tool}=SAND[big?2:1], [bx,bz]=tool.pail.map(v=>v/1.3), pail=new THREE.Group(); pail.name='沙坑水桶'; pail.userData.moving=true; pail.position.set(bx,.1,bz); ROOT.add(pail);
+  add(new THREE.Mesh(new THREE.LatheGeometry([[.001,.004],[.040,.004],[.054,.09],[.050,.09],[.037,.010],[.001,.010]].map(q=>new THREE.Vector2(...q)),18),mat('#4a8fd8',{side:THREE.DoubleSide})),pail);
+  const rimP=add(new THREE.Mesh(new THREE.TorusGeometry(.053,.005,6,20),mat('#3b7cc4')),pail); rimP.rotation.x=Math.PI/2; rimP.position.y=.09;
+  const hd=add(new THREE.Mesh(new THREE.TorusGeometry(.052,.005,5,16,Math.PI),mat('#2d5f9c')),pail); hd.position.y=.088; hd.rotation.x=1.25;
+  const [qx,qz]=tool.shovel.map(v=>v/1.3), sh=new THREE.Group(); sh.name='沙坑鏟子'; sh.userData.moving=true; sh.position.set(qx,.112,qz); sh.rotation.y=.7; ROOT.add(sh); rbox(.13,.014,.02,'#f2c230',-.065,0,0,.006,sh); rbox(.07,.012,.06,'#f2c230',.03,0,0,.006,sh);
   if(big){ cyl(.05,.04,.08,'#e5484d',x+.28,.1,z+.59,14); const t2=add(new THREE.Mesh(new THREE.ConeGeometry(.05,.1,10),mat('#41b98f'))); t2.position.set(x+.32,.16,z-.49); t2.rotation.z=1.4; } }
 function slideTower(){
   // Coordinates in lot units. +z is the front of the park.
@@ -843,7 +855,7 @@ function slideTower(){
     }
   }
   // Bridge deck and ropes share the same deformation; end points remain fixed.
-  const bridge=new THREE.Group();bridge.userData.moving=true;frame.add(bridge);
+  const bridge=new THREE.Group();bridge.name='公園吊橋';bridge.userData.moving=true;bridge.userData.boost=0;bridge.userData.now=[0,0];frame.add(bridge);
   const wave=t=>Math.sin(Math.PI*t);
   const height=t=>H-.104*wave(t);
   const px=t=>A+(B-A)*t;
@@ -871,7 +883,7 @@ function slideTower(){
   const pos=net.attributes.position,base=pos.array.slice();
   const weights=Array.from({length:pos.count},(_,i)=>wave(THREE.MathUtils.clamp((pos.getX(i)-A)/(B-A),0,1)));
   anims.push(time=>{
-    const sway=.021*Math.sin(time*1.8),dip=.009*Math.sin(time*2.6);
+    const k=1+bridge.userData.boost*1.1,sway=.021*k*Math.sin(time*1.8),dip=.009*k*Math.sin(time*2.6);bridge.userData.now=[sway,dip];   // boost：有人走過時晃大一點（vip_park.js）
     for(const [m,t] of parts){m.position.z=Z+sway*wave(t);m.position.y=height(t)-.0225+dip*wave(t);}
     {
       for(let i=0;i<pos.count;i++){
@@ -938,8 +950,8 @@ function park(lv){
       springRider(.52/1.3,-2.23/1.3,Math.atan2(-1.26,1.64),'horse','#4a8fd8','#f2c230',.63);
       springRider(1.42/1.3,-2.14/1.3,Math.atan2(-1.17,.74),'duck','#f2c230','#e5484d',.66);
     }else{
-      springRider(1.39/1.3,-.38/1.3,.3,'duck','#f2c230','#e5484d',.80);
-      springRider(1.90/1.3,.06/1.3,-.2,'horse','#e5484d','#f2c230',.77);
+      /* 01-02 家長同意：縮到約三分之二、斜斜面對彼此，可以坐上去搖 */
+      for(const [kind,c1,c2] of [['duck','#f2c230','#e5484d'],['horse','#e5484d','#f2c230']]){ const r=RIDE[kind]; springRider(r.at[0]/1.3,r.at[1]/1.3,r.yaw-Math.PI/2,kind,c1,c2,RIDE.k,true); }
     }
   });
   if(two){
@@ -951,7 +963,7 @@ function park(lv){
   }
   ptree('04',-2.05,1.05,1);
   /* 12-10 家長：入口兩盞舊燈籠拿掉，改用新路燈（night_glow.js 的 RETRO_LAMPS，六角形左右對稱六盞） */
-  butterfly(-1.0,.55,.9,{c:'#f6a8c9',r:.45}); butterfly(.4,.6,-1.2,{c:'#f2c230',r:.5});   // 蝴蝶（家長 11-13）
+  butterfly(-1.0,.62,-.95,{c:'#f6a8c9',r:.45}); butterfly(.4,.6,-1.2,{c:'#f2c230',r:.5});   // 蝴蝶（家長 11-13）
   // 公園居民會觀察小鳥
   bird(.15,.95,2,0,'#7a6a5a'); bird(-.45,1.15,-2,0,'#6b8fb5');   /* 12-17：原本停在左前樹叢上的那隻鳥，樹叢拿掉後會浮在空中，一起拿掉 */
   if(lv>=2) bird(.35,-.35,.5,0,'#7a6a5a');

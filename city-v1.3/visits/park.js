@@ -1,4 +1,5 @@
-import { parkLayout } from '../park-layout.js';
+import { parkLayout } from '../park-layout.js?v=park0103';
+import { xmasAct } from './xmas-acts.js?v=park0103';
 /* s1_more.js draws the park at 1.3 scale and adds .085 before scaling.
    Bench positions, orientation and seat height follow that transform. */
 const vip=['市長','Avery'];
@@ -30,7 +31,11 @@ function level(path,bench,benchPath,lookStops,sweepStop){
 function parkVisit(lv){
   const {trail,left}=parkLayout(lv);
   const x=lv===1?.04:-.32;
-  return level(trail.slice(0,3),left,trail.slice(3,6).concat([[lv===1?-.59:-.91,lv===1?-1.22:-1.69]]),
+  const file=level(trail.slice(0,3),left,trail.slice(3,6).concat([[lv===1?-.59:-.91,lv===1?-1.22:-1.69]]),
     [[x-.18,1.19],[x+.2,1.45],[.195,1.235]],[x,1.85]);
+  /* 01-02 去這裡玩（vip_park.js）：堆沙堡、搖搖鴨和搖搖馬（Lv1）、溜滑梯（Lv2） */
+  const play=act=>xmasAct(act,[0,0,0],{door,info:{lv},extra:{pool:'special',actionOnly:true,leaveAt:true}});
+  file.groups.parkSand=play('xParkSand'); if(lv===1) file.groups.parkRide=play('xParkRide'); else file.groups.parkSlide=play('xParkSlide');
+  return file;
 }
 export default {t:'park',lv:{1:parkVisit(1),2:parkVisit(2)}};
