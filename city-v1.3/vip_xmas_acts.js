@@ -15,16 +15,16 @@ import { NEWYEAR } from './vip_newyear.js?v=m1224x';
 import { SHOPS } from './vip_shop.js?v=fd5';
 import { FOODS } from './vip_food.js?v=fd5';
 import {schoolAwards} from './vip_school_awards.js?v=mart0101g';
-import { LEMON } from './vip_lemon.js?v=astro0102c';
-import { PUMPKIN } from './vip_pumpkin.js?v=astro0102c';
-import { TEAPICK } from './vip_teapick.js?v=astro0102c';
-import { PICKS } from './vip_pick.js?v=astro0102c';
-import { PULL } from './vip_pull.js?v=astro0102c';
-import { GARDEN } from './vip_cart.js?v=astro0102c';
-import { WATER } from './vip_garden_water.js?v=astro0102c';
-import { WHEAT } from './vip_wheat.js?v=astro0102c';
-import { RELAYS } from './vip_school_relay.js?v=astro0102c';
-import { PLANETNIGHT } from './vip_planetarium.js?v=astro0102c';
+import { LEMON } from './vip_lemon.js?v=astro0102e';
+import { PUMPKIN } from './vip_pumpkin.js?v=astro0102e';
+import { TEAPICK } from './vip_teapick.js?v=astro0102e';
+import { PICKS } from './vip_pick.js?v=astro0102e';
+import { PULL } from './vip_pull.js?v=astro0102e';
+import { GARDEN } from './vip_cart.js?v=astro0102e';
+import { WATER } from './vip_garden_water.js?v=astro0102e';
+import { WHEAT } from './vip_wheat.js?v=astro0102e';
+import { RELAYS } from './vip_school_relay.js?v=astro0102e';
+import { PLANETNIGHT } from './vip_planetarium.js?v=astro0102e';
 const {sin,cos,PI,hypot,min,max,abs}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const ease=(a,b,t)=>THREE.MathUtils.smoothstep(t,a,b), near=(a,b)=>{ const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI; return a+d; };
 export const XMAS_SECONDS=40, HOP=1.45;
@@ -55,10 +55,10 @@ const SC={m:.56,a:.448}, DEEP=.172;   // DEEP：蹲下時身體往下多少（�
 /* 走位：[從幾秒, 到幾秒, x, z, 面向]。走遠一點時先轉向要走的方向，到了再轉回來 */
 const CV=new WeakMap(); function curveOf(o){ let c=CV.get(o); if(!c){ c=new THREE.CatmullRomCurve3(o.curve.map(([x,z])=>V(x,0,z)),false,'centripetal'); c.arcLengthDivisions=120; c.L=c.getLength(); CV.set(o,c); } return c; }
 /* steady：慢慢起步、中間一樣快、慢慢停（12-25 進出商店） */
-const steady=q=>{ q=clamp(q); const r=.12, v=1/(1-r); return q<r?v*q*q/(2*r):q>1-r?1-v*(1-q)*(1-q)/(2*r):v*(q-r/2); };
+const steady=(q,r=.12)=>{ q=clamp(q); const v=1/(1-r); return q<r?v*q*q/(2*r):q>1-r?1-v*(1-q)*(1-q)/(2*r):v*(q-r/2); };
 /* 走曲線：{t0,t1,curve:[[x,z]…],yaw}（第一點＝現在的位置），面向跟著路轉，最後轉到 yaw */
 export function where(list,t){ let [x,z,yaw]=list[0], len=0, v=0, vx=0, vz=0;
-  for(let i=1;i<list.length;i++){ if(list[i].curve){ const o=list[i]; if(t<=o.t0) break; const C=curveOf(o), u=clamp((t-o.t0)/(o.t1-o.t0)), F=o.steady?steady:q=>{ q=clamp(q); return .6*ease(0,1,q)+.4*q*q*(3-2*q)*(1)+0; }, e=F(u), p=C.getPointAt(clamp(e)), T=C.getTangentAt(clamp(e,.001,.999)), go=near(yaw,Math.atan2(T.x,T.z)), Yb=near(go,o.yaw);
+  for(let i=1;i<list.length;i++){ if(list[i].curve){ const o=list[i]; if(t<=o.t0) break; const C=curveOf(o), u=clamp((t-o.t0)/(o.t1-o.t0)), F=o.steady?q=>steady(q,o.steady===true?.12:o.steady):q=>{ q=clamp(q); return .6*ease(0,1,q)+.4*q*q*(3-2*q)*(1)+0; }, e=F(u), p=C.getPointAt(clamp(e)), T=C.getTangentAt(clamp(e,.001,.999)), go=near(yaw,Math.atan2(T.x,T.z)), Yb=near(go,o.yaw);
       const y=u<.5?yaw+(go-yaw)*ease(0,.16,u):go+(Yb-go)*ease(.84,1,u); len+=C.L*e; if(u<1){ v=C.L*abs(F(u+.01)-e)/(.01*(o.t1-o.t0)); vx=T.x*v; vz=T.z*v; } x=p.x; z=p.z; yaw=u<1?y:o.yaw; if(u<1) break; v=vx=vz=0; continue; }
     const [t0,t1,X,Z,Y0]=list[i]; if(t<=t0) break; vx=vz=0; const Y=near(yaw,Y0), u=clamp((t-t0)/(t1-t0)), D=hypot(X-x,Z-z), far=D>.16&&!list[i][5], e=far?ease(.14,.90,u):ease(0,1,u);
     let y=yaw+(Y-yaw)*e; if(far){ const go=near(yaw,Math.atan2(X-x,Z-z)), Yb=near(go,Y); y=u<.5?yaw+(go-yaw)*ease(0,.42,u):go+(Yb-go)*ease(.52,1,u); }

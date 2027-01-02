@@ -6,12 +6,12 @@
 import * as THREE from 'three';
 import { jupiterTex } from './lib.js';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=astro0102c';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0102e';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
-import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102c';
+import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102e';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs,sqrt,exp}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'], D2=PI/180;
 export const ASTRO_AT=[4.29,-.9];          // 星象館中心在天文台圖紙上的位置（CB-.15,-.9）
-const R=1.75, RI=1.70, FLOOR=.245, WALK=.235, JOG=.42, LIFT=1.80;
+const R=1.75, RI=1.70, FLOOR=.245, WALK=.25, JOG=.42, LIFT=1.80;
 
 /* ---------- 平面圖（家長 01-02 確認）：[名字, x, z, 離地多高（球底）, 半徑, 顏色] ---------- */
 const PLAN=[['水星',-1.10,.55,.32,.08,'#bdb7bb'],['金星',-1.15,-.70,1.15,.15,'#ffd278'],['地球',-.75,-.30,.55,.17,'#479dfb'],['火星',-.35,-1.25,1.25,.12,'#f77746'],
@@ -25,9 +25,9 @@ const seeded=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 /* 星座壁紙（家長選 2 號） */
 const LINES=[[[0,.30],[.12,.18],[.25,.24],[.38,.30],[.42,.55],[.66,.52],[.70,.28],[.38,.30]],[[0,.2],[.22,.6],[.45,.3],[.7,.66],[1,.3]],[[.1,0],[.3,.45],[.42,.5],[.54,.55],[.28,1],[.78,.95],[.54,.55],[.8,.08],[.1,0]],
   [[.5,0],[.5,.5],[.5,1]],[[0,.2],[.2,.35],[.35,.7],[.6,.95],[.9,.85],[.95,.6]],[[0,.7],[.25,.45],[.2,.15],[.45,0],[.6,.25],[.25,.45],[.95,.65],[1,.95]]];
-const wallpaper=()=>canvas(2048,1024,(g,w,h)=>{ const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#1c2756'); q.addColorStop(.6,'#2a3a78'); q.addColorStop(1,'#33478c'); g.fillStyle=q; g.fillRect(0,0,w,h); const r=seeded(23);
-  for(let i=0;i<520;i++){ g.globalAlpha=.25+.6*r(); g.fillStyle=r()<.25?'#ffe9a8':'#ffffff'; g.beginPath(); g.arc(r()*w,h*(.10+.9*r()),.8+1.9*r(),0,7); g.fill(); } g.globalAlpha=1;
-  const draw=(L,x,y,sx,sy)=>{ g.strokeStyle='rgba(176,196,255,.85)'; g.lineWidth=4; g.lineJoin='round'; g.beginPath(); L.forEach(([a,b],i)=>i?g.lineTo(x+a*sx,y+b*sy):g.moveTo(x+a*sx,y+b*sy)); g.stroke(); for(const [a,b] of L){ const X=x+a*sx,Y=y+b*sy, o=g.createRadialGradient(X,Y,1,X,Y,20); o.addColorStop(0,'rgba(255,240,190,.75)'); o.addColorStop(1,'rgba(255,240,190,0)'); g.fillStyle=o; g.fillRect(X-20,Y-20,40,40); g.fillStyle='#fff8dc'; g.beginPath(); g.arc(X,Y,7,0,7); g.fill(); } };
+const wallpaper=()=>canvas(2048,1024,(g,w,h)=>{ const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#101119'); q.addColorStop(.6,'#1a1b27'); q.addColorStop(1,'#252635'); g.fillStyle=q; g.fillRect(0,0,w,h); const r=seeded(23);
+  for(let i=0;i<520;i++){ g.globalAlpha=.15+.40*r(); g.fillStyle=r()<.25?'#f0dcae':'#d9dae2'; g.beginPath(); g.arc(r()*w,h*(.10+.9*r()),.8+1.9*r(),0,7); g.fill(); } g.globalAlpha=1;
+  const draw=(L,x,y,sx,sy)=>{ g.strokeStyle='rgba(150,154,176,.55)'; g.lineWidth=4; g.lineJoin='round'; g.beginPath(); L.forEach(([a,b],i)=>i?g.lineTo(x+a*sx,y+b*sy):g.moveTo(x+a*sx,y+b*sy)); g.stroke(); for(const [a,b] of L){ const X=x+a*sx,Y=y+b*sy, o=g.createRadialGradient(X,Y,1,X,Y,20); o.addColorStop(0,'rgba(240,220,170,.38)'); o.addColorStop(1,'rgba(255,240,190,0)'); g.fillStyle=o; g.fillRect(X-20,Y-20,40,40); g.fillStyle='#e9dcb8'; g.beginPath(); g.arc(X,Y,6,0,7); g.fill(); } };
   [[0,70,620,300,150],[1,430,690,240,130],[2,770,560,190,230],[5,1060,640,270,190],[4,1400,610,260,190],[0,1730,680,270,140],[1,200,400,250,110],[4,640,330,240,140],[1,1120,380,250,110],[5,1560,340,250,150]].forEach(([i,...a])=>draw(LINES[i],...a)); });
 const planetTex=(name,c)=>canvas(256,128,(g,w,h)=>{ g.fillStyle=c; g.fillRect(0,0,w,h); const r=seeded(name.charCodeAt(0));
   if(name==='地球'){ for(const [x,y,a,b] of [[40,44,24,20],[58,84,13,24],[126,40,34,18],[138,76,17,24],[196,46,38,20],[214,92,17,10]]){ g.fillStyle='#63bd62'; g.beginPath(); g.ellipse(x,y,a,b,.3,0,7); g.fill(); } g.fillStyle='rgba(255,255,255,.85)'; g.fillRect(0,0,w,9); g.fillRect(0,h-9,w,9); g.globalAlpha=.55; for(let i=0;i<11;i++){ g.beginPath(); g.ellipse(r()*w,18+r()*92,16+r()*16,4,0,0,7); g.fill(); } }
@@ -58,15 +58,15 @@ function bed(tex,c){ const g=new THREE.Group(), L=FOOTZ-HEADZ; const sheet=new T
   const cov=new THREE.Group(); cov.position.set(0,.018,FOOTZ); g.add(cov); const body=put(cov,coverGeo(),mk('#ffffff',{map:tex,side:THREE.DoubleSide})); const cuff=put(cov,new THREE.TorusGeometry(1,.075,8,24,PI),'#fff3dd'); cuff.scale.set(.155,.135,.155); cov.visible=false; return {g,sheet,pil,cov,body,cuff,L,pad,inn}; }
 function lantern(){ const g=new THREE.Group(); put(g,new THREE.CylinderGeometry(.034,.038,.016,18),'#4f7a6d',0,.008,0); const glass=new THREE.MeshStandardMaterial({color:'#fff1c4',emissive:'#ffc55e',emissiveIntensity:0,roughness:.35}); put(g,new THREE.CylinderGeometry(.027,.030,.050,18),glass,0,.041,0); put(g,new THREE.CylinderGeometry(.018,.034,.018,18),'#4f7a6d',0,.075,0); for(let i=0;i<4;i++){ const a=i*PI/2+PI/4; put(g,new THREE.CylinderGeometry(.0022,.0022,.05,5),'#4f7a6d',cos(a)*.031,.041,sin(a)*.031); } put(g,new THREE.TorusGeometry(.026,.0032,6,20,PI),'#d9b45a',0,.080,0);
   const t=glowTex(), halo=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:0,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending})); halo.scale.setScalar(.34); halo.position.y=.05; halo.material.color.set('#ffb869'); g.add(halo); const pool=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({map:t,color:'#ff9d3c',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); pool.rotation.x=-PI/2; pool.position.y=.006; pool.renderOrder=2; g.add(pool); return {g,glass,halo,pool}; }
-function planet([n,x,z,h,r,c]){ const g=new THREE.Group(), map=n==='木星'?jupiterTex:planetTex(n,c), b=put(g,new THREE.SphereGeometry(r,36,24),new THREE.MeshStandardMaterial({map,roughness:.7,emissive:'#ffffff',emissiveMap:map,emissiveIntensity:.34})); b.castShadow=false; let ring=null;
+function planet([n,x,z,h,r,c]){ const g=new THREE.Group(), map=n==='木星'?jupiterTex:planetTex(n,c), b=put(g,new THREE.SphereGeometry(r,36,24),new THREE.MeshStandardMaterial({map,roughness:.7,emissive:'#ffffff',emissiveMap:map,emissiveIntensity:.22})); b.castShadow=false; let ring=null;
   if(n==='土星'){ ring=new THREE.Mesh(new THREE.RingGeometry(r*1.32,r*1.95,56),new THREE.MeshStandardMaterial({color:'#e2c58a',side:THREE.DoubleSide,roughness:.7,emissive:'#ffc860',emissiveIntensity:.2})); ring.rotation.set(-PI/2+.30,.16,0,'YXZ'); g.add(ring); } return {n,g,b,ring}; }
 
 /* ---------- 時間表 ---------- */
 const len=L=>{ const c=new THREE.CatmullRomCurve3(L.map(([x,z])=>V(x,0,z)),false,'centripetal'); return c.getLength(); };
 function make(){
   const ST={m:[-.20,3.35],a:[.20,3.35]}, move={m:[[...ST.m,.55]],a:[[...ST.a,-.55]]}, runs={m:[],a:[]}, at={m:ST.m,a:ST.a};
-  /* 走一段：spd 預設每秒 .24；回傳到達的時間 */
-  const go=(k,t0,pts,yaw,spd=WALK)=>{ const c=[at[k],...pts], t1=t0+max(.8,len(c)/spd*1.08+.2); move[k].push({t0,t1,curve:c,yaw,steady:true}); at[k]=c.at(-1); if(spd>.3) runs[k].push([t0,t1]); return t1; };
+  /* 走一段：整段同一個自然速度，只有頭尾各 .25 秒銜接，不特別放慢（01-02 家長）；回傳到達的時間 */
+  const go=(k,t0,pts,yaw,spd=WALK)=>{ const c=[at[k],...pts], T=max(.6,len(c)/spd+.25), t1=t0+T; move[k].push({t0,t1,curve:c,yaw,steady:min(.3,.25/T)}); at[k]=c.at(-1); if(spd>.3) runs[k].push([t0,t1]); return t1; };
   const turn=(k,t0,t1,yaw)=>move[k].push([t0,t1,...at[k],yaw,1]);
   /* 第一段：參觀 */
   const IN0=6, ia=go('a',IN0,[[.12,2.75],[.10,1.9],[.22,1.02]],-.10,JOG), im=go('m',IN0+.75,[[-.10,2.75],[-.10,1.9],[-.24,1.02]],.10,JOG), OPEN=IN0+3.3, ARR=max(ia,im), WOW=ARR+.25;
@@ -80,7 +80,7 @@ function make(){
   /* 第二段：打地鋪 */
   const B=H0, NOD=B+.25, W6=B+1.5, GR=max(go('m',W6,[[-.70,.22],[-1.08,.04]],-1.25),go('a',W6+.2,[[-.35,-.12],[-.99,-.52]],-1.20))+.1;
   const W7=GR+2.6, LAY=go('m',W7+1.0,[[-.85,-.22],[BX.m,-.63]],0)+.1, aw=go('a',W7,[[-.50,-.90],[.25,-.92],[.62,-.35],[.55,.24]],-1.0);
-  const U1=LAY+1.3, SIDE=U1+2.0; move.m.push([SIDE+.6,SIDE+1.9,BX.a,-.63,0,1]); at.m=[BX.a,-.63]; const U2=SIDE+3.0, UP=U2+1.9;
+  const U1=LAY+1.3, SIDE=U1+2.0; go('m',SIDE+.6,[[0,-.66],[BX.a,-.63]],0); const U2=SIDE+3.5, UP=U2+1.9;
   const Q=max(go('a',max(UP-.6,aw+.3),[[.44,.46],[.29,.50]],-1.20)), LIT=Q+2.0, backM=go('m',UP+.9,[[0,-.70],[BX.m,-.62]],0);
   const sm=go('m',max(backM+.2,LIT-.2),[[BX.m,-.30],[BX.m,HIPZ]],0), sa=go('a',LIT+1.9,[[.50,.30],[.44,.06],[BX.a,HIPZ]],0), SIT=max(sm,sa)+.3;
   const C=SIT+2.0, RING=C+5.4, FUN=RING+3.2, YS=FUN+3.0, YW=YS+4.0, LIE=YW+4.2, SL=LIE+2.6, FALL=SL+6.4, LAND=FALL+.95, HUG=LAND+1.7, WAKE=HUG+6.0, START=WAKE+3.2, HA=START+2.0, FIN=HA+2.9, CLOSE=FIN+6.0, DAWN=CLOSE+2.6, EXIT=CLOSE+4.2;
@@ -96,7 +96,7 @@ function make(){
   both(nod,[4.6,4.85,4.87,5.15,.13],[M1+3.5,M1+3.75,M1+3.77,M1+4.05,.12],[NOD+.1,NOD+.35,NOD+.37,NOD+.65,.13],[LIT+1.1,LIT+1.35,LIT+1.37,LIT+1.65,.10]);
   both(nod,[1.5,2.0,3.8,4.3,-.12],[ARR,ARR+.5,WOW+1.9,WOW+2.4,-.16],[J1,J1+.5,J1+2.5,J1+3.0,-.18]); nod.m.push([E1+1.0,E1+1.2,E1+1.22,E1+1.45,.10]); nod.a.push([E1+3.3,E1+3.5,E1+3.52,E1+3.75,.10],[S1-.4,S1,S1+.3,S1+.7,-.14]);
   both(lean,[WOW,WOW+.35,WOW+1.3,WOW+1.9,-.13],[M1+.3,M1+1.0,M1+2.7,M1+3.3,.16]); both(squat,[M1,M1+.8,M1+4.1,M1+4.8,.72],[GR,GR+.7,GR+1.0,GR+1.7,.85]);
-  squat.m.push([LAY+.1,LAY+.8,SIDE-.1,SIDE+.5,.85],[SIDE+2.0,SIDE+2.7,UP,UP+.7,.85]); lean.m.push([U1,U1+.7,U1+1.1,U1+1.7,.30],[U2,U2+.7,U2+1.1,U2+1.7,.30]); squat.a.push([Q,Q+.7,LIT+.2,LIT+.9,.85]);
+  squat.m.push([LAY+.1,LAY+.8,SIDE-.1,SIDE+.5,.85],[SIDE+2.5,SIDE+3.2,UP,UP+.7,.85]); lean.m.push([U1,U1+.7,U1+1.1,U1+1.7,.30],[U2,U2+.7,U2+1.1,U2+1.7,.30]); squat.a.push([Q,Q+.7,LIT+.2,LIT+.9,.85]);
   both(lean,[HA-.1,HA+.1,HA+.1,HA+.2,0]);
   const talk=(k,L)=>L.map(([a,b])=>[[a,'talk'],[b,'smile']]).flat();
   face.m=[[0,'smile'],[ARR,'oh'],[WOW+1.9,'smile'],...talk('m',[[W2+2.0,E1+1.0],[E1+2.9,E1+3.3]]),[J1+.2,'oh'],[J1+2.3,'laugh'],[J1+4.2,'smile'],[HIT,'oh'],[BACK,'squeeze'],[BACK+.7,'oh'],[FIX+.4,'focus'],[FIX+1.9,'smile'],[LAUGH,'laugh'],[LAUGH+2.3,'smile'],[LAY+.3,'focus'],[UP,'smile'],...talk('m',[[C+3.8,C+5.2],[RING+.2,RING+2.0]]),[FUN,'laugh'],[FUN+2.3,'smile'],[YS+.3,'calm'],[YS+2.8,'smile'],[YW+1.4,'oh'],[YW+2.9,'smile'],[LIE+1.9,'calm'],[START,'oh'],[HA,'laugh'],[FIN+.4,'smile'],[FIN+2.4,'calm'],[CLOSE+3.3,'smile']];
@@ -109,7 +109,7 @@ function make(){
     if(m) h.push([E1+.1,E1+.6,i?null:[.15,.38,.15]],[E1+1.1,E1+1.6,null]); else h.push([E1+1.3,E1+1.8,i?[-.15,.38,.15]:null],[E1+2.4,E1+2.9,null]);   // 說話時手比一比
     h.push([J1+.3+w*.9,J1+1.1+w*.9,big(s,m?.53:.62)],[J1+3.9,J1+4.6,null]);                                // 好大！
     if(m) h.push([mS+.1,mS+.8,big(s,.46)],[HIT,HIT+.35,[s*.20,.50,.10]],[HIT+1.9,HIT+2.3,[s*.16,.40,.12]],[FIX,FIX+.6,[s*.185,.665,.06]],[FIX+1.7,FIX+2.3,null]); else h.push([S1+.1,S1+.9,big(s,.46)],[S1+7.0,S1+7.7,null]);
-    if(m) h.push([GR+.35,GR+.85,dn(ROLL.m[0]+.07,.05,s*.07+.03)],[GR+1.0,GR+1.7,[s*.115,.335,.20]],[LAY+.2,LAY+.9,()=>{ const t=HH().t, z=HEADZ+.02+.17*E(U1,U1+1.2,t); return V(BX.m-s*-.06,fl()+.06,z); }],[SIDE-.2,SIDE+.4,null],[SIDE+2.1,SIDE+2.8,()=>V(BX.a+s*.06,fl()+.06,HEADZ+.02+.17*E(U2,U2+1.2,HH().t))],[UP,UP+.6,null]);
+    if(m) h.push([GR+.35,GR+.85,dn(ROLL.m[0]+.07,.05,s*.07+.03)],[GR+1.0,GR+1.7,[s*.115,.335,.20]],[LAY+.2,LAY+.9,()=>{ const t=HH().t, z=HEADZ+.02+.17*E(U1,U1+1.2,t); return V(BX.m-s*-.06,fl()+.06,z); }],[SIDE-.2,SIDE+.4,null],[SIDE+2.6,SIDE+3.3,()=>V(BX.a+s*.06,fl()+.06,HEADZ+.02+.17*E(U2,U2+1.2,HH().t))],[UP,UP+.6,null]);
     else { const one=i===0; if(one) h.push([GR+.35,GR+.85,dn(LAMP0[0]+.02,.10,LAMP0[1]-.02)],[GR+1.0,GR+1.7,[.15,.285,.13]],[Q+.3,Q+.9,dn(LAMP1[0]+.01,.10,LAMP1[1])],[LIT+.1,LIT+.6,null]); }
     /* 睡袋裡 */
     const lap=[s*.10,.28,.20];
@@ -153,10 +153,10 @@ function make(){
       const IN_=P.room=new THREE.Group(); G.add(IN_); IN_.visible=false; const wp=wallpaper(), paint=new THREE.MeshBasicMaterial({map:wp,side:THREE.BackSide});
       const uv=(g,f)=>{ const p=g.attributes.position, u=g.attributes.uv; for(let i=0;i<p.count;i++){ const a=Math.atan2(p.getX(i),-p.getZ(i)); u.setXY(i,.5-a/PI*1,f(p.getY(i))); } };
       const wall=new THREE.CylinderGeometry(RI,RI,.86,64,1,true,PI/2,PI); uv(wall,y=>.02+(y+.43)/.86*.33); put(IN_,wall,paint,0,.66,0); const cap=new THREE.SphereGeometry(RI,64,24,PI,PI,0,PI/2); uv(cap,y=>.35+.65*Math.asin(min(1,y/RI))/(PI/2)); const cm=put(IN_,cap,paint,0,1.08,0); cm.scale.y=.82;
-      const carpet=canvas(512,512,(g,w)=>{ g.fillStyle='#39457f'; g.fillRect(0,0,w,w); g.translate(w/2,w/2); for(const [r,c] of [[250,'#2f3a70'],[205,'#414e8c'],[150,'#39457f'],[96,'#4a589a'],[44,'#f0cf7a'],[36,'#4a589a']]){ g.fillStyle=c; g.beginPath(); g.arc(0,0,r,0,7); g.fill(); } g.fillStyle='rgba(255,236,170,.8)'; for(let i=0;i<24;i++){ const a=i*PI/12; g.beginPath(); g.arc(cos(a)*178,sin(a)*178,i%2?3:5,0,7); g.fill(); } });
-      const fm=mk('#ffffff',{map:carpet,roughness:.95,emissive:'#ffffff',emissiveMap:carpet,emissiveIntensity:.18}), fo=put(IN_,new THREE.CircleGeometry(R+.02,64),fm,0,FLOOR-.006,0); fo.rotation.x=-PI/2; fo.castShadow=false;
+      const carpet=canvas(512,512,(g,w)=>{ g.fillStyle='#232530'; g.fillRect(0,0,w,w); g.translate(w/2,w/2); for(const [r,c] of [[250,'#1b1d27'],[205,'#282a37'],[150,'#232530'],[96,'#2d2f3d'],[44,'#8f7d52'],[36,'#2d2f3d']]){ g.fillStyle=c; g.beginPath(); g.arc(0,0,r,0,7); g.fill(); } g.fillStyle='rgba(214,196,146,.45)'; for(let i=0;i<24;i++){ const a=i*PI/12; g.beginPath(); g.arc(cos(a)*178,sin(a)*178,i%2?3:5,0,7); g.fill(); } });
+      const fm=mk('#ffffff',{map:carpet,roughness:.95,emissive:'#ffffff',emissiveMap:carpet,emissiveIntensity:.08}), fo=put(IN_,new THREE.CircleGeometry(R+.02,64),fm,0,FLOOR-.006,0); fo.rotation.x=-PI/2; fo.castShadow=false;
       /* 切開的邊收一圈白邊 */
-      const trim=mk('#e4dfeb'), arch=put(IN_,new THREE.TorusGeometry(R-.02,.045,8,56,PI),trim,0,1.08,0); arch.scale.y=.82; for(const s of [-1,1]) put(IN_,new THREE.BoxGeometry(.09,.86,.09),trim,s*(R-.02),.66,0);
+      const trim=mk('#8d8a96'), arch=put(IN_,new THREE.TorusGeometry(R-.02,.045,8,56,PI),trim,0,1.08,0); arch.scale.y=.82; for(const s of [-1,1]) put(IN_,new THREE.BoxGeometry(.09,.86,.09),trim,s*(R-.02),.66,0);
       const rail=put(IN_,new THREE.TorusGeometry(1.38,.011,6,72),'#d9b45a',0,1.90,0); rail.rotation.x=PI/2; rail.castShadow=false;
       const line=new THREE.LineBasicMaterial({color:'#cdd6ff',transparent:true,opacity:.75}); P.planets={};
       for(const q of PLAN){ const o=planet(q), [n,x,z]=q, r=hypot(x,z), hang=new THREE.Group(), top=r>1.2||z>.3?[x*1.38/r,1.90,z*1.38/r]:[x,1.08+.82*sqrt(max(.01,RI*RI-r*r)),z]; hang.position.set(...top); IN_.add(hang); o.g.position.set(x-top[0],FLOOR+P0[n].y-top[1],z-top[2]); hang.add(o.g); o.str=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),o.g.position.clone()]),line); hang.add(o.str); o.hang=hang; P.planets[n]=o; }

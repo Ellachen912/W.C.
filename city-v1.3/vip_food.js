@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { EXTRA_FOODS } from './vip_food_extra.js?v=bh1229r10tilt';
 import { taiyaki, dango } from './vip_japanese_props.js?v=jp1231f';
-import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=fd5';
+import { makeFood, makeFlakes, makeSpoon } from './vip_food_props.js?v=astro0102e';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
 import { FASTFOOD_ACTS } from './vip_fastfood.js';
 import { BREAKFAST_ACT } from './vip_breakfast.js?v=bf1227r7';
