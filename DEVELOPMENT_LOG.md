@@ -104,3 +104,4 @@
 - 只用電腦的無頭瀏覽器看過，iPad 實機沒測；節慶布置沒看。
 - 01-02 下午（分支 planetarium-0102b，接在 main d889a7a 之後）：室內改霧面絨布牆、暖黑地毯、散布星星（拿掉星座）；八大行星換新貼圖（`tools/astro/make_textures.py` 產生到 `models/astro/`），加地球雲層與月亮、木星四顆衛星；睡袋改成摺好放木架。走路改自然速度 .25。夜宿結束會呼叫 `__wcAfterStayover`（行星換班在 planet-swap-0102）。木星「好大」與夜宿劇情等家長選提議。
 - 01-02 下午：木星改成降下來抱不住；夜宿改成手影（兔子、大鳥）→ 流星許願 → 數行星睡著，拿掉木星掉下來。影子畫在 `shadows()` 的畫布上，行星亮暗是 `glowOf()`。
+- 01-02 下午：天文館夜宿接進實景驗收系統（`review.html#planet`）。`review.js` 加時間軸：可拖的拉桿、±5 秒、段落按鈕、收起按鈕。只支援 `vip_xmas_acts.js` 那一套分鏡動作；段落名稱寫在動作檔 `def.sections:[[秒,名稱],…]`，沒寫就只有拉桿。停著等點的地方，驗收時 3 秒後自己繼續。`tools/review-build.mjs` 會把 review.js 接進打包版（開機畫面在 `tools/review-boot.html`），正式 `index.html` 不用改。`review*.{html,js}`、`astro-check.html` 只放驗收分支。

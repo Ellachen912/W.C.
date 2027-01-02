@@ -5,9 +5,9 @@
    舞台座標：原點＝星象館（右格大圓頂）的中心，+z 是正門。只有天文台 Lv2 起。模型在 s2_astro.js 的 planetarium()，這裡在演出時把它切成前後兩半來開合，演完還原。 */
 import * as THREE from 'three';
 import { SHOPKIT } from './vip_shop.js?v=fd5';
-import { makeHint, hintAt } from './vip_cart.js?v=astro0102l';
+import { makeHint, hintAt } from './vip_cart.js?v=astro0102m';
 import { visitDoorFor, approachVisitDoor } from './visit-doors.js?v=fd5';
-import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102l';
+import { actGo, xmasShow } from './vip_xmas_acts.js?v=astro0102m';
 const {E,IN,aside,PP,HH}=SHOPKIT, {sin,cos,PI,max,min,hypot,abs,sqrt,exp}=Math, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), KS=['m','a'], D2=PI/180;
 export const ASTRO_AT=[4.29,-.9];          // 星象館中心在天文台圖紙上的位置（CB-.15,-.9）
 const R=1.75, RI=1.70, FLOOR=.245, WALK=.25, JOG=.42, LIFT=1.80;
@@ -192,6 +192,7 @@ function make(){
   const bump=t=>{ const u=t-HIT; if(u<0) return 0; return .21*exp(-u*.55)*(u<1.25?sin(PI*u/1.25):abs(sin(PI*u/1.25))); };   // 天王星被撞開，盪回來敲一下
 
   return { livePos:true, hold:H0, holds:[H0], t0:0, seconds:END, entryBlend:.4, cam:1.25, mateCam:1.3, camF:1.45, leanMax:.34, jupKeep:true, soft:true, squatStyle:'B', stanceFeet:true, marks:{IN0,OPEN,ARR,M1,E1,J1,S1,mS,HIT,LAUGH,H0,GR,LAY,U1,U2,Q,LIT,SIT,YS,YW,LIE,JH,JP,JL,SH:C,WING,LG,STAR,WISH,PL1,PL2,PL3,SL,TUCK,BYE,CLOSE,DAWN,EXIT,END},
+    sections:[[0,'門口天黑'],[IN0,'進館'],[W1,'水星'],[W2,'地球聊天'],[J1-.3,'木星抱不住'],[W4,'土星、撞天王星'],[W5,'等點睡袋'],[B+.1,'拿睡袋'],[W7,'鋪睡袋'],[LIT-2,'點燈、坐好'],[C,'手影'],[STAR-.6,'流星許願'],[YS,'打哈欠躺下'],[PL1-.4,'數行星'],[TUCK-.4,'蓋被子'],[BYE-.3,'揮手睡著'],[CLOSE-.3,'天亮出來']],   // 驗收頁時間軸的段落（review.js）
     move, look, face, fx, hands, nod, lean, squat, twist, tilt, sway, spin,
     run:(k,t)=>{ for(const [a,b] of runs[k]) if(t>a&&t<b) return IN(a,a+.30,b-.45,b-.05,t); return 0; },
     stance:(k,t)=>IN(H0-.6,H0-.1,W6-.4,W6,t), sky:t=>IN(.8,IN0+.3,DAWN,DAWN+2.6,t),

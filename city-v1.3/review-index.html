@@ -244,17 +244,27 @@ body:has(.tree) .pan{display:none}
 #musicControls button{font:inherit;border:1px solid #a0b3ad;border-radius:7px;background:#f6fbf8;color:inherit;min-height:38px;padding:3px 7px}
 #musicControls a{color:inherit;font-size:.78rem}
 </style>
+<script>/* 驗收模式：網址有 review=動作 才會開（review.html 會帶過來）；正式遊戲不受影響 */
+if(new URLSearchParams(location.search).get('review')){ window.__review={key:new URLSearchParams(location.search).get('review'),speed:1}; document.documentElement.classList.add('review');
+/* 12-24 20:40 手機第一次開新版要抓兩百多個檔案，少一個就整頁卡住、沒有提示 → 顯示進度；有檔案沒抓到，或 45 秒還沒好，就自己重新打開（最多 3 次，越等越久，免得被當成抓太多） */
+{ const st=document.createElement('style'); st.textContent='html.review body>*:not(#c):not(#rv):not(#rvBoot){display:none!important}#rvBoot{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9998;padding:18px 24px;border-radius:18px;background:#fffdf6;color:#23423a;font:700 17px/1.5 system-ui,"PingFang TC",sans-serif;text-align:center}#rvBoot button{font:inherit;border:0;border-radius:99px;padding:9px 18px;margin-top:10px;background:#2f6b57;color:#fff}'; document.head.append(st);
+  let n=0; try{ n=+sessionStorage.getItem('rvTry')||0; }catch(e){} let box=null, gone=false; const T0=Date.now(), files=()=>performance.getEntriesByType('resource').length;
+  const again=auto=>{ if(gone) return; gone=true; try{ sessionStorage.setItem('rvTry',auto?n+1:0); }catch(e){} location.reload(); };
+  const fail=()=>{ if(gone||window.__rv) return; if(n<3){ gone=true; const w=[3,20,45][n]; if(box) box.textContent='有檔案沒抓到，等 '+w+' 秒再試…'; setTimeout(()=>{ gone=false; again(true); },w*1000); } else if(box){ clearInterval(tm); box.innerHTML='下載的網站暫時擋住了，過幾分鐘再按<br><button>再試一次</button>'; box.querySelector('button').onclick=()=>again(false); } };
+  addEventListener('error',e=>{ if(e.target&&e.target.tagName==='SCRIPT') fail(); },true);
+  let lastF=-1; const tm=setInterval(()=>{ if(!box&&document.body){ box=document.createElement('div'); box.id='rvBoot'; document.body.append(box); } if(window.__rv){ clearInterval(tm); box?.remove(); try{ sessionStorage.removeItem('rvTry'); }catch(e){} return; }
+    if(!gone&&box&&n<=3) box.textContent='下載中… '+files()+' 個檔案'+(n?'（第 '+(n+1)+' 次）':''); if(Date.now()-T0>45000){ const f=files(); if(f===lastF) fail(); lastF=f; } },1000); } }</script>
 <script type="importmap">
 {
   "imports": {
     "./relay_uniform.js": "./relay_uniform.js?v=award0101",
-    "./visits/school.js?v=clip1": "./visits/school.js?v=astro0102l",
+    "./visits/school.js?v=clip1": "./visits/school.js?v=astro0102m",
     "./vip_symbols_new.js?v=m1224x": "./vip_symbols_new.js?v=award0101",
     "./vip_symbols_fx.js?v=m1224x": "./vip_symbols_fx.js?v=award0101",
     "./mayor.js?v=dogLie1223": "./mayor.js?v=harvest1323",
-    "./xmas_villa.js?v=fd5": "./xmas_villa.js?v=astro0102l",
-    "./spring/mayor.js?v=fd5": "./spring/mayor.js?v=astro0102l",
-    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=astro0102l",
+    "./xmas_villa.js?v=fd5": "./xmas_villa.js?v=astro0102m",
+    "./spring/mayor.js?v=fd5": "./spring/mayor.js?v=astro0102m",
+    "./spring/mayor.js?v=dogLie1223": "./spring/mayor.js?v=astro0102m",
     "./plaza_brick_beds.js?v=1222": "./plaza_brick_beds.js?v=bed1225",
     "./vip_xmas_plaza.js?v=m1224x": "./vip_xmas_plaza.js?v=hide1",
     "./vip_skirt.js?v=m1224x": "./vip_skirt.js?v=ice0102fruit",
@@ -263,11 +273,11 @@ body:has(.tree) .pan{display:none}
     "./card_text.js?v=short1": "./card_text.js?v=fashion1228",
     "./data.js?v=m1211": "./data.js?v=mart0101g",
     "./data.js?v=hallReq1222": "./data.js?v=mart0101g",
-    "./life.js?v=chat1220": "./life.js?v=astro0102l",
-    "./visit.js?v=roadYield1220": "./visit.js?v=astro0102l",
+    "./life.js?v=chat1220": "./life.js?v=astro0102m",
+    "./visit.js?v=roadYield1220": "./visit.js?v=astro0102m",
     "./visits/index.js?v=g1": "./visits/index.js?v=fashion1228",
-    "./visits/stations.js?v=st32": "./visits/stations.js?v=astro0102l",
-    "./vip_plan.js?v=plan60": "./vip_plan.js?v=astro0102l",
+    "./visits/stations.js?v=st32": "./visits/stations.js?v=astro0102m",
+    "./vip_plan.js?v=plan60": "./vip_plan.js?v=astro0102m",
     "./vip_pair.js?v=pair25": "./vip_pair.js?v=fd5",
     "./christmas_lights.js?v=19": "./christmas_lights.js?v=20",
     "./poinsettia.js?v=1222": "./poinsettia.js?v=inst1",
@@ -276,49 +286,49 @@ body:has(.tree) .pan{display:none}
     "./vip_v6.js?v=v6d": "./vip_v6.js?v=fd5",
     "./vip_xmas_swing.js?v=m1224x": "./vip_xmas_swing.js?v=fd5",
     "./ambient.js?v=sl1": "./ambient.js?v=bgm3",
-    "./zy.js?v=mayorNow1220b": "./zy.js?v=astro0102l",
-    "./visits/orchard.js?v=clip1": "./visits/orchard.js?v=astro0102l",
-    "./vip_common.js?v=pair25": "./vip_common.js?v=astro0102l",
-    "./vip_avery.js?v=pair25": "./vip_avery.js?v=astro0102l",
+    "./zy.js?v=mayorNow1220b": "./zy.js?v=astro0102m",
+    "./visits/orchard.js?v=clip1": "./visits/orchard.js?v=astro0102m",
+    "./vip_common.js?v=pair25": "./vip_common.js?v=astro0102m",
+    "./vip_avery.js?v=pair25": "./vip_avery.js?v=astro0102m",
     "./vip_expressions.js": "./vip_expressions.js?v=food1230live",
     "./vip_emotion.js": "./vip_emotion.js?v=fd5",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=astro0102l",
-    "./people_vip.js?v=pair25": "./people_vip.js?v=astro0102l",
-    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=astro0102l",
-    "./vip_common.js?v=run1": "./vip_common.js?v=astro0102l",
+    "./vip_mayor.js?v=pair25": "./vip_mayor.js?v=astro0102m",
+    "./people_vip.js?v=pair25": "./people_vip.js?v=astro0102m",
+    "./xmas_yard.js?v=xm1223": "./xmas_yard.js?v=astro0102m",
+    "./vip_common.js?v=run1": "./vip_common.js?v=astro0102m",
     "./people.js?v=nykid1": "./people.js?v=award0101",
-    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=astro0102l",
-    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=astro0102l",
-    "./vip_food.js?v=fd5": "./vip_food.js?v=astro0102l",
+    "./vip_xmas_acts.js?v=xm1223": "./vip_xmas_acts.js?v=astro0102m",
+    "./vip_xmas_acts.js?v=fd5": "./vip_xmas_acts.js?v=astro0102m",
+    "./vip_food.js?v=fd5": "./vip_food.js?v=astro0102m",
     "./act_view.js?v=ray1": "./act_view.js?v=harvest1323",
-    "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=astro0102l",
-    "./visits/library.js?v=fd5": "./visits/library.js?v=astro0102l",
-    "./s1_more.js?v=fd5": "./s1_more.js?v=astro0102l",
+    "./s2_fashion.js?v=fashion1228": "./s2_fashion.js?v=astro0102m",
+    "./visits/library.js?v=fd5": "./visits/library.js?v=astro0102m",
+    "./s1_more.js?v=fd5": "./s1_more.js?v=astro0102m",
     "./visits/park.js?v=birdsGen2": "./visits/park.js?v=park0102b",
-    "./vip_shop.js?v=fd5": "./vip_shop.js?v=astro0102l",
+    "./vip_shop.js?v=fd5": "./vip_shop.js?v=astro0102m",
     "./vip_fashion_loot.js?v=shop29": "./vip_fashion_loot.js?v=shoecloth1229live",
-    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=astro0102l",
-    "./visits/shop-acts.js?v=shop29": "./visits/shop-acts.js?v=astro0102l",
-    "./visits/shoe.js?v=clip1": "./visits/shoe.js?v=astro0102l",
-    "./visits/clothing.js?v=clip1": "./visits/clothing.js?v=astro0102l",
+    "./visits/shop-acts.js?v=fd5": "./visits/shop-acts.js?v=astro0102m",
+    "./visits/shop-acts.js?v=shop29": "./visits/shop-acts.js?v=astro0102m",
+    "./visits/shoe.js?v=clip1": "./visits/shoe.js?v=astro0102m",
+    "./visits/clothing.js?v=clip1": "./visits/clothing.js?v=astro0102m",
     "./breakfast-layout.js?v=bf4": "./breakfast-layout.js?v=food1230live",
     "./fastfood-layout.js": "./fastfood-layout.js?v=food1230live",
-    "./s2_fastfood.js?v=n1210": "./s2_fastfood.js?v=astro0102l",
-    "./s2_fastfood.js?v=shoprear1": "./s2_fastfood.js?v=astro0102l",
-    "./vip_breakfast.js?v=bf1227r7": "./vip_breakfast.js?v=astro0102l",
-    "./vip_fastfood.js": "./vip_fastfood.js?v=astro0102l",
+    "./s2_fastfood.js?v=n1210": "./s2_fastfood.js?v=astro0102m",
+    "./s2_fastfood.js?v=shoprear1": "./s2_fastfood.js?v=astro0102m",
+    "./vip_breakfast.js?v=bf1227r7": "./vip_breakfast.js?v=astro0102m",
+    "./vip_fastfood.js": "./vip_fastfood.js?v=astro0102m",
     "./vip_fastfood_props.js": "./vip_fastfood_props.js?v=food1230live",
-    "./vip_food_extra.js?v=bh1229r10tilt": "./vip_food_extra.js?v=astro0102l",
+    "./vip_food_extra.js?v=bh1229r10tilt": "./vip_food_extra.js?v=astro0102m",
     "./vip_food_extra_props.js?v=bh1228": "./vip_food_extra_props.js?v=food1230live",
     "./vip_meal.js": "./vip_meal.js?v=food1230live",
-    "./visit-doors.js?v=fd5": "./visit-doors.js?v=astro0102l",
-    "./visits/breakfast.js?v=eat1230": "./visits/breakfast.js?v=astro0102l",
-    "./visits/garden.js?v=clip1": "./visits/garden.js?v=astro0102l",
-    "./visits/tea.js?v=clip1": "./visits/tea.js?v=astro0102l",
-    "./visits/mayor.js?v=m1224x": "./visits/mayor.js?v=astro0102l",
-    "./visits/burger.js?v=eat1230": "./visits/burger.js?v=astro0102l"
+    "./visit-doors.js?v=fd5": "./visit-doors.js?v=astro0102m",
+    "./visits/breakfast.js?v=eat1230": "./visits/breakfast.js?v=astro0102m",
+    "./visits/garden.js?v=clip1": "./visits/garden.js?v=astro0102m",
+    "./visits/tea.js?v=clip1": "./visits/tea.js?v=astro0102m",
+    "./visits/mayor.js?v=m1224x": "./visits/mayor.js?v=astro0102m",
+    "./visits/burger.js?v=eat1230": "./visits/burger.js?v=astro0102m"
   }
 }
 </script>
@@ -348,6 +358,6 @@ body:has(.tree) .pan{display:none}
 </nav>
 <div id="rotRing">✥</div>
 <div class="err" id="err">這台裝置打不開 3D 畫面，請用 Safari 或 Chrome 再試一次。</div>
-<script type="module" src="./review-app.js?v=202701020508"></script>
+<script type="module" src="./review-app.js?v=202701020542"></script>
 </body>
 </html>
